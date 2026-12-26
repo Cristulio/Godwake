@@ -25,6 +25,8 @@ export function nextLogId(state: CombatState): number {
 export interface DamageResult {
   state: CombatState;
   character: Character;
+  /** Damage left after wards and guards, before temp HP and overkill. */
+  landed: number;
 }
 
 export function applyDamage(
@@ -36,7 +38,7 @@ export function applyDamage(
   let nextCharacter: Character = character;
   let next: CombatState = { ...state, combatants: state.combatants.map((c) => ({ ...c })) };
   const target = next.combatants.find((c) => c.id === targetId);
-  if (!target) return { state, character: nextCharacter };
+  if (!target) return { state, character: nextCharacter, landed: 0 };
 
   if (target.kind === 'monster') {
     const mc = target as MonsterCombatant;
@@ -110,7 +112,7 @@ export function applyDamage(
       // skips it; no-op for any build without the L10 mechanic.
       next = reconcileVow(next, nextCharacter);
     }
-    return { state: next, character: nextCharacter };
+    return { state: next, character: nextCharacter, landed: effectiveAmount };
   }
 
   // Player target.
@@ -215,7 +217,7 @@ export function applyDamage(
         kind: 'system',
         text: t('combat.log.stabilise', { name: nextCharacter.name }),
       });
-      return { state: next, character: nextCharacter };
+      return { state: next, character: nextCharacter, landed: workingAmount };
     }
   }
   nextCharacter = patchHp(nextCharacter, {
@@ -248,7 +250,7 @@ export function applyDamage(
       text: t('combat.log.holdTheWall', { name: nextCharacter.name, n: grant }),
     });
   }
-  return { state: next, character: nextCharacter };
+  return { state: next, character: nextCharacter, landed: workingAmount };
 }
 
 /** Default auto-stabilise charges granted per delve before bonuses stack. */
@@ -326,6 +328,7 @@ export function evaluateCombatEnd(
   state: CombatState,
   character: Readonly<Character>,
 ): CombatEndResult {
+  if (state.status !== 'active') return { state, character };
   let nextCharacter: Character = character;
   const allMonstersDead = state.combatants
     .filter((c) => c.kind === 'monster')

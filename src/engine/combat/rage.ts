@@ -2,7 +2,7 @@ import type { Character } from '../../types/character';
 import type { CombatState, CombatLogEntry, MonsterCombatant } from '../../types/combat';
 import { characterHasMechanic } from '../character/derived';
 import { rageBrokenByArmor } from '../character/equip';
-import { RAGE_ROUNDS, isRageUnlimited } from '../character/actions';
+import { isRageUnlimited, rageRoundsFor } from '../character/actions';
 import {
   combatResult,
   patchActionEconomy,
@@ -34,8 +34,8 @@ export interface RageContext {
 }
 
 /**
- * Barbarian Rage. Bonus action: drop into a battle-fury for {@link RAGE_ROUNDS}
- * rounds. Physical damage is halved (monsterAttack); melee hits land for bonus
+ * Barbarian Rage. Bonus action: drop into a battle-fury for
+ * {@link rageRoundsFor} rounds. Physical damage is halved (monsterAttack); melee hits land for bonus
  * damage (playerAttack). Fury locks out healing — draughts and lifesteal are
  * suppressed (useItem / playerAttack gate on isRaging).
  *
@@ -73,8 +73,9 @@ export function useRage(ctx: RageContext): CombatActionResult {
   const charges = character.resources.rageChargesRemaining ?? 0;
   if (!unlimited && charges <= 0) return combatResult(state, character);
 
+  const rounds = rageRoundsFor(character);
   let nextCharacter: Character = patchResources(character, {
-    rageRoundsRemaining: RAGE_ROUNDS,
+    rageRoundsRemaining: rounds,
     ...(unlimited ? {} : { rageChargesRemaining: charges - 1 }),
   });
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
@@ -87,7 +88,7 @@ export function useRage(ctx: RageContext): CombatActionResult {
   const log: CombatLogEntry = {
     id: state.log.length + 1,
     kind: 'narration',
-    text: t('combat.log.rageEnter', { name: nextCharacter.name, rounds: RAGE_ROUNDS }),
+    text: t('combat.log.rageEnter', { name: nextCharacter.name, rounds }),
   };
   let nextState: CombatState = attachCombatVfx(appendLog(state, log), 'rage', 'player');
 

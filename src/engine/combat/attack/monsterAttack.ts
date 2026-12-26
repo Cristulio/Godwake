@@ -305,6 +305,9 @@ export function monsterAttack(
   const { roller, character, state } = ctx;
   const attacker = findCombatant(state, attackerId);
   if (!attacker || attacker.kind !== 'monster') return combatResult(state, character);
+  if (state.status !== 'active' || attacker.instance.hp.current <= 0) {
+    return combatResult(state, character);
+  }
 
   // Staggered (Barbarian Knockdown): the foe is on the ground — tick the counter
   // and lose the action. No save; the fury put it down.

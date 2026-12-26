@@ -3,6 +3,7 @@ import { createCharacter } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { applyCursedGroundChip } from './turn';
 import { playerAttack } from './attack';
+import { withResetActionEconomy } from '../character/actions';
 import { createDiceRoller, type DiceRoller } from '../dice';
 import { getMonster as getDef } from '../../content/monsters';
 import { ascensionDamageMult } from '../delve/ascension';
@@ -162,7 +163,7 @@ describe('dungeon twist combat effects', () => {
     // Second swing of the fight is a straight roll — gloom is one-shot.
     const rec2 = recordingRoller(createDiceRoller(7));
     playerAttack(
-      { roller: rec2.roller, character: first.character, state: first.state },
+      { roller: rec2.roller, character: withResetActionEconomy(first.character), state: first.state },
       target,
       'longsword',
     );

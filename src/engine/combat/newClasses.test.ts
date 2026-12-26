@@ -4,7 +4,7 @@ import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { playerAttack } from './attack';
 import { monsterAttack } from './attack/monsterAttack';
 import { useRage } from './rage';
-import { RAGE_ROUNDS, rageChargesMax, shortRestHeal, longRest } from '../character/actions';
+import { RAGE_ROUNDS, rageChargesMax, rageRoundsFor, shortRestHeal, longRest } from '../character/actions';
 import { useConsumable } from './useItem';
 import { useHuntersMark } from './huntersMark';
 import { endTurn } from './turn';
@@ -244,7 +244,7 @@ describe('Barbarian — Rage charges (rationed pool)', () => {
       resources: { ...init.character.resources, rageChargesRemaining: 0 },
     };
     const r = useRage({ character: empty, state: init.state });
-    expect(r.character.resources.rageRoundsRemaining).toBe(RAGE_ROUNDS);
+    expect(r.character.resources.rageRoundsRemaining).toBe(rageRoundsFor(barb));
     // The zero counter isn't pushed negative — unlimited skips the spend entirely.
     expect(r.character.resources.rageChargesRemaining).toBe(0);
     expect(rageChargesMax(barb)).toBe(Number.POSITIVE_INFINITY);

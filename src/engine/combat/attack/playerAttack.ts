@@ -246,6 +246,20 @@ export function attackWeaponId(character: Readonly<Character>): string | undefin
   return character.equipped.mainHand?.itemId;
 }
 
+/** The Attack action, or a swing another ability already paid for. */
+function hasSwingLeft(character: Readonly<Character>): boolean {
+  return (
+    !character.actionEconomy.actionUsed ||
+    character.bonusAttackAvailable === true ||
+    (character.flurryStrikesRemaining ?? 0) > 0
+  );
+}
+
+function isLiveFoe(state: CombatState, id: string): boolean {
+  const target = findCombatant(state, id);
+  return target?.kind === 'monster' && target.instance.hp.current > 0;
+}
+
 /**
  * Player attacks a target with a weapon (must be the equipped main-hand).
  * Returns CombatActionResult: callers use result.state and result.character
@@ -267,6 +281,7 @@ export function playerAttack(
   weaponItemId: string,
 ): CombatActionResult {
   const { roller, character, state } = ctx;
+  if (!hasSwingLeft(character) || !isLiveFoe(state, targetId)) return combatResult(state, character);
   // Eligibility reads the PRE-swing state: an Attack-action swing (the action
   // not yet spent — bonus swings enter with it already used) and the turn's
   // first (the per-action counter still at 0), made with the equipped
