@@ -3,7 +3,9 @@ import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { computeAC, critRange } from '../character/derived';
 import type { Character } from '../../types/character';
 import type { ItemRef } from '../../schemas/item';
-import { aggregateAffixMods, characterAffixMods, equippedAffixIds } from './affixMods';
+import { aggregateAffixMods, characterAffixMods, equippedAffixIds, swingAffixMods } from './affixMods';
+import { setPieceRef } from './setGear';
+import { getSetPiece } from '../../content/sets';
 
 function fighter(): Character {
   return createCharacter({
@@ -107,5 +109,31 @@ describe('affix application in derived stats', () => {
     const plain = computeAC({ ...base, equipped: { mainHand: null, offHand: null, armor: { itemId: 'chain-mail' } } });
     expect(computeAC(armored(1))).toBe(plain); // full HP — no bonus
     expect(computeAC(armored(0.4))).toBe(plain + 2); // bloodied — +2 AC
+  });
+});
+
+describe('swingAffixMods while two weapons are held', () => {
+  const holding = (mainHand: ItemRef, offHand: ItemRef, ring1?: ItemRef): Character => ({
+    ...fighter(),
+    equipped: { mainHand, offHand, armor: null, ...(ring1 ? { ring1 } : {}) },
+  });
+
+  it('gives a two-hander its own premium on its own swings', () => {
+    const c = holding(rolled('greataxe', ['cruel']), rolled('greatsword', ['mending']), rolled('iron-ring', ['savage']));
+    // Cruel 2 reads as 3 on a two-hander, plus the ring's 1.
+    expect(swingAffixMods(c, 'mainHand').damageBonus).toBe(4);
+    expect(swingAffixMods(c, 'mainHand').regenPerTurn).toBe(0);
+    expect(swingAffixMods(c, 'offHand').damageBonus).toBe(1);
+    expect(swingAffixMods(c, 'offHand').regenPerTurn).toBe(6);
+  });
+
+  it('keeps a set weapon effect on that weapon, and still counts it toward the set', () => {
+    const c = holding(setPieceRef(getSetPiece('shadowdancer-blade')!), rolled('dagger', []));
+    c.equipped.helm = setPieceRef(getSetPiece('shadowdancer-cowl')!);
+    expect(swingAffixMods(c, 'mainHand').critRangeBonus).toBe(1);
+    expect(swingAffixMods(c, 'offHand').critRangeBonus).toBe(0);
+    // Cowl 3 plus the two-piece bonus 5, whichever hand swings.
+    expect(swingAffixMods(c, 'mainHand').sneakDamageBonus).toBe(8);
+    expect(swingAffixMods(c, 'offHand').sneakDamageBonus).toBe(8);
   });
 });

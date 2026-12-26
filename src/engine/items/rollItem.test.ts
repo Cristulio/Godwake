@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createDiceRoller } from '../dice';
 import { getItem } from '../../content/items';
+import { listClasses } from '../../content/classes';
 import type { Armor, Weapon } from '../../schemas/item';
 import {
   rollItem,
@@ -98,6 +99,16 @@ describe('eligibleAffixes — class gating', () => {
       const ids = eligibleAffixes('accessory', classId).map((a) => a.id);
       expect(ids).not.toContain('arcane');
       expect(ids).not.toContain('runic');
+    }
+  });
+
+  it('offers an affix only to classes that can use it', () => {
+    // No druid spell rolls to hit.
+    expect(eligibleAffixes('armor', 'druid').map((a) => a.id)).not.toContain('lucid');
+    for (const cls of listClasses()) {
+      const learnsTwoWeapons = JSON.stringify(cls).includes('"dual-wielder"');
+      const offered = eligibleAffixes('accessory', cls.id).some((a) => a.id === 'paired');
+      expect(offered, cls.id).toBe(learnsTwoWeapons);
     }
   });
 

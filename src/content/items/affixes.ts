@@ -150,10 +150,9 @@ const PRISTINE: Affix = AffixSchema.parse({
 // rolls a spell-DC staff or sees a robe (off-class drops, Diablo-style).
 //
 // The spell-OFFENSE trio (ARCHMAGE spell damage / LUCID spell attack /
-// SOULTHIRST spell vamp) gates harder, all three the same way: full casters
-// only (wizard/druid/bard) AND caster bases only (`casterGearOnly` — the War
-// Lute, orbs, robes). Never on ordinary arms, and never wizard-locked away
-// from the druid's or bard's orb.
+// SOULTHIRST spell vamp) gates harder: full casters only (wizard/druid/bard)
+// AND caster bases only (`casterGearOnly`: the War Lute, orbs, robes). Never on
+// ordinary arms, and never wizard-locked away from the druid's or bard's orb.
 
 const ARCANE: Affix = AffixSchema.parse({
   id: 'arcane',
@@ -179,7 +178,8 @@ const LUCID: Affix = AffixSchema.parse({
   namePart: { kind: 'suffix', word: 'of Lucidity' },
   effect: '+1 to spell attack rolls.',
   appliesTo: ['weapon', 'armor'],
-  classGate: [...FULL_CASTER_CLASS_IDS],
+  // No druid spell rolls to hit.
+  classGate: ['wizard', 'bard'],
   casterGearOnly: true,
   modifiers: { spellAttackBonus: 1 },
 });
@@ -322,6 +322,8 @@ const PAIRED: Affix = AffixSchema.parse({
   namePart: { kind: 'suffix', word: 'of the Twin Blade' },
   effect: '+3 damage on each off-hand swing (dual wield only).',
   appliesTo: ['accessory'],
+  // The classes with a school that teaches dual wielding.
+  classGate: ['fighter', 'rogue', 'barbarian', 'ranger'],
   modifiers: { offHandDamageBonus: 3 },
 });
 

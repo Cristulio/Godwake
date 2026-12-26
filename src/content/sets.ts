@@ -1077,14 +1077,18 @@ export function setProgress(set: GearSet, activeIds: readonly string[]): number 
  * (engine/items/setGear.equippedSetMods → characterAffixMods), folding each entry
  * into the shared affix pipeline so the effects ride every channel the engine
  * already reads. The pieces' base stats + `+N` enhancement ride the normal
- * equipment path instead.
+ * equipment path instead. `wornIds` counts toward the bonuses when it is wider
+ * than `ids` (a set weapon resting in the other hand).
  */
-export function aggregateSetEffects(ids: readonly string[]): AffixModifiers[] {
+export function aggregateSetEffects(
+  ids: readonly string[],
+  wornIds: readonly string[] = ids,
+): AffixModifiers[] {
   const out: AffixModifiers[] = [];
   for (const id of ids) {
     const piece = PIECE_BY_ID.get(id);
     if (piece) out.push(piece.effects);
   }
-  out.push(...computeSetBonuses(ids));
+  out.push(...computeSetBonuses(wornIds));
   return out;
 }
