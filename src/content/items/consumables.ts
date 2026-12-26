@@ -9,8 +9,7 @@ export const POTION_OF_HEALING: Consumable = ConsumableSchema.parse({
   cost: 50,
   rarity: 'common',
   actionCost: 'bonus',
-  description:
-    'A small glass vial of red-gold liquid. Restores 2d4+2 hit points. Smells faintly of cinnamon and iron. Quaffed in a heartbeat — a bonus action.',
+  description: 'Heals 2d4+2 HP. Bonus action. Tastes of cinnamon and iron.',
 });
 
 export const POTION_OF_GREATER_HEALING: Consumable = ConsumableSchema.parse({
@@ -22,8 +21,7 @@ export const POTION_OF_GREATER_HEALING: Consumable = ConsumableSchema.parse({
   cost: 150,
   rarity: 'uncommon',
   actionCost: 'bonus',
-  description:
-    'A larger vial than the common draught — the red is deeper, almost black, and it carries the faint scent of cloves. Restores 4d4+4 hit points. A swift draught — a bonus action.',
+  description: 'Heals 4d4+4 HP. Bonus action. Smells of cloves.',
 });
 
 export const ANTITOXIN: Consumable = ConsumableSchema.parse({
@@ -34,8 +32,7 @@ export const ANTITOXIN: Consumable = ConsumableSchema.parse({
   cost: 50,
   rarity: 'common',
   actionCost: 'bonus',
-  description:
-    'A flat-tasting tincture in a clay phial. Drink to shrug off poison damage for the rest of this combat. Tastes of chalk and bitterness. Downed in a heartbeat — a bonus action.',
+  description: 'No poison damage until the fight ends. Bonus action. Tastes of chalk.',
 });
 
 export const POTION_OF_HEROISM: Consumable = ConsumableSchema.parse({
@@ -49,8 +46,7 @@ export const POTION_OF_HEROISM: Consumable = ConsumableSchema.parse({
   cost: 180,
   rarity: 'uncommon',
   actionCost: 'bonus',
-  description:
-    'A pale gold tonic that smells of beaten copper and pipe-smoke. It mends slow — a first thin warmth as it goes down, then the blood keeps knitting on its own over the moments that follow as the draught settles deep. Sipped, not slammed — a bonus action.',
+  description: 'Heals 1d4+2 HP now and 1d6+3 HP at the start of your next 2 turns. Bonus action.',
 });
 
 // ---------------------------------------------------------------------------
@@ -68,8 +64,7 @@ export const POTION_OF_SUPERIOR_HEALING: Consumable = ConsumableSchema.parse({
   cost: 400,
   rarity: 'rare',
   actionCost: 'bonus',
-  description:
-    'A heavy crystal flask, its red so dark it drinks the light. Restores half of your maximum hit points, however mighty you have grown. Down in one burning swallow — a bonus action.',
+  description: 'Heals 50% of your max HP. Bonus action. It burns going down.',
 });
 
 export const POTION_OF_VIGOR: Consumable = ConsumableSchema.parse({
@@ -82,8 +77,7 @@ export const POTION_OF_VIGOR: Consumable = ConsumableSchema.parse({
   cost: 800,
   rarity: 'very-rare',
   actionCost: 'bonus',
-  description:
-    'Gold-shot crimson that hums against the glass like a held breath. Restores half of your maximum hit points and girds you past whole — a quarter again as temporary vigor. The deep-delve answer when the dark closes in. One swallow — a bonus action.',
+  description: 'Heals 50% of your max HP and gives 25% of it as temporary HP. Bonus action.',
 });
 
 export const ELIXIR_OF_IRON: Consumable = ConsumableSchema.parse({
@@ -96,7 +90,7 @@ export const ELIXIR_OF_IRON: Consumable = ConsumableSchema.parse({
   rarity: 'rare',
   actionCost: 'bonus',
   description:
-    'Grey metal suspended in oil, cold all the way down. Your skin takes the temper of forged iron: every blow that lands this combat strikes 3 lighter. Swallowed in a heartbeat — a bonus action.',
+    'Take 3 less damage from each hit until the fight ends. Bonus action. Tastes like a coin.',
 });
 
 export const OIL_OF_SHARPNESS: Consumable = ConsumableSchema.parse({
@@ -109,8 +103,7 @@ export const OIL_OF_SHARPNESS: Consumable = ConsumableSchema.parse({
   cost: 600,
   rarity: 'rare',
   actionCost: 'bonus',
-  description:
-    'A thin black oil that beads off the edge without ever quite falling. Worked along the wielded weapon it bites surer and deeper — +2 to hit and +2 damage for the rest of this combat. Applied in a practiced stroke — a bonus action.',
+  description: '+2 to weapon attack rolls and +2 weapon damage until the fight ends. Bonus action.',
 });
 
 export const ALL_CONSUMABLES: Consumable[] = [

@@ -343,23 +343,12 @@ describe('es/items.json rolled-loot completeness', () => {
 });
 
 describe('es/legendaries.json + es/relicSlots.json completeness', () => {
-  // BG2-canonical proper nouns kept verbatim in both locales (no `name` overlay).
-  const PROPER_NOUN_RELICS = new Set([
-    'crom-faeyr',
-    'robe-of-vecna',
-    'ring-of-gaxx',
-    'carsomyr',
-    'blackrazor',
-    'staff-of-the-magi',
-  ]);
-
-  it('every relic has a Spanish flavor + effect (and a name unless a proper noun)', () => {
+  it('every relic has a Spanish name + flavor + effect', () => {
     const missing: string[] = [];
     for (const relic of LEGENDARIES) {
       if (!covered(legendaries[relic.id], 'flavor')) missing.push(`${relic.id}.flavor`);
       if (!covered(legendaries[relic.id], 'effect')) missing.push(`${relic.id}.effect`);
-      if (!PROPER_NOUN_RELICS.has(relic.id) && !covered(legendaries[relic.id], 'name'))
-        missing.push(`${relic.id}.name`);
+      if (!covered(legendaries[relic.id], 'name')) missing.push(`${relic.id}.name`);
     }
     expect(missing, `missing legendary overlays: ${missing.join(', ')}`).toEqual([]);
   });
