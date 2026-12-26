@@ -6,6 +6,9 @@ import { withResetActionEconomy } from '../character/actions';
 import { useActionSurge } from './actionSurge';
 import { applyDamage, evaluateCombatEnd, monsterAttack, playerAttack } from './attack';
 import { applyParalyze, lockOutActionEconomy } from './holdPerson';
+import { useMartialDefense } from './martialResource';
+import { useStunningStrike } from './monk';
+import { useDivineSmite } from './paladin';
 import { useRage } from './rage';
 import { endTurn, hasRemainingTurnPlay } from './turn';
 
@@ -18,6 +21,21 @@ describe('who may act', () => {
     const after = useActionSurge({ character, state: fight.state });
     expect(after.character).toBe(character);
     expect(hasRemainingTurnPlay(character, fight.state)).toBe(false);
+  });
+
+  it('a held hero cannot brace, arm a stunning blow or ready a smite', () => {
+    for (const [classId, use] of [
+      ['barbarian', useMartialDefense],
+      ['ranger', useMartialDefense],
+      ['monk', useStunningStrike],
+      ['paladin', useDivineSmite],
+    ] as const) {
+      const fight = openFight(makeHero(classId, 6), ['fire-giant']);
+      const free = use({ state: fight.state, character: fight.character });
+      expect(free.character, classId).not.toBe(fight.character);
+      const character = lockOutActionEconomy(applyParalyze(fight.character, held));
+      expect(use({ state: fight.state, character }).character, classId).toBe(character);
+    }
   });
 
   it('a swing needs an action, or a bonus swing already paid for', () => {

@@ -141,6 +141,7 @@ export function useDivineSmite(ctx: PaladinContext): CombatActionResult {
   if (!isPaladin(character)) return combatResult(state, character);
   if (!characterHasMechanic(character, 'divine-smite')) return combatResult(state, character);
   if (character.smiteArmed === true) return combatResult(state, character);
+  if (character.actionEconomy.actionUsed) return combatResult(state, character);
   if (!paladinHasSmiteSlot(character)) return combatResult(state, character);
 
   const nextCharacter: Character = { ...character, smiteArmed: true };
