@@ -1,390 +1,384 @@
 {
   "pilgrims-boots": {
-    "name": "Botas del Peregrino",
-    "flavor": "Los druidas regalan al alma despierta un par de botas de cuero crudo antes del camino. La primera milla enseña a la espalda. La centésima la endurece.",
-    "effect": "+{n} de PG máximo."
+    "name": "Botas de peregrino",
+    "flavor": "Buen cuero, ya domado por otros pies.",
+    "effect": "+{n} PG máximos."
   },
   "iron-will": {
-    "name": "Voluntad de Hierro",
-    "flavor": "El Manantial tira más hondo esta vez. Despiertas con un aliento que antes no tenías. Tome lo que tome el amo, el alma conserva un poco más.",
-    "effect": "+5 de PG máximo."
+    "name": "Voluntad de hierro",
+    "flavor": "Saliste del agua con rabia. Ayuda.",
+    "effect": "+5 PG máximos."
   },
   "mantle-of-the-wakened": {
-    "name": "Manto del Despierto",
-    "flavor": "El Manantial guarda algo — un puñado de la vida vieja cosido en la costura de la nueva. La carne recuerda heridas que aún no ha recibido.",
-    "effect": "+{n} de PG máximo."
+    "name": "Manto del despertar",
+    "flavor": "Los druidas te envuelven en él antes de que dejes de toser.",
+    "effect": "+{n} PG máximos."
   },
   "hardier-soul": {
-    "name": "Alma más Recia",
-    "flavor": "La marca de Atlas impresa bajo el corazón. Cuando el cuerpo se quiebra, el alma recuerda que aún puede alzarse una vez más.",
+    "name": "Alma dura",
+    "flavor": "Tienes una marca sobre el corazón. Atlas se la deja a quienes piensa volver a levantar.",
     "effect": {
-      "one": "+{n} carga de estabilización por descenso (una auto-estabilización gratuita al caer abatido).",
-      "other": "+{n} cargas de estabilización por descenso (una auto-estabilización gratuita al caer abatido)."
+      "one": "{n} vez más por incursión, un golpe mortal te deja con 1 PG.",
+      "other": "{n} veces más por incursión, un golpe mortal te deja con 1 PG."
     }
   },
   "cloak-of-the-grove": {
     "name": "Capa de la Arboleda",
-    "flavor": "Seda de araña entretejida con frondas de helecho y la ceniza del fuego del último invierno. Se mueve cuando ningún viento la roza.",
+    "flavor": "Seda de araña y helecho. Se mueve cuando no hay viento.",
     "effect": "+{n} a la CA."
   },
   "wellspring-depths": {
-    "name": "Hondura del Manantial",
-    "flavor": "El estanque solo muestra su fondo a un alma que ha recorrido el camino entero y ha vuelto. Lo que da ahora, antes no podía darlo.",
-    "effect": "+{n} de PG máximo.",
-    "unlockLabel": "Completa la cadena para desbloquear."
+    "name": "Agua honda",
+    "flavor": "Ya viste todo el camino. Ahora el estanque te deja bajar un poco más.",
+    "effect": "+{n} PG máximos.",
+    "unlockLabel": "Termina el juego una vez para desbloquearlo."
   },
   "first-cut": {
-    "name": "Primer Tajo",
-    "flavor": "Un hilo rojo atado a la muñeca. La mano que guía se mueve medio aliento antes que las demás.",
-    "effect": "+{n} de daño en el primer ataque de cada combate."
+    "name": "Primer tajo",
+    "flavor": "Un hilo rojo atado a la muñeca. Esa mano siempre se adelanta un poco.",
+    "effect": "+{n} de daño en tu primer ataque de cada pelea."
   },
   "bleed-out": {
-    "name": "Desangrado",
-    "flavor": "Una pluma de búho prendida a tu cuello por una niña que no quiso hablar. Las cosas heridas se inclinan hacia ti, y tú hacia ellas.",
-    "effect": "+{n} de daño contra objetivos heridos (PG a la mitad o menos)."
+    "name": "Pluma de búho",
+    "flavor": "Una niña te la prendió al cuello y no quiso decir por qué. Los búhos oyen de lejos a los heridos.",
+    "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   },
   "fellfast-strike": {
-    "name": "Golpe Aciago",
-    "flavor": "Una esquirla de hueso de halcón engastada en el pomo. Cuando el golpe acierta, el hueso zumba y la herida cala más hondo de lo que el acero debería alcanzar.",
-    "effect": "+{n} de daño en los golpes críticos."
+    "name": "Pomo de hueso",
+    "flavor": "Una astilla de hueso de halcón en la empuñadura. Zumba cuando pegas bien.",
+    "effect": "+{n} de daño en cada crítico con arma."
   },
   "whetstone-resolve": {
-    "name": "Temple de Amoladera",
-    "flavor": "Una piedra del tamaño de tu pulgar, grasienta de aceite viejo y sangre más vieja. El filo que te da no se mella.",
-    "effect": "+{n} de daño en todos los golpes con arma."
+    "name": "Piedra de afilar",
+    "flavor": "Del tamaño de tu pulgar y negra de grasa vieja. Cerca de ella nada pierde el filo.",
+    "effect": "+{n} de daño en cada golpe con arma."
   },
   "heirloom-blade": {
-    "name": "Hoja Heredada",
-    "flavor": "Una hoja depositada sobre las piedras del Manantial la noche de tu última muerte. La empuñadura ha sido pulida por otra mano.",
-    "effect": "+{n} a todas las tiradas de ataque."
+    "name": "Hoja heredada",
+    "flavor": "La dejaron sobre las piedras la noche en que moriste. Alguien gastó la empuñadura antes que tú.",
+    "effect": "+{n} para acertar con armas."
   },
   "killers-eye": {
-    "name": "Ojo del Asesino",
-    "flavor": "Un collar de dientes de lobo. Los druidas no dirán cuál de los hijos del Manantial lo perdió. Tu ojo se aguza antes de que sepas por qué.",
-    "effect": "Crítico con {lo}-20 en vez de solo 20 (rango de crítico +{n})."
+    "name": "Ojo asesino",
+    "flavor": "Un collar de dientes de lobo. Los druidas no dicen de quién era.",
+    "effect": "Tus críticos empiezan antes: {lo}-20 en vez de solo 20."
   },
   "crown-of-the-returned": {
-    "name": "Corona del Retornado",
-    "flavor": "Forjada de la ceniza de cadenas superadas. Solo un alma que la rueda ha traído de vuelta una y otra vez puede portarla sin arder.",
-    "effect": "+{n} a todas las tiradas de ataque y de ataque con conjuro.",
-    "unlockLabel": "Alcanza la Ascensión 3 para desbloquear."
+    "name": "Corona de ceniza",
+    "flavor": "Hecha con la ceniza de todo lo que ya venciste. Sigue tibia.",
+    "effect": "+{n} para acertar con armas y conjuros.",
+    "unlockLabel": "Se desbloquea en Ascensión 3."
   },
   "quartermasters-stipend": {
-    "name": "Estipendio del Intendente",
-    "flavor": "Un vale doblado, sellado con cera verde. Preséntalo al superar un capítulo y la Arboleda te reembolsará, por una contabilidad que solo ellos llevan.",
-    "effect": "Ganas +{n} de oro × el número del capítulo cada vez que cae un jefe de capítulo (el Cap. 1 paga {n}; el 14, catorce veces más)."
+    "name": "Paga del intendente",
+    "flavor": "Un papel sellado con cera verde. Cuanto más lejos de casa lo muestras, más te pagan.",
+    "effect": "Al vencer al jefe de un capítulo, ganas {n} de oro multiplicado por el número del capítulo."
   },
   "shrine-tithe": {
-    "name": "Diezmo del Altar",
-    "flavor": "La Arboleda te devuelve un diezmo en cada altar — moneda por moneda, sangre por sangre. No es generosidad. Es contabilidad.",
-    "effect": "Gana +{n} de oro en cada sala de altar visitada."
+    "name": "Diezmo del altar",
+    "flavor": "Por una vez, el templo te paga a ti.",
+    "effect": "+{n} de oro en cada altar."
   },
   "coin-in-pocket": {
-    "name": "Moneda en el Bolsillo",
-    "flavor": "Los guardianes de la Arboleda deslizan unas monedas de cobre en el dobladillo de tu abrigo cada vez que el Manantial te libera — y le pasan otra bolsa al intendente por los capítulos que superas.",
-    "effect": "Comienza cada descenso con +{n1} de oro, y gana +{n2} de oro cada vez que cae un jefe de capítulo."
+    "name": "Monedas sueltas",
+    "flavor": "Los druidas te cosen unas monedas en el dobladillo. Tintineas al correr.",
+    "effect": "Empiezas cada incursión con +{n1} de oro, y ganas {n2} más por cada jefe de capítulo que venzas."
   },
   "mielikki-cache": {
-    "name": "Alijo de Mielikki",
-    "flavor": "Un frasco taponado con cera y el sigilo de la Dama. Sabe a savia de pino y lluvia de verano.",
+    "name": "Reserva de Mielikki",
+    "flavor": "Sellada con cera. Sabe a resina de pino y a lluvia de verano.",
     "effect": {
-      "one": "Comienza cada descenso con +{n} Poción de Curación.",
-      "other": "Comienza cada descenso con +{n} Pociones de Curación."
+      "one": "Empiezas cada incursión con {n} poción de curación.",
+      "other": "Empiezas cada incursión con {n} pociones de curación."
     }
   },
   "wider-pantheon": {
-    "name": "Panteón más Amplio",
-    "flavor": "Mielikki asiente a sus parientes, y ellos escuchan. En cada altar hablan más voces — y se te ofrece una elección más amplia.",
-    "effect": "Los altares ofrecen {n} bendiciones a elegir (en vez de 3)."
+    "name": "Más dioses",
+    "flavor": "Mielikki habló con sus primos. Ahora todos quieren participar.",
+    "effect": "Los altares te ofrecen {n} bendiciones a elegir en vez de 3."
   },
   "pilgrims-step": {
-    "name": "Paso del Peregrino",
-    "flavor": "Despiertas del Manantial con un dios ya murmurando en tu hombro. El camino empieza bendecido.",
+    "name": "Paso de peregrino",
+    "flavor": "Despiertas y un dios ya te está hablando. Ni siquiera te pusiste de pie.",
     "effect": {
-      "one": "Comienza cada descenso con {n} bendición de altar al azar ya en tu poder.",
-      "other": "Comienza cada descenso con {n} bendiciones de altar al azar ya en tu poder."
+      "one": "Empiezas cada incursión con {n} bendición al azar.",
+      "other": "Empiezas cada incursión con {n} bendiciones al azar."
     }
   },
   "tymoras-wager": {
     "name": "Apuesta de Tique",
-    "flavor": "Una moneda de cobre puesta en tu palma por una sacerdotisa risueña. Cara, vives. Cruz, vuelves a vivir. Nunca te deja ver el resultado.",
+    "flavor": "Una sacerdotisa lanza un cobre, se ríe y no te muestra el resultado.",
     "effect": {
-      "one": "Comienza cada descenso pudiendo repetir +{n} ataque fallado.",
-      "other": "Comienza cada descenso pudiendo repetir +{n} ataques fallados."
+      "one": "{n} vez por incursión, repites un ataque con arma que falló.",
+      "other": "{n} veces por incursión, repites un ataque con arma que falló."
     }
   },
   "soul-marrow": {
-    "name": "Médula del Alma",
-    "flavor": "Las marcas de perdición muerden más hondo ahora, y el Manantial bebe más hondo con ellas. Lo que daña tu alma agranda su retorno.",
-    "effect": "Cada rareza de perdición que portes gana un +{n}% extra de renombre además de la marca del alma."
+    "name": "Médula del alma",
+    "flavor": "Los druidas dicen que un alma que duele vale más. Lo dicen con cariño.",
+    "effect": "+{n}% de renombre por cada maldición que lleves, además de la marca del alma."
   },
   "wheelturner": {
-    "name": "Volvedor de la Rueda",
-    "flavor": "Una vieja druida posa la mano sobre tu pecho y solo dice: «Un hilo brillante que la rueda no cortará». La primera bendición de tu alma sobrevive al giro — las maldiciones se las deja a la rueda.",
-    "effect": "Al reencarnar, tu primera rareza-don se traslada a la nueva vida (las perdiciones se quedan atrás; la ranura restante se vuelve a tirar)."
+    "name": "Hilo brillante",
+    "flavor": "Una vieja druida te ata algo al alma y te dice que no tires de él.",
+    "effect": "Tu primer don te acompaña a la próxima vida. Las demás rarezas se sortean de nuevo."
   },
   "wheel-quickened": {
-    "name": "La Rueda, Acelerada",
-    "flavor": "La Arboleda le enseña a tu alma a inclinarse en el giro. El mundo está dispuesto a apresurarse — para quienes le han pagado su peaje al camino.",
-    "effect": "Desbloquea la velocidad de juego ×2 — el combate, los dados y el viaje se apresuran cuando lo pides."
+    "name": "Rueda rápida",
+    "flavor": "Una vieja druida le da cuerda al día, y empieza a ir más rápido.",
+    "effect": "Desbloquea la velocidad ×2 en peleas, dados y viajes."
   },
   "wheel-unbound": {
-    "name": "La Rueda, Desatada",
-    "flavor": "La vieja druida desengancha algo detrás de las horas, y el camino se vuelve borroso. Recórrelo al esprint — la rueda lleva la cuenta igualmente.",
-    "effect": "Desbloquea la velocidad de juego ×4 — el camino a toda carrera."
+    "name": "Rueda suelta",
+    "flavor": "Le quita un perno a la rueda. Agárrate de algo.",
+    "effect": "Desbloquea la velocidad ×4 en peleas, dados y viajes."
   },
   "wellspring-vigil": {
     "name": "Vigilia del Manantial",
-    "flavor": "El círculo de Mielikki mantiene una vigilia mientras duermes. Te adentras en la oscuridad con el segundo aliento ya tomado — y un tercero, y un cuarto.",
+    "flavor": "Los druidas pasan la noche respirando por ti. Te llevas un poco.",
     "effect": {
-      "one": "+{n} carga adicional de Segundo Aliento por descenso.",
-      "other": "+{n} cargas adicionales de Segundo Aliento por descenso."
+      "one": "+{n} Segundo aliento por incursión.",
+      "other": "+{n} usos de Segundo aliento por incursión."
     }
   },
   "shadowstep": {
-    "name": "Paso Sombrío",
-    "flavor": "La bendición de la Madre Vigilante — la sombra aprende tu paso antes de que lo des.",
+    "name": "Paso sombrío",
+    "flavor": "Tu sombra aprendió a ir primero y ver si hay peligro.",
     "effect": {
-      "one": "+{n} uso adicional de Acción Astuta por combate.",
-      "other": "+{n} usos adicionales de Acción Astuta por combate."
+      "one": "+{n} Acción astuta por pelea.",
+      "other": "+{n} Acciones astutas por pelea."
     }
   },
   "knife-in-the-dark": {
-    "name": "Cuchillo en la Oscuridad",
-    "flavor": "El otro rostro de Selene — la herida encuentra el camino a casa.",
-    "effect": "+{n}d6 de daño de Ataque Furtivo."
+    "name": "Cuchillo oscuro",
+    "flavor": "Está pintado de negro. Ya lo perdiste dos veces en tu propia mesa.",
+    "effect": "+{n}d6 de daño de Ataque furtivo."
   },
   "arcane-focus": {
-    "name": "Foco Arcano",
-    "flavor": "Un nodo del Manantial asentado tras tu esternón. Los conjuros apuntan un poco más certeros.",
-    "effect": "+{n} a las tiradas de ataque con conjuro."
+    "name": "Foco arcano",
+    "flavor": "Una piedrita del Manantial. Señala las cosas cuando piensas en ellas.",
+    "effect": "+{n} para acertar con conjuros."
   },
   "burning-tongue": {
-    "name": "Lengua Ardiente",
-    "flavor": "Mielikki quema una palabra en el fondo de tu garganta. Cada conjuro sabe más caliente al salir.",
-    "effect": "+{n} de daño a los conjuros."
+    "name": "Lengua ardiente",
+    "flavor": "Mielikki te grabó a fuego una palabra en la garganta. La sopa ya no sabe igual.",
+    "effect": "+{n} de daño en cada conjuro de daño."
   },
   "sigil-of-the-wakened-mind": {
-    "name": "Sigilo de la Mente Despierta",
-    "flavor": "Una vieja druida traza una runa sobre tus ojos. El mundo oye tus palabras más alto.",
-    "effect": "+{n} a la CD de salvación de tus conjuros (los enemigos salvan con más dificultad contra ellos)."
+    "name": "Signo del despertar",
+    "flavor": "Un druida te dibuja una runa sobre los ojos con barro frío. Ahora el mundo te escucha mejor.",
+    "effect": "+{n} a la CD de tus conjuros: cuesta más resistirlos."
   },
   "brutal-scars": {
-    "name": "Cicatrices Brutales",
-    "flavor": "Cada herida que el amo te dio sanó torcida, en algo más duro. Cuando aciertas un golpe certero, las viejas cicatrices se abren con él.",
-    "effect": "+{n} de daño en los golpes críticos."
+    "name": "Cicatrices brutales",
+    "flavor": "Tus viejas heridas cerraron torcidas y duras. Quieren compañía.",
+    "effect": "+{n} de daño en cada crítico con arma."
   },
   "reckless-eye": {
-    "name": "Ojo Temerario",
-    "flavor": "Dejaste de proteger los huecos. Lanzando el cuerpo abierto, ves la muerte que los cautos nunca verán.",
-    "effect": "Crítico con {lo}-20 en vez de solo 20 (rango de crítico +{n})."
+    "name": "Ojo temerario",
+    "flavor": "Cuando dejas de cuidarte, te quedan libres las dos manos.",
+    "effect": "Tus críticos empiezan antes: {lo}-20 en vez de solo 20."
   },
   "first-arrow": {
-    "name": "Primera Flecha",
-    "flavor": "La flecha se suelta antes de que el enemigo tenga nombre. El Manantial mantiene firme tu mano de tiro en cada vida.",
-    "effect": "+{n} de daño en el primer ataque de cada combate."
+    "name": "Primera flecha",
+    "flavor": "Ya está en el aire antes de que nadie pregunte quién eres.",
+    "effect": "+{n} de daño en tu primer ataque de cada pelea."
   },
   "colossus-slayer": {
-    "name": "Matacolosos",
-    "flavor": "Aprendiste qué hilo, al tirar de él, deshace todo el tapiz. Los que sangran nunca duran mucho bajo tu mirada.",
-    "effect": "+{n} de daño contra objetivos heridos (PG a la mitad o menos)."
+    "name": "Rastro de sangre",
+    "flavor": "Vas detrás del que cojea. No es nada personal.",
+    "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   },
   "primal-reservoir": {
-    "name": "Reserva Primigenia",
-    "flavor": "El Manantial se remansa más hondo en un alma que ya ha vestido pelaje y pluma. La bestia interior responde con más prontitud ahora — y más a menudo.",
+    "name": "Reserva primigenia",
+    "flavor": "El oso que llevas dentro ya duerme con un ojo abierto.",
     "effect": {
-      "one": "+{n} uso de Forma Salvaje por combate.",
-      "other": "+{n} usos de Forma Salvaje por combate."
+      "one": "+{n} Forma salvaje por pelea.",
+      "other": "+{n} Formas salvajes por pelea."
     }
   },
   "verdant-wrath": {
-    "name": "Ira Verdeante",
-    "flavor": "La ira de Mielikki es la del bosque — lenta en despertar, y ruinosa una vez encendida. Tus conjuros llevan algo de esa vieja furia verde a cada vida.",
-    "effect": "+{n} de daño a los conjuros."
+    "name": "Ira verde",
+    "flavor": "Los bosques tardan en enojarse. Este ya llegó.",
+    "effect": "+{n} de daño en cada conjuro de daño."
   },
   "deep-roots": {
-    "name": "Raíces Profundas",
-    "flavor": "Tu alma echa raíces más allá del fondo del Manantial, hasta el agua quieta de debajo. De ella tomas un aliento más de la Urdimbre del que el cuerpo recibió.",
+    "name": "Raíces hondas",
+    "flavor": "Duermes con los pies en el estanque. Por la mañana no tienes sed.",
     "effect": {
-      "one": "+{n} espacio de conjuro de primer nivel por descenso.",
-      "other": "+{n} espacios de conjuro de primer nivel por descenso."
+      "one": "+{n} espacio de nivel 1 por descanso.",
+      "other": "+{n} espacios de nivel 1 por descanso."
     }
   },
   "brimming-well": {
-    "name": "Pozo Rebosante",
-    "flavor": "Los maestros enseñaron al cuerpo a contener el aliento. El Manantial enseña al alma a contener más. Tu Ki rebosa más allá de la antigua medida.",
-    "effect": {
-      "one": "+{n} punto de Ki máximo por combate.",
-      "other": "+{n} puntos de Ki máximo por combate."
-    }
+    "name": "Pozo lleno",
+    "flavor": "Aguantas la respiración hasta que los demás se aburren.",
+    "effect": "+{n} de Ki máximo."
   },
   "pressure-points": {
-    "name": "Puntos de Presión",
-    "flavor": "Una mano vieja guía la tuya a los lugares donde la vida corre fina bajo la piel. Cuando el golpe acierta, el cuerpo olvida por un momento cómo mantenerse en pie.",
-    "effect": "+{n} de daño en los golpes críticos."
+    "name": "Puntos de presión",
+    "flavor": "Un viejo monje te puso un dedo en el cuello y dormiste dos días. Después te enseñó dónde.",
+    "effect": "+{n} de daño en cada crítico con arma."
   },
   "wellspring-of-mysteries": {
-    "name": "Manantial de Misterios",
-    "flavor": "El Manantial guarda una página que los maestros nunca escribieron — un pliegue de la Urdimbre cosido en el alma, tuyo para gastar y hallar esperando de nuevo.",
+    "name": "Página en blanco",
+    "flavor": "Arrancada de un libro que nadie escribió todavía. Cada mañana se llena sola.",
     "effect": {
-      "one": "+{n} espacio de conjuro de primer nivel por descenso.",
-      "other": "+{n} espacios de conjuro de primer nivel por descenso."
+      "one": "+{n} espacio de nivel 1 por descanso.",
+      "other": "+{n} espacios de nivel 1 por descanso."
     }
   },
   "tactician-reserve": {
-    "name": "Reserva del Táctico",
-    "flavor": "Los viejos soldados lo grababan en la médula: guarda siempre un golpe en reserva, uno más de los que el enemigo cuenta. El pozo de Temple se asienta una medida más hondo ahora.",
-    "effect": {
-      "one": "+{n} punto a tu reserva de Temple.",
-      "other": "+{n} puntos a tu reserva de Temple."
-    }
+    "name": "Reserva del táctico",
+    "flavor": "Guarda siempre un golpe más de los que esperan. Te lo enseñó un viejo sargento, casi siempre a golpes.",
+    "effect": "+{n} de Temple al empezar cada pelea."
   },
   "drilled-opening": {
-    "name": "Apertura Adiestrada",
-    "flavor": "Diez mil repeticiones del mismo primer paso. Cuando la línea se rompe, tu hoja ya está donde estará el hueco.",
-    "effect": "+{n} de daño en el primer ataque de cada combate."
+    "name": "Primer paso",
+    "flavor": "El mismo primer paso, diez mil veces. Tus rodillas lo odian, pero funciona.",
+    "effect": "+{n} de daño en tu primer ataque de cada pelea."
   },
   "tempered-edge": {
-    "name": "Filo Templado",
-    "flavor": "El acero de un soldado solo vale lo que la mano que lo mantiene afilado. El tuyo nunca va al combate mellado.",
-    "effect": "+{n} de daño en todos los golpes con arma."
+    "name": "Filo templado",
+    "flavor": "Afilas el arma todas las noches, aunque te mueras de sueño. Aunque te mueras.",
+    "effect": "+{n} de daño en cada golpe con arma."
   },
   "executioners-cut": {
-    "name": "Tajo del Verdugo",
-    "flavor": "Aprendiste dónde cede la juntura de la armadura y dónde termina el hombre debajo. Cuando el golpe acierta, lo atraviesa entero.",
-    "effect": "+{n} de daño en los golpes críticos."
+    "name": "Tajo de verdugo",
+    "flavor": "Sabes dónde tiene las costuras una armadura.",
+    "effect": "+{n} de daño en cada crítico con arma."
   },
   "opening-feint": {
-    "name": "Finta de Apertura",
-    "flavor": "Un quiebro de la mano torpe, una mirada al lado equivocado — el blanco se compromete, y el primer tajo ya se desliza por donde la guardia no está.",
-    "effect": "+{n} de daño en el primer ataque de cada combate."
+    "name": "Finta inicial",
+    "flavor": "Miras a la izquierda. Miran a la izquierda. Siempre funciona.",
+    "effect": "+{n} de daño en tu primer ataque de cada pelea."
   },
   "throat-finder": {
-    "name": "Hallagargantas",
-    "flavor": "La Madre Vigilante le enseña a la hoja dónde habita el aliento. Una cosa herida tiene menos sitios donde esconderlo.",
-    "effect": "+{n} de daño contra objetivos heridos (PG a la mitad o menos)."
+    "name": "Buscagargantas",
+    "flavor": "Los heridos se olvidan de bajar el mentón.",
+    "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   },
   "cat-feet": {
-    "name": "Pies de Gato",
-    "flavor": "Dejaste de estar donde cae el golpe hace mucho tiempo. La sombra mantiene medio paso entre tu piel y el acero.",
+    "name": "Pies de gato",
+    "flavor": "Hace años que no estás donde cae el golpe.",
     "effect": "+{n} a la CA."
   },
   "unbroken-hide": {
-    "name": "Pellejo Indómito",
-    "flavor": "El frío de los altos pasos te curtió como cuero. Los golpes que abrirían a otro hombre solo retumban contra tu vieja carne dura.",
-    "effect": "+{n} de PG máximo."
+    "name": "Pellejo duro",
+    "flavor": "Los inviernos de la montaña te curtieron. Crujes un poco al agacharte.",
+    "effect": "+{n} PG máximos."
   },
   "blood-frenzy": {
-    "name": "Frenesí de Sangre",
-    "flavor": "El olor de una herida —tuya o de ellos— remueve algo en ti. Un enemigo que sangra no es presa que huye. Es presa que ya es tuya.",
-    "effect": "+{n} de daño contra objetivos heridos (PG a la mitad o menos)."
+    "name": "Frenesí de sangre",
+    "flavor": "Hueles sangre y dejas de oír todo lo demás.",
+    "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   },
   "thundering-arm": {
-    "name": "Brazo Atronador",
-    "flavor": "Cada vida que el Manantial devuelve deja el mandoble un poco más pesado — un peso que la rueda olvida llevarse con lo demás.",
-    "effect": "+{n} de daño en todos los golpes con arma."
+    "name": "Brazo de trueno",
+    "flavor": "En cada vida el brazo te vuelve un poco más pesado. Las puertas empiezan a preocuparse.",
+    "effect": "+{n} de daño en cada golpe con arma."
   },
   "hunters-eye": {
-    "name": "Ojo del Cazador",
-    "flavor": "Lees a la presa antes de que sepa que es presa — la pata favorita, el lado ciego, el aliento que contiene. El disparo va donde está el fallo.",
-    "effect": "+{n} a todas las tiradas de ataque."
+    "name": "Ojo de cazador",
+    "flavor": "Ves qué pierna cuidan antes de que den un paso.",
+    "effect": "+{n} para acertar con armas."
   },
   "barbed-broadhead": {
-    "name": "Punta Dentada",
-    "flavor": "La punta de un cazador se talla para enganchar al salir, no al entrar. Cuando golpea el corazón de la cosa, se lleva el corazón con ella.",
-    "effect": "+{n} de daño en los golpes críticos."
+    "name": "Punta dentada",
+    "flavor": "Entra fácil. Salir es otra cosa.",
+    "effect": "+{n} de daño en cada crítico con arma."
   },
   "wilds-patience": {
-    "name": "Paciencia de lo Salvaje",
-    "flavor": "Aprendiste la lección más larga de la caza del lobo y del halcón que aguarda: el que más resiste es el que come. El camino ya no te desgasta tan deprisa.",
-    "effect": "+{n} de PG máximo."
+    "name": "Paciencia de lobo",
+    "flavor": "Una vez esperaste tres días a un ciervo. Un camino largo no te asusta.",
+    "effect": "+{n} PG máximos."
   },
   "storms-eye": {
-    "name": "Ojo de la Tormenta",
-    "flavor": "Lo salvaje no apunta — simplemente halla el hueco, como el agua halla la grieta. Tus llamamientos golpean donde ninguna salvaguarda resiste.",
-    "effect": "+{n} a la CD de salvación de tus conjuros (los enemigos salvan con más dificultad contra ellos)."
+    "name": "Ojo del temporal",
+    "flavor": "La lluvia siempre encuentra la gotera. Tus conjuros también.",
+    "effect": "+{n} a la CD de tus conjuros: cuesta más resistirlos."
   },
   "thornbound-husk": {
-    "name": "Cáscara de Espino",
-    "flavor": "La corteza se cierra sobre el alma allí donde antaño cayó el látigo del amo. Despiertas cada vida envuelto en un poco más de la vieja madera paciente.",
-    "effect": "+{n} de PG máximo."
+    "name": "Cáscara de espino",
+    "flavor": "Despiertas con corteza en los nudillos. Pica, pero frena cuchillos.",
+    "effect": "+{n} PG máximos."
   },
   "opening-palm": {
-    "name": "Palma de Apertura",
-    "flavor": "La primera forma que enseñan los maestros y la última que alguien desaprende: golpear antes de tomar el aliento. El golpe inicial carga con el peso de toda la quietud que lo precede.",
-    "effect": "+{n} de daño en el primer ataque de cada combate."
+    "name": "Palma inicial",
+    "flavor": "El primer movimiento que te enseñan, y el último que dejas de practicar.",
+    "effect": "+{n} de daño en tu primer ataque de cada pelea."
   },
   "flowing-water": {
-    "name": "Agua que Fluye",
-    "flavor": "El agua es golpeada mil veces y no guarda cicatriz. Los maestros le enseñaron al cuerpo ese truco; el Manantial se lo enseña al alma.",
+    "name": "Agua que corre",
+    "flavor": "Puedes pegarle a un río todo el día. Al río no le importa.",
     "effect": "+{n} a la CA."
   },
   "crippling-strike": {
-    "name": "Golpe Lisiador",
-    "flavor": "Un golpe al tambaleante, al que sangra, al que ya cae — los maestros lo llamaban piedad, y querían decir lo contrario.",
-    "effect": "+{n} de daño contra objetivos heridos (PG a la mitad o menos)."
+    "name": "Golpe de piedad",
+    "flavor": "Los maestros lo llamaban piedad. Lo decían sonriendo.",
+    "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   },
   "mind-ward": {
-    "name": "Salvaguarda Mental",
-    "flavor": "Un pliegue permanente de la Urdimbre, anudado en la nuca y dejado ahí. Desvía el primer golpe como un aliento contenido desvía un respingo.",
+    "name": "Nudo mental",
+    "flavor": "Un nudito de magia en la nuca. Se aparta antes que tú.",
     "effect": "+{n} a la CA."
   },
   "overchannel": {
-    "name": "Sobrecanalización",
-    "flavor": "Los maestros advierten contra extraer más Urdimbre de la que el conjuro fue tallado para contener. La extrajiste igualmente, y el excedente arde limpio de las palabras.",
-    "effect": "+{n} de daño a los conjuros."
+    "name": "Sobrecarga",
+    "flavor": "Tus maestros decían que nunca echaras tanto. Lo decían desde muy lejos.",
+    "effect": "+{n} de daño en cada conjuro de daño."
   },
   "wellspring-refrain": {
-    "name": "Estribillo del Manantial",
-    "flavor": "Hay una melodía bajo el Manantial que nadie enseñó y todos conocen. Despiertas con un verso más de ella en el pecho, listo para gastar.",
+    "name": "Un verso más",
+    "flavor": "Hay una melodía en el agua. Cada vez despiertas tarareando un verso más.",
     "effect": {
-      "one": "+{n} dado de Inspiración de Bardo por combate.",
-      "other": "+{n} dados de Inspiración de Bardo por combate."
+      "one": "+{n} dado de Inspiración por pelea.",
+      "other": "+{n} dados de Inspiración por pelea."
     }
   },
   "cutting-verse": {
-    "name": "Verso Cortante",
-    "flavor": "Una palabra engastada en la canción que cae como un cuchillo arrojado — la rima que abre una vena que la hoja erró.",
-    "effect": "+{n} de daño a los conjuros."
+    "name": "Verso cortante",
+    "flavor": "Rima con su nombre. Eso no se perdona.",
+    "effect": "+{n} de daño en cada conjuro de daño."
   },
   "piercing-key": {
-    "name": "Tono Penetrante",
-    "flavor": "Hallaste la nota que ninguna salvaguarda está hecha para ignorar. Cantada hacia ella, la voluntad más fuerte se quiebra como una nota sostenida demasiado tiempo.",
-    "effect": "+{n} a la CD de salvación de tus conjuros (los enemigos salvan con más dificultad contra ellos)."
+    "name": "Nota aguda",
+    "flavor": "Una nota muy aguda. Los perros se van de la sala.",
+    "effect": "+{n} a la CD de tus conjuros: cuesta más resistirlos."
   },
   "practiced-hand": {
-    "name": "Mano Diestra",
-    "flavor": "Un intérprete que ha sostenido el estoque tanto como el laúd aprende que ambos son la misma muñeca. La punta va donde canta el ojo.",
-    "effect": "+{n} a las tiradas de ataque y de ataque con conjuro."
+    "name": "Mano entrenada",
+    "flavor": "El estoque y el laúd usan la misma muñeca. No se lo digas a tu profesor de laúd.",
+    "effect": "+{n} para acertar con armas y conjuros."
   },
   "crowd-pleaser": {
-    "name": "Agrada-Multitudes",
-    "flavor": "Un artista aprende pronto a guardar un poco de aliento para el bis. El alma guarda el mismo truco — una medida de vida retenida de la rueda.",
-    "effect": "+{n} de PG máximo."
+    "name": "Favor del público",
+    "flavor": "Siempre guardas aire para el bis. Aquí abajo todavía nadie lo pidió.",
+    "effect": "+{n} PG máximos."
   },
   "deepwell-mercy": {
-    "name": "Piedad del Pozo Hondo",
-    "flavor": "El juramento que prestaste tenía un pozo debajo, y el pozo baja más de lo que los maestros te dejaron alcanzar jamás. El Manantial te muestra su fondo.",
-    "effect": "+{n} de PG a tu reserva de Imposición de Manos por combate."
+    "name": "Piedad profunda",
+    "flavor": "Ahora tienes las manos tibias incluso antes de rezar.",
+    "effect": "+{n} PG en tu reserva de Imposición de manos."
   },
   "radiant-oath": {
-    "name": "Juramento Radiante",
-    "flavor": "El voto no se queda en el corazón donde lo prestaste. Baja por el brazo y sale por la hoja, y la oscuridad se encoge ante su luz.",
-    "effect": "+{n} de daño en todos los golpes con arma."
+    "name": "Juramento radiante",
+    "flavor": "Una vez lo juraste en voz alta. Tu espada estaba escuchando.",
+    "effect": "+{n} de daño en cada golpe con arma."
   },
   "sworn-aim": {
-    "name": "Puntería Jurada",
-    "flavor": "Un golpe asestado bajo juramento no se desvía. La mano que sostiene el voto sostiene con él la línea del golpe.",
-    "effect": "+{n} a todas las tiradas de ataque."
+    "name": "Puntería jurada",
+    "flavor": "Prometiste no fallar. Te tomas en serio las promesas.",
+    "effect": "+{n} para acertar con armas."
   },
   "consecrated-plate": {
-    "name": "Placa Consagrada",
-    "flavor": "Ningún herrero bendijo este acero. El juramento sí — y una placa guardada por un voto desvía un golpe como la herrería nunca pudo.",
+    "name": "Coraza bendita",
+    "flavor": "A Pip lo bendijeron a la vez. Estaba sentado encima.",
     "effect": "+{n} a la CA."
   },
   "avenging-strike": {
-    "name": "Golpe Vengador",
-    "flavor": "Contra el herido y el perverso el juramento se inclina con más fuerza. Lo que ya falla, el voto lo termina.",
-    "effect": "+{n} de daño contra objetivos heridos (PG a la mitad o menos)."
+    "name": "Golpe vengador",
+    "flavor": "No le pegas a nadie en el suelo. Le pegas mientras cae.",
+    "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   }
 }

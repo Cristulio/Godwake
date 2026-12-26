@@ -108,8 +108,7 @@ const RAW: Upgrade[] = [
     id: 'pilgrims-boots',
     category: 'survival',
     name: "Pilgrim's Boots",
-    flavor:
-      'The druids gift the wakened soul a pair of hide-leather boots before the road. The first mile teaches the back. The hundredth thickens it.',
+    flavor: 'Good leather, already broken in by somebody else.',
     effectAtRank: (r) => fx('pilgrims-boots', { n: r * 2 }),
     costForRank: () => 25,
     maxRank: 1,
@@ -120,8 +119,7 @@ const RAW: Upgrade[] = [
     id: 'iron-will',
     category: 'survival',
     name: 'Iron Will',
-    flavor:
-      'The Wellspring pulls deeper this time. You wake with breath you did not have before. Whatever the master takes, the soul keeps a little more.',
+    flavor: 'You came out of the water angry. It helps.',
     effectAtRank: () => fx('iron-will'),
     costForRank: () => 60,
     maxRank: 1,
@@ -131,9 +129,8 @@ const RAW: Upgrade[] = [
   {
     id: 'mantle-of-the-wakened',
     category: 'survival',
-    name: 'Mantle of the Wakened',
-    flavor:
-      'The Wellspring keeps something back — a fistful of the old life sewn into the seam of the new. The flesh remembers wounds it has not taken yet.',
+    name: 'Waking Mantle',
+    flavor: "The druids wrap you in it before you've stopped coughing.",
     effectAtRank: (r) => fx('mantle-of-the-wakened', { n: r * 5 }),
     costForRank: (r) => rankCost(80, r),
     maxRank: 5,
@@ -144,8 +141,7 @@ const RAW: Upgrade[] = [
     id: 'hardier-soul',
     category: 'survival',
     name: 'Hardier Soul',
-    flavor:
-      "Atlas's mark pressed beneath the heart. When the body breaks, the soul remembers it can still stand once more.",
+    flavor: "There's a mark over your heart. Atlas leaves it on people he means to pick up again.",
     effectAtRank: (r) => fx('hardier-soul', { count: r, n: r }),
     costForRank: (r) => rankCost(80, r),
     maxRank: 3,
@@ -158,9 +154,8 @@ const RAW: Upgrade[] = [
   {
     id: 'cloak-of-the-grove',
     category: 'survival',
-    name: 'Cloak of the Grove',
-    flavor:
-      "Spider-silk shot through with fern fronds and the cinder of last winter's fire. It moves when no wind touches it.",
+    name: 'Grove Cloak',
+    flavor: "Spider silk and fern. It moves when there's no wind.",
     effectAtRank: (r) => fx('cloak-of-the-grove', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 3,
@@ -172,15 +167,14 @@ const RAW: Upgrade[] = [
     // returned. Raises the HP ceiling past what the base trees reach.
     id: 'wellspring-depths',
     category: 'survival',
-    name: "Wellspring's Depth",
-    flavor:
-      "The pool only shows its floor to a soul that has walked the whole road and come back. What it gives now, it could not give before.",
+    name: 'Deep Water',
+    flavor: "You've seen the whole road. Now the pool lets you go a little deeper.",
     effectAtRank: (r) => fx('wellspring-depths', { n: r * 10 }),
     costForRank: (r) => rankCost(200, r),
     maxRank: 3,
     apply: (c) => addPermanentBonus(c, 'hp', 10),
     kind: 'permanent',
-    unlock: { ascension: 1, label: 'Clear the chain to unlock.' },
+    unlock: { ascension: 1, label: 'Finish the game once to unlock it.' },
   },
 
   // ─── OFFENSE (shared) — steel that strikes truer ─────────────────────────
@@ -188,8 +182,7 @@ const RAW: Upgrade[] = [
     id: 'first-cut',
     category: 'offense',
     name: 'First Cut',
-    flavor:
-      'A length of red thread tied to the wrist. The hand it guides moves a half-breath earlier than the others.',
+    flavor: 'A red thread tied to your wrist. That hand is always a little early.',
     effectAtRank: (r) => fx('first-cut', { n: r }),
     costForRank: (r) => rankCost(90, r),
     maxRank: 3,
@@ -202,9 +195,9 @@ const RAW: Upgrade[] = [
   {
     id: 'bleed-out',
     category: 'offense',
-    name: 'Bleed-Out',
+    name: 'Owl Feather',
     flavor:
-      "An owl's feather pressed against your collar by a child who would not speak. Wounded things lean toward you, and you toward them.",
+      "A little girl pinned it to your collar and wouldn't say why. Owls hear hurt things from far away.",
     effectAtRank: (r) => fx('bleed-out', { n: r }),
     costForRank: (r) => rankCost(110, r),
     maxRank: 2,
@@ -217,9 +210,8 @@ const RAW: Upgrade[] = [
   {
     id: 'fellfast-strike',
     category: 'offense',
-    name: 'Fellfast Strike',
-    flavor:
-      'A hawk-bone splinter set into the pommel. When the strike lands true, the bone hums and the wound runs deeper than steel should reach.',
+    name: 'Hawk-Bone Grip',
+    flavor: 'A splinter of hawk bone set in the grip. It hums when you hit well.',
     effectAtRank: (r) => fx('fellfast-strike', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 3,
@@ -232,9 +224,8 @@ const RAW: Upgrade[] = [
   {
     id: 'whetstone-resolve',
     category: 'offense',
-    name: 'Whetstone Resolve',
-    flavor:
-      "A stone the size of your thumb, oily with old grease and older blood. The edge it gives you doesn't dull.",
+    name: 'Old Whetstone',
+    flavor: 'The size of your thumb and black with old grease. Nothing stays dull near it.',
     effectAtRank: (r) => fx('whetstone-resolve', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 4,
@@ -246,7 +237,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     name: 'Heirloom Blade',
     flavor:
-      'A blade laid on the Wellspring stones the night of your last death. The grip has been worn smooth by another hand.',
+      'They left it on the stones the night you last died. Someone wore the grip smooth before you.',
     effectAtRank: (r) => fx('heirloom-blade', { n: r }),
     costForRank: (r) => rankCost(180, r),
     maxRank: 4,
@@ -257,9 +248,8 @@ const RAW: Upgrade[] = [
     id: 'killers-eye',
     category: 'offense',
     name: "Killer's Eye",
-    flavor:
-      'A wolf-tooth necklace. The druids will not say which of the Wellspring children lost it. Your eye sharpens before you know why.',
-    effectAtRank: (r) => fx('killers-eye', { lo: 20 - r, n: r }),
+    flavor: "A necklace of wolf teeth. The druids won't say whose it was.",
+    effectAtRank: (r) => fx('killers-eye', { lo: 20 - r }),
     costForRank: (r) => rankCost(200, r),
     maxRank: 2,
     apply: (c) => addPermanentBonus(c, 'critRange', 1),
@@ -270,24 +260,22 @@ const RAW: Upgrade[] = [
     // Ascension 3. A mixed offensive crown for both martials and casters.
     id: 'crown-of-the-returned',
     category: 'offense',
-    name: 'Crown of the Returned',
-    flavor:
-      'Beaten from the ash of cleared chains. Only a soul the wheel has carried back again and again may wear it without burning.',
+    name: 'Ash Crown',
+    flavor: "Made from the ash of everything you've already beaten. It's still warm.",
     effectAtRank: (r) => fx('crown-of-the-returned', { n: r }),
     costForRank: (r) => rankCost(350, r),
     maxRank: 2,
     apply: (c) => addPermanentBonus(addPermanentBonus(c, 'attack', 1), 'spellAttack', 1),
     kind: 'permanent',
-    unlock: { ascension: 3, label: 'Reach Ascension 3 to unlock.' },
+    unlock: { ascension: 3, label: 'Unlocks at Ascension 3.' },
   },
 
   // ─── ECONOMY (shared) — pockets never quite empty ────────────────────────
   {
     id: 'quartermasters-stipend',
     category: 'economy',
-    name: "Quartermaster's Stipend",
-    flavor:
-      'A folded chit, sealed with green wax. The deeper the chapter it is presented at, the more the Grove reimburses — by some accounting only they keep.',
+    name: "Quartermaster's Pay",
+    flavor: 'A note sealed in green wax. The further from home you show it, the more they pay.',
     effectAtRank: (r) => fx('quartermasters-stipend', { n: 10 * r }),
     costForRank: (r) => rankCost(70, r),
     maxRank: 3,
@@ -298,8 +286,7 @@ const RAW: Upgrade[] = [
     id: 'shrine-tithe',
     category: 'economy',
     name: 'Shrine Tithe',
-    flavor:
-      "The Grove circles a tithe back to you at each altar — coin for coin, blood for blood. It is not generosity. It is bookkeeping.",
+    flavor: 'For once, the temple pays you.',
     effectAtRank: (r) => fx('shrine-tithe', { n: 20 * r }),
     costForRank: (r) => rankCost(80, r),
     maxRank: 2,
@@ -309,9 +296,8 @@ const RAW: Upgrade[] = [
   {
     id: 'coin-in-pocket',
     category: 'economy',
-    name: 'Coin in the Pocket',
-    flavor:
-      'The Grove keepers tuck a few coppers into the hem of your coat each time the Wellspring releases you — and slip another purse to the quartermaster against the chapters you clear.',
+    name: 'Pocket Money',
+    flavor: 'The druids sew a few coins into your hem. You jingle when you run.',
     effectAtRank: (r) => fx('coin-in-pocket', { n1: r * 25, n2: r * 5 }),
     costForRank: (r) => rankCost(90, r),
     maxRank: 3,
@@ -325,7 +311,7 @@ const RAW: Upgrade[] = [
     id: 'mielikki-cache',
     category: 'economy',
     name: "Mielikki's Cache",
-    flavor: "A flask stoppered with wax and the Lady's sigil. It tastes of pine sap and summer rain.",
+    flavor: 'Sealed with wax. It tastes of pine sap and summer rain.',
     effectAtRank: (r) => fx('mielikki-cache', { count: r, n: r }),
     costForRank: (r) => rankCost(100, r),
     maxRank: 4,
@@ -344,8 +330,7 @@ const RAW: Upgrade[] = [
     id: 'wider-pantheon',
     category: 'fortune',
     name: 'Wider Pantheon',
-    flavor:
-      "Mielikki nods at her cousins, and they listen. At each altar, more voices speak — and a wider choice is laid before you.",
+    flavor: 'Mielikki put in a word with her cousins. Now they all want a turn.',
     effectAtRank: (r) => fx('wider-pantheon', { n: 3 + r }),
     costForRank: (r) => rankCost(40, r),
     maxRank: 2,
@@ -356,8 +341,7 @@ const RAW: Upgrade[] = [
     id: 'pilgrims-step',
     category: 'fortune',
     name: "Pilgrim's Step",
-    flavor:
-      'You wake from the Wellspring with a god already murmuring at your shoulder. The road begins blessed.',
+    flavor: "You wake up and a god is already talking. You haven't even stood up yet.",
     effectAtRank: (r) => fx('pilgrims-step', { count: r, n: r }),
     costForRank: (r) => rankCost(60, r),
     maxRank: 2,
@@ -371,8 +355,7 @@ const RAW: Upgrade[] = [
     id: 'tymoras-wager',
     category: 'fortune',
     name: "Tyche's Wager",
-    flavor:
-      "A copper coin pressed into your palm by a laughing priestess. Heads, you live. Tails, you live again. She never lets you see the result.",
+    flavor: "A priestess flips a copper, laughs, and won't show you the result.",
     effectAtRank: (r) => fx('tymoras-wager', { count: r, n: r }),
     costForRank: (r) => rankCost(80, r),
     maxRank: 3,
@@ -392,8 +375,7 @@ const RAW: Upgrade[] = [
     id: 'soul-marrow',
     category: 'soul',
     name: 'Soul Marrow',
-    flavor:
-      'The bane-marks bite deeper now, and the Wellspring drinks deeper with them. What hurts your soul makes its return larger.',
+    flavor: 'The druids say a soul that hurts is worth more. They say it kindly.',
     effectAtRank: (r) => fx('soul-marrow', { n: 5 * r }),
     costForRank: (r) => rankCost(200, r),
     maxRank: 3,
@@ -403,9 +385,8 @@ const RAW: Upgrade[] = [
   {
     id: 'wheelturner',
     category: 'soul',
-    name: 'Wheelturner',
-    flavor:
-      "An old druid lays her hand on your chest and says only, 'One bright thread the wheel will not cut.' The first blessing on your soul survives the turn — the curses she leaves to the wheel.",
+    name: 'Bright Thread',
+    flavor: 'An old druid ties something around your soul and tells you not to pull it.',
     effectAtRank: () => fx('wheelturner'),
     costForRank: () => 300,
     maxRank: 1,
@@ -419,9 +400,8 @@ const RAW: Upgrade[] = [
     // below, so `apply` is identity — the upgrade's whole effect is the unlock.
     id: 'wheel-quickened',
     category: 'soul',
-    name: 'The Wheel, Quickened',
-    flavor:
-      'The Grove teaches your soul to lean into the turn. The world is willing to hurry — for those who have paid the road its toll.',
+    name: 'Quick Wheel',
+    flavor: 'An old druid winds up the day like a clock, and it starts to run faster.',
     effectAtRank: () => fx('wheel-quickened'),
     costForRank: () => 15,
     maxRank: 1,
@@ -431,9 +411,8 @@ const RAW: Upgrade[] = [
   {
     id: 'wheel-unbound',
     category: 'soul',
-    name: 'The Wheel, Unbound',
-    flavor:
-      'The old druid unhooks something behind the hours, and the road blurs. Walk it at a sprint — the wheel keeps the count either way.',
+    name: 'Loose Wheel',
+    flavor: 'She takes a pin out of the wheel. Hold on to something.',
     effectAtRank: () => fx('wheel-unbound'),
     costForRank: () => 90,
     maxRank: 1,
@@ -447,8 +426,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'fighter',
     name: 'Wellspring Vigil',
-    flavor:
-      "Mielikki's circle keeps a vigil while you sleep. You step into the dark with the second breath already drawn — and a third, and a fourth.",
+    flavor: 'The druids sit up all night breathing for you. You take some of it along.',
     effectAtRank: (r) => fx('wellspring-vigil', { count: r, n: r }),
     costForRank: (r) => rankCost(100, r),
     maxRank: 3,
@@ -470,9 +448,9 @@ const RAW: Upgrade[] = [
     id: 'tactician-reserve',
     category: 'survival',
     classId: 'fighter',
-    name: 'Tactician’s Reserve',
+    name: "Tactician's Reserve",
     flavor:
-      'The old soldiers drilled it into the marrow: keep a blow in reserve, always one more than the foe counts on. The well of Resolve sits a measure deeper now.',
+      'Always keep one more blow than they expect. An old sergeant taught you that, mostly by hitting you.',
     effectAtRank: (r) => fx('tactician-reserve', { count: r, n: r }),
     costForRank: (r) => rankCost(130, r),
     maxRank: 2,
@@ -487,8 +465,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'fighter',
     name: 'Drilled Opening',
-    flavor:
-      'Ten thousand repetitions of the same first step. When the line breaks, your blade is already where the gap will be.',
+    flavor: 'The same first step, ten thousand times. Your knees hate it, but it works.',
     effectAtRank: (r) => fx('drilled-opening', { n: r }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 3,
@@ -504,7 +481,7 @@ const RAW: Upgrade[] = [
     classId: 'fighter',
     name: 'Tempered Edge',
     flavor:
-      'A soldier’s steel is only as good as the hand that keeps it whetted. Yours never goes to the fight dull.',
+      "You sharpen your blade every night, even when you're dead tired. Even when you're dead.",
     effectAtRank: (r) => fx('tempered-edge', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 3,
@@ -518,10 +495,9 @@ const RAW: Upgrade[] = [
     id: 'executioners-cut',
     category: 'offense',
     classId: 'fighter',
-    name: 'Executioner’s Cut',
-    flavor:
-      'You learned where the seam of the armour gives and the man beneath it ends. When the strike lands true, it lands all the way through.',
-    effectAtRank: (r) => fx('executioners-cut', { n: r }),
+    name: "Executioner's Cut",
+    flavor: 'You know where a suit of armor has its seams.',
+    effectAtRank: (r) => fx('executioners-cut', { n: r * 2 }),
     costForRank: (r) => rankCost(160, r),
     maxRank: 3,
     apply: (c) => {
@@ -537,8 +513,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'rogue',
     name: 'Shadowstep',
-    flavor:
-      "The Wakeful Mother's blessing — the shadow learns your step before you take it.",
+    flavor: "Your shadow has learned to go first and see if it's safe.",
     effectAtRank: (r) => fx('shadowstep', { count: r, n: r }),
     costForRank: (r) => rankCost(100, r),
     maxRank: 3,
@@ -552,9 +527,8 @@ const RAW: Upgrade[] = [
     id: 'knife-in-the-dark',
     category: 'offense',
     classId: 'rogue',
-    name: 'Knife in the Dark',
-    flavor:
-      "Selene's other face — the wound finds its way home.",
+    name: 'Dark Knife',
+    flavor: "It's painted black. You've lost it twice on your own table.",
     effectAtRank: (r) => fx('knife-in-the-dark', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 3,
@@ -569,9 +543,8 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'rogue',
     name: 'Opening Feint',
-    flavor:
-      'A flick of the off-hand, a glance the wrong way — the mark commits, and the first cut is already sliding home where the guard isn’t.',
-    effectAtRank: (r) => fx('opening-feint', { n: r }),
+    flavor: 'You look left. They look left. It always works.',
+    effectAtRank: (r) => fx('opening-feint', { n: r * 2 }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 3,
     apply: (c) => {
@@ -585,9 +558,8 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'rogue',
     name: 'Throat-Finder',
-    flavor:
-      'The Wakeful Mother teaches the blade where the breath lives. A wounded thing has fewer places left to hide it.',
-    effectAtRank: (r) => fx('throat-finder', { n: r }),
+    flavor: 'Hurt people forget to keep their chin down.',
+    effectAtRank: (r) => fx('throat-finder', { n: r * 2 }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 2,
     apply: (c) => {
@@ -600,9 +572,8 @@ const RAW: Upgrade[] = [
     id: 'cat-feet',
     category: 'survival',
     classId: 'rogue',
-    name: 'Cat-Feet',
-    flavor:
-      'You stopped being where the blow falls a long time ago. The shadow keeps a half-step between your skin and the steel.',
+    name: 'Cat Feet',
+    flavor: "You haven't been where the blow lands in years.",
     effectAtRank: (r) => fx('cat-feet', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 2,
@@ -619,8 +590,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'wizard',
     name: 'Arcane Focus',
-    flavor:
-      'A node of the Wellspring set behind your sternum. Spells take aim a little surer.',
+    flavor: 'A pebble from the Wellspring. It points at things when you think about them.',
     effectAtRank: (r) => fx('arcane-focus', { n: r }),
     costForRank: (r) => rankCost(100, r),
     maxRank: 3,
@@ -633,7 +603,7 @@ const RAW: Upgrade[] = [
     classId: 'wizard',
     name: 'Burning Tongue',
     flavor:
-      'Mielikki burns a word into the back of your throat. Every spell tastes hotter on the way out.',
+      'Mielikki burned one word into the back of your throat. Soup has never tasted the same.',
     effectAtRank: (r) => fx('burning-tongue', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 5,
@@ -644,9 +614,8 @@ const RAW: Upgrade[] = [
     id: 'sigil-of-the-wakened-mind',
     category: 'offense',
     classId: 'wizard',
-    name: 'Sigil of the Wakened Mind',
-    flavor:
-      'An old druid traces a rune over your eyes. The world hears your words louder.',
+    name: 'Waking Sigil',
+    flavor: 'A druid draws a rune over your eyes with cold mud. The world listens better now.',
     effectAtRank: (r) => fx('sigil-of-the-wakened-mind', { n: r }),
     costForRank: (r) => rankCost(180, r),
     maxRank: 3,
@@ -660,8 +629,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'barbarian',
     name: 'Brutal Scars',
-    flavor:
-      'Every wound the master gave you healed crooked, into a harder thing. When you land a true blow, the old scars open with it.',
+    flavor: "Your old wounds healed crooked and hard. They'd like some company.",
     effectAtRank: (r) => fx('brutal-scars', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 3,
@@ -676,9 +644,8 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'barbarian',
     name: 'Reckless Eye',
-    flavor:
-      'You stopped guarding the openings. Throwing the body wide, you see the kill the careful never will.',
-    effectAtRank: (r) => fx('reckless-eye', { lo: 20 - r, n: r }),
+    flavor: 'Once you stop guarding yourself, both your hands are free.',
+    effectAtRank: (r) => fx('reckless-eye', { lo: 20 - r }),
     costForRank: (r) => rankCost(180, r),
     maxRank: 2,
     apply: (c) => {
@@ -692,8 +659,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'barbarian',
     name: 'Unbroken Hide',
-    flavor:
-      'The cold of the high passes tanned you to leather. Blows that would open another man only thud against the old, hard meat of you.',
+    flavor: 'Mountain winters turned you to leather. You creak a bit when you bend.',
     effectAtRank: (r) => fx('unbroken-hide', { n: r * 8 }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 4,
@@ -708,8 +674,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'barbarian',
     name: 'Blood Frenzy',
-    flavor:
-      'The smell of a wound — yours or theirs — turns something over in you. A bleeding foe is not prey that flees. It is prey that is already yours.',
+    flavor: 'You smell blood and stop hearing anything else.',
     effectAtRank: (r) => fx('blood-frenzy', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 2,
@@ -724,8 +689,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'barbarian',
     name: 'Thundering Arm',
-    flavor:
-      'Each life the Wellspring gives back leaves the swing a little heavier — a weight the wheel forgets to take with the rest.',
+    flavor: 'Every life, your arm comes back a little heavier. Doors have started to worry.',
     effectAtRank: (r) => fx('thundering-arm', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 4,
@@ -742,8 +706,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'ranger',
     name: 'First Arrow',
-    flavor:
-      'The arrow is loosed before the foe has a name. The Wellspring keeps your draw-hand sure across every life.',
+    flavor: "It's in the air before anyone has asked who you are.",
     effectAtRank: (r) => fx('first-arrow', { n: r }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 3,
@@ -757,9 +720,8 @@ const RAW: Upgrade[] = [
     id: 'colossus-slayer',
     category: 'offense',
     classId: 'ranger',
-    name: 'Colossus Slayer',
-    flavor:
-      'You learned which thread, pulled, unmakes the whole tapestry. The bleeding ones never last long under your eye.',
+    name: 'Blood Trail',
+    flavor: "You go after the one that limps. It's nothing personal.",
     effectAtRank: (r) => fx('colossus-slayer', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 2,
@@ -773,9 +735,8 @@ const RAW: Upgrade[] = [
     id: 'hunters-eye',
     category: 'offense',
     classId: 'ranger',
-    name: 'Hunter’s Eye',
-    flavor:
-      'You read the quarry before it knows it is quarry — the favoured leg, the blind side, the breath it holds. The shot goes where the flaw is.',
+    name: "Hunter's Eye",
+    flavor: 'You see which leg they favor before they take a step.',
     effectAtRank: (r) => fx('hunters-eye', { n: r }),
     costForRank: (r) => rankCost(130, r),
     maxRank: 3,
@@ -789,9 +750,8 @@ const RAW: Upgrade[] = [
     id: 'barbed-broadhead',
     category: 'offense',
     classId: 'ranger',
-    name: 'Barbed Broadhead',
-    flavor:
-      'A hunter’s arrowhead is cut to catch coming out, not going in. When it strikes the heart of the thing, it takes the heart with it.',
+    name: 'Barbed Head',
+    flavor: 'It goes in easily. Coming out is another matter.',
     effectAtRank: (r) => fx('barbed-broadhead', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 3,
@@ -805,9 +765,8 @@ const RAW: Upgrade[] = [
     id: 'wilds-patience',
     category: 'survival',
     classId: 'ranger',
-    name: 'Wild’s Patience',
-    flavor:
-      'You learned the hunt’s longest lesson from the wolf and the waiting hawk: the one who outlasts is the one who eats. The road no longer wears you down so fast.',
+    name: "Wolf's Patience",
+    flavor: "You once waited three days for a deer. A long road doesn't scare you.",
     effectAtRank: (r) => fx('wilds-patience', { n: r * 5 }),
     costForRank: (r) => rankCost(110, r),
     maxRank: 4,
@@ -824,8 +783,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'druid',
     name: 'Primal Reservoir',
-    flavor:
-      'The Wellspring pools deeper in a soul that has already worn fur and feather. The beast within answers more readily now — and more often.',
+    flavor: 'The bear in you sleeps with one eye open these days.',
     effectAtRank: (r) => fx('primal-reservoir', { count: r, n: r }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 2,
@@ -840,8 +798,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'druid',
     name: 'Verdant Wrath',
-    flavor:
-      "Mielikki's anger is the forest's — slow to wake, and ruinous once roused. Your spells carry a little of that old green fury into every life.",
+    flavor: 'Forests are slow to get angry. This one got there.',
     effectAtRank: (r) => fx('verdant-wrath', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 4,
@@ -856,8 +813,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'druid',
     name: 'Deep Roots',
-    flavor:
-      "Your soul sends roots past the Wellspring's floor, into the still water beneath. From it you draw one more breath of the Weft than the body was given.",
+    flavor: "You sleep with your feet in the pool. In the morning you aren't thirsty.",
     effectAtRank: (r) => fx('deep-roots', { count: r, n: r }),
     costForRank: (r) => rankCost(160, r),
     maxRank: 2,
@@ -871,9 +827,8 @@ const RAW: Upgrade[] = [
     id: 'storms-eye',
     category: 'offense',
     classId: 'druid',
-    name: 'Storm’s Eye',
-    flavor:
-      'The wild does not aim — it simply finds the gap, the way water finds the crack. Your callings strike where no ward stands.',
+    name: "Storm's Eye",
+    flavor: 'Rain always finds the hole in the roof. So do your spells.',
     effectAtRank: (r) => fx('storms-eye', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 3,
@@ -887,9 +842,8 @@ const RAW: Upgrade[] = [
     id: 'thornbound-husk',
     category: 'survival',
     classId: 'druid',
-    name: 'Thornbound Husk',
-    flavor:
-      'Bark closes over the soul where the master’s lash once fell. You wake each life sheathed in a little more of the old, patient wood.',
+    name: 'Thorn Husk',
+    flavor: 'You wake with bark on your knuckles. It itches, but it stops knives.',
     effectAtRank: (r) => fx('thornbound-husk', { n: r * 6 }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 4,
@@ -906,8 +860,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'monk',
     name: 'Brimming Well',
-    flavor:
-      'The masters taught the body to hold its breath. The Wellspring teaches the soul to hold more. Your Ki brims past the old measure.',
+    flavor: 'You can hold your breath until everyone else gets bored.',
     effectAtRank: (r) => fx('brimming-well', { count: r, n: r }),
     costForRank: (r) => rankCost(110, r),
     maxRank: 2,
@@ -923,7 +876,7 @@ const RAW: Upgrade[] = [
     classId: 'monk',
     name: 'Pressure Points',
     flavor:
-      'An old hand guides yours to the places where life runs thin beneath the skin. When the strike lands true, the body forgets for a moment how to stand.',
+      'An old monk put one finger on your neck and you slept for two days. Then he taught you where.',
     effectAtRank: (r) => fx('pressure-points', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 3,
@@ -938,8 +891,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'monk',
     name: 'Opening Palm',
-    flavor:
-      'The first form the masters teach and the last one anyone unlearns: strike before the breath is drawn. The opening blow carries the weight of all the stillness before it.',
+    flavor: 'The first move they teach you, and the last one you stop practicing.',
     effectAtRank: (r) => fx('opening-palm', { n: r }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 3,
@@ -954,8 +906,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'monk',
     name: 'Flowing Water',
-    flavor:
-      'Water is struck a thousand times and keeps no scar. The masters taught the body that trick; the Wellspring teaches it to the soul.',
+    flavor: "You can punch a river all day. The river won't mind.",
     effectAtRank: (r) => fx('flowing-water', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 2,
@@ -969,9 +920,8 @@ const RAW: Upgrade[] = [
     id: 'crippling-strike',
     category: 'offense',
     classId: 'monk',
-    name: 'Crippling Strike',
-    flavor:
-      'A blow to the staggered, the bleeding, the already-falling — the masters called it mercy, and meant the opposite.',
+    name: 'Mercy Strike',
+    flavor: 'The masters called it mercy. They were smiling.',
     effectAtRank: (r) => fx('crippling-strike', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 2,
@@ -987,9 +937,8 @@ const RAW: Upgrade[] = [
     id: 'wellspring-of-mysteries',
     category: 'offense',
     classId: 'wizard',
-    name: 'Wellspring of Mysteries',
-    flavor:
-      'The Wellspring keeps a page the masters never wrote — a fold of the Weft sewn into the soul, yours to spend and find waiting again.',
+    name: 'Blank Page',
+    flavor: 'Torn from a book nobody has written yet. It fills itself in every morning.',
     effectAtRank: (r) => fx('wellspring-of-mysteries', { count: r, n: r }),
     costForRank: (r) => rankCost(160, r),
     maxRank: 2,
@@ -1004,8 +953,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'wizard',
     name: 'Mind-Ward',
-    flavor:
-      'A standing fold of the Weft, knotted at the back of the skull and left there. It turns the first blow the way a held breath turns a flinch.',
+    flavor: 'A small knot of magic at the back of your head. It flinches before you do.',
     effectAtRank: (r) => fx('mind-ward', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 2,
@@ -1020,8 +968,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'wizard',
     name: 'Overchannel',
-    flavor:
-      'The masters warn against drawing more of the Weft than the spell was cut to hold. You drew it anyway, and the surplus burns clean off the words.',
+    flavor: 'Your teachers said never to pour in that much. They said it from very far away.',
     effectAtRank: (r) => fx('overchannel', { n: r }),
     costForRank: (r) => rankCost(160, r),
     maxRank: 3,
@@ -1037,9 +984,8 @@ const RAW: Upgrade[] = [
     id: 'wellspring-refrain',
     category: 'survival',
     classId: 'bard',
-    name: 'Wellspring Refrain',
-    flavor:
-      'There is a melody under the Wellspring that nobody taught and everybody knows. You wake with one more verse of it in the chest, ready to spend.',
+    name: 'Extra Verse',
+    flavor: "There's a tune in the water. Each time you wake up humming one more line of it.",
     effectAtRank: (r) => fx('wellspring-refrain', { count: r, n: r }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 2,
@@ -1054,8 +1000,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'bard',
     name: 'Cutting Verse',
-    flavor:
-      'A word laid into the song that lands like a thrown knife — the rhyme that opens a vein the blade missed.',
+    flavor: 'It rhymes with their name. Nobody forgives that.',
     effectAtRank: (r) => fx('cutting-verse', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 4,
@@ -1070,8 +1015,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'bard',
     name: 'Piercing Key',
-    flavor:
-      'You found the pitch that no ward is built to ignore. Sung at it, the strongest will cracks like a held note held too long.',
+    flavor: 'One very high note. Dogs leave the room.',
     effectAtRank: (r) => fx('piercing-key', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 3,
@@ -1086,8 +1030,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'bard',
     name: 'Practiced Hand',
-    flavor:
-      'A player who has held the rapier as long as the lute learns the two are the same wrist. The point goes where the eye sings.',
+    flavor: "The rapier and the lute use the same wrist. Don't tell your lute teacher.",
     effectAtRank: (r) => fx('practiced-hand', { n: r }),
     costForRank: (r) => rankCost(130, r),
     maxRank: 3,
@@ -1102,8 +1045,7 @@ const RAW: Upgrade[] = [
     category: 'survival',
     classId: 'bard',
     name: 'Crowd-Pleaser',
-    flavor:
-      'A performer learns early to keep a little wind in reserve for the encore. The soul keeps the same trick — a measure of life held back from the wheel.',
+    flavor: 'You always save some breath for the encore. Nobody down here has asked for one yet.',
     effectAtRank: (r) => fx('crowd-pleaser', { n: r * 5 }),
     costForRank: (r) => rankCost(110, r),
     maxRank: 3,
@@ -1119,9 +1061,8 @@ const RAW: Upgrade[] = [
     id: 'deepwell-mercy',
     category: 'survival',
     classId: 'paladin',
-    name: 'Deepwell Mercy',
-    flavor:
-      'The oath you swore had a well beneath it, and the well goes down further than the masters ever let you reach. The Wellspring shows you the floor of it.',
+    name: 'Deep Mercy',
+    flavor: 'Your hands are warm now even before you pray.',
     effectAtRank: (r) => fx('deepwell-mercy', { n: r * 4 }),
     costForRank: (r) => rankCost(120, r),
     maxRank: 3,
@@ -1136,8 +1077,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'paladin',
     name: 'Radiant Oath',
-    flavor:
-      'The vow does not stay in the heart where you swore it. It runs down the arm and out the blade, and the dark flinches from the light of it.',
+    flavor: 'You swore it out loud once. Your sword was listening.',
     effectAtRank: (r) => fx('radiant-oath', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 3,
@@ -1152,8 +1092,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'paladin',
     name: 'Sworn Aim',
-    flavor:
-      'A blow struck under oath does not wander. The hand that holds the vow holds the line of the strike with it.',
+    flavor: 'You promised not to miss. You take promises seriously.',
     effectAtRank: (r) => fx('sworn-aim', { n: r }),
     costForRank: (r) => rankCost(130, r),
     maxRank: 3,
@@ -1167,9 +1106,8 @@ const RAW: Upgrade[] = [
     id: 'consecrated-plate',
     category: 'survival',
     classId: 'paladin',
-    name: 'Consecrated Plate',
-    flavor:
-      'No smith blessed this steel. The oath did — and an oath-warded plate turns a blow the smithing never could.',
+    name: 'Blessed Plate',
+    flavor: 'Pip got blessed at the same time. He was sitting on it.',
     effectAtRank: (r) => fx('consecrated-plate', { n: r }),
     costForRank: (r) => rankCost(150, r),
     maxRank: 2,
@@ -1184,8 +1122,7 @@ const RAW: Upgrade[] = [
     category: 'offense',
     classId: 'paladin',
     name: 'Avenging Strike',
-    flavor:
-      'Against the wounded and the wicked the oath leans hardest. What is already failing, the vow finishes.',
+    flavor: "You don't hit people when they're down. You hit them on the way.",
     effectAtRank: (r) => fx('avenging-strike', { n: r }),
     costForRank: (r) => rankCost(140, r),
     maxRank: 2,
