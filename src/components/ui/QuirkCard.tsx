@@ -36,11 +36,11 @@ export function QuirkCard({ quirkId }: QuirkCardProps) {
   return (
     <div className={`bg-[var(--color-bg-panel)] border-2 ${borderClass} p-3`}>
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="text-[var(--color-accent-amber)] uppercase tracking-wider text-sm font-bold">
+        <div className="text-[var(--color-accent-amber)] tracking-wide text-sm font-bold">
           {tc('quirks', q.id, 'name', q.name)}
         </div>
         <span
-          className={`text-[9px] uppercase tracking-widest px-1.5 py-0.5 border ${sentimentClass}`}
+          className={`text-[13px] tracking-wide px-1.5 py-0.5 border ${sentimentClass}`}
         >
           {sentimentLabel}
         </span>
@@ -49,7 +49,7 @@ export function QuirkCard({ quirkId }: QuirkCardProps) {
         {tc('quirks', q.id, 'flavor', q.flavor)}
       </p>
       <p className="text-[var(--color-text-primary)] text-xs">
-        <span className="text-[var(--color-text-dim)] uppercase tracking-widest text-[10px] mr-1">
+        <span className="text-[var(--color-text-dim)] tracking-wide text-[14px] mr-1">
           {t('screens.quirk.effect')}
         </span>
         {tc('quirks', q.id, 'effect', q.effect)}

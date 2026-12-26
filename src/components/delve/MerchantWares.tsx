@@ -21,7 +21,7 @@ type TcFn = (namespace: string, id: string, field: string, fallbackEnglish: stri
 /** The muted "(weapon only — …)" tell appended to an off-archetype affix line. */
 function RelevanceTag({ tag }: { tag: string }) {
   return (
-    <span className="ml-1 not-italic text-[9px] uppercase tracking-wider text-[var(--color-text-dim)]">
+    <span className="ml-1 not-italic text-[13px] tracking-wide text-[var(--color-text-dim)]">
       ({tag})
     </span>
   );
@@ -120,14 +120,14 @@ export function GearWareRow({ stock, bought, gold, onBuy, character }: GearWareR
           document.body,
         )}
       <div className="flex-1 min-w-0">
-        <div className="text-sm uppercase tracking-wider" style={{ color }}>
+        <div className="text-sm tracking-wide" style={{ color }}>
           {localizedItemName(stock.ref)}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mt-0.5">
+        <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mt-0.5">
           {gearRarityLabel(rarity)} · {itemTypeLabel(base)}
         </div>
         {base.kind !== 'accessory' && (
-          <div className="text-[var(--color-text-secondary)] text-[11px] uppercase tracking-widest font-mono mt-0.5">
+          <div className="text-[var(--color-text-secondary)] text-[15px] tracking-wide font-mono mt-0.5">
             {baseStatLine(base)}
           </div>
         )}
@@ -136,7 +136,7 @@ export function GearWareRow({ stock, bought, gold, onBuy, character }: GearWareR
             const rel = enhancementRelevanceFor(base.kind, character);
             return (
               <div
-                className="text-[11px] italic leading-snug"
+                className="text-[15px] italic leading-snug"
                 style={{ color, opacity: rel.relevant ? 1 : 0.4 }}
               >
                 ◆ {enhancementLine(base, rolled.enhancement)}
@@ -150,7 +150,7 @@ export function GearWareRow({ stock, bought, gold, onBuy, character }: GearWareR
             return (
               <div
                 key={id}
-                className="text-[11px] italic leading-snug"
+                className="text-[15px] italic leading-snug"
                 style={{ color, opacity: rel.relevant ? 1 : 0.4 }}
               >
                 ◆ {localizedAffixEffect(id)}
@@ -160,18 +160,18 @@ export function GearWareRow({ stock, bought, gold, onBuy, character }: GearWareR
             );
           })}
           {twoHandedPremiumLine(base, rolled) && (
-            <div className="text-[var(--color-accent-amber)] text-[11px] italic leading-snug">
+            <div className="text-[var(--color-accent-amber)] text-[15px] italic leading-snug">
               ◆ {twoHandedPremiumLine(base, rolled)}
             </div>
           )}
         </div>
         {warning && (
-          <div className="text-[var(--color-accent-amber)] text-[10px] leading-snug mt-1">
+          <div className="text-[var(--color-accent-amber)] text-[14px] leading-snug mt-1">
             ⚠ {warning}
           </div>
         )}
         {denial && (
-          <div className="text-[var(--color-accent-blood)] text-[10px] leading-snug mt-1">
+          <div className="text-[var(--color-accent-blood)] text-[14px] leading-snug mt-1">
             ✕ {denial}
           </div>
         )}
@@ -218,13 +218,13 @@ export function LegendaryWareRow({ offer, bought, gold, onBuy }: LegendaryWareRo
       style={{ borderColor: bought ? 'var(--color-border-dim)' : gold700, opacity: bought ? 0.5 : 1 }}
     >
       <div className="flex-1 min-w-0">
-        <div className="text-sm uppercase tracking-wider" style={{ color: gold700 }}>
+        <div className="text-sm tracking-wide" style={{ color: gold700 }}>
           ✦ {tc('legendaries', offer.legendaryId, 'name', offer.name)}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mt-0.5">
+        <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mt-0.5">
           {t('delve.wares.legendaryBanks')}
         </div>
-        <div className="text-[11px] italic leading-snug mt-1" style={{ color: gold700 }}>
+        <div className="text-[15px] italic leading-snug mt-1" style={{ color: gold700 }}>
           ◆ {effect}
         </div>
       </div>
@@ -273,32 +273,32 @@ export function SetPieceWareRow({ stock, bought, gold, onBuy, character }: SetPi
       style={{ borderColor: bought ? 'var(--color-border-dim)' : color, opacity: bought ? 0.5 : 1 }}
     >
       <div className="flex-1 min-w-0">
-        <div className="text-sm uppercase tracking-wider" style={{ color }}>
+        <div className="text-sm tracking-wide" style={{ color }}>
           ✦ {tc('setGear', stock.pieceId, 'name', piece?.name ?? localizedItemName(stock.ref))}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mt-0.5">
+        <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mt-0.5">
           {set ? tc('setGear', set.id, 'name', set.name) : ''} · {itemTypeLabel(base)}
         </div>
         {base.kind !== 'accessory' && (
-          <div className="text-[var(--color-text-secondary)] text-[11px] uppercase tracking-widest font-mono mt-0.5">
+          <div className="text-[var(--color-text-secondary)] text-[15px] tracking-wide font-mono mt-0.5">
             {baseStatLine(base)}
           </div>
         )}
         {piece && (
-          <div className="text-[11px] italic leading-snug mt-1" style={{ color }}>
+          <div className="text-[15px] italic leading-snug mt-1" style={{ color }}>
             ◆ {tc('setGear', stock.pieceId, 'effect', piece.effectLine)}
           </div>
         )}
         {!!enh && enhancementLine(base, enh) && (
-          <div className="text-[11px] italic leading-snug" style={{ color }}>
+          <div className="text-[15px] italic leading-snug" style={{ color }}>
             ◆ {enhancementLine(base, enh)}
           </div>
         )}
         {warning && (
-          <div className="text-[var(--color-accent-amber)] text-[10px] leading-snug mt-1">⚠ {warning}</div>
+          <div className="text-[var(--color-accent-amber)] text-[14px] leading-snug mt-1">⚠ {warning}</div>
         )}
         {denial && (
-          <div className="text-[var(--color-accent-blood)] text-[10px] leading-snug mt-1">✕ {denial}</div>
+          <div className="text-[var(--color-accent-blood)] text-[14px] leading-snug mt-1">✕ {denial}</div>
         )}
       </div>
       <div className="text-right shrink-0">
@@ -333,7 +333,7 @@ export function ConsumableWareRow({ item, bought, gold, onBuy }: ConsumableWareR
       style={{ opacity: bought ? 0.5 : 1 }}
     >
       <div className="flex-1 min-w-0">
-        <div className="text-[var(--color-text-primary)] text-sm uppercase tracking-wider">
+        <div className="text-[var(--color-text-primary)] text-sm tracking-wide">
           {tc('items', item.id, 'name', item.name)}
         </div>
         <div className="text-[var(--color-text-secondary)] text-xs italic mt-1 leading-relaxed">
@@ -375,10 +375,10 @@ export function SellWareRow({ itemRef, price, onSell, actionLabel, priceText }: 
   return (
     <div className="border p-3 flex items-center gap-4" style={{ borderColor: color }}>
       <div className="flex-1 min-w-0">
-        <div className="text-sm uppercase tracking-wider truncate" style={{ color }}>
+        <div className="text-sm tracking-wide truncate" style={{ color }}>
           {localizedItemName(itemRef)}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mt-0.5">
+        <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mt-0.5">
           {stat && stat !== typeLabel ? `${typeLabel} · ${stat}` : typeLabel}
         </div>
       </div>

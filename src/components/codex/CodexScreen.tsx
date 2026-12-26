@@ -45,12 +45,12 @@ export function CodexScreen() {
       <header className="flex flex-wrap justify-between items-end gap-3 mb-6 pb-4 border-b border-[var(--color-border-warm)]">
         <div>
           <h1
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.15em]"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide"
             style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}
           >
             {t('screens.codex.heading')}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest mt-1">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide mt-1">
             {t('screens.codex.library', {
               discovered: discovered.length,
               total: all.length,
@@ -85,7 +85,7 @@ export function CodexScreen() {
             font-mono bg-[var(--color-bg-deep)] border-2 border-[var(--color-border-warm)]
             px-3 py-1.5 text-xs text-[var(--color-text-primary)] placeholder-[var(--color-text-dim)]
             focus:outline-none focus:border-[var(--color-accent-amber)]
-            w-full sm:w-auto sm:min-w-[220px] uppercase tracking-widest
+            w-full sm:w-auto sm:min-w-[220px] uppercase tracking-wide
           "
           aria-label={t('screens.codex.searchAria')}
         />
@@ -145,7 +145,7 @@ function FilterTab({
       type="button"
       onClick={onClick}
       className={`
-        btn-chunky relative px-3 py-1.5 text-[10px] uppercase tracking-widest font-bold border-2 transition-colors
+        btn-chunky relative px-3 py-1.5 text-[14px] tracking-wide font-bold border-2 transition-colors
         ${
           active
             ? 'bg-[var(--color-accent-amber)] text-[var(--color-bg-base)] border-[var(--color-accent-gold)]'
@@ -199,12 +199,12 @@ function KnownCard({
         <div className="transition-all duration-300 group-hover:[filter:drop-shadow(0_0_18px_rgba(244,167,66,0.25))] w-full h-[96px] flex items-end justify-center">
           <MonsterPortrait defId={defId} className="w-full h-full" />
         </div>
-        <div className="absolute top-1 left-1 bg-[var(--color-bg-base)]/85 border border-[var(--color-accent-gold)] text-[var(--color-accent-gold)] text-[9px] uppercase tracking-widest px-1.5 py-0.5 font-display">
+        <div className="absolute top-1 left-1 bg-[var(--color-bg-base)]/85 border border-[var(--color-accent-gold)] text-[var(--color-accent-gold)] text-[13px] uppercase tracking-wide px-1.5 py-0.5 font-display">
           CR {cr}
         </div>
         {unbeaten && (
           <div
-            className="absolute top-1 right-1 bg-[var(--color-accent-blood)]/85 border border-[var(--color-accent-blood)] text-[var(--color-text-primary)] text-[9px] uppercase tracking-widest px-1.5 py-0.5 font-display"
+            className="absolute top-1 right-1 bg-[var(--color-accent-blood)]/85 border border-[var(--color-accent-blood)] text-[var(--color-text-primary)] text-[13px] uppercase tracking-wide px-1.5 py-0.5 font-display"
             title={t('screens.codex.unbeatenTitle')}
           >
             {t('screens.codex.unbeaten')}
@@ -212,10 +212,10 @@ function KnownCard({
         )}
       </div>
       <div className="min-w-0">
-        <div className="font-display text-[var(--color-accent-amber)] uppercase tracking-wider text-[10px] truncate group-hover:text-[var(--color-accent-torch)]">
+        <div className="font-display text-[var(--color-accent-amber)] uppercase tracking-wide text-[14px] truncate group-hover:text-[var(--color-accent-torch)]">
           {name}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[9px] uppercase tracking-widest font-mono mt-0.5 flex gap-2 flex-wrap">
+        <div className="text-[var(--color-text-dim)] text-[13px] tracking-wide font-mono mt-0.5 flex gap-2 flex-wrap">
           <span title={t('screens.codex.encountersTitle')}>× {count}</span>
           <span className="text-[var(--color-status-poison)]" title={t('screens.codex.defeatedTitle')}>
             ✓ {defeated}
@@ -246,10 +246,10 @@ function UnknownCard() {
         ?
       </div>
       <div>
-        <div className="font-display text-[var(--color-text-dim)] uppercase tracking-wider text-[10px]">
+        <div className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[14px]">
           {t('screens.codex.unknownName')}
         </div>
-        <div className="text-[var(--color-text-muted)] text-[10px] italic font-mono mt-0.5">
+        <div className="text-[var(--color-text-muted)] text-[14px] italic font-mono mt-0.5">
           {t('screens.codex.unknownLabel')}
         </div>
       </div>

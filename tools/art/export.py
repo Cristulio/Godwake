@@ -16,10 +16,12 @@ def one(i):
     fr = [fn(p) for p in POSES]; x0, y0, x1, y1 = crop_box(fr); s = sheet(fr)
     f = -1 if not i.startswith(('hero-', 'beast-')) else 1
     ax = round(fr[0].info['cw'] * (.56 if f < 0 else .44)) + PAD - x0
-    q = s.quantize(255, method=2, dither=0) if len(set(s.getdata())) > 256 else s.convert('P') if False else s.quantize(256, method=2, dither=0)
+    q = s.quantize(256, method=2, dither=0)
     q.save(OUT / f'{i}.png', optimize=True)
-    b = fr[0].getbbox()
-    return i, dict(w=x1 - x0, h=y1 - y0, ax=ax, body=min(ax - (b[0] - x0), b[2] - x0 - ax) * 2, **meta)
+    b = fr[0].getbbox(); fc = fr[0].info['face']
+    if fc: face = [round(fc[0] + PAD - x0), round(fc[1] + PAD - y0), round(fc[2] * 2.1)]
+    else: side = min(b[2] - b[0], b[3] - b[1]); face = [(b[0] + b[2]) // 2 - x0, b[1] - y0 + side // 2, side // 2]
+    return i, dict(w=x1 - x0, h=y1 - y0, ax=ax, face=face, body=min(ax - (b[0] - x0), b[2] - x0 - ax) * 2, **meta)
 
 
 if __name__ == '__main__':

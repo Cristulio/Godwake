@@ -61,7 +61,7 @@ export function FeedbackModal() {
     >
       <div className="panel-etched-warm border-2 border-[var(--color-border-warm)] p-0 w-[min(96vw,520px)] max-h-[88vh] flex flex-col shadow-2xl animate-scale-in">
         <header className="flex items-center justify-between border-b border-[var(--color-border-warm)] px-5 py-3">
-          <h2 className="font-display text-[var(--color-accent-amber)] text-sm uppercase tracking-[0.3em] flex items-center gap-2">
+          <h2 className="font-display text-[var(--color-accent-amber)] text-sm uppercase tracking-wide flex items-center gap-2">
             <span className="text-[var(--color-accent-gold)]">◆</span> {t('ui.feedback.title')}
           </h2>
           <button
@@ -75,7 +75,7 @@ export function FeedbackModal() {
         </header>
 
         <div className="overflow-y-auto px-5 py-4 flex-1">
-          <p className="text-[var(--color-text-muted)] text-[11px] italic mb-4 leading-tight">
+          <p className="text-[var(--color-text-muted)] text-[15px] italic mb-4 leading-tight">
             {t('ui.feedback.intro')}
           </p>
 
@@ -85,7 +85,7 @@ export function FeedbackModal() {
                 key={c}
                 type="button"
                 onClick={() => setCategory(c)}
-                className={`px-3 py-1.5 border-2 text-[10px] uppercase tracking-widest font-bold transition-colors ${
+                className={`px-3 py-1.5 border-2 text-[14px] uppercase tracking-wide font-bold transition-colors ${
                   category === c
                     ? 'border-[var(--color-accent-amber)] bg-[var(--color-bg-panel-hover)] text-[var(--color-accent-amber)]'
                     : 'border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-amber)]'
@@ -105,17 +105,17 @@ export function FeedbackModal() {
             disabled={status === 'sending' || status === 'sent'}
             className="w-full bg-[var(--color-bg-deep)] border border-[var(--color-border-dim)] text-[var(--color-text-primary)] text-sm p-2.5 leading-snug focus:border-[var(--color-accent-amber)] outline-none disabled:opacity-60"
           />
-          <div className="mt-1 text-right text-[var(--color-text-muted)] text-[10px] font-mono">
+          <div className="mt-1 text-right text-[var(--color-text-muted)] text-[14px] font-mono">
             {message.length}/{MAX_LEN}
           </div>
 
           {status === 'sent' && (
-            <div className="mt-2 text-[var(--color-accent-amber)] text-[11px] tracking-wider">
+            <div className="mt-2 text-[var(--color-accent-amber)] text-[15px] tracking-wide">
               {t('ui.feedback.sent')}
             </div>
           )}
           {status === 'error' && (
-            <div className="mt-2 text-[var(--color-accent-blood)] text-[11px] tracking-wider">
+            <div className="mt-2 text-[var(--color-accent-blood)] text-[15px] tracking-wide">
               {t('ui.feedback.error')}
             </div>
           )}

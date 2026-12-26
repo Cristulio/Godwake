@@ -34,7 +34,7 @@ export function SpoilsScreen() {
         {/* Header */}
         <div className="text-center">
           <h1
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.35em] uppercase"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide uppercase"
             style={{
               textShadow:
                 '0 0 28px rgba(244,167,66,0.7), 0 0 10px rgba(244,167,66,0.9), 4px 4px 0 rgba(0,0,0,0.9)',
@@ -48,54 +48,54 @@ export function SpoilsScreen() {
         <div className="flex items-center justify-center gap-6 flex-wrap">
           {lastLoot.gold > 0 && (
             <div className="flex items-baseline gap-2 animate-pop-in">
-              <span className="font-display text-[var(--color-accent-gold)] text-xl tracking-wider">
+              <span className="font-display text-[var(--color-accent-gold)] text-xl tracking-wide">
                 ◈
               </span>
               <span
-                className="font-display text-2xl tracking-widest"
+                className="font-display text-2xl tracking-wide"
                 style={{ color: 'var(--color-accent-gold)' }}
               >
                 +{lastLoot.gold}
               </span>
-              <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em]">
+              <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
                 {t('screens.spoils.gp')}
               </span>
             </div>
           )}
           {lastLoot.xp > 0 && (
             <div className="flex items-baseline gap-2 animate-pop-in">
-              <span className="font-display text-[var(--color-status-frost)] text-xl tracking-wider">
+              <span className="font-display text-[var(--color-status-frost)] text-xl tracking-wide">
                 ✦
               </span>
               <span
-                className="font-display text-2xl tracking-widest"
+                className="font-display text-2xl tracking-wide"
                 style={{ color: 'var(--color-status-frost)' }}
               >
                 +{lastLoot.xp}
               </span>
-              <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em]">
+              <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
                 {t('screens.spoils.xp')}
               </span>
             </div>
           )}
           {lastLoot.renown > 0 && (
             <div className="flex items-baseline gap-2 animate-pop-in">
-              <span className="font-display text-[var(--color-accent-amber)] text-xl tracking-wider">
+              <span className="font-display text-[var(--color-accent-amber)] text-xl tracking-wide">
                 ◆
               </span>
               <span
-                className="font-display text-2xl tracking-widest"
+                className="font-display text-2xl tracking-wide"
                 style={{ color: 'var(--color-accent-amber)' }}
               >
                 +{lastLoot.renown}
               </span>
-              <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em]">
+              <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
                 {t('screens.spoils.renown')}
               </span>
             </div>
           )}
           {lastLoot.gold === 0 && lastLoot.xp === 0 && lastLoot.renown === 0 && (
-            <div className="text-[var(--color-text-dim)] text-xs uppercase tracking-[0.3em]">
+            <div className="text-[var(--color-text-dim)] text-xs tracking-wide">
               {t('screens.spoils.noReward')}
             </div>
           )}
@@ -107,7 +107,7 @@ export function SpoilsScreen() {
             className="text-center animate-scale-in"
             style={{ textShadow: '0 0 18px rgba(244,167,66,0.8)' }}
           >
-            <div className="font-display text-lg text-[var(--color-accent-amber)] uppercase tracking-[0.4em]">
+            <div className="font-display text-lg text-[var(--color-accent-amber)] uppercase tracking-wide">
               {t('screens.spoils.levelUp', { n: nextLevel })}
             </div>
           </div>
@@ -117,7 +117,7 @@ export function SpoilsScreen() {
         {lastLoot.items.length > 0 && (
           <div className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-border-warm)] animate-pop-in">
             <div className="px-3 py-1.5 border-b border-[var(--color-border-dim)]">
-              <span className="font-display text-[10px] uppercase tracking-[0.3em] text-[var(--color-accent-amber)]">
+              <span className="font-display text-[14px] uppercase tracking-wide text-[var(--color-accent-amber)]">
                 {t('screens.spoils.spoils')}
               </span>
             </div>
@@ -128,13 +128,13 @@ export function SpoilsScreen() {
                   <div key={`${ref.itemId}-${i}`} className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-2">
                       <span
-                        className="font-display uppercase tracking-wider text-[12px]"
+                        className="font-display uppercase tracking-wide text-[15px]"
                         style={{ color: GEAR_RARITY_COLOR[rarity] }}
                       >
                         ◆ {localizedItemName(ref)}
                       </span>
                       <span
-                        className="text-[9px] uppercase tracking-widest opacity-60 shrink-0 ml-auto"
+                        className="text-[13px] tracking-wide opacity-60 shrink-0 ml-auto"
                         style={{ color: GEAR_RARITY_COLOR[rarity] }}
                       >
                         {gearRarityLabel(rarity)}
@@ -154,15 +154,15 @@ export function SpoilsScreen() {
           const legendary = getLegendary(id);
           return (
             <div className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-accent-gold)] px-3 py-2 animate-pop-in">
-              <div className="font-display text-[var(--color-accent-gold)] text-sm uppercase tracking-wider">
+              <div className="font-display text-[var(--color-accent-gold)] text-sm uppercase tracking-wide">
                 ✦ {tc('legendaries', id, 'name', legendary?.name ?? '')}
               </div>
               {legendary && (
-                <div className="text-[var(--color-text-secondary)] text-[10px] leading-relaxed mt-0.5">
+                <div className="text-[var(--color-text-secondary)] text-[14px] leading-relaxed mt-0.5">
                   {tc('legendaries', id, 'effect', legendary.effect)}
                 </div>
               )}
-              <div className="text-[var(--color-text-dim)] text-[9px] uppercase tracking-[0.3em] mt-1">
+              <div className="text-[var(--color-text-dim)] text-[13px] tracking-wide mt-1">
                 {t('screens.spoils.legendaryBanked')}
               </div>
             </div>
@@ -176,28 +176,28 @@ export function SpoilsScreen() {
           const set = setForPiece(id);
           return (
             <div className="bg-[var(--color-bg-panel)] border-2 px-3 py-2 animate-pop-in" style={{ borderColor: '#0fa968' }}>
-              <div className="font-display text-sm uppercase tracking-wider" style={{ color: '#0fa968' }}>
+              <div className="font-display text-sm uppercase tracking-wide" style={{ color: '#0fa968' }}>
                 ✦ {tc('setGear', id, 'name', piece?.name ?? '')}
               </div>
               {set && (
-                <div className="text-[10px] uppercase tracking-[0.2em] mt-0.5" style={{ color: '#0fa968', opacity: 0.85 }}>
+                <div className="text-[14px] tracking-wide mt-0.5" style={{ color: '#0fa968', opacity: 0.85 }}>
                   {t('screens.spoils.setUnlocked', { set: tc('setGear', set.id, 'name', set.name) })}
                 </div>
               )}
               {piece && (
-                <div className="text-[var(--color-text-secondary)] text-[10px] leading-relaxed mt-1">
+                <div className="text-[var(--color-text-secondary)] text-[14px] leading-relaxed mt-1">
                   {tc('setGear', id, 'effect', piece.effectLine)}
                 </div>
               )}
               {set?.bonuses.map((tier) => (
                 <div
                   key={tier.piecesRequired}
-                  className="text-[9px] leading-relaxed mt-0.5 text-[var(--color-text-dim)]"
+                  className="text-[13px] leading-relaxed mt-0.5 text-[var(--color-text-dim)]"
                 >
                   ◇ {tc('setGear', `${set.id}.bonus`, String(tier.piecesRequired), tier.label)}
                 </div>
               ))}
-              <div className="text-[var(--color-text-dim)] text-[9px] uppercase tracking-[0.3em] mt-1">
+              <div className="text-[var(--color-text-dim)] text-[13px] tracking-wide mt-1">
                 {t('screens.spoils.setPieceFound')}
               </div>
             </div>
@@ -219,7 +219,7 @@ export function SpoilsScreen() {
                 acceptSpoils();
                 goToInventory();
               }}
-              className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-[0.3em] hover:text-[var(--color-accent-amber)] transition-colors"
+              className="text-[var(--color-text-secondary)] text-[14px] tracking-wide hover:text-[var(--color-accent-amber)] transition-colors"
             >
               {t('screens.spoils.openPack')}
             </button>
@@ -247,7 +247,7 @@ function SpoilsItemEffects({
     const description = localizedItemDescription(itemRef);
     if (!description) return null;
     return (
-      <div className="text-[var(--color-text-dim)] text-[10px] leading-relaxed pl-4">
+      <div className="text-[var(--color-text-dim)] text-[14px] leading-relaxed pl-4">
         {description}
       </div>
     );
@@ -259,12 +259,12 @@ function SpoilsItemEffects({
         return (
           <div
             key={id}
-            className="text-[var(--color-text-dim)] text-[10px] leading-relaxed"
+            className="text-[var(--color-text-dim)] text-[14px] leading-relaxed"
             style={{ opacity: rel.relevant ? 1 : 0.45 }}
           >
             {localizedAffixEffect(id)}
             {rel.tag && (
-              <span className="ml-1 uppercase tracking-wider text-[9px] opacity-80">({rel.tag})</span>
+              <span className="ml-1 tracking-wide text-[13px] opacity-80">({rel.tag})</span>
             )}
           </div>
         );

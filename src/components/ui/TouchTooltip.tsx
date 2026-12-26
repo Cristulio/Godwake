@@ -85,7 +85,7 @@ export function TouchTooltip({
         ) : (
           <span
             role="tooltip"
-            className={`absolute left-1/2 -translate-x-1/2 ${posClass} z-50 w-52 max-w-[min(18rem,calc(100vw-1.5rem))] p-2 border-2 border-[var(--color-accent-gold)] bg-[var(--color-bg-panel)] shadow-[0_4px_16px_rgba(0,0,0,0.6)] normal-case tracking-normal text-left text-[10px] leading-snug text-[var(--color-text-secondary)] ${panelClassName}`}
+            className={`absolute left-1/2 -translate-x-1/2 ${posClass} z-50 w-52 max-w-[min(18rem,calc(100vw-1.5rem))] p-2 border-2 border-[var(--color-accent-gold)] bg-[var(--color-bg-panel)] shadow-[0_4px_16px_rgba(0,0,0,0.6)] normal-case tracking-normal text-left text-[14px] leading-snug text-[var(--color-text-secondary)] ${panelClassName}`}
           >
             {content}
           </span>

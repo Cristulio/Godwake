@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef, useState } from 'react';
 import type { AttackEvent } from '../../types/combat';
 import { useT } from '../../i18n/useT';
 
@@ -229,7 +228,7 @@ function DamageNumber({ item }: { item: FloatingDamageItem }) {
   // Spread numbers slightly so back-to-back hits don't perfectly overlap. item.id
   // is a float (Date.now()+Math.random()), so floor it before bucketing or `% 5`
   // yields a fractional column and the anti-overlap spread drifts off its ±2 grid.
-  const offsetX = ((Math.floor(item.id) % 5) - 2) * 14;
+  const offsetX = ((Math.floor(item.id) % 5) - 2) * 9;
 
   const glow = tint?.glow ?? style.glow;
   // Crit keeps the dramatic dual-glow + thick outline; everything else gets a
@@ -239,39 +238,9 @@ function DamageNumber({ item }: { item: FloatingDamageItem }) {
       ? `0 0 12px ${glow}, 0 0 24px ${tint?.glow ?? 'rgba(255,71,48,0.6)'}, 3px 3px 0 rgba(0,0,0,0.95), -2px -2px 0 rgba(0,0,0,0.95)`
       : `0 0 9px ${glow}, 0 0 4px rgba(0,0,0,0.95), 2px 2px 0 rgba(0,0,0,0.9)`;
 
-  // The CSS animation owns `transform` entirely — inline transform would be
-  // overridden the moment the animation starts and the clamp would have no effect.
-  // Fix: outer div owns the clamped X position via `left` (never touched by the
-  // animation); inner div carries the animation class (translateY + scale only).
-  //
-  // useLayoutEffect + setState triggers a synchronous re-render before the first
-  // browser paint, so the corrected `left` value is what gets painted — no flash.
-  const outerRef = useRef<HTMLDivElement>(null);
-  const [left, setLeft] = useState<string>('50%');
-
-  useLayoutEffect(() => {
-    const outer = outerRef.current;
-    if (!outer) return;
-    const container = outer.parentElement;
-    if (!container) return;
-    const cRect = container.getBoundingClientRect();
-    const textW = outer.getBoundingClientRect().width;
-    // Reserve space for the peak animation scale so the number stays in bounds
-    // at every frame, not just at rest.
-    const peakScale = item.kind === 'crit' ? 1.7 : 1.4;
-    const halfW = (textW * peakScale) / 2;
-    const margin = 8;
-    const nominalVP = cRect.left + cRect.width / 2 + offsetX;
-    const clampedVP = Math.max(margin + halfW, Math.min(window.innerWidth - margin - halfW, nominalVP));
-    setLeft(`${clampedVP - cRect.left - textW / 2}px`);
-  }, [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
   return (
-    <div
-      ref={outerRef}
-      className="absolute top-1/3 pointer-events-none"
-      style={{ left }}
-    >
+    // The animation owns the inner element's transform; the outer one only centres it.
+    <div className="absolute top-1/3 left-1/2 pointer-events-none" style={{ transform: `translateX(calc(-50% + ${offsetX}px))` }}>
       <div
         className={`font-display font-extrabold whitespace-nowrap ${tint ? '' : style.color} ${style.size} ${style.animation}`}
         style={{ textShadow, letterSpacing: '0.02em', ...(tint ? { color: tint.color } : null) }}

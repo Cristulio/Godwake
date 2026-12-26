@@ -48,12 +48,12 @@ export function LegendaryScreen({ onBack }: LegendaryScreenProps) {
       <header className="flex flex-wrap gap-2 items-start mb-4 pb-4 border-b border-[var(--color-border-warm)]">
         <div>
           <h1
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.15em]"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide"
             style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}
           >
             {t('hub.relicsScreen.title')}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest mt-1">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide mt-1">
             {t('hub.relicsScreen.subtitle')}
           </p>
         </div>
@@ -70,7 +70,7 @@ export function LegendaryScreen({ onBack }: LegendaryScreenProps) {
         </Panel>
         <div className="panel-etched-warm border border-[var(--color-border-warm)] p-4 flex items-center gap-5">
           <div>
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 flex items-center gap-1">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 flex items-center gap-1">
               <span className="text-[var(--color-accent-gold)]">✦</span>
               {t('hub.relicsScreen.slotsAwake')}
             </div>
@@ -84,7 +84,7 @@ export function LegendaryScreen({ onBack }: LegendaryScreenProps) {
           </div>
           <div className="h-10 w-px bg-[var(--color-border-dim)]" />
           <div>
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1">
               {t('hub.relicsScreen.relicsFound')}
             </div>
             <div className="font-mono text-3xl text-[var(--color-accent-amber)]">
@@ -138,17 +138,17 @@ function SlotRow({ slot, index, locked, equippedId, owned, classId, onEquip, onU
     return (
       <div className="panel-etched border border-[var(--color-border-dim)] opacity-60 p-4 flex flex-col">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-display text-[var(--color-text-dim)] uppercase tracking-wider text-[12px]">
+          <h3 className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[15px]">
             {slotName}
           </h3>
-          <span className="font-display text-[9px] uppercase tracking-widest text-[var(--color-text-dim)]">
+          <span className="font-display text-[13px] uppercase tracking-wide text-[var(--color-text-dim)]">
             {t('hub.relicsScreen.sealed')}
           </span>
         </div>
-        <p className="text-[var(--color-text-dim)] text-[11px] italic mt-1 font-narrative leading-snug">
+        <p className="text-[var(--color-text-dim)] text-[15px] italic mt-1 font-narrative leading-snug">
           {slotBlurb}
         </p>
-        <div className="mt-auto pt-3 text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest font-display">
+        <div className="mt-auto pt-3 text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide font-display">
           {t('hub.relicsScreen.wakesWhen', { n: at })}
         </div>
       </div>
@@ -170,30 +170,30 @@ function SlotRow({ slot, index, locked, equippedId, owned, classId, onEquip, onU
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-[var(--color-accent-amber)] uppercase tracking-wider text-[12px]">
+        <h3 className="font-display text-[var(--color-accent-amber)] uppercase tracking-wide text-[15px]">
           {slotName}
         </h3>
         <span
-          className={`font-display text-[9px] uppercase tracking-widest ${
+          className={`font-display text-[13px] uppercase tracking-wide ${
             equipped ? 'text-[var(--color-accent-gold)]' : 'text-[var(--color-text-dim)]'
           }`}
         >
           {equipped ? t('hub.relicsScreen.bound') : t('hub.relicsScreen.bare')}
         </span>
       </div>
-      <p className="text-[var(--color-text-secondary)] text-[11px] italic mt-1 font-narrative leading-snug">
+      <p className="text-[var(--color-text-secondary)] text-[15px] italic mt-1 font-narrative leading-snug">
         {slotBlurb}
       </p>
 
       {equipped && (
-        <div className="mt-2 text-[var(--color-accent-gold)] text-[11px] font-mono leading-snug">
+        <div className="mt-2 text-[var(--color-accent-gold)] text-[15px] font-mono leading-snug">
           {tc('legendaries', equipped.id, 'effect', equipped.effect)}
         </div>
       )}
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {choices.length === 0 ? (
-          <span className="text-[var(--color-text-dim)] text-[10px] italic font-narrative">
+          <span className="text-[var(--color-text-dim)] text-[14px] italic font-narrative">
             {t('hub.relicsScreen.noGift')}
           </span>
         ) : (
@@ -206,7 +206,7 @@ function SlotRow({ slot, index, locked, equippedId, owned, classId, onEquip, onU
                   type="button"
                   title={tc('legendaries', r.id, 'effect', r.effect)}
                   onClick={() => (on ? onUnequip(slot) : onEquip(r.id))}
-                  className={`px-2 py-1 text-[10px] font-display uppercase tracking-wider border transition-colors ${
+                  className={`px-2 py-1 text-[14px] font-display uppercase tracking-wide border transition-colors ${
                     on
                       ? 'border-[var(--color-accent-gold)] text-[var(--color-bg-base)] bg-[var(--color-accent-gold)]'
                       : 'border-[var(--color-border-warm)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-amber)] hover:text-[var(--color-accent-amber)]'
@@ -221,7 +221,7 @@ function SlotRow({ slot, index, locked, equippedId, owned, classId, onEquip, onU
               <button
                 type="button"
                 onClick={() => onUnequip(slot)}
-                className="px-2 py-1 text-[10px] font-display uppercase tracking-wider border border-[var(--color-border-dim)] text-[var(--color-text-dim)] hover:border-[var(--color-accent-blood)] hover:text-[var(--color-accent-blood)] transition-colors"
+                className="px-2 py-1 text-[14px] font-display uppercase tracking-wide border border-[var(--color-border-dim)] text-[var(--color-text-dim)] hover:border-[var(--color-accent-blood)] hover:text-[var(--color-accent-blood)] transition-colors"
               >
                 {t('hub.relicsScreen.unbind')}
               </button>
@@ -237,7 +237,7 @@ function Reliquary({ owned }: { owned: string[] }) {
   const { t } = useT();
   return (
     <div className="mt-8">
-      <div className="font-display text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2 flex items-center gap-2">
+      <div className="font-display text-[var(--color-text-dim)] text-[14px] uppercase tracking-wide mb-2 flex items-center gap-2">
         <span className="text-[var(--color-accent-gold)]/60">✦</span>
         {t('hub.relicsScreen.reliquary', { n: owned.length, total: LEGENDARIES.length })}
       </div>
@@ -262,19 +262,19 @@ function CatalogCard({ relic }: { relic: Legendary }) {
   return (
     <div className="panel-etched border border-[var(--color-border-dim)] p-3 flex flex-col">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-[var(--color-accent-amber)] uppercase tracking-wider text-[11px] leading-tight">
+        <h3 className="font-display text-[var(--color-accent-amber)] uppercase tracking-wide text-[15px] leading-tight">
           {tc('legendaries', relic.id, 'name', relic.name)}
         </h3>
-        <span className="font-display text-[8px] uppercase tracking-widest text-[var(--color-text-dim)] shrink-0">
+        <span className="font-display text-[13px] uppercase tracking-wide text-[var(--color-text-dim)] shrink-0">
           {tc('relicSlots', relic.slot, 'name', RELIC_SLOT_META[relic.slot].name)}
         </span>
       </div>
-      <p className="text-[var(--color-text-secondary)] text-[10px] italic my-1.5 leading-snug font-narrative">
+      <p className="text-[var(--color-text-secondary)] text-[14px] italic my-1.5 leading-snug font-narrative">
         {tc('legendaries', relic.id, 'flavor', relic.flavor)}
       </p>
-      <div className="text-[var(--color-accent-gold)] text-[10px] font-mono leading-snug">{tc('legendaries', relic.id, 'effect', relic.effect)}</div>
+      <div className="text-[var(--color-accent-gold)] text-[14px] font-mono leading-snug">{tc('legendaries', relic.id, 'effect', relic.effect)}</div>
       {boundClass && (
-        <div className="mt-1.5 text-[var(--color-text-dim)] text-[8px] uppercase tracking-widest font-display">
+        <div className="mt-1.5 text-[var(--color-text-dim)] text-[13px] uppercase tracking-wide font-display">
           {t('hub.relicsScreen.boundClass', { name: boundClass })}
         </div>
       )}
@@ -287,14 +287,14 @@ function UndiscoveredCard() {
   return (
     <div className="panel-etched border border-[var(--color-border-dim)] opacity-60 p-3 flex flex-col">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-[var(--color-text-dim)] uppercase tracking-wider text-[11px]">
+        <h3 className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[15px]">
           {t('hub.relicsScreen.undiscoveredName')}
         </h3>
-        <span className="font-display text-[8px] uppercase tracking-widest text-[var(--color-text-dim)] shrink-0">
+        <span className="font-display text-[13px] uppercase tracking-wide text-[var(--color-text-dim)] shrink-0">
           ⚿
         </span>
       </div>
-      <p className="text-[var(--color-text-dim)] text-[10px] italic mt-1.5 leading-snug font-narrative">
+      <p className="text-[var(--color-text-dim)] text-[14px] italic mt-1.5 leading-snug font-narrative">
         {t('hub.relicsScreen.undiscoveredBody')}
       </p>
     </div>

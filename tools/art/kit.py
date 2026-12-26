@@ -142,13 +142,14 @@ def wings(c, s, m, span=30, up=22, kind='bat', z=-13, bone=None, droop=0, far=Tr
             for i in (1, 3): c.limb([(*el, 1.2 * k, zz + 1), (*low[i], .6 * k, zz + 1)], bone or m)
             c.limb([(x, y, 2 * k, zz + 1), (*el, 1.7 * k, zz + 2), (*tip, .7 * k, zz + 1)], bone or m)
         else:
-            for j in range(13):
-                t = j / 12; q = t * 2
-                a = (x + (el[0] - x) * q, y + (el[1] - y) * q) if q < 1 else (el[0] + (tip[0] - el[0]) * (q - 1), el[1] + (tip[1] - el[1]) * (q - 1))
-                L = (13 + 17 * math.sin(math.pi * (.18 + .62 * t))) * sc * k
-                c.limb([(*a, 2.7 * k, zz + j * .25), (a[0] + sd * (1 + 7 * t) * k, a[1] + L, 1.5 * k, zz + j * .25 - 1)], m)
-                if j % 2: c.limb([(*a, 2.4 * k, zz + 2 + j * .1), (a[0] + sd * (1 + 3 * t) * k, a[1] + L * .5, 1.6 * k, zz + 1.5 + j * .1)], m)
-            c.limb([(x, y, 2.4 * k, zz + 3), (*el, 2.6 * k, zz + 3), (*tip, 1.5 * k, zz + 2)], m)
+            for tier, (L0, r, dz) in enumerate(((1.0, 2.5, 0), (.6, 2.3, 3), (.33, 2.1, 6))):
+                n = 10 - tier
+                for j in range(n):
+                    t = j / (n - 1); ox, oy = el[0] + (x - el[0]) * t * .85, el[1] + (y - el[1]) * t * .85
+                    an = math.radians(-34 + 122 * t ** .75 + (6 if flap else 0) - droop); L = span * (.86 - .34 * t) * L0 * sc * k
+                    dx, dy = sd * math.cos(an), math.sin(an); w = (r + (.5 if tier == 0 else 0)) * k * (1 - .15 * t)
+                    c.limb([(ox, oy, w * .7, zz + dz - t * 2), (ox + dx * L * .55, oy + dy * L * .55, w, zz + dz + .6 - t * 2), (ox + dx * L - sd * L * .05, oy + dy * L + L * .09, w * .35, zz + dz - 1 - t * 2)], m)
+            c.limb([(x, y, 2.6 * k, zz + 8), ((x + el[0]) / 2, (y + el[1]) / 2 - 2 * k, 2.9 * k, zz + 9), (*el, 2.4 * k, zz + 8)], m)
 
 
 def tail(c, s, m, L=24, r=3, tip=None, z=-8, up=6):
@@ -252,7 +253,7 @@ def beast(pose, W=96, Ht=62, H=30, L=36, f=-1, m='fur', belly=None, legm=None, h
             t = i / 8; bx, by = fr[0] - f * (6 - 14 * t), fr[1] - chest * .55 - neck[1] * t * .9
             c.poly([(bx - 3, by + 2), (bx - f * (5 + (i % 3)), by - 6 - (i % 2) * 2), (bx + 3, by + 1)], mm(mane), 4 + t)
     c.ball(nx, ny, hr, hr * .92, headm, 6)
-    s.head = (nx, ny); s.hr = hr
+    s.head = (nx, ny); s.hr = hr; c.face = (nx + f * 5, ny, hr * 1.25)
     if head2: head2(c, s)
     else:
         d = 3.4 if st else .8
@@ -294,6 +295,7 @@ def spider(pose, W=100, Ht=66, m='#3a2a2c', ab=None, r=11, abr=15, H=22, eye='#f
     if mark: mark(c, ax, ay, abr)
     c.ball(cx, cy, r, r * .82, m, 3)
     s = type('S', (), dict(chest=(cx, cy), hip=(ax, ay), f=f, k=1, st=st, hu=hu, pose=pose, gy=gy, cx=cx, c=c, r=r))()
+    if not upper: c.face = (cx + f * r * .9, cy, r * .9)
     if upper: upper(c, s)
     else:
         hx, hy = cx + f * r * .92, cy - 1; c.ball(hx, hy, r * .55, r * .5, m, 8)
@@ -342,6 +344,7 @@ def dragon(pose, W=170, Ht=130, m='#3f7a35', belly='#c0a860', wing='#5a8a3a', wi
             t = i / 11; P = [hd, n1, ch, b, (cx - f * 24 * S, gy - 18 * S)]; q = t * 4; j = min(3, int(q)); u = q - j; rr = [6, 7.5, 12, 14, 8]
             x = P[j][0] + (P[j + 1][0] - P[j][0]) * u; y = P[j][1] + (P[j + 1][1] - P[j][1]) * u; r0 = (rr[j] + (rr[j + 1] - rr[j]) * u) * S
             nxn = -f * .75 if j < 2 else -f * .1; c.poly([(x + nxn * r0 - 2.4 * S, y - r0 * (.55 if j < 2 else .9)), (x + nxn * (r0 + 6 * S) - f * 2 * S, y - r0 * (.9 if j < 2 else 1) - 6 * S), (x + nxn * r0 + 2.4 * S, y - r0 * (.75 if j < 2 else .9))], mm(spine), -2)
+    c.face = (hd[0] + f * 7 * S, hd[1] + 2, 11 * S)
     if breath and st:
         m0 = (hd[0] + f * 21 * S, hd[1] + 8 * S)
         for i in range(5): c.glow(m0[0] + f * i * 5, m0[1] + i * 1.5, (5 + i * 2.4) * S, breath, .8)
@@ -355,7 +358,7 @@ def golem(pose, W=120, Ht=104, H=88, m='stone', joint=None, core=None, eye='#8fe
     lx = (-7 if f < 0 else 7) if st else (4 if f < 0 else -4) if hu else 0
     B = lambda x, y, hw, hh, z, sk=0, t=.8: c.poly([(x - hw * t * k + sk * k, y - hh * k), (x + hw * t * k + sk * k, y - hh * k), (x + hw * k, y - hh * .45 * k), (x + hw * .92 * k, y + hh * .6 * k), (x + hw * .62 * k, y + hh * k), (x - hw * .62 * k, y + hh * k), (x - hw * .92 * k, y + hh * .6 * k), (x - hw * k, y - hh * .45 * k)], m, z, bevel=min(hw, hh) * .42 * k, dome=.45)
     hipy = gy - 31 * k + br * .5; chx, chy = cx + lx * .8, gy - 55 * k + br
-    s = type('S', (), dict(chest=(chx, chy), hip=(cx, hipy), head=(chx + f * 7 * k, chy - 21 * k), hr=7.2 * k, neck=(chx + f * 5 * k, chy - 14 * k), f=f, k=k, st=st, hu=hu, pose=pose, gy=gy, cx=cx, c=c))()
+    s = type('S', (), dict(chest=(chx, chy), hip=(cx, hipy), head=(chx + f * 7 * k, chy - 21 * k), hr=7.2 * k, neck=(chx + f * 5 * k, chy - 14 * k), f=f, k=k, st=st, hu=hu, pose=pose, gy=gy, cx=cx, c=c))(); c.face = (*s.head, s.hr * 1.2)
     if pre: pre(c, s)
     for dx, z in ((f * 10 + (f * 7 if st else 0), -5), (-f * 9 - (f * 5 if st else 0), 3)):
         x = cx + dx * k; c.limb([(cx + dx * .7 * k, hipy, 4.2 * k, z - 7), (x, gy - 14 * k, 3.2 * k, z - 7)], joint)

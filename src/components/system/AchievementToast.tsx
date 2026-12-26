@@ -64,13 +64,13 @@ export function AchievementToast({ id, onDismiss }: AchievementToastProps) {
             ◆
           </span>
           <div className="min-w-0">
-            <div className="font-display text-[9px] uppercase tracking-[0.3em] text-[var(--color-accent-amber)]">
+            <div className="font-display text-[13px] uppercase tracking-wide text-[var(--color-accent-amber)]">
               {t('screens.achievements.toastTitle')}
             </div>
             <div className="text-[var(--color-text-primary)] text-sm font-bold truncate">
               {name}
             </div>
-            <div className="text-[var(--color-text-dim)] text-[9px] uppercase tracking-widest mt-0.5">
+            <div className="text-[var(--color-text-dim)] text-[13px] tracking-wide mt-0.5">
               {categoryLabel}
             </div>
           </div>

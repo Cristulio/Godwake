@@ -42,11 +42,11 @@ export function UnlockTutorialCard({ featureId, onDismiss }: UnlockTutorialCardP
       <div
         className="max-w-xl w-full max-h-[90vh] overflow-y-auto bg-[#1a140e] border-2 border-[var(--color-accent-amber)] shadow-[0_0_32px_rgba(244,167,66,0.35)] p-5 md:p-7 select-none"
       >
-        <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.4em] font-bold mb-2 animate-pulse-glow">
+        <div className="text-[var(--color-accent-amber)] text-xs tracking-wide font-bold mb-2 animate-pulse-glow">
           {t('screens.unlockTutorial.eyebrow')}
         </div>
         <h2
-          className="font-display text-[var(--color-accent-amber)] text-2xl md:text-3xl uppercase tracking-wider leading-tight mb-1"
+          className="font-display text-[var(--color-accent-amber)] text-2xl md:text-3xl uppercase tracking-wide leading-tight mb-1"
           style={{
             textShadow:
               '0 0 18px rgba(244,167,66,0.55), 0 0 6px rgba(244,167,66,0.85), 0 2px 0 rgba(0,0,0,0.9)',
@@ -66,7 +66,7 @@ export function UnlockTutorialCard({ featureId, onDismiss }: UnlockTutorialCardP
           </p>
         ))}
         <div className="bg-[var(--color-bg-elevated)] border border-[var(--color-accent-gold)]/50 p-3 mb-4 flex items-start gap-2">
-          <span className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest font-bold shrink-0 mt-0.5">
+          <span className="text-[var(--color-accent-amber)] text-xs tracking-wide font-bold shrink-0 mt-0.5">
             {t('screens.unlockTutorial.key')}
           </span>
           <span className="text-[var(--color-text-primary)] text-sm leading-relaxed">

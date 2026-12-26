@@ -25,7 +25,7 @@ export function CunningActionPicker({ onPick, onCancel }: CunningActionPickerPro
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-bg-base)]/80">
       <div className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-border-warm)] p-5 max-w-md w-full">
-        <div className="text-[var(--color-accent-amber)] text-sm uppercase tracking-widest mb-3">
+        <div className="text-[var(--color-accent-amber)] text-sm tracking-wide mb-3">
           {t('combat.cunning.title')}
         </div>
         <div className="flex flex-col gap-2">
@@ -36,7 +36,7 @@ export function CunningActionPicker({ onPick, onCancel }: CunningActionPickerPro
               onClick={() => onPick(choice)}
               className="text-left p-3 border border-[var(--color-border-dim)] bg-[var(--color-bg-elevated)] hover:border-[var(--color-accent-amber)] hover:bg-[var(--color-bg-panel-hover)] transition-colors"
             >
-              <div className="text-[var(--color-text-primary)] font-bold uppercase tracking-wider text-sm">
+              <div className="text-[var(--color-text-primary)] font-bold tracking-wide text-sm">
                 {t(labelKey)}
               </div>
               <div className="text-[var(--color-text-secondary)] text-xs mt-1 leading-relaxed">
@@ -45,7 +45,7 @@ export function CunningActionPicker({ onPick, onCancel }: CunningActionPickerPro
             </button>
           ))}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] mt-3 leading-relaxed">
+        <div className="text-[var(--color-text-dim)] text-[14px] mt-3 leading-relaxed">
           {t('combat.cunning.footer')}
         </div>
         <div className="flex justify-end mt-4">

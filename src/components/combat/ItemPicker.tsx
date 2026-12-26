@@ -47,7 +47,7 @@ export function ItemPicker({ character, onPick, onCancel }: ItemPickerProps) {
         className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-accent-amber)] p-5 max-w-md w-full max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="text-[var(--color-accent-amber)] uppercase tracking-[0.3em] text-sm mb-3 shrink-0">
+        <div className="text-[var(--color-accent-amber)] tracking-wide text-sm mb-3 shrink-0">
           {t('combat.itemPicker.title')}
         </div>
         {uniqueItems.length === 0 ? (
@@ -69,7 +69,7 @@ export function ItemPicker({ character, onPick, onCancel }: ItemPickerProps) {
                     <ItemIcon item={item} size={48} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2">
-                        <div className="text-[var(--color-text-primary)] uppercase tracking-wider text-sm font-bold">
+                        <div className="text-[var(--color-text-primary)] tracking-wide text-sm font-bold">
                           {tc('items', item.id, 'name', item.name)}
                         </div>
                         <div className="text-[var(--color-accent-amber)] font-mono text-lg shrink-0">
@@ -79,7 +79,7 @@ export function ItemPicker({ character, onPick, onCancel }: ItemPickerProps) {
                       <div className="text-[var(--color-text-secondary)] text-xs italic mt-1">
                         {tc('items', item.id, 'description', item.description ?? '')}
                       </div>
-                      <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mt-2">
+                      <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mt-2">
                         {item.actionCost === 'bonus' ? t('combat.itemPicker.bonusAction') : t('combat.itemPicker.action')}
                         {item.healDice && ` · ${t('combat.itemPicker.heal', { dice: item.healDice })}`}
                         {item.healPercent && ` · ${t('combat.itemPicker.healPct', { pct: item.healPercent })}`}

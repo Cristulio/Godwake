@@ -36,10 +36,10 @@ export function TreasureRoom({ room, onContinue }: TreasureRoomProps) {
   return (
     <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-6 animate-fade-in [background-image:radial-gradient(circle_at_50%_40%,rgba(212,176,98,0.10),transparent_55%)]">
       <header className="pb-3 border-b border-[var(--color-border-warm)]">
-        <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wider">
+        <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wide">
           {lr(room.chapter, room.title).toUpperCase()}
         </h1>
-        <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+        <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
           {t('delve.treasure.label')}
         </p>
       </header>
@@ -61,7 +61,7 @@ export function TreasureRoom({ room, onContinue }: TreasureRoomProps) {
             <div className="text-2xl font-mono text-[var(--color-accent-gold)] animate-fade-in">
               {t('delve.treasure.gold', { n: actualGold })}
               {actualGold > (room.goldReward ?? 0) && (
-                <span className="text-sm text-[var(--color-status-poison)] ml-2 uppercase tracking-widest">
+                <span className="text-sm text-[var(--color-status-poison)] ml-2 tracking-wide">
                   {t('delve.treasure.bargain')}
                 </span>
               )}

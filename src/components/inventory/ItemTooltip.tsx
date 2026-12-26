@@ -53,17 +53,17 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
       className="w-64 max-w-[calc(100vw-1.5rem)] bg-[var(--color-bg-panel)] border-2 p-3 shadow-[0_4px_16px_rgba(0,0,0,0.6)] pointer-events-none select-none"
       style={{ borderColor }}
     >
-      <div className="text-[var(--color-text-primary)] font-bold uppercase tracking-wider text-sm leading-tight">
+      <div className="text-[var(--color-text-primary)] font-bold tracking-wide text-sm leading-tight">
         {displayName}
       </div>
       <div
-        className="text-[10px] uppercase tracking-widest mt-0.5"
+        className="text-[14px] tracking-wide mt-0.5"
         style={{ color: isRolled ? GEAR_RARITY_COLOR[rolled.rarity] : RARITY_COLOR[item.rarity] }}
       >
         {itemKindLabel(item)} · {isRolled ? gearRarityLabel(rolled.rarity) : dndRarityLabel(item.rarity)}
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] font-mono">
+      <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[15px] font-mono">
         {renderStats(item, t, rolledCost, rolled)}
       </div>
 
@@ -72,10 +72,10 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
         if (!piece) return null;
         return (
           <div className="mt-2 pt-2 border-t border-[var(--color-border-dim)] space-y-0.5">
-            <div className="text-[10px] leading-snug" style={{ color: GEAR_RARITY_COLOR.set }}>
+            <div className="text-[14px] leading-snug" style={{ color: GEAR_RARITY_COLOR.set }}>
               ◆ {tc('setGear', item.id, 'effect', piece.effectLine)}
             </div>
-            <div className="text-[9px] uppercase tracking-widest" style={{ color: GEAR_RARITY_COLOR.set }}>
+            <div className="text-[13px] tracking-wide" style={{ color: GEAR_RARITY_COLOR.set }}>
               {tc('setGear', piece.setId, 'name', getGearSet(piece.setId)?.name ?? '')}
             </div>
           </div>
@@ -96,7 +96,7 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
             return (
               <div
                 key={id}
-                className="text-[10px] leading-snug"
+                className="text-[14px] leading-snug"
                 style={{ color: GEAR_RARITY_COLOR[rolled.rarity], opacity: rel.relevant ? 1 : 0.4 }}
               >
                 ◆ {effect}
@@ -104,7 +104,7 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
                   <span className="ml-1 font-mono not-italic text-[var(--color-accent-amber)]">→ {scaled}</span>
                 )}
                 {rel.tag && (
-                  <span className="ml-1 not-italic text-[9px] uppercase tracking-wider text-[var(--color-text-dim)]">
+                  <span className="ml-1 not-italic text-[13px] tracking-wide text-[var(--color-text-dim)]">
                     ({rel.tag})
                   </span>
                 )}
@@ -112,7 +112,7 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
             );
           })}
           {twoHandedPremiumLine(item, rolled) && (
-            <div className="text-[10px] leading-snug text-[var(--color-accent-amber)]">
+            <div className="text-[14px] leading-snug text-[var(--color-accent-amber)]">
               ◆ {twoHandedPremiumLine(item, rolled)}
             </div>
           )}
@@ -121,7 +121,7 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
 
       {equipWarning && (
         <div className="mt-2 pt-2 border-t border-[var(--color-border-dim)]">
-          <div className="text-[10px] leading-snug text-[var(--color-accent-amber)]">
+          <div className="text-[14px] leading-snug text-[var(--color-accent-amber)]">
             ⚠ {equipWarning}
           </div>
         </div>
@@ -134,7 +134,7 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
       )}
 
       {hint && (
-        <div className="text-[var(--color-accent-amber)] text-[10px] uppercase tracking-widest mt-2 pt-2 border-t border-[var(--color-border-dim)]">
+        <div className="text-[var(--color-accent-amber)] text-[14px] tracking-wide mt-2 pt-2 border-t border-[var(--color-border-dim)]">
           {hint}
         </div>
       )}
@@ -181,7 +181,7 @@ function renderStats(item: Item, t: TFn, rolledCost?: number, rolled?: RolledIte
 
   return rows.map(([label, value]) => (
     <div key={label} className="contents">
-      <span className="text-[var(--color-text-dim)] uppercase tracking-wider">{label}</span>
+      <span className="text-[var(--color-text-dim)] tracking-wide">{label}</span>
       <span className="text-[var(--color-text-primary)] text-right">{value}</span>
     </div>
   ));

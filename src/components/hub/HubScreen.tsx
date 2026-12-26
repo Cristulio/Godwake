@@ -119,13 +119,13 @@ export function HubScreen() {
     <div className="min-h-screen p-4 md:p-6 max-w-6xl mx-auto animate-room-enter">
       <header className="flex flex-wrap gap-2 justify-between items-end mb-4 pb-4 border-b border-[var(--color-border-warm)]">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.15em]" style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}>
+          <h1 className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide" style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}>
             WAKEFORD
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest mt-1">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide mt-1">
             {t('hub.location')}
           </p>
-          <p className="text-[var(--color-text-dim)] text-[10px] italic tracking-widest mt-1">
+          <p className="text-[var(--color-text-dim)] text-[14px] italic tracking-wide mt-1">
             {t('hub.soulsWalked', { n: deathCount })}
           </p>
         </div>
@@ -145,14 +145,14 @@ export function HubScreen() {
             <PlayerPortrait classId={character.classId} className="h-[4.5rem] w-auto" />
           </div>
           <div className="flex-1 min-w-0 self-stretch flex flex-col justify-center">
-            <div className="font-display text-[var(--color-accent-amber)] text-sm uppercase tracking-widest" style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.8)' }}>
+            <div className="font-display text-[var(--color-accent-amber)] text-sm uppercase tracking-wide" style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.8)' }}>
               {character.name}
             </div>
-            <div className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest mt-0.5">
+            <div className="text-[var(--color-text-secondary)] text-[14px] tracking-wide mt-0.5">
               {tc('races', race.id, 'name', race.name)} {tc('classes', cls.id, 'name', cls.name)} · <span className="text-[var(--color-accent-amber)]">{t('hub.levelInline', { n: character.level })}</span>
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <span className="font-display text-[9px] text-[var(--color-text-dim)] tracking-widest">{t('hub.hp')}</span>
+              <span className="font-display text-[13px] text-[var(--color-text-dim)] tracking-wide">{t('hub.hp')}</span>
               <span className="font-mono text-[var(--color-text-primary)] text-sm">{character.hp.current}/{character.hp.max}</span>
               <div className="flex-1 h-2 bg-[var(--color-bg-deep)] border border-[var(--color-border-dim)] overflow-hidden relative max-w-xs">
                 <div
@@ -228,7 +228,7 @@ export function HubScreen() {
             </Button>
             {ascensionUnlocked > 0 && (
               <div className="flex items-center gap-2">
-                <span className="font-display text-[10px] uppercase tracking-widest text-[var(--color-text-dim)]">
+                <span className="font-display text-[14px] uppercase tracking-wide text-[var(--color-text-dim)]">
                   {t('hub.ascensionLabel')}
                 </span>
                 <button
@@ -284,10 +284,10 @@ export function HubScreen() {
           onClick={useGameStore.getState().goToCodex}
           className="panel-etched border border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] p-4 transition-colors text-center group"
         >
-          <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 group-hover:text-[var(--color-accent-amber)]">
+          <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 group-hover:text-[var(--color-accent-amber)]">
             {t('hub.bestiary')}
           </div>
-          <div className="text-base text-[var(--color-text-primary)] uppercase tracking-wider group-hover:text-[var(--color-accent-amber)]">
+          <div className="text-base text-[var(--color-text-primary)] tracking-wide group-hover:text-[var(--color-accent-amber)]">
             {t('hub.open')}
           </div>
         </button>
@@ -296,10 +296,10 @@ export function HubScreen() {
           onClick={() => setView('glossary')}
           className="panel-etched border border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] p-4 transition-colors text-center group"
         >
-          <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 group-hover:text-[var(--color-accent-amber)]">
+          <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 group-hover:text-[var(--color-accent-amber)]">
             {t('hub.glossary')}
           </div>
-          <div className="text-base text-[var(--color-text-primary)] uppercase tracking-wider group-hover:text-[var(--color-accent-amber)]">
+          <div className="text-base text-[var(--color-text-primary)] tracking-wide group-hover:text-[var(--color-accent-amber)]">
             {t('hub.open')}
           </div>
         </button>
@@ -308,10 +308,10 @@ export function HubScreen() {
           onClick={() => setView('achievements')}
           className="panel-etched border border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] p-4 transition-colors text-center group"
         >
-          <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 group-hover:text-[var(--color-accent-amber)]">
+          <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 group-hover:text-[var(--color-accent-amber)]">
             {t('hub.achievements')}
           </div>
-          <div className="text-base text-[var(--color-text-primary)] uppercase tracking-wider group-hover:text-[var(--color-accent-amber)]">
+          <div className="text-base text-[var(--color-text-primary)] tracking-wide group-hover:text-[var(--color-accent-amber)]">
             {t('hub.open')}
           </div>
         </button>
@@ -321,10 +321,10 @@ export function HubScreen() {
             onClick={() => setView('relics')}
             className="panel-etched border border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] p-4 transition-colors text-center group"
           >
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 group-hover:text-[var(--color-accent-amber)]">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 group-hover:text-[var(--color-accent-amber)]">
               {t('hub.relics')}
             </div>
-            <div className="text-base text-[var(--color-text-primary)] uppercase tracking-wider group-hover:text-[var(--color-accent-amber)]">
+            <div className="text-base text-[var(--color-text-primary)] tracking-wide group-hover:text-[var(--color-accent-amber)]">
               {ownedLegendaries.length > 0
                 ? t('hub.relicsBound', { n: Object.keys(equippedRelics).length })
                 : t('hub.open')}
@@ -352,7 +352,7 @@ function StatTile({ label, value, accent, glyph }: StatTileProps) {
         : 'text-[var(--color-text-primary)]';
   return (
     <div className="panel-etched border border-[var(--color-border-warm)] p-4 text-center">
-      <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 flex items-center justify-center gap-1">
+      <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 flex items-center justify-center gap-1">
         {glyph && <span className="text-[var(--color-accent-gold)]">{glyph}</span>}
         {label}
       </div>
@@ -377,7 +377,7 @@ function FirstLifeFallback({ name, onDescend, onTitle, t }: FirstLifeFallbackPro
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 gap-8 text-center">
       <div>
-        <div className="text-[var(--color-text-dim)] text-xs uppercase tracking-[0.4em] mb-2">
+        <div className="text-[var(--color-text-dim)] text-xs tracking-wide mb-2">
           {t('hub.firstLife.ironCells')}
         </div>
         <h1
@@ -396,7 +396,7 @@ function FirstLifeFallback({ name, onDescend, onTitle, t }: FirstLifeFallbackPro
       <button
         type="button"
         onClick={onTitle}
-        className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic hover:text-[var(--color-text-secondary)]"
+        className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic hover:text-[var(--color-text-secondary)]"
       >
         {t('hub.backTitle')}
       </button>

@@ -55,7 +55,7 @@ export function Button({
       {...rest}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
-      className={`btn-chunky relative border-2 uppercase tracking-wider font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none ${variantClass[variant]} ${sizeClass[size]} ${className}`}
+      className={`btn-chunky relative border-2 tracking-wide font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none ${variantClass[variant]} ${sizeClass[size]} ${className}`}
     >
       {children}
     </button>

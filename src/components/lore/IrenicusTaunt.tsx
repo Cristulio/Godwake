@@ -607,7 +607,7 @@ export function IrenicusTaunt({ speaker, context, onDismiss, seed = 0, chapter, 
         >
           <PortraitGlyph className="w-20 md:w-28 h-auto" ariaLabel={speakerName} />
           <div
-            className={`mt-1 text-center text-[10px] md:text-xs uppercase tracking-[0.3em] font-bold ${accentClass}`}
+            className={`mt-1 text-center text-[14px] md:text-xs tracking-wide font-bold ${accentClass}`}
           >
             ◆ {speakerName}
           </div>
@@ -630,7 +630,7 @@ export function IrenicusTaunt({ speaker, context, onDismiss, seed = 0, chapter, 
           >
             <div className="flex items-center justify-between mb-2 gap-3">
               <div
-                className={`${accentClass} text-[10px] md:text-xs uppercase tracking-[0.35em] font-bold`}
+                className={`${accentClass} text-[14px] md:text-xs tracking-wide font-bold`}
               >
                 {subtitle}
               </div>
@@ -644,7 +644,7 @@ export function IrenicusTaunt({ speaker, context, onDismiss, seed = 0, chapter, 
               {done && '"'}
             </p>
             <div className="mt-3 flex items-center justify-between gap-3">
-              <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic">
+              <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic">
                 {holding
                   ? t('scenes.soulVoice.holdSpeed')
                   : done

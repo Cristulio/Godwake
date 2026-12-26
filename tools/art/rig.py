@@ -188,6 +188,7 @@ class Fig:
         s.neck = (s.chest[0] + f * (hunch * 4 + lx * .15) * k, s.chest[1] - (6.5 - hunch * 2.5) * k)
         s.head = (s.neck[0] + f * (1.2 + hunch * 5 + lx * .2) * k, s.neck[1] - (6.6 - hunch * 3) * k * (0.6 + .4 * head))
         s.hr = 6.4 * k * head
+        if not hasattr(c, 'face'): c.face = (s.head[0] + c.ox, s.head[1] + c.oy, s.hr)
         sp = 5.2 * stance * k
         s.foot_b = (cx - f * (sp + (5 * strike if st else 0)) * 1.0, gy)
         s.foot_f = (cx + f * (sp + (6 * strike if st else 0)), gy)

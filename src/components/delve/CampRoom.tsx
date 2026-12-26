@@ -226,10 +226,10 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
     <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-6 animate-fade-in [background-image:radial-gradient(circle_at_50%_30%,rgba(244,167,66,0.10),transparent_60%)]">
       <header className="pb-3 border-b border-[var(--color-border-warm)] flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wider">
+          <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wide">
             {lr(room.chapter, room.title).toUpperCase()}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
             {t('delve.camp.label')}
           </p>
         </div>
@@ -237,7 +237,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
           className="shrink-0 panel-etched-warm border border-[var(--color-accent-gold)] px-3 py-1.5 text-right"
           title={t('delve.camp.goldTitle')}
         >
-          <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+          <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide">
             {t('delve.common.gold')}
           </div>
           <div
@@ -255,13 +255,13 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
           <p className="text-[var(--color-text-secondary)] text-sm italic text-center max-w-xl leading-relaxed">
             {lr(room.chapter, room.flavorText)}
           </p>
-          <div className="text-xs uppercase tracking-widest text-[var(--color-text-dim)]">
+          <div className="text-xs tracking-wide text-[var(--color-text-dim)]">
             {t('delve.common.hpStat', { current: character.hp.current, max: character.hp.max })}
           </div>
         </div>
       </Panel>
 
-      <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest text-center">
+      <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide text-center">
         {t('delve.camp.forkIntro')}
       </div>
 
@@ -334,7 +334,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
 
       {!committed && expanded === 'attune' && boonOptions.length > 0 && (
         <Panel className="bg-gradient-to-br from-[#1e1a2a] to-[#100d18] border-[var(--color-accent-amber)] animate-fade-in">
-          <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest mb-2">
+          <div className="text-[var(--color-accent-amber)] text-xs tracking-wide mb-2">
             {t('delve.camp.attune.panelTitle', { tier: campTier ?? 1 })}
           </div>
           <p className="text-[var(--color-text-secondary)] text-xs italic mb-3 leading-relaxed">
@@ -348,13 +348,13 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
                 onClick={() => handlePickBoon(b.id)}
                 className="text-left border border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] hover:bg-[#2a1d12] transition-colors p-3 flex flex-col gap-1"
               >
-                <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest">
+                <div className="text-[var(--color-accent-amber)] text-xs tracking-wide">
                   {tc('campBoons', b.id, 'name', b.name)}
                 </div>
                 <div className="text-[var(--color-text-primary)] text-xs leading-relaxed">
                   {tc('campBoons', b.id, 'description', b.description)}
                 </div>
-                <div className="text-[var(--color-text-dim)] text-[11px] italic leading-relaxed mt-1">
+                <div className="text-[var(--color-text-dim)] text-[15px] italic leading-relaxed mt-1">
                   {tc('campBoons', b.id, 'flavor', b.flavor)}
                 </div>
               </button>
@@ -365,7 +365,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
 
       {!committed && expanded === 'risk' && (
         <Panel className="rest-fork-ember bg-gradient-to-br from-[#2a1212] to-[#160a0a] animate-fade-in">
-          <div className="text-[var(--color-status-poison)] text-xs uppercase tracking-widest mb-2">
+          <div className="text-[var(--color-status-poison)] text-xs tracking-wide mb-2">
             {t('delve.camp.risk.panelTitle')}
           </div>
           <p className="text-[var(--color-text-secondary)] text-xs italic mb-3 leading-relaxed">
@@ -394,7 +394,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
       )}
 
       <Panel>
-        <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest mb-2">
+        <div className="text-[var(--color-accent-amber)] text-xs tracking-wide mb-2">
           {t('delve.camp.caravan.title')}
         </div>
         <p className="text-[var(--color-text-secondary)] text-xs italic mb-3 leading-relaxed">
@@ -483,10 +483,10 @@ function ShopModal({
       <div className="max-w-3xl w-full max-h-[90vh] overflow-y-auto bg-[var(--color-bg-base)] border-2 border-[var(--color-accent-amber)] p-4 md:p-5">
         <header className="sticky top-0 z-10 -mx-4 -mt-4 px-4 pt-4 md:-mx-5 md:-mt-5 md:px-5 md:pt-5 pb-3 mb-4 bg-[var(--color-bg-base)] flex flex-wrap justify-between items-center gap-3 border-b border-[var(--color-border-warm)]">
           <div>
-            <h2 className="font-display text-lg text-[var(--color-accent-amber)] uppercase tracking-[0.15em]">
+            <h2 className="font-display text-lg text-[var(--color-accent-amber)] uppercase tracking-wide">
               {t('delve.camp.shop.title')}
             </h2>
-            <p className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic mt-1">
+            <p className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic mt-1">
               {t('delve.camp.shop.sub')}
             </p>
           </div>
@@ -495,7 +495,7 @@ function ShopModal({
               className="panel-etched-warm border border-[var(--color-accent-gold)] px-3 py-2 text-right"
               title={t('delve.common.goldInPocketTitle')}
             >
-              <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+              <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide">
                 {t('delve.common.gold')}
               </div>
               <div
@@ -508,7 +508,7 @@ function ShopModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-[var(--color-text-dim)] hover:text-[var(--color-accent-amber)] text-xs uppercase tracking-widest"
+              className="text-[var(--color-text-dim)] hover:text-[var(--color-accent-amber)] text-xs tracking-wide"
             >
               {t('delve.camp.shop.close')}
             </button>
@@ -517,7 +517,7 @@ function ShopModal({
 
         {gear.length > 0 && (
           <div className="mb-5">
-            <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2">
+            <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mb-2">
               {t('delve.camp.shop.arms')}
             </div>
             <div className="grid gap-3">
@@ -540,7 +540,7 @@ function ShopModal({
 
         {legendaryOffer && (
           <div className="mb-5">
-            <div className="text-[var(--color-accent-gold)] text-[10px] uppercase tracking-[0.3em] mb-2">
+            <div className="text-[var(--color-accent-gold)] text-[14px] tracking-wide mb-2">
               {t('delve.camp.shop.reliquary')}
             </div>
             <div className="grid gap-3">
@@ -556,7 +556,7 @@ function ShopModal({
 
         {consumables.length > 0 && (
           <div className="mb-5">
-            <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2">
+            <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mb-2">
               {t('delve.camp.shop.draughts')}
             </div>
             <div className="grid gap-3">
@@ -574,7 +574,7 @@ function ShopModal({
         )}
 
         {purchaseMessage && (
-          <div className="text-[var(--color-status-poison)] text-xs uppercase tracking-widest text-center mb-4">
+          <div className="text-[var(--color-status-poison)] text-xs tracking-wide text-center mb-4">
             {purchaseMessage}
           </div>
         )}
@@ -625,7 +625,7 @@ function ForkCard({
 
   return (
     <Panel className={panelClass || undefined}>
-      <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest mb-2">
+      <div className="text-[var(--color-accent-amber)] text-xs tracking-wide mb-2">
         ◆ {title}
       </div>
       <p className="text-[var(--color-text-secondary)] text-xs italic mb-3 leading-relaxed">
@@ -633,7 +633,7 @@ function ForkCard({
       </p>
       {state === 'taken' ? (
         <div
-          className={`text-xs uppercase tracking-widest leading-relaxed ${
+          className={`text-xs tracking-wide leading-relaxed ${
             takenTone === 'bad'
               ? 'text-[var(--color-accent-blood)]'
               : 'text-[var(--color-status-poison)]'
@@ -642,7 +642,7 @@ function ForkCard({
           {takenSummary}
         </div>
       ) : state === 'closed' ? (
-        <div className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest italic">
+        <div className="text-[var(--color-text-dim)] text-xs tracking-wide italic">
           {t('delve.camp.fork.passed')}
         </div>
       ) : (

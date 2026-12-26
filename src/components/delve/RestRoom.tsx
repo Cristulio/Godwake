@@ -75,10 +75,10 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
           rest shares the chapter's event scene, so this lights up per chapter. */}
       {backdropFor(room.chapter, 'rest') && <EventIllustration chapter={room.chapter} />}
       <header className="pb-3 border-b border-[var(--color-border-warm)]">
-        <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wider">
+        <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wide">
           {lr(room.chapter, room.title).toUpperCase()}
         </h1>
-        <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+        <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
           {t('delve.rest.label')}
         </p>
       </header>
@@ -92,13 +92,13 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
           <p className="text-[var(--color-text-dim)] text-xs italic text-center max-w-md">
             {t('delve.rest.knits')}
           </p>
-          <div className="text-xs uppercase tracking-widest text-[var(--color-text-dim)]">
+          <div className="text-xs tracking-wide text-[var(--color-text-dim)]">
             {t('delve.common.hpStat', { current: character.hp.current, max: character.hp.max })}
           </div>
         </div>
       </Panel>
 
-      <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest text-center">
+      <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide text-center">
         {t('delve.rest.forkIntro')}
       </div>
 
@@ -134,7 +134,7 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
 
       {!committed && showStone && anyHoneable && (
         <Panel className="bg-gradient-to-br from-[#2a221a] to-[#161210] border-[var(--color-accent-amber)] animate-fade-in">
-          <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest mb-3">
+          <div className="text-[var(--color-accent-amber)] text-xs tracking-wide mb-3">
             {t('delve.rest.honePrompt')}
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -154,11 +154,11 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
                       : 'border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] hover:bg-[#2a221a]'
                   }`}
                 >
-                  <div className="text-[var(--color-text-primary)] text-xs uppercase tracking-wider truncate">
+                  <div className="text-[var(--color-text-primary)] text-xs tracking-wide truncate">
                     {localizedItemName(ref) || getItem(ref.itemId).name}
                   </div>
                   <div
-                    className={`text-[11px] tracking-widest ${
+                    className={`text-[15px] tracking-wide ${
                       atCap ? 'text-[var(--color-text-dim)] italic' : 'text-[var(--color-accent-gold)]'
                     }`}
                   >
@@ -218,14 +218,14 @@ function ForkCard({
 
   return (
     <Panel className={panelClass || undefined}>
-      <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest mb-2">
+      <div className="text-[var(--color-accent-amber)] text-xs tracking-wide mb-2">
         ◆ {title}
       </div>
       <p className="text-[var(--color-text-secondary)] text-xs italic mb-3 leading-relaxed">
         {flavor}
       </p>
       {state === 'taken' ? (
-        <div className="text-[var(--color-status-poison)] text-xs uppercase tracking-widest leading-relaxed animate-fade-in">
+        <div className="text-[var(--color-status-poison)] text-xs tracking-wide leading-relaxed animate-fade-in">
           {takenSummary}
         </div>
       ) : disabled && disabledNote && state !== 'closed' ? (

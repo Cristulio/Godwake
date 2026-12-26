@@ -93,7 +93,9 @@
   },
   "phase": {
     "transformed": "Transformado",
-    "enraged": "Enfurecido"
+    "enraged": "Enfurecido",
+    "wardTitle": "{label}. Hasta entonces recibe mucho menos daño.",
+    "phaseTitle": "Nueva fase: {label}"
   },
   "cond": {
     "name": {
@@ -636,5 +638,10 @@
       "short": "Giga",
       "desc": "Un torbellino de pasos: tu primer golpe de cada ronda llega acelerado, con ventaja."
     }
+  },
+  "beast": {
+    "young": "Forma salvaje, oso joven",
+    "dire": "Forma salvaje, oso terrible",
+    "great-bear": "Avatar de lo salvaje, el Gran Oso"
   }
 }

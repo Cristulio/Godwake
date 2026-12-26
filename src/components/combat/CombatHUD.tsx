@@ -29,6 +29,7 @@ import {
   type Blessing,
   type BlessingModifiers,
 } from '../../schemas/blessing';
+import { PlayerPortrait } from './PlayerPortrait';
 import { t } from '../../i18n';
 import { useT } from '../../i18n/useT';
 
@@ -152,7 +153,7 @@ function HpBar({
   return (
     <div
       aria-hidden="true"
-      className="relative h-2 w-full min-w-[132px] bg-[var(--color-bg-deep)] border border-[var(--color-border-dim)] overflow-hidden"
+      className="hud-hp"
     >
       <div
         className={`absolute inset-y-0 left-0 bg-gradient-to-r ${fillClass} transition-[width] duration-500 ease-out ${bloodied ? 'animate-bloodied-throb' : ''}`}
@@ -164,8 +165,6 @@ function HpBar({
           style={{ left: `${fillW}%`, width: `${tempW}%` }}
         />
       )}
-      <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-hpbar-sheen pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/12 to-transparent pointer-events-none" />
     </div>
   );
 }
@@ -175,12 +174,7 @@ function Dot({ on, title }: { on: boolean; title?: string }) {
     <span
       title={title}
       aria-label={title}
-      className={`inline-block w-2.5 h-2.5 border-2 ${
-        on
-          ? 'bg-[var(--color-accent-amber)] border-[var(--color-accent-gold)]'
-          : 'bg-transparent border-[var(--color-border-dim)]'
-      }`}
-      style={{ imageRendering: 'pixelated' }}
+      className={`hud-pip ${on ? 'hud-pip-on' : ''}`}
     />
   );
 }
@@ -195,13 +189,9 @@ function Section({
   className?: string;
 }) {
   return (
-    <div
-      className={`flex items-center gap-2 px-2.5 py-1 border-r border-[var(--color-border-dim)] last:border-r-0 ${className}`}
-    >
-      <span className="text-[8px] uppercase tracking-[0.25em] text-[var(--color-text-dim)] font-bold">
-        {title}
-      </span>
-      <div className="flex items-center gap-1.5">{children}</div>
+    <div className={`hud-row ${className}`}>
+      <span className="hud-label">{title}</span>
+      <div className="flex flex-wrap items-center gap-1.5">{children}</div>
     </div>
   );
 }
@@ -224,7 +214,7 @@ function Pill({
         ? 'bg-[var(--color-bg-panel)] border-[var(--color-accent-gold)] text-[var(--color-accent-amber)]'
         : 'bg-[var(--color-accent-amber)] border-[var(--color-accent-gold)] text-[var(--color-bg-base)]'
     : 'bg-[var(--color-bg-panel)] border-[var(--color-border-dim)] text-[var(--color-text-dim)]';
-  const chipClass = `px-1.5 py-0.5 border-2 text-[8px] uppercase tracking-[0.2em] font-bold tabular-nums ${toneClass}`;
+  const chipClass = `px-1.5 border-2 text-sm font-bold leading-snug ${toneClass}`;
   // The chip's short label needs its tooltip to read the full effect/numbers —
   // hover-locked text is invisible on touch, so make it tap-toggleable too.
   if (title) {
@@ -259,18 +249,18 @@ function BlessingBadge({
   return (
     <TouchTooltip
       label={label}
-      className="inline-flex items-center justify-center w-4 h-4 border border-[var(--color-accent-gold)] bg-[var(--color-bg-elevated)] text-[var(--color-accent-amber)] text-[10px] leading-none cursor-help"
+      className="inline-flex items-center justify-center w-4 h-4 border border-[var(--color-accent-gold)] bg-[var(--color-bg-elevated)] text-[var(--color-accent-amber)] text-[14px] leading-none cursor-help"
       content={
         <>
-          <span className="block text-[var(--color-accent-amber)] font-bold text-[11px] leading-tight">
+          <span className="block text-[var(--color-accent-amber)] font-bold text-[15px] leading-tight">
             {name}
           </span>
           {runValue && (
-            <span className="block mt-0.5 text-[var(--color-accent-gold)] font-bold text-[10px] leading-snug tabular-nums">
+            <span className="block mt-0.5 text-[var(--color-accent-gold)] font-bold text-[14px] leading-snug tabular-nums">
               {t('combat.hud.thisRun', { value: runValue })}
             </span>
           )}
-          <span className="block mt-0.5 text-[var(--color-text-secondary)] text-[10px] leading-snug">
+          <span className="block mt-0.5 text-[var(--color-text-secondary)] text-[14px] leading-snug">
             {effect}
           </span>
         </>
@@ -439,39 +429,33 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         : 'text-[var(--color-text-primary)]';
 
   return (
-    <div
-      className="flex flex-wrap items-stretch border-2 border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[10px] uppercase tracking-[0.18em]"
-      style={{ minHeight: '40px' }}
-      aria-label={t('combat.hud.label')}
-    >
-      <Section title={t('combat.hud.vitals')}>
-        <div className="flex flex-col gap-1 min-w-[150px]">
-          <div className="flex items-center justify-between gap-3">
+    <div className="combat-hud" aria-label={t('combat.hud.label')}>
+      <div className="flex items-center gap-3 col-span-full">
+        <div className="hud-face">
+          <PlayerPortrait classId={character.classId} face className="w-full h-full" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-display text-base text-[var(--color-text-primary)] truncate">{character.name}</span>
             <span
-              className={`tabular-nums font-bold ${hpTone}`}
+              className="text-[var(--color-text-secondary)] whitespace-nowrap"
+              title={ac > AC_SOFTCAP ? t('combat.hud.acTitleSeam', { eff: effectiveAC(ac) }) : t('combat.hud.acTitle')}
+            >
+              {t('combat.hud.ac')} <b className="text-[var(--color-text-primary)]">{ac}</b>
+            </span>
+          </div>
+          <div className="relative">
+            <HpBar current={character.hp.current} max={character.hp.max} temp={character.hp.temp} />
+            <span
+              className={`hud-hp-text ${hpTone}`}
               title={character.hp.temp > 0 ? t('combat.hud.hpTitleTemp', { n: character.hp.temp }) : t('combat.hud.hpTitle')}
             >
               {t('combat.hud.hp')} {character.hp.current}/{character.hp.max}
-              {character.hp.temp > 0 && (
-                <span className="ml-1 text-[var(--color-accent-gold)]">+{character.hp.temp}</span>
-              )}
-            </span>
-            <span className="flex items-center gap-2.5">
-              <span
-                className="tabular-nums text-[var(--color-text-secondary)]"
-                title={
-                  ac > AC_SOFTCAP
-                    ? t('combat.hud.acTitleSeam', { eff: effectiveAC(ac) })
-                    : t('combat.hud.acTitle')
-                }
-              >
-                {t('combat.hud.ac')} {ac}
-              </span>
+              {character.hp.temp > 0 && <span className="ml-1 text-[var(--color-accent-gold)]">+{character.hp.temp}</span>}
             </span>
           </div>
-          <HpBar current={character.hp.current} max={character.hp.max} temp={character.hp.temp} />
         </div>
-      </Section>
+      </div>
 
       {critRangeText && (
         <Section title={t('combat.hud.crit')}>
@@ -691,7 +675,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
             onClick={onToggleShieldAutoFire}
             disabled={!onToggleShieldAutoFire}
             title={shieldAutoFire ? t('combat.hud.shieldOnTitle') : t('combat.hud.shieldOffTitle')}
-            className={`px-1.5 py-0.5 border-2 text-[8px] uppercase tracking-[0.2em] font-bold tabular-nums cursor-pointer ${
+            className={`px-1.5 py-0.5 border-2 text-sm font-bold cursor-pointer ${
               shieldAutoFire
                 ? 'bg-[var(--color-bg-panel)] border-[var(--color-accent-gold)] text-[var(--color-accent-amber)]'
                 : 'bg-[var(--color-bg-panel)] border-[var(--color-border-dim)] text-[var(--color-text-dim)]'
@@ -830,20 +814,20 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
               <TouchTooltip
                 key={`${c.name}-${i}`}
                 label={`${condName} — ${effect}`}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 border-2 bg-[var(--color-accent-deep-blood)] border-[var(--color-accent-blood)] text-[var(--color-text-primary)] text-[9px] cursor-help"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 border-2 bg-[var(--color-accent-deep-blood)] border-[var(--color-accent-blood)] text-[var(--color-text-primary)] text-[13px] cursor-help"
                 content={
                   <>
-                    <span className="block font-bold text-[var(--color-text-primary)] text-[10px] leading-tight">
+                    <span className="block font-bold text-[var(--color-text-primary)] text-[14px] leading-tight">
                       {condName}
                     </span>
-                    <span className="block mt-0.5 text-[var(--color-text-secondary)] text-[10px] leading-snug">
+                    <span className="block mt-0.5 text-[var(--color-text-secondary)] text-[14px] leading-snug">
                       {effect}
                     </span>
                   </>
                 }
               >
                 <span>{conditionGlyph(c.name)}</span>
-                <span className="uppercase tracking-[0.15em]">{condName}</span>
+                <span className=" tracking-wide">{condName}</span>
               </TouchTooltip>
             );
           })}

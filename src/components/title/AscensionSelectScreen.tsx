@@ -49,11 +49,11 @@ export function AscensionSelectScreen() {
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8 md:px-6 md:py-12 animate-room-enter">
       <div className="w-full max-w-xl">
         <header className="text-center mb-8">
-          <div className="font-display text-[var(--color-text-dim)] text-[9px] uppercase tracking-[0.4em] mb-3">
+          <div className="font-display text-[var(--color-text-dim)] text-[13px] uppercase tracking-wide mb-3">
             {t('screens.ascension.eyebrow')}
           </div>
           <h1
-            className="font-display text-3xl md:text-4xl text-[var(--color-accent-amber)] tracking-[0.2em]"
+            className="font-display text-3xl md:text-4xl text-[var(--color-accent-amber)] tracking-wide"
             style={{ textShadow: '0 0 18px rgba(244,167,66,0.45), 4px 4px 0 rgba(0,0,0,0.85)' }}
           >
             {t('screens.ascension.heading')}
@@ -65,10 +65,10 @@ export function AscensionSelectScreen() {
 
         <div className="border border-[var(--color-border-warm)] bg-[var(--color-bg-deep)]/40 p-4 mb-6">
           <div className="flex items-center justify-between mb-3">
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide">
               {t('screens.ascension.label')}
             </div>
-            <div className="font-mono text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+            <div className="font-mono text-[13px] text-[var(--color-text-dim)] tracking-wide">
               {atCeiling
                 ? t('screens.ascension.mastered')
                 : t('screens.ascension.highestUnlocked', { n: ascensionUnlocked })}
@@ -110,7 +110,7 @@ export function AscensionSelectScreen() {
               ))}
             </ul>
           )}
-          <div className="font-mono text-[10px] text-[var(--color-accent-gold)] uppercase tracking-widest mt-2">
+          <div className="font-mono text-[14px] text-[var(--color-accent-gold)] tracking-wide mt-2">
             {t('screens.ascension.renownReward', { mult: level.renownMult.toFixed(2) })}
           </div>
         </div>

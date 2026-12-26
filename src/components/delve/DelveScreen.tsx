@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Character } from '../../types/character';
-import type { DelveState, RoomSpec } from '../../types/delve';
+import type { DelveState } from '../../types/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { currentRoom } from '../../engine/delve';
 import { createCombat } from '../../engine/combat';
@@ -10,7 +10,6 @@ import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
 import { combatShouldSpawn } from './combatSpawn';
-import type { BattlefieldDecoration } from '../combat/Battlefield';
 import { RestRoom } from './RestRoom';
 import { TreasureRoom } from './TreasureRoom';
 import { ShrineRoom } from './ShrineRoom';
@@ -25,103 +24,6 @@ import { RoomHeader } from './RoomHeader';
 import { Button } from '../ui/Button';
 import { Panel } from '../ui/Panel';
 import { useT } from '../../i18n/useT';
-
-function decorationForRoom(room: RoomSpec, chapterId: string): BattlefieldDecoration {
-  // Branching Godwake delve: nodes carry their chapter, so the backdrop keys
-  // off that (boss rooms get the throne/hall variant) rather than hard-coded
-  // room ids that the map no longer numbers linearly.
-  if (room.chapter) {
-    const isBoss = room.kind === 'boss';
-    switch (room.chapter) {
-      case 1:
-        return isBoss ? 'wardens-hall' : 'iron-cells';
-      case 2:
-        return isBoss ? 'magistrate-hall' : 'athkatla-street';
-      case 3:
-        return isBoss ? 'spellhold-warden-chamber' : 'spellhold-corridor';
-      case 4:
-        return isBoss ? 'ust-natha-throne' : 'underdark-tunnel';
-      case 5:
-      case 6:
-        // The Godwake / the Loom have no bespoke backdrop art yet — the pale
-        // dawn-light and the wheel fall back to the neutral scene.
-        return 'generic';
-    }
-  }
-  const roomId = room.id;
-  // Legacy fallback for the old linear Godwake layout (fixed room-N ids). The
-  // chapter switch above only carries bespoke art for chapters 1-6 (1-4 themed,
-  // 5-6 deliberately generic); chapters 7-14 and any untagged node fall through
-  // to this id table, which returns 'generic' for the branching delve's non-room-N
-  // ids until that later art exists.
-  if (chapterId === 'godwake') {
-    switch (roomId) {
-      // Ch1 combat
-      case 'room-1':
-      case 'room-4':
-        return 'iron-cells';
-      case 'room-6':
-        return 'vivisector-lab';
-      case 'room-8':
-        return 'iron-cells';
-      // Ch1 boss
-      case 'room-10':
-        return 'wardens-hall';
-      // Ch2 combat
-      case 'room-12':
-      case 'room-15':
-      case 'room-17':
-        return 'athkatla-street';
-      // Ch2 boss
-      case 'room-19':
-        return 'magistrate-hall';
-      // Ch3 combat
-      case 'room-21':
-      case 'room-24':
-      case 'room-26':
-        return 'spellhold-corridor';
-      // Ch3 boss
-      case 'room-28':
-        return 'spellhold-warden-chamber';
-      // Ch4 combat
-      case 'room-30':
-      case 'room-33':
-        return 'underdark-tunnel';
-      case 'room-35':
-        return 'ust-natha-temple';
-      // Ch4 boss
-      case 'room-37':
-        return 'ust-natha-throne';
-      default:
-        return 'generic';
-    }
-  }
-  if (chapterId === 'chapter-2') {
-    if (roomId === 'room-8') return 'magistrate-hall';
-    return 'athkatla-street';
-  }
-  if (chapterId === 'chapter-3') {
-    if (roomId === 'room-8') return 'spellhold-warden-chamber';
-    return 'spellhold-corridor';
-  }
-  if (chapterId === 'chapter-4') {
-    if (roomId === 'room-8') return 'ust-natha-throne';
-    if (roomId === 'room-7' || roomId === 'room-5') return 'ust-natha-temple';
-    return 'underdark-tunnel';
-  }
-  switch (roomId) {
-    case 'room-1':
-    case 'room-3':
-    case 'room-7':
-      return 'iron-cells';
-    case 'room-5':
-      return 'vivisector-lab';
-    case 'room-8':
-      return 'wardens-hall';
-    default:
-      return 'generic';
-  }
-}
 
 export function DelveScreen() {
   return <DelveScreenBody />;
@@ -321,7 +223,6 @@ function DelveScreenBody() {
           state={combat}
           scene={isBossRoom ? 'boss' : isEliteRoom ? 'elite' : 'combat'}
           chapter={room.chapter ?? 0}
-          decoration={decorationForRoom(room, delve.chapterId)}
           roomTitle={lr(room.chapter, room.title).toUpperCase()}
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
           onAbandon={() => useGameStore.getState().abandonDelve()}
@@ -355,7 +256,7 @@ function DelveScreenBody() {
   if (room.kind === 'combat' || room.kind === 'boss' || room.kind === 'elite') {
     return (
       <div className="min-h-screen p-6 flex items-center justify-center">
-        <div className="text-[var(--color-text-dim)] text-sm uppercase tracking-widest animate-pulse">
+        <div className="text-[var(--color-text-dim)] text-sm tracking-wide animate-pulse">
           {t('delve.screen.preparing')}
         </div>
       </div>

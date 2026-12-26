@@ -169,10 +169,10 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
     <div className="min-h-screen p-4 md:p-6 max-w-5xl mx-auto flex flex-col gap-4 animate-fade-in">
       <header className="pb-3 border-b border-[var(--color-border-warm)] flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl text-[var(--color-accent-amber)] tracking-wider uppercase">
+          <h1 className="font-display text-xl text-[var(--color-accent-amber)] tracking-wide uppercase">
             {t('ui.map.chooseRoad')}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
             {delve.dungeonName} · {chapterLabel(delve, chapter)}
           </p>
         </div>
@@ -181,7 +181,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
             className="panel-etched-warm border border-[var(--color-accent-gold)] px-3 py-1.5 text-right"
             title={t('ui.map.hpTitle')}
           >
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide">
               ◇ {t('ui.map.hp')}
             </div>
             <div className="font-mono text-sm text-[var(--color-text-primary)] leading-none">
@@ -192,7 +192,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
             className="panel-etched-warm border border-[var(--color-accent-gold)] px-3 py-1.5 text-right"
             title={t('ui.map.goldTitle')}
           >
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide">
               ◈ {t('ui.map.gold')}
             </div>
             <div className="font-mono text-sm text-[var(--color-accent-gold)] leading-none">
@@ -315,7 +315,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       <div className="min-h-[3.5rem] panel-etched-warm border border-[var(--color-border-warm)] p-3 text-center">
         {detail ? (
           <>
-            <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-widest">
+            <div className="text-[var(--color-accent-amber)] text-xs tracking-wide">
               {lr(detail.chapter, detail.title)}
             </div>
             <div className="text-[var(--color-text-secondary)] text-xs italic mt-1 leading-relaxed">
@@ -333,7 +333,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
             )}
           </>
         ) : (
-          <div className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest italic">
+          <div className="text-[var(--color-text-dim)] text-xs tracking-wide italic">
             {t('ui.map.hoverHint')}
           </div>
         )}
@@ -344,7 +344,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       {confirmAbandon && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-bg-base)]/80">
           <div className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-border-warm)] p-6 max-w-sm">
-            <div className="text-[var(--color-accent-amber)] text-sm uppercase tracking-widest mb-2">
+            <div className="text-[var(--color-accent-amber)] text-sm tracking-wide mb-2">
               {t('ui.map.abandonTitle')}
             </div>
             <p className="text-[var(--color-text-secondary)] text-sm mb-4">

@@ -45,13 +45,16 @@ import { SpellPicker } from './SpellPicker';
 import { CombatHUD } from './CombatHUD';
 import { Button } from '../ui/Button';
 import { DiceRollOverlay } from './DiceRollOverlay';
-import { Battlefield, type BattlefieldDecoration } from './Battlefield';
+import { Battlefield } from './Battlefield';
+import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
+import { FIELD_HEIGHT, FIELD_WIDTH, FIELD_WIDTH_COMPACT } from './battlefieldLayout';
 import { TurnOrderTracker } from './TurnOrderTracker';
 import {
   playMusic,
   stopMusic,
   playSfx,
   pickCombatMusic,
+  withHeldSfx,
   type MusicId,
 } from '../../engine/audio';
 import { useBlockingModalOpen } from '../ui/useInputBlock';
@@ -59,9 +62,6 @@ import { CombatCoach, combatIntroEligible, type CoachStep } from './CombatCoach'
 import { useMetaStore } from '../../stores/metaStore';
 import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
 import { useT } from '../../i18n/useT';
-import { getItem } from '../../content/items';
-import { weaponDamageDice } from '../../engine/combat/attack/playerAttack';
-import { localizedDamageType } from '../inventory/itemDisplay';
 
 interface CombatScreenProps {
   character: Character;
@@ -73,11 +73,21 @@ interface CombatScreenProps {
   scene?: 'combat' | 'elite' | 'boss';
   /** Delve chapter — 13+ selects the Throne-act themes. */
   chapter?: number;
-  decoration?: BattlefieldDecoration;
 }
 
-const BATTLEFIELD_W = 824;
-const BATTLEFIELD_H = 420;
+/** Height kept for the controls under the stage on a desktop window. */
+const DECK_HEIGHT = 236;
+const DESKTOP = '(min-width: 1024px)';
+
+/** The stage grows with the window in quarter steps, so art pixels stay even. */
+function stageSize(width: number): { field: number; scale: number } {
+  if (typeof window === 'undefined' || !window.matchMedia?.(DESKTOP).matches) {
+    const field = width > 0 && width < 640 ? FIELD_WIDTH_COMPACT : FIELD_WIDTH;
+    return { field, scale: width > 0 ? width / field : 1 };
+  }
+  const fit = Math.min(width / FIELD_WIDTH, (window.innerHeight - DECK_HEIGHT) / FIELD_HEIGHT);
+  return { field: FIELD_WIDTH, scale: Math.max(1, Math.floor(fit * 4) / 4) };
+}
 
 export function CombatScreen({
   character,
@@ -88,7 +98,6 @@ export function CombatScreen({
   roomLabel,
   scene = 'combat',
   chapter = 0,
-  decoration = 'generic',
 }: CombatScreenProps) {
   const { t } = useT();
   const setCombat = useGameStore((s) => s.setCombat);
@@ -153,67 +162,57 @@ export function CombatScreen({
     }
   }, [coachActive]);
 
-  // The battlefield is an absolutely-positioned, fixed-geometry stage
-  // (BATTLEFIELD_W × BATTLEFIELD_H). On desktop its column is pinned to the
-  // natural width so it renders 1:1; on a phone the column is full-width, so we
-  // scale the whole stage down to fit instead of clipping the right-side
-  // enemies (which would make them untappable under body{overflow-x:hidden}).
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [bfScale, setBfScale] = useState(1);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [{ field, scale: bfScale }, setStage] = useState(() => stageSize(0));
   useLayoutEffect(() => {
-    const el = stageRef.current;
+    const el = frameRef.current;
     if (!el) return;
-    const measure = () => {
-      const avail = el.clientWidth;
-      if (avail > 0) setBfScale(Math.min(1, avail / BATTLEFIELD_W));
-    };
+    const measure = () => setStage(stageSize(el.clientWidth));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
   }, []);
 
-  // Mount dice overlay whenever a new attack event arrives
+  const { rolling, shown, settle } = useStagedCombat(character, state);
+
   useEffect(() => {
-    // Defensive: if lastAttack ever clears while the overlay flag is up, the
-    // overlay unmounts without self-dismissing and would wedge auto-end-turn /
-    // auto-battle (both bail while overlayActive). Reset the flag so the turn
-    // never stalls. (Not reachable today; the engine never nulls lastAttack.)
-    if (!state.lastAttack) {
-      setOverlayActive(false);
-      return;
-    }
-    setOverlayActive(true);
-    const attack = state.lastAttack;
-    // Crits shake hard + flash the screen; a plain-but-heavy blow gets a softer
-    // shake so big damage still lands with weight.
-    const heavyHit = (attack.damageDealt ?? 0) >= 12;
-    if (attack.crit) {
-      setShake('hard');
-      const flashKind: 'player-crit' | 'enemy-crit' =
-        attack.attackerKind === 'player' ? 'player-crit' : 'enemy-crit';
-      setScreenFlash(flashKind);
-      const tShake = setTimeout(() => setShake(null), 460);
-      const tFlash = setTimeout(() => setScreenFlash(null), 220);
-      return () => {
-        clearTimeout(tShake);
-        clearTimeout(tFlash);
-      };
-    }
-    if (heavyHit) {
-      setShake('soft');
-      const tShake = setTimeout(() => setShake(null), 300);
-      return () => clearTimeout(tShake);
-    }
+    // If the last attack ever clears while the dice are up, nothing would lower
+    // the flag that holds the turn timers.
+    setOverlayActive(!!state.lastAttack);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.lastAttack?.id]);
 
+  // The blow lands once the die has settled: a critical flashes and shakes the
+  // room, a heavy hit only nudges it.
+  const landedId = shown.state.lastAttack?.id;
+  useEffect(() => {
+    const attack = shown.state.lastAttack;
+    if (!attack) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (attack.crit) {
+      setShake('hard');
+      setScreenFlash(attack.attackerKind === 'player' ? 'player-crit' : 'enemy-crit');
+      timers.push(setTimeout(() => setShake(null), 460), setTimeout(() => setScreenFlash(null), 220));
+    } else if ((attack.damageDealt ?? 0) >= 12) {
+      setShake('soft');
+      timers.push(setTimeout(() => setShake(null), 300));
+    }
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landedId]);
+
+  const shownStatus = shown.state.status;
   // Combat music: the theme is picked from the lead foe's id so different
   // creatures feel different, never repeating the previous fight's track, and
   // is locked in for the rest of the fight. Boss rooms draw from the boss pool
   // after a 3s intro sting.
   useEffect(() => {
-    if (state.status !== 'active') {
+    if (shownStatus !== 'active') {
       stopMusic();
       return () => {
         stopMusic();
@@ -247,13 +246,13 @@ export function CombatScreen({
       stopMusic();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.status, scene]);
+  }, [shownStatus, scene]);
 
   // Victory / death sting on combat resolution.
   useEffect(() => {
-    if (state.status === 'player-victory') {
+    if (shownStatus === 'player-victory') {
       playSfx('victory_sting');
-    } else if (state.status === 'player-defeat') {
+    } else if (shownStatus === 'player-defeat') {
       playSfx('death_sting');
       // Snapshot the moment of death for the postmortem screen. Has to run
       // BEFORE the DelveScreen tears combat down via failDelve(); doing it
@@ -267,7 +266,16 @@ export function CombatScreen({
           .recordPlayerKilledBy(snapshot.killerDefId, snapshot.attackName);
       }
     }
-  }, [state.status]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownStatus]);
+
+  // The engine sounds hits and deaths as it resolves them. When that roll put a
+  // die on the table, those sounds wait for it; the swing itself doesn't.
+  function struck<T extends { state: CombatState }>(before: CombatState, act: () => T): T {
+    return withHeldSfx(act, (r) =>
+      r.state.lastAttack?.id !== before.lastAttack?.id ? DIE_SETTLE_MS / speed : 0,
+    );
+  }
 
   // Monster turns auto-advance with timing that respects speed multiplier
   useEffect(() => {
@@ -284,7 +292,7 @@ export function CombatScreen({
       const latestChar = useGameStore.getState().character;
       const latestState = useGameStore.getState().combat;
       if (!latestChar || !latestState) return;
-      const result = monsterAttack({ roller, character: latestChar, state: latestState }, currentId);
+      const result = struck(latestState, () => monsterAttack({ roller, character: latestChar, state: latestState }, currentId));
       setCharacter(result.character);
       setCombat(result.state);
     }, 700 / speed);
@@ -435,9 +443,8 @@ export function CombatScreen({
         return;
       }
       const roller = getActiveRoller();
-      const r = applyPlannedAction(
-        { roller, state: latestState, character: latestChar },
-        action,
+      const r = struck(latestState, () =>
+        applyPlannedAction({ roller, state: latestState, character: latestChar }, action),
       );
       // Engine refused the action (no-op) — end the turn rather than stall.
       if (r.state === latestState && r.character === latestChar) {
@@ -512,11 +519,7 @@ export function CombatScreen({
     // with the equipped main-hand.
     const weaponId = attackWeaponId(character);
     if (!weaponId) return;
-    const result = playerAttack(
-      { roller, character, state },
-      targetId,
-      weaponId,
-    );
+    const result = struck(state, () => playerAttack({ roller, character, state }, targetId, weaponId));
     setSelectingTarget(false);
     setCharacter(result.character);
     setCombat(result.state);
@@ -549,7 +552,7 @@ export function CombatScreen({
 
   function doCastSpell(spellId: string, targetId?: string) {
     const roller = getActiveRoller();
-    const result = castSpell({ roller, character, state, spellId, targetId });
+    const result = struck(state, () => castSpell({ roller, character, state, spellId, targetId }));
     setCastingSpellId(null);
     setSelectingTarget(false);
     setCharacter(result.character);
@@ -724,207 +727,108 @@ export function CombatScreen({
     onCombatResolved(state.status === 'player-victory' ? 'victory' : 'defeat');
   }
 
-  const isResolved = state.status !== 'active';
-  // The dice readout is a fixed side panel on desktop. On a phone an idle
-  // "awaiting roll" panel is dead space and a per-attack one shifts the layout,
-  // so below `lg` it only appears — as a compact overlay pinned to the
-  // battlefield's top-right — while a roll is actually resolving.
-  const diceRolling = overlayActive && state.lastAttack != null;
-  // Idle dice panel previews the base swing you'll roll (the main-hand weapon's
-  // dice + type) so the side column isn't dead space between turns. Accurate to
-  // the weapon (versatile two-handed rolls the larger die); situational riders
-  // — sneak, rage, affixes — still add on the actual roll.
-  const mhItem = character.equipped?.mainHand ? getItem(character.equipped.mainHand.itemId) : null;
-  const swingWeapon = mhItem && mhItem.kind === 'weapon' ? mhItem : null;
-  const swingDice = swingWeapon ? weaponDamageDice(swingWeapon, !character.equipped?.offHand) : null;
+  const isResolved = shownStatus !== 'active';
+  const won = shownStatus === 'player-victory';
+  const lastAttack = state.lastAttack;
+  const batch = state.attackEvents;
+  const rolls =
+    lastAttack && batch?.some((e) => e.id === lastAttack.id) ? batch.slice(-4) : lastAttack ? [lastAttack] : [];
+  const prompt = selectingTarget
+    ? markingTarget
+      ? t('combat.screen.selectQuarry')
+      : t('combat.screen.selectTarget')
+    : character.conditions.some((c) => c.name === 'paralyzed')
+      ? t('combat.screen.paralyzedBanner')
+      : autoEndNotice
+        ? t('combat.screen.autoEndNotice')
+        : null;
 
   return (
-    <div
-      className={`min-h-screen flex flex-col gap-3 mx-auto p-4 md:p-6 relative animate-room-enter ${shake === 'hard' ? 'animate-shake' : shake === 'soft' ? 'animate-shake-soft' : ''}`}
-      style={{ width: '1000px', maxWidth: '100%' }}
-    >
-      {/* Screen flash for crits */}
+    <div className="combat-screen animate-room-enter">
       {screenFlash && (
         <div
           className="fixed inset-0 pointer-events-none z-30 animate-screen-flash"
-          style={{
-            backgroundColor:
-              screenFlash === 'player-crit'
-                ? 'rgba(244, 167, 66, 0.65)'
-                : 'rgba(200, 51, 46, 0.75)',
-          }}
+          style={{ backgroundColor: screenFlash === 'player-crit' ? 'rgba(244, 167, 66, 0.5)' : 'rgba(200, 51, 46, 0.6)' }}
         />
       )}
-      <header className="flex flex-wrap gap-2 justify-between items-baseline pb-3 border-b border-[var(--color-border-warm)]">
-        <div>
-          <h1
-            className="font-display text-lg md:text-xl text-[var(--color-accent-amber)] tracking-[0.1em]"
-            style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.85), 0 0 14px rgba(244,167,66,0.3)' }}
-          >
-            {roomTitle ?? t('combat.screen.encounter')}
-          </h1>
-          <p className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-[0.25em] mt-1">
-            {roomLabel ?? t('combat.screen.round', { n: state.round })}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 ml-auto">
-          <div className="flex">
-            {([1, 2, 4] as const).map((mult, i) => {
-              const locked = mult > speedCeiling;
-              const active = speed === mult;
-              return (
-                <button
-                  key={mult}
-                  type="button"
-                  disabled={locked}
-                  onClick={() => setSpeed(mult)}
-                  className={`btn-chunky px-2 py-1.5 border-2 text-[10px] uppercase tracking-widest font-bold transition-colors
-                    ${i > 0 ? '-ml-0.5' : ''}
-                    ${locked
-                      ? 'bg-[var(--color-bg-deep)] border-[var(--color-border-dim)] text-[var(--color-text-muted)] opacity-50 cursor-default'
-                      : active
-                        ? 'bg-[var(--color-accent-amber)] text-[var(--color-bg-base)] border-[var(--color-accent-gold)]'
-                        : 'bg-[var(--color-bg-panel)] border-[var(--color-border-warm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-panel-hover)] hover:border-[var(--color-accent-amber)]'}
-                  `}
-                  title={locked ? t('combat.screen.speedLocked') : t('combat.screen.speedSet', { n: mult })}
-                >
-                  {mult === 4 ? '▶▶▶ 4×' : mult === 2 ? '▶▶ 2×' : '▶ 1×'}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => setAutoBattle(!autoBattle)}
-            className={`btn-chunky px-3 py-1.5 border-2 text-[10px] uppercase tracking-widest font-bold transition-colors
-              ${autoBattle
-                ? 'bg-[var(--color-accent-amber)] text-[var(--color-bg-base)] border-[var(--color-accent-gold)]'
-                : 'bg-[var(--color-bg-panel)] border-[var(--color-border-warm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-panel-hover)] hover:border-[var(--color-accent-amber)]'}
-            `}
-            title={autoBattle ? t('combat.screen.autoOn') : t('combat.screen.autoOff')}
-          >
-            ⚙ {t('combat.screen.auto')}
-          </button>
-          {onAbandon && (
-            <button
-              type="button"
-              onClick={() => setConfirmAbandon(true)}
-              className="btn-chunky px-3 py-1.5 border-2 bg-[var(--color-bg-panel)] border-[var(--color-border-warm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-accent-deep-blood)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-accent-blood)] text-[10px] uppercase tracking-widest font-bold transition-colors"
-            >
-              ⚑ {t('combat.screen.abandon')}
-            </button>
-          )}
-        </div>
-      </header>
-
-      <TurnOrderTracker state={state} character={character} />
-
-      <div className="relative flex flex-col lg:flex-row gap-3 lg:items-stretch shrink-0">
+      <div ref={frameRef} className="w-full flex justify-center">
         <div
-          ref={stageRef}
-          className="w-full lg:w-[824px] lg:shrink-0 overflow-hidden"
-          style={{ height: BATTLEFIELD_H * bfScale }}
+          className={`combat-stage ${shake === 'hard' ? 'animate-shake' : shake === 'soft' ? 'animate-shake-soft' : ''}`}
+          style={{ width: field * bfScale, height: FIELD_HEIGHT * bfScale, ['--bf-scale' as string]: bfScale }}
         >
-          <div
-            style={{
-              width: BATTLEFIELD_W,
-              height: BATTLEFIELD_H,
-              transform: `scale(${bfScale})`,
-              transformOrigin: 'top left',
-            }}
-          >
+          <div style={{ width: field, height: FIELD_HEIGHT, transform: `scale(${bfScale})`, transformOrigin: 'top left' }}>
             <Battlefield
-              character={character}
-              state={state}
+              character={shown.character}
+              state={shown.state}
               scene={scene}
               chapter={chapter}
-              decoration={decoration}
-              selectingTarget={selectingTarget}
+              width={field}
+              selectingTarget={selectingTarget && !rolling}
               onSelectTarget={(id) => doAttack(id)}
             />
           </div>
-        </div>
 
-        <aside
-          className={`bg-[var(--color-bg-elevated)] border-2 border-[var(--color-border-dim)] flex-col items-center justify-center p-1.5 absolute top-1 right-1 w-32 z-20 pointer-events-none lg:relative lg:top-auto lg:right-auto lg:w-[140px] lg:shrink-0 lg:h-[420px] lg:min-h-[72px] lg:z-auto lg:pointer-events-auto ${
-            diceRolling ? 'flex' : 'hidden lg:flex'
-          }`}
-        >
-          {diceRolling && state.lastAttack ? (
-            <DiceRollOverlay
-              key={state.lastAttack.id}
-              attackerName={state.lastAttack.attackerName}
-              targetName={state.lastAttack.targetName}
-              attackerKind={state.lastAttack.attackerKind}
-              weaponName={state.lastAttack.weaponName}
-              attackBonus={state.lastAttack.attackBonus}
-              rollNatural={state.lastAttack.natural}
-              total={state.lastAttack.total}
-              targetAC={state.lastAttack.targetAC}
-              hit={state.lastAttack.hit}
-              crit={state.lastAttack.crit}
-              graze={state.lastAttack.graze === true}
-              onDismiss={() => setOverlayActive(false)}
-            />
-          ) : swingWeapon && swingDice ? (
-            <div className="text-[var(--color-text-dim)] text-[9px] uppercase tracking-[0.3em] text-center px-2">
-              {t('combat.screen.yourSwing')}
-              <div className="text-[var(--color-accent-amber)] text-sm tracking-normal normal-case mt-1 font-mono">
-                {swingDice} {localizedDamageType(swingWeapon.damageType)}
-              </div>
+          <header className="combat-top">
+            <div className="min-w-0">
+              <h1 className="font-display text-xl text-[var(--color-accent-amber)] truncate">{roomTitle ?? t('combat.screen.encounter')}</h1>
+              <p className="text-[var(--color-text-primary)] text-sm">{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
             </div>
-          ) : (
-            <div className="text-[var(--color-text-dim)] text-[9px] uppercase tracking-[0.3em] text-center px-2">
-              {t('combat.screen.dicePool')}
-              <div className="opacity-50 mt-1">{t('combat.screen.awaitingRoll')}</div>
+            <TurnOrderTracker state={shown.state} character={shown.character} />
+            <div className="flex items-start justify-end gap-1.5">
+              {([1, 2, 4] as const).map((mult) => {
+                const locked = mult > speedCeiling;
+                return (
+                  <button
+                    key={mult}
+                    type="button"
+                    disabled={locked}
+                    onClick={() => setSpeed(mult)}
+                    aria-pressed={speed === mult}
+                    className={`stage-btn ${speed === mult ? 'stage-btn-on' : ''}`}
+                    title={locked ? t('combat.screen.speedLocked') : t('combat.screen.speedSet', { n: mult })}
+                  >
+                    {mult}×
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setAutoBattle(!autoBattle)}
+                aria-pressed={autoBattle}
+                className={`stage-btn ml-2 ${autoBattle ? 'stage-btn-on' : ''}`}
+                title={autoBattle ? t('combat.screen.autoOn') : t('combat.screen.autoOff')}
+              >
+                {t('combat.screen.auto')}
+              </button>
+              {onAbandon && (
+                <button type="button" onClick={() => setConfirmAbandon(true)} className="stage-btn">
+                  {t('combat.screen.abandon')}
+                </button>
+              )}
+            </div>
+          </header>
+
+          {overlayActive && lastAttack && (
+            <DiceRollOverlay key={lastAttack.id} rolls={rolls} onSettle={settle} onDismiss={() => setOverlayActive(false)} />
+          )}
+          {prompt && !isResolved && !overlayActive && <div className="combat-prompt">{prompt}</div>}
+
+          {isResolved && !overlayActive && (
+            <div className="combat-verdict animate-pop-in">
+              <div className={`font-display text-4xl ${won ? 'text-[var(--color-accent-amber)]' : 'text-[var(--color-accent-blood)]'}`}>
+                {won ? t('combat.screen.victory') : t('combat.screen.fallen')}
+              </div>
+              <Button variant="primary" size="lg" onClick={handleContinue}>
+                {won ? t('combat.screen.continueDeeper') : t('combat.screen.wakeAtGrove')}
+              </Button>
             </div>
           )}
-        </aside>
+        </div>
       </div>
 
-      {isResolved ? (
-        <div className="flex flex-col items-center gap-5 mt-2 animate-pop-in">
-          <div
-            className={`font-display text-3xl md:text-4xl uppercase tracking-[0.4em] ${
-              state.status === 'player-victory'
-                ? 'text-[var(--color-accent-amber)]'
-                : 'text-[var(--color-accent-blood)]'
-            }`}
-            style={{
-              textShadow:
-                state.status === 'player-victory'
-                  ? '0 0 24px rgba(244,167,66,0.6), 4px 4px 0 rgba(0,0,0,0.9)'
-                  : '0 0 24px rgba(200,51,46,0.6), 4px 4px 0 rgba(0,0,0,0.9)',
-            }}
-          >
-            {state.status === 'player-victory' ? t('combat.screen.victory') : t('combat.screen.fallen')}
-          </div>
-          <Button variant="primary" size="lg" onClick={handleContinue}>
-            {state.status === 'player-victory' ? t('combat.screen.continueDeeper') : t('combat.screen.wakeAtGrove')}
-          </Button>
-        </div>
-      ) : (
-        <>
-          {selectingTarget && (
-            <div className="text-center text-[var(--color-accent-amber)] text-xs uppercase tracking-widest animate-pulse">
-              {markingTarget ? t('combat.screen.selectQuarry') : t('combat.screen.selectTarget')}
-            </div>
-          )}
-          {character.conditions.some((c) => c.name === 'paralyzed') && (
-            <div className="text-center text-[var(--color-accent-blood)] text-xs uppercase tracking-[0.3em] font-bold animate-pulse">
-              {t('combat.screen.paralyzedBanner')}
-            </div>
-          )}
-          {autoEndNotice && (
-            <div className="text-center text-[var(--color-text-secondary)] text-xs uppercase tracking-widest italic">
-              {t('combat.screen.autoEndNotice')}
-            </div>
-          )}
-          <CombatHUD
-            character={character}
-            state={state}
-            onToggleShieldAutoFire={handleToggleShieldAutoFire}
-          />
+      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1000) }}>
+        <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={handleToggleShieldAutoFire} />
+        <fieldset className="combat-actions" disabled={rolling || isResolved}>
           <ActionBar
             character={character}
             state={state}
@@ -949,10 +853,9 @@ export function CombatScreen({
             onUseItem={() => setPickingItem(true)}
             onEndTurn={handleEndTurn}
           />
-        </>
-      )}
-
-      <CombatLog entries={state.log} />
+        </fieldset>
+        <CombatLog entries={shown.state.log} />
+      </div>
 
       {pickingItem && (
         <ItemPicker
@@ -980,7 +883,7 @@ export function CombatScreen({
       {confirmAbandon && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-bg-base)]/80">
           <div className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-border-warm)] p-6 max-w-sm">
-            <div className="text-[var(--color-accent-amber)] text-sm uppercase tracking-widest mb-2">
+            <div className="text-[var(--color-accent-amber)] text-sm tracking-wide mb-2">
               {t('combat.screen.abandonTitle')}
             </div>
             <p className="text-[var(--color-text-secondary)] text-sm mb-4">

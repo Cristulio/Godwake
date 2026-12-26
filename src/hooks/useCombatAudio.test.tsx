@@ -7,7 +7,7 @@ import { sfxForSpellEffect, useCombatAudio } from './useCombatAudio';
 
 const playSfx = vi.fn();
 vi.mock('../engine/audio', () => ({
-  playSfx: (...args: unknown[]) => playSfx(...args),
+  playImpactSfx: (...args: unknown[]) => playSfx(...args),
 }));
 
 // The hook only reads combat.spellEffectEvent; the rest of CombatState is irrelevant.

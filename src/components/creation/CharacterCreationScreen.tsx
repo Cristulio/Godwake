@@ -118,7 +118,7 @@ export function CharacterCreationScreen() {
       <header className="flex flex-wrap gap-2 items-start mb-6 pb-4 border-b border-[var(--color-border-warm)]">
         <div>
           <h1
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.3em] leading-tight"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide leading-tight"
             style={{
               textShadow:
                 '0 0 18px rgba(244,167,66,0.55), 0 0 6px rgba(244,167,66,0.85), 0 2px 0 rgba(0,0,0,0.9)',
@@ -201,7 +201,7 @@ export function CharacterCreationScreen() {
                     {tc('classes', opt.classId, 'name', opt.className)}
                   </span>
                 </div>
-                <div className="text-[var(--color-text-secondary)] text-[11px] tracking-wide mt-1">
+                <div className="text-[var(--color-text-secondary)] text-[15px] tracking-wide mt-1">
                   {tc('classes', opt.classId, 'characterName', opt.characterName)}
                 </div>
               </div>
@@ -216,7 +216,7 @@ export function CharacterCreationScreen() {
                     key={ability}
                     className="border border-[var(--color-border-dim)] bg-[var(--color-bg-deep)]/40 px-1.5 py-1 text-center"
                   >
-                    <div className="font-display text-[8px] text-[var(--color-accent-amber)] uppercase tracking-widest">
+                    <div className="font-display text-[13px] text-[var(--color-accent-amber)] uppercase tracking-wide">
                       {t(`screens.common.abilityShort.${ability}`)}
                     </div>
                     <div className="font-mono text-[var(--color-text-primary)] text-xs tabular-nums">
@@ -230,9 +230,9 @@ export function CharacterCreationScreen() {
                 ))}
               </div>
 
-              <div className="space-y-1.5 text-[11px] leading-relaxed">
+              <div className="space-y-1.5 text-[15px] leading-relaxed">
                 <div>
-                  <span className="text-[var(--color-text-dim)] uppercase tracking-widest text-[9px]">
+                  <span className="text-[var(--color-text-dim)] tracking-wide text-[13px]">
                     {t('screens.charCreation.hallmarksLabel')}
                   </span>
                   <span className="text-[var(--color-text-secondary)]">
@@ -240,7 +240,7 @@ export function CharacterCreationScreen() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-[var(--color-text-dim)] uppercase tracking-widest text-[9px]">
+                  <span className="text-[var(--color-text-dim)] tracking-wide text-[13px]">
                     {t('screens.charCreation.kitLabel')}
                   </span>
                   <span className="text-[var(--color-text-secondary)]">
@@ -262,7 +262,7 @@ export function CharacterCreationScreen() {
                 key={o.classId}
                 className="relative p-4 border-2 border-[var(--color-border-dim)] bg-[var(--color-bg-elevated)] opacity-60 flex flex-col gap-2"
               >
-                <div className="absolute top-0 right-0 bg-[var(--color-border-warm)] text-[var(--color-bg-base)] font-display text-[9px] uppercase tracking-widest px-2 py-1">
+                <div className="absolute top-0 right-0 bg-[var(--color-border-warm)] text-[var(--color-bg-base)] font-display text-[13px] uppercase tracking-wide px-2 py-1">
                   {t('screens.charCreation.sealed')}
                 </div>
                 <div
@@ -288,7 +288,7 @@ export function CharacterCreationScreen() {
               key={o.classId}
               className="relative p-4 border-2 border-[var(--color-border-dim)] bg-[var(--color-bg-elevated)] opacity-60 flex flex-col gap-2"
             >
-              <div className="absolute -top-px -right-px bg-[var(--color-border-warm)] text-[var(--color-bg-base)] font-display text-[9px] uppercase tracking-widest px-2 py-1">
+              <div className="absolute -top-px -right-px bg-[var(--color-border-warm)] text-[var(--color-bg-base)] font-display text-[13px] uppercase tracking-wide px-2 py-1">
                 {t('screens.charCreation.sealed')}
               </div>
               {/* The sealed soul shows as a grey ghost — shape readable, colour
@@ -317,7 +317,7 @@ export function CharacterCreationScreen() {
                   </>
                 )}
               </p>
-              <div className="text-[var(--color-accent-amber)] text-[9px] uppercase tracking-widest mt-auto">
+              <div className="text-[var(--color-accent-amber)] text-[13px] tracking-wide mt-auto">
                 {firstOffering
                   ? t('screens.charCreation.afterFirstOffering')
                   : t('screens.charCreation.unlocksAt', { n: threshold })}

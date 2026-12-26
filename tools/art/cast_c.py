@@ -293,4 +293,5 @@ def velnaris(p):
 
 
 # ------------------------------------------------------------ people you talk to
-H('npc-voice', W=100, Ht=100, H=80, seed=160, robe=Mat('#241c2c'), flare=1.5, hd=lambda c, s: s.hood(Mat('#241c2c'), eye='#7af0ff', peak=5), arm='paleskin', sleeve=Mat('#241c2c'), wide=8, fa=('cast', 'fwd'), ba=('low', 'fwd'), wpn=lambda c, s, h: orb(c, h, '#5ae0ff', 2.6, 13))
+H('npc-inara', W=100, Ht=100, H=80, seed=160, w=.9, cape=Mat('#3a5a5e'), capeL=44, legs=Mat('#5a3a2a'), boot='leather', torso=Mat('#a8743a', dither=.2), skirt=Mat('#a8743a', dither=.2), skirtL=14, belt='leather', arm='paleskin', sleeve=Mat('#e0d2b0', dither=.18), cuff='leather',
+  hd=lambda c, s: h_human(c, s, 'paleskin', hair=Mat('#a8442a', dither=.2), long=17, eye='#4a7a4a', mouth='#a04a48'), fa=('fwd', 'cast'), ba=('low', 'fwd'), wpn=lambda c, s, h: orb(c, h, '#ffd27a', 2.4, 13))

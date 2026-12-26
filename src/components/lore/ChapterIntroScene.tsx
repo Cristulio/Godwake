@@ -74,10 +74,10 @@ export function ChapterIntroScene({ chapter, title, subtitle }: ChapterIntroScen
         <Scene />
       </svg>
       <div className="absolute inset-x-0 bottom-0 px-4 pt-10 pb-3 bg-gradient-to-t from-[var(--color-bg-base)] via-[rgba(0,0,0,0.55)] to-transparent">
-        <div className="font-display text-[var(--color-accent-amber)] text-sm md:text-base uppercase tracking-[0.4em]">
+        <div className="font-display text-[var(--color-accent-amber)] text-sm md:text-base uppercase tracking-wide">
           ◆ {titleText}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] md:text-xs uppercase tracking-[0.3em] italic mt-1">
+        <div className="text-[var(--color-text-dim)] text-[14px] md:text-xs tracking-wide italic mt-1">
           {subtitleText}
         </div>
       </div>

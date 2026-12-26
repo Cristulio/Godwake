@@ -23,7 +23,42 @@ function loadSounds(): Promise<typeof import('./sounds')> {
   return soundsLoader;
 }
 
+/** Sounds of a blow connecting. They wait for the die; the swing doesn't. */
+const IMPACT_SFX: ReadonlySet<SfxId> = new Set<SfxId>(['monster_death', 'armor_clang', 'buff_surge', 'boss_phase']);
+let heldQueue: SfxId[] | null = null;
+let impactAt = 0;
+
+/**
+ * Resolve an attack while keeping its impact sounds back for `delayFor(result)`
+ * milliseconds, so nothing is heard before the player sees the die stop.
+ */
+export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number): T {
+  const queue: SfxId[] = [];
+  heldQueue = queue;
+  let result: T;
+  try {
+    result = act();
+  } finally {
+    heldQueue = null;
+  }
+  const delay = delayFor(result);
+  impactAt = delay > 0 ? Date.now() + delay : 0;
+  queue.forEach(playImpactSfx);
+  return result;
+}
+
+/** Play now, or with the impact of the attack still on the table. */
+export function playImpactSfx(id: SfxId): void {
+  const wait = impactAt - Date.now();
+  if (wait > 0) setTimeout(() => playSfx(id), wait);
+  else playSfx(id);
+}
+
 export function playSfx(id: SfxId): void {
+  if (heldQueue && IMPACT_SFX.has(id)) {
+    heldQueue.push(id);
+    return;
+  }
   if (soundsModule) {
     soundsModule.playSfx(id);
     return;

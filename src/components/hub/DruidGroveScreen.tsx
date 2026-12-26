@@ -110,12 +110,12 @@ export function DruidGroveScreen() {
       <header className="flex-none flex flex-wrap gap-2 items-start mb-3 pb-3 border-b border-[var(--color-border-warm)]">
         <div>
           <h1
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.15em]"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide"
             style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}
           >
             {stripDiacritics(t('hub.grove.title'))}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest mt-1">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide mt-1">
             {t('hub.grove.subtitle')}
           </p>
         </div>
@@ -137,7 +137,7 @@ export function DruidGroveScreen() {
         </Panel>
         <div className="panel-etched-warm border border-[var(--color-border-warm)] p-3 flex items-center gap-4">
           <div className="flex-1">
-            <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1 flex items-center gap-1">
+            <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1 flex items-center gap-1">
               <span className="text-[var(--color-accent-gold)]">◆</span>
               {t('hub.grove.renown')}
             </div>
@@ -147,7 +147,7 @@ export function DruidGroveScreen() {
             >
               {character.renown}
             </div>
-            <div className="font-mono text-[10px] text-[var(--color-text-dim)] uppercase tracking-widest mt-1">
+            <div className="font-mono text-[14px] text-[var(--color-text-dim)] tracking-wide mt-1">
               {t('hub.grove.ranksBlessed', { owned: ownedRanks, total: totalRanks })}
             </div>
           </div>
@@ -157,7 +157,7 @@ export function DruidGroveScreen() {
       {flash && (
         <div
           className={`
-            flex-none mb-4 px-4 py-2 border-2 text-xs uppercase tracking-widest text-center font-display animate-fade-in
+            flex-none mb-4 px-4 py-2 border-2 text-xs uppercase tracking-wide text-center font-display animate-fade-in
             ${flash.kind === 'ok'
               ? 'border-[var(--color-accent-amber)] text-[var(--color-accent-amber)] bg-[var(--color-bg-panel)]'
               : 'border-[var(--color-accent-blood)] text-[var(--color-accent-blood)] bg-[var(--color-bg-panel)]'}
@@ -177,7 +177,7 @@ export function DruidGroveScreen() {
       />
 
       <div className="flex-none mb-3 text-center">
-        <div className="font-display text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.3em]">
+        <div className="font-display text-[var(--color-accent-amber)] text-xs uppercase tracking-wide">
           {stripDiacritics(tabLabel)}
         </div>
         <div className="font-narrative italic text-[var(--color-text-secondary)] text-xs mt-1">
@@ -283,7 +283,7 @@ function TabButton({ label, owned, max, active, highlight, onClick }: TabButtonP
       onClick={onClick}
       className={`
         flex-1 min-w-[4.5rem] py-2 px-2 border-2 border-b-0 transition-colors text-center
-        font-display text-[10px] uppercase tracking-wide
+        font-display text-[14px] uppercase tracking-wide
         ${active
           ? 'border-[var(--color-accent-amber)] text-[var(--color-accent-amber)] bg-[var(--color-bg-panel)]'
           : highlight
@@ -292,7 +292,7 @@ function TabButton({ label, owned, max, active, highlight, onClick }: TabButtonP
       `}
     >
       <div className="[overflow-wrap:anywhere] leading-[1.2]">{stripDiacritics(label)}</div>
-      <div className="font-mono text-[9px] mt-0.5 opacity-70">
+      <div className="font-mono text-[13px] mt-0.5 opacity-70">
         {owned} / {max}
       </div>
     </button>
@@ -340,18 +340,18 @@ function UpgradeCard({ upgrade, currentRank, renown, ascensionUnlocked, locked, 
       `}
     >
       {locked && (
-        <div className="absolute -top-px -right-px bg-[var(--color-border-warm)] text-[var(--color-bg-base)] font-display text-[9px] uppercase tracking-widest px-2 py-1">
+        <div className="absolute -top-px -right-px bg-[var(--color-border-warm)] text-[var(--color-bg-base)] font-display text-[13px] uppercase tracking-wide px-2 py-1">
           {t('hub.grove.sealed')}
         </div>
       )}
       {!locked && maxed && (
-        <div className="absolute -top-px -right-px bg-[var(--color-accent-gold)] text-[var(--color-bg-base)] font-display text-[9px] uppercase tracking-widest px-2 py-1">
+        <div className="absolute -top-px -right-px bg-[var(--color-accent-gold)] text-[var(--color-bg-base)] font-display text-[13px] uppercase tracking-wide px-2 py-1">
           {t('hub.grove.maxRank')}
         </div>
       )}
 
       <div className="flex justify-between items-start mb-1 gap-3">
-        <h3 className="font-display text-[var(--color-accent-amber)] uppercase tracking-wider text-[12px] leading-tight">
+        <h3 className="font-display text-[var(--color-accent-amber)] uppercase tracking-wide text-[15px] leading-tight">
           {tc('upgrades', upgrade.id, 'name', upgrade.name)}
         </h3>
         <RankPips current={currentRank} max={upgrade.maxRank} />
@@ -364,7 +364,7 @@ function UpgradeCard({ upgrade, currentRank, renown, ascensionUnlocked, locked, 
       <div className="text-[var(--color-text-primary)] text-xs mb-3 font-mono space-y-1">
         {owned && (
           <div>
-            <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mr-2">
+            <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide mr-2">
               {t('hub.grove.now', { rank: currentRank, max: upgrade.maxRank })}
             </span>
             {upgrade.effectAtRank(currentRank)}
@@ -372,7 +372,7 @@ function UpgradeCard({ upgrade, currentRank, renown, ascensionUnlocked, locked, 
         )}
         {!maxed && (
           <div className="text-[var(--color-accent-gold)]">
-            <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mr-2">
+            <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide mr-2">
               {t('hub.grove.next', { rank: nextRank, max: upgrade.maxRank })}
             </span>
             {upgrade.effectAtRank(nextRank)}
@@ -382,13 +382,13 @@ function UpgradeCard({ upgrade, currentRank, renown, ascensionUnlocked, locked, 
 
       <div className="mt-auto">
         {locked ? (
-          <div className="font-display text-[10px] uppercase tracking-widest text-[var(--color-text-dim)] text-center py-2 border border-[var(--color-border-dim)] bg-[var(--color-bg-deep)]/40">
+          <div className="font-display text-[14px] uppercase tracking-wide text-[var(--color-text-dim)] text-center py-2 border border-[var(--color-border-dim)] bg-[var(--color-bg-deep)]/40">
             ⚿ {upgrade.unlock
               ? tc('upgrades', upgrade.id, 'unlockLabel', upgrade.unlock.label)
               : t('hub.grove.locked')}
           </div>
         ) : maxed ? (
-          <div className="font-display text-[10px] uppercase tracking-widest text-[var(--color-accent-amber)]/80 text-center py-2 border border-[var(--color-accent-amber)]/40 bg-[var(--color-bg-deep)]/40">
+          <div className="font-display text-[14px] uppercase tracking-wide text-[var(--color-accent-amber)]/80 text-center py-2 border border-[var(--color-accent-amber)]/40 bg-[var(--color-bg-deep)]/40">
             {t('hub.grove.blessedInFull')}
           </div>
         ) : affordable ? (
@@ -402,7 +402,7 @@ function UpgradeCard({ upgrade, currentRank, renown, ascensionUnlocked, locked, 
             <Button variant="secondary" disabled className="w-full">
               {t('hub.grove.withholds', { cost: nextCost ?? 0 })}
             </Button>
-            <div className="text-[10px] uppercase tracking-widest text-[var(--color-accent-blood)] text-center font-mono mt-0.5">
+            <div className="text-[14px] tracking-wide text-[var(--color-accent-blood)] text-center font-mono mt-0.5">
               {t('hub.grove.short', { n: shortfall })}
             </div>
           </div>

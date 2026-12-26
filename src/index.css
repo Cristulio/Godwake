@@ -1,12 +1,5 @@
 @import "tailwindcss";
 
-/* Cache-buster: forces a new content-hash so Cloudflare serves a fresh CSS
-   asset. The previous hashed file was returning HTTP 500 from the CDN.
-   This custom property is not stripped by Tailwind v4 the way comments are. */
-:root {
-  --build-version: "2026-05-28-cdn-fix";
-}
-
 @theme {
   /* Backgrounds — slightly cooler black-brown for more depth */
   --color-bg-base: #0A0805;
@@ -23,8 +16,8 @@
   /* Text — slightly warmer / cooler tiers */
   --color-text-primary: #EFE3CA;
   --color-text-secondary: #BFAB8A;
-  --color-text-dim: #7A6B52;
-  --color-text-muted: #4F4332;
+  --color-text-dim: #A08E6E;
+  --color-text-muted: #7D6D55;
 
   /* Accents */
   --color-accent-amber: #F4A742;
@@ -50,10 +43,30 @@
   --color-dmg-heal: #6FD954;
   --color-dmg-block: #8AA8FF;
 
-  /* Fonts — Press Start 2P for chunky pixel headings, JetBrains for body, Cinzel for narrative beats */
-  --font-display: "Press Start 2P", "Courier New", monospace;
-  --font-body: "JetBrains Mono", "Consolas", monospace;
-  --font-narrative: "Cinzel", "Georgia", serif;
+  /* Fonts: pixel headings, a humanist sans for reading, its serif sister for story */
+  --font-display: "Jersey 20", "Trebuchet MS", sans-serif;
+  --font-body: "Alegreya Sans", "Segoe UI", sans-serif;
+  --font-narrative: "Alegreya", "Georgia", serif;
+  --font-mono: "Alegreya Sans", "Segoe UI", sans-serif;
+
+  --text-xs: 15px;
+  --text-xs--line-height: 1.35;
+  --text-sm: 17px;
+  --text-sm--line-height: 1.4;
+  --text-base: 18px;
+  --text-base--line-height: 1.45;
+  --text-lg: 21px;
+  --text-lg--line-height: 1.35;
+  --text-xl: 25px;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 31px;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 38px;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 48px;
+  --text-4xl--line-height: 1.1;
+
+  --tracking-wide: 0.02em;
 }
 
 html, body, #root {
@@ -65,6 +78,8 @@ body {
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
   font-family: var(--font-body);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums lining-nums;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -97,7 +112,8 @@ img, svg.pixel {
 /* Headings use the pixel display font — pixel-perfect 8-bit feel */
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-rendering: geometricPrecision;
 }
 
@@ -1038,11 +1054,10 @@ img, svg.pixel {
 .enemy-intent-badge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 5px;
-  border: 1px solid;
-  border-radius: 2px;
-  background: rgba(8, 6, 5, 0.92);
+  gap: 4px;
+  padding: 1px 6px 1px 4px;
+  border: 2px solid;
+  background: rgba(14, 8, 6, 0.94);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.55);
   line-height: 1;
   /* Hoverable so the per-intent `title` tooltip fires; the badge sits inside the
@@ -1056,19 +1071,17 @@ img, svg.pixel {
   display: block;
 }
 .enemy-intent-value {
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  color: var(--color-text-primary);
+  white-space: nowrap;
 }
 /* boss-framework: a charging wind-up names the move (so the player reads + braces).
-   Uppercase, a touch smaller, and allowed to wrap to two lines so the full move
+   A touch smaller, and allowed to wrap to two lines so the full move
    name fits — boss names are the longest and the most important to read. */
 .enemy-intent-label {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 9px;
-  line-height: 1.15;
+  font-size: 13px;
+  line-height: 1.1;
   max-width: 150px;
   white-space: normal;
   display: -webkit-box;
@@ -1101,13 +1114,9 @@ img, svg.pixel {
   min-height: 12px;
   max-width: 100%;
   border: 1px solid;
-  border-radius: 2px;
   background: rgba(8, 6, 5, 0.92);
-  font-family: var(--font-display, var(--font-mono, monospace));
-  font-size: 7px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   line-height: 1.2;
   text-align: center;
   white-space: normal;
@@ -1598,4 +1607,110 @@ img, svg.pixel {
 @keyframes godwake-die-fade {
   0% { opacity: 1; filter: brightness(1) saturate(1); }
   100% { opacity: 0; filter: brightness(0.4) saturate(0); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Creatures on the board                                              */
+/* ------------------------------------------------------------------ */
+.cast-sprite, .cast-sprite image { image-rendering: pixelated; }
+@keyframes cast-breathe { 0%, 49.9% { transform: translateX(0); } 50%, 100% { transform: translateX(var(--frame)); } }
+.cast-breathe { animation: cast-breathe 1.6s linear infinite; }
+
+.cast-slot { position: absolute; display: block; cursor: default; font: inherit; color: inherit; }
+.cast-slot > * { position: absolute; }
+.cast-body { display: block; }
+.cast-motion, .cast-art { display: block; width: 100%; height: 100%; }
+.cast-motion { position: relative; }
+.cast-shadow {
+  bottom: -8px; height: 16px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85) 30%, transparent 72%);
+}
+.cast-active { filter: drop-shadow(0 0 5px rgba(255, 190, 90, 0.75)); }
+.cast-bloodied { filter: saturate(0.8) sepia(0.25) hue-rotate(-18deg) brightness(0.92); }
+@keyframes cast-hit { 0%, 45% { filter: brightness(0) invert(1); } 46%, 100% { filter: brightness(1.3) sepia(1) saturate(6) hue-rotate(-42deg); } }
+@keyframes cast-hit-crit { 0%, 35% { filter: brightness(0) invert(1); } 36%, 70% { filter: brightness(1.6) sepia(1) saturate(8) hue-rotate(-46deg); } 71%, 100% { filter: brightness(0) invert(1); } }
+.cast-hit { animation: cast-hit 200ms steps(1) both; }
+.cast-hit-crit { animation: cast-hit-crit 320ms steps(1) both; }
+
+.cast-selectable { cursor: pointer; }
+.cast-selectable .cast-body { cursor: pointer; }
+.cast-selectable:hover .cast-art, .cast-selectable:focus-visible .cast-art { filter: brightness(1.25) drop-shadow(0 0 6px var(--color-accent-amber)); }
+.cast-selectable:focus-visible { outline: none; }
+@keyframes cast-pick { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.cast-pick {
+  width: 0; height: 0; border: 10px solid transparent; border-top: 13px solid var(--color-accent-amber); border-bottom: 0;
+  filter: drop-shadow(0 2px 0 #3a1a08); animation: cast-pick 700ms steps(4) infinite;
+}
+.cast-overhead { left: 0; width: 160px; margin-left: -80px; display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 20; pointer-events: none; }
+
+.cast-plate { display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 10; pointer-events: none; }
+.cast-plate [title] { pointer-events: auto; }
+.cast-hp { position: relative; display: flex; width: 100%; max-width: 132px; height: 15px; background: #160c0a; border: 2px solid #050302; box-shadow: 0 0 0 1px var(--color-border-warm); }
+.cast-hp-text { position: absolute; inset: -3px 0 0; text-align: center; font-size: 13px; font-weight: 700; line-height: 17px; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.cast-name { font-size: 14px; font-weight: 700; line-height: 15px; text-align: center; color: var(--color-text-primary); text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 0 2px 4px #000; }
+.cast-ac { font-weight: 500; color: var(--color-text-secondary); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ */
+/* Combat screen                                                       */
+/* ------------------------------------------------------------------ */
+.combat-screen { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 0 10px; }
+.combat-stage { position: relative; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--color-border-warm), 0 14px 40px rgba(0, 0, 0, 0.7); }
+.combat-top {
+  position: absolute; inset: 0 0 auto; z-index: 25; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px;
+  padding: 10px 14px 26px; background: linear-gradient(to bottom, rgba(5, 3, 2, 0.85), transparent); pointer-events: none;
+}
+.combat-top button, .combat-top li { pointer-events: auto; }
+.stage-btn {
+  min-width: 38px; height: 34px; padding: 0 9px; font-size: 16px; font-weight: 700; color: var(--color-text-primary);
+  background: rgba(20, 13, 9, 0.85); border: 2px solid var(--color-border-warm);
+}
+.stage-btn:hover:not(:disabled) { border-color: var(--color-accent-amber); }
+.stage-btn:disabled { opacity: 0.45; }
+.stage-btn-on { background: var(--color-accent-amber); color: var(--color-bg-base); border-color: #ffd38a; }
+.turn-order { display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.turn-face { width: 38px; height: 38px; background: #1b1210; border: 2px solid #6e2a24; opacity: 0.85; overflow: hidden; }
+.turn-face-hero { border-color: var(--color-accent-gold); }
+.turn-face-active { opacity: 1; transform: translateY(6px) scale(1.18); border-color: #ffe0a0; box-shadow: 0 0 14px rgba(255, 190, 90, 0.75); z-index: 1; }
+.dice-overlay { position: absolute; z-index: 24; top: 66px; left: 0; right: 0; margin: 0 auto; width: fit-content; pointer-events: none; padding: 8px 18px 0; background: radial-gradient(ellipse, rgba(6, 3, 2, 0.82) 30%, rgba(6, 3, 2, 0) 72%); }
+.d20-glow { filter: drop-shadow(0 0 12px rgba(255, 180, 70, 0.9)); }
+.combat-prompt { position: absolute; z-index: 24; top: 74px; left: 50%; transform: translateX(-50%); padding: 4px 16px; font-size: 19px; font-weight: 700; color: var(--color-accent-amber); background: rgba(10, 6, 4, 0.82); border: 2px solid var(--color-border-warm); white-space: nowrap; }
+.combat-verdict { position: absolute; inset: 0; z-index: 28; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 45%, rgba(6, 3, 2, 0.8), rgba(6, 3, 2, 0.25) 75%); text-shadow: 0 3px 0 #000; }
+
+.combat-deck { width: 100%; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(270px, 1fr) minmax(320px, 1.5fr) minmax(250px, 1.1fr); gap: 10px; padding: 4px 0 0; }
+.combat-hud, .combat-log { background: linear-gradient(180deg, var(--color-bg-panel), var(--color-bg-elevated)); border: 2px solid var(--color-border-warm); padding: 8px 10px; font-size: 16px; }
+.combat-hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 3px 12px; overflow-y: auto; }
+.combat-log { height: 100%; min-height: 0; overflow-y: auto; }
+.combat-actions { border: 0; margin: 0; padding: 0; min-width: 0; }
+.hud-face { width: 54px; height: 54px; flex-shrink: 0; border: 2px solid var(--color-accent-gold); background: #1b1210; }
+.hud-hp { position: relative; height: 20px; background: var(--color-bg-deep); border: 2px solid #000; box-shadow: 0 0 0 1px var(--color-border-warm); overflow: hidden; }
+.hud-hp-text { position: absolute; inset: 0; text-align: center; font-weight: 700; font-size: 15px; line-height: 20px; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.hud-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.hud-label { color: var(--color-text-secondary); font-size: 15px; }
+.hud-pip { display: inline-block; width: 11px; height: 11px; background: #120b08; border: 2px solid var(--color-border-warm); }
+.hud-pip-on { background: var(--color-accent-amber); border-color: #ffd38a; box-shadow: 0 0 5px rgba(244, 167, 66, 0.6); }
+.action-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); grid-auto-rows: minmax(44px, 1fr); gap: 8px; }
+.action-btn { min-height: 44px; line-height: 1.15; }
+.action-main { font-family: var(--font-display); font-size: 26px; font-weight: 400; }
+
+@media (min-width: 1024px) {
+  .combat-screen { height: 100dvh; overflow: hidden; }
+  .combat-deck { max-height: 264px; }
+}
+@media (max-width: 1023px) {
+  .combat-screen { gap: 8px; }
+  .combat-top { grid-template-columns: 1fr auto; padding: 4px 6px 14px; gap: 6px; }
+  .combat-top h1 { font-size: 16px; }
+  .turn-order { display: none; }
+  .stage-btn { min-width: 32px; height: 28px; font-size: 14px; padding: 0 6px; }
+  .combat-deck { grid-template-columns: 1fr; padding: 0 8px; }
+  .combat-actions { order: -1; }
+  .combat-log { height: 170px; }
+  .dice-overlay { top: 36px; transform: scale(0.72); transform-origin: top center; }
+  .combat-prompt { top: 40px; font-size: 16px; }
+  .cast-name { font-size: calc(12px / var(--bf-scale, 1)); line-height: 1.05; }
+  .cast-hp { height: 20px; }
+  .cast-hp-text { font-size: 18px; line-height: 21px; }
+  .enemy-intent-value { font-size: 20px; }
+  .cast-ac { display: none; }
+  .cast-name { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }

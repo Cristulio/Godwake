@@ -99,7 +99,7 @@ function ScreenFallback() {
   const { t } = useT();
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="font-display text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.4em] animate-pulse">
+      <div className="font-display text-[var(--color-accent-amber)] text-xs uppercase tracking-wide animate-pulse">
         ◆ {t('ui.loading')}
       </div>
     </div>

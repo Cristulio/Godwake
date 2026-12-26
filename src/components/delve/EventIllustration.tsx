@@ -85,7 +85,7 @@ export function EventIllustration({ explicit, chapter, className = '' }: EventIl
         }}
       />
       <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(ellipse_at_50%_120%,transparent_40%,rgba(10,8,5,0.55))]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 bg-[rgba(10,8,5,0.7)] px-2 py-0.5 text-[9px] uppercase tracking-widest text-[var(--color-text-dim)]">
+      <div className="pointer-events-none absolute bottom-0 right-0 bg-[rgba(10,8,5,0.7)] px-2 py-0.5 text-[13px] tracking-wide text-[var(--color-text-dim)]">
         {entry.label}
       </div>
     </div>

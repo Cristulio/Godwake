@@ -133,7 +133,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-2xl mx-auto gap-5 text-center">
           <div
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] uppercase tracking-[0.3em] animate-pulse"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] uppercase tracking-wide animate-pulse"
             style={{ textShadow: '0 0 24px rgba(244,167,66,0.5), 4px 4px 0 rgba(0,0,0,0.9)' }}
           >
             ◆ The wheel turns ◆
@@ -149,7 +149,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-2xl mx-auto gap-6 text-center">
         <div
-          className="font-display text-3xl md:text-4xl text-[var(--color-accent-blood)] uppercase tracking-[0.3em]"
+          className="font-display text-3xl md:text-4xl text-[var(--color-accent-blood)] uppercase tracking-wide"
           style={{ textShadow: '0 0 24px rgba(200,51,46,0.6), 4px 4px 0 rgba(0,0,0,0.9)' }}
         >
           ✗ The Wheel Slipped ✗
@@ -159,12 +159,12 @@ export class ErrorBoundary extends Component<Props, State> {
           itself.
         </p>
         <div className="panel-etched border border-[var(--color-border-warm)] p-4 font-mono text-xs text-[var(--color-text-dim)] text-left w-full max-h-48 overflow-auto">
-          <div className="text-[var(--color-accent-blood)] mb-2 font-display uppercase tracking-widest text-[10px]">
+          <div className="text-[var(--color-accent-blood)] mb-2 font-display uppercase tracking-wide text-[14px]">
             {this.state.error.name}
           </div>
           <div className="break-words">{this.state.error.message}</div>
           {this.state.componentStack && (
-            <pre className="mt-2 text-[10px] opacity-60 whitespace-pre-wrap">
+            <pre className="mt-2 text-[14px] opacity-60 whitespace-pre-wrap">
               {this.state.componentStack.split('\n').slice(0, 6).join('\n')}
             </pre>
           )}
@@ -172,18 +172,18 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="flex gap-3">
           <button
             onClick={this.reload}
-            className="btn-chunky border-2 border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-panel-hover)] px-4 py-2 uppercase tracking-wider text-sm font-bold"
+            className="btn-chunky border-2 border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-panel-hover)] px-4 py-2 tracking-wide text-sm font-bold"
           >
             ↻ Reload
           </button>
           <button
             onClick={this.wipeAndReload}
-            className="btn-chunky border-2 border-[var(--color-accent-blood)] bg-[var(--color-accent-deep-blood)] text-[var(--color-text-primary)] hover:bg-[var(--color-accent-blood)] px-4 py-2 uppercase tracking-wider text-sm font-bold"
+            className="btn-chunky border-2 border-[var(--color-accent-blood)] bg-[var(--color-accent-deep-blood)] text-[var(--color-text-primary)] hover:bg-[var(--color-accent-blood)] px-4 py-2 tracking-wide text-sm font-bold"
           >
             ⚠ Wipe save + Reload
           </button>
         </div>
-        <p className="text-[var(--color-text-muted)] text-[10px] uppercase tracking-widest mt-2 italic">
+        <p className="text-[var(--color-text-muted)] text-[14px] tracking-wide mt-2 italic">
           If reload fails twice, wipe — your save is the most likely culprit.
         </p>
       </div>

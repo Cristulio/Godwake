@@ -1,68 +1,40 @@
 /**
- * The shared d20 die face — a flat 8-bit-styled icosahedron with the rolled
- * number centred. Used by the combat attack-roll overlay and the out-of-combat
- * event skill-check roll. `spinning` runs the tumble animation; `glow` lights it
- * gold for a special result (a crit, or a natural 20).
+ * The twenty-sided die, seen face on. `spinning` tumbles it, `glow` lights it
+ * for a natural 20 or a critical hit, `dim` cools it after a miss.
  */
 export function D20Die({
   natural,
   spinning,
   glow = false,
+  dim = false,
 }: {
   natural: number;
   spinning: boolean;
   glow?: boolean;
+  dim?: boolean;
 }) {
+  const [hi, mid, lo, deep, ink] = glow
+    ? ['#fff0b0', '#f4a742', '#c86a22', '#7e3514', '#3a1408']
+    : dim
+      ? ['#8d8a94', '#64616e', '#474452', '#312e3a', '#1a1720']
+      : ['#e2574a', '#b0302c', '#82211f', '#561515', '#240808'];
   return (
-    <div
-      className={`
-        relative w-16 h-16 flex items-center justify-center
-        ${spinning ? 'animate-d20-tumble' : ''}
-        ${glow ? 'drop-shadow-[0_0_18px_rgba(244,167,66,0.7)]' : ''}
-      `}
-    >
-      <svg viewBox="0 0 100 100" className="w-full h-full">
-        <defs>
-          <radialGradient id="d20-grad-side" cx="0.4" cy="0.35">
-            <stop offset="0%" stopColor="#4a3a26" />
-            <stop offset="55%" stopColor="#2d2218" />
-            <stop offset="100%" stopColor="#1a1410" />
-          </radialGradient>
-        </defs>
-        <polygon
-          points="50,4 93,28 93,72 50,96 7,72 7,28"
-          fill="url(#d20-grad-side)"
-          stroke={glow ? '#f4a742' : '#8c6232'}
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="50,8 89,70 11,70"
-          fill="none"
-          stroke={glow ? '#ffb347' : '#6b4a2e'}
-          strokeWidth="1"
-          opacity="0.55"
-        />
-        <polygon
-          points="50,92 89,30 11,30"
-          fill="none"
-          stroke={glow ? '#ffb347' : '#6b4a2e'}
-          strokeWidth="1"
-          opacity="0.55"
-        />
-        <polygon
-          points="34,46 66,46 50,75"
-          fill="#1a1410"
-          stroke={glow ? '#f4a742' : '#8c6232'}
-          strokeWidth="1.5"
-        />
+    <div className={`relative w-[84px] h-[84px] flex items-center justify-center ${spinning ? 'animate-d20-tumble' : ''} ${glow ? 'd20-glow' : ''}`}>
+      <svg viewBox="0 0 42 42" className="w-full h-full" shapeRendering="crispEdges" aria-hidden="true">
+        <polygon points="21,0 40,10 40,32 21,42 2,32 2,10" fill={ink} />
+        <polygon points="21,2 38,11 30,13 21,4" fill={mid} />
+        <polygon points="21,2 4,11 12,13 21,4" fill={hi} />
+        <polygon points="21,5 31,14 11,14" fill={mid} />
+        <polygon points="4,12 11,14 4,29" fill={mid} />
+        <polygon points="38,12 31,14 38,29" fill={lo} />
+        <polygon points="10,15 32,15 21,33" fill={lo} />
+        <polygon points="11,15 31,15 29,17 13,17" fill={mid} />
+        <polygon points="4,31 9,16 20,34" fill={lo} />
+        <polygon points="38,31 33,16 22,34" fill={deep} />
+        <polygon points="5,32 20,35 21,40" fill={deep} />
+        <polygon points="37,32 22,35 21,40" fill={ink} />
       </svg>
-      <div
-        className={`
-          absolute inset-0 flex items-center justify-center font-mono text-lg pt-2
-          ${glow ? 'text-[var(--color-accent-amber)]' : 'text-[var(--color-text-primary)]'}
-        `}
-      >
+      <div className="absolute inset-0 flex items-center justify-center font-display text-[27px] pb-1 text-white" style={{ textShadow: `0 2px 0 ${ink}, 2px 0 0 ${ink}, -2px 0 0 ${ink}, 0 -2px 0 ${ink}` }}>
         {natural}
       </div>
     </div>

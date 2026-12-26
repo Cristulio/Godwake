@@ -1,4 +1,5 @@
-import { layoutMonsterSprites, SLOT_WIDTH, FIELD_WIDTH } from './battlefieldLayout';
+import type { ClassId } from '../../schemas/ids';
+import { chestY, GROUND_Y, heroX, layoutMonsterSprites } from './battlefieldLayout';
 import { useEffect, useRef, useState } from 'react';
 import type {
   CombatState,
@@ -43,34 +44,20 @@ interface SpellEffectProps {
 
 interface SpellEffectLayerProps {
   state: CombatState;
+  /** Board width the creatures were laid out on. */
+  width: number;
 }
 
-// Battlefield is fixed at 824 x 420. Sprite slots are positioned with
-// absolute pixels; these constants mirror the Battlefield layout so the
-// overlay can anchor without DOM measurement.
-const PLAYER_ANCHOR: Anchor = { x: 112, y: 316 };
-const MONSTER_BASE_X = 712;
-const MONSTER_STEP_X = 116;
-const MONSTER_Y = 316;
+/** How far a forked bolt jumps on past the creature it struck. */
+const FORK_REACH = 116;
 
-function anchorFor(state: CombatState, id: string): Anchor {
-  if (id === 'player') return PLAYER_ANCHOR;
-  const monsters = state.combatants.filter(
-    (c) => c.kind === 'monster',
-  ) as MonsterCombatant[];
-  // Mirror the Battlefield's REAL slot layout (corpse culling + crowd
-  // compression) instead of a naive fixed-step index — the two diverged the
-  // moment summons crowded the row or old corpses were culled, and bolts
-  // landed mid-field while the damage hit the right sprite (owner-seen).
-  const slot = layoutMonsterSprites(monsters).find((s) => s.combatant.id === id);
-  if (slot) {
-    return { x: FIELD_WIDTH - slot.right - SLOT_WIDTH / 2, y: MONSTER_Y };
-  }
-  // Culled corpse (effect aimed at a body the row no longer shows) — the old
-  // approximation is fine for a fading target.
-  const idx = monsters.findIndex((m) => m.id === id);
-  if (idx < 0) return PLAYER_ANCHOR;
-  return { x: MONSTER_BASE_X - idx * MONSTER_STEP_X, y: MONSTER_Y };
+function anchorFor(state: CombatState, id: string, width: number): Anchor {
+  if (id === 'player') return { x: heroX(width), y: GROUND_Y - 68 };
+  const monsters = state.combatants.filter((c) => c.kind === 'monster') as MonsterCombatant[];
+  const slot = layoutMonsterSprites(monsters, width).find((s) => s.combatant.id === id);
+  // A body the crowd has already closed over: aim at the middle of their side.
+  if (!slot) return { x: width * 0.72, y: GROUND_Y - 68 };
+  return { x: slot.x, y: chestY(slot.combatant.instance.defId, slot.ground) };
 }
 
 /**
@@ -80,7 +67,7 @@ function anchorFor(state: CombatState, id: string): Anchor {
  * control batch — Entangle), so every rooted foe shows its own roots, not just
  * the anchor. Each effect clears itself when it signals onDone.
  */
-export function SpellEffectLayer({ state }: SpellEffectLayerProps) {
+export function SpellEffectLayer({ state, width }: SpellEffectLayerProps) {
   const [active, setActive] = useState<SpellEffectEvent | null>(null);
   const [batch, setBatch] = useState<SpellEffectEvent[]>([]);
   const eventId = state.spellEffectEvent?.id;
@@ -103,8 +90,8 @@ export function SpellEffectLayer({ state }: SpellEffectLayerProps) {
 
   const activeTarget = active
     ? active.targetId
-      ? anchorFor(state, active.targetId)
-      : anchorFor(state, active.attackerId)
+      ? anchorFor(state, active.targetId, width)
+      : anchorFor(state, active.attackerId, width)
     : null;
 
   return (
@@ -113,19 +100,19 @@ export function SpellEffectLayer({ state }: SpellEffectLayerProps) {
         <SpellEffect
           key={active.id}
           kind={active.kind}
-          origin={anchorFor(state, active.attackerId)}
+          origin={anchorFor(state, active.attackerId, width)}
           target={activeTarget}
           element={active.element}
           onDone={() => setActive(null)}
         />
       )}
       {batch.map((e) => {
-        const target = e.targetId ? anchorFor(state, e.targetId) : anchorFor(state, e.attackerId);
+        const target = e.targetId ? anchorFor(state, e.targetId, width) : anchorFor(state, e.attackerId, width);
         return (
           <SpellEffect
             key={e.id}
             kind={e.kind}
-            origin={anchorFor(state, e.attackerId)}
+            origin={anchorFor(state, e.attackerId, width)}
             target={target}
             element={e.element}
             onDone={() => setBatch((b) => b.filter((x) => x.id !== e.id))}
@@ -784,7 +771,7 @@ function SpellForkEffect({ origin, target, element, onDone }: ElementArcProps) {
   const [geom] = useState(() => {
     const branches: Anchor[] = [];
     for (let i = 1; i <= 2; i++) {
-      const bx = target.x - i * MONSTER_STEP_X;
+      const bx = target.x - i * FORK_REACH;
       if (bx > 44) branches.push({ x: bx, y: target.y + (Math.random() * 2 - 1) * 12 });
     }
     return {
@@ -1601,7 +1588,7 @@ function mirrorSlot(i: number): MirrorSlot {
 }
 
 interface MirrorImagesProps {
-  classId: string;
+  classId: ClassId;
   /** `character.resources.mirrorImages` — live duplicate count. */
   count: number;
 }
@@ -1649,7 +1636,7 @@ function MirrorGhost({
   slot,
   phaseMs,
 }: {
-  classId: string;
+  classId: ClassId;
   slot: MirrorSlot;
   phaseMs: number;
 }) {

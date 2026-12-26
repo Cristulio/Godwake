@@ -178,7 +178,7 @@ export function EliteCoach({ onDismiss }: EliteCoachProps) {
           <button
             type="button"
             onClick={onDismiss}
-            className="btn-chunky border-2 px-4 py-1.5 text-[11px] uppercase tracking-widest font-bold
+            className="btn-chunky border-2 px-4 py-1.5 text-[15px] uppercase tracking-wide font-bold
               bg-[var(--color-accent-blood)] text-[var(--color-bg-base)] border-[var(--color-accent-deep-blood)]"
           >
             {t('delve.coach.gotIt')}
@@ -186,7 +186,7 @@ export function EliteCoach({ onDismiss }: EliteCoachProps) {
           <button
             type="button"
             onClick={onDismiss}
-            className="text-[10px] uppercase tracking-widest text-[var(--color-text-dim)]
+            className="text-[14px] uppercase tracking-wide text-[var(--color-text-dim)]
               hover:text-[var(--color-accent-blood)] transition-colors"
           >
             {t('delve.coach.skip')}

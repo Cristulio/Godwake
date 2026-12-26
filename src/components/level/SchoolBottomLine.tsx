@@ -71,7 +71,7 @@ export function SchoolBottomLine({ classId, sub }: { classId: string; sub: Subcl
   return (
     <div className="mt-2.5 pt-2.5 normal-case tracking-normal" style={{ borderTop: `1px solid ${accent}55` }}>
       <span
-        className="inline-block font-display text-[10px] uppercase tracking-[0.22em] px-2 py-1 border"
+        className="inline-block font-display text-[14px] uppercase tracking-wide px-2 py-1 border"
         style={{
           color: accent,
           borderColor: accent,

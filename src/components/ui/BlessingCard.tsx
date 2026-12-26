@@ -64,10 +64,10 @@ export function BlessingCard({
   const inner = (
     <>
       <div className="flex items-start justify-between gap-2 mb-2">
-        <div className="text-[var(--color-accent-amber)] uppercase tracking-wider text-sm font-bold leading-tight">
+        <div className="text-[var(--color-accent-amber)] tracking-wide text-sm font-bold leading-tight">
           ◆ {tc('blessings', b.id, 'name', b.name)}
         </div>
-        <span className="shrink-0 max-w-[45%] text-[9px] uppercase tracking-widest px-1.5 py-0.5 border border-[var(--color-accent-gold)] text-[var(--color-accent-gold)] text-right leading-tight break-words">
+        <span className="shrink-0 max-w-[45%] text-[13px] tracking-wide px-1.5 py-0.5 border border-[var(--color-accent-gold)] text-[var(--color-accent-gold)] text-right leading-tight break-words">
           {t(`screens.blessing.god.${b.god}`)}
         </span>
       </div>
@@ -75,14 +75,14 @@ export function BlessingCard({
         {tc('blessings', b.id, 'flavor', b.flavor)}
       </p>
       <p className="text-[var(--color-text-primary)] text-xs mt-auto pt-2 border-t border-[var(--color-border-dim)]">
-        <span className="text-[var(--color-text-dim)] uppercase tracking-widest text-[10px] mr-1">
+        <span className="text-[var(--color-text-dim)] tracking-wide text-[14px] mr-1">
           {t('screens.blessing.effect')}
         </span>
         {tc('blessings', b.id, 'effect', b.effect)}
       </p>
       {resolved && (
         <p className="text-[var(--color-accent-amber)] text-xs mt-1">
-          <span className="text-[var(--color-text-dim)] uppercase tracking-widest text-[10px] mr-1">
+          <span className="text-[var(--color-text-dim)] tracking-wide text-[14px] mr-1">
             {t('screens.blessing.forThisSoul')}
           </span>
           {resolved}

@@ -135,7 +135,7 @@ export function EndingScreen() {
       )}
 
       <div className="relative z-10 max-w-2xl w-full flex flex-col items-center gap-8">
-        <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.4em] animate-fade-in-slow">
+        <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide animate-fade-in-slow">
           {stage === 'credits'
             ? isThrone
               ? t('scenes.ending.throneCreditsEyebrow')
@@ -165,7 +165,7 @@ export function EndingScreen() {
 
         <div className="mt-2 flex flex-col items-center gap-3 min-h-[5rem]">
           {stage === 'offer' && done && (
-            <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic animate-fade-in">
+            <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic animate-fade-in">
               {t('scenes.ending.clickToGoOn')}
             </div>
           )}
@@ -186,7 +186,7 @@ export function EndingScreen() {
           )}
 
           {!done && (
-            <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic">
+            <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic">
               {holding ? t('scenes.ending.holdSpeed') : t('scenes.ending.skipHint')}
             </div>
           )}

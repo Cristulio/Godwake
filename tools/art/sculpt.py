@@ -354,7 +354,7 @@ class Canvas:
             img[..., :3] = np.where(al > 0, lit_, c)
             img[..., 3:4] = np.where(al > 0, img[..., 3:4], k * 150)
         out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGBA')
-        out.info.update(cw=self.cw, ch=self.ch)
+        out.info.update(cw=self.cw, ch=self.ch, face=getattr(self, 'face', None))
         return out
 
 

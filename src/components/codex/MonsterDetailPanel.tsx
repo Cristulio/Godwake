@@ -60,12 +60,12 @@ export function MonsterDetailPanel({
         <div className="flex items-start justify-between gap-3 p-4 border-b-2 border-[var(--color-border-warm)]">
           <div>
             <h2
-              className="font-display text-[var(--color-accent-amber)] text-lg md:text-xl uppercase tracking-[0.15em]"
+              className="font-display text-[var(--color-accent-amber)] text-lg md:text-xl uppercase tracking-wide"
               style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.85), 0 0 14px rgba(244,167,66,0.3)' }}
             >
               {monsterName}
             </h2>
-            <p className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest mt-1 font-mono">
+            <p className="text-[var(--color-text-secondary)] text-[14px] tracking-wide mt-1 font-mono">
               {t('screens.monsterDetail.subtitle', {
                 cr: monster.cr,
                 size: monster.size,
@@ -76,7 +76,7 @@ export function MonsterDetailPanel({
           <button
             type="button"
             onClick={onClose}
-            className="font-display text-[var(--color-text-secondary)] hover:text-[var(--color-accent-amber)] text-[10px] uppercase tracking-widest"
+            className="font-display text-[var(--color-text-secondary)] hover:text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide"
             title={t('screens.monsterDetail.closeTitle')}
           >
             {t('screens.monsterDetail.close')}
@@ -90,7 +90,7 @@ export function MonsterDetailPanel({
             </div>
             <div className="panel-etched border border-[var(--color-border-dim)] px-3 py-2 w-full grid grid-cols-3 gap-2 text-center">
               <div>
-                <div className="font-display text-[var(--color-text-dim)] uppercase tracking-widest text-[8px]">
+                <div className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[13px]">
                   {t('screens.monsterDetail.met')}
                 </div>
                 <div className="text-[var(--color-accent-gold)] font-mono text-base">
@@ -98,7 +98,7 @@ export function MonsterDetailPanel({
                 </div>
               </div>
               <div>
-                <div className="font-display text-[var(--color-text-dim)] uppercase tracking-widest text-[8px]">
+                <div className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[13px]">
                   {t('screens.monsterDetail.slain')}
                 </div>
                 <div className="text-[var(--color-status-poison)] font-mono text-base">
@@ -106,7 +106,7 @@ export function MonsterDetailPanel({
                 </div>
               </div>
               <div>
-                <div className="font-display text-[var(--color-text-dim)] uppercase tracking-widest text-[8px]">
+                <div className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[13px]">
                   {t('screens.monsterDetail.felledBy')}
                 </div>
                 <div
@@ -126,7 +126,7 @@ export function MonsterDetailPanel({
                 <Stat label="AC" value={String(monster.ac)} accentValue />
               </div>
 
-              <div className="grid grid-cols-6 gap-1 text-[10px] font-mono mt-2">
+              <div className="grid grid-cols-6 gap-1 text-[14px] font-mono mt-2">
                 {ABILITY_NAMES.map((a) => {
                   const score = monster.abilityScores[a] ?? 10;
                   const mod = abilityModifier(score);
@@ -136,7 +136,7 @@ export function MonsterDetailPanel({
                       className="text-center panel-etched border border-[var(--color-border-dim)] py-1"
                       title={t(`ui.level.ability.${a}`)}
                     >
-                      <div className="text-[var(--color-text-dim)] uppercase font-display text-[8px]">{a}</div>
+                      <div className="text-[var(--color-text-dim)] uppercase font-display text-[13px]">{a}</div>
                       <div className="text-[var(--color-text-primary)]">{score}</div>
                       <div className="text-[var(--color-accent-amber)]">
                         {mod >= 0 ? '+' : ''}
@@ -148,7 +148,7 @@ export function MonsterDetailPanel({
               </div>
 
               {(monster.vulnerabilities || monster.resistances || monster.immunities) && (
-                <div className="flex flex-wrap gap-1.5 text-[10px] uppercase tracking-widest mt-2 font-mono">
+                <div className="flex flex-wrap gap-1.5 text-[14px] tracking-wide mt-2 font-mono">
                   {monster.vulnerabilities?.map((d) => (
                     <span
                       key={`v-${d}`}
@@ -204,7 +204,7 @@ export function MonsterDetailPanel({
 
             {monster.bossMechanic && (
               <div className="bg-[var(--color-accent-blood)]/10 border-2 border-[var(--color-accent-blood)]/40 p-2.5">
-                <div className="font-display text-[var(--color-accent-blood)] text-[10px] uppercase tracking-widest mb-1">
+                <div className="font-display text-[var(--color-accent-blood)] text-[14px] uppercase tracking-wide mb-1">
                   {t('screens.monsterDetail.bossMechanicHeader')}
                 </div>
                 <p className="text-[var(--color-text-secondary)] text-xs leading-snug">
@@ -222,7 +222,7 @@ export function MonsterDetailPanel({
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.2em] mb-2 pb-1 border-b border-[var(--color-border-dim)]">
+    <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide mb-2 pb-1 border-b border-[var(--color-border-dim)]">
       {children}
     </div>
   );
@@ -248,7 +248,7 @@ function ActionRow({
   const killBadge =
     killCount > 0 ? (
       <span
-        className="bg-[var(--color-accent-blood)]/30 text-[var(--color-accent-blood)] border border-[var(--color-accent-blood)]/50 px-1.5 py-0.5 text-[9px] uppercase tracking-widest font-mono"
+        className="bg-[var(--color-accent-blood)]/30 text-[var(--color-accent-blood)] border border-[var(--color-accent-blood)]/50 px-1.5 py-0.5 text-[13px] tracking-wide font-mono"
         title={t('screens.monsterDetail.killedYouTitle')}
       >
         {t('screens.monsterDetail.killedYou', { n: killCount })}
@@ -258,15 +258,15 @@ function ActionRow({
     const bonus = action.attackBonus >= 0 ? `+${action.attackBonus}` : `${action.attackBonus}`;
     return (
       <div className="panel-etched border border-[var(--color-border-dim)] p-2">
-        <div className="font-display text-[var(--color-text-primary)] text-[11px] uppercase tracking-wider">
+        <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
           {actionName}
         </div>
-        <div className="font-mono text-[11px] text-[var(--color-text-secondary)] mt-1">
+        <div className="font-mono text-[15px] text-[var(--color-text-secondary)] mt-1">
           <span className="text-[var(--color-accent-gold)]">{bonus}</span> {t('screens.monsterDetail.toHit')} ·{' '}
           <span className="text-[var(--color-accent-amber)]">{action.damage}</span> {localizedDamageType(action.damageType)}
         </div>
         {actionDesc && (
-          <p className="text-[var(--color-text-secondary)] text-[11px] italic mt-1 leading-snug">
+          <p className="text-[var(--color-text-secondary)] text-[15px] italic mt-1 leading-snug">
             {actionDesc}
           </p>
         )}
@@ -278,16 +278,16 @@ function ActionRow({
   return (
     <div className="panel-etched border border-[var(--color-border-dim)] p-2">
       <div className="flex items-baseline justify-between gap-2">
-        <div className="font-display text-[var(--color-text-primary)] text-[11px] uppercase tracking-wider">
+        <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
           {actionName}
         </div>
-        <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest font-mono">
+        <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide font-mono">
           {meta}
         </div>
       </div>
-      <div className="font-mono text-[11px] text-[var(--color-text-secondary)] mt-1">{body}</div>
+      <div className="font-mono text-[15px] text-[var(--color-text-secondary)] mt-1">{body}</div>
       {actionDesc && (
-        <p className="text-[var(--color-text-secondary)] text-[11px] italic mt-1 leading-snug">
+        <p className="text-[var(--color-text-secondary)] text-[15px] italic mt-1 leading-snug">
           {actionDesc}
         </p>
       )}
@@ -354,7 +354,7 @@ function monsterNameOrId(defId: string, tc: TcFn): string {
 function Stat({ label, value, accentValue = false }: { label: string; value: string; accentValue?: boolean }) {
   return (
     <div className="panel-etched border border-[var(--color-border-dim)] px-2 py-1.5 flex items-baseline gap-2">
-      <span className="font-display text-[var(--color-text-dim)] uppercase tracking-widest text-[8px]">
+      <span className="font-display text-[var(--color-text-dim)] uppercase tracking-wide text-[13px]">
         {label}
       </span>
       <span

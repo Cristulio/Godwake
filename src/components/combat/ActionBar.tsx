@@ -387,56 +387,52 @@ export function ActionBar({
   const flurrySwingPending = hasFlurryStrike && character.actionEconomy.actionUsed;
   const maxAttacks = maxAttacksPerAction(character);
   const attackLabel = flurrySwingPending
-    ? `► ${t('ui.combat.flurryStrikeLabel', { n: character.flurryStrikesRemaining ?? 0 })}`
+    ? `${t('ui.combat.flurryStrikeLabel', { n: character.flurryStrikesRemaining ?? 0 })}`
     : quickStrikePending
-      ? `► ${t('ui.combat.quickStrike')}`
+      ? `${t('ui.combat.quickStrike')}`
       : maxAttacks > 1
-        ? `► ${t('ui.combat.attackProgress', { n: Math.min(attacksThisTurn + 1, maxAttacks), max: maxAttacks })}`
-        : `► ${t('ui.combat.attack')}`;
+        ? `${t('ui.combat.attackProgress', { n: Math.min(attacksThisTurn + 1, maxAttacks), max: maxAttacks })}`
+        : `${t('ui.combat.attack')}`;
 
-  // Two-row layout. Row 1 = the heavy hitters (Attack + class-specific
-  // actions + Spells when applicable). Row 2 = universal utility (Item /
-  // End Turn). Flex with flex-1 so a 2-button row stretches as evenly as a
-  // 3-button one — avoids empty grid cells when a class has fewer actions.
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-2 h-full">
+      <div className="action-grid">
         <Button
           variant="primary"
           onClick={onAttack}
           disabled={!canAttack}
           data-tutorial="attack"
-          className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+          className="action-btn action-main"
         >
           {attackLabel}
         </Button>
 
         {isFighter && characterHasMechanic(character, 'second-wind') && (
           <Button
-            variant={canSecondWind ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onSecondWind}
             disabled={!canSecondWind}
             data-tutorial="abilities"
             title={t('combat.bar.secondWind')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {t('ui.combat.secondWind')}{secondWindCount > 1 ? ` (${secondWindCount})` : ''}
           </Button>
         )}
         {isFighter && characterHasMechanic(character, 'action-surge') && (
           <Button
-            variant={canActionSurge ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onActionSurge}
             disabled={!canActionSurge}
             title={t('combat.bar.actionSurge')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {t('ui.combat.actionSurge')}{surgeRemaining > 0 && ` (${surgeRemaining})`}
           </Button>
         )}
         {hasMartialOffense && martial && (
           <Button
-            variant={canMartialOffense ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onMartialOffense}
             disabled={!canMartialOffense}
             title={
@@ -455,32 +451,32 @@ export function ActionBar({
                     cleave: character.classId === 'barbarian' ? t('combat.bar.offenseCleave') : '',
                   })
             }
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {offenseUp ? `${martial.offense} ✓` : `${martial.offense} (${offenseCost})`}
           </Button>
         )}
         {hasMartialDefense && martial && (
           <Button
-            variant={canMartialDefense ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onMartialDefense}
             disabled={!canMartialDefense}
             title={
               t('combat.bar.defense', { cost: MARTIAL_DEFENSE_COST, pool: martial.pool, reduction: martialDefenseReduction(character) }) +
               (character.classId === 'fighter' ? t('combat.bar.bonusActionCost') : '')
             }
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {`${martial.defense} (${MARTIAL_DEFENSE_COST})`}
           </Button>
         )}
         {hasMartialDisrupt && martial && (
           <Button
-            variant={canMartialDisrupt ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onMartialDisrupt}
             disabled={!canMartialDisrupt}
             title={t('combat.bar.disrupt', { cost: disruptCost, pool: martial.pool })}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {disruptArmed ? `${martial.disrupt} ✓` : `${martial.disrupt} (${disruptCost})`}
           </Button>
@@ -488,11 +484,11 @@ export function ActionBar({
 
         {isRogue && characterHasMechanic(character, 'cunning-action') && (
           <Button
-            variant={canCunningAction ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onCunningAction}
             disabled={!canCunningAction}
             title={t('combat.bar.cunningAction')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {t('ui.combat.cunningAction')}{cunningRemaining > 0 && ` (${cunningRemaining})`}
           </Button>
@@ -500,7 +496,7 @@ export function ActionBar({
 
         {isBarbarian && characterHasMechanic(character, 'rage') && (
           <Button
-            variant={canRage ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onRage}
             disabled={!canRage}
             data-tutorial="abilities"
@@ -511,7 +507,7 @@ export function ActionBar({
                   ? t('combat.bar.rageEmpty')
                   : t('combat.bar.rage', { rounds: RAGE_ROUNDS })
             }
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {raging
               ? t('ui.combat.raging', { n: rageRounds })
@@ -522,12 +518,12 @@ export function ActionBar({
         )}
         {isRanger && characterHasMechanic(character, 'hunters-mark') && (
           <Button
-            variant={canHuntersMark ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onHuntersMark}
             disabled={!canHuntersMark}
             data-tutorial="abilities"
             title={t('combat.bar.huntersMark')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {isMarkLive ? t('ui.combat.remark') : t('ui.combat.huntersMark')}
           </Button>
@@ -535,44 +531,44 @@ export function ActionBar({
 
         {hasFlurry && (
           <Button
-            variant={canFlurry ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onFlurry}
             disabled={!canFlurry}
             title={kitDarkTitle ?? t('combat.bar.flurry')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {flurryQueued ? t('ui.combat.flurryOn', { n: character.flurryStrikesRemaining ?? 0 }) : t('ui.combat.flurry', { n: ki })}
           </Button>
         )}
         {hasPatientDefense && (
           <Button
-            variant={canPatientDefense ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onPatientDefense}
             disabled={!canPatientDefense}
             title={kitDarkTitle ?? t('combat.bar.patientDefense')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {patientActive ? t('ui.combat.patientOn') : t('ui.combat.patientDefense')}
           </Button>
         )}
         {hasStunningStrike && (
           <Button
-            variant={canStunningStrike ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onStunningStrike}
             disabled={!canStunningStrike}
             title={kitDarkTitle ?? t('combat.bar.stunningStrike', { cost: stunningStrikeKiCost(character) })}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {stunningArmed ? t('ui.combat.stunningOn') : t('ui.combat.stunningStrike')}
           </Button>
         )}
         {hasElementalBurst && (
           <Button
-            variant={canElementalBurst ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onElementalBurst}
             disabled={!canElementalBurst}
             title={kitDarkTitle ?? t('combat.bar.elementalBurst', { cost: ELEMENTAL_BURST_KI_COST })}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {t('ui.combat.elementalBurst', { n: ki })}
           </Button>
@@ -592,7 +588,7 @@ export function ActionBar({
                   ? t('combat.bar.songPlaying', { desc: t(`combat.songs.${songId}.desc`) })
                   : t('combat.bar.songSwitch', { desc: t(`combat.songs.${songId}.desc`) })
               }
-              className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+              className="action-btn"
             >
               {playing
                 ? t('ui.combat.songOn', { song: t(`combat.songs.${songId}.short`) })
@@ -603,7 +599,7 @@ export function ActionBar({
 
         {hasWildShape && (
           <Button
-            variant={canWildShape ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onWildShape}
             disabled={!canWildShape}
             title={
@@ -613,7 +609,7 @@ export function ActionBar({
                   ? t('combat.bar.wildShapeEmpty')
                   : t('combat.bar.wildShape')
             }
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {isShaped ? t('ui.combat.beastFormOn') : t('ui.combat.wildShape', { n: wildShapeUses })}
           </Button>
@@ -621,23 +617,23 @@ export function ActionBar({
 
         {hasLayOnHands && (
           <Button
-            variant={canLayOnHands ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onLayOnHands}
             data-tutorial="abilities"
             disabled={!canLayOnHands}
             title={t('combat.bar.layOnHands')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {t('ui.combat.layOnHands', { n: layPool })}
           </Button>
         )}
         {hasDivineSmite && (
           <Button
-            variant={canDivineSmite ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onDivineSmite}
             disabled={!canDivineSmite}
             title={t('combat.bar.divineSmite')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
             {smiteArmed ? t('ui.combat.smiteOn') : t('ui.combat.divineSmite')}
           </Button>
@@ -645,24 +641,24 @@ export function ActionBar({
 
         {isCasterClass && characterHasMechanic(character, 'spellcasting') && (
           <Button
-            variant={canSpells ? 'primary' : 'secondary'}
+            variant="secondary"
             onClick={onSpells}
             disabled={!canSpells}
             data-tutorial="spells"
             title={t('combat.bar.spells')}
-            className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+            className="action-btn"
           >
-            ✦ {t('ui.combat.spellsBtn', { n: totalSlots })}
+            {t('ui.combat.spellsBtn', { n: totalSlots })}
           </Button>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Button
-          variant={canUseItem ? 'primary' : 'secondary'}
+          variant="secondary"
           onClick={onUseItem}
           disabled={!canUseItem}
-          className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+          className="action-btn"
         >
           {t('ui.combat.item')} {consumableCount > 0 && `(${consumableCount})`}
         </Button>
@@ -670,7 +666,7 @@ export function ActionBar({
           variant="secondary"
           onClick={onEndTurn}
           disabled={!canEndTurn}
-          className="flex-1 basis-[calc(50%_-_0.25rem)] sm:basis-0 min-h-[44px] sm:min-h-0"
+          className="action-btn"
         >
           {t('ui.combat.endTurn')}
         </Button>

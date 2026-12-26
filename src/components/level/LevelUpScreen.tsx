@@ -144,11 +144,11 @@ export function LevelUpScreen() {
       <ForgeBackdrop />
       <div className="relative z-10 w-full max-w-3xl flex flex-col gap-6">
         <div className="text-center animate-scale-in">
-          <div className="font-narrative text-[var(--color-accent-amber)] text-sm italic tracking-[0.3em] mb-3">
+          <div className="font-narrative text-[var(--color-accent-amber)] text-sm italic tracking-wide mb-3">
             {t('ui.level.soulTempers')}
           </div>
           <h1
-            className="font-display text-2xl md:text-4xl text-[var(--color-accent-amber)] tracking-[0.25em]"
+            className="font-display text-2xl md:text-4xl text-[var(--color-accent-amber)] tracking-wide"
             style={{
               textShadow:
                 '0 0 28px rgba(244,167,66,0.7), 0 0 12px rgba(244,167,66,0.9), 0 3px 0 rgba(0,0,0,0.9)',
@@ -156,7 +156,7 @@ export function LevelUpScreen() {
           >
             ◆ {t('ui.level.levelN', { n: nextLevel })} ◆
           </h1>
-          <div className="text-[var(--color-text-secondary)] text-xs mt-3 uppercase tracking-[0.3em]">
+          <div className="text-[var(--color-text-secondary)] text-xs mt-3 tracking-wide">
             {c.name} · {tc('classes', cls.id, 'name', cls.name)}
           </div>
         </div>
@@ -186,7 +186,7 @@ export function LevelUpScreen() {
             <ul className="flex flex-col gap-3">
               {features.map(({ f, tcId }) => (
                 <li key={f.id} className="border-l-2 border-[var(--color-accent-amber)] pl-3">
-                  <div className="font-display text-[var(--color-text-primary)] text-[11px] uppercase tracking-[0.2em]">
+                  <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
                     {stripDiacritics(tc('classes', tcId, 'name', f.name))}
                   </div>
                   <div className="text-[var(--color-text-secondary)] text-sm leading-relaxed mt-1.5">
@@ -200,7 +200,7 @@ export function LevelUpScreen() {
 
         {isAsiLevel && (
           <Panel title={t('ui.level.asiTitle')} tone="warm">
-            <div className="text-[var(--color-text-dim)] text-xs mb-3 uppercase tracking-widest">
+            <div className="text-[var(--color-text-dim)] text-xs mb-3 tracking-wide">
               {t('ui.level.asiHint', { spent: pointsSpent, budget: ASI_POINT_BUDGET })}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -219,7 +219,7 @@ export function LevelUpScreen() {
                     className="flex items-center justify-between border border-[var(--color-border-dim)] bg-[var(--color-bg-elevated)] px-3 py-2"
                   >
                     <div>
-                      <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.18em]">
+                      <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide">
                         {t(`ui.level.ability.${ab}`)}
                       </div>
                       <div className="text-[var(--color-text-dim)] text-xs mt-1 font-mono tabular-nums">
@@ -261,7 +261,7 @@ export function LevelUpScreen() {
             title={t('ui.level.archetypeTitle', { n: pickedArchetypeId ? 1 : 0 })}
             tone="glow"
           >
-            <div className="text-[var(--color-text-dim)] text-xs mb-3 uppercase tracking-widest">
+            <div className="text-[var(--color-text-dim)] text-xs mb-3 tracking-wide">
               {t('ui.level.archetypeHint')}
             </div>
             {crossLeanFork && (
@@ -293,7 +293,7 @@ export function LevelUpScreen() {
                         : undefined,
                     }}
                   >
-                    <div className="font-display text-[var(--color-text-primary)] text-[12px] uppercase tracking-[0.18em]">
+                    <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
                       {stripDiacritics(tc('classes', `${cls.id}.${sub.id}`, 'name', sub.name))}
                     </div>
                     {feat && (
@@ -301,7 +301,7 @@ export function LevelUpScreen() {
                         {tc('classes', `${cls.id}.${sub.id}.${feat.id}`, 'description', feat.description)}
                       </div>
                     )}
-                    <div className="text-[var(--color-text-dim)] text-[11px] mt-1.5 italic normal-case tracking-normal">
+                    <div className="text-[var(--color-text-dim)] text-[15px] mt-1.5 italic normal-case tracking-normal">
                       {tc('classes', `${cls.id}.${sub.id}`, 'description', sub.description)}
                     </div>
                     <SchoolBottomLine classId={cls.id} sub={sub} />
@@ -317,7 +317,7 @@ export function LevelUpScreen() {
             title={t('ui.level.spellTitle', { n: pickedSpellId ? 1 : 0 })}
             tone="warm"
           >
-            <div className="text-[var(--color-text-dim)] text-xs mb-3 uppercase tracking-widest">
+            <div className="text-[var(--color-text-dim)] text-xs mb-3 tracking-wide">
               {spellLearnTier !== null && t('ui.level.slotOpens', { n: spellLearnTier })}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -334,14 +334,14 @@ export function LevelUpScreen() {
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <div className="font-display text-[var(--color-text-primary)] text-[12px] uppercase tracking-[0.18em]">
+                      <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
                         {stripDiacritics(tc('spells', sp.id, 'name', sp.name))}
                       </div>
-                      <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest">
+                      <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
                         L{sp.level} · {t(`ui.level.school.${sp.school}`)}
                       </div>
                     </div>
-                    <div className="text-[var(--color-text-dim)] text-[11px] mt-1 normal-case tracking-normal">
+                    <div className="text-[var(--color-text-dim)] text-[15px] mt-1 normal-case tracking-normal">
                       {spellScopeLabel(sp.target)}
                       {sp.damageType ? ` · ${localizedDamageType(sp.damageType)}` : ''}
                     </div>

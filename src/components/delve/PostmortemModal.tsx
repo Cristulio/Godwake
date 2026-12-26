@@ -28,12 +28,12 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
     <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-2xl mx-auto gap-6 animate-fade-in">
       <div className="text-center">
         <div
-          className="text-3xl md:text-4xl uppercase tracking-[0.4em] mb-2 text-[var(--color-accent-blood)]"
+          className="text-3xl md:text-4xl tracking-wide mb-2 text-[var(--color-accent-blood)]"
           style={{ textShadow: '0 0 24px rgba(200,51,46,0.4), 2px 2px 0 rgba(0,0,0,0.85)' }}
         >
           ✶ {t('ui.postmortem.soulFalls')} ✶
         </div>
-        <div className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest italic">
+        <div className="text-[var(--color-text-secondary)] text-xs tracking-wide italic">
           {postmortem.dungeonName}
           {postmortem.roomNumber > 0 && (
             <> · {t('ui.postmortem.room', { n: postmortem.roomNumber })}</>
@@ -55,11 +55,11 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <div className="font-display text-[10px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1">
+            <div className="font-display text-[14px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1">
               {t('ui.postmortem.slainBy')}
             </div>
             <div
-              className="font-display text-[var(--color-accent-amber)] text-xl uppercase tracking-wider"
+              className="font-display text-[var(--color-accent-amber)] text-xl uppercase tracking-wide"
               style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.85), 0 0 14px rgba(244,167,66,0.25)' }}
             >
               {postmortem.killerName}
@@ -82,7 +82,7 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
                     </span>
                   )}
                   {postmortem.crit && (
-                    <span className="text-[var(--color-accent-blood)] font-display text-[10px] uppercase tracking-widest not-italic ml-2">
+                    <span className="text-[var(--color-accent-blood)] font-display text-[14px] uppercase tracking-wide not-italic ml-2">
                       ◆ {t('ui.postmortem.crit')}
                     </span>
                   )}
@@ -95,7 +95,7 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
 
         {postmortem.failedSave && (
           <div className="border-t border-[var(--color-border-dim)] pt-3">
-            <div className="font-display text-[10px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1">
+            <div className="font-display text-[14px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1">
               {t('ui.postmortem.saveBroke')}
             </div>
             <div className="text-[var(--color-text-secondary)] text-xs leading-relaxed font-narrative italic">
@@ -124,14 +124,14 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
 
         {postmortem.activeConditions.length > 0 && (
           <div className="border-t border-[var(--color-border-dim)] pt-3">
-            <div className="font-display text-[10px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1.5">
+            <div className="font-display text-[14px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1.5">
               {t('ui.postmortem.boundBy')}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {postmortem.activeConditions.map((c) => (
                 <span
                   key={c}
-                  className="bg-[var(--color-accent-blood)]/20 text-[var(--color-accent-blood)] border border-[var(--color-accent-blood)]/40 px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono"
+                  className="bg-[var(--color-accent-blood)]/20 text-[var(--color-accent-blood)] border border-[var(--color-accent-blood)]/40 px-2 py-0.5 text-[14px] tracking-wide font-mono"
                 >
                   {c}
                 </span>
@@ -142,20 +142,20 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
 
         {postmortem.unspentResources.length > 0 && (
           <div className="border-t border-[var(--color-border-dim)] pt-3">
-            <div className="font-display text-[10px] text-[var(--color-text-dim)] uppercase tracking-widest mb-1.5">
+            <div className="font-display text-[14px] text-[var(--color-text-dim)] uppercase tracking-wide mb-1.5">
               {t('ui.postmortem.diedWith')}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {postmortem.unspentResources.map((r) => (
                 <span
                   key={r}
-                  className="panel-etched border border-[var(--color-border-dim)] text-[var(--color-text-secondary)] px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono"
+                  className="panel-etched border border-[var(--color-border-dim)] text-[var(--color-text-secondary)] px-2 py-0.5 text-[14px] tracking-wide font-mono"
                 >
                   {r}
                 </span>
               ))}
             </div>
-            <p className="text-[var(--color-text-dim)] text-[10px] italic mt-2 leading-snug">
+            <p className="text-[var(--color-text-dim)] text-[14px] italic mt-2 leading-snug">
               {t('ui.postmortem.diedWithNote')}
             </p>
           </div>
@@ -166,7 +166,7 @@ export function PostmortemModal({ postmortem, onReincarnate, onViewBestiary }: P
         <button
           type="button"
           onClick={onViewBestiary}
-          className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic hover:text-[var(--color-accent-amber)]"
+          className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic hover:text-[var(--color-accent-amber)]"
         >
           {t('ui.postmortem.viewInBestiary', { name: postmortem.killerName })}
         </button>

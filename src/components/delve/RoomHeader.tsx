@@ -45,7 +45,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
           the breadcrumb itself from sliding under the cluster. On lg the row goes
           side-by-side with the wider text-label reserve. */}
       <div className="flex flex-col items-start gap-2 pr-28 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:pr-[17rem]">
-        <div className="font-display text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em]">
+        <div className="font-display text-[var(--color-text-dim)] text-[14px] uppercase tracking-wide">
           {/* Pixel display font has no accented capitals — fold them so the
               localized chapter label never falls back to a mismatched glyph. */}
           {stripDiacritics(delve.dungeonName)}
@@ -58,7 +58,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
             className="
               border border-[var(--color-accent-gold)] text-[var(--color-accent-gold)]
               hover:bg-[var(--color-bg-panel-hover)] hover:text-[var(--color-accent-amber)]
-              text-[10px] uppercase tracking-widest font-bold px-2 py-1 transition-colors
+              text-[14px] uppercase tracking-wide font-bold px-2 py-1 transition-colors
               flex items-center gap-2
             "
             title={t('delve.header.soulLedgerTitle')}
@@ -82,7 +82,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
         <div className="mt-2 border border-[var(--color-accent-deep-blood)] bg-[var(--color-bg-panel)] px-3 py-2 flex items-start gap-2">
           <span className="text-[var(--color-accent-blood)] text-sm leading-none mt-0.5">✦</span>
           <div>
-            <div className="font-display text-[var(--color-accent-blood)] text-[10px] uppercase tracking-[0.3em]">
+            <div className="font-display text-[var(--color-accent-blood)] text-[14px] uppercase tracking-wide">
               {tc('twists', twist.id, 'name', twist.name)}
             </div>
             <p className="text-[var(--color-text-secondary)] text-xs italic mt-0.5 leading-snug">
@@ -103,7 +103,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
           >
             <div className="flex items-center justify-between gap-3 p-4 border-b border-[var(--color-border-warm)]">
               <div>
-                <h2 className="font-display text-[var(--color-accent-amber)] text-base uppercase tracking-[0.2em]">
+                <h2 className="font-display text-[var(--color-accent-amber)] text-base uppercase tracking-wide">
                   {t('delve.header.ledgerTitle')}
                 </h2>
                 <p className="text-[var(--color-text-dim)] text-xs italic mt-1 normal-case tracking-normal">
@@ -113,7 +113,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-amber)] text-xs uppercase tracking-widest transition-colors"
+                className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-amber)] text-xs tracking-wide transition-colors"
                 title={t('delve.header.closeTitle')}
               >
                 {t('delve.header.close')}
@@ -122,7 +122,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
 
             {quirkIds.length > 0 && (
               <div className="p-4 border-b border-[var(--color-border-dim)]">
-                <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.3em] mb-3 flex items-center gap-2">
+                <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide mb-3 flex items-center gap-2">
                   <span>{t('delve.header.quirks')}</span>
                   <span className="text-[var(--color-text-dim)]">
                     {t('delve.header.quirkMarks', { count: quirkIds.length, n: quirkIds.length })}
@@ -138,7 +138,7 @@ export function RoomHeader({ delve, blessingIds = [], quirkIds = [] }: RoomHeade
 
             {blessingIds.length > 0 && (
               <div className="p-4">
-                <div className="font-display text-[var(--color-accent-gold)] text-[10px] uppercase tracking-[0.3em] mb-3 flex items-center gap-2">
+                <div className="font-display text-[var(--color-accent-gold)] text-[14px] uppercase tracking-wide mb-3 flex items-center gap-2">
                   <span>{t('delve.header.blessings')}</span>
                   <span className="text-[var(--color-text-dim)]">
                     {t('delve.header.blessingGifts', { count: blessingIds.length, n: blessingIds.length })}

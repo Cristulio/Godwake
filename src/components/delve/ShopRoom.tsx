@@ -201,10 +201,10 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
     <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-5 [background-image:radial-gradient(circle_at_50%_25%,rgba(212,176,98,0.10),transparent_60%)]">
       <header className="pb-3 border-b border-[var(--color-border-warm)] flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl text-[var(--color-accent-gold)] tracking-wider uppercase">
+          <h1 className="font-display text-xl text-[var(--color-accent-gold)] tracking-wide uppercase">
             {lr(room.chapter, room.title)}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
             {t('ui.shop.subtitle')}
           </p>
         </div>
@@ -212,7 +212,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
           className="shrink-0 panel-etched-warm border border-[var(--color-accent-gold)] px-3 py-1.5 text-right"
           title={t('ui.shop.goldTitle')}
         >
-          <div className="font-display text-[9px] text-[var(--color-text-dim)] uppercase tracking-widest">
+          <div className="font-display text-[13px] text-[var(--color-text-dim)] uppercase tracking-wide">
             ◈ {t('ui.shop.gold')}
           </div>
           <div
@@ -232,7 +232,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
 
       {gear.length > 0 && (
         <div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2">
+          <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mb-2">
             {t('ui.shop.arms')}
           </div>
           <div className="grid gap-3">
@@ -255,7 +255,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
 
       {visibleSetStock.length > 0 && (
         <div>
-          <div className="text-[10px] uppercase tracking-[0.3em] mb-2" style={{ color: '#0fa968' }}>
+          <div className="text-[14px] tracking-wide mb-2" style={{ color: '#0fa968' }}>
             ✦ {t('ui.shop.setGear')}
           </div>
           <div className="grid gap-3">
@@ -275,7 +275,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
 
       {showLegendary && legendaryOffer && (
         <div>
-          <div className="text-[var(--color-accent-gold)] text-[10px] uppercase tracking-[0.3em] mb-2">
+          <div className="text-[var(--color-accent-gold)] text-[14px] tracking-wide mb-2">
             ✦ {t('ui.shop.reliquary')}
           </div>
           <div className="grid gap-3">
@@ -291,7 +291,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
 
       {consumables.length > 0 && (
         <div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2">
+          <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mb-2">
             {t('ui.shop.draughts')}
           </div>
           <div className="grid gap-3">
@@ -310,7 +310,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
 
       {sellable.length > 0 && (
         <div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2">
+          <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mb-2">
             {t('ui.shop.sellFromPack')}
           </div>
           <div className="grid gap-3">
@@ -328,7 +328,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
 
       {recentlySold && recentlySold.length > 0 && (
         <div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2">
+          <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mb-2">
             {t('ui.shop.buyBackHeader')}
           </div>
           <div className="grid gap-3">
@@ -347,7 +347,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
       )}
 
       {message && (
-        <div className="text-[var(--color-status-poison)] text-xs uppercase tracking-widest text-center">
+        <div className="text-[var(--color-status-poison)] text-xs tracking-wide text-center">
           {message}
         </div>
       )}

@@ -1,49 +1,19 @@
-/**
- * Pixel-art NPC portraits for the soul-bond voice bubbles. Each portrait
- * ships as a separate .svg asset (see src/assets/sprites/npcs/) so the JS
- * bundle stays small.
- *
- * Same 24×40 viewBox and crispEdges style as the combat PlayerPortrait so
- * they feel like the same world. Each portrait is a named export so callers
- * can `import { Inara } from ...` and drop it in like a sprite.
- */
+import { CastSprite } from '../combat/CastSprite';
 
-import imoenUrl from '../../assets/sprites/npcs/imoen.svg';
-import irenicusUrl from '../../assets/sprites/npcs/irenicus.svg';
-import melissanUrl from '../../assets/sprites/npcs/melissan.svg';
-
+/** Faces of the soul-bond voices, taken from the same sheets they fight on. */
 type PortraitProps = {
   className?: string;
   ariaLabel?: string;
 };
 
-// preserveAspectRatio="xMidYMax meet" → object-fit: contain + object-position: bottom.
-const PORTRAIT_STYLE = { objectFit: 'contain', objectPosition: 'bottom' } as const;
-
-function PortraitImg({
-  url,
-  fallbackLabel,
-  className = '',
-  ariaLabel,
-}: PortraitProps & { url: string; fallbackLabel: string }) {
-  return (
-    <img
-      src={url}
-      alt={ariaLabel ?? fallbackLabel}
-      className={className}
-      style={PORTRAIT_STYLE}
-    />
-  );
+export function Inara({ ariaLabel = 'Inara', className }: PortraitProps) {
+  return <CastSprite id="npc-inara" label={ariaLabel} face className={className} />;
 }
 
-export function Inara(props: PortraitProps) {
-  return <PortraitImg url={imoenUrl} fallbackLabel="Inara" {...props} />;
+export function Velnaris({ ariaLabel = 'Velnaris', className }: PortraitProps) {
+  return <CastSprite id="irenicus" label={ariaLabel} face className={className} />;
 }
 
-export function Velnaris(props: PortraitProps) {
-  return <PortraitImg url={irenicusUrl} fallbackLabel="Velnaris" {...props} />;
-}
-
-export function Maevra(props: PortraitProps) {
-  return <PortraitImg url={melissanUrl} fallbackLabel="Maevra" {...props} />;
+export function Maevra({ ariaLabel = 'Maevra', className }: PortraitProps) {
+  return <CastSprite id="melissan" label={ariaLabel} face className={className} />;
 }

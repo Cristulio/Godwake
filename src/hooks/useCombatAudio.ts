@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useCombatStore } from '../stores/combatStore';
-import { bumpMusicIntensity, playSfx, type SfxId } from '../engine/audio';
+import { bumpMusicIntensity, playImpactSfx, type SfxId } from '../engine/audio';
 import type { SpellEffectKind, SpellElement } from '../types/combat';
 
 /**
@@ -98,7 +98,7 @@ export function useCombatAudio(): void {
       if (event && event.id !== lastEventId) {
         lastEventId = event.id;
         const sfx = sfxForSpellEffect(event.kind, event.element);
-        if (sfx) playSfx(sfx);
+        if (sfx) playImpactSfx(sfx);
         // A boss refusing to fall raises the arrangement a layer.
         if (event.kind === 'enemy-frenzy') bumpMusicIntensity();
       }
@@ -110,7 +110,7 @@ export function useCombatAudio(): void {
       if (head && head.id !== lastBatchId) {
         lastBatchId = head.id;
         const sfx = sfxForSpellEffect(head.kind, head.element);
-        if (sfx) playSfx(sfx);
+        if (sfx) playImpactSfx(sfx);
       }
     });
     return unsub;

@@ -114,7 +114,7 @@ export function ReincarnationReveal() {
 
       <div className="relative z-10 max-w-3xl w-full flex flex-col items-center gap-8">
         {/* Souls-walked counter */}
-        <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.4em] animate-fade-in-slow">
+        <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide animate-fade-in-slow">
           {t('scenes.reincarnation.soulsWalked', { n: deathCount })}
         </div>
 
@@ -137,7 +137,7 @@ export function ReincarnationReveal() {
         {/* Quirks reveal */}
         {headlineDone && quirkCount > 0 && (
           <div className="w-full flex flex-col gap-3 animate-fade-in">
-            <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.4em] text-center mb-1">
+            <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide text-center mb-1">
               {t('scenes.reincarnation.carries')}
             </div>
             <div className="grid md:grid-cols-2 gap-3">
@@ -170,12 +170,12 @@ export function ReincarnationReveal() {
               >
                 {t('scenes.reincarnation.walkBack')}
               </Button>
-              <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic">
+              <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic">
                 {t('scenes.reincarnation.orDoubleClick')}
               </div>
             </div>
           ) : (
-            <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic">
+            <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic">
               {holding ? t('scenes.reincarnation.holdSpeed') : t('scenes.reincarnation.skipHint')}
             </div>
           )}

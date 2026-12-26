@@ -120,10 +120,10 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-4 animate-fade-in">
         <EventIllustration explicit={template?.illustration} chapter={room.chapter} />
         <Panel>
-          <p className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest mb-2">
+          <p className="text-[var(--color-text-dim)] text-xs tracking-wide mb-2">
             {t('delve.event.sealed')}
           </p>
-          <h2 className="font-display text-[var(--color-accent-amber)] text-lg uppercase tracking-wider mb-3">
+          <h2 className="font-display text-[var(--color-accent-amber)] text-lg uppercase tracking-wide mb-3">
             {tc('bossIntel', bossDefId, 'roomTitle', room.title)}
           </h2>
           <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed font-narrative italic">
@@ -250,18 +250,18 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       <EventIllustration explicit={template.illustration} chapter={room.chapter} />
       <header className="pb-3 border-b border-[var(--color-border-warm)] flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wider">
+          <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wide">
             {localizedTitle.toUpperCase()}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
             {t('delve.event.label')}
           </p>
         </div>
         <div data-testid="gold-balance" className="shrink-0 text-right">
-          <div className="text-[var(--color-accent-gold)] text-lg font-bold tracking-wider">
+          <div className="text-[var(--color-accent-gold)] text-lg font-bold tracking-wide">
             {character.goldInPocket}g
           </div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest">
+          <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
             {t('delve.event.inPocket')}
           </div>
         </div>
@@ -275,7 +275,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
 
       {!resolved ? (
         <>
-          <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.3em] text-center">
+          <div className="text-[var(--color-accent-amber)] text-xs tracking-wide text-center">
             {t('delve.event.chooseRoad')}
           </div>
           <div className="flex flex-col gap-3">
@@ -383,7 +383,7 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
       `}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5">
-        <div className="text-[var(--color-text-primary)] uppercase tracking-wider text-sm font-bold">
+        <div className="text-[var(--color-text-primary)] tracking-wide text-sm font-bold">
           {label}
         </div>
         <div className="flex flex-wrap items-baseline gap-2 shrink-0">
@@ -396,7 +396,7 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
                 bonus: `${skillTag.bonus >= 0 ? '+' : ''}${skillTag.bonus}`,
                 proficient: skillTag.proficient ? t('delve.event.proficientSuffix') : '',
               })}
-              className={`text-[10px] uppercase tracking-widest border px-1.5 py-0.5 ${
+              className={`text-[14px] tracking-wide border px-1.5 py-0.5 ${
                 skillTag.proficient
                   ? 'text-[var(--color-accent-amber)] border-[var(--color-accent-amber)]/60'
                   : 'text-[var(--color-text-secondary)] border-[var(--color-border-warm)]'
@@ -412,13 +412,13 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
           {choice.successChance !== undefined && (
             <div
               data-testid="chance-badge"
-              className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest border border-[var(--color-border-warm)] px-1.5 py-0.5"
+              className="text-[var(--color-text-secondary)] text-[14px] tracking-wide border border-[var(--color-border-warm)] px-1.5 py-0.5"
             >
               {Math.round(choice.successChance * 100)}%
             </div>
           )}
           {choice.requiresGold !== undefined && (
-            <div className="text-[var(--color-accent-gold)] text-xs uppercase tracking-widest">
+            <div className="text-[var(--color-accent-gold)] text-xs tracking-wide">
               {scaleGold(choice.requiresGold, goldScale)}g
             </div>
           )}
@@ -430,7 +430,7 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
         </div>
       )}
       {disabled && (
-        <div className="text-[var(--color-accent-blood)] text-[10px] uppercase tracking-widest mt-2">
+        <div className="text-[var(--color-accent-blood)] text-[14px] tracking-wide mt-2">
           ✕ {disabledReason}
         </div>
       )}
@@ -465,7 +465,7 @@ function ResolutionPanel({
     : result.resolution;
   return (
     <div className="flex flex-col gap-4 animate-fade-in">
-      <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest text-center">
+      <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide text-center">
         {t('delve.event.youChose', {
           label: tc('events', templateId, `choice.${choiceId}.label`, choiceLabel),
         })}
@@ -473,7 +473,7 @@ function ResolutionPanel({
       {check && (
         <div
           data-testid="skillcheck-result"
-          className={`text-center text-xs uppercase tracking-widest font-mono ${
+          className={`text-center text-xs tracking-wide font-mono ${
             check.passed
               ? 'text-[var(--color-status-poison)]'
               : 'text-[var(--color-accent-blood)]'
@@ -494,7 +494,7 @@ function ResolutionPanel({
             {result.effectsApplied.map((eff, idx) => (
               <li
                 key={`${eff.kind}-${idx}`}
-                className={`text-xs uppercase tracking-widest font-mono ${toneForEffect(eff)}`}
+                className={`text-xs tracking-wide font-mono ${toneForEffect(eff)}`}
               >
                 · {eff.detail}
               </li>

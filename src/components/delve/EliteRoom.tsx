@@ -44,7 +44,7 @@ export function EliteRoom({ room }: EliteRoomProps) {
         </p>
         <div className="grid md:grid-cols-2 gap-4">
           <div className="panel-etched border-2 border-[var(--color-accent-blood)] p-4 flex flex-col">
-            <div className="font-display text-[var(--color-accent-blood)] uppercase tracking-widest text-[11px] mb-1">
+            <div className="font-display text-[var(--color-accent-blood)] uppercase tracking-wide text-[15px] mb-1">
               {t('delve.elite.fightHead')}
             </div>
             <p className="text-[var(--color-text-secondary)] text-xs mb-3 leading-relaxed flex-1">
@@ -59,7 +59,7 @@ export function EliteRoom({ room }: EliteRoomProps) {
             </Button>
           </div>
           <div className="panel-etched border-2 border-[var(--color-border-warm)] p-4 flex flex-col">
-            <div className="font-display text-[var(--color-accent-amber)] uppercase tracking-widest text-[11px] mb-1">
+            <div className="font-display text-[var(--color-accent-amber)] uppercase tracking-wide text-[15px] mb-1">
               {t('delve.elite.goldHead')}
             </div>
             <p className="text-[var(--color-text-secondary)] text-xs mb-3 leading-relaxed flex-1">

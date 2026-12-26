@@ -106,7 +106,7 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
         className="max-w-2xl w-full bg-[var(--color-bg-panel)] border-2 border-[var(--color-border-warm)] p-8 shadow-[0_8px_40px_rgba(0,0,0,0.6)] animate-fade-in select-none"
       >
         {isVoiceLine && (
-          <div className="text-[var(--color-accent-blood)] text-xs uppercase tracking-[0.4em] mb-3 font-bold">
+          <div className="text-[var(--color-accent-blood)] text-xs tracking-wide mb-3 font-bold">
             ◆ {scene.speaker}
           </div>
         )}
@@ -120,7 +120,7 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
           {typed}
           {!done && <span className="animate-pulse text-[var(--color-accent-amber)]">▌</span>}
         </p>
-        <div className="mt-6 flex justify-between items-center text-xs uppercase tracking-widest text-[var(--color-text-dim)]">
+        <div className="mt-6 flex justify-between items-center text-xs tracking-wide text-[var(--color-text-dim)]">
           <span>
             {idx + 1} / {SCENES.length}
           </span>
@@ -139,7 +139,7 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
           e.stopPropagation();
           onComplete();
         }}
-        className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest hover:text-[var(--color-text-secondary)]"
+        className="text-[var(--color-text-dim)] text-xs tracking-wide hover:text-[var(--color-text-secondary)]"
       >
         {t('screens.intro.skip')}
       </button>

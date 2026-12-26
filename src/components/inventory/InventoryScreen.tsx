@@ -174,12 +174,12 @@ export function InventoryScreen() {
       <header className="flex flex-wrap gap-2 items-start mb-6 pb-4 border-b border-[var(--color-border-warm)]">
         <div>
           <h1
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-[0.15em]"
+            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] tracking-wide"
             style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}
           >
             {t('screens.inventory.heading')}
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest mt-1 font-mono">
+          <p className="text-[var(--color-text-secondary)] text-xs tracking-wide mt-1 font-mono">
             {t('screens.inventory.subtitle', {
               name: character.name,
               n: character.inventory.length,
@@ -234,7 +234,7 @@ export function InventoryScreen() {
                           : 'border-dashed border-[var(--color-border-dim)]'}
                   `}
                 >
-                  <div className="font-display text-[var(--color-accent-amber)] text-[9px] uppercase tracking-widest mb-2 flex items-center gap-1">
+                  <div className="font-display text-[var(--color-accent-amber)] text-[13px] uppercase tracking-wide mb-2 flex items-center gap-1">
                     <span className="text-[var(--color-accent-gold)]">◆</span>
                     {t(
                       slot === 'offHand' && canDualWield(character)
@@ -253,7 +253,7 @@ export function InventoryScreen() {
                       <ItemIcon item={item} size={56} gearRarity={ref.rolled?.rarity} />
                       <div className="flex-1 min-w-0">
                         <div
-                          className="font-display uppercase tracking-wider text-[11px] truncate"
+                          className="font-display uppercase tracking-wide text-[15px] truncate"
                           style={{
                             color: ref.rolled
                               ? GEAR_RARITY_COLOR[ref.rolled.rarity]
@@ -262,7 +262,7 @@ export function InventoryScreen() {
                         >
                           {localizedItemName(ref)}
                         </div>
-                        <div className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest font-mono mt-0.5">
+                        <div className="text-[var(--color-text-secondary)] text-[14px] tracking-wide font-mono mt-0.5">
                           {baseStatLine(item)}
                         </div>
                       </div>
@@ -274,7 +274,7 @@ export function InventoryScreen() {
                       <div className="w-14 h-14 border border-dashed border-[var(--color-border-dim)] flex items-center justify-center text-[var(--color-text-muted)] text-2xl">
                         ◇
                       </div>
-                      <div className="text-[var(--color-text-dim)] text-[10px] italic font-mono leading-snug">
+                      <div className="text-[var(--color-text-dim)] text-[14px] italic font-mono leading-snug">
                         {t(
                           slot === 'offHand' && canDualWield(character)
                             ? 'screens.inventory.slotHint.offHandDual'
@@ -352,7 +352,7 @@ export function InventoryScreen() {
 
           {groups.map((g) => (
             <div key={g.key} className="mb-4 last:mb-0">
-              <div className="font-display text-[var(--color-text-dim)] text-[10px] uppercase tracking-[0.3em] mb-2 flex items-center gap-2">
+              <div className="font-display text-[var(--color-text-dim)] text-[14px] uppercase tracking-wide mb-2 flex items-center gap-2">
                 <span className="text-[var(--color-accent-gold)]/60">◆</span>
                 {t(`screens.inventory.group.${g.key}`)}
               </div>
@@ -405,7 +405,7 @@ export function InventoryScreen() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2">
                           <div
-                            className="font-display uppercase tracking-wider text-[11px] truncate"
+                            className="font-display uppercase tracking-wide text-[15px] truncate"
                             style={{
                               color: ref.rolled
                                 ? GEAR_RARITY_COLOR[ref.rolled.rarity]
@@ -420,12 +420,12 @@ export function InventoryScreen() {
                             </div>
                           )}
                         </div>
-                        <div className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest truncate font-mono mt-0.5">
+                        <div className="text-[var(--color-text-secondary)] text-[14px] tracking-wide truncate font-mono mt-0.5">
                           {baseStatLine(item)}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
                           {equipped && (
-                            <div className="font-display text-[var(--color-accent-amber)] text-[9px] uppercase tracking-widest">
+                            <div className="font-display text-[var(--color-accent-amber)] text-[13px] uppercase tracking-wide">
                               {t('screens.inventory.equippedTag')}
                             </div>
                           )}
@@ -491,7 +491,7 @@ export function InventoryScreen() {
             </div>
           ))}
         </div>
-        <div className="mt-4 pt-3 border-t border-[var(--color-border-dim)] text-[10px] text-[var(--color-text-dim)] uppercase tracking-widest text-center font-mono">
+        <div className="mt-4 pt-3 border-t border-[var(--color-border-dim)] text-[14px] text-[var(--color-text-dim)] tracking-wide text-center font-mono">
           {t('screens.inventory.footer')}
         </div>
       </Panel>
@@ -525,10 +525,10 @@ function UnarmedHand({ character }: { character: Character }) {
         </svg>
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-display uppercase tracking-wider text-[11px] text-[var(--color-text-primary)]">
+        <div className="font-display uppercase tracking-wide text-[15px] text-[var(--color-text-primary)]">
           {t('screens.inventory.unarmedName')}
         </div>
-        <div className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest font-mono mt-0.5">
+        <div className="text-[var(--color-text-secondary)] text-[14px] tracking-wide font-mono mt-0.5">
           {t('screens.inventory.unarmedLine', { die, edge: monkUnarmedDamageEdge(character) })}
         </div>
       </div>
@@ -559,10 +559,10 @@ function SetProgressPanel({ character }: { character: Character }) {
             return (
               <div key={s.id} className="panel-etched border p-3" style={{ borderColor: frame + '55' }}>
                 <div className="flex justify-between items-baseline gap-2">
-                  <h4 className="font-display uppercase tracking-wider text-[11px]" style={{ color: frame }}>
+                  <h4 className="font-display uppercase tracking-wide text-[15px]" style={{ color: frame }}>
                     {tc('setGear', s.id, 'name', s.name)}
                   </h4>
-                  <span className="font-mono text-[10px] shrink-0" style={{ color: frame }}>
+                  <span className="font-mono text-[14px] shrink-0" style={{ color: frame }}>
                     {t('hub.setGear.equippedCount', { n: worn, total: setSize(s) })}
                   </span>
                 </div>
@@ -572,7 +572,7 @@ function SetProgressPanel({ character }: { character: Character }) {
                     return (
                       <div
                         key={tier.piecesRequired}
-                        className="text-[10px] font-mono leading-snug"
+                        className="text-[14px] font-mono leading-snug"
                         style={{ color: on ? frame : 'var(--color-text-dim)' }}
                       >
                         {on ? '◆' : '◇'} {tc('setGear', `${s.id}.bonus`, String(tier.piecesRequired), tier.label)}

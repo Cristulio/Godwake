@@ -36,7 +36,7 @@ export function QuirkBadge({ quirkId, size = 'sm', baneCount, soulMarkPct }: Qui
 
   const sizeClass =
     size === 'sm'
-      ? 'text-[10px] px-1.5 py-0.5'
+      ? 'text-[14px] px-1.5 py-0.5'
       : 'text-xs px-2 py-1';
 
   // Banes contribute to the soul-mark reward bonus (+20% gold/xp/renown each).
@@ -57,7 +57,7 @@ export function QuirkBadge({ quirkId, size = 'sm', baneCount, soulMarkPct }: Qui
 
   return (
     <span
-      className={`inline-block border ${colorClass} ${sizeClass} uppercase tracking-widest font-bold bg-[var(--color-bg-panel)]/80 whitespace-nowrap`}
+      className={`inline-block border ${colorClass} ${sizeClass} tracking-wide font-bold bg-[var(--color-bg-panel)]/80 whitespace-nowrap`}
       title={tooltipParts.join('\n\n')}
     >
       {name}
@@ -74,7 +74,7 @@ export function QuirkRow({ quirkIds, emptyText }: QuirkRowProps) {
   const { t } = useT();
   if (quirkIds.length === 0) {
     return (
-      <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic">
+      <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic">
         {emptyText ?? t('screens.quirk.noQuirks')}
       </span>
     );

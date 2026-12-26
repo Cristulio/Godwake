@@ -73,7 +73,7 @@ describe('CombatHUD', () => {
     const c = makeChar('fighter');
     render(<CombatHUD character={c} state={emptyState()} />);
     expect(screen.getByText(/HP\s+\d+\/\d+/)).toBeInTheDocument();
-    expect(screen.getByText(/AC\s+\d+/)).toBeInTheDocument();
+    expect(screen.getByTitle(/armor class/i)).toHaveTextContent(/AC\s*\d+/);
     // SPD is gone — speed is inert in a non-positional engine.
     expect(screen.queryByText(/SPD/)).not.toBeInTheDocument();
   });

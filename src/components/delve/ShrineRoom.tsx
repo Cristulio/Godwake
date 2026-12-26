@@ -61,10 +61,10 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
   return (
     <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-6 animate-fade-in [background-image:radial-gradient(circle_at_50%_30%,rgba(212,176,98,0.10),transparent_55%)]">
       <header className="pb-3 border-b border-[var(--color-border-warm)]">
-        <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wider">
+        <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wide">
           {lr(room.chapter, room.title).toUpperCase()}
         </h1>
-        <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
+        <p className="text-[var(--color-text-secondary)] text-xs tracking-wide">
           {t('delve.shrine.label')}
         </p>
       </header>
@@ -86,14 +86,14 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
           <button
             type="button"
             onClick={leave}
-            className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest italic hover:text-[var(--color-text-secondary)] py-2 px-4 border border-[var(--color-border-dim)] hover:border-[var(--color-border-warm)] transition-colors"
+            className="text-[var(--color-text-dim)] text-xs tracking-wide italic hover:text-[var(--color-text-secondary)] py-2 px-4 border border-[var(--color-border-dim)] hover:border-[var(--color-border-warm)] transition-colors"
           >
             {t('delve.shrine.leave')}
           </button>
         </div>
       ) : !chosen ? (
         <>
-          <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.3em] text-center">
+          <div className="text-[var(--color-accent-amber)] text-xs tracking-wide text-center">
             {t('delve.shrine.chooseBlessing')}
           </div>
           <div className="flex flex-wrap justify-center gap-4 items-stretch">
@@ -113,7 +113,7 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
             <button
               type="button"
               onClick={leave}
-              className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest italic hover:text-[var(--color-text-secondary)] py-2 px-4 border border-[var(--color-border-dim)] hover:border-[var(--color-border-warm)] transition-colors"
+              className="text-[var(--color-text-dim)] text-xs tracking-wide italic hover:text-[var(--color-text-secondary)] py-2 px-4 border border-[var(--color-border-dim)] hover:border-[var(--color-border-warm)] transition-colors"
             >
               {t('delve.shrine.leave')}
             </button>
@@ -121,13 +121,13 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
         </>
       ) : (
         <div className="flex flex-col items-center gap-3 animate-fade-in">
-          <div className="text-[var(--color-accent-amber)] text-sm uppercase tracking-[0.3em]">
+          <div className="text-[var(--color-accent-amber)] text-sm tracking-wide">
             {t('delve.shrine.accepts')}
           </div>
           <div className="w-full max-w-md">
             <BlessingCard blessingId={chosen} baneCount={baneCount} delveLevel={delveLevel} />
           </div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest italic">
+          <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide italic">
             {t('delve.shrine.walkingDeeper')}
           </div>
         </div>

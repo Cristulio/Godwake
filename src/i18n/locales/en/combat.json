@@ -93,7 +93,9 @@
   },
   "phase": {
     "transformed": "Transformed",
-    "enraged": "Enraged"
+    "enraged": "Enraged",
+    "wardTitle": "{label}. It takes far less damage until then.",
+    "phaseTitle": "New phase: {label}"
   },
   "cond": {
     "name": {
@@ -636,5 +638,10 @@
       "short": "Reel",
       "desc": "A whirling reel — your first strike each round comes quickened, rolling with advantage."
     }
+  },
+  "beast": {
+    "young": "Wild Shape, young bear",
+    "dire": "Wild Shape, dire bear",
+    "great-bear": "Avatar of the Wilds, the Great Bear"
   }
 }

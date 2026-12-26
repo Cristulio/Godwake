@@ -8,31 +8,18 @@ interface CombatLogProps {
   maxEntries?: number;
 }
 
-// Visual hierarchy by kind: the action beats a player cares about — attack
-// rolls and the damage they land — read big and bright; bookkeeping (turn
-// markers, brace/temp-HP, flavor) shrinks and dims so it recedes. This is the
-// foe/neutral baseline; the hero's own beats are promoted by PLAYER_KIND_STYLE.
+// Rolls and wounds are what the player looks for, so they stand out; turn
+// markers and colour recede. The hero's own beats read one step stronger.
 const KIND_STYLE: Record<string, string> = {
-  roll: 'text-[12px] font-semibold text-[var(--color-accent-gold)]',
-  damage: 'text-[13px] font-bold tracking-wide text-[var(--color-accent-blood)]',
-  system: 'text-[9px] uppercase tracking-wider font-display text-[var(--color-accent-amber)] opacity-60',
-  narration: 'text-[10px] italic text-[var(--color-text-secondary)] opacity-60',
+  roll: 'text-[16px] text-[var(--color-text-primary)]',
+  damage: 'text-[16px] font-bold text-[#f08070]',
+  system: 'text-[15px] text-[var(--color-accent-gold)]',
+  narration: 'text-[15px] text-[var(--color-text-secondary)]',
 };
 
-// The hero's OWN rolls and the damage THEY deal (entry.source === 'player') read
-// a clear step larger and brighter than the foe's lines, so a glance at the log
-// instantly surfaces what the player just did. Only roll/damage are promoted —
-// system/narration stay recessive whatever the source, so flavor never shouts.
 const PLAYER_KIND_STYLE: Record<string, string> = {
-  roll: 'text-[15px] font-bold text-[var(--color-accent-gold)]',
-  damage: 'text-[17px] font-bold tracking-wide text-[var(--color-accent-blood)] brightness-110',
-};
-
-const KIND_GLYPH: Record<string, string> = {
-  roll: '⚀',
-  damage: '✦',
-  system: '◆',
-  narration: '›',
+  roll: 'text-[17px] font-bold text-[var(--color-accent-amber)]',
+  damage: 'text-[19px] font-bold text-[var(--color-dmg-normal)]',
 };
 
 export function CombatLog({ entries, maxEntries = 80 }: CombatLogProps) {
@@ -52,34 +39,18 @@ export function CombatLog({ entries, maxEntries = 80 }: CombatLogProps) {
   const clipped = entries.length - tail.length;
 
   return (
-    <div
-      ref={ref}
-      className="panel-etched border border-[var(--color-border-dim)] px-3 py-2 h-32 overflow-y-auto font-mono text-[11px] leading-relaxed"
-    >
+    <div ref={ref} className="combat-log">
       {clipped > 0 && (
-        <div className="text-[var(--color-text-muted)] text-[10px] uppercase tracking-widest italic text-center pb-1 border-b border-[var(--color-border-dim)] mb-1">
+        <div className="text-[var(--color-text-dim)] text-sm text-center pb-1">
           {clipped === 1 ? t('combat.order.clippedOne', { n: clipped }) : t('combat.order.clippedMany', { n: clipped })}
         </div>
       )}
       {tail.map((entry) => {
         const kind = entry.kind ?? 'narration';
-        // The hero's own roll/damage beats render at the promoted size; all else
-        // (the foe's lines, system, narration) keeps the recessive baseline.
-        const isPlayer = entry.source === 'player';
-        const style =
-          (isPlayer ? PLAYER_KIND_STYLE[kind] : undefined) ??
-          KIND_STYLE[kind] ??
-          'text-[var(--color-text-secondary)]';
-        const promoted = isPlayer && PLAYER_KIND_STYLE[kind] !== undefined;
+        const own = entry.source === 'player' ? PLAYER_KIND_STYLE[kind] : undefined;
         return (
-          <div
-            key={entry.id}
-            className={`${style} mb-0.5 flex gap-2 items-baseline`}
-          >
-            <span className={`shrink-0 w-3 ${promoted ? 'opacity-80 text-[12px]' : 'opacity-50 text-[10px]'}`}>
-              {KIND_GLYPH[kind] ?? '›'}
-            </span>
-            <span className="flex-1">{entry.text}</span>
+          <div key={entry.id} className={`${own ?? KIND_STYLE[kind] ?? ''} leading-snug mb-1`}>
+            {entry.text}
           </div>
         );
       })}

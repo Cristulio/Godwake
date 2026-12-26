@@ -31,14 +31,14 @@ export function FirstRunModal() {
     <div className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4 animate-fade-in">
       <div className="panel-etched-warm border-2 border-[var(--color-accent-gold)] max-w-md w-full p-6 animate-scale-in">
         <h1
-          className="font-display text-2xl text-[var(--color-accent-amber)] tracking-[0.18em] text-center"
+          className="font-display text-2xl text-[var(--color-accent-amber)] tracking-wide text-center"
           style={{ textShadow: '3px 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(244,167,66,0.3)' }}
         >
           {t('ui.firstRun.welcome')}
         </h1>
 
         <div className="mt-6">
-          <div className="font-display text-[10px] text-[var(--color-text-dim)] uppercase tracking-[0.3em] mb-2 text-center">
+          <div className="font-display text-[14px] text-[var(--color-text-dim)] uppercase tracking-wide mb-2 text-center">
             {t('ui.firstRun.languageLabel')}
           </div>
           <div className="flex gap-2 justify-center">
@@ -57,7 +57,7 @@ export function FirstRunModal() {
         </div>
 
         <div className="mt-6 border border-[var(--color-accent-deep-blood)] bg-[var(--color-bg-panel)] px-4 py-3">
-          <div className="font-display text-[var(--color-accent-blood)] text-[10px] uppercase tracking-[0.3em] mb-1">
+          <div className="font-display text-[var(--color-accent-blood)] text-[14px] uppercase tracking-wide mb-1">
             {t('ui.firstRun.alphaTitle')}
           </div>
           <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed">{alphaBody}</p>

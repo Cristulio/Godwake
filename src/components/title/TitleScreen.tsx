@@ -176,7 +176,7 @@ export function TitleScreen() {
       <div className="relative z-10 text-center animate-fade-in-slow">
         <div className="flex items-center justify-center mb-2">
           <h1
-            className={`font-display text-4xl sm:text-5xl md:text-7xl tracking-[0.15em] text-[var(--color-accent-amber)] transition-all duration-1000 ${
+            className={`font-display text-4xl sm:text-5xl md:text-7xl tracking-wide text-[var(--color-accent-amber)] transition-all duration-1000 ${
               glow ? 'drop-shadow-[0_0_42px_rgba(244,167,66,0.55)]' : 'drop-shadow-[0_0_8px_rgba(244,167,66,0.2)]'
             }`}
             style={{ textShadow: '0 0 12px rgba(255,179,71,0.4), 4px 4px 0 rgba(0,0,0,0.85)' }}
@@ -184,10 +184,10 @@ export function TitleScreen() {
             GODWAKE
           </h1>
         </div>
-        <div className="font-narrative italic text-[var(--color-text-secondary)] text-base md:text-lg tracking-wider mt-6 max-w-md mx-auto leading-relaxed">
+        <div className="font-narrative italic text-[var(--color-text-secondary)] text-base md:text-lg tracking-wide mt-6 max-w-md mx-auto leading-relaxed">
           {t('ui.title.tagline')}
         </div>
-        <div className="font-display text-[var(--color-text-dim)] text-[9px] uppercase tracking-[0.4em] mt-4">
+        <div className="font-display text-[var(--color-text-dim)] text-[13px] uppercase tracking-wide mt-4">
           ◆ {t('ui.title.subtitle')} ◆
         </div>
       </div>
@@ -199,7 +199,7 @@ export function TitleScreen() {
               ▸ {t('ui.title.continue')}
             </Button>
             {saveMeta && (
-              <div className="text-center text-[10px] font-display text-[var(--color-text-dim)] tracking-[0.2em] uppercase">
+              <div className="text-center text-[14px] font-display text-[var(--color-text-dim)] tracking-wide uppercase">
                 {t('ui.title.saveSummary', {
                   name: saveMeta.characterName,
                   level: saveMeta.characterLevel,
@@ -227,15 +227,15 @@ export function TitleScreen() {
         </Button>
       </div>
 
-      <div className="absolute bottom-4 right-4 text-[var(--color-text-muted)] text-[9px] font-mono tracking-widest uppercase opacity-60">
+      <div className="absolute bottom-4 right-4 text-[var(--color-text-muted)] text-[13px] font-mono tracking-wide opacity-60">
         v0.1 · {t('ui.title.earlyBuild')}
       </div>
-      <div className="absolute bottom-4 left-4 text-[var(--color-text-muted)] text-[9px] font-display tracking-[0.3em] uppercase opacity-40">
+      <div className="absolute bottom-4 left-4 text-[var(--color-text-muted)] text-[13px] font-display tracking-wide uppercase opacity-40">
         {t('ui.title.madeForFriends')}
       </div>
       {/* CC-BY-4.0 requires this credit for SRD 5.1 mechanics — keep it on the
           title screen so every distributed build carries the attribution. */}
-      <div className="absolute bottom-9 inset-x-0 text-center text-[var(--color-text-muted)] text-[8px] font-mono tracking-wide opacity-40 px-4">
+      <div className="absolute bottom-9 inset-x-0 text-center text-[var(--color-text-muted)] text-[13px] font-mono tracking-wide opacity-40 px-4">
         {t('ui.title.srdAttribution')}
       </div>
 
@@ -269,7 +269,7 @@ function NewGameConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfi
       }}
     >
       <div className="panel-etched-warm border-2 border-[var(--color-border-warm)] p-6 w-[min(90vw,420px)] shadow-2xl animate-scale-in">
-        <div className="font-display text-[var(--color-accent-amber)] text-[11px] uppercase tracking-[0.3em] mb-3 flex items-center gap-2">
+        <div className="font-display text-[var(--color-accent-amber)] text-[15px] uppercase tracking-wide mb-3 flex items-center gap-2">
           <span className="text-[var(--color-accent-gold)]">◆</span> {t('ui.title.confirmNewTitle')}
         </div>
         <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed mb-2">
@@ -284,7 +284,7 @@ function NewGameConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfi
                   ],
             )}
         </p>
-        <p className="text-[var(--color-text-muted)] text-[11px] italic mb-5">
+        <p className="text-[var(--color-text-muted)] text-[15px] italic mb-5">
           {t('ui.title.confirmNewNote')}
         </p>
         <div className="flex justify-end gap-2">

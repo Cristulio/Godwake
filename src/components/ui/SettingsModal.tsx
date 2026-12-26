@@ -44,7 +44,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
         className="panel-etched-warm border-2 border-[var(--color-border-warm)] p-0 w-[min(96vw,640px)] max-h-[88vh] flex flex-col shadow-2xl animate-scale-in"
       >
         <header className="flex items-center justify-between border-b border-[var(--color-border-warm)] px-5 py-3">
-          <h2 className="font-display text-[var(--color-accent-amber)] text-sm uppercase tracking-[0.3em] flex items-center gap-2">
+          <h2 className="font-display text-[var(--color-accent-amber)] text-sm uppercase tracking-wide flex items-center gap-2">
             <span className="text-[var(--color-accent-gold)]">◆</span> {t('ui.settings.title')}
           </h2>
           <button
@@ -88,7 +88,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`px-3 py-1.5 border-2 text-[10px] uppercase tracking-widest font-bold transition-colors ${
+      className={`px-3 py-1.5 border-2 text-[14px] tracking-wide font-bold transition-colors ${
         active
           ? 'border-[var(--color-accent-amber)] bg-[var(--color-bg-panel-hover)] text-[var(--color-accent-amber)]'
           : 'border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-amber)]'
@@ -118,7 +118,7 @@ function SliderRow({
 }) {
   return (
     <label className="flex items-center gap-3 mb-3 last:mb-0">
-      <span className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest w-20">
+      <span className="text-[var(--color-text-secondary)] text-[14px] tracking-wide w-20">
         {label}
       </span>
       <input
@@ -130,7 +130,7 @@ function SliderRow({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="flex-1 accent-[var(--color-accent-amber)]"
       />
-      <span className="text-[var(--color-text-dim)] text-[10px] font-mono w-14 text-right">
+      <span className="text-[var(--color-text-dim)] text-[14px] font-mono w-14 text-right">
         {formatter ? formatter(value) : Math.round(value * 100)}
       </span>
     </label>
@@ -147,7 +147,7 @@ function LanguageSection() {
   const setLocale = useSettingsStore((s) => s.setLocale);
   return (
     <div>
-      <div className="font-display text-[var(--color-text-secondary)] text-[10px] uppercase tracking-[0.3em] mb-4">
+      <div className="font-display text-[var(--color-text-secondary)] text-[14px] uppercase tracking-wide mb-4">
         {t('ui.settings.tongue')}
       </div>
       <div className="flex flex-col gap-2">
@@ -156,7 +156,7 @@ function LanguageSection() {
             key={l}
             type="button"
             onClick={() => setLocale(l)}
-            className={`px-4 py-2 border-2 text-sm tracking-widest font-bold text-left transition-colors ${
+            className={`px-4 py-2 border-2 text-sm tracking-wide font-bold text-left transition-colors ${
               locale === l
                 ? 'border-[var(--color-accent-amber)] bg-[var(--color-bg-panel-hover)] text-[var(--color-accent-amber)]'
                 : 'border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-amber)]'
@@ -166,7 +166,7 @@ function LanguageSection() {
           </button>
         ))}
       </div>
-      <p className="text-[var(--color-text-muted)] text-[10px] italic mt-3 leading-tight">
+      <p className="text-[var(--color-text-muted)] text-[14px] italic mt-3 leading-tight">
         {t('ui.settings.languageHint')}
       </p>
     </div>
@@ -187,13 +187,13 @@ function AudioSection() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <span className="font-display text-[var(--color-text-secondary)] text-[10px] uppercase tracking-[0.3em]">
+        <span className="font-display text-[var(--color-text-secondary)] text-[14px] uppercase tracking-wide">
           {t('ui.settings.soundOutput')}
         </span>
         <button
           type="button"
           onClick={toggleMuted}
-          className={`px-3 py-1 border-2 text-[10px] uppercase tracking-widest font-bold transition-colors ${
+          className={`px-3 py-1 border-2 text-[14px] uppercase tracking-wide font-bold transition-colors ${
             muted
               ? 'border-[var(--color-accent-blood)] bg-[var(--color-bg-panel)] text-[var(--color-accent-blood)]'
               : 'border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-amber)]'
@@ -205,7 +205,7 @@ function AudioSection() {
       <SliderRow label={t('ui.settings.master')} value={masterVolume} onChange={setMasterVolume} />
       <SliderRow label={t('ui.settings.sfx')} value={sfxVolume} onChange={setSfxVolume} />
       <SliderRow label={t('ui.settings.music')} value={musicVolume} onChange={setMusicVolume} />
-      <p className="text-[var(--color-text-muted)] text-[10px] italic mt-3">
+      <p className="text-[var(--color-text-muted)] text-[14px] italic mt-3">
         {t('ui.settings.musicHint')}
       </p>
     </div>
@@ -226,7 +226,7 @@ function GameplaySection() {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="font-display text-[var(--color-text-secondary)] text-[10px] uppercase tracking-[0.3em]">
+        <span className="font-display text-[var(--color-text-secondary)] text-[14px] uppercase tracking-wide">
           {t('ui.settings.combatSpeed')}
         </span>
         <div className="flex gap-1">
@@ -239,7 +239,7 @@ function GameplaySection() {
                 disabled={locked}
                 onClick={() => setSpeed(mult as 1 | 2 | 4)}
                 title={locked ? t('ui.settings.speedLockedHint') : undefined}
-                className={`px-3 py-1 border-2 text-[10px] uppercase tracking-widest font-bold transition-colors ${
+                className={`px-3 py-1 border-2 text-[14px] uppercase tracking-wide font-bold transition-colors ${
                   locked
                     ? 'border-[var(--color-border-dim)] bg-[var(--color-bg-deep)] text-[var(--color-text-muted)] opacity-50 cursor-default'
                     : speedMultiplier === mult
@@ -254,7 +254,7 @@ function GameplaySection() {
         </div>
       </div>
       {speedCeiling < 4 && (
-        <div className="text-right text-[var(--color-text-muted)] text-[10px] italic mb-3">
+        <div className="text-right text-[var(--color-text-muted)] text-[14px] italic mb-3">
           {t('ui.settings.speedLockedHint')}
         </div>
       )}
@@ -267,7 +267,7 @@ function GameplaySection() {
         step={100}
         formatter={(v) => `${Math.round(v)} ms`}
       />
-      <p className="text-[var(--color-text-muted)] text-[10px] italic mt-2 leading-tight">
+      <p className="text-[var(--color-text-muted)] text-[14px] italic mt-2 leading-tight">
         {t('ui.settings.turnEndHint')}
       </p>
     </div>
@@ -341,7 +341,7 @@ function SaveDataSection() {
 
   return (
     <div>
-      <p className="text-[var(--color-text-muted)] text-[10px] italic mb-3 leading-tight">
+      <p className="text-[var(--color-text-muted)] text-[14px] italic mb-3 leading-tight">
         {t('ui.settings.saveSlotsHint')}
       </p>
 
@@ -373,14 +373,14 @@ function SaveDataSection() {
       </div>
 
       {feedback && (
-        <div className="mt-3 text-[var(--color-accent-amber)] text-[11px] tracking-wider">
+        <div className="mt-3 text-[var(--color-accent-amber)] text-[15px] tracking-wide">
           {feedback}
         </div>
       )}
 
       {importTarget !== null && (
         <div className="mt-4 panel-etched border border-[var(--color-border-warm)] p-3">
-          <div className="font-display text-[var(--color-text-secondary)] text-[10px] uppercase tracking-[0.3em] mb-2">
+          <div className="font-display text-[var(--color-text-secondary)] text-[14px] uppercase tracking-wide mb-2">
             {t('ui.settings.importInto', { n: importTarget })}
           </div>
           <textarea
@@ -388,7 +388,7 @@ function SaveDataSection() {
             onChange={(e) => setImportText(e.target.value)}
             placeholder={t('ui.settings.importPlaceholder')}
             rows={6}
-            className="w-full bg-[var(--color-bg-deep)] border border-[var(--color-border-dim)] text-[var(--color-text-primary)] text-[11px] font-mono p-2 mb-2"
+            className="w-full bg-[var(--color-bg-deep)] border border-[var(--color-border-dim)] text-[var(--color-text-primary)] text-[15px] font-mono p-2 mb-2"
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setImportTarget(null)}>
@@ -421,7 +421,7 @@ function SlotRow({ slot, meta, canSave, onSave, onLoad, onDelete, onExport, onIm
   return (
     <div className="panel-etched border border-[var(--color-border-warm)] p-3 flex flex-wrap items-center gap-3">
       <div className="flex-1 min-w-[200px]">
-        <div className="font-display text-[var(--color-accent-amber)] text-[10px] uppercase tracking-[0.3em] mb-1">
+        <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide mb-1">
           {t('ui.settings.slot', { n: slot })}{isAuto && <span className="text-[var(--color-text-muted)]"> · {t('ui.settings.autosaveTag')}</span>}
         </div>
         {meta ? (
@@ -429,7 +429,7 @@ function SlotRow({ slot, meta, canSave, onSave, onLoad, onDelete, onExport, onIm
             <div className="text-[var(--color-text-primary)] text-sm">
               {meta.characterName}{meta.characterLevel ? ` · L${meta.characterLevel}` : ''} · {meta.location}
             </div>
-            <div className="text-[var(--color-text-muted)] text-[10px] font-mono">
+            <div className="text-[var(--color-text-muted)] text-[14px] font-mono">
               {formatRelative(meta.savedAt, t)}
               {meta.chapterCleared > 0 && ` · ${t('ui.settings.chapterCleared', { n: meta.chapterCleared })}`}
             </div>

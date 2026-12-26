@@ -39,13 +39,13 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
       <div className="text-center">
         <div
           className={`
-            text-4xl uppercase tracking-[0.4em] mb-2
+            text-4xl tracking-wide mb-2
             ${victorious ? 'text-[var(--color-accent-amber)]' : 'text-[var(--color-accent-blood)]'}
           `}
         >
           {victorious ? t('ui.summary.delveComplete') : t('ui.summary.youFallen')}
         </div>
-        <div className="text-[var(--color-text-secondary)] text-sm uppercase tracking-widest">
+        <div className="text-[var(--color-text-secondary)] text-sm tracking-wide">
           {delve.dungeonName}
         </div>
       </div>
@@ -66,7 +66,7 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
         </div>
         {renown && (
           <div className="mt-3 pt-3 border-t border-[var(--color-border-dim)] text-center">
-            <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest">
+            <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
               {t('ui.summary.renownLedger', {
                 mobs: renown.mobsKilled,
                 bosses: renown.bossesKilled,
@@ -79,20 +79,20 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
         )}
         {banes > 0 && (
           <div className="mt-3 pt-3 border-t border-[var(--color-border-dim)] text-center">
-            <span className="text-[var(--color-accent-amber)] text-[10px] uppercase tracking-widest">
+            <span className="text-[var(--color-accent-amber)] text-[14px] tracking-wide">
               ◆ {t('ui.summary.soulMark', { pct: Math.round(SOUL_MARK_PER_BANE * banes * 100) })}
             </span>
-            <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest ml-2">
+            <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide ml-2">
               {t(banes > 1 ? 'ui.summary.baneBoostPlural' : 'ui.summary.baneBoost', { n: banes })}
             </span>
           </div>
         )}
         {ascensionLevel > 0 && (
           <div className="mt-3 pt-3 border-t border-[var(--color-border-dim)] text-center">
-            <span className="text-[var(--color-accent-blood)] text-[10px] uppercase tracking-widest">
+            <span className="text-[var(--color-accent-blood)] text-[14px] tracking-wide">
               ▲ {t('ui.summary.ascension', { n: ascensionLevel })}
             </span>
-            <span className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest ml-2">
+            <span className="text-[var(--color-text-dim)] text-[14px] tracking-wide ml-2">
               {t('ui.summary.renownMult', { mult: ascension.renownMult.toFixed(2) })}
             </span>
           </div>
@@ -127,7 +127,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: '
         : 'text-[var(--color-text-primary)]';
   return (
     <div>
-      <div className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest mb-1">
+      <div className="text-[var(--color-text-dim)] text-xs tracking-wide mb-1">
         {label}
       </div>
       <div className={`text-2xl font-mono ${textColor}`}>{value}</div>

@@ -63,10 +63,10 @@ export function SpellPicker({ character, onPick, onCancel }: SpellPickerProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0">
-          <div className="text-[var(--color-accent-amber)] uppercase tracking-[0.3em] text-sm mb-2">
+          <div className="text-[var(--color-accent-amber)] tracking-wide text-sm mb-2">
             ✦ {t('ui.combat.castSpell')}
           </div>
-          <div className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest mb-3">
+          <div className="text-[var(--color-text-secondary)] text-[14px] tracking-wide mb-3">
             {t('ui.combat.slots', { summary: slotSummary })}
           </div>
         </div>
@@ -97,17 +97,17 @@ export function SpellPicker({ character, onPick, onCancel }: SpellPickerProps) {
                   }`}
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className="text-[var(--color-text-primary)] uppercase tracking-wider text-sm font-bold">
+                    <div className="text-[var(--color-text-primary)] tracking-wide text-sm font-bold">
                       {tc('spells', spell.id, 'name', spell.name)}
                     </div>
-                    <div className="text-[var(--color-accent-amber)] text-[10px] uppercase tracking-widest shrink-0">
+                    <div className="text-[var(--color-accent-amber)] text-[14px] tracking-wide shrink-0">
                       {slotLabel}
                     </div>
                   </div>
                   <div className="text-[var(--color-text-secondary)] text-xs italic mt-1 leading-relaxed">
                     {tc('spells', spell.id, 'description', spell.description)}
                   </div>
-                  <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest mt-2">
+                  <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide mt-2">
                     {spell.school} · {spellScopeLabel(spell.target)}
                     {!ok && check.ok === false && (
                       <span className="ml-2 text-[var(--color-accent-blood)]">

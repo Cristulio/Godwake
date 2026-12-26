@@ -81,7 +81,7 @@ export function CampDiceRoll({ roll, win, onDone }: CampDiceRollProps) {
       className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6 animate-fade-in cursor-pointer"
     >
       <div className="flex flex-col items-center gap-4">
-        <div className="font-display text-[var(--color-accent-gold)] text-[10px] uppercase tracking-[0.3em] text-center">
+        <div className="font-display text-[var(--color-accent-gold)] text-[14px] uppercase tracking-wide text-center">
           {t('delve.camp.risk.title')}
         </div>
 
@@ -92,14 +92,14 @@ export function CampDiceRoll({ roll, win, onDone }: CampDiceRollProps) {
             {roll}
           </div>
         ) : (
-          <div className="text-[var(--color-text-dim)] text-[10px] font-mono uppercase tracking-widest h-8 flex items-center animate-pulse">
+          <div className="text-[var(--color-text-dim)] text-[14px] font-mono tracking-wide h-8 flex items-center animate-pulse">
             {t('combat.dice.rolling')}
           </div>
         )}
 
         {revealedVerdict && (
           <div
-            className={`font-display text-xl uppercase tracking-[0.3em] mt-1 animate-scale-in ${verdictClass}`}
+            className={`font-display text-xl uppercase tracking-wide mt-1 animate-scale-in ${verdictClass}`}
             style={{
               textShadow: win
                 ? '0 0 12px rgba(244,167,66,0.6), 2px 2px 0 rgba(0,0,0,0.9)'
