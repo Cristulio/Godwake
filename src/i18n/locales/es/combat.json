@@ -424,9 +424,7 @@
     "title": "Usar un objeto",
     "empty": "No tienes nada para usar en la mochila.",
     "bonusAction": "Acción adicional",
-    "action": "Acción",
-    "heal": "Cura {dice}",
-    "healPct": "Cura el {pct}% de tus PG máximos"
+    "action": "Acción"
   },
   "intent": {
     "attack": "Ataca por {dmg} de daño.",

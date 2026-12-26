@@ -33,9 +33,7 @@ export function ItemPicker({ character, onPick, onCancel }: ItemPickerProps) {
             <ItemIcon item={item} />
             <span className="flex flex-col gap-0.5 min-w-0">
               <span className="card-title">{tc('items', id, 'name', item.name)}</span>
-              {item.healDice && <b className="card-text">{t('combat.itemPicker.heal', { dice: item.healDice })}</b>}
-              {item.healPercent && <b className="card-text">{t('combat.itemPicker.healPct', { pct: item.healPercent })}</b>}
-              <span className="card-note">{tc('items', id, 'description', item.description ?? '')}</span>
+              <span className="card-text">{tc('items', id, 'description', item.description ?? '')}</span>
               <span className={`tip-cost tip-cost-${bonus ? 'bonus' : 'action'}`}>{t(`combat.costLong.${bonus ? 'bonus' : 'action'}`)}</span>
             </span>
             <span className="card-side card-title">×{count}</span>

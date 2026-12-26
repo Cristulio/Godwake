@@ -424,9 +424,7 @@
     "title": "Use an item",
     "empty": "Nothing to use in your pack.",
     "bonusAction": "Bonus action",
-    "action": "Action",
-    "heal": "Heals {dice}",
-    "healPct": "Heals {pct}% of your max HP"
+    "action": "Action"
   },
   "intent": {
     "attack": "Attacks for {dmg} damage.",
