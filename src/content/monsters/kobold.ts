@@ -14,14 +14,13 @@ export const KOBOLD: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Bone Dagger',
+      name: 'Bone Spear',
       attackBonus: 5,
       damage: '1d6+2',
       damageType: 'piercing',
       reach: 5,
-      description: 'A short blade chipped from femur and tied with sinew.',
     },
   ],
   flavorText:
-    'Scrawny and sharp. The cellars under Tresendar Manor crawl with them — drawn here, the cleric says, by the smell of fresh meat the goblins keep leaving.',
+    'A yapping little lizard with a bone spear. The cellars under Harrowgate Manor are full of them, so look around for the others.',
 });

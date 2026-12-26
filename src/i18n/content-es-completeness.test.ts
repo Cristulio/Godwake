@@ -65,14 +65,14 @@ function resolutionOf(outcome: EventChoiceOutcome | undefined): string | undefin
 }
 
 type MonsterRow = {
-  actions?: Record<string, { name?: string; desc?: string; charge?: string }>;
+  actions?: Record<string, { name?: string; charge?: string }>;
   phases?: Record<string, { name?: string; enterText?: string }>;
 };
 
 /**
  * Every action the combat log can name — the base list PLUS the actions a phase
  * grants on entry (`addActions`). Phase-added actions are localized by the engine
- * the same way (getLocalizedMonsterActionName), so their names/descs/charges must
+ * the same way (getLocalizedMonsterActionName), so their names/charges must
  * be covered too. Deduped by the English action name, which is the overlay key.
  */
 function allMonsterActions(m: Monster): MonsterAction[] {
@@ -115,19 +115,23 @@ describe('es/monsters.json completeness', () => {
     expect(missing, `missing monster action-name overlays: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('every monster action with an English description has a Spanish desc overlay (Codex)', () => {
-    const missing: string[] = [];
+  it('every ward label has a Spanish overlay', () => {
+    const missing = listMonsters()
+      .filter((m) => m.gate && !covered(monsters[m.id], 'wardLabel'))
+      .map((m) => m.id);
+    expect(missing, `missing ward labels: ${missing.join(', ')}`).toEqual([]);
+  });
+
+  it('has no orphan actions (every es action is a real action of that monster)', () => {
+    const orphans: string[] = [];
     for (const m of listMonsters()) {
       const row = monsters[m.id] as unknown as MonsterRow | undefined;
-      for (const a of allMonsterActions(m)) {
-        if (typeof a.description !== 'string' || a.description.trim().length === 0) continue;
-        const esDesc = row?.actions?.[a.name]?.desc;
-        if (typeof esDesc !== 'string' || esDesc.trim().length === 0) {
-          missing.push(`${m.id}.${a.name}`);
-        }
+      const real = new Set(allMonsterActions(m).map((a) => a.name));
+      for (const name of Object.keys(row?.actions ?? {})) {
+        if (!real.has(name)) orphans.push(`${m.id}.${name}`);
       }
     }
-    expect(missing, `missing monster action-desc overlays: ${missing.join(', ')}`).toEqual([]);
+    expect(orphans, `orphan monster actions: ${orphans.join(', ')}`).toEqual([]);
   });
 
   it('every boss telegraph chargeText has a Spanish charge overlay (combat log + intent)', () => {

@@ -1,9 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Cult Fanatic — robed, knife-mad believer. Mid-CR Ch2 enemy. Hits hard
- * with a sacrificial dagger and shouts blasphemies between strikes.
- */
 export const CULT_FANATIC: Monster = MonsterSchema.parse({
   id: 'cult-fanatic',
   name: 'Cult Fanatic',
@@ -23,10 +19,8 @@ export const CULT_FANATIC: Monster = MonsterSchema.parse({
       damage: '2d6+4',
       damageType: 'piercing',
       reach: 5,
-      description:
-        'The fanatic shrieks a name in no language you know and drives the dagger in beneath the breath.',
     },
   ],
   flavorText:
-    'A dirty white robe, a circle of dried blood at the collar, eyes that have not slept the way yours have. The dagger they carry is older than the cult and has the names of better gods scratched off it.',
+    "He hasn't slept since he joined the cult. He scratched another god's name off the dagger to make room for the new one.",
 });

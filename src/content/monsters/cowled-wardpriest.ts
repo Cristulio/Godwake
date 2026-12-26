@@ -1,11 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Veiled Wardpriest — Ch2 support caster. The "cult-leader that wards an ally"
- * archetype. Demonstrates the `sustain` kind (target: ally): each time an ally
- * is exposed it lays a 10-point ward of temp HP on it, turning an otherwise
- * killable escort into a wall. Focus it down first or the fight never ends.
- */
 export const COWLED_WARDPRIEST: Monster = MonsterSchema.parse({
   id: 'cowled-wardpriest',
   name: 'Veiled Wardpriest',
@@ -21,12 +15,10 @@ export const COWLED_WARDPRIEST: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'sustain',
-      name: 'Cowl-Ward',
+      name: 'Shield an Ally',
       target: 'ally',
       wardTempHp: 10,
       cooldownRounds: 2,
-      description:
-        'She lifts two fingers toward her companion and a skin of grey light closes over them — the blows you land on it now land on nothing.',
     },
     {
       kind: 'attack',
@@ -35,10 +27,8 @@ export const COWLED_WARDPRIEST: Monster = MonsterSchema.parse({
       damage: '2d6+5',
       damageType: 'psychic',
       range: [60, 120],
-      description:
-        'A thin bar of silver thought crosses the room and ends behind your eyes.',
     },
   ],
   flavorText:
-    'Where the enforcers of the Veiled Court break, the wardpriests mend — but only their own. She has never once shielded a prisoner and never once failed to shield a colleague. The math of the guild is very simple to her.',
+    "She shields her colleagues and nobody else. Take her down first or you'll spend the night hitting magic.",
 });

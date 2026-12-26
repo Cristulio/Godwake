@@ -1,10 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Veiled Enforcer — a junior Veiled Magus on patrol. They tax unlicensed
- * magic with a thrown bolt of force; not yet senior enough for the
- * Magistrate's Hold Person trick. Caster archetype: thin armor, ranged.
- */
 export const COWLED_ENFORCER: Monster = MonsterSchema.parse({
   id: 'cowled-enforcer',
   name: 'Veiled Enforcer',
@@ -24,11 +19,9 @@ export const COWLED_ENFORCER: Monster = MonsterSchema.parse({
       damage: '2d6+5',
       damageType: 'force',
       range: [60, 120],
-      description:
-        'A line of pale violet light leaves the enforcer\'s open palm and arrives without sound. The Veiled Court tax their unlicensed competition cleanly.',
     },
   ],
   resistances: ['fire'],
   flavorText:
-    'A grey hood, a high collar, a mask of beaten silver shaped like a featureless face. The Veiled Court of Sudria does not raid — it collects. Its patrols ask once.',
+    'The Veiled Court of Sudria sends them to collect debts and people. They ask once. Then the bolts start.',
 });
