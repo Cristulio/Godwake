@@ -1277,6 +1277,7 @@ interface ChapterContent {
  */
 function buildChapterNodes(
   rng: Rng,
+  moodRng: Rng,
   content: ChapterContent,
   nextEvent: (id: string, chapter: number) => RoomSpec,
   elitesEnabled = true,
@@ -1305,8 +1306,10 @@ function buildChapterNodes(
   // Ascension >= 4. The roll consumes RNG only when twists are live, so low-
   // ascension maps draw the exact same stream they always did.
   const twistsLive = ascensionDungeonTwists(ascension);
-  let shrineI = 0;
-  let restI = 0;
+  // A chapter holds one shrine and one or two rests, so the first one met has to
+  // be drawn: counting from zero left every chapter's second altar unseen.
+  let shrineI = roll(moodRng, 0, content.shrines.length - 1);
+  let restI = roll(moodRng, 0, content.rests.length - 1);
 
   const layers: RoomSpec[][] = plan.map((slots, layer) =>
     slots.map((slot, slotIdx) => {
@@ -1890,7 +1893,10 @@ export function createGodwakeDelve(
 ): DelveState {
   const opts: GodwakeDelveOptions =
     typeof optsOrSeed === 'number' ? { seed: optsOrSeed } : optsOrSeed;
-  const rng = createRng(opts.seed ?? randomSeed());
+  const seed = opts.seed ?? randomSeed();
+  const rng = createRng(seed);
+  // Its own stream: which altar or alcove you meet must not shift the map a seed draws.
+  const moodRng = createRng(~seed);
 
   // One delve never repeats a narrative beat: the event picker tracks used
   // templates across every chapter filter (eventsForChapter is cumulative).
@@ -1910,7 +1916,7 @@ export function createGodwakeDelve(
   // it (camp-seam invariant).
   const chapterCount = opts.fullChain ? TOTAL_CHAPTERS : BASE_GAME_CHAPTERS;
   const chapters = GODWAKE_CHAPTERS.slice(0, chapterCount).map((c) =>
-    buildChapterNodes(rng, c, nextEvent, elitesEnabled, ascension),
+    buildChapterNodes(rng, moodRng, c, nextEvent, elitesEnabled, ascension),
   );
   const camps = GODWAKE_CAMPS.slice(0, chapterCount - 1).map((f, i) =>
     campNode(`camp-${i + 1}`, i + 1, f),
