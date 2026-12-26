@@ -10,26 +10,7 @@ import type { RoomMonster } from '../../types/delve';
  * hardest band in the game: warmups draw CR 3-4, early-mid CR 4-5, mid CR 5-6,
  * elites CR 6-7, with the fixed boss (Aurelach, the Hollow Dawn, CR 8) wired in
  * separately. Rewards scale roughly +45% over Ch4 to match the tier.
- *
- * Content only — NOT yet wired into createDelve. The chain-wiring
- * (Ch4 → camp → Ch5 → the Hollow Dawn, ascension scaling) is a deliberate
- * follow-up; these pools and the chapter flavor below are authored ready to
- * slot in once the procedural-map restructure of createDelve lands.
- *
- * Intended slot ordering (8-room endgame chapter, for the wiring follow-up):
- *   warmup (R1) → shrine (R2) → early-mid (R3) → rest (R4) → mid (R5) →
- *   shrine (R6) → elite (R7) → the Hollow Dawn (R8, fixed boss).
  */
-
-/** Chapter title for the wiring follow-up (createDelve owns placement). */
-export const CHAPTER5_TITLE = 'The Godwake';
-
-/**
- * Chapter intro / threshold flavor — the moment the soul crosses out of the
- * Deepdark and into the light that should not be down here. BG2/FromSoft tone.
- */
-export const CHAPTER5_FLAVOR =
-  "The Deepdark does not end so much as give up. The deepglow thins, the rock goes pale, and then there is light ahead where light has no business being — not torch, not deepglow, not the cold blue of the deep fungi, but a high steady dawn-coloured glow leaking up through the floor of the world. You have been here before. You do not remember being here before. The two facts sit in you at once and neither will leave. Every step toward the light, something old and tired turns over in your chest and recognises the road home, and you understand, the way you understand a thing in a dream, that you have walked this last mile more times than you have been alive — and that this time you mean to reach the end of it.";
 
 export interface EncounterEntry {
   title: string;
@@ -41,33 +22,33 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'A Latecomer to the Song',
+    title: 'One Like You',
     flavorText:
-      "Something stands in the pale light ahead with its back to you, swaying, and when it turns its eyes are seamed shut with cold light and then they are open and on you. A reborn husk — dragged back through the gate one time too many. It reaches the way a sleeper reaches for a blanket, and means to take the warmth straight off your bones.",
+      "Somebody else who keeps waking up is standing in the road. She's died more times than you have, and she wants your warmth.",
     monsters: [{ defId: 'reborn-husk', count: 1 }],
     xpReward: 420,
     goldReward: 40,
   },
   {
-    title: 'Two Who Would Not Stay',
+    title: 'The Slow Walkers',
     flavorText:
-      "Two husks come up the slope abreast, unhurried, the seams of their last stitching still glowing faint along throat and wrist. They were people, once, and recently, and often. They do not hurry because they have learned there is no hurry — there is only the cycle, and you are early.",
+      "Two reborn husks come up the road with light showing through their stitches. They've died so often they've stopped hurrying.",
     monsters: [{ defId: 'reborn-husk', count: 2, displayPrefix: 'Husk' }],
     xpReward: 430,
     goldReward: 36,
   },
   {
-    title: 'The First Voice',
+    title: 'The First Singer',
     flavorText:
-      "A robed thing burnt the colour of cooled ash kneels in the threshold-light, and when it hears you it lifts its head and opens a mouth full of grey and begins, gently, to sing. The note finds the part of you that is tired of climbing and asks it, kindly, to lie down.",
+      'A burnt angel kneels in the road and sings you a lullaby. It would be very easy to lie down.',
     monsters: [{ defId: 'ashen-chorister', count: 1 }],
     xpReward: 460,
     goldReward: 44,
   },
   {
-    title: 'A Chorister and Her Risen',
+    title: 'The Duet',
     flavorText:
-      "The ashen chorister sings, and at her feet a husk that had been lying still sits up to the tune of it. She does not look at the thing she has woken. She is busy with the verse, and the verse is about you.",
+      'A burnt angel hits a high note, and the dead man at her feet sits up. He knows the chorus.',
     monsters: [
       { defId: 'ashen-chorister', count: 1 },
       { defId: 'reborn-husk', count: 1 },
@@ -76,25 +57,25 @@ export const WARMUP_POOL: EncounterEntry[] = [
     goldReward: 42,
   },
   {
-    title: 'The Pale Watch',
+    title: 'The Gatekeepers',
     flavorText:
-      "Two husks stand sentinel where the corridor narrows, facing each other across the gap as if they have been told to hold it and have forgotten, between this moment and the last, why. Your step reminds them of the why. They turn together.",
+      "Two husks have guarded this gate through a thousand deaths. They've forgotten why. They still won't let you through.",
     monsters: [{ defId: 'reborn-husk', count: 2, displayPrefix: 'Husk' }],
     xpReward: 410,
     goldReward: 34,
   },
   {
-    title: 'Soot Where a Halo Was',
+    title: 'The Empty Chapel',
     flavorText:
-      "A chorister alone in a side-chapel of bleached bone, the ring above its head gone entirely to soot. It is not guarding the chapel. It is filling it — the song needs a nave to ring in, and you have walked into the nave.",
+      "There's one singer left in this choir. She's been doing all the parts for centuries, and she'd like you to join in.",
     monsters: [{ defId: 'ashen-chorister', count: 1 }],
     xpReward: 450,
     goldReward: 46,
   },
   {
-    title: 'The Loyal Husk of the Threshold',
+    title: 'The Faceless Angel',
     flavorText:
-      "A hollow seraph stands the threshold in armour gone to soot, and it has been standing it long enough that the light has bleached the floor pale around its boots. The face inside the helm is a smooth absence. It does not challenge you. It simply begins, with terrible economy, the sword-form it was forged knowing.",
+      "An angel in blackened armor is standing guard, sword drawn. There's no face inside the helmet.",
     monsters: [{ defId: 'hollow-seraph', count: 1 }],
     xpReward: 540,
     goldReward: 50,
@@ -103,17 +84,17 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Guardian That Forgot Its Charge',
+    title: 'The Same Drill',
     flavorText:
-      "A hollow seraph runs its drill alone in a long gallery of fixed light — high cut, reverse, the wrists turning the cold blade through the figure forever. It guards a thing that no longer needs guarding, and it will fold you into the next pass without breaking the rhythm of the one before.",
+      "This angel has practiced the same four sword strokes for a thousand years. You're standing where the fourth one lands.",
     monsters: [{ defId: 'hollow-seraph', count: 1 }],
     xpReward: 760,
     goldReward: 64,
   },
   {
-    title: 'The Shepherd and the Returned',
+    title: 'The Shepherd',
     flavorText:
-      "A stooped, hooded thing with a crook of grey bone draws upward at the floor, slow, and a husk stands out of the seam of light it opens. The shepherd does not look at what it has raised. It has raised so many. It looks only at you, and lowers the crook, and begins to walk you toward the gate.",
+      "A hooded shepherd walks the dead back to life with a crook of bone. One is already up. Now he's looking at you.",
     monsters: [
       { defId: 'cycle-shepherd', count: 1 },
       { defId: 'reborn-husk', count: 1 },
@@ -122,25 +103,25 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 70,
   },
   {
-    title: 'The One the Cycle Keeps',
+    title: 'The Kneeling Man',
     flavorText:
-      "A penitent kneels in a worn hollow in the floor, scourging itself in time with a prayer you cannot hear, and every welt it raises seals in cold light before the next falls. It greets you without rising and without rancour. It would like, very much, for you to try to make it stop.",
+      'This man has been killed a hundred times, and he always goes back to his prayers. He asks you, politely, to try.',
     monsters: [{ defId: 'deathless-penitent', count: 1 }],
     xpReward: 780,
     goldReward: 66,
   },
   {
-    title: 'A Welling in the Low Place',
+    title: 'The Pool',
     flavorText:
-      "The floor of the next chamber is wet with a slow, luminous blood, and the wet is moving — climbing the walls in a film, drawing toward the warmth of you. A godsblood welter, gone slow and hungry since the god it belonged to stopped commanding it. It remembers being part of something vast, and it is trying to put you inside the memory.",
+      "There's a pool of glowing blood on the floor. The god lost it long ago. Now it crawls toward anything warm.",
     monsters: [{ defId: 'godsblood-welter', count: 1 }],
     xpReward: 800,
     goldReward: 60,
   },
   {
-    title: 'The Verse and the Sword',
+    title: 'Song and Sword',
     flavorText:
-      "An ashen chorister holds the centre of the nave and a hollow seraph the door — the chorister to sing you still, the seraph to step in while the song has you. They have done this a long time. They have never once needed to change the order.",
+      "The burnt angel's song scares you stiff, and the one with the sword does the rest. They've had the same act for centuries.",
     monsters: [
       { defId: 'ashen-chorister', count: 1 },
       { defId: 'hollow-seraph', count: 1 },
@@ -149,17 +130,17 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 72,
   },
   {
-    title: 'The Shepherd at His Work',
+    title: 'The Open Graves',
     flavorText:
-      "The cycle-shepherd works alone in a low round chamber ringed with seams of cold light where it has opened the gate and closed it and opened it again. It will pull the dead up around you faster than you can put them back down. There is only one way to win the arithmetic, and it is to reach the shepherd.",
+      "The shepherd is opening these graves one at a time. He'll keep going for as long as he's standing.",
     monsters: [{ defId: 'cycle-shepherd', count: 1 }],
     xpReward: 800,
     goldReward: 68,
   },
   {
-    title: 'The Seraph and the Risen',
+    title: 'The Guarded Door',
     flavorText:
-      "A hollow seraph at parade-rest in a bleached gallery, a single husk dragging itself upright at its heel. The seraph does not command the husk; they simply both face the same way, toward the warmth, toward you.",
+      "An angel and a dead man guard a door that goes nowhere. You're their first visitor in centuries.",
     monsters: [
       { defId: 'hollow-seraph', count: 1 },
       { defId: 'reborn-husk', count: 1 },
@@ -168,9 +149,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 62,
   },
   {
-    title: 'Ichor and Hymn',
+    title: 'The Red Chapel',
     flavorText:
-      "A godsblood welter drags itself across the chapel floor while a chorister sings it forward from the altar-step — the song for the warmth, the blood for the kill. Where the welter has been, the floor steams. Where the song has been, your sword-arm is slow to answer.",
+      'The chapel floor is covered in living blood. The burnt angel at the altar is singing it toward you.',
     monsters: [
       { defId: 'godsblood-welter', count: 1 },
       { defId: 'ashen-chorister', count: 1 },
@@ -182,33 +163,33 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Sermon of Stillness',
+    title: 'The Short Sermon',
     flavorText:
-      "An apostle of stillness stands alone in a high pale chamber, one finger raised forever to its ruined lips. Where its eyes were there are two coins of unmoving light. \"Be still,\" it says, before you have closed half the distance. \"The sermon is short.\" And it intends to keep you still while it preaches the whole of it.",
+      'The apostle puts a finger to its lips. "Hush," it says. "The sermon is short." Your feet won\'t move.',
     monsters: [{ defId: 'apostle-of-stillness', count: 1 }],
     xpReward: 1040,
     goldReward: 90,
   },
   {
-    title: 'The Mouth Where a Star Was',
+    title: 'The Fallen Star',
     flavorText:
-      "A starflensed mawn fills the far end of the chamber — a hole in the world ringed in luminous teeth, where something used to hang in the firmament. It gapes, and the room fills with the wrong-coloured light of the star it ate, and in the after-image you hear the wet double snap of it coming for the sound of your breath.",
+      "A star fell here and went bad. All that's left is a ring of teeth with light inside.",
     monsters: [{ defId: 'starflensed-mawn', count: 1 }],
     xpReward: 1080,
     goldReward: 86,
   },
   {
-    title: 'Two Loyalties at the Arch',
+    title: 'The Twin Angels',
     flavorText:
-      "Two hollow seraphim hold the arch into the inner light, blades already drawn through the first figure of the form. They do not coordinate. They do not need to — the drill is the same drill, run a thousand thousand times, and between the two of them there is no gap a living thing can step through.",
+      "Two angels guard the arch and swing their swords in perfect time. There's a gap between them, for about a second.",
     monsters: [{ defId: 'hollow-seraph', count: 2, displayPrefix: 'Seraph' }],
     xpReward: 1020,
     goldReward: 80,
   },
   {
-    title: 'The Shepherd and the Undying',
+    title: 'Win It Twice',
     flavorText:
-      "A cycle-shepherd works the gate at one end of the gallery and a deathless penitent kneels at the other — the shepherd to fill the room with the risen, the penitent to be the wall you waste yourself against while they gather. Neither can be allowed the time. You will not be given a choice about which to spend it on first.",
+      "The shepherd raises the dead, and the man on his knees won't stay dead. Plan on winning this one twice.",
     monsters: [
       { defId: 'cycle-shepherd', count: 1 },
       { defId: 'deathless-penitent', count: 1 },
@@ -217,9 +198,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 88,
   },
   {
-    title: 'The Apostle and the Verse',
+    title: 'Morning Service',
     flavorText:
-      "An apostle of stillness holds the centre, an ashen chorister singing at its shoulder — the chorister to soften you with dread, the apostle to set you in place once the dread has slowed your guard. The quiet they are walking you toward is real, and total, and very close.",
+      'A burnt angel sings while an apostle preaches. The song makes you shake. The sermon stops you where you stand.',
     monsters: [
       { defId: 'apostle-of-stillness', count: 1 },
       { defId: 'ashen-chorister', count: 1 },
@@ -228,9 +209,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 92,
   },
   {
-    title: 'The Mawn and the Risen',
+    title: 'The Follower',
     flavorText:
-      "A starflensed mawn drags its ring of teeth across the floor of a wide bright hall, and a single husk shambles in its wake, drawn along in the wake of the hunger like a leaf behind a cart. The husk is not the threat. The husk is what the room looks like just before the mawn opens.",
+      'A fallen star full of teeth drags itself across the hall. A dead man walks behind it, in case it leaves him anything.',
     monsters: [
       { defId: 'starflensed-mawn', count: 1 },
       { defId: 'reborn-husk', count: 1 },
@@ -239,9 +220,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 82,
   },
   {
-    title: 'Blood and the Bright Blade',
+    title: 'The Far Bank',
     flavorText:
-      "A godsblood welter wells up across the floor and a hollow seraph holds the dry ground beyond it — the welter to slow you and sap the strength from your arm, the seraph to be waiting, fresh and tireless, on the far side of the wet.",
+      'You have to wade through living blood to cross. An angel with a sword is waiting on the far side. It has all day.',
     monsters: [
       { defId: 'godsblood-welter', count: 1 },
       { defId: 'hollow-seraph', count: 1 },
@@ -250,9 +231,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 84,
   },
   {
-    title: 'The Penitent and the Shepherd',
+    title: 'The Queue',
     flavorText:
-      "A deathless penitent kneels in the doorway and a cycle-shepherd stands beyond it, and between the one that will not die and the one that raises the dead, the chamber is a place where nothing you do stays done. Cut a thread. Any thread. Then the next.",
+      "A man who can't die is praying in the doorway. The shepherd stands behind him, with the dead waiting their turn.",
     monsters: [
       { defId: 'deathless-penitent', count: 1 },
       { defId: 'cycle-shepherd', count: 1 },
@@ -264,17 +245,17 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: 'The General of the Last Host',
+    title: 'The Last General',
     flavorText:
-      "A fallen archon holds the threshold of the inner light alone — pauldrons like shields, a helm with two slits of cold fire, a tabard whose blazon has gone entirely to soot. It led the god's last war and lost, and the losing burnt the captain out without ever letting the armour fall. It will fight you to the half and then, with nothing left to hold the line for, it will simply begin to settle the account.",
+      "The god's last general lost the war and stayed at his post. He salutes you before he draws his sword.",
     monsters: [{ defId: 'fallen-archon', count: 1 }],
     xpReward: 1480,
     goldReward: 110,
   },
   {
-    title: 'The Apostle and Its Guardian',
+    title: 'The Inner Door',
     flavorText:
-      "An apostle of stillness in the centre of the antechamber, a hollow seraph drilling the door behind it. The apostle stills you; the seraph steps in twice while you cannot answer. The order never changes because it has never once needed to.",
+      'The apostle holds you still, and the angel swings twice. Nobody has ever touched the door behind them.',
     monsters: [
       { defId: 'apostle-of-stillness', count: 1 },
       { defId: 'hollow-seraph', count: 1 },
@@ -283,9 +264,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 114,
   },
   {
-    title: 'The Hunger and the Shepherd',
+    title: 'Feeding the Star',
     flavorText:
-      "A starflensed mawn drags its ring of teeth across the chamber while a cycle-shepherd works the gate behind it — the shepherd raising the risen to crowd you, the mawn opening into the wrong-coloured light to take you blind. Outlast neither. Reach the shepherd through the dark, or feed the mawn in it.",
+      'The shepherd wakes the dead and feeds them to the fallen star. Today the star wants something fresh.',
     monsters: [
       { defId: 'starflensed-mawn', count: 1 },
       { defId: 'cycle-shepherd', count: 1 },
@@ -294,9 +275,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 108,
   },
   {
-    title: 'The Archon and the Risen',
+    title: 'The Last Soldier',
     flavorText:
-      "A fallen archon stands the inner arch with a single husk dragging itself upright at its heel — not a guard, just a thing the cycle left lying where the archon happens to stand. The archon will not wait for it. Two flat economical arcs of the great sword, and then the rage, and then the account.",
+      "The god's army is down to one general and one dead soldier. The general gives the order to charge.",
     monsters: [
       { defId: 'fallen-archon', count: 1 },
       { defId: 'reborn-husk', count: 1 },
@@ -305,9 +286,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 112,
   },
   {
-    title: 'The Sermon and the Mouth',
+    title: 'The Dark Sermon',
     flavorText:
-      "An apostle of stillness and a starflensed mawn hold the last antechamber together — the apostle to set you in place, the mawn to open in the dark and find you where you stand. It is the cruelest pairing in the Godwake: stilled, and then blind, and then fed upon, in that order, with no round of your own between.",
+      'The apostle tells you not to move, and then the light goes out. You can hear teeth.',
     monsters: [
       { defId: 'apostle-of-stillness', count: 1 },
       { defId: 'starflensed-mawn', count: 1 },
@@ -316,9 +297,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 116,
   },
   {
-    title: 'The General and the Verse',
+    title: 'The Army Hymn',
     flavorText:
-      "A fallen archon holds the arch and an ashen chorister sings from the altar-step beyond it — the song to slow your guard with dread, the archon to make you pay for every slowed beat at the reach of a blade longer than you are tall.",
+      "A burnt angel sings the army's old hymn to its last general. He hums along and lifts a sword longer than you are.",
     monsters: [
       { defId: 'fallen-archon', count: 1 },
       { defId: 'ashen-chorister', count: 1 },
@@ -327,9 +308,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 110,
   },
   {
-    title: 'The Mouth and the Undying',
+    title: 'The Volunteer',
     flavorText:
-      "A starflensed mawn drags across the bright hall and a deathless penitent kneels in its path, scourging itself, reknitting whatever you open. The penitent buys the mawn the rounds it needs to find you. Spend the penitent fast, in one push, or spend the rest of the fight blind and bleeding.",
+      "A man who can't die feeds himself to the fallen star every morning. It's always morning here.",
     monsters: [
       { defId: 'starflensed-mawn', count: 1 },
       { defId: 'deathless-penitent', count: 1 },
@@ -338,9 +319,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 106,
   },
   {
-    title: 'The Sermon and the Blood',
+    title: 'The Dry Stone',
     flavorText:
-      "An apostle of stillness on dry ground and a godsblood welter wide across the floor before it — the welter to sap the strength from your arm and slow your crossing, the apostle to still you the moment you reach the dry stone. Two ways to be made motionless, set one behind the other.",
+      "The floor is covered in living blood. The apostle is standing on the only dry stone, and it won't share.",
     monsters: [
       { defId: 'apostle-of-stillness', count: 1 },
       { defId: 'godsblood-welter', count: 1 },
