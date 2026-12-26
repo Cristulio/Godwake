@@ -37,6 +37,7 @@ import {
   MARTIAL_DEFENSE_COST,
 } from './martialResource';
 import { useCunningAction, type CunningActionChoice } from './cunningAction';
+import { isPlayerParalyzed } from './holdPerson';
 import { playerConditionMods } from './playerConditions';
 import { useRage } from './rage';
 import { useHuntersMark } from './huntersMark';
@@ -828,6 +829,7 @@ export function chooseCombatAction(
     isFighter &&
     character.actionEconomy.actionUsed &&
     (character.resources.actionSurgeRemaining ?? 0) > 0 &&
+    !isPlayerParalyzed(character) &&
     (live.length >= 2 || hpPct <= profile.surgeHp)
   ) {
     return { kind: 'action-surge' };

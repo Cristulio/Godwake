@@ -8,6 +8,8 @@ import { createDiceRoller } from '../dice';
 import { getMonster } from '../../content/monsters';
 import { createCombat } from './createCombat';
 import { chooseCombatAction, applyPlannedAction } from './actionPolicy';
+import { applyParalyze, lockOutActionEconomy } from './holdPerson';
+import { makeHero, openFight } from '../../test/fight';
 
 function rogue(): Character {
   const c = createCharacter({
@@ -578,5 +580,13 @@ describe('paladin bot — Compel obeys the single-foe gate (the Hold-Person dire
       st = r.state;
       ch = r.character;
     }
+  });
+});
+
+describe('auto-battle plays only what the rules allow', () => {
+  it('a held fighter ends the turn instead of surging', () => {
+    const { state, character } = openFight(makeHero('fighter', 5), ['fire-giant', 'goblin']);
+    const held = lockOutActionEconomy(applyParalyze(character, { rounds: 2, saveDC: 99, saveAbility: 'wis' }));
+    expect(chooseCombatAction(state, { ...held, hp: { ...held.hp, current: 5 } }).kind).toBe('end-turn');
   });
 });
