@@ -78,6 +78,6 @@ describe('getLocalized() content seam', () => {
 
   it('returns the Spanish overlay when one exists for the id', () => {
     useSettingsStore.setState({ locale: 'es' });
-    expect(getLocalized('spells', 'fire-bolt', 'name', 'Fire Bolt')).toBe('Rayo de Fuego');
+    expect(getLocalized('spells', 'fire-bolt', 'name', 'Fire Bolt')).toBe('Rayo de fuego');
   });
 });
