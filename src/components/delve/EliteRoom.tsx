@@ -14,15 +14,15 @@ export function EliteRoom({ room }: { room: RoomSpec }) {
   // Keep both numbers in sync with delveStore's 'gold' branch in pickEliteChoice.
   const bounty = Math.round((room.goldReward ?? 0) * 0.5);
   const blow = character ? Math.max(1, Math.round(character.hp.max * 0.3)) : 0;
-  const foes = (room.monsters ?? []).flatMap((m) => Array.from({ length: m.count }, () => m.defId));
+  const foes = (room.monsters ?? []).flatMap((m) => Array.from({ length: m.count }, () => m.defId)).slice(0, 3);
 
   return (
     <RoomStage
       room={room}
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
-      cast={foes.slice(0, 3).map((id, i) => (
-        <SceneActor key={i} id={id} label={tc('monsters', id, 'name', getMonster(id).name)} x={258 + i * 34} y={184 - (i % 2) * 8} />
+      cast={foes.map((id, i) => (
+        <SceneActor key={i} id={id} label={tc('monsters', id, 'name', getMonster(id).name)} x={280 - 22 * foes.length + i * 34} y={184 - (i % 2) * 8} />
       ))}
     >
       <h2 className="section-title">{t('delve.elite.title')}</h2>

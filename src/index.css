@@ -1627,7 +1627,7 @@ img, svg.pixel {
 .split-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 3, 4, 0.78), transparent 26%, transparent 72%, rgba(5, 3, 4, 0.8)), linear-gradient(to right, transparent 82%, rgba(5, 3, 4, 0.75)); }
 .split-title { position: absolute; z-index: 3; top: 22px; left: 26px; right: 26px; }
 .split-title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 3.6vw, 56px); line-height: 0.95; color: #ffe2a8; text-shadow: 0 3px 0 #000, 0 0 26px rgba(255, 150, 60, 0.35); text-wrap: balance; }
-.split-kicker { font-size: 18px; color: var(--color-text-secondary); text-shadow: 0 2px 0 #000; margin-top: 6px; }
+.split-kicker { font-size: 18px; color: #e2cba6; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 14px #000; margin-top: 6px; }
 .split-caption { grid-area: 1 / 1; z-index: 3; align-self: end; padding: 60px 34px 26px; font-family: var(--font-narrative); font-size: 21px; line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 12px #000, 0 0 24px #000; background: linear-gradient(to bottom, transparent, rgba(5, 3, 4, 0.82) 45%); text-wrap: pretty; }
 .split-panel { position: relative; grid-column: 2; grid-row: 1; z-index: 4; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #1c1411, #120c0a); box-shadow: -4px 0 0 #000, -6px 0 0 var(--color-border-warm), -8px 0 0 #000, -20px 0 50px rgba(0, 0, 0, 0.6); }
 .split-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; padding: 12px 176px 12px 24px; border-bottom: 2px solid #000; box-shadow: 0 2px 0 var(--color-border-dim); background: rgba(0, 0, 0, 0.22); }
@@ -1639,6 +1639,7 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--color-accent-
 
 /* Cards: one thing you can take, buy, read or choose */
 .card { position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; background: rgba(38, 27, 20, 0.92); border: 2px solid var(--color-border-dim); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); color: var(--color-text-primary); }
+.card.items-center { align-items: center; }
 .card-title { font-family: var(--font-display); font-size: 23px; line-height: 1.1; color: #ffd890; }
 .card-text { font-size: 17px; line-height: 1.38; color: var(--color-text-primary); }
 .card-note { font-size: 16px; line-height: 1.36; color: var(--color-text-secondary); }
@@ -1868,6 +1869,7 @@ button.hero-tile:hover, button.hero-tile:focus-visible { border-color: var(--col
   .hero-tile svg.cast-sprite { height: 92px; }
 }
 @media (max-width: 1023px) {
+  .field { flex: 1 1 100%; }
   .death::after { background: linear-gradient(to top, rgba(4, 2, 3, 0.95) 45%, transparent 75%); }
   .death .story-words { bottom: 20px; }
   .death > .scene { bottom: 42%; }
