@@ -1,131 +1,137 @@
 {
   "heartwood-talisman": {
-    "name": "Talismán de Madera Viva",
-    "flavor": "Un nudo de madera viva cortado del bosque de Mielikki, aún tibio de savia.",
-    "effect": "Cúrate el 6% del daño que inflijas"
+    "name": "Talismán de madera viva",
+    "flavor": "Un nudo de madera viva del bosque de Mielikki, todavía tibio.",
+    "effect": "Te cura el 6% de tu daño con armas"
   },
   "bulwark-sigil": {
-    "name": "Sigilo del Baluarte",
-    "flavor": "Un glifo de guarda martillado en bronce viejo de escudo, frío al tacto.",
-    "effect": "Gana 8 PG temporales al inicio de cada combate"
+    "name": "Sigilo del baluarte",
+    "flavor": "El centro de un escudo viejo, con una runa grabada a martillo.",
+    "effect": "+8 PG temporales al inicio de cada pelea"
   },
   "gauntlets-of-the-titan": {
-    "name": "Guanteletes del Titán",
-    "flavor": "Brazales descomunales que prestan el tirón de un gigante a un brazo mortal.",
-    "effect": "Tus golpes desgarran con +4 de daño por sangrado"
+    "name": "Guanteletes del titán",
+    "flavor": "Eran de un gigante, así que los rellenaste con lana.",
+    "effect": "+4 de sangrado por turno durante 3 turnos con cada golpe de arma"
   },
   "cloak-of-the-nightwind": {
-    "name": "Capa del Viento Nocturno",
-    "flavor": "Hilada de sombra y del silencio de un felino al acecho.",
-    "effect": "Los críticos aciertan con 19-20"
+    "name": "Capa del viento nocturno",
+    "flavor": "Lana negra que no hace ruido ni con viento fuerte.",
+    "effect": "+1 al rango de crítico (19-20)"
   },
   "sages-diadem": {
-    "name": "Diadema del Sabio",
-    "flavor": "Una fina diadema que zumba apenas contra las sienes.",
-    "effect": "+1 a la CD de salvación de conjuros y +2 al daño de conjuro"
+    "name": "Diadema del sabio",
+    "flavor": "Zumba cuando estás por decir una tontería.",
+    "effect": "+1 a la CD de tus conjuros, +2 de daño con conjuros"
   },
   "hunters-eye": {
-    "name": "Ojo del Cazador",
-    "flavor": "El ojo petrificado de un ave de presa que nunca parpadea ante un punto débil.",
-    "effect": "Cúrate el 4% del daño infligido; los críticos aciertan con 19-20"
+    "name": "Ojo del cazador",
+    "flavor": "El ojo de un halcón, hecho piedra, que todavía sigue lo que se mueve.",
+    "effect": "+1 al rango de crítico (19-20), te cura el 4% de tu daño con armas"
   },
   "gauntlets-of-the-cascade": {
-    "name": "Guanteletes de la Cascada",
-    "flavor": "Acero en capas que lanza cada golpe de seguimiento más fuerte que el anterior.",
-    "effect": "+3 de daño en cada golpe de seguimiento"
+    "name": "Guanteletes de la cascada",
+    "flavor": "Las placas chasquean más rápido con cada golpe.",
+    "effect": "+3 de daño en cada ataque después del primero del turno"
   },
   "orb-of-streaming-fire": {
-    "name": "Orbe de Fuego Fluyente",
-    "flavor": "Una esfera de cristal con llama enjaulada que se inclina hacia lo que el lanzador nombre.",
-    "effect": "+3 al daño de conjuro y +1 al ataque de conjuro"
+    "name": "Orbe de fuego fluyente",
+    "flavor": "Una bola de vidrio con fuego que se inclina hacia quien te hizo enojar.",
+    "effect": "+3 de daño con conjuros, +1 a las tiradas de ataque con conjuros"
   },
   "band-of-renewal": {
-    "name": "Anillo de la Renovación",
-    "flavor": "Un sencillo anillo verde que cierra las heridas del portador como las estaciones cierran una cicatriz.",
-    "effect": "Regenera 2 PG al inicio de cada turno"
+    "name": "Anillo de la renovación",
+    "flavor": "Un anillo verde y sencillo que las viudas del campo se heredan.",
+    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "totem-of-the-self": {
-    "name": "Tótem del Yo",
-    "flavor": "Un fetiche tallado que afila lo que tu clase hace mejor —la furia, la marca, el golpe no visto.",
-    "effect": "Afila tu golpe característico: +2 de daño de furia / marca / sigilo"
-  },
-  "crom-faeyr": {
-    "flavor": "Un martillo de guerra enano templado en sangre de gigante y atado con las runas-herreras de Clangeddin.",
-    "effect": "Tus golpes desgarran con +6 de daño por sangrado; +4 en cada golpe de seguimiento"
-  },
-  "robe-of-vecna": {
-    "flavor": "Cosida del sudario funerario de un dios de los secretos; la trama bebe el frío entre conjuros.",
-    "effect": "+2 a la CD de salvación de conjuros y +4 al daño de conjuro"
-  },
-  "ring-of-gaxx": {
-    "flavor": "Arrancado del dedo del semiliche Kangaxx; la herida que deja nunca deja de cerrarse.",
-    "effect": "Gana 12 PG temporales por combate y regenera 3 PG por turno"
-  },
-  "carsomyr": {
-    "flavor": "El Vengador Sagrado, reducido a una esquirla de acero radiante que tiene sed de lo impuro.",
-    "effect": "Cúrate el 8% del daño que inflijas; los críticos aciertan con 19-20"
+    "name": "Tótem del yo",
+    "flavor": "Una figura tallada que cada día se parece más a ti.",
+    "effect": "+2 de daño con Furia, Marca del cazador y Ataque furtivo"
   },
   "reavers-chain": {
-    "name": "Cadena del Saqueador",
-    "flavor": "Un mayal de eslabones dentados forjado por los saqueadores del Nelanther; cada gancho deja al portador más lleno y al enemigo más vacío.",
-    "effect": "Cúrate el 5% del daño que inflijas; +2 de daño por sangrado"
+    "name": "Cadena del saqueador",
+    "flavor": "Eslabones con púas de un barco saqueador, que nunca quedan limpios.",
+    "effect": "+2 de sangrado por turno durante 3 turnos con cada golpe de arma, te cura el 5% de tu daño con armas"
   },
   "ironheart-brooch": {
-    "name": "Broche de Corazón de Hierro",
-    "flavor": "Un broche de hierro enano llevado sobre el corazón; bebe el primer golpe destinado a detenerlo.",
-    "effect": "Gana 10 PG temporales al inicio de cada combate"
+    "name": "Broche de corazón de hierro",
+    "flavor": "Un broche enano con una abolladura justo sobre el corazón.",
+    "effect": "+10 PG temporales al inicio de cada pelea"
   },
   "duelists-whetstone": {
-    "name": "Piedra de Afilar del Duelista",
-    "flavor": "La piedra de un duelista, afilada tan fino que separa no solo el acero sino la costura bajo la piel.",
-    "effect": "Los críticos aciertan con 19-20; +2 de daño por sangrado"
+    "name": "Piedra de afilar del duelista",
+    "flavor": "Su último dueño ganó cuarenta duelos y perdió uno.",
+    "effect": "+1 al rango de crítico (19-20), +2 de sangrado por turno durante 3 turnos con cada golpe de arma"
   },
   "serpent-fang-ring": {
-    "name": "Anillo Colmillo de Sierpe",
-    "flavor": "Un sello engastado con un diente de víbora que aún rezuma su veneno lento.",
-    "effect": "Tus golpes desgarran con +5 de daño por sangrado"
+    "name": "Anillo colmillo de sierpe",
+    "flavor": "El diente de víbora que lleva todavía gotea.",
+    "effect": "+5 de sangrado por turno durante 3 turnos con cada golpe de arma"
   },
   "witchfire-wand": {
-    "name": "Varita de Fuego de Bruja",
-    "flavor": "Una varita de tejo carbonizado que responde a una Palabra con más fuego del que se le pidió.",
-    "effect": "+4 al daño de conjuro y +1 al ataque de conjuro"
+    "name": "Varita de fuego de bruja",
+    "flavor": "Tejo quemado que siempre da más fuego del que pediste.",
+    "effect": "+4 de daño con conjuros, +1 a las tiradas de ataque con conjuros"
   },
   "codex-of-the-veiled-star": {
-    "name": "Códice de la Estrella Velada",
-    "flavor": "Un grimorio cuyas notas al margen se reordenan de noche, ofreciendo un conjuro que el lector aún no había aprendido a desear.",
-    "effect": "+1 a la CD de salvación de conjuros y una ranura de conjuro de nivel 1 adicional"
+    "name": "Códice de la estrella velada",
+    "flavor": "Las notas al margen cambian mientras duermes.",
+    "effect": "+1 a la CD de tus conjuros, +1 a tus espacios de conjuro de nivel 1"
   },
   "hymnal-of-slow-mending": {
-    "name": "Himnario del Remiendo Lento",
-    "flavor": "Un salterio del canto del alba de Eos; tararéalo y las viejas heridas olvidan sangrar.",
-    "effect": "Regenera 3 PG al inicio de cada turno"
+    "name": "Himnario de la cura lenta",
+    "flavor": "Cantos a Eos, gastados junto a cien camas de enfermos.",
+    "effect": "Te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "idol-of-the-threefold-hunt": {
-    "name": "Ídolo de la Triple Cacería",
-    "flavor": "Un fetiche de tres caras —lobo, halcón y serpiente— que afila cualquier instinto con el que su portador cace.",
-    "effect": "Afila tu golpe característico: +3 de daño de furia / marca / sigilo"
+    "name": "Ídolo de la triple cacería",
+    "flavor": "Un lobo, un halcón y una serpiente comparten un cuerpo de madera.",
+    "effect": "+3 de daño con Furia, Marca del cazador y Ataque furtivo"
   },
   "avalanche-gauntlets": {
-    "name": "Guanteletes de la Avalancha",
-    "flavor": "Guanteletes de nudillos de piedra que acumulan peso con cada golpe hasta que el último cae como una ladera.",
-    "effect": "+3 de daño en cada golpe de seguimiento; +2 de daño por sangrado"
+    "name": "Guanteletes de la avalancha",
+    "flavor": "Nudillos de piedra que pesan más cuanto más peleas.",
+    "effect": "+3 de daño en cada ataque después del primero del turno, +2 de sangrado por turno durante 3 turnos con cada golpe de arma"
+  },
+  "crom-faeyr": {
+    "name": "Martillo de la forja honda",
+    "flavor": "Los enanos que lo hicieron lo templaron en sangre de gigante.",
+    "effect": "+4 de daño en cada ataque después del primero del turno, +6 de sangrado por turno durante 3 turnos con cada golpe de arma"
+  },
+  "robe-of-vecna": {
+    "name": "Túnica del dios enterrado",
+    "flavor": "Cosida con la mortaja de un dios al que nadie lloró.",
+    "effect": "+2 a la CD de tus conjuros, +4 de daño con conjuros"
+  },
+  "ring-of-gaxx": {
+    "name": "Anillo del liche insomne",
+    "flavor": "El dedo del que salió todavía se mueve en algún frasco.",
+    "effect": "+12 PG temporales al inicio de cada pelea, te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+  },
+  "carsomyr": {
+    "name": "El último juramento",
+    "flavor": "Una esquirla de la espada de un paladín, que se entibia cerca de los malvados.",
+    "effect": "+1 al rango de crítico (19-20), te cura el 8% de tu daño con armas"
   },
   "blackrazor": {
-    "flavor": "La hoja hambrienta de leyenda, una esquirla de vacío sin estrellas que se alimenta de las almas que siega.",
-    "effect": "Cúrate el 10% del daño que inflijas; +4 de daño por sangrado"
+    "name": "Filo hambriento",
+    "flavor": "Una esquirla negra que ronronea cuando la alimentas.",
+    "effect": "+4 de sangrado por turno durante 3 turnos con cada golpe de arma, te cura el 10% de tu daño con armas"
   },
   "staff-of-the-magi": {
-    "flavor": "El bastón del archimago, rebosante de Arte almacenado; devuelve más poder del que cualquier conjuro debería gastar.",
-    "effect": "+5 al daño de conjuro, +2 al ataque de conjuro y una ranura de conjuro de nivel 1 adicional"
+    "name": "Bastón de los magos",
+    "flavor": "El bastón de un archimago que nunca se durmió del todo.",
+    "effect": "+5 de daño con conjuros, +2 a las tiradas de ataque con conjuros, +1 a tus espacios de conjuro de nivel 1"
   },
   "wardstone-of-the-unbroken": {
-    "name": "Piedra de Guarda del Inquebrantable",
-    "flavor": "Una clave arrancada de una fortaleza que jamás cayó; presta la terquedad de sus muros a la carne.",
-    "effect": "Gana 14 PG temporales por combate y regenera 2 PG por turno"
+    "name": "Piedra de guarda inquebrantable",
+    "flavor": "La piedra clave de un fuerte que nunca cayó.",
+    "effect": "+14 PG temporales al inicio de cada pelea, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "mask-of-the-perfect-kill": {
-    "name": "Máscara de la Muerte Perfecta",
-    "flavor": "Una máscara de porcelana sin rasgos que llevaba el asesino que nunca falló dos veces; tras ella, toda garganta ya está abierta.",
-    "effect": "Los críticos aciertan con 18-20; +3 de daño por sangrado y cúrate el 6% del daño infligido"
+    "name": "Máscara de la muerte perfecta",
+    "flavor": "Porcelana lisa con una sola astilla bajo el ojo izquierdo.",
+    "effect": "+2 al rango de crítico (18-20), +3 de sangrado por turno durante 3 turnos con cada golpe de arma, te cura el 6% de tu daño con armas"
   }
 }
