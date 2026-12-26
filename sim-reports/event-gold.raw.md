@@ -1,6 +1,6 @@
 # Event-gold scaling — meaningful-but-not-a-jackpot check (#426)
 
-Ramp ×1 @Ch1 → ×**6** @Ch14 (knob `EVENT_GOLD_CH14_MULTIPLE` in `src/engine/delve/eventGoldScale.ts`), anchored at each event's `minChapter`. 29 of 41 events carry a positive gold reward. Normal-fight gold = mean `goldReward` over live-delve combat rooms (60 seeds). MEASUREMENT ONLY.
+Ramp ×1 @Ch1 → ×**6** @Ch14 (knob `EVENT_GOLD_CH14_MULTIPLE` in `src/engine/delve/eventGoldScale.ts`), anchored at each event's `minChapter`. 31 of 41 events carry a positive gold reward. Normal-fight gold = mean `goldReward` over live-delve combat rooms (60 seeds). MEASUREMENT ONLY.
 
 ## A. The ramp, and a Ch1-anchored +25 boon across the delve
 
@@ -23,24 +23,24 @@ Ramp ×1 @Ch1 → ×**6** @Ch14 (knob `EVENT_GOLD_CH14_MULTIPLE` in `src/engine/
 
 ## B. Realized event reward (all eligible events) vs normal-fight gold
 
-At chapter C the eligible pool is every event with `minChapter ≤ C`, each realized at `authored × eventGoldScale(C, minChapter)`. The jackpot test rides the **MEDIAN** (the typical event) ÷ normal-fight gold — `max` is the single richest reachable event (usually a high-stakes trade/gamble, not free money) and is informational. Verdict: ✓ <0.7×, ~ rich 0.7-1×, ⚠ ≥ a normal fight.
+At chapter C the eligible pool is every event with `minChapter ≤ C ≤ maxChapter`, each realized at `authored × eventGoldScale(C, minChapter)`. The jackpot test rides the **MEDIAN** (the typical event) ÷ normal-fight gold — `max` is the single richest reachable event (usually a high-stakes trade/gamble, not free money) and is informational. Verdict: ✓ <0.7×, ~ rich 0.7-1×, ⚠ ≥ a normal fight.
 
 | Ch | eligible | median reward | median ÷ normal | mean | MAX (gamble) | normal-fight gold | verdict |
 |---|---|---|---|---|---|---|---|
-| 1 | 5 | 18g | — | 18g | 30g | 0g | · (no fight gold) |
-| 2 | 11 | 15g | 0.80× | 18g | 33g | 19g | ~ rich |
-| 3 | 15 | 25g | 1.05× | 29g | 90g | 24g | ⚠ ≥ a fight |
-| 4 | 16 | 31g | 0.74× | 38g | 121g | 41g | ~ rich |
-| 5 | 17 | 46g | 0.65× | 53g | 165g | 70g | ✓ a slice |
-| 6 | 18 | 59g | 0.69× | 62g | 190g | 85g | ✓ a slice |
-| 7 | 20 | 74g | 0.73× | 73g | 215g | 101g | ~ rich |
-| 8 | 22 | 78g | 0.71× | 80g | 240g | 110g | ~ rich |
-| 9 | 24 | 84g | 0.64× | 87g | 265g | 131g | ✓ a slice |
-| 10 | 25 | 93g | 0.67× | 95g | 290g | 140g | ✓ a slice |
-| 11 | 26 | 104g | 0.68× | 104g | 315g | 154g | ✓ a slice |
-| 12 | 28 | 108g | 0.67× | 110g | 340g | 160g | ✓ a slice |
-| 13 | 29 | 114g | 0.65× | 117g | 365g | 175g | ✓ a slice |
-| 14 | 29 | 122g | 0.66× | 125g | 390g | 186g | ✓ a slice |
+| 1 | 6 | 15g | — | 18g | 30g | 0g | · (no fight gold) |
+| 2 | 12 | 19g | 1.01× | 20g | 33g | 19g | ⚠ ≥ a fight |
+| 3 | 12 | 31g | 1.31× | 37g | 110g | 24g | ⚠ ≥ a fight |
+| 4 | 7 | 30g | 0.72× | 33g | 50g | 41g | ~ rich |
+| 5 | 4 | 49g | 0.70× | 47g | 60g | 70g | ✓ a slice |
+| 6 | 5 | 65g | 0.76× | 56g | 69g | 85g | ~ rich |
+| 7 | 5 | 75g | 0.74× | 76g | 110g | 101g | ~ rich |
+| 8 | 5 | 60g | 0.54× | 64g | 84g | 110g | ✓ a slice |
+| 9 | 5 | 65g | 0.50× | 71g | 100g | 131g | ✓ a slice |
+| 10 | 4 | 86g | 0.61× | 82g | 102g | 140g | ✓ a slice |
+| 11 | 4 | 94g | 0.61× | 92g | 120g | 154g | ✓ a slice |
+| 12 | 5 | 83g | 0.52× | 89g | 119g | 160g | ✓ a slice |
+| 13 | 4 | 95g | 0.54× | 96g | 128g | 175g | ✓ a slice |
+| 14 | 3 | 95g | 0.51× | 101g | 137g | 186g | ✓ a slice |
 
 ## C. Anchoring proof — deep-authored events scale from THEIR floor, not Ch1
 
@@ -49,9 +49,9 @@ A deep event authored rich sits at ×1 when it first appears (anchored at its ow
 | event | minCh | authored | at minCh | at Ch14 | naïve ×6 (avoided) |
 |---|---|---|---|---|---|
 | trial-of-greed | 11 | 120g | 120g | 149g | 720g |
+| marauders-bargain | 12 | 110g | 110g | 126g | 660g |
+| face-that-is-not-yours | 9 | 100g | 100g | 147g | 600g |
 | burning-bough | 10 | 100g | 100g | 134g | 600g |
-| dragons-hoard-toll | 13 | 95g | 95g | 102g | 570g |
-| marauders-bargain | 12 | 90g | 90g | 103g | 540g |
-| face-that-is-not-yours | 9 | 85g | 85g | 125g | 510g |
+| dragons-hoard-toll | 13 | 100g | 100g | 107g | 600g |
 | altar-under-ash | 8 | 75g | 75g | 122g | 450g |
 
