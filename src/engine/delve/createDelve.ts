@@ -245,7 +245,16 @@ export interface GodwakeDelveOptions {
    * it. The generator guarantees a selectable alternate at every step.
    */
   elitesEnabled?: boolean;
+  /**
+   * The soul's very first descent: whoever waits in room 1 has {@link FIRST_FIGHT_MULT}
+   * of its usual HP and damage. Nothing past that room changes.
+   */
+  firstLife?: boolean;
 }
+
+/** Sim-tuned (docs/sim-findings/2026-12-overhaul.md): a first-timer who only ever attacks
+ *  loses room 1 about 4% of the time as a Fighter and 1% as a Wizard or Ranger. */
+export const FIRST_FIGHT_MULT = 0.45;
 
 /** A chapter-map column slot. Combat slots draw from the chapter's themed pools. */
 type SlotKind =
@@ -1885,8 +1894,9 @@ const GODWAKE_CAMPS: RoomFlavor[] = [
   },
 ];
 
+/** Called with nothing at all, it builds a soul's very first descent. */
 export function createGodwakeDelve(
-  optsOrSeed: number | GodwakeDelveOptions = {},
+  optsOrSeed: number | GodwakeDelveOptions = { firstLife: true },
 ): DelveState {
   const opts: GodwakeDelveOptions =
     typeof optsOrSeed === 'number' ? { seed: optsOrSeed } : optsOrSeed;
@@ -1932,6 +1942,9 @@ export function createGodwakeDelve(
   });
 
   const entry = rooms[0];
+  if (opts.firstLife) {
+    entry.monsters = entry.monsters?.map((m) => ({ ...m, statMult: FIRST_FIGHT_MULT }));
+  }
   return {
     dungeonName: 'Godwake',
     chapterId: 'godwake',
