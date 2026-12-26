@@ -321,8 +321,8 @@ describe('combat effects — Battle Rage (mechanic)', () => {
 
 /**
  * Karzok's half-HP berserk is now a boss-framework PHASE: above half he trades
- * plain Heavy War Pick swings; at half the "Stone-Blood Fury" phase swaps his
- * action list to a telegraphed Overhead Pick, enrages (+2 phase damage), drops
+ * plain War Hammer swings; at half the "Stone Fury" phase swaps his
+ * action list to a telegraphed Overhead Smash, enrages (+2 phase damage), drops
  * his AC by 2, and flips the transform hook. The charge resolves the turn after
  * it is read, carrying the phase enrage.
  */
@@ -336,19 +336,19 @@ describe('combat effects — Berserk phase (Karzok)', () => {
     return (state.combatants.find((c) => c.id === id) as MonsterCombatant).instance;
   }
 
-  it('above half HP uses the plain Heavy War Pick with no phase markers', () => {
+  it('above half HP uses the plain War Hammer with no phase markers', () => {
     const ilyich = getMonster('duergar-ilyich');
     const hero = makeHuman();
     const roller = createDiceRoller(7);
     const state = createCombat({ roller, character: hero, monsters: [{ def: ilyich }] }).state;
     const id = monsterId(state);
     const next = monsterAttack({ roller, character: hero, state }, id).state;
-    expect(next.log.some((l) => l.text.includes('Heavy War Pick'))).toBe(true);
-    expect(next.log.some((l) => /stone-blood fury/i.test(l.text))).toBe(false);
+    expect(next.log.some((l) => l.text.includes('War Hammer'))).toBe(true);
+    expect(next.log.some((l) => /now I'm awake/i.test(l.text))).toBe(false);
     expect(instanceOf(next, id).phasesEntered ?? []).toEqual([]);
   });
 
-  it('at half HP enters Stone-Blood Fury and winds up the Overhead Pick (no hit that turn)', () => {
+  it('at half HP enters Stone Fury and winds up the Overhead Smash (no hit that turn)', () => {
     const ilyich = getMonster('duergar-ilyich');
     const hero = makeHuman();
     const roller = createDiceRoller(7);
@@ -357,7 +357,7 @@ describe('combat effects — Berserk phase (Karzok)', () => {
     state = halveHp(state, id); // 16 → at/below 50% of 32
     const before = state.attackEventCounter;
     const next = monsterAttack({ roller, character: hero, state }, id).state;
-    expect(next.log.some((l) => /stone-blood fury/i.test(l.text))).toBe(true);
+    expect(next.log.some((l) => /now I'm awake/i.test(l.text))).toBe(true);
     // The wind-up spends the whole turn — no attack resolves yet.
     expect(next.attackEventCounter - before).toBe(0);
     const inst = instanceOf(next, id);
@@ -365,10 +365,10 @@ describe('combat effects — Berserk phase (Karzok)', () => {
     expect(inst.phaseDamageBonus).toBe(2);
     expect(inst.transformed).toBe(true);
     expect(inst.ac).toBe(13); // 15 − 2 (guard dropped)
-    expect(inst.pendingTelegraph?.actionName).toBe('Overhead Pick');
+    expect(inst.pendingTelegraph?.actionName).toBe('Overhead Smash');
   });
 
-  it('the charged Overhead Pick lands the next turn, carrying the +2 phase enrage', () => {
+  it('the charged Overhead Smash lands the next turn, carrying the +2 phase enrage', () => {
     const ilyich = getMonster('duergar-ilyich');
     let confirmed = false;
     for (let seed = 1; seed <= 200 && !confirmed; seed++) {
@@ -380,11 +380,11 @@ describe('combat effects — Berserk phase (Karzok)', () => {
       state = halveHp(state, id);
       // Turn 1: enter the phase + begin the charge.
       const charged = monsterAttack({ roller, character: hero, state }, id);
-      expect(charged.state.log.some((l) => /stone-blood fury/i.test(l.text))).toBe(true);
-      // Turn 2: the charge resolves into one real Overhead Pick.
+      expect(charged.state.log.some((l) => /now I'm awake/i.test(l.text))).toBe(true);
+      // Turn 2: the charge resolves into one real Overhead Smash.
       const before = charged.state.attackEventCounter;
       const resolved = monsterAttack({ roller, character: charged.character, state: charged.state }, id);
-      expect(resolved.state.log.some((l) => logLine('chargedUnleash', { action: 'Overhead Pick' }).test(l.text))).toBe(true);
+      expect(resolved.state.log.some((l) => logLine('chargedUnleash', { action: 'Overhead Smash' }).test(l.text))).toBe(true);
       expect(resolved.state.attackEventCounter - before).toBe(1);
       const dmg = resolved.state.log.find((l) => l.kind === 'damage' && l.text.includes('phase'));
       if (dmg) {

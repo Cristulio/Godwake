@@ -1,10 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Slaver Cuirassier — a uniformed enforcer of one of the Stormhaven slaver
- * houses. Mid-CR bruiser in lacquered breastplate with a heavy mace and a
- * length of weighted chain at the belt. Front-line brawler, not a finesse fighter.
- */
 export const SLAVER_CUIRASSIER: Monster = MonsterSchema.parse({
   id: 'slaver-cuirassier',
   name: 'Slaver Cuirassier',
@@ -19,15 +14,13 @@ export const SLAVER_CUIRASSIER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Heavy Mace',
+      name: 'Longsword',
       attackBonus: 6,
       damage: '2d8+4',
-      damageType: 'bludgeoning',
+      damageType: 'slashing',
       reach: 5,
-      description:
-        "The mace comes down in a short, professional arc — the slaver doesn't swing for the kill, he swings for the joints. He gets paid more if you walk back to the stockades.",
     },
   ],
   flavorText:
-    "Lacquered black breastplate over a red surcoat, the Twisted Coin sigil on the shoulder. Stormhaven's slaver houses outfit them well; the chain at their belt is for you, not for him.",
+    "Stormhaven's slavers buy him the best armor money can get. The chain on his belt is your size.",
 });

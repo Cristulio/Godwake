@@ -1,11 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Cavern Hunting-Spider — Ch4 multiattacker + restrainer. Opens by spitting web
- * (`debuff`, DEX save → restrained: the player attacks at disadvantage and is
- * easier to hit), then closes with a two-bite `multiattack`. Web first, feast
- * second — the classic ambush-predator pattern, now fully mechanical.
- */
 export const CAVERN_HUNTING_SPIDER: Monster = MonsterSchema.parse({
   id: 'cavern-hunting-spider',
   name: 'Cavern Hunting-Spider',
@@ -25,15 +19,11 @@ export const CAVERN_HUNTING_SPIDER: Monster = MonsterSchema.parse({
       saveDC: 13,
       saveAbility: 'dex',
       durationRounds: 2,
-      description:
-        'A jet of grey silk catches you across the legs and sets in seconds, gluing you to the cavern floor while it circles.',
     },
     {
       kind: 'multiattack',
       name: 'Feeding Frenzy',
       attacks: 2,
-      description:
-        'Once you are stuck it loses all caution — both sets of fangs working you over in a blur.',
     },
     {
       kind: 'attack',
@@ -42,9 +32,8 @@ export const CAVERN_HUNTING_SPIDER: Monster = MonsterSchema.parse({
       damage: '2d8+4',
       damageType: 'piercing',
       reach: 5,
-      description: 'Curved black fangs that punch through leather and find the meat beneath.',
     },
   ],
   flavorText:
-    'Big as a war-hound and twice as patient, it hunts the deepglow-lit galleries below Zhal Vasha. The drow do not keep it; they simply walk a different corridor. It has learned that the things which come from the surface do not know which corridor to avoid.',
+    'The drow avoid its corridor and never warn visitors. It webs you first, then bites twice a turn.',
 });

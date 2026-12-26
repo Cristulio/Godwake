@@ -1,9 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Animated Armor — empty plate harnesses Velnaris drives with bound elementals.
- * Lab guardians. Iconic Chapter 1 BG2 encounter (his vaults are full of them).
- */
 export const ANIMATED_ARMOR: Monster = MonsterSchema.parse({
   id: 'animated-armor',
   name: 'Animated Armor',
@@ -23,11 +19,9 @@ export const ANIMATED_ARMOR: Monster = MonsterSchema.parse({
       damage: '1d10+3',
       damageType: 'bludgeoning',
       reach: 5,
-      description:
-        'The empty harness pivots and drives a gauntleted fist forward. The plates ring as they move.',
     },
   ],
   immunities: ['poison', 'psychic'],
   flavorText:
-    'An empty harness driven by a bound elemental. The plates ring like a struck bell when it walks. The master uses dozens to guard his vaults.',
+    'A suit of armor with nobody inside. The mage has dozens guarding his vaults, because empty armor never steals.',
 });

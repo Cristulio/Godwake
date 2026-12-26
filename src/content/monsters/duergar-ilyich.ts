@@ -1,21 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Karzok, the duergar slaver — boss of Chapter 1's Velnaris dungeon, and the
- * game's tutorial boss for the telegraph read.
- *
- * Above half HP he simply trades plain pick swings (learn to attack and
- * defend). At half HP the stone-blood fury takes him: a boss-framework HP PHASE
- * swaps his action list to a single, devastating Overhead Pick that he must
- * WIND UP — a telegraphed charge the player gets one full turn to answer (race
- * the HP, brace, or hard-control him to cancel the blow), then it falls. The
- * phase enrages him (+2 damage) and drops his AC by 2 as he abandons his guard.
- *
- * This replaces the old `battle-rage` flag with a richer, readable berserk: same
- * "push him to half and he turns dangerous" beat, now layered with the telegraph
- * the chapter is meant to teach. Magnitudes are deliberately conservative
- * pending the sim pass.
- */
 export const ILYICH: Monster = MonsterSchema.parse({
   id: 'duergar-ilyich',
   name: 'Karzok the Duergar',
@@ -30,37 +14,33 @@ export const ILYICH: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Heavy War Pick',
+      name: 'War Hammer',
       attackBonus: 5,
       damage: '1d10+3',
-      damageType: 'piercing',
+      damageType: 'bludgeoning',
       reach: 5,
-      description:
-        'The grey-skinned dwarf swings his pick in a heavy two-handed arc. He shouts a curse in Undercommon as the head bites.',
     },
   ],
   resistances: ['poison'],
   phases: [
     {
       atHpPctBelow: 50,
-      name: 'Stone-Blood Fury',
+      name: 'Stone Fury',
       enterText:
-        'Karzok throws his head back and roars — stone-blood fury takes him. He plants his boots, drops his guard, and hauls the war pick high over his head.',
+        'Karzok wipes the blood off his beard. "Good. Now I\'m awake." He drops his guard and lifts the hammer.',
       replaceActions: true,
       addActions: [
         {
           kind: 'attack',
-          name: 'Overhead Pick',
+          name: 'Overhead Smash',
           attackBonus: 5,
           damage: '2d8+3',
-          damageType: 'piercing',
+          damageType: 'bludgeoning',
           reach: 5,
           telegraph: {
             chargeText:
-              'Karzok heaves the war pick up overhead, both hands white on the haft, every muscle winding — the next blow will fall with all his weight behind it.',
+              'Karzok raises the hammer over his head with both hands. It lands next turn.',
           },
-          description:
-            'The pick comes down in a full overhead arc, the whole weight of his stone-heavy frame driving the spike through guard and bone alike.',
         },
       ],
       bonusDamage: 2,
@@ -69,5 +49,5 @@ export const ILYICH: Monster = MonsterSchema.parse({
     },
   ],
   flavorText:
-    "Karzok led the duergar slavers the master paid to break and feed his subjects. A guard's bored cruelty and a slaver's patience — until you cut him. Push him to half and the stone-blood fury takes him: guard forgotten, the war pick rising over his head for downstrokes you will see coming and have to answer all the same.",
+    'Karzok breaks prisoners for the mage and charges by the head. Below half health he drops his guard and swings the hammer overhead, slow enough to see coming.',
 });

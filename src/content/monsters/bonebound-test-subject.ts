@@ -1,11 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Bonebound Test-Subject — what the Veiled Court does to a corpse when they
- * want one more answer out of it. A stitched undead with bone reinforcing the
- * weak places. Standard undead profile, bludgeoning-vulnerable like the
- * Skeleton and Bone Stalker before it.
- */
 export const BONEBOUND_TEST_SUBJECT: Monster = MonsterSchema.parse({
   id: 'bonebound-test-subject',
   name: 'Bonebound Test-Subject',
@@ -25,13 +19,11 @@ export const BONEBOUND_TEST_SUBJECT: Monster = MonsterSchema.parse({
       damage: '2d8+5',
       damageType: 'slashing',
       reach: 5,
-      description:
-        'The fingers have been rebuilt around fragments of someone else\'s scapula. They open and close as one piece, raking down across the chest.',
     },
   ],
   resistances: ['necrotic'],
   vulnerabilities: ['bludgeoning'],
   immunities: ['poison'],
   flavorText:
-    "A body the Veiled Court saved from the slab and rewired with bone. The seams along its arms and ribs are healed in too straight a line — someone wanted them to hold under stress. The eyes are open and the mouth is sewn shut.",
+    "The Veiled Court stitched extra bones into a dead man to see what he'd do. His mouth is sewn shut, so he couldn't complain.",
 });
