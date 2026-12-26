@@ -119,9 +119,14 @@ def _noise(x, y, seed=0):
     return n - np.floor(n)
 
 
+PAD = 44
+
+
 class Canvas:
     def __init__(self, w, h, seed=1):
-        self.w, self.h, self.seed = w, h, seed
+        self.cw, self.ch, self.seed = w, h, seed
+        w, h = w + 2 * PAD, h + 2 * PAD  # poses may reach past the nominal box; sheet() crops
+        self.w, self.h = w, h
         self.z = np.full((h, w), -1e9)
         self.n = np.zeros((h, w, 3)); self.n[..., 2] = 1
         self.m = np.full((h, w), -1, int)
@@ -130,7 +135,7 @@ class Canvas:
         self.mats, self._mi = [], {}
         self.stamps, self.glows = [], []
         ys, xs = np.mgrid[0:h, 0:w]
-        self.X, self.Y = xs + 0.5, ys + 0.5
+        self.X, self.Y = xs + 0.5 - PAD, ys + 0.5 - PAD
         self.ox = self.oy = 0.0  # global offset, used by poses
 
     def _mid(self, m):
@@ -265,7 +270,7 @@ class Canvas:
         diff = np.clip((N * KEY).sum(-1), 0, 1)
         hv = KEY + np.array([0, 0, 1]); hv /= np.linalg.norm(hv)
         sp = np.clip((N * hv).sum(-1), 0, 1)
-        X, Y = self.X.astype(int), self.Y.astype(int)
+        X, Y = (self.X + PAD).astype(int), (self.Y + PAD).astype(int)
         v = 0.08 + 0.60 * diff ** 1.15 + 0.10 * np.clip(-N[..., 1], 0, 1) + self.bias + shade
         z = self.z
 
@@ -333,7 +338,7 @@ class Canvas:
                 edge &= near > 0.85
             img[edge, :3] = ink; img[edge, 3] = 255
         for x, y, c, a in self.stamps:
-            xi, yi = int(math.floor(x)), int(math.floor(y))
+            xi, yi = int(math.floor(x)) + PAD, int(math.floor(y)) + PAD
             if 0 <= xi < W and 0 <= yi < H:
                 if a >= 1: img[yi, xi] = (*c, 255)
                 else:
@@ -348,11 +353,21 @@ class Canvas:
             lit_ = np.clip(img[..., :3] + c * k * 0.75, 0, 255)
             img[..., :3] = np.where(al > 0, lit_, c)
             img[..., 3:4] = np.where(al > 0, img[..., 3:4], k * 150)
-        return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGBA')
+        out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGBA')
+        out.info.update(cw=self.cw, ch=self.ch)
+        return out
+
+
+def crop_box(frames):
+    """Shared crop for every pose, cut at the ground line."""
+    ground = PAD + frames[0].info['ch'] - 1
+    b = [f.getbbox() for f in frames]
+    return min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), ground
 
 
 def sheet(frames):
-    w, h = frames[0].size
+    x0, y0, x1, y1 = crop_box(frames)
+    w, h = x1 - x0, y1 - y0
     s = Image.new('RGBA', (w * len(frames), h))
-    for i, f in enumerate(frames): s.paste(f, (i * w, 0))
+    for i, f in enumerate(frames): s.paste(f.crop((x0, y0, x1, y1)), (i * w, 0))
     return s

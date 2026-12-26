@@ -105,8 +105,8 @@ def h_stone(c, s, m='stone', eye='#8fe6c8', glow=.7, jaw=True):
         for i in range(int(r * .9)): c.px(x + f * i, y + r * .6, INK)
 
 
-def h_human(c, s, skin='skin', hair=None, long=0, beard=None, eye='#6a4a2a', wild=0, crown=None, scar=False, ears=None, old=False, brow='#3a2218', glow=0):
-    s.skull(skin, jaw=.92); x, y = s.head; human_face(c, x, y, s.f, skin, eye, brow, beard, scar=scar, old=old)
+def h_human(c, s, skin='skin', hair=None, long=0, beard=None, eye='#6a4a2a', wild=0, crown=None, scar=False, ears=None, old=False, brow='#3a2218', glow=0, mouth='#7a3a30'):
+    s.skull(skin, jaw=.92); x, y = s.head; human_face(c, x, y, s.f, skin, eye, brow, beard, mouth, scar=scar, old=old)
     if glow: c.glow(x + s.f * 3, y, 6, eye, glow)
     if hair: s.hair(hair, long=long, wild=wild)
     if ears: s.ears(ears, 7, .5, z=9)
@@ -142,9 +142,12 @@ def wings(c, s, m, span=30, up=22, kind='bat', z=-13, bone=None, droop=0, far=Tr
             for i in (1, 3): c.limb([(*el, 1.2 * k, zz + 1), (*low[i], .6 * k, zz + 1)], bone or m)
             c.limb([(x, y, 2 * k, zz + 1), (*el, 1.7 * k, zz + 2), (*tip, .7 * k, zz + 1)], bone or m)
         else:
-            for j in range(7):
-                t = j / 6; a = (el[0] + (tip[0] - el[0]) * t, el[1] + (tip[1] - el[1]) * t) if j > 2 else (x + (el[0] - x) * (j / 3 + .2), y + (el[1] - y) * (j / 3 + .2))
-                c.limb([(*a, 3.0 * k, zz + j * .2), (a[0] + sd * (2 + 5 * t) * k, a[1] + (22 - 5 * t) * sc * k, 1.6 * k, zz + j * .2 - 1)], m)
+            for j in range(13):
+                t = j / 12; q = t * 2
+                a = (x + (el[0] - x) * q, y + (el[1] - y) * q) if q < 1 else (el[0] + (tip[0] - el[0]) * (q - 1), el[1] + (tip[1] - el[1]) * (q - 1))
+                L = (13 + 17 * math.sin(math.pi * (.18 + .62 * t))) * sc * k
+                c.limb([(*a, 2.7 * k, zz + j * .25), (a[0] + sd * (1 + 7 * t) * k, a[1] + L, 1.5 * k, zz + j * .25 - 1)], m)
+                if j % 2: c.limb([(*a, 2.4 * k, zz + 2 + j * .1), (a[0] + sd * (1 + 3 * t) * k, a[1] + L * .5, 1.6 * k, zz + 1.5 + j * .1)], m)
             c.limb([(x, y, 2.4 * k, zz + 3), (*el, 2.6 * k, zz + 3), (*tip, 1.5 * k, zz + 2)], m)
 
 
@@ -346,29 +349,30 @@ def dragon(pose, W=170, Ht=130, m='#3f7a35', belly='#c0a860', wing='#5a8a3a', wi
     return c.render()
 
 
-def golem(pose, W=110, Ht=100, H=84, m='stone', joint=None, core=None, eye='#8fe6c8', cracks=None, w=1.5, f=-1, seed=6, hd=None, fist=8, post=None, pre=None, wpn=None, moss=None, slab=True, stance=1.25):
-    c = Canvas(W, Ht, seed); m = mm(m); joint = mm(joint) if joint else m
-    s = Fig(c, W * .55, Ht - 3, H=H, f=f, pose=pose, w=w, hunch=.35, head=.95, stance=stance, legs=.9); k = s.k
+def golem(pose, W=120, Ht=104, H=88, m='stone', joint=None, core=None, eye='#8fe6c8', w=1.0, f=-1, seed=6, hd=None, fist=1.0, post=None, pre=None, wpn=None, moss=None, cx=None):
+    c = Canvas(W, Ht, seed); m = mm(m); joint = mm(joint) if joint else mm('darksteel'); k = H / 88; gy = Ht - 3
+    br = 1 if pose == 'breath' else 0; st, hu = pose == 'strike', pose == 'hurt'; cx = cx or W * .56
+    lx = (-7 if f < 0 else 7) if st else (4 if f < 0 else -4) if hu else 0
+    B = lambda x, y, hw, hh, z, sk=0, t=.8: c.poly([(x - hw * t * k + sk * k, y - hh * k), (x + hw * t * k + sk * k, y - hh * k), (x + hw * k, y - hh * .45 * k), (x + hw * .92 * k, y + hh * .6 * k), (x + hw * .62 * k, y + hh * k), (x - hw * .62 * k, y + hh * k), (x - hw * .92 * k, y + hh * .6 * k), (x - hw * k, y - hh * .45 * k)], m, z, bevel=min(hw, hh) * .42 * k, dome=.45)
+    hipy = gy - 31 * k + br * .5; chx, chy = cx + lx * .8, gy - 55 * k + br
+    s = type('S', (), dict(chest=(chx, chy), hip=(cx, hipy), head=(chx + f * 7 * k, chy - 21 * k), hr=7.2 * k, neck=(chx + f * 5 * k, chy - 14 * k), f=f, k=k, st=st, hu=hu, pose=pose, gy=gy, cx=cx, c=c))()
     if pre: pre(c, s)
-    for foot, z, o in ((s.foot_b, -5, -5), (s.foot_f, 3, 5)):
-        h = (s.hip[0] + f * o * k, s.hip[1]); kn = ((h[0] + foot[0]) / 2 + f * k, (h[1] + foot[1]) / 2)
-        c.limb([(*h, 6 * k, z - 1), (*kn, 5 * k, z)], joint); x, y = foot
-        c.poly([(x - 6 * k, y - 13 * k), (x + 5 * k, y - 14 * k), (x + 7 * k, y), (x - 7 * k, y)], m, z + 3, bevel=3 * k, dome=.6)
-    x, y = s.chest; hx, hy = s.hip
-    c.ball(hx, hy - 2 * k, 9.5 * k, 7 * k, joint, 0); 
-    if slab: c.poly([(x - 14 * k * w * .7, y - 8 * k), (x - 5 * k, y - 12 * k), (x + 8 * k, y - 11 * k), (x + 14 * k * w * .7, y - 6 * k), (x + 11 * k * w * .7, y + 9 * k), (hx + 6 * k, hy - 1 * k), (hx - 7 * k, hy - 1 * k), (x - 12 * k * w * .7, y + 8 * k)], m, 5, bevel=5 * k, dome=.8)
-    else: c.ball(x, y, 14 * k * w * .75, 13 * k, m, 3, rz=9 * k)
-    if core: c.ball(x + f * 2 * k, y + k, 3.6 * k, 3.8 * k, Mat(core, glow=True, dither=.1), 14); c.glow(x + f * 2 * k, y + k, 14 * k, core, .7)
+    for dx, z in ((f * 10 + (f * 7 if st else 0), -5), (-f * 9 - (f * 5 if st else 0), 3)):
+        x = cx + dx * k; c.limb([(cx + dx * .7 * k, hipy, 4.2 * k, z - 7), (x, gy - 14 * k, 3.2 * k, z - 7)], joint)
+        B(cx + dx * .82 * k, hipy + 7 * k, 7.4, 7.5, z); B(x + f * k, gy - 7.2 * k, 9, 7.2, z + 3, t=.72)
+    c.limb([(cx, hipy, 7 * k, -12), (chx, chy, 8 * k, -12), (*s.neck, 4 * k, -4)], joint)
+    B(cx + lx * .2, hipy - 2 * k, 10.5, 6, 2, t=.9); B(chx, chy, 19 * w, 15, 5, t=.78); B(chx - f * 1 * k, chy + 14.5 * k, 12.5 * w, 5, 3, t=.95)
+    if core: c.ball(chx + f * 4 * k, chy + 1 * k, 4.6 * k, 4.8 * k, joint, 16, rz=1.5); c.ball(chx + f * 4 * k, chy + 1 * k, 3.4 * k, 3.6 * k, Mat(core, glow=True, dither=.1), 18, rz=2); c.glow(chx + f * 4 * k, chy + k, 17 * k, core, .6)
     (hd or (lambda c, s: h_stone(c, s, m, eye)))(c, s)
     hands = []
-    for wh, pz in (('b', 'low'), ('f', 'grip')):
-        sh, el, ha = s.hand_at(wh, ('thrust' if s.st and wh == 'f' else pz)); z = 11 if wh == 'f' else -8
-        sh = (sh[0] - f * (4 if wh == 'f' else -5) * k * w * .6, sh[1]); el = (el[0], el[1] + 2 * k); ha = (ha[0], ha[1] + (4 * k if not s.st else 0))
-        c.limb([(*sh, 5 * k, z), (*el, 4 * k, z), (*ha, 4.4 * k, z)], joint)
-        c.poly([(sh[0] - 7 * k, sh[1] - 7 * k), (sh[0] + 5 * k, sh[1] - 8 * k), (sh[0] + 7 * k, sh[1] + 3 * k), (sh[0] - 5 * k, sh[1] + 6 * k)], m, z + 5, bevel=3 * k, dome=.7)
-        c.poly([(ha[0] - fist * .8 * k, ha[1] - fist * .7 * k), (ha[0] + fist * .6 * k, ha[1] - fist * .9 * k), (ha[0] + fist * .9 * k, ha[1] + fist * .5 * k), (ha[0], ha[1] + fist * .9 * k), (ha[0] - fist * .9 * k, ha[1] + fist * .4 * k)], m, z + 6, bevel=3 * k, dome=.8); hands.append(ha)
+    for sd, z in ((1, -9), (-1, 10)):
+        near = sd < 0; sx = chx + f * sd * (17 if near else 15) * w * k; sy = chy - 7 * k
+        if st and near: ex, ey, hx, hy = sx + f * 15 * k, sy + 7 * k, sx + f * 33 * k, sy + 11 * k
+        else: ex, ey, hx, hy = sx + f * (1 if near else 4) * k, sy + 16 * k, sx + f * (5 if near else 9) * k, sy + 31 * k
+        c.limb([(sx, sy, 4.6 * k, z), (ex, ey, 3.8 * k, z), (hx, hy, 3.8 * k, z)], joint)
+        B(sx, sy - 2 * k, 9.4, 8.4, z + 5); B((ex + hx) / 2, (ey + hy) / 2 - k, 6.6, 7.4, z + 3); B(hx, hy + 3 * k, 8 * fist, 7 * fist, z + 6, t=.72); hands.append((hx, hy + 3 * k))
     if moss:
-        for i in range(7): c.ball(x + (-14 + i * 4.4) * k * w * .7, y - (9 + (i % 3) * 1.4) * k, 3.4 * k, 2 * k, mm(moss), 13)
+        for i in range(8): c.ball(chx + (-17 + i * 4.8) * k * w, chy - (15 - abs(i - 3.5) * .8) * k, 3.4 * k, 1.9 * k, mm(moss), 14)
     if wpn: wpn(c, s, hands[1])
     if post: post(c, s)
     return c.render()

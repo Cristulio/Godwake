@@ -325,7 +325,7 @@ class Fig:
     def hair(s, m, long=0, z=7, wild=0):
         c, k, f, r = s.c, s.k, s.f, s.hr; x, y = s.head
         c.ball(x - f * r * .25, y - r * .35, r * 1.12, r * 1.0, m, z, rz=5.5 * k, cut=lambda X, Y: (Y < y - r * .35) | ((X - x) * f < -r * .15))
-        if long: c.robe([(y - r * .5, x - f * r * .7 - r * .6, x - f * r * .7 + r * .55), (y + long * k, x - f * r * .9 - r * .8, x - f * r * .9 + r * .6)], m, z - 9, depth=3, folds=2.6, hem=1.2)
+        if long: c.robe([(y - r * .5, x - f * r * .7 - r * .6, x - f * r * .7 + r * .55), (y + long * k, x - f * r * .9 - r * .8, x - f * r * .9 + r * .6)], m, z - 3, depth=3, folds=2.6, hem=1.2)
         for i in range(wild):
             a = 100 + i * (150 / max(1, wild - 1)); p = Dir(f, a)
             c.poly([p.at((x, y - r * .3), r * .7, -2.2 * k), p.at((x, y - r * .3), r * 1.7), p.at((x, y - r * .3), r * .7, 2.2 * k)], m, z)
