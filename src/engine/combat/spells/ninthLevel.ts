@@ -2,7 +2,7 @@ import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
-import { effectiveAbilityScores } from '../../character/derived';
+import { spellcastingMod } from '../../character/derived';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
 import { patchResources } from '../types';
@@ -185,9 +185,8 @@ export function castUnmake(ctx: CastSpellContext): CastResult {
 
   let nextCharacter: Character = consumeSlot(ctx.character, 9);
   const roll = roller.roll({ count: 18, die: 8, modifier: 0 });
-  const intMod = abilityModifier(effectiveAbilityScores(nextCharacter).int);
   const scaled = scaleSpellDamage(roll.total, nextCharacter, 9);
-  const dealt = scaled + intMod + spellDamageBonus(nextCharacter);
+  const dealt = scaled + spellcastingMod(nextCharacter) + spellDamageBonus(nextCharacter);
   const dc = spellSaveDC(nextCharacter);
 
   let nextState: CombatState = appendLog(state, {

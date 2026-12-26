@@ -1,7 +1,6 @@
 import type { Character, SpellSlotLevel } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
-import { abilityModifier } from '../../../types/abilities';
-import { effectiveAbilityScores } from '../../character/derived';
+import { spellcastingMod } from '../../character/derived';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
 import {
@@ -19,10 +18,6 @@ import {
 } from './helpers';
 import { scaleSpellDamage } from './scaling';
 import { t } from '../../../i18n';
-
-function intMod(character: Readonly<Character>): number {
-  return abilityModifier(effectiveAbilityScores(character).int);
-}
 
 /**
  * Shared body for the necrotic life-drain workings: roll Nd6 + INT + spell-damage
@@ -43,7 +38,7 @@ function castDrain(
   let nextCharacter: Character = consumeSlot(ctx.character, opts.slot);
   const roll = roller.roll({ count: opts.dice, die: 6, modifier: 0 });
   const scaled = scaleSpellDamage(roll.total, nextCharacter, opts.slot);
-  const dealt = scaled + intMod(nextCharacter) + spellDamageBonus(nextCharacter);
+  const dealt = scaled + spellcastingMod(nextCharacter) + spellDamageBonus(nextCharacter);
 
   let nextState: CombatState = appendLog(state, {
     id: nextLogId(state),

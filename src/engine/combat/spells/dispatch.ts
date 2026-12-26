@@ -3,7 +3,7 @@ import { appendLog, markPlayerLog } from '../log';
 import { characterAffixMods } from '../../items/affixMods';
 import { t } from '../../../i18n';
 import type { CombatState } from '../../../types/combat';
-import { type CastResult, type CastSpellContext, attachSpellEffects, canCastSpell, nextLogId, necromancyLifestealPct } from './helpers';
+import { type CastResult, type CastSpellContext, attachSpellEffects, canCastSpell, findMonster, nextLogId, necromancyLifestealPct } from './helpers';
 import { castFireBolt } from './fireBolt';
 import { castMagicMissile } from './magicMissile';
 import { castBurningHands } from './burningHands';
@@ -56,7 +56,9 @@ export function castSpell(ctx: CastSpellContext): CastResult {
   const beforeLog = new Set(ctx.state.log);
   const hpBefore = monsterHpById(ctx.state);
   const result = runCast(ctx);
-  if (!result.cast) return result;
+  // A handler may give up after spending the slot or under stripped blessings;
+  // a spell that did not happen must hand back exactly what came in.
+  if (!result.cast) return { state: ctx.state, character: ctx.character, cast: false };
   const drunk = applySpellLifesteal(result, hpBefore);
   // Sealed Wards strips blessings inside runCast for the cast's mod-reads ONLY.
   // That stripped view must never persist — restore the caster's real blessings
@@ -66,6 +68,10 @@ export function castSpell(ctx: CastSpellContext): CastResult {
     ? { ...drunk.character, blessings: ctx.character.blessings }
     : drunk.character;
   return { ...drunk, character, state: markPlayerLog(drunk.state, beforeLog) };
+}
+
+function isLiveFoe(state: CombatState, id: string): boolean {
+  return (findMonster(state, id)?.instance.hp.current ?? 0) > 0;
 }
 
 /** Live monster HP keyed by combatant id — the pre-cast baseline the vamp diff reads. */
@@ -149,6 +155,9 @@ function runCast(ctx: CastSpellContext): CastResult {
   const { character, state, spellId, roller } = cc;
 
   const spell = getSpell(spellId);
+  if (spell.target === 'single' && cc.targetId && !isLiveFoe(state, cc.targetId)) {
+    return { state, character, cast: false };
+  }
   switch (spell.effectKey) {
     case 'fire-bolt':
       return castFireBolt(cc);

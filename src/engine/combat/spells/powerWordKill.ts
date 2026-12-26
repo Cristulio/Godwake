@@ -2,7 +2,7 @@ import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
-import { effectiveAbilityScores } from '../../character/derived';
+import { spellcastingMod } from '../../character/derived';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
 import {
@@ -118,10 +118,9 @@ export function castPowerWordKill(ctx: CastSpellContext): CastResult {
         : POWER_WORD_KILL_BOSS_FAIL_DICE
       : POWER_WORD_KILL_SURVIVE_DICE;
     const roll = roller.roll({ count: dice.count, die: dice.die, modifier: 0 });
-    const intMod = abilityModifier(effectiveAbilityScores(nextCharacter).int);
     const dealt =
       scaleSpellDamage(roll.total, nextCharacter, 9) +
-      intMod +
+      spellcastingMod(nextCharacter) +
       spellDamageBonus(nextCharacter);
     nextState = attachSpellEffect(
       nextState,
