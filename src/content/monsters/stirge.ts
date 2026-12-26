@@ -20,10 +20,8 @@ export const STIRGE: Monster = MonsterSchema.parse({
       damageType: 'piercing',
       reach: 5,
       lifeDrain: 0.5,
-      description:
-        'The stirge fixes its proboscis to soft flesh and drinks. The puncture is shallow but it will not let go, and it swells visibly redder as it feeds.',
     },
   ],
   flavorText:
-    'A bat-bodied insect the size of a goose, with a needle proboscis longer than its torso. The dungeon\'s ceilings are thick with them — silent until they drop.',
+    'Half bat, half mosquito and the size of a goose. It heals on the blood it drinks, so kill it quickly.',
 });

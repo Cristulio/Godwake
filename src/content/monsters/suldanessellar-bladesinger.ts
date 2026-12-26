@@ -1,12 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Corrupted Tor Maladin Bladesinger — Chapter 10 early-mid. The city's
- * martial pride: a high-elf bladesinger whose song of war has been turned to
- * the captor's purpose. The bladesong keeps the AC high and the blade moving in
- * a multiattack flurry. A fallen artist of the sword, fighting beautifully for
- * the wrong cause, with no one left inside to be ashamed of it.
- */
 export const SULDANESSELLAR_BLADESINGER: Monster = MonsterSchema.parse({
   id: 'suldanessellar-bladesinger',
   name: 'Corrupted Bladesinger',
@@ -22,22 +15,18 @@ export const SULDANESSELLAR_BLADESINGER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'multiattack',
-      name: 'The Turned Bladesong',
+      name: 'Sour Bladesong',
       attacks: 2,
-      description:
-        'The song the elves made to defend this city moves through it still, two strokes to the breath, the blade weaving its own bright defence as it cuts — only the song has forgotten which side of the walls it stands on, and it sings the same for the burning of the city as it ever did for the keeping of it.',
     },
     {
       kind: 'attack',
-      name: 'Singing Glaive',
+      name: 'Singing Sword',
       attackBonus: 12,
       damage: '2d8+7',
       damageType: 'slashing',
       reach: 5,
-      description:
-        'The long elven blade comes round in a line so clean it seems unhurried, and the humming of it on the air is almost lovely until it opens you, and the bladesinger steps through the cut to the next without once breaking the measure.',
     },
   ],
   flavorText:
-    "To be a bladesinger of Tor Maladin was to study a single art for two centuries until the sword and the singer were one motion. This one studied that long, and longer, and the art survived what was done to its master — the body keeps the bladesong perfectly while the mind that gave it meaning has been emptied and refilled with the captor's want. It salutes you, out of an etiquette nothing remains to feel, and then it dances, and the dance is to kill you, and it is still the most beautiful thing in this burning city.",
+    'He practiced for two hundred years until the sword sang. It still sings, off key, twice a turn.',
 });

@@ -1,12 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Warden's Apprentice — a junior Veiled Magus in the warden's livery. High
- * AC from layered protective wards. The "dispels temp HP on hit" line from
- * the design brief lives in flavor only — the combat engine has no on-hit
- * scrubbing hook yet, and the brief's hard constraint is to not invent new
- * monster ability schemas. Reads as a high-armor punchy mage in play.
- */
 export const WARDENS_APPRENTICE: Monster = MonsterSchema.parse({
   id: 'wardens-apprentice',
   name: "Warden's Apprentice",
@@ -26,11 +19,9 @@ export const WARDENS_APPRENTICE: Monster = MonsterSchema.parse({
       damage: '2d8+5',
       damageType: 'force',
       range: [60, 120],
-      description:
-        "A grey lance of un-magic crosses the corridor and strikes home. Wards you didn't know you were carrying come loose at the edges and dissolve.",
     },
   ],
   resistances: ['force'],
   flavorText:
-    "A young Veiled Magus in the warden's silver-trim livery, three years into the apprenticeship and already too good with the dispelling spells. The wards layered into her robe make her hard to reach. What she doesn't kill, she unmakes.",
+    "Three years into her training, she's already better than her teachers at unmaking things. Wards sewn into her robe make her hard to hit.",
 });

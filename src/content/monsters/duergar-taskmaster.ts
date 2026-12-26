@@ -1,12 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Duergar Taskmaster — Ch1 ELITE summoner. A gray-dwarf overseer who runs the
- * cell-block on conscript labor. Demonstrates the `summon` kind: when it has
- * fewer than two goblin conscripts on the floor, it bellows another up the
- * stairs (cooldown 2 so it alternates with its maul). Turn the fight into an
- * attrition problem — kill the taskmaster to stop the bleed.
- */
 export const DUERGAR_TASKMASTER: Monster = MonsterSchema.parse({
   id: 'duergar-taskmaster',
   name: 'Duergar Taskmaster',
@@ -22,25 +15,21 @@ export const DUERGAR_TASKMASTER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Iron Maul',
+      name: 'Iron Mace',
       attackBonus: 6,
       damage: '2d6+4',
       damageType: 'bludgeoning',
       reach: 5,
-      description:
-        'A two-handed slab of black iron brought down with the bored competence of a man who breaks rocks and people interchangeably.',
     },
     {
       kind: 'summon',
-      name: 'Conscript the Block',
+      name: 'Fetch a Goblin',
       summonDefId: 'goblin',
       count: 1,
       maxActive: 2,
       cooldownRounds: 2,
-      description:
-        'He sets two fingers to his teeth and whistles down the stair. Something small and resentful comes up it.',
     },
   ],
   flavorText:
-    'Gray as wet slate, eyes like two cooling coals. He has run this block for thirty years on the simple principle that there is always another goblin in the dark and never a shortage of work to break it on.',
+    "Thirty years running the same cell block, and never short of hands. Give him time and he'll drag in one goblin after another.",
 });

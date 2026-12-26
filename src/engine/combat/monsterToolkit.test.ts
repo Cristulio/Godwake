@@ -262,7 +262,7 @@ describe('monster multiattack action', () => {
     const before = init.state.attackEventCounter;
     const r = monsterAttack({ roller, character: init.character, state: init.state }, gid);
     expect(r.state.attackEventCounter - before).toBe(2);
-    const swings = r.state.log.filter((l) => /with Ravening Claws/.test(l.text)).length;
+    const swings = r.state.log.filter((l) => /with Hungry Claws/.test(l.text)).length;
     expect(swings).toBe(2);
   });
 
