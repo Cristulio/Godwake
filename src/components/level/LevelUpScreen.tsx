@@ -1,416 +1,204 @@
 import { useEffect, useState } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { SceneActor } from '../ui/Scene';
+import { Stage } from '../ui/Stage';
 import { playSfx } from '../../engine/audio';
-import { Panel } from '../ui/Panel';
+import { currentRoom } from '../../engine/delve';
 import { getClass } from '../../content/classes';
-import {
-  hpGainForLevelUp,
-  availableWizardSpellsForLearn,
-  wizardSpellLearnTierForLevel,
-  asiPlanCost,
-  ASI_POINT_BUDGET,
-  ABILITY_SCORE_CAP,
-} from '../../engine/character/leveling';
+import { hpGainForLevelUp, availableWizardSpellsForLearn, wizardSpellLearnTierForLevel, asiPlanCost, ASI_POINT_BUDGET, ABILITY_SCORE_CAP } from '../../engine/character/leveling';
 import { effectiveAbilityScores } from '../../engine/character/derived';
-import type { AbilityName, AbilityScores } from '../../types/abilities';
-import type { Character } from '../../types/character';
-import type { Spell, SpellLevel } from '../../schemas/spell';
-import { localizedDamageType } from '../inventory/itemDisplay';
-import { useT } from '../../i18n/useT';
-import { stripDiacritics } from '../../i18n';
 import { combatLean } from '../../engine/character/combatLean';
-import { SchoolBottomLine, archetypeAccent } from './SchoolBottomLine';
+import { ABILITY_NAMES, abilityModifier, formatModifier, type AbilityName } from '../../types/abilities';
+import type { Character } from '../../types/character';
+import { roomScene, sceneSpot } from '../delve/roomScene';
+import { localizedDamageType } from '../inventory/itemDisplay';
+import { archetypeAccent, Numbers } from './archetypes';
+import { useT } from '../../i18n/useT';
 
-const ABILITY_ORDER: AbilityName[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+type AsiPlan = Partial<Record<AbilityName, number>>;
 
 export function LevelUpScreen() {
-  const { t, tc } = useT();
-  const spellScopeLabel = (target: Spell['target']): string => {
-    switch (target) {
-      case 'area': return t('ui.combat.hitsAll');
-      case 'single': return t('ui.combat.hitsOne');
-      case 'self': return t('ui.combat.selfOnly');
-    }
-  };
   const character = useGameStore((s) => s.character);
-  const applyPendingLevelUp = useGameStore((s) => s.applyPendingLevelUp);
+  // Several levels can be owed at once: each gets its own fresh page.
+  return character ? <LevelUp key={character.level} character={character} /> : null;
+}
 
-  const [asiPlan, setAsiPlan] = useState<Partial<Record<AbilityName, number>>>({});
-  const [pickedSpellId, setPickedSpellId] = useState<string | null>(null);
-  const [pickedArchetypeId, setPickedArchetypeId] = useState<string | null>(null);
+function LevelUp({ character: c }: { character: Character }) {
+  const { t, tc } = useT();
+  const applyPendingLevelUp = useGameStore((s) => s.applyPendingLevelUp);
+  const delve = useGameStore((s) => s.delve);
+  const [plan, setPlan] = useState<AsiPlan>({});
+  const [spellId, setSpellId] = useState<string | null>(null);
+  const [pathId, setPathId] = useState<string | null>(null);
 
   useEffect(() => {
     playSfx('level_up_sting');
   }, []);
 
-  if (!character) return null;
-  const c = character;
-
-  const nextLevel = c.level + 1;
+  const level = c.level + 1;
   const cls = getClass(c.classId);
-  // If the subclass will be auto-picked at this level (only one available),
-  // surface its features in the reveal too.
-  const effectiveSubclassId =
-    c.subclassId ??
-    (nextLevel >= cls.subclassLevel && cls.subclasses.length === 1
-      ? cls.subclasses[0].id
-      : null);
-  // `tcId` is the es/classes.json overlay key (base feature vs subclass feature
-  // use different composite keys — see the completeness test's scheme).
-  const features = [
-    ...(cls.featuresByLevel[String(nextLevel)] ?? []).map((f) => ({
-      f,
-      tcId: `${cls.id}.${f.id}`,
-    })),
-    ...(effectiveSubclassId
-      ? (cls.subclasses.find((s) => s.id === effectiveSubclassId)?.featuresByLevel[
-          String(nextLevel)
-        ] ?? []).map((f) => ({ f, tcId: `${cls.id}.${effectiveSubclassId}.${f.id}` }))
-      : []),
-    // Spell-learn prompts (learn-*) are fully represented by the selectable
-    // spell cards below — drop their blurbs so the options aren't listed twice.
-  ].filter(({ f }) => !f.id.startsWith('learn-'));
-  const hpDelta = hpGainForLevelUp(c);
-  const isAsiLevel = features.some(({ f }) => f.mechanicKey === 'asi');
+  // With a single path on offer it's taken without asking, so its first features show too.
+  const subclassId = c.subclassId ?? (level >= cls.subclassLevel && cls.subclasses.length === 1 ? cls.subclasses[0].id : null);
+  const subclass = cls.subclasses.find((s) => s.id === subclassId);
+  const gained = [
+    ...(cls.featuresByLevel[level] ?? []).map((f) => ({ f, key: `${cls.id}.${f.id}` })),
+    ...(subclass?.featuresByLevel[level] ?? []).map((f) => ({ f, key: `${cls.id}.${subclassId}.${f.id}` })),
+  ];
+  const isAsi = gained.some(({ f }) => f.mechanicKey === 'asi');
+  // The spell and score choices have their own sections below.
+  const features = gained.filter(({ f }) => f.mechanicKey !== 'asi' && !f.id.startsWith('learn-'));
 
-  // The score an ASI raises *from* is the current effective value (race + any
-  // prior ASI gains). Cost is weighted: a +1 starting at 18+ eats 2 of the
-  // 2-point budget, so the whole improvement goes into a single high stat.
-  const eff = effectiveAbilityScores(c);
-  const pointsSpent = asiPlanCost(eff, asiPlan);
-  const asiValid = !isAsiLevel || pointsSpent === ASI_POINT_BUDGET;
+  const scores = effectiveAbilityScores(c);
+  const left = ASI_POINT_BUDGET - asiPlanCost(scores, plan);
+  const spellTier = c.classId === 'wizard' ? wizardSpellLearnTierForLevel(level) : null;
+  const spells = spellTier === null ? [] : availableWizardSpellsForLearn(c, spellTier);
+  const paths = level >= cls.subclassLevel && !c.subclassId && cls.subclasses.length > 1 ? cls.subclasses : [];
+  const mixedPaths = new Set(paths.map((s) => combatLean({ classId: cls.id, subclassId: s.id }))).size > 1;
 
-  const spellLearnTier: SpellLevel | null =
-    c.classId === 'wizard' ? wizardSpellLearnTierForLevel(nextLevel) : null;
-  const availableSpells: Spell[] =
-    spellLearnTier === null ? [] : availableWizardSpellsForLearn(c, spellLearnTier);
-  const needsSpellPick = spellLearnTier !== null && availableSpells.length > 0;
-  const spellValid = !needsSpellPick || pickedSpellId !== null;
+  const todo =
+    paths.length > 0 && !pathId
+      ? t('ui.level.pickPath')
+      : isAsi && left > 0
+        ? t(left === 1 ? 'ui.level.placePoint' : 'ui.level.placePoints', { n: left })
+        : spells.length > 0 && !spellId
+          ? t('ui.level.pickSpell')
+          : null;
 
-  // Archetype pick: at the class's subclass level, when the player hasn't yet
-  // committed to one and the class offers more than one. The chosen id is
-  // applied via the subclassId override; applyLevelUp preserves it (and falls
-  // back to the first archetype for any caller that skips the pick).
-  const needsArchetypePick =
-    nextLevel >= cls.subclassLevel && !c.subclassId && cls.subclasses.length > 1;
-  const archetypeValid = !needsArchetypePick || pickedArchetypeId !== null;
-  // A martial-vs-caster fork (bard, paladin): the schools aren't two flavors of
-  // one playstyle but two different games — call that out above the cards.
-  const crossLeanFork =
-    needsArchetypePick &&
-    new Set(cls.subclasses.map((s) => combatLean({ classId: cls.id, subclassId: s.id }))).size > 1;
+  const raised = (ab: AbilityName, by: number): AsiPlan => ({ ...plan, [ab]: (plan[ab] ?? 0) + by });
+  const canRaise = (ab: AbilityName) => (plan[ab] ?? 0) < 2 && scores[ab] + (plan[ab] ?? 0) < ABILITY_SCORE_CAP && asiPlanCost(scores, raised(ab, 1)) <= ASI_POINT_BUDGET;
 
-  function bump(ability: AbilityName, delta: number) {
-    setAsiPlan((prev) => {
-      const current = prev[ability] ?? 0;
-      // Never carry a score past the cap, and never more than +2 from one ASI.
-      const headroom = Math.max(0, Math.min(2, ABILITY_SCORE_CAP - eff[ability]));
-      const next = Math.max(0, Math.min(headroom, current + delta));
-      const candidate = { ...prev, [ability]: next };
-      // Reject any plan whose weighted cost (1 below 18, 2 at 18+) overspends.
-      if (asiPlanCost(eff, candidate) > ASI_POINT_BUDGET) return prev;
-      return candidate;
-    });
-  }
-
-  function handleContinue() {
-    if (!asiValid || !spellValid || !archetypeValid) return;
+  function confirm() {
     const overrides: Partial<Character> = {};
-    if (needsArchetypePick && pickedArchetypeId) {
-      overrides.subclassId = pickedArchetypeId;
+    if (pathId) overrides.subclassId = pathId;
+    if (isAsi) {
+      const gains = { ...c.runAsiGains };
+      for (const ab of ABILITY_NAMES) if (plan[ab]) gains[ab] = (gains[ab] ?? 0) + plan[ab];
+      overrides.runAsiGains = gains;
     }
-    if (isAsiLevel) {
-      const prev = c.runAsiGains ?? {};
-      const next: Partial<AbilityScores> = { ...prev };
-      for (const ab of ABILITY_ORDER) {
-        const gain = asiPlan[ab] ?? 0;
-        if (gain) next[ab] = (next[ab] ?? 0) + gain;
-      }
-      overrides.runAsiGains = next;
-    }
-    if (needsSpellPick && pickedSpellId) {
-      const existing = c.resources.knownSpells ?? [];
-      overrides.resources = {
-        ...c.resources,
-        knownSpells: [...existing, pickedSpellId],
-      };
-    }
+    if (spellId) overrides.resources = { ...c.resources, knownSpells: [...(c.resources.knownSpells ?? []), spellId] };
     applyPendingLevelUp(Object.keys(overrides).length > 0 ? overrides : undefined);
   }
 
+  const scene = roomScene((delve && currentRoom(delve)) ?? undefined);
+  const spot = sceneSpot(scene);
+  const gain = hpGainForLevelUp(c);
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8 md:px-6 md:py-12 gap-6 md:gap-8 relative overflow-hidden animate-fade-in-slow">
-      <ForgeBackdrop />
-      <div className="relative z-10 w-full max-w-3xl flex flex-col gap-6">
-        <div className="text-center animate-scale-in">
-          <div className="font-narrative text-[var(--color-accent-amber)] text-sm italic tracking-wide mb-3">
-            {t('ui.level.soulTempers')}
-          </div>
-          <h1
-            className="font-display text-2xl md:text-4xl text-[var(--color-accent-amber)] tracking-wide"
-            style={{
-              textShadow:
-                '0 0 28px rgba(244,167,66,0.7), 0 0 12px rgba(244,167,66,0.9), 0 3px 0 rgba(0,0,0,0.9)',
-            }}
-          >
-            ◆ {t('ui.level.levelN', { n: nextLevel })} ◆
-          </h1>
-          <div className="text-[var(--color-text-secondary)] text-xs mt-3 tracking-wide">
-            {c.name} · {tc('classes', cls.id, 'name', cls.name)}
-          </div>
+    <Stage
+      wide
+      scene={scene}
+      look={spot.x + (spot.flip ? -10 : 10)}
+      cast={<SceneActor id={`hero-${c.classId}`} label={tc('classes', cls.id, 'name', cls.name)} x={spot.x} y={spot.y} flip={spot.flip} className="level-glow" />}
+      title={t('ui.level.title', { n: level })}
+      kicker={c.name}
+      bar={
+        <span className="chip" title={t('ui.map.hpTitle')}>
+          <Icon name="hp" />
+          {c.hp.max} → {c.hp.max + gain}
+        </span>
+      }
+      actions={
+        <Button variant="primary" size="lg" onClick={confirm} disabled={todo !== null}>
+          {todo ?? t('ui.common.continue')}
+        </Button>
+      }
+    >
+      <section className="flex flex-col gap-2.5">
+        <h2 className="section-title">{t('ui.level.newFeatures')}</h2>
+        <div className="card items-center">
+          <Icon name="hp" size={48} />
+          <div className="card-title">{t('ui.level.hpGain', { n: gain })}</div>
         </div>
-
-        <Panel title={t('ui.level.body')}>
-          <div className="flex items-baseline gap-4 flex-wrap">
-            <div className="text-[var(--color-text-secondary)] text-sm">{t('ui.level.maxHp')}</div>
-            <div className="font-display text-[var(--color-text-primary)] text-lg">
-              {c.hp.max}{' '}
-              <span className="text-[var(--color-accent-amber)]">→ {c.hp.max + hpDelta}</span>
-            </div>
-            <div
-              key={`hp-${nextLevel}`}
-              className="font-display text-base animate-pop-in"
-              style={{
-                color: 'var(--color-dmg-heal)',
-                textShadow: '0 0 14px rgba(111,217,84,0.5)',
-              }}
-            >
-              {t('ui.level.hpGain', { n: hpDelta })}
+        {features.map(({ f, key }) => (
+          <div key={f.id} className="card">
+            <Icon name="level" size={48} />
+            <div>
+              <div className="card-title">{tc('classes', key, 'name', f.name)}</div>
+              <p className="card-text">{tc('classes', key, 'description', f.description)}</p>
             </div>
           </div>
-        </Panel>
+        ))}
+      </section>
 
-        {features.length > 0 && (
-          <Panel title={t('ui.level.newFeatures')} tone="glow" className="animate-scale-in">
-            <ul className="flex flex-col gap-3">
-              {features.map(({ f, tcId }) => (
-                <li key={f.id} className="border-l-2 border-[var(--color-accent-amber)] pl-3">
-                  <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
-                    {stripDiacritics(tc('classes', tcId, 'name', f.name))}
-                  </div>
-                  <div className="text-[var(--color-text-secondary)] text-sm leading-relaxed mt-1.5">
-                    {tc('classes', tcId, 'description', f.description)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
+      {paths.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="section-title">{t('ui.level.pathTitle')}</h2>
+          <p className="card-note">{t(mixedPaths ? 'ui.level.pathMixed' : 'ui.level.pathHint')}</p>
+          <div className="shelf">
+            {paths.map((sub) => {
+              const key = `${cls.id}.${sub.id}`;
+              const color = archetypeAccent(sub.bottomLine.archetype);
+              const on = pathId === sub.id;
+              return (
+                <button key={sub.id} type="button" className="card card-pick flex-col gap-2" aria-pressed={on} title={tc('classes', key, 'description', sub.description)} onClick={() => setPathId(sub.id)}>
+                  <span className="card-title">{tc('classes', key, 'name', sub.name)}</span>
+                  <span className="path-tag" style={{ color }}>{tc('classes', key, 'archetype', sub.bottomLine.archetype)}</span>
+                  {sub.bottomLine.levers.map((lever, i) => (
+                    <span key={i} className="card-text">
+                      <Numbers text={tc('classes', key, `lever${i}`, lever)} color={color} />
+                    </span>
+                  ))}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-        {isAsiLevel && (
-          <Panel title={t('ui.level.asiTitle')} tone="warm">
-            <div className="text-[var(--color-text-dim)] text-xs mb-3 tracking-wide">
-              {t('ui.level.asiHint', { spent: pointsSpent, budget: ASI_POINT_BUDGET })}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {ABILITY_ORDER.map((ab) => {
-                const base = c.baseAbilityScores[ab];
-                const planned = asiPlan[ab] ?? 0;
-                const finalEffective = eff[ab] + planned;
-                const nextStepCost = eff[ab] + planned >= 18 ? 2 : 1;
-                const canIncrement =
-                  planned < 2 &&
-                  eff[ab] + planned < ABILITY_SCORE_CAP &&
-                  pointsSpent + nextStepCost <= ASI_POINT_BUDGET;
-                return (
-                  <div
-                    key={ab}
-                    className="flex items-center justify-between border border-[var(--color-border-dim)] bg-[var(--color-bg-elevated)] px-3 py-2"
-                  >
-                    <div>
-                      <div className="font-display text-[var(--color-accent-amber)] text-[14px] uppercase tracking-wide">
-                        {t(`ui.level.ability.${ab}`)}
-                      </div>
-                      <div className="text-[var(--color-text-dim)] text-xs mt-1 font-mono tabular-nums">
-                        {base} → {finalEffective}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => bump(ab, -1)}
-                        disabled={planned === 0}
-                        className="!px-2 !py-0.5"
-                      >
-                        −
-                      </Button>
-                      <div className="w-7 text-center font-display text-[var(--color-accent-amber)] text-sm">
-                        +{planned}
-                      </div>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => bump(ab, +1)}
-                        disabled={!canIncrement}
-                        className="!px-2 !py-0.5"
-                      >
-                        +
-                      </Button>
+      {isAsi && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="section-title">{t('ui.level.asiTitle')}</h2>
+          <p className="card-note">{t('ui.level.asiHint')}</p>
+          <div className="shelf">
+            {ABILITY_NAMES.map((ab) => {
+              const planned = plan[ab] ?? 0;
+              const next = scores[ab] + planned;
+              const mod = abilityModifier(next);
+              const better = mod > abilityModifier(scores[ab]);
+              const name = t(`ui.level.ability.${ab}`);
+              return (
+                <div key={ab} role="group" aria-label={name} className={`card items-center ${planned ? 'card-gold' : ''}`}>
+                  <div className="flex-1">
+                    <div className="card-title">{name}</div>
+                    <div className="card-text tabular-nums">
+                      {planned ? `${scores[ab]} → ${next}` : next}
+                      <span className={better ? 'quirk-boon font-bold' : 'text-[var(--color-text-secondary)]'}> ({formatModifier(mod)})</span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </Panel>
-        )}
+                  <Button size="sm" aria-label={t('ui.level.lower', { name })} onClick={() => setPlan(raised(ab, -1))} disabled={planned === 0}>
+                    −
+                  </Button>
+                  <Button size="sm" variant="primary" aria-label={t('ui.level.raise', { name })} onClick={() => setPlan(raised(ab, 1))} disabled={!canRaise(ab)}>
+                    +
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-        {needsArchetypePick && (
-          <Panel
-            title={t('ui.level.archetypeTitle', { n: pickedArchetypeId ? 1 : 0 })}
-            tone="glow"
-          >
-            <div className="text-[var(--color-text-dim)] text-xs mb-3 tracking-wide">
-              {t('ui.level.archetypeHint')}
-            </div>
-            {crossLeanFork && (
-              <div
-                className="text-center font-narrative italic text-sm mb-3 text-[var(--color-accent-amber)]"
-                style={{ textShadow: '0 0 12px rgba(244,167,66,0.45)' }}
-              >
-                {t('ui.level.leanContrast')}
-              </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {cls.subclasses.map((sub) => {
-                const selected = pickedArchetypeId === sub.id;
-                const accent = archetypeAccent(sub.bottomLine.archetype);
-                const feat = sub.featuresByLevel[String(cls.subclassLevel)]?.[0];
-                return (
-                  <button
-                    key={sub.id}
-                    onClick={() => setPickedArchetypeId(selected ? null : sub.id)}
-                    className={`flex flex-col text-left px-3 py-2 border text-sm transition-all hover:brightness-110 ${
-                      selected
-                        ? 'bg-[var(--color-bg-panel-hover)] text-[var(--color-text-primary)]'
-                        : 'bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)]'
-                    }`}
-                    style={{
-                      borderColor: selected ? accent : `${accent}66`,
-                      boxShadow: selected
-                        ? `0 0 14px ${accent}40, inset 0 0 22px ${accent}14`
-                        : undefined,
-                    }}
-                  >
-                    <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
-                      {stripDiacritics(tc('classes', `${cls.id}.${sub.id}`, 'name', sub.name))}
-                    </div>
-                    {feat && (
-                      <div className="text-[var(--color-text-secondary)] text-xs mt-1.5 leading-relaxed normal-case tracking-normal">
-                        {tc('classes', `${cls.id}.${sub.id}.${feat.id}`, 'description', feat.description)}
-                      </div>
-                    )}
-                    <div className="text-[var(--color-text-dim)] text-[15px] mt-1.5 italic normal-case tracking-normal">
-                      {tc('classes', `${cls.id}.${sub.id}`, 'description', sub.description)}
-                    </div>
-                    <SchoolBottomLine classId={cls.id} sub={sub} />
-                  </button>
-                );
-              })}
-            </div>
-          </Panel>
-        )}
-
-        {needsSpellPick && (
-          <Panel
-            title={t('ui.level.spellTitle', { n: pickedSpellId ? 1 : 0 })}
-            tone="warm"
-          >
-            <div className="text-[var(--color-text-dim)] text-xs mb-3 tracking-wide">
-              {spellLearnTier !== null && t('ui.level.slotOpens', { n: spellLearnTier })}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {availableSpells.map((sp) => {
-                const selected = pickedSpellId === sp.id;
-                return (
-                  <button
-                    key={sp.id}
-                    onClick={() => setPickedSpellId(selected ? null : sp.id)}
-                    className={`flex flex-col text-left px-3 py-2 border text-sm transition-colors ${
-                      selected
-                        ? 'border-[var(--color-accent-amber)] bg-[var(--color-bg-panel-hover)] text-[var(--color-text-primary)]'
-                        : 'border-[var(--color-border-dim)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-warm)]'
-                    }`}
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div className="font-display text-[var(--color-text-primary)] text-[15px] uppercase tracking-wide">
-                        {stripDiacritics(tc('spells', sp.id, 'name', sp.name))}
-                      </div>
-                      <div className="text-[var(--color-text-dim)] text-[14px] tracking-wide">
-                        L{sp.level} · {t(`ui.level.school.${sp.school}`)}
-                      </div>
-                    </div>
-                    <div className="text-[var(--color-text-dim)] text-[15px] mt-1 normal-case tracking-normal">
-                      {spellScopeLabel(sp.target)}
-                      {sp.damageType ? ` · ${localizedDamageType(sp.damageType)}` : ''}
-                    </div>
-                    <div className="text-[var(--color-text-secondary)] text-xs mt-1.5 leading-relaxed normal-case tracking-normal">
-                      {tc('spells', sp.id, 'description', sp.description)}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </Panel>
-        )}
-
-        <div className="flex justify-center mt-2">
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={handleContinue}
-            disabled={!asiValid || !spellValid || !archetypeValid}
-          >
-            {!archetypeValid
-              ? t('ui.level.chooseArchetype')
-              : isAsiLevel && !asiValid
-              ? t(
-                  ASI_POINT_BUDGET - pointsSpent === 1
-                    ? 'ui.level.placePoint'
-                    : 'ui.level.placePoints',
-                  { n: ASI_POINT_BUDGET - pointsSpent },
-                )
-              : !spellValid
-                ? t('ui.level.pickSpell')
-                : t('ui.level.continueArrow')}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ForgeBackdrop() {
-  return (
-    <div className="absolute inset-0 [background:radial-gradient(ellipse_at_center,#1a0e0a_0%,#0a0604_100%)]">
-      <svg
-        viewBox="0 0 800 600"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 w-full h-full"
-      >
-        <defs>
-          <radialGradient id="forge-glow" cx="0.5" cy="0.7" r="0.5">
-            <stop offset="0%" stopColor="#f4a742" stopOpacity="0.7" />
-            <stop offset="40%" stopColor="#c1542a" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#c1542a" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect x="0" y="0" width="800" height="600" fill="#0a0604" />
-        <rect x="200" y="300" width="400" height="300" fill="url(#forge-glow)" />
-        <g fill="#1a0e08" opacity="0.85">
-          <rect x="0" y="520" width="800" height="80" />
-        </g>
-        <g fill="#2a1814" stroke="#0a0604" strokeWidth="1">
-          <rect x="320" y="440" width="160" height="80" />
-          <rect x="300" y="430" width="200" height="14" />
-        </g>
-        <g fill="#ffd76a">
-          <circle cx="400" cy="450" r="18" opacity="0.95" />
-          <circle cx="400" cy="450" r="32" opacity="0.45" />
-        </g>
-      </svg>
-      <div className="absolute inset-0 [background:radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.7)_100%)] pointer-events-none" />
-    </div>
+      {spells.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="section-title">{t('ui.level.spellTitle', { n: spellTier! })}</h2>
+          <div className="shelf">
+            {spells.map((sp) => (
+              <button key={sp.id} type="button" className="card card-pick" aria-pressed={spellId === sp.id} onClick={() => setSpellId(sp.id)}>
+                <Icon name={sp.damageType ?? 'spells'} size={48} />
+                <span className="flex flex-col gap-1">
+                  <span className="card-title">{tc('spells', sp.id, 'name', sp.name)}</span>
+                  <span className="card-note">
+                    {t(sp.target === 'area' ? 'ui.combat.hitsAll' : sp.target === 'single' ? 'ui.combat.hitsOne' : 'ui.combat.selfOnly')}
+                    {sp.damageType && `, ${localizedDamageType(sp.damageType)}`}
+                  </span>
+                  <span className="card-text">{tc('spells', sp.id, 'description', sp.description)}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </Stage>
   );
 }

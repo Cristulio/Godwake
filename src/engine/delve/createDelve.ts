@@ -1,5 +1,4 @@
 import type { DelveState, RoomSpec } from '../../types/delve';
-import { t, getLocalized } from '../../i18n';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from './constants';
 import { createRng, randomSeed } from '../dice/rng';
 import { clampAscension, ascensionEliteVariants, ascensionDungeonTwists } from './ascension';
@@ -1779,6 +1778,25 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
  */
 export { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS };
 
+export interface MonsterHome {
+  chapter: number;
+  kind: 'combat' | 'elite' | 'boss';
+}
+
+/** The first chapter each creature shows up in, and in which kind of room. */
+export function monsterHomes(): Map<string, MonsterHome> {
+  const homes = new Map<string, MonsterHome>();
+  const add = (id: string, home: MonsterHome) => {
+    if (!homes.has(id)) homes.set(id, home);
+  };
+  for (const { chapter, pools, bossDefId } of GODWAKE_CHAPTERS) {
+    add(bossDefId, { chapter, kind: 'boss' });
+    for (const e of [...pools.warmup, ...pools.earlyMid, ...pools.mid]) for (const m of e.monsters) add(m.defId, { chapter, kind: 'combat' });
+    for (const e of pools.elite) for (const m of e.monsters) add(m.defId, { chapter, kind: 'elite' });
+  }
+  return homes;
+}
+
 const GODWAKE_CAMPS: RoomFlavor[] = [
   {
     title: 'A Roadside Fire',
@@ -1960,23 +1978,4 @@ export function reachableRooms(state: DelveState, room: RoomSpec): RoomSpec[] {
  */
 export function chapterMapNodes(state: DelveState, chapter: number): RoomSpec[] {
   return state.rooms.filter((r) => r.chapter === chapter && r.kind !== 'camp');
-}
-
-/**
- * Breadcrumb label naming a chapter by its number and title, e.g.
- * "Chapter 1 — Karzok's Hall". A chapter's name is the title of its boss room
- * — there is no separate name. Reads as a chapter title rather than a heading
- * ("toward …") so it stays true at the post-boss camp seam too. Falls back to
- * the bare number when the boss node can't be resolved. Shared by the route
- * map and the in-delve room header so every screen names the chapter alike.
- */
-export function chapterLabel(state: DelveState, chapter: number): string {
-  const bossTitle = state.rooms.find(
-    (r) => r.chapter === chapter && r.kind === 'boss',
-  )?.title;
-  if (!bossTitle) return t('scenes.chapterBare', { n: chapter });
-  // The chapter name is its boss room's title; the data lane overlays it in
-  // es/chapters.json keyed by chapter number (field 'name'), English until then.
-  const name = getLocalized('chapters', String(chapter), 'name', bossTitle);
-  return t('scenes.chapter', { n: chapter, name });
 }

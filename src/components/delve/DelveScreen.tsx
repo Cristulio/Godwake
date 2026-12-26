@@ -1,6 +1,4 @@
 import { useEffect, useRef } from 'react';
-import type { Character } from '../../types/character';
-import type { DelveState } from '../../types/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { currentRoom } from '../../engine/delve';
 import { createCombat } from '../../engine/combat';
@@ -19,17 +17,11 @@ import { ShopRoom } from './ShopRoom';
 import { EliteRoom } from './EliteRoom';
 import { DelveMap } from './DelveMap';
 import { DelveSummary } from './DelveSummary';
-import { PostmortemModal } from './PostmortemModal';
-import { RoomHeader } from './RoomHeader';
+import { DeathScreen } from './DeathScreen';
 import { Button } from '../ui/Button';
-import { Panel } from '../ui/Panel';
 import { useT } from '../../i18n/useT';
 
 export function DelveScreen() {
-  return <DelveScreenBody />;
-}
-
-function DelveScreenBody() {
   const { t, tc, lr } = useT();
   const character = useGameStore((s) => s.character);
   const delve = useGameStore((s) => s.delve);
@@ -119,26 +111,11 @@ function DelveScreenBody() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, taunt]);
 
-  if (!character) {
+  if (!character || !delve) {
     return (
-      <div className="p-8 text-[var(--color-text-primary)]">
-        <p>{t('delve.screen.noCharacter')}</p>
-        <Button onClick={goToHub}>{t('delve.screen.hub')}</Button>
-      </div>
-    );
-  }
-
-  if (!delve) {
-    return (
-      <div className="min-h-screen p-6 max-w-3xl mx-auto flex flex-col gap-4">
-        <Panel>
-          <p className="text-[var(--color-text-secondary)] text-sm">
-            {t('delve.screen.noDelve')}
-          </p>
-          <div className="mt-3">
-            <Button onClick={goToHub}>{t('delve.screen.returnToTown')}</Button>
-          </div>
-        </Panel>
+      <div className="h-dvh grid place-content-center justify-items-center gap-4">
+        <p className="card-text">{t('delve.screen.noDelve')}</p>
+        <Button onClick={goToHub}>{t('hub.backWakeford')}</Button>
       </div>
     );
   }
@@ -154,19 +131,20 @@ function DelveScreenBody() {
     );
   }
   if (delve.phase === 'failed') {
-    // Postmortem precedes the summary: show what killed the player, then the
-    // standard "You Have Fallen" totals, then the reincarnation reveal. The
-    // postmortem is cleared when the player advances past it.
+    // A death in a fight shows what did it. The Voice only speaks once the
+    // player has read that and gone on.
     if (postmortem) {
       return (
-        <PostmortemModal
+        <DeathScreen
           postmortem={postmortem}
-          onReincarnate={() => {
-            useGameStore.getState().clearPostmortem();
-            useGameStore.getState().goToReincarnation();
+          onWake={() => {
+            const game = useGameStore.getState();
+            game.clearPostmortem();
+            game.goToReincarnation();
+            game.showTaunt('irenicus', 'death');
           }}
           onViewBestiary={() => {
-            // The bestiary detour forgoes the reincarnation reveal, so SETTLE the
+            // The bestiary detour forgoes the rebirth, so SETTLE the
             // death first: the soul already reincarnated in failDelve; finishDelve
             // banks the run (chapter high-water, achievements) and clears the
             // delve. Without this, codex → "back to hub" leaves a lingering
@@ -184,9 +162,6 @@ function DelveScreenBody() {
         delve={delve}
         outcome="failed"
         onReturn={() => {
-          // Route through the Reincarnation Reveal — the dramatic moment where
-          // the new quirks roll in over the painted Druid Grove. The reveal
-          // itself calls finishDelve() to land back at Wakeford.
           useGameStore.getState().goToReincarnation();
         }}
       />
@@ -214,16 +189,13 @@ function DelveScreenBody() {
     const isBossRoom = room.kind === 'boss';
     const isEliteRoom = room.kind === 'elite';
     return (
-      <div className="flex flex-col">
-        <div className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-4">
-          <RoomHeader delve={delve} blessingIds={character.blessings} quirkIds={character.quirks} />
-        </div>
         <CombatScreen
           character={character}
           state={combat}
           scene={isBossRoom ? 'boss' : isEliteRoom ? 'elite' : 'combat'}
           chapter={room.chapter ?? 0}
-          roomTitle={lr(room.chapter, room.title).toUpperCase()}
+          twistId={room.twistId}
+          roomTitle={lr(room.chapter, room.title)}
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
           onAbandon={() => useGameStore.getState().abandonDelve()}
           onCombatResolved={(outcome) => {
@@ -231,12 +203,10 @@ function DelveScreenBody() {
               resolveRoomVictory(room);
             } else {
               setCombat(null);
-              useGameStore.getState().showTaunt('irenicus', 'death');
               failDelve();
             }
           }}
         />
-      </div>
     );
   }
 
@@ -244,10 +214,7 @@ function DelveScreenBody() {
   // the player engages (Fight) or takes the gold and advances past the node.
   if (room.kind === 'elite' && !delve.eliteEngaged) {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <DelveTopBar delve={delve} character={character} />
-        <EliteRoom room={room} />
-      </div>
+      <EliteRoom key={room.id} room={room} />
     );
   }
 
@@ -265,45 +232,32 @@ function DelveScreenBody() {
 
   if (room.kind === 'rest') {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <DelveTopBar delve={delve} character={character} />
-        <RestRoom room={room} onContinue={() => advanceRoom()} />
-      </div>
+      <RestRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
     );
   }
 
   if (room.kind === 'treasure') {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <DelveTopBar delve={delve} character={character} />
-        <TreasureRoom room={room} onContinue={() => advanceRoom()} />
-      </div>
+      <TreasureRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
     );
   }
 
   if (room.kind === 'shrine') {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <DelveTopBar delve={delve} character={character} />
-        <ShrineRoom room={room} onContinue={() => advanceRoom()} />
-      </div>
+      <ShrineRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
     );
   }
 
   if (room.kind === 'shop') {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <DelveTopBar delve={delve} character={character} />
-        <ShopRoom room={room} onContinue={() => advanceRoom()} />
-      </div>
+      <ShopRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
     );
   }
 
   if (room.kind === 'event') {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <DelveTopBar delve={delve} character={character} />
-        <EventRoom
+      <EventRoom
+          key={room.id}
           room={room}
           onContinue={() => advanceRoom()}
           onAmbush={(monsterDefIds) => {
@@ -316,9 +270,8 @@ function DelveScreenBody() {
               const def = getMonster(defId);
               const idx = seen[defId] ?? 0;
               seen[defId] = idx + 1;
-              const displayName = totals[defId] > 1
-                ? `${def.name} ${String.fromCharCode(65 + idx)}`
-                : def.name;
+              const name = tc('monsters', defId, 'name', def.name);
+              const displayName = totals[defId] > 1 ? `${name} ${String.fromCharCode(65 + idx)}` : name;
               return { def, displayName };
             });
             const newCombat = createCombat({
@@ -334,52 +287,14 @@ function DelveScreenBody() {
             for (const id of monsterDefIds) discover(id);
           }}
         />
-      </div>
     );
   }
 
   if (room.kind === 'camp') {
     return (
-      <div key={room.id} className="animate-room-enter">
-        <div className="max-w-3xl w-full mx-auto px-4 md:px-6 pt-4">
-          <RoomHeader delve={delve} blessingIds={character.blessings} quirkIds={character.quirks} />
-        </div>
-        <CampRoom
-          room={room}
-          onPressSouth={() => advanceRoom()}
-        />
-      </div>
+      <CampRoom key={room.id} room={room} onPressSouth={() => advanceRoom()} />
     );
   }
 
   return null;
 }
-
-/**
- * Header for the safe (non-combat) rooms: the room status line plus a Pack
- * button so weapons bought at camp or found on the road can be equipped
- * mid-delve. Returns to the same room (the delve is untouched). Not rendered
- * during combat — no rummaging mid-fight.
- */
-function DelveTopBar({
-  delve,
-  character,
-}: {
-  delve: DelveState;
-  character: Character;
-}) {
-  const { t } = useT();
-  const goToInventory = useGameStore((s) => s.goToInventory);
-  return (
-    <div className="max-w-3xl w-full mx-auto px-4 md:px-6 pt-4">
-      <RoomHeader delve={delve} blessingIds={character.blessings} quirkIds={character.quirks} />
-      <div className="flex justify-end mt-2">
-        <Button variant="ghost" onClick={goToInventory}>
-          {t('delve.common.openPack')}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-

@@ -1,7 +1,6 @@
 import {
   EventTemplateSchema,
   type EventTemplate,
-  type IllustrationCategory,
 } from '../schemas/event';
 import type { Character } from '../types/character';
 import { combatLean } from '../engine/character/combatLean';
@@ -45,11 +44,6 @@ export interface BossIntelCard {
   walkPastResolution: string;
   /** Coin cost of the paid edge. Set via {@link bossIntelCoinCost}: 25 / 60 / 105 / 160. */
   coinCost: number;
-  /**
-   * Optional bespoke illustration override. Unset cards fall back to the
-   * chapter's region illustration (the representative-set default).
-   */
-  illustration?: IllustrationCategory;
 }
 
 /**
@@ -308,7 +302,6 @@ export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
     id: intelEventIdFor(card.bossDefId),
     title: card.roomTitle,
     flavor: card.roomFlavor,
-    illustration: card.illustration,
     choices: [
       {
         id: 'find-weak-spot',

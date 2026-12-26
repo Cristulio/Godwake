@@ -1,7 +1,5 @@
 import type { Item, RolledItem } from '../../schemas/item';
 import type { Rarity } from '../../schemas/ids';
-import { getAffix } from '../../content/items';
-import { getSetPiece, getGearSet } from '../../content/sets';
 import { weaponStatRequirement } from '../../engine/character/equip';
 import { GEAR_RARITY_COLOR } from './rarity';
 import {
@@ -11,10 +9,8 @@ import {
   dndRarityLabel,
   localizedDamageType,
   weaponPropertyLabel,
-  twoHandedPremiumLine,
-  twoHandedScaledTag,
 } from './itemDisplay';
-import { affixRelevanceById } from './affixRelevance';
+import { ItemLines } from './ItemLines';
 import { useGameStore } from '../../stores/gameStore';
 import { useT } from '../../i18n/useT';
 
@@ -50,91 +46,45 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
   return (
     <div
       role="tooltip"
-      className="w-64 max-w-[calc(100vw-1.5rem)] bg-[var(--color-bg-panel)] border-2 p-3 shadow-[0_4px_16px_rgba(0,0,0,0.6)] pointer-events-none select-none"
+      className="w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-bg-panel)] border-2 p-3 shadow-[0_4px_16px_rgba(0,0,0,0.6)] pointer-events-none select-none"
       style={{ borderColor }}
     >
-      <div className="text-[var(--color-text-primary)] font-bold tracking-wide text-sm leading-tight">
+      <div className="text-[var(--color-text-primary)] font-display text-[21px] leading-tight">
         {displayName}
       </div>
       <div
-        className="text-[14px] tracking-wide mt-0.5"
+        className="text-[16px] tracking-wide mt-0.5"
         style={{ color: isRolled ? GEAR_RARITY_COLOR[rolled.rarity] : RARITY_COLOR[item.rarity] }}
       >
         {itemKindLabel(item)} · {isRolled ? gearRarityLabel(rolled.rarity) : dndRarityLabel(item.rarity)}
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[15px] font-mono">
+      <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[16px]">
         {renderStats(item, t, rolledCost, rolled)}
       </div>
 
-      {isRolled && rolled.rarity === 'set' && (() => {
-        const piece = getSetPiece(item.id);
-        if (!piece) return null;
-        return (
-          <div className="mt-2 pt-2 border-t border-[var(--color-border-dim)] space-y-0.5">
-            <div className="text-[14px] leading-snug" style={{ color: GEAR_RARITY_COLOR.set }}>
-              ◆ {tc('setGear', item.id, 'effect', piece.effectLine)}
-            </div>
-            <div className="text-[13px] tracking-wide" style={{ color: GEAR_RARITY_COLOR.set }}>
-              {tc('setGear', piece.setId, 'name', getGearSet(piece.setId)?.name ?? '')}
-            </div>
-          </div>
-        );
-      })()}
-
-      {isRolled && rolled.affixes.length > 0 && (
-        <div className="mt-2 pt-2 border-t border-[var(--color-border-dim)] space-y-0.5">
-          {rolled.affixes.map((id) => {
-            let effect = id;
-            try {
-              effect = tc('items', id, 'effect', getAffix(id).effect);
-            } catch {
-              /* unknown affix id — show the raw id */
-            }
-            const rel = affixRelevanceById(id, character);
-            const scaled = twoHandedScaledTag(id, item);
-            return (
-              <div
-                key={id}
-                className="text-[14px] leading-snug"
-                style={{ color: GEAR_RARITY_COLOR[rolled.rarity], opacity: rel.relevant ? 1 : 0.4 }}
-              >
-                ◆ {effect}
-                {scaled && (
-                  <span className="ml-1 font-mono not-italic text-[var(--color-accent-amber)]">→ {scaled}</span>
-                )}
-                {rel.tag && (
-                  <span className="ml-1 not-italic text-[13px] tracking-wide text-[var(--color-text-dim)]">
-                    ({rel.tag})
-                  </span>
-                )}
-              </div>
-            );
-          })}
-          {twoHandedPremiumLine(item, rolled) && (
-            <div className="text-[14px] leading-snug text-[var(--color-accent-amber)]">
-              ◆ {twoHandedPremiumLine(item, rolled)}
-            </div>
-          )}
+      {rolled && (
+        <div className="mt-2 pt-2 border-t border-[var(--color-border-dim)]">
+          <ItemLines itemRef={{ itemId: item.id, rolled }} character={character} />
         </div>
       )}
 
       {equipWarning && (
         <div className="mt-2 pt-2 border-t border-[var(--color-border-dim)]">
-          <div className="text-[14px] leading-snug text-[var(--color-accent-amber)]">
-            ⚠ {equipWarning}
+          <div className="text-[16px] leading-snug text-[var(--color-accent-amber)]">
+            {equipWarning}
           </div>
         </div>
       )}
 
       {item.description && (
-        <p className="text-[var(--color-text-secondary)] text-xs italic mt-2 leading-snug">
+        <p className="text-[var(--color-text-secondary)] text-[16px] mt-2 leading-snug">
           {tc('items', item.id, 'description', item.description)}
         </p>
       )}
 
       {hint && (
-        <div className="text-[var(--color-accent-amber)] text-[14px] tracking-wide mt-2 pt-2 border-t border-[var(--color-border-dim)]">
+        <div className="text-[var(--color-accent-amber)] text-[16px] tracking-wide mt-2 pt-2 border-t border-[var(--color-border-dim)]">
           {hint}
         </div>
       )}
@@ -149,7 +99,6 @@ function renderStats(item: Item, t: TFn, rolledCost?: number, rolled?: RolledIte
   if (item.kind === 'weapon') {
     rows.push([t('screens.itemTooltip.stat.damage'), `${item.damage}${plus} ${localizedDamageType(item.damageType)}`]);
     if (item.versatileDamage) rows.push([t('screens.itemTooltip.stat.versatile'), `${item.versatileDamage}${plus}`]);
-    if (enh > 0) rows.push([t('screens.itemTooltip.stat.enhancement'), t('screens.itemTooltip.hitDmg', { n: enh })]);
     if (item.range) rows.push([t('screens.itemTooltip.stat.range'), t('screens.itemTooltip.ft', { a: item.range[0], b: item.range[1] })]);
     const displayProps = item.properties.filter((p) => p !== 'special');
     if (displayProps.length > 0) {
@@ -167,7 +116,6 @@ function renderStats(item: Item, t: TFn, rolledCost?: number, rolled?: RolledIte
       rows.push([t('screens.itemTooltip.stat.armour'), t('screens.itemTooltip.orbNoAc')]);
     } else {
       rows.push([t('screens.itemTooltip.stat.baseAc'), String(item.baseAC + enh)]);
-      if (enh > 0) rows.push([t('screens.itemTooltip.stat.enhancement'), t('screens.itemTooltip.enhAc', { n: enh })]);
     }
     if (item.strRequirement) rows.push([t('screens.itemTooltip.stat.strReq'), String(item.strRequirement)]);
   } else if (item.kind === 'consumable') {

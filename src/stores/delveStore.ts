@@ -885,7 +885,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // at the transition (not deferred), so it's the active dialogue before the
     // next room mounts — DelveScreen then holds that room's fight behind it.
     const d = get().delve;
-    if (d && d.roomsCleared === 0) {
+    if (d?.roomsCleared === 1 && room?.kind !== 'boss') {
       useScreenStore.getState().showTaunt('imoen', 'first-blood');
     }
     // Velnaris taunts after a boss clear.

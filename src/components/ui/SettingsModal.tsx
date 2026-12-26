@@ -427,7 +427,7 @@ function SlotRow({ slot, meta, canSave, onSave, onLoad, onDelete, onExport, onIm
         {meta ? (
           <>
             <div className="text-[var(--color-text-primary)] text-sm">
-              {meta.characterName}{meta.characterLevel ? ` · L${meta.characterLevel}` : ''} · {meta.location}
+              {t('ui.title.saveSummary', { name: meta.characterName, level: meta.characterLevel })}
             </div>
             <div className="text-[var(--color-text-muted)] text-[14px] font-mono">
               {formatRelative(meta.savedAt, t)}

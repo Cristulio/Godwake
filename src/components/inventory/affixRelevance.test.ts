@@ -10,13 +10,13 @@ describe('affixRelevanceById', () => {
   it('dims a weapon-damage affix for a caster (the owner-reported pain)', () => {
     const rel = affixRelevanceById('cruel', wizard); // damageBonus
     expect(rel.relevant).toBe(false);
-    expect(rel.tag).toMatch(/weapon only/i);
+    expect(rel.tag).toMatch(/spells don't use/i);
   });
 
   it('dims a spell affix for a martial', () => {
     const rel = affixRelevanceById('arcane', fighter); // spellDcBonus
     expect(rel.relevant).toBe(false);
-    expect(rel.tag).toMatch(/spell only/i);
+    expect(rel.tag).toMatch(/only help spells/i);
   });
 
   it('keeps a spell-save-DC affix bright for a caster', () => {
@@ -71,7 +71,7 @@ describe('enhancementRelevanceFor', () => {
   it('dims a weapon +N for a caster', () => {
     const rel = enhancementRelevanceFor('weapon', wizard);
     expect(rel.relevant).toBe(false);
-    expect(rel.tag).toMatch(/weapon only/i);
+    expect(rel.tag).toMatch(/spells don't use/i);
   });
 
   it('keeps a weapon +N bright for a martial', () => {

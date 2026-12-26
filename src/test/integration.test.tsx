@@ -47,7 +47,7 @@ describe('integration — title screen + routing', () => {
 
   it('renders Godwake title + New Game button', () => {
     render(<App />);
-    expect(screen.getByText(/godwake/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /godwake/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /new game/i })).toBeInTheDocument();
   });
 
@@ -85,11 +85,8 @@ describe('integration — character creation → first delve via store', () => {
   it('renders the standalone CharacterCreationScreen (bypassing lazy)', () => {
     useGameStore.setState({ character: null });
     render(<CharacterCreationScreen />);
-    // Selection model: a single "CHOOSE A SOUL" screen with one card per
-    // playable class and a confirm that's gated until a soul is picked.
-    expect(screen.getByRole('heading', { name: /choose a soul/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sir brick/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /choose a soul/i })).toBeDisabled();
+    expect(screen.getByRole('heading', { name: /choose your hero/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /begin as sir brick/i })).toBeEnabled();
   });
 });
 

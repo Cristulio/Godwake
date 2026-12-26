@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getAchievement } from '../../content/achievements';
+import { Icon } from '../ui/Icon';
 import { useT } from '../../i18n/useT';
 
 interface AchievementToastProps {
@@ -11,15 +12,7 @@ interface AchievementToastProps {
 const DISPLAY_MS = 3800;
 const FADE_MS = 280;
 
-/**
- * The unlock "sign" — a transient, NON-blocking banner that drops in at the top
- * of the screen when an achievement is earned, then fades itself away. It never
- * holds input (unlike the soul-voice / tutorial modals): it sits above whatever
- * screen is up and clears on its own timer, or early on tap. The positive chime
- * is played once per batch by engine/achievements/check.ts, so it isn't replayed
- * here. Keyed on `id` by the parent so each queued unlock remounts with a fresh
- * timer.
- */
+/** A deed just done, shown over whatever's on screen without stopping it. Goes away by itself, or on a click. */
 export function AchievementToast({ id, onDismiss }: AchievementToastProps) {
   const { t, tc } = useT();
   const achievement = getAchievement(id);
@@ -36,46 +29,13 @@ export function AchievementToast({ id, onDismiss }: AchievementToastProps) {
 
   if (!achievement) return null;
 
-  const name = tc('achievements', achievement.id, 'name', achievement.name);
-  const categoryLabel = t(`screens.achievements.categories.${achievement.category}`);
-
   return (
-    <div
-      className="fixed inset-x-0 top-0 z-[60] flex justify-end px-4 pt-16 pointer-events-none"
-      role="status"
-      aria-live="polite"
-    >
-      <button
-        type="button"
-        onClick={onDismiss}
-        className={`pointer-events-auto max-w-md w-full text-left border-2 border-[var(--color-accent-gold)] px-4 py-3 shadow-[0_0_28px_rgba(244,167,66,0.5)] transition-all duration-300 ${
-          leaving ? 'opacity-0 -translate-y-3' : 'opacity-100 translate-y-0 animate-fade-in'
-        }`}
-        style={{
-          background: 'linear-gradient(135deg, #1f1708 0%, #2c1f0a 55%, #1a1305 100%)',
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <span
-            className="text-2xl text-[var(--color-accent-gold)] shrink-0"
-            style={{ textShadow: '0 0 12px rgba(244,167,66,0.8)' }}
-            aria-hidden
-          >
-            ◆
-          </span>
-          <div className="min-w-0">
-            <div className="font-display text-[13px] uppercase tracking-wide text-[var(--color-accent-amber)]">
-              {t('screens.achievements.toastTitle')}
-            </div>
-            <div className="text-[var(--color-text-primary)] text-sm font-bold truncate">
-              {name}
-            </div>
-            <div className="text-[var(--color-text-dim)] text-[13px] tracking-wide mt-0.5">
-              {categoryLabel}
-            </div>
-          </div>
-        </div>
-      </button>
-    </div>
+    <button type="button" role="status" aria-live="polite" onClick={onDismiss} className={`toast ${leaving ? 'toast-out' : ''}`} title={tc('achievements', achievement.id, 'description', achievement.description)}>
+      <Icon name="deeds" size={48} />
+      <span>
+        <small>{t('screens.achievements.toastTitle')}</small>
+        <b>{tc('achievements', achievement.id, 'name', achievement.name)}</b>
+      </span>
+    </button>
   );
 }

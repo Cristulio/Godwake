@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { getLocalized } from './index';
 import { useSettingsStore } from '../stores/settingsStore';
-import { ARC_QUOTES, CHAPTER_CLEAR } from '../components/lore/IrenicusTaunt';
+import { ARC_QUOTES, CHAPTER_CLEAR } from '../content/soulVoice';
 import esSoulVoice from './locales/es/soulVoice.json';
 
 const es = esSoulVoice as Record<string, Record<string, string>>;

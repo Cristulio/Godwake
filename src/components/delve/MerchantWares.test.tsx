@@ -24,11 +24,9 @@ describe('GearWareRow enhancement line', () => {
     const { container } = render(
       <GearWareRow stock={gearStock(0)} bought={false} gold={1000} onBuy={() => {}} />,
     );
-    // The affix-list container holds only ◆-prefixed lines — never a bare "0"
-    // from the `{0 && …}` JSX footgun.
-    const affixList = container.querySelector('.space-y-0\\.5')!;
-    expect(affixList.textContent?.trim().startsWith('◆')).toBe(true);
-    expect(affixList.textContent).not.toContain('0');
+    const lines = [...container.querySelectorAll('.ware-bonuses li')].map((li) => li.textContent);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).not.toContain('0');
   });
 
   it('shows the +N enhancement line when enhancement is 2', () => {

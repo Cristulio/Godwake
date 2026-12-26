@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { TUTORIALS, getTutorial } from './tutorials';
+import { TUTORIALS, CLASS_TUTORIALS, STANDALONE_TUTORIALS, getTutorial } from './tutorials';
 import { FEATURE_IDS } from '../engine/progression/unlocks';
 
 describe('tutorial registry', () => {
@@ -7,13 +7,10 @@ describe('tutorial registry', () => {
     expect(Object.keys(TUTORIALS).sort()).toEqual([...FEATURE_IDS].sort());
   });
 
-  it('every card has a title, a non-empty body, and a key mechanic', () => {
-    for (const id of FEATURE_IDS) {
-      const t = TUTORIALS[id];
-      expect(t.title.length).toBeGreaterThan(0);
-      expect(t.body.length).toBeGreaterThan(0);
-      expect(t.body.every((p) => p.trim().length > 0)).toBe(true);
-      expect(t.key.length).toBeGreaterThan(0);
+  it('every card has a title and a body', () => {
+    for (const card of [...Object.values(TUTORIALS), ...Object.values(CLASS_TUTORIALS), ...Object.values(STANDALONE_TUTORIALS)]) {
+      expect(card.title.length).toBeGreaterThan(0);
+      expect(card.body.length).toBeGreaterThan(0);
     }
   });
 

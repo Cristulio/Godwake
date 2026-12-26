@@ -10,7 +10,7 @@
  * Tor Maladin (cleared Chapter 10), one descent shy of the Chapter 11
  * confrontation, where Inara overhears it at last and the boss fight puts a face
  * to it. Until then every surface shows his pre-reveal label ("The Voice"); see
- * metaStore.knownNpcs and IrenicusTaunt's PRE_REVEAL_LABEL.
+ * metaStore.knownNpcs and components/lore/SoulVoice.
  *
  * The beats are triggered on DESCENT (delveStore.startDelve) — a calm transition
  * that happens every run, so the milestone counters are fresh and exactly one
@@ -18,7 +18,7 @@
  * from the migration) therefore walks the arc one beat at a time, never a wall of
  * text. See {@link nextLoreBeat}.
  */
-import type { SoulVoiceSpeaker, TauntContext } from '../components/lore/IrenicusTaunt';
+import type { SoulVoiceSpeaker, TauntContext } from './soulVoice';
 import { BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 
 export interface LoreBeat {

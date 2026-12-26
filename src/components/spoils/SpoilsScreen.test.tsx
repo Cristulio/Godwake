@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { SpoilsScreen } from './SpoilsScreen';
 import { useGameStore } from '../../stores/gameStore';
+import { useCharacterStore } from '../../stores/characterStore';
 import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initialize';
 import type { Character } from '../../types/character';
 import type { LootSummary } from '../../stores/delveStore';
@@ -54,9 +55,8 @@ describe('SpoilsScreen — level-up is forced before the pack', () => {
     render(<SpoilsScreen />);
 
     expect(screen.getByRole('button', { name: /level up/i })).toBeInTheDocument();
-    // The "Open Pack Instead" shortcut would let the player skip the owed
-    // level-up and start another fight — it must not be offered here.
-    expect(screen.queryByText(/open pack instead/i)).toBeNull();
+    // The pack would let the player walk around the level they're owed.
+    expect(screen.queryByRole('button', { name: /open pack/i })).toBeNull();
   });
 
   it('keeps the pack shortcut when nothing is owed (normal spoils flow unchanged)', () => {
@@ -67,7 +67,20 @@ describe('SpoilsScreen — level-up is forced before the pack', () => {
 
     render(<SpoilsScreen />);
 
-    expect(screen.getByRole('button', { name: /^accept/i })).toBeInTheDocument();
-    expect(screen.getByText(/open pack instead/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /continue/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /open pack/i })).toBeInTheDocument();
+  });
+
+  it('puts a dropped piece straight on, and says so', () => {
+    const drop = lootWithItem.items[0];
+    const fighter = makeFighter({ level: 3, xp: 0 });
+    useCharacterStore.setState({ character: { ...fighter, inventory: [...fighter.inventory, drop] } });
+    useGameStore.setState({ lastLoot: lootWithItem });
+
+    render(<SpoilsScreen />);
+    fireEvent.click(screen.getByRole('button', { name: /^equip$/i }));
+
+    expect(useCharacterStore.getState().character!.equipped.mainHand).toBe(drop);
+    expect(screen.getByRole('button', { name: /^equipped$/i })).toBeDisabled();
   });
 });

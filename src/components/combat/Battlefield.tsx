@@ -2,8 +2,8 @@ import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
 import { getMonster } from '../../content/monsters';
 import { t, getLocalizedMonsterPhaseName } from '../../i18n';
-import { backdropFor } from '../../assets/backdrops/registry';
-import { BattlefieldBackdrop } from './BattlefieldBackdrop';
+import { chapterScene } from '../../assets/scenes';
+import { Scene } from '../ui/Scene';
 import { BattlefieldSprite } from './BattlefieldSprite';
 import { FIELD_HEIGHT, GROUND_Y, heroX, layoutMonsterSprites } from './battlefieldLayout';
 import { SpellEffectLayer } from './SpellEffect';
@@ -68,7 +68,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
 
   return (
     <div className="relative overflow-hidden bg-[var(--color-bg-deep)]" style={{ width, height: FIELD_HEIGHT }}>
-      <BattlefieldBackdrop url={backdropFor(chapter, scene) ?? backdropFor(1, scene)!} kind={scene} />
+      <Scene id={chapterScene(chapter, scene)} />
 
       <div className="absolute z-[3]" style={{ left: heroX(width), top: GROUND_Y }}>
         <BattlefieldSprite

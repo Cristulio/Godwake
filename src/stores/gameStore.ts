@@ -27,7 +27,7 @@ import { newlyUnlockedClasses } from '../engine/progression/unlocks';
 import { getTutorial } from '../content/tutorials';
 import { loadDelveFactory } from '../engine/delve/loadDelveFactory';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
-import type { TauntContext, SoulVoiceSpeaker } from '../components/lore/IrenicusTaunt';
+import type { TauntContext, SoulVoiceSpeaker } from '../content/soulVoice';
 
 export type { Screen };
 export {
@@ -54,37 +54,7 @@ export interface SaveSlotMetadata {
   characterName: string;
   characterLevel: number;
   characterClass: string;
-  location: string;
   chapterCleared: number;
-}
-
-/** Pretty location label for the save-slot UI. */
-function locationLabel(screen: Screen): string {
-  switch (screen) {
-    case 'title':
-      return 'Title';
-    case 'character-creation':
-      return 'Soul-shaping';
-    case 'intro':
-      return 'Soul-bond intro';
-    case 'hub':
-      return 'Wakeford';
-    case 'druid-grove':
-      return 'Druid Grove';
-    case 'codex':
-      return 'Bestiary';
-    case 'inventory':
-      return 'Pack';
-    case 'level-up':
-      return 'Forge of Worlds';
-    case 'delve':
-    case 'spoils':
-      return 'In delve';
-    case 'reincarnation':
-      return 'Between lives';
-    default:
-      return String(screen);
-  }
 }
 
 /** Migrate the legacy single-key save into slot 0. Runs once on module load. */
@@ -427,7 +397,6 @@ function gatherSnapshot(screenOverride?: Screen): PersistedSnapshot {
             }
           })()
         : '—',
-      location: locationLabel(screen.screen),
       chapterCleared: meta.chaptersCleared,
     },
   };

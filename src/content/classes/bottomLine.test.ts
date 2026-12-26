@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { listClasses } from './index';
 import { SubclassBottomLineSchema } from '../../schemas/class';
-import { ARCHETYPE_ACCENTS, archetypeAccent } from '../../components/level/SchoolBottomLine';
+import { ARCHETYPE_ACCENTS, archetypeAccent } from '../../components/level/archetypes';
 import { combatLean } from '../../engine/character/combatLean';
 
 describe('subclass bottom lines', () => {

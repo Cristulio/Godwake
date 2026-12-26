@@ -1,75 +1,29 @@
 import { Button } from '../ui/Button';
-import { useInputBlock } from '../ui/useInputBlock';
+import { Modal } from '../ui/Modal';
 import { useT } from '../../i18n/useT';
 
-interface QuirksTutorialProps {
-  onDismiss: () => void;
-}
-
-/**
- * Shown once, after the player's first reincarnation. Explains the quirk
- * system so the new badges in the hub make sense.
- */
-export function QuirksTutorial({ onDismiss }: QuirksTutorialProps) {
+/** Shown once, back in town after the first death: what the marks on the soul are. */
+export function QuirksTutorial({ onDismiss }: { onDismiss: () => void }) {
   const { t } = useT();
-  const overlayRef = useInputBlock<HTMLDivElement>();
   return (
-    <div
-      ref={overlayRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-bg-base)]/85 p-4 animate-fade-in outline-none"
+    <Modal
+      title={t('scenes.quirks.title')}
+      icon="quirk"
+      footer={
+        <Button variant="primary" onClick={onDismiss}>
+          {t('scenes.quirks.understand')}
+        </Button>
+      }
     >
-      <div
-        className="max-w-xl w-full max-h-[90vh] overflow-y-auto bg-[#1a140e] border-2 border-[var(--color-accent-amber)] shadow-[0_0_32px_rgba(244,167,66,0.35)] p-5 md:p-7 select-none"
-      >
-        <div className="text-[var(--color-accent-amber)] text-xs tracking-wide font-bold mb-3">
-          {t('scenes.quirks.eyebrow')}
-        </div>
-        <h2 className="text-[var(--color-text-primary)] text-xl tracking-wide mb-3">
-          {t('scenes.quirks.title')}
-        </h2>
-        <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed mb-3">
-          {t('scenes.quirks.bodyA')}{' '}
-          <span className="text-[var(--color-accent-amber)] font-bold">{t('scenes.quirks.bodyWord')}</span>{' '}
-          {t('scenes.quirks.bodyB')}
-        </p>
-        <div className="bg-[var(--color-bg-elevated)] border border-[var(--color-border-dim)] p-3 mb-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="border border-[var(--color-status-poison)] text-[var(--color-status-poison)] text-[14px] tracking-wide px-1.5 py-0.5">
-              {t('scenes.quirks.boon')}
-            </span>
-            <span className="text-[var(--color-text-secondary)] text-xs">
-              {t('scenes.quirks.boonDesc')}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="border border-[var(--color-accent-blood)] text-[var(--color-accent-blood)] text-[14px] tracking-wide px-1.5 py-0.5">
-              {t('scenes.quirks.bane')}
-            </span>
-            <span className="text-[var(--color-text-secondary)] text-xs">
-              {t('scenes.quirks.baneDesc')}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="border border-[var(--color-accent-amber)] text-[var(--color-accent-amber)] text-[14px] tracking-wide px-1.5 py-0.5">
-              {t('scenes.quirks.odd')}
-            </span>
-            <span className="text-[var(--color-text-secondary)] text-xs">
-              {t('scenes.quirks.oddDesc')}
-            </span>
-          </div>
-        </div>
-        <p className="text-[var(--color-text-secondary)] text-sm italic leading-relaxed mb-4">
-          {t('scenes.quirks.footer')}
-        </p>
-        <div className="flex justify-end">
-          <Button variant="primary" onClick={onDismiss}>
-            {t('scenes.quirks.understand')}
-          </Button>
-        </div>
-      </div>
-    </div>
+      <p>{t('scenes.quirks.body')}</p>
+      <ul className="stat-lines">
+        {(['boon', 'bane', 'odd'] as const).map((kind) => (
+          <li key={kind}>
+            <b className={`quirk-${kind}`}>{t(`scenes.quirks.${kind}`)}</b>
+            <span>{t(`scenes.quirks.${kind}Desc`)}</span>
+          </li>
+        ))}
+      </ul>
+    </Modal>
   );
 }

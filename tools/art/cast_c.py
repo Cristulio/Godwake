@@ -281,15 +281,13 @@ def marilith(p):
 
 @cast('irenicus')
 def velnaris(p):
-    VS = Mat('#c0a898', dither=.2)
+    VS = Mat('#b2b4c0', dither=.2)
     def neckpiece(c, s):
-        x, y = s.neck; k = s.k; [c.poly([(x + sd * 4 * k, y + 5 * k), (x + sd * 17 * k, y - 8 * k), (x + sd * 13 * k, y + 5 * k)], 'gold', 3, bevel=2) for sd in (-1, 1)]
+        x, y = s.neck; k = s.k; [(c.poly([(x + sd * 4 * k, y + 5 * k), (x + sd * 17 * k, y - 10 * k), (x + sd * 13 * k, y + 5 * k)], Mat('#5b2f80', dither=.2), 3, bevel=2), c.limb([(x + sd * 17 * k, y - 10 * k, .9, 7), (x + sd * 13 * k, y + 5 * k, 1.1, 7)], 'gold')) for sd in (-1, 1)]
     def head(c, s):
         neckpiece(c, s); x, y = s.head; k = s.k; s.skull(VS, jaw=.95); human_face(c, x, y, -1, VS, '#7af0ff', '#4a3030', mouth='#6a2a30'); c.glow(x - 3, y, 9, '#5ae0ff', .7)
-        c.ball(x + 1, y - 2, s.hr * 1.1, s.hr * 1.05, Mat('#6a4030', dither=.2), 6, cut=lambda X, Y: (Y < y - 4 * k) | (X > x + 3 * k))
-        for i in range(3): c.limb([(x - 5 + i * 5, y - 7 * k, 1.1, 13), (x - 4 + i * 5, y - 10 * k, .7, 13)], 'steel')
-        c.limb([(x - 7 * k, y - 4.4 * k, 1.2, 14), (x, y - 5.4 * k, 1.4, 16), (x + 7 * k, y - 5 * k, 1.2, 12)], 'steel'); c.line(x - 1, y - 3, x + 1, y + 5, '#8a4a48'); c.line(x + 2, y - 2, x + 3, y + 4, '#8a4a48')
-    return hum(p, W=140, Ht=122, H=100, w=1.05, seed=158, robe=Mat('#3a2030', dither=.22), flare=1.55, tabard=Mat('#7a4a28', dither=.22), tab=.42, belt='gold', buckle='gold', cape=Mat('#1f1826', dither=.22), hd=head, arm=VS, sleeve=Mat('#3a2030', dither=.22), wide=9, pad='gold', padr=6, cuff='gold', aclaws=None, fa=('cast', 'thrust'), ba=('cast', 'aim'), wpn=lambda c, s, h: orb(c, h, '#5ae0ff', 4, 26 if s.st else 17), off=lambda c, s, h: orb(c, h, '#a070ff', 3, 15), post=lambda c, s: (motes(c, s, '#7af0ff', 14, 46, 3), c.ball(s.chest[0] - 2, s.chest[1] + 2, 3.4, 3.4, Mat('#5ae0ff', glow=True), 15), c.glow(s.chest[0] - 2, s.chest[1] + 2, 12, '#5ae0ff', .6)))
+        [c.poly([(x + sd * 6 * k, y - 2 * k), (x + sd * 12 * k, y - 7 * k), (x + sd * 7 * k, y + 2 * k)], VS, 8, bevel=1.2) for sd in (-1, 1)]; c.line(x + 2, y - 7, x + 5, y - 5, '#6a4a5a')
+    return hum(p, W=140, Ht=122, H=100, w=1.05, seed=158, robe=Mat('#2e2238', dither=.22), flare=1.55, tabard=Mat('#5b2f80', dither=.22), tab=.42, belt='gold', buckle='gold', cape=Mat('#1f1826', dither=.22), hd=head, arm=VS, sleeve=Mat('#2e2238', dither=.22), wide=9, pad='gold', padr=6, cuff='gold', aclaws=None, fa=('cast', 'thrust'), ba=('cast', 'aim'), wpn=lambda c, s, h: orb(c, h, '#5ae0ff', 4, 26 if s.st else 17), off=lambda c, s, h: orb(c, h, '#a070ff', 3, 15), post=lambda c, s: (motes(c, s, '#7af0ff', 14, 46, 3), c.ball(s.chest[0] - 2, s.chest[1] + 2, 3.4, 3.4, Mat('#5ae0ff', glow=True), 15), c.glow(s.chest[0] - 2, s.chest[1] + 2, 12, '#5ae0ff', .6)))
 
 
 # ------------------------------------------------------------ people you talk to

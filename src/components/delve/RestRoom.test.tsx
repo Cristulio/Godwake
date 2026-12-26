@@ -50,6 +50,9 @@ function makeWoundedFighter(): Character {
   };
 }
 
+const REST = /^rest/i;
+const HONE = /^hone/i;
+
 describe('RestRoom — Rest / Hone fork', () => {
   beforeEach(() => {
     useCharacterStore.setState({ character: makeWoundedFighter(), saveSeed: null });
@@ -62,7 +65,7 @@ describe('RestRoom — Rest / Hone fork', () => {
     const expectedHp = Math.min(before.hp.max, before.hp.current + expectedHeal);
 
     render(<RestRoom room={restRoom} onContinue={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /heal 70%/i }));
+    fireEvent.click(screen.getByRole('button', { name: REST }));
 
     expect(useCharacterStore.getState().character!.hp.current).toBe(expectedHp);
     expect(useDelveStore.getState().delve!.restChoice).toBe('rest');
@@ -72,7 +75,7 @@ describe('RestRoom — Rest / Hone fork', () => {
     const before = useCharacterStore.getState().character!;
     render(<RestRoom room={restRoom} onContinue={() => {}} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /set to the stone/i }));
+    fireEvent.click(screen.getByRole('button', { name: HONE }));
     // The picker lists the equipped weapon — sharpen it.
     fireEvent.click(screen.getByRole('button', { name: /longsword/i }));
 
@@ -85,20 +88,20 @@ describe('RestRoom — Rest / Hone fork', () => {
 
   it('the once-per-room gate lives on the delve store and survives a remount', () => {
     const { unmount } = render(<RestRoom room={restRoom} onContinue={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /heal 70%/i }));
+    fireEvent.click(screen.getByRole('button', { name: REST }));
     const healedHp = useCharacterStore.getState().character!.hp.current;
     unmount();
 
     // Remount (as the backpack-trip unmount/remount would): the choice is locked,
     // no fresh heal button is offered, and a second resolve can't re-heal.
     render(<RestRoom room={restRoom} onContinue={() => {}} />);
-    expect(screen.queryByRole('button', { name: /heal 70%/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: REST })).toBeNull();
     expect(useCharacterStore.getState().character!.hp.current).toBe(healedHp);
   });
 
   it('clearing the gate (next room entry) re-arms the fork', () => {
     render(<RestRoom room={restRoom} onContinue={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /heal 70%/i }));
+    fireEvent.click(screen.getByRole('button', { name: REST }));
     expect(useDelveStore.getState().delve!.restChoice).toBe('rest');
 
     // enterRoom clears restChoice; the gate re-arms.

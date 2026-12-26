@@ -26,98 +26,47 @@ function resetStore() {
 describe('CharacterCreationScreen — selection', () => {
   beforeEach(resetStore);
 
-  it('offers the three starters (Fighter, Mage, Hunter) as choosable souls', () => {
+  const pick = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const begin = () => fireEvent.click(screen.getByRole('button', { name: /^begin as/i }));
+
+  it('offers the three starters, and none of the others', () => {
     render(<CharacterCreationScreen />);
-    expect(screen.getByRole('heading', { name: /choose a soul/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sir brick/i })).toBeInTheDocument(); // Fighter
-    expect(screen.getByRole('button', { name: /veyra ash/i })).toBeInTheDocument(); // Wizard (Mage)
-    expect(screen.getByRole('button', { name: /faelar quill/i })).toBeInTheDocument(); // Ranger (Hunter)
+    for (const name of ['Fighter', 'Wizard', 'Ranger']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    for (const name of ['Barbarian', 'Rogue', 'Druid', 'Monk', 'Bard', 'Paladin']) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
-  it('seals the non-starter souls (Barbarian, Rogue, Druid, Monk) on a fresh soul — not choosable', () => {
+  it('names only the next hero to unlock and leaves the rest as shapes', () => {
     render(<CharacterCreationScreen />);
-    // The sealed placeholders name only the class, never the character, and are
-    // not buttons — a fresh walker cannot forge Korrek Bloodmane, Maelis Vell,
-    // Lureth Oakshadow, or Shen Ironroot. Barbarian is no longer a starter.
-    expect(screen.queryByRole('button', { name: /korrek bloodmane/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /maelis vell/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /lureth oakshadow/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /shen ironroot/i })).not.toBeInTheDocument();
-    // Only the NEXT soul to wake (the cheapest sealed, Barbarian @200 for a
-    // fighter-origin fresh soul) shows its renown bar; the five sealed deeper
-    // mask to "???" so the ladder reveals one rung at a time.
-    expect(screen.getAllByText(/unlocks at \d+ renown spent/i).length).toBe(1);
-    expect(screen.getAllByText('???').length).toBe(5);
+    expect(screen.getByText(/barbarian joins after your first purchase/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Locked hero' })).toHaveLength(5);
   });
 
-  it('reveals only the next sealed soul (origin=wizard swap), masking the rest as ???', () => {
-    // A wizard-origin soul mid-swap with nothing spent yet: only the worn Mage is
-    // choosable. Of the eight sealed souls (wizard order — Fighter first on the
-    // first offering, then Hunter@100, then the non-starters at 200..1000), only
-    // the next one (Fighter) shows its bar; the other seven mask to "???".
+  it('counts down the renown left to the next hero on a swap', () => {
     useGameStore.setState({ character: buildPlayerCharacter(presetCreationInput('wizard')) });
-    useMetaStore.setState({ originClass: 'wizard', renownSpent: 0 });
+    useMetaStore.setState({ originClass: 'wizard', renownSpent: 40 });
     render(<CharacterCreationScreen />);
-    const bars = screen
-      .getAllByText(/renown spent|after your first offering/i)
-      .map((el) => el.textContent);
-    expect(bars).toEqual(['After your first offering']);
-    expect(screen.getAllByText('???').length).toBe(7);
+    expect(screen.getByRole('button', { name: 'Wizard' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Fighter' })).toBeInTheDocument();
+    expect(screen.getByText(/ranger joins after spending 60 more renown/i)).toBeInTheDocument();
   });
 
-  it('has no point-buy or multi-step controls', () => {
+  it('starts with a hero picked, ready to go', () => {
     render(<CharacterCreationScreen />);
-    expect(screen.queryByRole('button', { name: /^next/i })).not.toBeInTheDocument();
-    expect(screen.queryByText(/pts? left/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /preset/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Begin as Sir Brick' })).toBeEnabled();
+    expect(screen.queryByText(/skills/i)).toBeNull();
   });
 
-  it('does not surface skill proficiencies on the soul cards', () => {
+  it.each([
+    ['Fighter', 'fighter', 'Sir Brick'],
+    ['Wizard', 'wizard', 'Veyra Ash'],
+    ['Ranger', 'ranger', 'Faelar Quill'],
+  ] as const)('%s starts from its fixed build and anchors the unlock order', (label, id, name) => {
     render(<CharacterCreationScreen />);
-    // The old cards carried a "Skills · …" line off recommendedSkills; skills
-    // were removed from the player flow, so that line is gone. Kit/Hallmarks stay.
-    expect(screen.queryByText(/skills ·/i)).not.toBeInTheDocument();
-    expect(screen.getAllByText(/hallmarks ·/i).length).toBeGreaterThan(0);
-  });
-
-  it('confirm is disabled until a soul is picked', () => {
-    render(<CharacterCreationScreen />);
-    expect(screen.getByRole('button', { name: /choose a soul/i })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: /veyra ash/i }));
-    expect(
-      screen.getByRole('button', { name: /begin as veyra ash/i }),
-    ).not.toBeDisabled();
-  });
-
-  it('picking Sir Brick commits the fixed Fighter block (Human, fixed stats)', () => {
-    render(<CharacterCreationScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /sir brick/i }));
-    fireEvent.click(screen.getByRole('button', { name: /begin/i }));
+    pick(label);
+    begin();
     const char = useGameStore.getState().character!;
-    const preset = getClass('fighter').preset!;
-    expect(char.name).toBe('Sir Brick');
-    expect(char.classId).toBe('fighter');
-    expect(char.raceId).toBe('human');
-    expect(char.baseAbilityScores).toEqual(preset.abilityScores);
-    // Skills were removed from the player flow — a fresh soul trains nothing.
-    expect(char.skillProficiencies).toEqual([]);
-  });
-
-  it('picking Veyra Ash commits the fixed Wizard (Mage) block', () => {
-    render(<CharacterCreationScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /veyra ash/i }));
-    fireEvent.click(screen.getByRole('button', { name: /begin/i }));
-    const char = useGameStore.getState().character!;
-    const preset = getClass('wizard').preset!;
-    expect(char.classId).toBe('wizard');
-    expect(char.raceId).toBe(preset.recommendedRaceId);
-    expect(char.baseAbilityScores).toEqual(preset.abilityScores);
-  });
-
-  it('stamps originClass once on first creation (anchors the relative unlock ladder)', () => {
-    render(<CharacterCreationScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /veyra ash/i }));
-    fireEvent.click(screen.getByRole('button', { name: /begin/i }));
-    expect(useGameStore.getState().originClass).toBe('wizard');
+    const preset = getClass(id).preset!;
+    expect(char).toMatchObject({ name, classId: id, raceId: preset.recommendedRaceId, baseAbilityScores: preset.abilityScores, skillProficiencies: [] });
+    expect(useGameStore.getState().originClass).toBe(id);
   });
 });

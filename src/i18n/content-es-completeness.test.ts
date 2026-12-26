@@ -24,7 +24,6 @@ import esMonsters from './locales/es/monsters.json';
 import esEvents from './locales/es/events.json';
 import esLore from './locales/es/lore.json';
 import esBossIntel from './locales/es/bossIntel.json';
-import esChapters from './locales/es/chapters.json';
 import enUpgrades from './locales/en/upgrades.json';
 import esUpgrades from './locales/es/upgrades.json';
 import esSetGear from './locales/es/setGear.json';
@@ -44,7 +43,6 @@ const monsters = esMonsters as unknown as Overlay;
 const events = esEvents as Overlay;
 const lore = esLore as Overlay;
 const bossIntel = esBossIntel as Overlay;
-const chapters = esChapters as Overlay;
 const setGear = esSetGear as Overlay;
 const items = esItems as Overlay;
 const legendaries = esLegendaries as Overlay;
@@ -383,23 +381,13 @@ describe('es/tutorials.json completeness', () => {
     ...STANDALONE_TUTORIALS,
   };
 
-  it('every unlock card has Spanish unlocked/title/key + a line for each body paragraph', () => {
-    const missing: string[] = [];
-    for (const [id, content] of Object.entries(ALL)) {
-      const row = tutorials[id];
-      if (!covered(row, 'unlocked')) missing.push(`${id}.unlocked`);
-      if (!covered(row, 'title')) missing.push(`${id}.title`);
-      if (!covered(row, 'key')) missing.push(`${id}.key`);
-      content.body.forEach((_, i) => {
-        if (!covered(row, `body${i}`)) missing.push(`${id}.body${i}`);
-      });
-    }
-    expect(missing, `missing tutorial overlays: ${missing.join(', ')}`).toEqual([]);
+  it('every unlock card has a Spanish title and body', () => {
+    const missing = Object.keys(ALL).flatMap((id) => ['title', 'body'].filter((f) => !covered(tutorials[id], f)).map((f) => `${id}.${f}`));
+    expect(missing).toEqual([]);
   });
 });
 
 describe('es/twists.json completeness', () => {
-  // RoomHeader reads name + flavorText; DelveMap reads telegraph on the route map.
   const FIELDS = ['name', 'flavorText', 'telegraph'] as const;
 
   it('every dungeon twist has all three Spanish fields', () => {
@@ -457,27 +445,5 @@ describe('es/glossary.json completeness', () => {
     ]);
     const orphans = Object.keys(glossary).filter((id) => !ids.has(id));
     expect(orphans, `orphan glossary overlays: ${orphans.join(', ')}`).toEqual([]);
-  });
-});
-
-describe('es/chapters.json completeness', () => {
-  // chapterLabel() reads `name` for every chapter in the full 14-chapter chain;
-  // ChapterIntroScene reads `introTitle`/`introSubtitle` for the base arc (1-6).
-  const NAME_CHAPTERS = Array.from({ length: 14 }, (_, i) => String(i + 1));
-  const INTRO_CHAPTERS = ['1', '2', '3', '4', '5', '6'];
-
-  it('every chapter has a Spanish name (chapterLabel)', () => {
-    const missing = NAME_CHAPTERS.filter((id) => !covered(chapters[id], 'name'));
-    expect(missing, `missing chapter names: ${missing.join(', ')}`).toEqual([]);
-  });
-
-  it('every intro chapter has a Spanish introTitle + introSubtitle', () => {
-    const missing: string[] = [];
-    for (const id of INTRO_CHAPTERS) {
-      const row = chapters[id];
-      if (!covered(row, 'introTitle')) missing.push(`${id}.introTitle`);
-      if (!covered(row, 'introSubtitle')) missing.push(`${id}.introSubtitle`);
-    }
-    expect(missing, `missing chapter intro overlays: ${missing.join(', ')}`).toEqual([]);
   });
 });

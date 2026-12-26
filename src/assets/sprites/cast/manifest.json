@@ -94,7 +94,7 @@
   "imp": {"w": 50, "h": 59, "ax": 29, "face": [28, 12, 12], "body": 34, "hover": 8},
   "imp-needler": {"w": 86, "h": 77, "ax": 53, "face": [52, 20, 15], "body": 56, "hover": 8},
   "ink-drowned-scholar": {"w": 58, "h": 71, "ax": 40, "face": [39, 10, 15], "body": 28},
-  "irenicus": {"w": 114, "h": 106, "ax": 63, "face": [61, 18, 22], "body": 84},
+  "irenicus": {"w": 114, "h": 101, "ax": 63, "face": [61, 13, 22], "body": 84},
   "karmic-echo": {"w": 74, "h": 72, "ax": 42, "face": [41, 9, 15], "body": 50, "hover": 4},
   "kobold": {"w": 62, "h": 42, "ax": 46, "face": [39, 7, 11], "body": 30},
   "kuo-toa-deepguard": {"w": 76, "h": 67, "ax": 60, "face": [53, 14, 16], "body": 22},

@@ -44,6 +44,10 @@ import { CunningActionPicker } from './CunningActionPicker';
 import { SpellPicker } from './SpellPicker';
 import { CombatHUD } from './CombatHUD';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { Modal } from '../ui/Modal';
+import { SoulLedger } from '../delve/SoulLedger';
+import { getTwist } from '../../engine/delve/twists';
 import { DiceRollOverlay } from './DiceRollOverlay';
 import { Battlefield } from './Battlefield';
 import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
@@ -70,6 +74,8 @@ interface CombatScreenProps {
   onAbandon?: () => void;
   roomTitle?: string;
   roomLabel?: string;
+  /** The room's curse, if it has one. */
+  twistId?: string;
   scene?: 'combat' | 'elite' | 'boss';
   /** Delve chapter — 13+ selects the Throne-act themes. */
   chapter?: number;
@@ -96,10 +102,12 @@ export function CombatScreen({
   onAbandon,
   roomTitle,
   roomLabel,
+  twistId,
   scene = 'combat',
   chapter = 0,
 }: CombatScreenProps) {
-  const { t } = useT();
+  const { t, tc } = useT();
+  const twist = getTwist(twistId);
   const setCombat = useGameStore((s) => s.setCombat);
   const setCharacter = useGameStore((s) => s.setCharacter);
   const speed = useGameSpeed();
@@ -257,8 +265,7 @@ export function CombatScreen({
       // Snapshot the moment of death for the postmortem screen. Has to run
       // BEFORE the DelveScreen tears combat down via failDelve(); doing it
       // here in CombatScreen guarantees lastAttack/lastSave are still live.
-      const delve = useGameStore.getState().delve;
-      const snapshot = buildPostmortem(state, character, delve);
+      const snapshot = buildPostmortem(state, character);
       useGameStore.getState().setPostmortem(snapshot);
       if (snapshot.killerDefId) {
         useGameStore
@@ -772,6 +779,12 @@ export function CombatScreen({
             <div className="min-w-0">
               <h1 className="font-display text-xl text-[var(--color-accent-amber)] truncate">{roomTitle ?? t('combat.screen.encounter')}</h1>
               <p className="text-[var(--color-text-primary)] text-sm">{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
+              {twist && (
+                <p className="combat-twist" title={tc('twists', twist.id, 'flavorText', twist.flavorText)}>
+                  <Icon name="death" />
+                  {tc('twists', twist.id, 'telegraph', twist.telegraph)}
+                </p>
+              )}
             </div>
             <TurnOrderTracker state={shown.state} character={shown.character} />
             <div className="flex items-start justify-end gap-1.5">
@@ -800,6 +813,7 @@ export function CombatScreen({
               >
                 {t('combat.screen.auto')}
               </button>
+              <SoulLedger className="stage-btn stage-btn-icon" />
               {onAbandon && (
                 <button type="button" onClick={() => setConfirmAbandon(true)} className="stage-btn">
                   {t('combat.screen.abandon')}
@@ -881,18 +895,15 @@ export function CombatScreen({
       )}
 
       {confirmAbandon && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-bg-base)]/80">
-          <div className="bg-[var(--color-bg-panel)] border-2 border-[var(--color-border-warm)] p-6 max-w-sm">
-            <div className="text-[var(--color-accent-amber)] text-sm tracking-wide mb-2">
-              {t('combat.screen.abandonTitle')}
-            </div>
-            <p className="text-[var(--color-text-secondary)] text-sm mb-4">
-              {t('combat.screen.abandonBody')}
-            </p>
-            <div className="flex gap-2 justify-end">
-              <Button variant="secondary" onClick={() => setConfirmAbandon(false)}>
-                {t('combat.screen.stay')}
-              </Button>
+        <Modal
+          title={t('ui.map.abandonTitle')}
+          icon="abandon"
+          size="sm"
+          tone="blood"
+          onClose={() => setConfirmAbandon(false)}
+          footer={
+            <>
+              <Button onClick={() => setConfirmAbandon(false)}>{t('combat.screen.stay')}</Button>
               <Button
                 variant="danger"
                 onClick={() => {
@@ -900,11 +911,13 @@ export function CombatScreen({
                   onAbandon?.();
                 }}
               >
-                {t('combat.screen.abandonConfirm')}
+                {t('ui.map.abandonConfirm')}
               </Button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p>{t('combat.screen.abandonBody')}</p>
+        </Modal>
       )}
 
       {/* First-combat coach (one-time, brand-new soul). The attack step waits
