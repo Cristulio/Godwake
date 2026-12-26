@@ -168,7 +168,7 @@ img, svg.pixel {
 .panel-etched-warm { background: linear-gradient(180deg, rgba(46, 32, 23, 0.97), rgba(24, 16, 12, 0.98)); }
 .panel-etched::before, .panel-etched-warm::before, .frame::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated;
-  border: 16px solid transparent; border-image: url("./assets/ui/frame-dim.png") 8 / 16px stretch;
+  border: 20px solid transparent; border-image: url("./assets/ui/frame-dim.png") 10 / 20px stretch;
 }
 .panel-etched-warm::before, .frame::before { border-image-source: url("./assets/ui/frame.png"); }
 .frame-blood::before { border-image-source: url("./assets/ui/frame-blood.png"); }
@@ -1700,7 +1700,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 .split-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 3, 4, 0.78), transparent 26%, transparent 72%, rgba(5, 3, 4, 0.8)), linear-gradient(to right, transparent 82%, rgba(5, 3, 4, 0.75)); }
 .split-title { position: absolute; z-index: 3; top: 22px; left: 26px; right: 26px; }
 .split-title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 3.6vw, 56px); line-height: 0.95; color: #ffe2a8; text-shadow: 0 3px 0 #000, 0 0 26px rgba(255, 150, 60, 0.35); text-wrap: balance; }
-.split-kicker { font-size: 18px; color: var(--color-text-secondary); text-shadow: 0 2px 0 #000; margin-top: 6px; }
+.split-kicker { font-size: 18px; color: #e2cba6; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 14px #000; margin-top: 6px; }
 .split-caption { grid-area: 1 / 1; z-index: 3; align-self: end; padding: 60px 34px 26px; font-family: var(--font-narrative); font-size: 21px; line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 12px #000, 0 0 24px #000; background: linear-gradient(to bottom, transparent, rgba(5, 3, 4, 0.82) 45%); text-wrap: pretty; }
 .split-panel { position: relative; grid-column: 2; grid-row: 1; z-index: 4; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #1c1411, #120c0a); box-shadow: -4px 0 0 #000, -6px 0 0 var(--color-border-warm), -8px 0 0 #000, -20px 0 50px rgba(0, 0, 0, 0.6); }
 .split-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; padding: 12px 176px 12px 24px; border-bottom: 2px solid #000; box-shadow: 0 2px 0 var(--color-border-dim); background: rgba(0, 0, 0, 0.22); }
@@ -1712,6 +1712,7 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--color-accent-
 
 /* Cards: one thing you can take, buy, read or choose */
 .card { position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; background: rgba(38, 27, 20, 0.92); border: 2px solid var(--color-border-dim); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); color: var(--color-text-primary); }
+.card.items-center { align-items: center; }
 .card-title { font-family: var(--font-display); font-size: 23px; line-height: 1.1; color: #ffd890; }
 .card-text { font-size: 17px; line-height: 1.38; color: var(--color-text-primary); }
 .card-note { font-size: 16px; line-height: 1.36; color: var(--color-text-secondary); }
@@ -1759,8 +1760,9 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
   .split-panel { box-shadow: 0 -2px 0 #000, 0 -4px 0 var(--color-border-warm); }
   .split-bar { padding: 8px 12px; min-height: 0; }
   .split-body { padding: 16px 12px; overflow: visible; }
-  .split-actions { position: sticky; bottom: 0; padding: 10px 12px 12px; background: #160f0c; justify-content: stretch; }
-  .split-actions > * { flex: 1; }
+  .split-actions { position: sticky; bottom: 0; flex-wrap: nowrap; padding: 10px 12px 12px; background: #160f0c; justify-content: stretch; }
+  .split-actions > * { flex: 1 1 auto; }
+  .split-actions > .btn-chunky.text-base { font-size: 22px; padding-inline: 14px; }
   .chip { height: 34px; font-size: 16px; padding: 0 8px 0 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1798,6 +1800,7 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 /* --- Story and voices --- */
 .story-tall { height: auto; min-height: 100dvh; display: grid; align-items: end; }
 .story-tall .story-words { position: relative; left: auto; transform: none; margin: 34vh auto 5vh; bottom: auto; }
+.story-tall .story-words::before { content: ""; position: absolute; z-index: -1; inset: -50px -60px auto; height: 320px; background: radial-gradient(closest-side, rgba(4, 2, 3, 0.86) 35%, transparent); }
 .story-words { display: flex; flex-direction: column; gap: 16px; }
 .story-speaker { font-family: var(--font-display); font-size: 25px; color: #ff9d84; text-shadow: 0 2px 0 #000; }
 .story-tall .story-speaker { color: var(--color-accent-gold); }
@@ -1935,13 +1938,24 @@ button.hero-tile:hover, button.hero-tile:focus-visible { border-color: var(--col
   .pack-cols { height: 100%; }
   .pack-col { overflow-y: auto; padding-right: 14px; }
 }
+@media (min-width: 1024px) and (max-height: 800px) {
+  .hero-tile { height: 138px; }
+  .hero-tile svg.cast-sprite { height: 92px; }
+}
 @media (max-width: 1023px) {
+  .field { flex: 1 1 100%; }
   .death::after { background: linear-gradient(to top, rgba(4, 2, 3, 0.95) 45%, transparent 75%); }
   .death .story-words { bottom: 20px; }
   .death > .scene { bottom: 42%; }
   .corner { position: absolute; }
   .pack-cols { grid-template-columns: 1fr; }
-  .heroes { grid-template-columns: repeat(3, 1fr); }
+  .pack-col:has(> [data-slot]) { display: grid; grid-template-columns: 1fr 1fr; }
+  .pack-col:has(> [data-slot]) > :not(:has(> .card-off)) { grid-column: 1 / -1; }
+  .heroes { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .hero-tile { height: 132px; }
+  .hero-tile svg.cast-sprite { height: 86px; }
+  .hero-tile b { font-size: 16px; }
+  .hero-sealed:not(:has(b)) { display: none; }
   .gain b { font-size: 32px; }
 }
 .toast { position: fixed; z-index: 60; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 8px 20px 8px 10px; text-align: left; background: #2a1c12; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 8px 24px #000; animation: bust-in 300ms ease-out both; transition: opacity 280ms; }
