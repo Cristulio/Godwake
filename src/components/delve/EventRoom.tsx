@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { RoomSpec } from '../../types/delve';
+import type { EventPick, RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { useGameStore } from '../../stores/gameStore';
+import { useDelveStore } from '../../stores/delveStore';
 import { getActiveRoller } from '../../engine/dice';
 import { getEvent } from '../../content/events';
 import {
   applyEventOutcome,
   canTakeChoice,
+  choiceHpPrice,
   eventGoldScale,
   eventHpScale,
   resolveChoiceOutcome,
   rollChoiceCheck,
   scaleGold,
   type AppliedEffect,
-  type EventOutcomeResult,
 } from '../../engine/delve';
 import { skillBonus, type SkillCheckResult } from '../../engine/character/skillCheck';
 import { bossIntelBuffFor } from '../../content/bossIntel';
@@ -47,22 +48,6 @@ interface OverlayRef {
   namespace: string;
   id: string;
   field: string;
-}
-
-interface ResolvedTurn {
-  choiceId: string;
-  choiceLabel: string;
-  /**
-   * The overlay row to read the resolution from (`events`/`choice.<id>.…` for
-   * ordinary events, `bossIntel`/<resolution-field> for intel rooms), or null
-   * when the displayed resolution can't be mapped to a canonical one (a
-   * random-weighted branch or an appended suffix) — then the engine's English
-   * resolution stands.
-   */
-  resolutionRef: OverlayRef | null;
-  result: EventOutcomeResult;
-  /** Present when the chosen option resolved via a skill check. */
-  check?: SkillCheckResult;
 }
 
 /** boss-intel choice id → the es/bossIntel.json resolution field for it. */
@@ -99,8 +84,9 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     }
   }, [room.eventTemplateId]);
 
-  const [resolved, setResolved] = useState<ResolvedTurn | null>(null);
-  const [rolling, setRolling] = useState<{ check: SkillCheckResult; skillName: string; turn: ResolvedTurn } | null>(null);
+  const pick = useDelveStore((s) => (s.delve?.eventPick?.roomId === room.id ? s.delve.eventPick : null));
+  const [rolling, setRolling] = useState<{ check: SkillCheckResult; skillName: string } | null>(null);
+  const resolved = rolling ? null : pick;
   const delveCount = useGameStore((s) => s.delveCount);
   const chaptersCleared = useGameStore((s) => s.chaptersCleared);
   const renownSpent = useGameStore((s) => s.renownSpent);
@@ -154,66 +140,44 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     ? tc('bossIntel', bossDefId, 'roomFlavor', template.flavor)
     : tc('events', template.id, 'flavor', template.flavor);
 
-  // The resolution is translatable only when the displayed text is verbatim a
-  // canonical outcome resolution the overlay carries — not a random-weighted
-  // branch and not a suffixed string. Boss-intel resolutions live in the
-  // bossIntel overlay (keyed by boss def id); ordinary events in the events
-  // overlay (keyed by template + choice id).
-  function resolutionRefFor(
-    choice: EventChoice,
-    succeeded: boolean | undefined,
-    displayedResolution: string,
-  ): OverlayRef | null {
+  // Boss-intel resolutions live in the bossIntel overlay (keyed by boss def id),
+  // ordinary events in the events overlay (keyed by template + choice id).
+  function resolutionRefFor({ choiceId, succeeded }: EventPick): OverlayRef {
     if (bossDefId) {
-      const field = BOSS_INTEL_RESOLUTION_FIELD[choice.id];
-      if (field && choice.outcome && 'resolution' in choice.outcome && choice.outcome.resolution === displayedResolution) {
-        return { namespace: 'bossIntel', id: bossDefId, field };
-      }
-      return null;
+      return { namespace: 'bossIntel', id: bossDefId, field: BOSS_INTEL_RESOLUTION_FIELD[choiceId] };
     }
-    const srcOutcome = succeeded === false ? choice.failureOutcome : choice.outcome;
-    if (srcOutcome && 'resolution' in srcOutcome && srcOutcome.resolution === displayedResolution) {
-      const field = succeeded === false ? 'failureResolution' : 'resolution';
-      return { namespace: 'events', id: template!.id, field: `choice.${choice.id}.${field}` };
-    }
-    return null;
+    const field = succeeded === false ? 'failureResolution' : 'resolution';
+    return { namespace: 'events', id: template!.id, field: `choice.${choiceId}.${field}` };
   }
 
   function handlePick(choice: EventChoice) {
-    if (!character) return;
+    if (!character || pick) return;
     const roller = getActiveRoller();
     const checked = rollChoiceCheck(choice, roller, character);
     const outcome = resolveChoiceOutcome(checked.outcome, roller);
-    const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale);
+    const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale, room.chapter ?? 1);
     setCharacter(result.character);
-    const turn: ResolvedTurn = {
+    const made: EventPick = {
+      roomId: room.id,
       choiceId: choice.id,
-      choiceLabel: choice.label,
-      resolutionRef: resolutionRefFor(choice, checked.succeeded, result.resolution),
-      result,
+      succeeded: checked.succeeded,
+      resolution: outcome.resolution,
+      effectsApplied: result.effectsApplied,
+      ambush: result.ambush,
       check: checked.skillCheck,
     };
+    useDelveStore.setState((s) => (s.delve ? { delve: { ...s.delve, eventPick: made } } : s));
+    playSfx('ui_click');
     // A contested choice shows the die first (BG3-style); the resolution panel
     // commits when the roll finishes. Uncontested choices resolve immediately.
     if (checked.skillCheck) {
-      playSfx('ui_click');
-      setRolling({ check: checked.skillCheck, skillName: skillLabel(checked.skillCheck.skill, t), turn });
-      return;
+      setRolling({ check: checked.skillCheck, skillName: skillLabel(checked.skillCheck.skill, t) });
     }
-    setResolved(turn);
-    playSfx('ui_click');
   }
 
   function handleContinue() {
-    if (!resolved) {
-      onContinue();
-      return;
-    }
-    if (resolved.result.ambush) {
-      onAmbush(resolved.result.ambush.monsterDefIds);
-      return;
-    }
-    onContinue();
+    if (resolved?.ambush) onAmbush(resolved.ambush.monsterDefIds);
+    else onContinue();
   }
 
   return (
@@ -224,13 +188,13 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       actions={
         resolved && (
           <Button variant="primary" onClick={handleContinue}>
-            {resolved.result.ambush ? t('delve.event.drawSteel') : t('delve.common.continueDeeper')}
+            {resolved.ambush ? t('delve.event.drawSteel') : t('delve.common.continueDeeper')}
           </Button>
         )
       }
     >
       {resolved ? (
-        <Resolution resolutionRef={resolved.resolutionRef} result={resolved.result} check={resolved.check} />
+        <Resolution resolutionRef={resolutionRefFor(resolved)} pick={resolved} />
       ) : (
         template.choices.map((choice) => (
           <ChoiceButton
@@ -239,6 +203,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
             choice={choice}
             character={character}
             goldScale={goldScale}
+            hpScale={hpScale}
             bossDefId={bossDefId}
             onPick={() => handlePick(choice)}
           />
@@ -248,10 +213,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
         <EventDiceRoll
           check={rolling.check}
           skillName={rolling.skillName}
-          onDone={() => {
-            setResolved(rolling.turn);
-            setRolling(null);
-          }}
+          onDone={() => setRolling(null)}
         />
       )}
     </RoomStage>
@@ -264,6 +226,8 @@ interface ChoiceButtonProps {
   character: Character;
   /** Chapter gold multiplier — scales the displayed cost and the gate check. */
   goldScale: number;
+  /** Chapter HP multiplier, for the displayed HP price and its gate. */
+  hpScale: number;
   /** Set on a boss-intel room — its three generic choices localize via fixed keys. */
   bossDefId: string | null;
   onPick: () => void;
@@ -276,7 +240,7 @@ const INTEL_CHOICE_KEY: Record<string, string> = {
   'walk-past': 'walkPast',
 };
 
-function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onPick }: ChoiceButtonProps) {
+function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossDefId, onPick }: ChoiceButtonProps) {
   const { t, tc } = useT();
   // Boss-intel choices are generic (same labels every boss) and the per-boss
   // template id never matches an es/events overlay — localize them via fixed
@@ -294,7 +258,8 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
     : choice.hint
       ? tc('events', templateId, `choice.${choice.id}.hint`, choice.hint)
       : null;
-  const availability = canTakeChoice(character, choice, goldScale);
+  const availability = canTakeChoice(character, choice, goldScale, hpScale);
+  const hpPrice = choiceHpPrice(choice, hpScale);
   const disabled = !availability.ok;
   const disabledReason = !availability.ok ? availability.reason : null;
   let skillTag: { skill: SkillName; dc: number; bonus: number; proficient: boolean } | null = null;
@@ -346,20 +311,25 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
             {scaleGold(choice.requiresGold, goldScale)}
           </span>
         )}
+        {hpPrice > 0 && (
+          <span className="ware-price" style={{ color: '#ff8a74' }}>
+            <Icon name="hp" />
+            {hpPrice}
+          </span>
+        )}
       </span>
     </button>
   );
 }
 
 interface ResolutionProps {
-  /** Overlay row to read the resolution from, or null to keep English. */
-  resolutionRef: OverlayRef | null;
-  result: EventOutcomeResult;
-  check?: SkillCheckResult;
+  resolutionRef: OverlayRef;
+  pick: EventPick;
 }
 
-function Resolution({ resolutionRef, result, check }: ResolutionProps) {
+function Resolution({ resolutionRef, pick }: ResolutionProps) {
   const { t, tc } = useT();
+  const { check, resolution, effectsApplied } = pick;
   return (
     <div className="flex flex-col gap-4 animate-fade-in">
       {check && (
@@ -372,11 +342,11 @@ function Resolution({ resolutionRef, result, check }: ResolutionProps) {
         </p>
       )}
       <p className="font-narrative text-[21px] leading-[1.45]">
-        {resolutionRef ? tc(resolutionRef.namespace, resolutionRef.id, resolutionRef.field, result.resolution) : result.resolution}
+        {tc(resolutionRef.namespace, resolutionRef.id, resolutionRef.field, resolution)}
       </p>
-      {result.effectsApplied.length > 0 && (
+      {effectsApplied.length > 0 && (
         <ul className="flex flex-col gap-2">
-          {result.effectsApplied.map((eff, idx) => (
+          {effectsApplied.map((eff, idx) => (
             <li key={`${eff.kind}-${idx}`} className="card items-center" style={{ color: toneForEffect(eff) }}>
               <Icon name={iconForEffect(eff)} size={24} />
               <b className="card-text" style={{ color: 'inherit' }}>

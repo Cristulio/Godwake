@@ -123,6 +123,32 @@
       "spellAttackRun": "+{n} al ataque con hechizos en esta incursión"
     }
   },
+  "outcome": {
+    "miss": "No te sale bien.",
+    "hp": "{n} PG",
+    "hpFloor": "Te queda 1 PG. No puede quitarte más",
+    "hpFull": "Ya tienes todos tus PG",
+    "tempHp": "{n} PG temporales",
+    "tempHpKept": "Conservas los {n} PG temporales que tenías",
+    "gold": "{n} de oro",
+    "goldCharisma": "+{n} de oro por tu Carisma",
+    "item": "{name}, en tu mochila",
+    "blessing": "Bendición: {name}",
+    "noBlessing": "Ya tienes todas las bendiciones que puedes usar",
+    "quirk": "Rareza cambiada: {old} por {new}",
+    "noQuirk": "No queda otra rareza por la que cambiarla",
+    "noBane": "+{n} de oro, porque no tienes ninguna maldición que cambiar",
+    "ambush": {
+      "one": "Te ataca 1 enemigo",
+      "other": "Te atacan {count} enemigos"
+    },
+    "bossStrike": "Ventaja en tu primer ataque contra el jefe",
+    "bossSave": "Ventaja en tu primera salvación contra el jefe",
+    "bossPlan": "Ventaja en tu primer ataque y tu primera salvación contra el jefe, y {n} PG temporales",
+    "bossGold": "+10% de oro del jefe",
+    "needGold": "Cuesta {cost} de oro. Tienes {have}.",
+    "needHp": "Cuesta {cost} PG. Solo tienes {have}."
+  },
   "wares": {
     "restores": "Cura {dice} PG.",
     "buy": "Comprar",

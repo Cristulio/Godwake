@@ -123,6 +123,32 @@
       "spellAttackRun": "+{n} spell attack for this run"
     }
   },
+  "outcome": {
+    "miss": "It doesn't go your way.",
+    "hp": "{n} HP",
+    "hpFloor": "You're down to 1 HP. It can't take more",
+    "hpFull": "You're already at full HP",
+    "tempHp": "{n} temporary HP",
+    "tempHpKept": "You keep the {n} temporary HP you had",
+    "gold": "{n} gold",
+    "goldCharisma": "+{n} gold for your Charisma",
+    "item": "{name}, in your pack",
+    "blessing": "Blessing: {name}",
+    "noBlessing": "You already have every blessing you can use",
+    "quirk": "Quirk traded: {old} for {new}",
+    "noQuirk": "There's no other quirk left to trade for",
+    "noBane": "+{n} gold, because you have no bane to trade",
+    "ambush": {
+      "one": "1 enemy attacks",
+      "other": "{count} enemies attack"
+    },
+    "bossStrike": "Advantage on your first attack against the boss",
+    "bossSave": "Advantage on your first save against the boss",
+    "bossPlan": "Advantage on your first attack and first save against the boss, and {n} temporary HP",
+    "bossGold": "+10% gold from the boss",
+    "needGold": "Costs {cost} gold. You have {have}.",
+    "needHp": "Costs {cost} HP. You only have {have}."
+  },
   "wares": {
     "restores": "Heals {dice} HP.",
     "buy": "Buy",

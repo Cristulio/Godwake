@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { createDiceRoller } from '../dice';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { applyEventOutcome, canTakeChoice, resolveChoiceOutcome } from './applyEventOutcome';
@@ -6,7 +6,11 @@ import { modifierFor } from '../character/derived';
 import type { Character } from '../../types/character';
 import type { EventChoice, EventOutcome, EventChoiceOutcome } from '../../schemas/event';
 import { listBlessings } from '../../content/blessings';
-import { listQuirks } from '../../content/quirks';
+import { getQuirk, listQuirks } from '../../content/quirks';
+import { getItem } from '../../content/items';
+import { listClasses } from '../../content/classes';
+import { classWeaponProficient } from '../character/equip';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { getEvent, listEvents } from '../../content/events';
 
 /** Top-of-array standard score into CHA → effective mod +3 on a human. */
@@ -64,6 +68,20 @@ describe('applyEventOutcome — effect kinds', () => {
     expect(r.character.hp.current).toBe(20);
   });
 
+  it('hp_delta: healing past full becomes temporary HP instead of being lost', () => {
+    const char = makeChar();
+    char.hp = { current: 18, max: 20, temp: 0 };
+    const heal = outcome({ effects: [{ kind: 'hp_delta', amount: 10 }] });
+    const r = applyEventOutcome(char, heal, createDiceRoller(1));
+    expect(r.character.hp).toEqual({ current: 20, max: 20, temp: 8 });
+    expect(r.effectsApplied.map((e) => e.detail)).toEqual(['+2 HP', '8 temporary HP']);
+
+    char.hp = { current: 20, max: 20, temp: 12 };
+    const full = applyEventOutcome(char, heal, createDiceRoller(1));
+    expect(full.character.hp).toEqual({ current: 20, max: 20, temp: 12 });
+    expect(full.effectsApplied.map((e) => e.detail)).toEqual(["You're already at full HP"]);
+  });
+
   it('hp_delta: a cost never kills — floors at 1, not 0', () => {
     const char = makeChar();
     char.hp = { current: 4, max: 20, temp: 0 };
@@ -91,6 +109,8 @@ describe('applyEventOutcome — effect kinds', () => {
       createDiceRoller(1),
     );
     expect(r2.character.hp.temp).toBe(8);
+    expect(r.effectsApplied[0].detail).toBe('You keep the 5 temporary HP you had');
+    expect(r2.effectsApplied[0].detail).toBe('8 temporary HP');
   });
 
   it('gold_delta: adds and subtracts, floors at 0', () => {
@@ -124,20 +144,31 @@ describe('applyEventOutcome — effect kinds', () => {
     const char = makeChar();
     const r = applyEventOutcome(
       char,
-      outcome({ effects: [{ kind: 'grant_blessing_id', id: 'mystras-whisper' }] }),
+      outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['mystras-whisper'] }] }),
       createDiceRoller(1),
     );
     expect(r.character.blessings).toContain('mystras-whisper');
   });
 
-  it('grant_blessing_id: skips duplicates (already held)', () => {
+  it('grant_blessing_id: gives a different blessing when the named one is already held', () => {
     const char = makeChar({ blessings: ['mystras-whisper'] });
     const r = applyEventOutcome(
       char,
-      outcome({ effects: [{ kind: 'grant_blessing_id', id: 'mystras-whisper' }] }),
+      outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['mystras-whisper'] }] }),
       createDiceRoller(1),
     );
-    expect(r.character.blessings).toEqual(['mystras-whisper']);
+    expect(r.character.blessings).toHaveLength(2);
+    expect(new Set(r.character.blessings).size).toBe(2);
+  });
+
+  it('grant_blessing_id: picks the first id the character can use (Selene for a fighter and a wizard)', () => {
+    const selene = outcome({
+      effects: [{ kind: 'grant_blessing_id', ids: ['selunes-veil', 'selunes-beacon'] }],
+    });
+    const fighter = applyEventOutcome(makeChar(), selene, createDiceRoller(1));
+    expect(fighter.character.blessings).toEqual(['selunes-veil']);
+    const wizard = applyEventOutcome(makeChar({ classId: 'wizard' }), selene, createDiceRoller(1));
+    expect(wizard.character.blessings).toEqual(['selunes-beacon']);
   });
 
   it('grant_quirk_reroll: replaces one bane quirk with a fresh roll', () => {
@@ -154,89 +185,38 @@ describe('applyEventOutcome — effect kinds', () => {
     expect(r.character.quirks[1]).toBe('sun-touched');
     expect(r.character.quirks[0]).not.toBe(baneId);
     const reroll = r.effectsApplied.find((e) => e.kind === 'grant_quirk_reroll');
-    expect(reroll?.detail).toMatch(/^Bane shaken: .+ → .+$/);
+    expect(reroll?.detail).toBe(
+      `Quirk traded: ${getQuirk(baneId).name} for ${getQuirk(r.character.quirks[0]).name}`,
+    );
   });
 
-  it('grant_quirk_reroll: no-bane grants fallback gold (L1 smart-fallback)', () => {
-    // L1 characters have no bane quirks yet, so the reroll no-ops on quirks
-    // but pays out a small gold compensation so the choice never feels empty.
-    // The rewards list shows ONE gold line ("+5g"); the fallback flavor moves
-    // into the resolution so the rewards list isn't cluttered with engine
-    // jargon like "(no bane to shake)".
-    const char = makeChar({ goldInPocket: 10, quirks: [] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-      createDiceRoller(1),
-    );
-    expect(r.character.quirks).toEqual([]);
-    expect(r.character.goldInPocket).toBe(15);
-    expect(r.effectsApplied.map((e) => e.kind)).toEqual(['gold_delta']);
-    expect(r.effectsApplied[0].detail).toBe('+5g');
-    expect(r.effectsApplied[0].detail).not.toContain('no bane');
-    expect(r.resolution).toContain('no bane');
+  it('grant_quirk_reroll: never lands on a quirk that only works at the start of a run', () => {
+    const baneId = listQuirks().find((q) => q.sentiment === 'bane')!.id;
+    for (let seed = 1; seed <= 200; seed += 1) {
+      const r = applyEventOutcome(
+        makeChar({ quirks: [baneId] }),
+        outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
+        createDiceRoller(seed),
+      );
+      const { startBonusGold, rerollMissesPerDelve } = getQuirk(r.character.quirks[0]).modifiers;
+      expect(startBonusGold ?? rerollMissesPerDelve, r.character.quirks[0]).toBeUndefined();
+    }
   });
 
-  it('grant_quirk_reroll: no-bane fallback merges with explicit gold_delta into one line', () => {
-    // Wounded-captain "loot-him" pays +5g explicitly AND triggers the no-bane
-    // fallback (+5g more). Player should see ONE "+10g" line, not two "+5g"
-    // lines.
-    const char = makeChar({ goldInPocket: 0, quirks: [] });
-    const r = applyEventOutcome(
-      char,
-      outcome({
-        effects: [
-          { kind: 'gold_delta', amount: 5 },
-          { kind: 'grant_quirk_reroll' },
-        ],
-      }),
-      createDiceRoller(1),
-    );
-    expect(r.character.goldInPocket).toBe(10);
-    expect(r.effectsApplied.map((e) => e.kind)).toEqual(['gold_delta']);
-    expect(r.effectsApplied[0].detail).toBe('+10g');
-  });
-
-  it('grant_quirk_reroll: only-boon also triggers fallback (no bane present)', () => {
-    const char = makeChar({ goldInPocket: 0, quirks: ['sun-touched'] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-      createDiceRoller(1),
-    );
-    expect(r.character.quirks).toEqual(['sun-touched']);
-    expect(r.character.goldInPocket).toBe(5);
-  });
-
-  it('grant_quirk_reroll: per-event fallbackText surfaces in the resolution panel', () => {
-    const char = makeChar({ quirks: [] });
-    const r = applyEventOutcome(
-      char,
-      outcome({
-        effects: [
-          {
-            kind: 'grant_quirk_reroll',
-            fallbackText: 'Eilistraee finds no bane to shake from you.',
-          },
-        ],
-      }),
-      createDiceRoller(1),
-    );
-    expect(r.resolution).toContain('Eilistraee finds no bane to shake from you.');
-    expect(
-      r.effectsApplied.find((e) => e.kind === 'grant_quirk_reroll'),
-    ).toBeUndefined();
-  });
-
-  it('grant_quirk_reroll: default fallback wording is god-agnostic', () => {
-    const char = makeChar({ quirks: [] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-      createDiceRoller(1),
-    );
-    expect(r.resolution).not.toContain('Waukeen');
-    expect(r.resolution).toContain('no bane');
+  it('grant_quirk_reroll: a character with no bane gets gold, scaled by the chapter, and is told why', () => {
+    for (const quirks of [[], ['sun-touched']]) {
+      const r = applyEventOutcome(
+        makeChar({ goldInPocket: 10, quirks }),
+        outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
+        createDiceRoller(1),
+        3,
+      );
+      expect(r.character.quirks).toEqual(quirks);
+      expect(r.character.goldInPocket).toBe(25);
+      expect(r.effectsApplied).toEqual([
+        { kind: 'gold_delta', detail: '+15 gold, because you have no bane to trade' },
+      ]);
+    }
   });
 
   it('grant_quirk_reroll: when a bane is present, fallback gold is NOT granted', () => {
@@ -312,25 +292,27 @@ describe('applyEventOutcome — effect kinds', () => {
     const char = makeChar({ inventory: [] });
     const r = applyEventOutcome(
       char,
-      outcome({ effects: [{ kind: 'grant_item', itemId: 'rapier' }] }),
+      outcome({ effects: [{ kind: 'grant_item', item: 'rapier' }] }),
       createDiceRoller(1),
     );
-    expect(r.character.inventory.map((i) => i.itemId)).toContain('rapier');
+    expect(r.character.inventory).toEqual([{ itemId: 'rapier' }]);
     expect(r.character.equipped.mainHand).toBeNull();
-    const eff = r.effectsApplied.find((e) => e.kind === 'grant_item');
-    expect(eff?.detail).toContain('Rapier');
+    expect(r.effectsApplied).toEqual([{ kind: 'grant_item', detail: 'Rapier, in your pack' }]);
   });
 
-  it('grant_item: randomFrom picks exactly one weapon from the pool', () => {
-    const pool = ['greatsword', 'warhammer', 'rapier', 'longsword', 'shortbow'];
-    const char = makeChar({ inventory: [] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_item', randomFrom: pool }] }),
-      createDiceRoller(3),
-    );
-    expect(r.character.inventory).toHaveLength(1);
-    expect(pool).toContain(r.character.inventory[0].itemId);
+  it('grant_item: a rolled weapon is always one the class can use', () => {
+    for (const { id: classId } of listClasses()) {
+      for (let seed = 1; seed <= 30; seed += 1) {
+        const r = applyEventOutcome(
+          makeChar({ classId, inventory: [] }),
+          outcome({ effects: [{ kind: 'grant_item', item: { rarity: 'white', kind: 'weapon' } }] }),
+          createDiceRoller(seed),
+        );
+        const item = getItem(r.character.inventory[0].itemId);
+        expect(item.kind).toBe('weapon');
+        if (item.kind === 'weapon') expect(classWeaponProficient(classId, item), `${classId}: ${item.id}`).toBe(true);
+      }
+    }
   });
 
   it('cha_scaled_gold: grants perPoint × CHA mod gold (silver tongue pays off)', () => {
@@ -342,7 +324,7 @@ describe('applyEventOutcome — effect kinds', () => {
       createDiceRoller(1),
     );
     expect(r.character.goldInPocket).toBe(18);
-    expect(r.effectsApplied[0].detail).toContain('CHA +3');
+    expect(r.effectsApplied[0].detail).toBe('+18 gold for your Charisma');
   });
 
   it('cha_scaled_gold: dump-stat CHA (mod 0) grants nothing and shows no line', () => {
@@ -365,6 +347,7 @@ describe('applyEventOutcome — effect kinds', () => {
       createDiceRoller(1),
     );
     expect(r.ambush).toEqual({ monsterDefIds: ['goblin', 'goblin'] });
+    expect(r.effectsApplied[0].detail).toBe('2 enemies attack');
   });
 
   it('multiple effects: applied in order in a single call', () => {
@@ -439,8 +422,8 @@ describe('resolveChoiceOutcome — weighted random selection', () => {
 
 describe('cost-gating helpers — choice rejection', () => {
   /**
-   * The schema-level requiresGold / requiresHpAtLeast fields don't enforce
-   * themselves at the engine layer (the EventRoom UI gates the button before
+   * The schema-level requiresGold field doesn't enforce
+   * itself at the engine layer (the EventRoom UI gates the button before
    * it fires). The test below is the engine's safety-net path: a gold_delta
    * that would overdraw the wallet floors at 0 rather than going negative,
    * so a UI bug that lets a choice through doesn't corrupt save state.
@@ -490,20 +473,32 @@ describe('canTakeChoice — gate evaluation', () => {
     expect(canTakeChoice(rich, gated).ok).toBe(true);
   });
 
-  it('hp gate: blocks when current HP below threshold', () => {
-    const hurt = makeChar();
-    hurt.hp = { current: 3, max: 20, temp: 0 };
-    const gated = choice({ requiresHpAtLeast: 6 });
-    const a = canTakeChoice(hurt, gated);
-    expect(a.ok).toBe(false);
-    if (!a.ok) expect(a.gate).toBe('hp');
+  const bloodPrice = choice({
+    outcome: { resolution: 'ok', effects: [{ kind: 'hp_delta', amount: -6 }] },
+  });
+  const atHp = (current: number): Character => {
+    const c = makeChar();
+    return { ...c, hp: { current, max: 40, temp: 0 } };
+  };
+
+  it('hp gate: a sure HP price needs more HP than it takes, scaled by the chapter', () => {
+    const short = canTakeChoice(atHp(6), bloodPrice);
+    expect(short).toEqual({ ok: false, gate: 'hp', reason: 'Costs 6 HP. You only have 6.' });
+    expect(canTakeChoice(atHp(7), bloodPrice).ok).toBe(true);
+    expect(canTakeChoice(atHp(12), bloodPrice, 1, 2).ok).toBe(false);
+    expect(canTakeChoice(atHp(13), bloodPrice, 1, 2).ok).toBe(true);
+  });
+
+  it('hp gate: a gamble that might hurt is never blocked', () => {
+    const wound: EventOutcome = { resolution: 'ouch', effects: [{ kind: 'hp_delta', amount: -6 }] };
+    expect(canTakeChoice(atHp(1), choice({ successChance: 0.5, failureOutcome: wound })).ok).toBe(true);
+    expect(
+      canTakeChoice(atHp(1), choice({ skillCheck: { skill: 'arcana', dc: 12 }, failureOutcome: wound })).ok,
+    ).toBe(true);
   });
 
   it('gate priority: gold checked before hp (first failure surfaces)', () => {
-    const broke = makeChar({ goldInPocket: 0 });
-    broke.hp = { current: 1, max: 20, temp: 0 };
-    const both = choice({ requiresGold: 5, requiresHpAtLeast: 10 });
-    const a = canTakeChoice(broke, both);
+    const a = canTakeChoice({ ...atHp(1), goldInPocket: 0 }, { ...bloodPrice, requiresGold: 5 });
     expect(a.ok).toBe(false);
     if (!a.ok) expect(a.gate).toBe('gold');
   });
@@ -513,7 +508,7 @@ describe('canTakeChoice — gate evaluation', () => {
     expect(canTakeChoice(makeChar({ goldInPocket: 19 }), gated, 4).ok).toBe(false);
     expect(canTakeChoice(makeChar({ goldInPocket: 20 }), gated, 4).ok).toBe(true);
     const blocked = canTakeChoice(makeChar({ goldInPocket: 19 }), gated, 4);
-    if (!blocked.ok) expect(blocked.reason).toContain('20g'); // shows the scaled cost
+    if (!blocked.ok) expect(blocked.reason).toBe('Costs 20 gold. You have 19.');
   });
 });
 
@@ -537,7 +532,7 @@ describe('chapter gold scaling — applyEventOutcome goldScale', () => {
       3,
     );
     expect(r.character.goldInPocket).toBe(80); // +10 × 3 = +30
-    expect(r.effectsApplied[0].detail).toBe('+30g');
+    expect(r.effectsApplied[0].detail).toBe('+30 gold');
   });
 
   it('scales a negative gold_delta cost by the SAME factor', () => {
@@ -668,34 +663,22 @@ describe('event content — road gambles, weapon finds & CHA payoffs', () => {
     expect(fail.effects.some((e) => e.kind === 'hp_delta' && e.amount < 0)).toBe(true);
   });
 
-  it('dead-mans-steel "take-blade" grants a weapon from a road pool', () => {
-    const ev = getEvent('dead-mans-steel');
-    const take = ev.choices.find((c) => c.id === 'take-blade');
-    const o = take!.outcome as EventOutcome;
-    const grant = o.effects.find((e) => e.kind === 'grant_item');
-    expect(grant).toBeDefined();
-    if (grant && grant.kind === 'grant_item') {
-      expect(grant.randomFrom && grant.randomFrom.length).toBeGreaterThan(0);
-    }
+  it('dead-mans-steel "take-blade" rolls a weapon for the class', () => {
+    const take = getEvent('dead-mans-steel').choices.find((c) => c.id === 'take-blade');
+    const { effects } = take!.outcome as EventOutcome;
+    expect(effects).toContainEqual({ kind: 'grant_item', item: { rarity: 'white', kind: 'weapon' } });
   });
 
-  it('pilgrim-road-smith offers a buyable rapier and a persuasion-checked haggle', () => {
+  it('pilgrim-road-smith sells the same item at full price or at a persuasion-checked discount', () => {
     const ev = getEvent('pilgrim-road-smith');
-    const buy = ev.choices.find((c) => c.id === 'buy-blade');
-    const buyEffects = (buy!.outcome as EventOutcome).effects;
-    expect(
-      buyEffects.some((e) => e.kind === 'grant_item' && e.itemId === 'rapier'),
-    ).toBe(true);
-    const haggle = ev.choices.find((c) => c.id === 'haggle-smith');
-    // The haggle is now a real persuasion check, not a static CHA gate — and a
-    // miss has a distinct (empty-handed) failure branch.
-    expect(haggle?.skillCheck?.skill).toBe('persuasion');
-    expect(haggle?.failureOutcome).toBeDefined();
-    const haggleEffects = (haggle!.outcome as EventOutcome).effects;
-    expect(haggleEffects.some((e) => e.kind === 'gold_delta' && (e as { kind: 'gold_delta'; amount: number }).amount > 0)).toBe(true);
-    expect(
-      haggleEffects.some((e) => e.kind === 'grant_item' && e.itemId === 'rapier'),
-    ).toBe(true);
+    const buy = ev.choices.find((c) => c.id === 'buy-blade')!;
+    const haggle = ev.choices.find((c) => c.id === 'haggle-smith')!;
+    const item = { kind: 'grant_item', item: { rarity: 'green' } };
+    expect((buy.outcome as EventOutcome).effects).toContainEqual(item);
+    expect((haggle.outcome as EventOutcome).effects).toContainEqual(item);
+    expect(haggle.requiresGold).toBeLessThan(buy.requiresGold!);
+    expect(haggle.skillCheck?.skill).toBe('persuasion');
+    expect(haggle.failureOutcome).toBeDefined();
   });
 
   it('every skillCheck option in the pool supplies a failure branch', () => {
@@ -711,5 +694,45 @@ describe('event content — road gambles, weapon finds & CHA payoffs', () => {
         }
       }
     }
+  });
+});
+
+describe('effect lines in Spanish', () => {
+  afterEach(() => useSettingsStore.setState({ locale: 'en' }));
+
+  it('every line and every blocker is translated, names included', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const bane = listQuirks().find((q) => q.sentiment === 'bane')!;
+    const char = makeChar({ goldInPocket: 50, quirks: [bane.id], inventory: [] });
+    char.hp = { current: 10, max: 20, temp: 0 };
+    const r = applyEventOutcome(
+      char,
+      outcome({
+        effects: [
+          { kind: 'hp_delta', amount: -4 },
+          { kind: 'temp_hp', amount: 6 },
+          { kind: 'gold_delta', amount: 12 },
+          { kind: 'grant_item', item: 'rapier' },
+          { kind: 'grant_blessing_id', ids: ['selunes-veil'] },
+          { kind: 'spawn_ambush', monsterDefIds: ['goblin'] },
+        ],
+      }),
+      createDiceRoller(1),
+    );
+    expect(r.effectsApplied.map((e) => e.detail)).toEqual([
+      '-4 PG',
+      '6 PG temporales',
+      '+12 de oro',
+      'Estoque, en tu mochila',
+      'Bendición: Velo de Selene',
+      'Te ataca 1 enemigo',
+    ]);
+    const poor = canTakeChoice(makeChar({ goldInPocket: 2 }), {
+      id: 'x',
+      label: 'x',
+      requiresGold: 5,
+      outcome: { resolution: '', effects: [] },
+    });
+    expect(poor).toEqual({ ok: false, gate: 'gold', reason: 'Cuesta 5 de oro. Tienes 2.' });
   });
 });
