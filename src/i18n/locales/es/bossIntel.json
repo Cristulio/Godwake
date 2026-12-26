@@ -63,11 +63,11 @@
     "walkPastResolution": "Dejas la máscara donde yace y la advertencia sin leer, y pasas el tocador sin aminorar. En el trono vacío de delante, una forma cortesana inclina la cabeza, encantada, como si ya hubieras accedido a algo. Los audaces toman la sala del trono en sus propios términos… y lo que la Corte desprenda para ti pesará un poco más cuando la última máscara caiga al fin y, después de todo, no haya nada debajo."
   },
   "nizidramaniiyt": {
-    "roomTitle": "El último ajuste de cuentas de un druida",
-    "roomFlavor": "Un rincón de lector en el muro del templo donde uno de los druidas de Rillifane se detuvo, antes de morir, a anotar lo que había aprendido de la cosa del lugar sagrado. Una pizarra, un cabo de tiza, y un bosquejo del gran wyrm enroscado en el altar: el largo cuello marcado, el alcance del mordisco trazado al doble del largo del cuerpo, y el suelo del templo cubierto por una sola nube garabateada. Junto a la nube, subrayado hasta que se quebró la tiza: RESPIRA PRIMERO. Debajo, más pequeño, donde la mano había empezado a fallar: no te quedes en la niebla verde · el cuello alcanza más lejos de lo que yace · el viejo gusano se ralentiza, luego no… despierta cuando sangra.",
-    "weakSpotResolution": "Lees la pizarra como el druida moribundo quiso que se leyera. El wyrm no golpea primero: respira primero, rodando la podredumbre verde por el suelo del templo para enfermarte antes de que el cuello baje. Sabiendo dónde caerá esa niebla, tu golpe de apertura aterriza en el hueco que deja mientras aún toma aliento.",
-    "battlePlanResolution": "Lees toda la forma del combate en la pizarra del druida: el aliento ponzoñoso primero, para llenarte los pulmones y entorpecer tu brazo… luego el largo cuello que alcanza el doble del largo de su cuerpo, mordisco y coleo desde dos direcciones a la vez… y el momento pasada la mitad en que el viejo gusano deja de luchar por costumbre y despierta de veras, cada herida alimentando la furia. Subes al templo con la mente firme contra la niebla y tu primer golpe ya dispuesto para el hueco antes de que el aliento se despliegue.",
-    "walkPastResolution": "Dejas la pizarra sin leer y el último ajuste de cuentas del druida sin estudiar, y pasas el rincón hacia el hedor de ciénaga y oro. En el altar destrozado de delante, un ojo de pupila rasgada del color del agua estancada se abre una rendija y no se molesta en alzarse. Los audaces toman el templo en sus propios términos… y lo que el viejo gusano atesora bajo sus anillos pesará un poco más cuando al fin se digne ponerse en pie."
+    "roomTitle": "La pizarra del druida",
+    "roomFlavor": "Un druida dejó notas sobre el dragón antes de morir. Primero toma aire, luego veneno, alas y dientes. Malherido pega más fuerte, pero baja la guardia.",
+    "weakSpotResolution": "El dragón pasa un turno entero llenándose los pulmones antes de soltar el veneno. Ese turno es tuyo.",
+    "battlePlanResolution": "Te aprendes la pizarra de memoria. Actúa dos veces por turno: veneno para arruinarte la puntería, alas para quitarte fuerza y después dientes. Con menos de media vida pega más fuerte y se cubre peor.",
+    "walkPastResolution": "Dejas la pizarra colgada en su clavo. Si vences al dragón sin leerla, te llevas un 10% más de oro."
   },
   "irenicus": {
     "roomTitle": "La antecámara donde aguarda la Voz",
