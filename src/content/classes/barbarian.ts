@@ -17,21 +17,21 @@ export const BARBARIAN: Class = ClassSchema.parse({
         id: 'rage',
         name: 'Rage',
         description:
-          'A bonus action drops you into a battle-fury for several rounds: physical blows against you are halved, and your melee hits land for extra damage. Once you learn to fight recklessly, raging also lends your melee swings advantage. One rage per fight at first, more as you harden.',
+          'Bonus action, 5 rounds: physical hits do half damage to you, and your melee hits do +2 (+4 with a heavy weapon). Healing is halved while it lasts, and heavy armor blocks it; you have 3 uses per rest, more as you level.',
         mechanicKey: 'rage',
       },
       {
         id: 'unarmored-defense',
         name: 'Unarmored Defense',
         description:
-          'You wear no armor and need none — your guard is bone and instinct. While unarmored, your Armor Class is 10 + your Dexterity and Constitution both.',
+          'Without armor, your AC is 10 + Dexterity + Constitution. A shield still adds to it.',
         mechanicKey: 'unarmored-defense',
       },
       {
         id: 'savage-cleave',
         name: 'Savage Cleave',
         description:
-          'Your Fury — three points of bloodlust that refresh each fight, spent at most one a turn. Savage Cleave is the offense: a wide swing that bites harder and spills clean through into a second foe beside your mark. Costs 2 Fury.',
+          '+6 + half your level in damage on every strike this turn, and the first hit also cuts a second enemy. Costs 2 Fury; you start each fight with 3.',
         mechanicKey: 'martial-offense',
       },
     ],
@@ -40,14 +40,13 @@ export const BARBARIAN: Class = ClassSchema.parse({
         id: 'reckless-attack',
         name: 'Reckless Attack',
         description:
-          'While raging, you fight recklessly: your melee attacks have advantage, and so do attacks against you. No declaration, no cost — it rides the fury the whole way, and Rage halving the harm pays for the open guard.',
+          'While you rage, your melee attacks have advantage. So do the attacks against you.',
         mechanicKey: 'reckless-attack',
       },
       {
         id: 'bloodied-guard',
         name: 'Bloodied Guard',
-        description:
-          'Take the blow on a braced shoulder and let it bounce. Spend 1 Fury to blunt the next hit you take by 4 plus half your level — the staying power the fury alone never gave you.',
+        description: 'The next hit you take does 4 + half your level less damage. Costs 1 Fury.',
         mechanicKey: 'martial-defense',
       },
     ],
@@ -56,7 +55,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
         id: 'knockdown',
         name: 'Knockdown',
         description:
-          'A shoulder behind the blade puts a foe on the ground. Spend 1 Fury to arm a staggering strike — when it lands, the target loses its next turn. Save it for the thing you least want to act.',
+          'Your next hit this turn makes its target lose a turn. Costs 2 Fury, and a miss wastes it.',
         mechanicKey: 'martial-disrupt',
       },
     ],
@@ -64,8 +63,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -73,17 +71,20 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'extra-attack',
         name: 'Extra Attack',
-        description:
-          'You can attack twice, instead of once, whenever you take the Attack action on your turn.',
+        description: 'Strike twice each time you Attack.',
         mechanicKey: 'extra-attack',
+      },
+      {
+        id: 'rage-uses-5',
+        name: 'More Rage',
+        description: 'Rage 4 times per rest instead of 3.',
       },
     ],
     '6': [
       {
         id: 'asi-6',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -91,8 +92,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -100,8 +100,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'brutal-critical',
         name: 'Brutal Critical',
-        description:
-          'When you land a critical hit, you roll one extra weapon die on top of the doubled dice — the savage spike that ends fights early.',
+        description: 'Your crits roll one more weapon die.',
         mechanicKey: 'brutal-critical',
       },
     ],
@@ -109,8 +108,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'relentless-rage',
         name: 'Relentless Rage',
-        description:
-          'The fury no longer burns out fast — your Rage now holds for two rounds longer, carrying through the long fights that used to outlast it.',
+        description: 'Rage lasts 7 rounds instead of 5, and you have 5 uses per rest.',
         mechanicKey: 'relentless-rage',
       },
     ],
@@ -118,8 +116,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -127,8 +124,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'persistent-rage',
         name: 'Persistent Rage',
-        description:
-          'The wells of your anger run deeper than ever — while raging, every melee hit lands for an additional +2 damage.',
+        description: '+2 more damage on melee hits while you rage.',
         mechanicKey: 'persistent-rage',
       },
     ],
@@ -136,17 +132,22 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
+      },
+    ],
+    '17': [
+      {
+        id: 'rage-uses-17',
+        name: 'Endless Anger',
+        description: 'Rage 6 times per rest instead of 5.',
       },
     ],
     '19': [
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -154,8 +155,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
       {
         id: 'primal-champion',
         name: 'Primal Champion',
-        description:
-          'You become the apex of the primal path — while raging, your melee hits land for a further +3 damage. The fury is no longer a state you enter; it is what you are.',
+        description: '+3 more damage on melee hits while you rage, and Rage never runs out.',
         mechanicKey: 'primal-champion',
       },
     ],
@@ -169,36 +169,34 @@ export const BARBARIAN: Class = ClassSchema.parse({
     // CHA 12, WIS 11, INT 8.
     abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 10, cha: 12 },
     flavorBlurb:
-      'Carries no shield and wants none. Walks into the worst of it, lets the fury take the wheel, and is still standing when the dust drops.',
+      'You lose your temper, shrug off half the damage and hit things until they stop moving.',
   },
   subclasses: [
     {
       id: 'berserker',
-      name: 'Path of the Berserker',
-      description:
-        'Rage as a means to an end — that end being violence. Best with lifesteal and aggressive gear that turns extra damage into staying power.',
+      name: 'Berserker',
+      description: 'A giant weapon in each hand and no plan B.',
       bottomLine: {
         archetype: 'Two-Blades',
         levers: [
-          'Raging melee hits land an extra 1d6, every swing.',
-          'A second two-handed weapon rides the off-hand — every Attack is followed by a great-weapon off-hand swing.',
-          'L10: entering Rage frightens the deadliest foe for 2 rounds.',
+          '+2 more damage on melee hits while you rage.',
+          'A second two-handed weapon in your off hand adds one lighter strike each time you Attack.',
+          'Level 10: starting a Rage frightens the toughest enemy for 2 rounds.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'frenzy',
-            name: 'Primal Path: Berserker',
-            description:
-              'While you are raging, every melee hit lands an extra 1d6. Rewards lifesteal and on-hit gear: the more you swing, the more the fury pays back.',
+            name: 'Frenzy',
+            description: '+2 more damage on melee hits while you rage.',
             mechanicKey: 'frenzy',
           },
           {
             id: 'twin-fury',
             name: 'Twin Fury',
             description:
-              'No shield, no second blade — a SECOND great weapon, one in each fist. You wield a two-handed weapon in both hands at once, and each turn your first strike drags the off-hand great weapon through behind it: its own attack roll, its full die plus half your ability modifier, and half its gear’s edge. The Rage doesn’t count hands — its fury rides both great weapons.',
+              'Hold a second two-handed weapon in your off hand and it adds one lighter strike each time you Attack. That strike never crits. You get a greataxe to start.',
             mechanicKey: 'dual-wielder',
           },
         ],
@@ -207,7 +205,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
             id: 'intimidating-presence',
             name: 'Intimidating Presence',
             description:
-              'The fury wears a face. The moment you enter Rage, the deadliest thing still standing against you is gripped by dread — frightened for two rounds, its blows thrown wild and wide while the terror holds.',
+              'Starting a Rage frightens the toughest enemy for 2 rounds: it attacks with disadvantage.',
             mechanicKey: 'intimidating-presence',
           },
         ],
@@ -215,32 +213,30 @@ export const BARBARIAN: Class = ClassSchema.parse({
     },
     {
       id: 'totem-warrior',
-      name: 'Path of the Totem Warrior (Bear)',
-      description:
-        'The bear-spirit lends its hide to those who walk into the worst of it. Best with tank gear that stacks atop the hardened guard.',
+      name: 'Bear Totem',
+      description: "Thick hide and extra HP. You'll outlast almost anything.",
       bottomLine: {
         archetype: 'Tank',
         levers: [
-          'Start every combat with 2 + level temporary HP.',
-          'L10: Rage also halves fire, cold, and lightning — and entering it grants temporary HP equal to your level.',
+          'Start every fight with 2 + your level in temporary HP.',
+          'Level 10: Rage also halves fire, cold and lightning damage, and gives you temporary HP equal to your level.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'totem-warrior',
-            name: 'Primal Path: Totem Warrior',
-            description:
-              'The bear’s endurance is yours: you begin every combat with temporary hit points equal to 2 + your level, soaking the first blows. Rewards CON and max-HP tank gear — the bear out-lasts what the Berserker out-hits.',
+            name: "Bear's Hide",
+            description: 'Start every fight with 2 + your level in temporary HP.',
             mechanicKey: 'totem-warrior',
           },
         ],
         '10': [
           {
             id: 'aspect-of-the-bear',
-            name: 'Aspect of the Bear',
+            name: 'Bear Aspect',
             description:
-              'The bear-spirit settles fully into your hide. While raging, you shrug off not only steel but flame, frost, and storm — fire, cold, and lightning are halved alongside the physical. And entering Rage now wraps you in temporary hit points equal to your level, a fresh hide for every fresh fury.',
+              'Rage also halves fire, cold and lightning damage, and starting one gives you temporary HP equal to your level.',
             mechanicKey: 'aspect-of-the-bear',
           },
         ],
