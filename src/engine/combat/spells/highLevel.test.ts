@@ -232,7 +232,7 @@ describe('Avatar of the Wilds — the become-the-Great-Bear capstone', () => {
   it('the bear mauls with two claw swings per Attack action', () => {
     const roller = createDiceRoller('bear-volley');
     const d = makeArchdruid('avatar-of-the-wilds');
-    const init = createCombat({ character: d, monsters: [{ def: getMonster('goblin') }] });
+    const init = createCombat({ character: d, monsters: [{ def: getMonster('fire-giant') }] });
     const cast = castSpell({ roller, character: init.character, state: init.state, spellId: 'avatar-of-the-wilds' });
 
     expect(maxAttacksPerAction(cast.character)).toBe(BEAR_CLAW_ATTACKS);

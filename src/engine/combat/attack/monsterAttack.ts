@@ -23,7 +23,6 @@ import type { ConditionName } from '../../../types/conditions';
 import { computeAC, isRaging, characterHasMechanic } from '../../character/derived';
 import { effectiveAC } from '../../character/effectiveAC';
 import { wearsHeavierThanLight, rageBrokenByArmor } from '../../character/equip';
-import { characterQuirkMods } from '../../character/quirks';
 import { characterAffixMods } from '../../items/affixMods';
 import { getMonster } from '../../../content/monsters';
 import { getRace } from '../../../content/races';
@@ -43,11 +42,14 @@ import { chapterRamp } from '../../delve/chapterRamp';
 import {
   effectiveActionsPerTurn,
   effectiveMonsterActions,
+  fightsInBattleRage,
   liveMonsters,
+  monsterWeakness,
   pickAllyTarget,
   pickMonsterAction,
   resolveIntentAction,
   selectMonsterIntent,
+  shrugsOffPoison,
 } from './monsterIntent';
 import { tryShieldReaction } from '../spells/shield';
 import { bardDirgePenalty, tryCuttingWords } from '../bard';
@@ -677,9 +679,7 @@ function monsterBlowDamage(
   // Wither (8th wizard) leaves a monster 'weakened' — a flat cut to its OWN
   // outgoing damage (the one self-debuff the monster turn reads against
   // itself). A landed hit still grazes for at least 1.
-  const selfWeakened = instance.conditions
-    .filter((c) => c.name === 'weakened')
-    .reduce((sum, c) => sum + (c.level ?? DEFAULT_WEAKENED_AMOUNT), 0);
+  const selfWeakened = monsterWeakness(instance);
   const rawBlow = diceTotal + flatModifier + rageBonus + twistBonus + phaseBonus;
   const rawBeforeWeaken = damageMult !== 1 ? Math.round(rawBlow * damageMult) : rawBlow;
   const raw = selfWeakened > 0 ? Math.max(1, rawBeforeWeaken - selfWeakened) : rawBeforeWeaken;
@@ -698,10 +698,7 @@ function mitigatePlayerDamage(
   damageType: MonsterAttack['damageType'],
   raw: number,
 ): { total: number; immune: boolean; resisted: boolean; rageOnly: boolean } {
-  const quirkMods = characterQuirkMods(character);
-  const immune =
-    damageType === 'poison' &&
-    (quirkMods.poisonImmune === true || character.poisonImmuneEncounter === true);
+  const immune = damageType === 'poison' && shrugsOffPoison(character);
   const race = getRace(character.raceId);
   const raceResists = race.damageResistances?.includes(damageType) ?? false;
   // Barbarian Rage halves physical damage (bludgeoning / piercing / slashing).
@@ -755,10 +752,8 @@ function resolveSingleAttack(
   let workingState: CombatState = rangedEvasion
     ? { ...state, rangedEvasionRemaining: 0 }
     : state;
-  const bloodied = attacker.instance.hp.current * 2 <= attacker.instance.hp.max;
-  const hasBattleRage = monsterDef.bossMechanic === 'battle-rage';
-  const enteringRage = hasBattleRage && bloodied && !attacker.instance.bossRageActive;
-  if (enteringRage) {
+  const raging = fightsInBattleRage(monsterDef, attacker.instance);
+  if (raging && !attacker.instance.bossRageActive) {
     workingState = patchMonsterInstance(workingState, attackerId, (inst) => ({
       ...inst,
       bossRageActive: true,
@@ -770,8 +765,6 @@ function resolveSingleAttack(
     });
     workingState = attachEnemyEffect(workingState, 'enemy-frenzy', attackerId);
   }
-  const raging =
-    hasBattleRage && (enteringRage || attacker.instance.bossRageActive === true);
 
   const playerParalyzed = isPlayerParalyzed(nextCharacter);
   const condMods = playerConditionMods(nextCharacter);
@@ -958,7 +951,7 @@ function resolveSingleAttack(
     total: toHit.total,
     targetAC: ac,
     hit,
-    crit,
+    crit: crit && hit,
     ...(grazes ? { graze: true } : {}),
     damageType: action.damageType,
   };
@@ -991,7 +984,7 @@ function resolveSingleAttack(
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
       nextState = {
         ...nextState,
-        lastAttack: { ...nextState.lastAttack, damageDealt: totalDamage },
+        lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
       };
     }
     const dmgWord = t(`combat.dmg.${action.damageType}`);
@@ -1014,7 +1007,7 @@ function resolveSingleAttack(
     const damageLine = mitigated.immune
       ? t('combat.log.monsterImmune', { name: nextCharacter.name, type: dmgWord })
       : t('combat.log.monsterDamage', {
-          dmg: totalDamage,
+          dmg: damaged.landed,
           type: dmgWord,
           breakdown: breakdown.join(' '),
           resist: resistSuffix,
@@ -1028,8 +1021,8 @@ function resolveSingleAttack(
 
     // Life-drain: the attacker heals for a fraction of damage dealt, capped at
     // its max HP. Reads the live instance from state (HP may already be patched).
-    if (action.lifeDrain && totalDamage > 0) {
-      const healed = Math.floor(totalDamage * action.lifeDrain);
+    if (action.lifeDrain && damaged.landed > 0) {
+      const healed = Math.floor(damaged.landed * action.lifeDrain);
       if (healed > 0) {
         const live = nextState.combatants.find(
           (c): c is MonsterCombatant => c.id === attackerId && c.kind === 'monster',
@@ -1083,14 +1076,14 @@ function resolveSingleAttack(
       if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
         nextState = {
           ...nextState,
-          lastAttack: { ...nextState.lastAttack, damageDealt: grazeDamage },
+          lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
         };
       }
       nextState = appendLog(nextState, {
         id: nextLogId(nextState),
         kind: 'damage',
         source: 'enemy',
-        text: t('combat.log.monsterGraze', { dmg: grazeDamage, type: dmgWord }),
+        text: t('combat.log.monsterGraze', { dmg: damaged.landed, type: dmgWord }),
       });
     } else {
       // An immune body shrugs even the graze — same negation line as a hit.
@@ -1184,6 +1177,12 @@ function monsterMultiattack(
   return { state: workingState, character: workingChar };
 }
 
+/** A to Z, then AA, AB and so on. */
+function letterSuffix(index: number): string {
+  const last = String.fromCharCode(65 + (index % 26));
+  return index < 26 ? last : letterSuffix(Math.floor(index / 26) - 1) + last;
+}
+
 function monsterSummon(
   state: CombatState,
   attackerId: string,
@@ -1241,8 +1240,7 @@ function monsterSummon(
   const localizedSummonName = getLocalized('monsters', summonDef.id, 'name', summonDef.name);
   const newCombatants: MonsterCombatant[] = [];
   for (let i = 0; i < count; i++) {
-    const suffix = String.fromCharCode(65 + existing + i);
-    const displayName = `${localizedSummonName} ${suffix}`;
+    const displayName = `${localizedSummonName} ${letterSuffix(existing + i)}`;
     const instance = spawnMonsterInstance(summonDef, displayName);
     newCombatants.push({
       kind: 'monster',
@@ -1387,12 +1385,10 @@ function monsterCastDebuff(
 
   // Antitoxin / Iron Stomach: a body immune to poison damage shrugs the
   // POISONED sickness too — the venom never takes hold at all.
-  const poisonShrugged =
-    action.condition === 'poisoned' &&
-    (characterQuirkMods(nextCharacter).poisonImmune === true ||
-      nextCharacter.poisonImmuneEncounter === true);
+  const poisonShrugged = action.condition === 'poisoned' && shrugsOffPoison(nextCharacter);
+  const takesHold = !save.success && !poisonShrugged;
 
-  if (!save.success && !poisonShrugged) {
+  if (takesHold) {
     nextCharacter = applyPlayerCondition(nextCharacter, {
       name: action.condition,
       rounds: action.durationRounds,
@@ -1435,8 +1431,8 @@ function monsterCastDebuff(
     advantage: save.advantage,
   };
   nextState = { ...nextState, saveEventCounter: saveEventId, lastSave: saveEvent };
-  // Telegraph the affliction only when it actually lands (save failed).
-  if (!save.success) {
+  // Telegraph the affliction only when it actually takes hold.
+  if (takesHold) {
     const effectKind = debuffEffectKind(action.condition);
     if (effectKind) {
       nextState = attachEnemyEffect(nextState, effectKind, attackerId, 'player');

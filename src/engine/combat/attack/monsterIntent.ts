@@ -1,4 +1,5 @@
 import type { Character } from '../../../types/character';
+import type { ConditionName } from '../../../types/conditions';
 import type {
   CombatState,
   MonsterCombatant,
@@ -15,7 +16,8 @@ import type {
 import { parseDiceExpression } from '../../dice';
 import { getMonster } from '../../../content/monsters';
 import { isPlayerParalyzed } from '../holdPerson';
-import { playerHasCondition } from '../playerConditions';
+import { DEFAULT_WEAKENED_AMOUNT, playerHasCondition } from '../playerConditions';
+import { characterQuirkMods } from '../../character/quirks';
 
 /**
  * enemy-telegraph: monster action selection + the intent telegraph derived from
@@ -60,6 +62,33 @@ export function effectiveMonsterActions(def: Monster, instance: MonsterInstance)
  */
 export function effectiveActionsPerTurn(def: Monster, instance: MonsterInstance): number {
   return Math.max(1, instance.actionsPerTurn ?? def.actionsPerTurn ?? 1);
+}
+
+/** Flat cut a `weakened` monster takes on its own blows. */
+export function monsterWeakness(instance: MonsterInstance): number {
+  return instance.conditions
+    .filter((c) => c.name === 'weakened')
+    .reduce((sum, c) => sum + (c.level ?? DEFAULT_WEAKENED_AMOUNT), 0);
+}
+
+/** Battle Rage takes hold the first time the monster swings at or below half HP. */
+export function fightsInBattleRage(def: Monster, instance: MonsterInstance): boolean {
+  return (
+    def.bossMechanic === 'battle-rage' &&
+    (instance.bossRageActive === true || instance.hp.current * 2 <= instance.hp.max)
+  );
+}
+
+/** A body that venom cannot sicken (Antitoxin, Iron Stomach). */
+export function shrugsOffPoison(character: Readonly<Character>): boolean {
+  return (
+    character.poisonImmuneEncounter === true || characterQuirkMods(character).poisonImmune === true
+  );
+}
+
+function debuffCanLand(character: Readonly<Character>, condition: ConditionName): boolean {
+  if (condition === 'poisoned' && shrugsOffPoison(character)) return false;
+  return !playerHasCondition(character, condition);
 }
 
 function specialOnCooldown(
@@ -148,7 +177,7 @@ export function pickMonsterAction(
   const playerParalyzed = isPlayerParalyzed(character);
   for (const a of actions) {
     if (a.kind === 'paralyze' && !playerParalyzed && state.round === 1) return a;
-    if (a.kind === 'debuff' && !playerHasCondition(character, a.condition)) return a;
+    if (a.kind === 'debuff' && debuffCanLand(character, a.condition)) return a;
     if (a.kind === 'summon' && summonAvailable(a, instance, state)) return a;
     if (a.kind === 'sustain' && sustainAvailable(a, instance, state)) return a;
   }
@@ -162,23 +191,25 @@ export function pickMonsterAction(
 /**
  * Min–max damage the attack can deal, matching monsterAttack's resolution:
  * dice (min = count, max = count·die) + the flat modifier + ascension bonus +
- * rage. Pre-resistance, like the resolver's `rawDamage`.
+ * rage, less its own weakness. Pre-resistance, like the resolver's `rawDamage`.
  */
 function attackDamageRange(
   action: MonsterAttack,
   instance: MonsterInstance,
+  def: Monster,
 ): { min: number; max: number } {
   const expr = parseDiceExpression(action.damage);
-  const rage = instance.bossRageActive ? 2 : 0;
+  const rage = fightsInBattleRage(def, instance) ? 2 : 0;
   // boss-framework: an entered enrage phase adds flat damage; fold it in so the
   // telegraphed range stays honest once the boss has shifted.
   const flat =
     expr.modifier + (instance.bonusDamage ?? 0) + (instance.phaseDamageBonus ?? 0) + rage;
   // Ascension damage multiplier scales the whole blow (matches the resolver).
   const mult = instance.damageMult ?? 1;
+  const weakness = monsterWeakness(instance);
   return {
-    min: Math.max(1, Math.round((expr.count + flat) * mult)),
-    max: Math.max(1, Math.round((expr.count * expr.die + flat) * mult)),
+    min: Math.max(1, Math.round((expr.count + flat) * mult) - weakness),
+    max: Math.max(1, Math.round((expr.count * expr.die + flat) * mult) - weakness),
   };
 }
 
@@ -191,7 +222,7 @@ function buildMonsterIntent(
   const base = { actionKind: action.kind, actionName: action.name };
   switch (action.kind) {
     case 'attack': {
-      const range = attackDamageRange(action, instance);
+      const range = attackDamageRange(action, instance, def);
       return {
         ...base,
         kind: action.lifeDrain ? 'drain' : 'attack',
@@ -203,7 +234,7 @@ function buildMonsterIntent(
       const swing = effectiveMonsterActions(def, instance).find(
         (a): a is MonsterAttack => a.kind === 'attack',
       );
-      const range = swing ? attackDamageRange(swing, instance) : undefined;
+      const range = swing ? attackDamageRange(swing, instance, def) : undefined;
       return {
         ...base,
         kind: 'multiattack',

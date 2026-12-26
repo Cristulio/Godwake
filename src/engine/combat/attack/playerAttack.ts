@@ -1114,11 +1114,11 @@ function resolveSwing(
               : DUAL_WIELD_OFFHAND_ABIL_MOD_DENOM),
         )
       : abilMod;
-    const totalDamage = Math.max(
-      1,
-      damageRoll.total + damageAbilMod + damageExpr.modifier + bonusDamage,
+    const weaponTypeDamage = Math.max(
+      offTypeDamage > 0 ? 0 : 1,
+      damageRoll.total + damageAbilMod + damageExpr.modifier + bonusDamage - offTypeDamage,
     );
-    const weaponTypeDamage = totalDamage - offTypeDamage;
+    const totalDamage = weaponTypeDamage + offTypeDamage;
 
     const targetBeforeHit = nextState.combatants.find((c) => c.id === targetId);
     const hpBeforeHit =
@@ -1135,14 +1135,14 @@ function resolveSwing(
       0,
       hpBeforeHit - (targetAfterHit?.kind === 'monster' ? targetAfterHit.instance.hp.current : 0),
     );
-    // Surface the full pre-clamp damage on the attack event so the floating
-    // combat number reads true even when the hit overkills the target's HP.
+    // Surface what got past a boss ward, before overkill clamps it, so the
+    // floating number reads true.
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
       nextState = {
         ...nextState,
         lastAttack: {
           ...nextState.lastAttack,
-          damageDealt: totalDamage,
+          damageDealt: damaged.landed,
           damageType: weapon.damageType,
         },
       };
