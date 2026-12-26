@@ -150,21 +150,22 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   const { monsters } = input;
   let nextCharacter: Character = input.character;
 
-  // Clear one-shot save advantage from any prior fight. nextAttackAdvantage
-  // is cleared per-class below (only Rogue can leave one armed); save-advantage
-  // can come from both Rogue (Steel Yourself) and Wizard (Misty Step), so wipe
-  // it here for everyone.
-  if (nextCharacter.nextSaveAdvantage) {
-    nextCharacter = { ...nextCharacter, nextSaveAdvantage: false };
-  }
-
-  // Potion of Vitality leaves a regen on resources that ANY class can carry, so
-  // clear stale ticks here for everyone — the Druid HOT/DOT resets below are
-  // class-gated and would otherwise let a fighter's half-spent draught bleed
-  // into the next fight.
+  // Whatever the last fight left armed or half spent stops here, for every
+  // class: several share these effects (the bard's Reel and boss knowledge also
+  // arm attack advantage, three classes heal over time, two turn ascendant).
+  nextCharacter = {
+    ...nextCharacter,
+    nextSaveAdvantage: false,
+    nextAttackAdvantage: false,
+    nextAttackBonus: 0,
+    incomingDamageReduction: 0,
+  };
   nextCharacter = patchResources(nextCharacter, {
     vitalityRegenTurnsRemaining: 0,
     vitalityRegenHealPerTurn: 0,
+    regrowthTurnsRemaining: 0,
+    regrowthHealPerTurn: 0,
+    ascendantRoundsRemaining: 0,
   });
 
   // Per-combat consumable effects (Antitoxin/Elixir of Iron/Oil of Sharpness)
@@ -283,12 +284,10 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     });
   }
 
-  // Rogue: refresh per-combat resources. Stale Hide from before combat is
-  // dropped; Cunning Action pool refills.
+  // Rogue: refresh per-combat resources.
   if (nextCharacter.classId === 'rogue') {
     nextCharacter = {
       ...nextCharacter,
-      nextAttackAdvantage: false,
       bonusAttackAvailable: false,
       nextAttackForceSneak: false,
       opportunistUsedThisRound: false,
@@ -357,10 +356,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
       // Drop any stale Avatar of the Wilds (Great Bear) form from a prior fight.
       bearFormRoundsRemaining: 0,
       wildShapeUsesRemaining: wildShapeUsesMax(nextCharacter),
-      // Clear any stale signature-spell DOT/HOT carried from the prior fight —
-      // Regrowth and Spirit Beast are per-combat effects.
-      regrowthTurnsRemaining: 0,
-      regrowthHealPerTurn: 0,
       spiritBeastTurnsRemaining: 0,
       spiritBeastDamagePerTurn: 0,
     });
@@ -497,8 +492,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // levers only — opening-strike advantage, advantage on the first save (the
   // held-opener counter), and a temp-HP gird — so the buff is spent in this
   // fight and never leaks into later chapters. Resolved by the boss def id.
-  // Set after the per-class patches above (Rogue clears nextAttackAdvantage)
-  // and before the paralyzed-on-entry resolver so a braced save applies.
+  // Set after the clean slate at the top of this function and before the paralyzed-on-entry resolver so a braced save applies.
   if (isBoss && monsters.length > 0) {
     const bossDefId = monsters[0].def.id;
     const tier = nextCharacter.bossIntel?.[bossDefId];
@@ -649,17 +643,11 @@ function resolveRangedOpeningVolley(
   );
   if (!target) return { state, character };
 
-  const opened: CombatState = {
-    ...state,
-    log: [
-      ...state.log,
-      {
-        id: state.log.length + 1,
-        kind: 'system' as const,
-        text: t('combat.log.openingVolley', { name: character.name }),
-      },
-    ],
-  };
+  const opened = appendLog(state, {
+    id: state.log.length + 1,
+    kind: 'system',
+    text: t('combat.log.openingVolley', { name: character.name }),
+  });
   const result = playerAttack(
     { roller: roller ?? getActiveRoller(), character, state: opened },
     target.id,
