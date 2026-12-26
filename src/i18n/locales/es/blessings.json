@@ -1,202 +1,202 @@
 {
   "tymoras-coin": {
     "name": "Moneda de Tique",
-    "flavor": "Un cobre encuentra el camino hasta tu mano. Tú no lo pusiste ahí.",
-    "effect": "Repite una tirada de ataque fallida por encuentro."
+    "flavor": "Tienes un cobre en la mano. Tú no lo pusiste ahí.",
+    "effect": "Una vez por pelea, repites un ataque con arma que falló."
   },
   "helms-aegis": {
     "name": "Égida de Argos",
-    "flavor": "Un peso se asienta sobre tus hombros —invisible, vigilante, incansable.",
+    "flavor": "Algo pesado se posa en tus hombros. Vigila para que no tengas que hacerlo tú.",
     "effect": "+1 a la CA."
   },
   "tempus-fury": {
     "name": "Furia de Ares",
-    "flavor": "El primer golpe es siempre el más certero. Ares tiene debilidad por los valientes.",
-    "effect": "+2 de daño en el primer ataque de cada combate."
+    "flavor": "Ares quiere al que pega primero.",
+    "effect": "+2 de daño en tu primer ataque de cada pelea."
   },
   "mystras-whisper": {
     "name": "Susurro de Hécate",
-    "flavor": "La Urdimbre zumba levemente alrededor de tu arma. Tus golpes portan un filo invisible.",
-    "effect": "+1 de daño de fuerza en todos los ataques."
+    "flavor": "La Trama zumba en tu arma, muy bajito.",
+    "effect": "+1 de daño en cada golpe con arma."
   },
   "lathanders-dawn": {
     "name": "Alba de Eos",
-    "flavor": "Un tenue calor en la oscuridad. Nueva luz en el umbral de cada sala.",
-    "effect": "Gana 3 PG temporales al inicio de cada combate."
+    "flavor": "Cada puerta que abres huele un poco a mañana.",
+    "effect": "3 PG temporales al empezar cada pelea."
   },
   "selunes-veil": {
     "name": "Velo de Selene",
-    "flavor": "Los sorprendes sin verte —incluso cuando estás obviamente ahí.",
-    "effect": "Ventaja en tu primer ataque de cada combate."
+    "flavor": "Estás justo delante y miran por encima de tu hombro.",
+    "effect": "Tu primer ataque de cada pelea tiene ventaja."
   },
   "ilmaters-patience": {
     "name": "Paciencia de Atlas",
-    "flavor": "El Dios Llorón conoce tu peso. Lo carga un instante más de lo que tú puedes.",
-    "effect": "Una vez por incursión, cuando fueras a caer, el Dios Llorón te perdona —estabilízate a 1 PG. Se acumula: +1 carga de estabilización."
+    "flavor": "Atlas sostiene el cielo. Una persona más no le pesa.",
+    "effect": "Una vez más en esta incursión, un golpe mortal te deja con 1 PG."
   },
   "silvanus-root": {
-    "name": "Raíz de Silvanus",
-    "flavor": "La corteza se endurece más donde ha sangrado. Una herida solo vuelve la madera más densa.",
-    "effect": "+1 a la CA mientras estés ensangrentado (a la mitad de PG o menos)."
+    "name": "Raíz de Silvano",
+    "flavor": "La corteza crece más gruesa donde entró el hacha.",
+    "effect": "+1 a la CA mientras estés a la mitad de tus PG o menos."
   },
   "tempus-edge": {
     "name": "Filo de Ares",
-    "flavor": "Tu rango de crítico se ensancha. El dios de la guerra prefiere un final decisivo.",
-    "effect": "El rango de crítico se extiende en 1 (p. ej. un Campeón hace crítico con 18-20 en lugar de 19-20)."
+    "flavor": "A Ares le gustan las peleas que terminan rápido.",
+    "effect": "Tus críticos empiezan un número antes: 19-20 en vez de solo 20."
   },
   "selunes-clarity": {
     "name": "Claridad de Selene",
-    "flavor": "Ileso, ves a su luz fría el único lugar donde el golpe debe caer. Intacto, el ojo es perfecto; la primera herida lo nubla.",
-    "effect": "El rango de crítico se extiende en 1 mientras estés a PG completos."
+    "flavor": "Con su luz ves el hueco de cualquier cota de malla.",
+    "effect": "Con los PG completos, tus críticos empiezan un número antes: 19-20 en vez de solo 20."
   },
   "tempus-bloodfury": {
-    "name": "Furia Sangrienta de Ares",
-    "flavor": "Sangrando, el dios de la guerra se inclina cerca. Nunca ha amado una muerte cuidadosa —y matar se vuelve más fácil cuanto peor sangras.",
-    "effect": "El rango de crítico se extiende en 1 mientras estés ensangrentado (a la mitad de PG o menos)."
+    "name": "Rabia de Ares",
+    "flavor": "Ares se acerca a mirar cuando empiezas a sangrar.",
+    "effect": "A la mitad de tus PG o menos, tus críticos empiezan un número antes: 19-20 en vez de solo 20."
   },
   "tymoras-wink": {
     "name": "Guiño de Tique",
-    "flavor": "La suerte de la dama no tiene paciencia para la puntería cuidadosa. Una vez por encuentro, los dados te deben una.",
-    "effect": "Una vez por encuentro, repite cualquier tirada de ataque fallida (arma o conjuro)."
+    "flavor": "Te guiña un ojo desde una mesa de cartas que no existe.",
+    "effect": "Una vez por pelea, repites un ataque con arma que falló."
   },
   "tymoras-gambit": {
     "name": "Jugada de Tique",
-    "flavor": "Una plegaria temeraria atendida. Los dados se inclinan a un lado —pero tu guardia se inclina al otro.",
-    "effect": "El rango de crítico se extiende en 1, pero pierdes 1 de CA. Tique reparte lo que reparte."
+    "flavor": "Le pediste suerte. Te preguntó cuánto apostabas.",
+    "effect": "Tus críticos empiezan un número antes: 19-20 en vez de solo 20. -1 a la CA."
   },
   "helms-bulwark": {
     "name": "Baluarte de Argos",
-    "flavor": "Tus golpes portan un testigo. El acero resuena como golpeado dos veces —una por ti, otra por Él.",
-    "effect": "+1 de daño radiante en los impactos."
+    "flavor": "Tu acero suena dos veces en cada golpe. Una no eres tú.",
+    "effect": "+1 de daño radiante en cada golpe con arma."
   },
   "mystras-ward": {
     "name": "Guarda de Hécate",
-    "flavor": "La Urdimbre se ciñe más cuando estás intacto. La primera herida deshace el conjuro.",
-    "effect": "+1 a la CA mientras estés a plena salud."
+    "flavor": "El conjuro que te rodea es perfecto hasta que alguien le hace un agujero.",
+    "effect": "+1 a la CA mientras tengas los PG completos."
   },
   "mystras-veil": {
     "name": "Velo de Hécate",
-    "flavor": "Un hilo de la Urdimbre guía tu primer golpe. No lo suelta hasta que aterriza.",
-    "effect": "+2 a impactar en el primer ataque de cada combate."
+    "flavor": "Un hilo tira de tu primer golpe hacia donde debe ir.",
+    "effect": "+2 para acertar en tu primer ataque de cada pelea."
   },
   "lathanders-ember": {
     "name": "Brasa de Eos",
-    "flavor": "Una mota de alba se asienta en el pecho y no se apaga. La mañana sana incluso la herida obstinada.",
-    "effect": "Regenera 1 PG al inicio de cada combate."
+    "flavor": "Una brasa pequeña detrás de las costillas. Nunca se apaga.",
+    "effect": "Te curas 1 PG al empezar cada pelea."
   },
   "ilmaters-crown": {
     "name": "Corona de Atlas",
-    "flavor": "El Dios Llorón presiona un pulgar contra tu frente. No te quebrarás aquí. Hoy no.",
-    "effect": "Gana 2 PG temporales al inicio de cada combate."
+    "flavor": "Un pulgar te aprieta la frente. Enderezas la espalda.",
+    "effect": "2 PG temporales al empezar cada pelea."
   },
   "silvanus-thorn": {
-    "name": "Espina de Silvanus",
-    "flavor": "El zarzal alcanza donde la hoja vacila. Las cosas silvestres no fallan la apertura.",
-    "effect": "+1 a tu primera tirada de ataque de cada combate."
+    "name": "Espina de Silvano",
+    "flavor": "Las zarzas siempre encuentran el agujero del pantalón. Ahora tú también.",
+    "effect": "+1 para acertar en tu primer ataque de cada pelea."
   },
   "silvanus-renewal": {
-    "name": "Renovación de Silvanus",
-    "flavor": "La herida se cierra como la corteza sella una rama cortada. Despacio, con seguridad, lo silvestre sana lo suyo.",
-    "effect": "Cura 2 PG al inicio de cada combate."
+    "name": "Rebrote de Silvano",
+    "flavor": "Una rama cortada cicatriza para la primavera. Tú, un poco antes.",
+    "effect": "Te curas 2 PG al empezar cada pelea."
   },
   "ilmaters-mercy": {
-    "name": "Misericordia de Atlas",
-    "flavor": "El Dios Llorón toma una medida de tu dolor sobre Sí entre cada prueba. Entras en la siguiente un poco más entero.",
-    "effect": "Cura el 10% de tus PG máximos al inicio de cada combate."
+    "name": "Piedad de Atlas",
+    "flavor": "Se queda con parte de tu dolor y no dice nada.",
+    "effect": "Te curas el 10% de tus PG máximos al empezar cada pelea."
   },
   "helms-vigil": {
     "name": "Vigilia de Argos",
-    "flavor": "Ileso, mantienes la Guardia inquebrantable —cada defensa sostenida, cada hueco cerrado. La primera herida es lo que rompe el conjuro.",
-    "effect": "+2 a la CA mientras estés a plena salud."
+    "flavor": "Argos tiene cien ojos, y por ahora todos te miran a ti.",
+    "effect": "+2 a la CA mientras tengas los PG completos."
   },
   "ilmaters-forbearance": {
-    "name": "Templanza de Atlas",
-    "flavor": "Roto y sangrante, solo te vuelves más difícil de derribar. El Dios Llorón nada ama tanto como al que no cede.",
-    "effect": "+2 a la CA mientras estés ensangrentado (a la mitad de PG o menos)."
+    "name": "Aguante de Atlas",
+    "flavor": "Te tiemblan las rodillas. Aguantan.",
+    "effect": "+2 a la CA mientras estés a la mitad de tus PG o menos."
   },
   "silvanus-burden": {
-    "name": "Carga de Silvanus",
-    "flavor": "Cada maldición sobre tu alma es otra raíz hundida en el mundo. Los malditos no son débiles —están anclados.",
-    "effect": "+1 a la CA por cada perdición que cargue el alma."
+    "name": "Carga de Silvano",
+    "flavor": "Cada maldición que llevas echó raíces. Frenan bastante bien las hachas.",
+    "effect": "+1 a la CA por cada maldición que lleves."
   },
   "mystras-reserve": {
     "name": "Reserva de Hécate",
-    "flavor": "La Urdimbre se concentra más densa alrededor de los marcados y los condenados. Tus maldiciones la atraen como polillas a una vela.",
-    "effect": "Al inicio de cada combate, gana 2 PG temporales por cada perdición que cargue el alma."
+    "flavor": "La magia se junta alrededor de los malditos como moscas en la miel.",
+    "effect": "2 PG temporales por cada maldición que lleves, al empezar cada pelea."
   },
   "helms-bastion": {
     "name": "Bastión de Argos",
-    "flavor": "Ante el gran enemigo, el Vigilante pone Su escudo a tu espalda. No serás tú quien rompa la línea.",
-    "effect": "Gana 6 PG temporales en un combate contra un jefe de capítulo."
+    "flavor": "Cuando viene uno de los grandes, alguien apoya un escudo en tu espalda.",
+    "effect": "6 PG temporales al empezar la pelea contra el jefe de un capítulo."
   },
   "mystras-acuity": {
     "name": "Agudeza de Hécate",
-    "flavor": "La Urdimbre se afila hasta una punta detrás de tus ojos. Allá donde toca, ninguna guarda aguanta limpia.",
-    "effect": "+1 a la CD de salvación de tus conjuros."
+    "flavor": "Las palabras te salen más afiladas de lo que querías.",
+    "effect": "+1 a la CD de tus conjuros: cuesta más resistirlos."
   },
   "mystras-surge": {
     "name": "Oleada de Hécate",
-    "flavor": "La corriente corre más plena a través de ti de lo que el conjuro estaba destinado a portar. Se derrama al mundo.",
-    "effect": "+2 de daño en todos los conjuros."
+    "flavor": "Echas lo de siempre. Sale más.",
+    "effect": "+2 de daño en cada conjuro de daño."
   },
   "mystras-precision": {
     "name": "Precisión de Hécate",
-    "flavor": "La Urdimbre no deja que tu puntería divague. El proyectil va donde apunta la voluntad.",
-    "effect": "+1 a las tiradas de ataque de conjuro."
+    "flavor": "El rayo se dobla un poco en el aire para dar en lo que mirabas.",
+    "effect": "+1 para acertar con conjuros."
   },
   "mystras-apex": {
-    "name": "Cénit de Hécate",
-    "flavor": "Por un aliento la Dama de los Misterios lanza a través de ti, y el conjuro recuerda lo que fue en el alba del Arte.",
-    "effect": "+1 a la CD de salvación de conjuros y +1 de daño de conjuro."
+    "name": "Cima de Hécate",
+    "flavor": "Por un instante Hécate lanza contigo. Tiene las manos muy frías.",
+    "effect": "+1 a la CD de tus conjuros y +1 de daño en cada conjuro de daño."
   },
   "selunes-beacon": {
     "name": "Faro de Selene",
-    "flavor": "Su luz marca el objetivo antes de que el conjuro deje tu mano. Golpeas algo ya iluminado.",
-    "effect": "+1 a las tiradas de ataque de conjuro y +1 de daño de conjuro."
+    "flavor": "La luna ilumina a tu blanco antes que el conjuro. La sala no tiene ventanas.",
+    "effect": "+1 para acertar con conjuros y +1 de daño en cada conjuro de daño."
   },
   "silvanus-wrath": {
-    "name": "Ira de Silvanus",
-    "flavor": "Lo silvestre presta su peso a tu invocación —raíz, tormenta y colmillo tras cada palabra.",
-    "effect": "+1 de daño en todos los conjuros."
+    "name": "Ira de Silvano",
+    "flavor": "Detrás de tu conjuro, algo gruñe.",
+    "effect": "+1 de daño en cada conjuro de daño."
   },
   "silvanus-insight": {
-    "name": "Perspicacia de Silvanus",
-    "flavor": "Lees a la presa como el roble lee la estación —su debilidad evidente, su esquive ya previsto.",
-    "effect": "+1 a la CD de salvación de conjuros y +1 a las tiradas de ataque de conjuro."
+    "name": "Intuición de Silvano",
+    "flavor": "Ves hacia dónde van a saltar antes de que lo decidan.",
+    "effect": "+1 a la CD de tus conjuros y +1 para acertar con ellos."
   },
   "lathanders-mantle": {
     "name": "Manto de Eos",
-    "flavor": "El alba envuelve al lanzador —fuego que arrojar, calor que vestir. La mañana no manda a los suyos al frío.",
-    "effect": "+1 de daño de conjuro y 3 PG temporales al inicio de cada combate."
+    "flavor": "Una capa hecha de sol temprano. Abriga y suelta chispas.",
+    "effect": "+1 de daño en cada conjuro de daño, y 3 PG temporales al empezar cada pelea."
   },
   "tymoras-fortune": {
     "name": "Fortuna de Tique",
-    "flavor": "La Dama se inclina cerca y palmea los dados dos veces. Lo que se te cae, ella te lo devuelve —y una vez más, de paso.",
-    "effect": "Repite hasta 2 tiradas de ataque fallidas por encuentro (arma o conjuro)."
+    "flavor": "Se guarda los dados en la manga y te los devuelve. Dos veces, si eres amable.",
+    "effect": "Dos veces por pelea, repites un ataque con arma que falló."
   },
   "lathanders-renewal": {
     "name": "Renovación de Eos",
-    "flavor": "Cada umbral que cruzas, el alba cierra un poco más de lo que la última sala abrió.",
-    "effect": "Cura 3 PG al inicio de cada combate."
+    "flavor": "Cruzas una puerta y se cierra un corte. Otra puerta, otro corte.",
+    "effect": "Te curas 3 PG al empezar cada pelea."
   },
   "helms-rampart": {
     "name": "Muralla de Argos",
-    "flavor": "El Vigilante alza un muro a tu hombro y lo apuntala más fuerte allá donde viene lo peor.",
-    "effect": "+1 a la CA, y 6 PG temporales en un combate contra un jefe de capítulo."
+    "flavor": "Oyes cómo levantan un muro detrás de ti, ladrillo a ladrillo.",
+    "effect": "+1 a la CA, y 6 PG temporales al empezar la pelea contra el jefe de un capítulo."
   },
   "helms-resolve": {
-    "name": "Resolución de Argos",
-    "flavor": "Sangrando, la Guardia se mantiene más firme, no más blanda. Un muro brechado es el que Él guarda más de cerca.",
-    "effect": "+3 a la CA mientras estés ensangrentado (a la mitad de PG o menos)."
+    "name": "Firmeza de Argos",
+    "flavor": "El muro roto es el que lleva más guardias.",
+    "effect": "+3 a la CA mientras estés a la mitad de tus PG o menos."
   },
   "ilmaters-solace": {
     "name": "Consuelo de Atlas",
-    "flavor": "El Dios Llorón toma una medida del dolor entre cada prueba, y entras en la siguiente menos roto de lo que dejaste la anterior.",
-    "effect": "Cura el 15% de tus PG máximos al inicio de cada combate."
+    "flavor": "Entre una pelea y otra, alguien te lleva un trecho en brazos.",
+    "effect": "Te curas el 15% de tus PG máximos al empezar cada pelea."
   },
   "silvanus-communion": {
-    "name": "Comunión de Silvanus",
-    "flavor": "Cuanto más hondo te enraízas en la oscuridad, más se vierte lo silvestre en ti. El descenso mismo se vuelve tu armadura.",
-    "effect": "Al inicio de cada combate, gana PG temporales iguales a tu nivel de incursión actual."
+    "name": "Comunión de Silvano",
+    "flavor": "Cuanto más fuerte te haces, más corteza te sale.",
+    "effect": "PG temporales iguales a tu nivel al empezar cada pelea."
   }
 }

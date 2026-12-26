@@ -124,7 +124,7 @@ export const PALADIN: Class = ClassSchema.parse({
     // CON 15, WIS 12, DEX 11, INT 9.
     abilityScores: { str: 15, dex: 10, con: 14, int: 8, wis: 11, cha: 15 },
     flavorBlurb:
-      'You walk in front in heavy armor, heal yourself with a touch and turn your best hits into flashes of holy light, while Pip cheers from your shoulder.',
+      'You walk in front in heavy armor, heal yourself with a touch and hit with holy light, and a mouse called Pip cheers you on from your shoulder.',
   },
   subclasses: [
     {
