@@ -64,40 +64,40 @@ export const DUNGEON_TWISTS: DungeonTwist[] = [
     id: 'cursed-ground',
     name: 'Cursed Ground',
     flavorText:
-      'The stone here is sown with old hate — it drinks deep of whoever first sets foot on it, then loses its thirst.',
-    telegraph: 'The ground bleeds those who stand on it.',
+      "The stone drinks from whoever stands on it. It has had enough within five turns, and it can't kill you.",
+    telegraph: 'You lose 10% of your max HP on your first turn, then a little less each turn.',
     effect: { cursedGroundChipPct: 0.1 },
   },
   {
     id: 'gloom',
     name: 'Gloom',
     flavorText:
-      'A thick dark hangs in this room that the eye never quite adjusts to. The first blow goes wide, and the ones you never see cut deeper.',
-    telegraph: 'A blinding dark swallows the first blow.',
+      "It's too dark to see what you're swinging at. They live here, so they manage.",
+    telegraph: 'Your first weapon attack has disadvantage. Enemy hits deal +1 damage.',
     effect: { firstAttackDisadvantage: true, enemyDamageBonus: 1 },
   },
   {
     id: 'bloodscent',
     name: 'Bloodscent',
     flavorText:
-      'Something in the air has the things here worked into a frenzy. They strike to kill.',
-    telegraph: 'The dwellers here are whipped to a killing frenzy.',
+      "They can smell blood, and they haven't eaten in days.",
+    telegraph: 'Enemy hits deal +2 damage.',
     effect: { enemyDamageBonus: 2 },
   },
   {
     id: 'sealed-wards',
     name: 'Sealed Wards',
     flavorText:
-      'Old wards seal this chamber against the divine. No god can reach you while you stand in it.',
-    telegraph: 'No blessing reaches you within these wards.',
+      'Somebody sealed this room so no god could look inside. It still works.',
+    telegraph: "Your blessings don't work in this fight.",
     effect: { suppressBlessings: true },
   },
   {
     id: 'quickening',
     name: 'Quickening',
     flavorText:
-      'Time runs crooked here. The dwellers move first, and faster than they have any right to.',
-    telegraph: 'The dwellers here move first.',
+      "Time runs a little ahead in this room. They've already started.",
+    telegraph: 'Enemies take the first turn.',
     effect: { enemiesActFirst: true },
   },
 ];
