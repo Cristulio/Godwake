@@ -12,6 +12,8 @@ import { PIXEL } from './battlefieldLayout';
 import { FloatingDamage, resolveSpriteFloat, attackAimedAt, isBatchedMultiattack, type FloatingDamageItem, type FloatSelf } from './FloatingDamage';
 import { MirrorImages } from './SpellEffect';
 import { IntentBadge } from './IntentBadge';
+import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { useT } from '../../i18n/useT';
 
 type CommonProps = {
@@ -515,7 +517,7 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           <span className="cast-hp">
             <span className={`h-full transition-[width] duration-500 ease-out ${barColor}`} style={{ width: `${hpPercent}%` }} />
             {hpTemp > 0 && (
-              <span className="h-full bg-[var(--color-accent-gold)]" style={{ width: `${tempPercent}%` }} title={t('combat.hud.hpTitleTemp', { n: hpTemp })} />
+              <span className="h-full bg-[var(--color-accent-gold)]" style={{ width: `${tempPercent}%` }} />
             )}
             <span className="cast-hp-text">
               {hpCurrent}/{hpMax}
@@ -524,13 +526,13 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           </span>
           <span className="cast-name">
             {props.kind === 'monster' && props.marked && (
-              <span className="text-[var(--color-accent-amber)]" title={t('combat.quarryMarked')} aria-label={t('combat.quarryMarked')}>
-                ◎{' '}
-              </span>
+              <Tip className="cast-mark" content={t('combat.quarryMarked')} label={t('combat.quarryMarked')}>
+                <Icon name="hunters-mark" />
+              </Tip>
             )}
             {name}
             {acVisible && (
-              <span className={`cast-ac ${props.plate < 104 ? 'block' : 'ml-1.5'}`} title={t('combat.hud.acTitle')}>
+              <span className={`cast-ac ${props.plate < 104 ? 'block' : 'ml-1.5'}`}>
                 {t('combat.hud.ac')} {ac}
               </span>
             )}
@@ -538,14 +540,14 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           {props.kind === 'monster' && (props.wardLabel || props.phaseLabel) && (
             <span className="flex flex-wrap items-center justify-center gap-1">
               {props.wardLabel && (
-                <span className="boss-state-chip boss-state-warded" title={t('combat.phase.wardTitle', { label: props.wardLabel })}>
+                <Tip className="boss-state-chip boss-state-warded" content={t('combat.phase.wardTitle', { label: props.wardLabel })}>
                   {props.wardLabel}
-                </span>
+                </Tip>
               )}
               {props.phaseLabel && (
-                <span className="boss-state-chip boss-state-phase" title={t('combat.phase.phaseTitle', { label: props.phaseLabel })}>
+                <Tip className="boss-state-chip boss-state-phase" content={t('combat.phase.phaseTitle', { label: props.phaseLabel })}>
                   {props.phaseLabel}
-                </span>
+                </Tip>
               )}
             </span>
           )}

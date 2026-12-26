@@ -1,14 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMetaStore } from '../../stores/metaStore';
 import { ELITE_INTRO_TUTORIAL_ID } from '../../content/tutorials';
 import { useT } from '../../i18n/useT';
-import {
-  unionBox,
-  spotlightGeometry,
-  type Box,
-} from '../combat/CombatCoach';
+import { CoachMark } from '../ui/CoachMark';
+import { Button } from '../ui/Button';
 
 /**
  * The first-elite coach: a one-time spotlight/coachmark that points a brand-new
@@ -78,127 +73,18 @@ export function useEliteIntroCoach(hasSelectableElite: boolean): {
   return { active, dismiss: () => setActive(false) };
 }
 
-const SELECTOR = '[data-tutorial="elite"]';
-
-function boxChanged(a: Box | null, b: Box | null): boolean {
-  if ((a == null) !== (b == null)) return true;
-  if (!a || !b) return false;
-  return (
-    Math.abs(a.top - b.top) > 0.5 ||
-    Math.abs(a.left - b.left) > 0.5 ||
-    Math.abs(a.width - b.width) > 0.5 ||
-    Math.abs(a.height - b.height) > 0.5
-  );
-}
-
 interface EliteCoachProps {
-  /** Acknowledge / skip — hides the overlay. Seen is already written on activate. */
   onDismiss: () => void;
 }
 
+/** The map stays usable under the light: any road can still be picked. */
 export function EliteCoach({ onDismiss }: EliteCoachProps) {
   const { t } = useT();
-  const [box, setBox] = useState<Box | null>(null);
-  const boxRef = useRef<Box | null>(null);
-  const [reduced] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  return (
+    <CoachMark selector='[data-tutorial="elite"]' text={t('delve.coach.copy')} label={t('delve.coach.aria')} tone="blood">
+      <Button variant="danger" onClick={onDismiss}>
+        {t('delve.coach.gotIt')}
+      </Button>
+    </CoachMark>
   );
-
-  // Track the elite node's live rect with a cheap, change-gated rAF loop so the
-  // cutout follows layout shifts (resize, scroll, hover growth) without juggling
-  // listeners — same approach as CombatCoach.
-  useLayoutEffect(() => {
-    let raf = 0;
-    const tick = () => {
-      const next = unionBox(Array.from(document.querySelectorAll(SELECTOR)));
-      if (boxChanged(boxRef.current, next)) {
-        boxRef.current = next;
-        setBox(next);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 0;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 0;
-  // Fail-safe: a missing / zero-area / offscreen elite yields no geometry, so the
-  // coach renders nothing rather than dimming the screen with the hole out of
-  // view (e.g. mid route-transition). The player is never trapped.
-  const spot = spotlightGeometry(box, vw, vh);
-  if (!spot) return null;
-  const { x0, y0, x1, y1, w, h } = spot;
-
-  const placeAbove = y0 > vh * 0.5;
-  const bubblePos: CSSProperties = placeAbove
-    ? { bottom: Math.max(8, vh - y0 + 12) }
-    : { top: y1 + 12 };
-
-  // pointer-events-none on the dim panels: the coach is purely visual and must
-  // NOT block selecting the elite — or any other — node. Only the bubble's
-  // buttons capture taps.
-  const dimPanel = 'absolute bg-black/55 pointer-events-none';
-
-  const overlay = (
-    <div className="fixed inset-0 z-[60] pointer-events-none" role="dialog" aria-label={t('delve.coach.aria')}>
-      <div className={dimPanel} style={{ top: 0, left: 0, right: 0, height: y0 }} />
-      <div className={dimPanel} style={{ top: y1, left: 0, right: 0, bottom: 0 }} />
-      <div className={dimPanel} style={{ top: y0, left: 0, width: x0, height: h }} />
-      <div className={dimPanel} style={{ top: y0, left: x1, right: 0, height: h }} />
-
-      {/* Highlight ring around the elite node. */}
-      <div
-        className={`absolute pointer-events-none border-2 border-[var(--color-accent-blood)] ${
-          reduced ? '' : 'animate-pulse-glow'
-        }`}
-        style={{
-          top: y0,
-          left: x0,
-          width: w,
-          height: h,
-          borderRadius: 10,
-          boxShadow: '0 0 0 2px rgba(167,42,42,0.4), 0 0 22px 4px rgba(167,42,42,0.32)',
-        }}
-      />
-
-      {/* Prompt bubble */}
-      <div
-        className={`absolute left-1/2 -translate-x-1/2 w-max max-w-[min(22rem,90vw)] pointer-events-auto
-          bg-[var(--color-bg-panel)] border-2 border-[var(--color-accent-blood)] px-4 py-3 text-center
-          shadow-[0_6px_28px_rgba(0,0,0,0.65)] ${reduced ? '' : 'animate-fade-in'}`}
-        style={bubblePos}
-        aria-live="polite"
-      >
-        <p className="text-[var(--color-text-primary)] text-sm leading-snug">{t('delve.coach.copy')}</p>
-        <div className="flex items-center justify-center gap-3 mt-2.5">
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="btn-chunky border-2 px-4 py-1.5 text-[15px] uppercase tracking-wide font-bold
-              bg-[var(--color-accent-blood)] text-[var(--color-bg-base)] border-[var(--color-accent-deep-blood)]"
-          >
-            {t('delve.coach.gotIt')}
-          </button>
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="text-[14px] uppercase tracking-wide text-[var(--color-text-dim)]
-              hover:text-[var(--color-accent-blood)] transition-colors"
-          >
-            {t('delve.coach.skip')}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-
-  // Portal to <body>: DelveMap's map frame uses transforms (mobile scale,
-  // animate-fade-in), and a transformed ancestor becomes the containing block
-  // for fixed descendants, which would skew the getBoundingClientRect-derived
-  // cutout. Same reason CombatCoach portals.
-  return typeof document === 'undefined' ? overlay : createPortal(overlay, document.body);
 }

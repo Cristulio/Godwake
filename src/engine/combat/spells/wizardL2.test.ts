@@ -1,3 +1,4 @@
+import { logLine } from '../../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../../character/initialize';
 import { simulateLevelUp, availableWizardSpellsForLearn } from '../../character/leveling';
@@ -311,7 +312,7 @@ describe('Mirror Image — duplicates soak blows', () => {
       expect(character.resources.mirrorImages).toBe(2 - i);
       expect(character.hp.current).toBe(fullHp); // every blow soaked
     }
-    expect(state.log.filter((l) => l.text.includes('duplicate shatters')).length).toBe(3);
+    expect(state.log.filter((l) => logLine('mirrorShatter').test(l.text)).length).toBe(3);
 
     character = monsterAttack({ roller, character, state }, mid).character;
     expect(character.resources.mirrorImages).toBe(0);
@@ -336,7 +337,7 @@ describe('Mirror Image — duplicates soak blows', () => {
     ({ state, character } = monsterAttack({ roller, character, state }, mid));
     expect(character.resources.mirrorImages).toBe(2); // a duplicate is spent anyway
     expect(character.hp.current).toBe(fullHp - 5); // but the blow lands: 1d6(=3) + 2
-    expect(state.log.some((l) => l.text.includes('sees past the flicker'))).toBe(true);
+    expect(state.log.some((l) => logLine('mirrorSawThrough').test(l.text))).toBe(true);
   });
 });
 

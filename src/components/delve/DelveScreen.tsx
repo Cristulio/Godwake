@@ -196,6 +196,7 @@ export function DelveScreen() {
           chapter={room.chapter ?? 0}
           twistId={room.twistId}
           roomTitle={lr(room.chapter, room.title)}
+          caption={room.kind === 'event' ? undefined : lr(room.chapter, room.flavorText)}
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
           onAbandon={() => useGameStore.getState().abandonDelve()}
           onCombatResolved={(outcome) => {

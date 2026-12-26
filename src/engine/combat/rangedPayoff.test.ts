@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -43,7 +44,7 @@ describe('Ranged payoff — opening volley', () => {
         monsters: [{ def: getMonster('bugbear') }],
       });
       // The opening-volley line is logged at combat start, before any turn ends.
-      expect(init.state.log.some((l) => l.text.includes('opening volley'))).toBe(true);
+      expect(init.state.log.some((l) => logLine('openingVolley').test(l.text))).toBe(true);
       // It routes through the real attack pipeline — a bow attack roll is logged.
       expect(init.state.log.some((l) => l.kind === 'roll' && l.text.includes('Longbow'))).toBe(true);
       // The free shot must NOT spend the first-turn action or strike counter.
@@ -67,7 +68,7 @@ describe('Ranged payoff — opening volley', () => {
       character: makeArcher('shortsword'),
       monsters: [{ def: getMonster('bugbear') }],
     });
-    expect(init.state.log.some((l) => l.text.includes('opening volley'))).toBe(false);
+    expect(init.state.log.some((l) => logLine('openingVolley').test(l.text))).toBe(false);
     const bugbear = onlyMonster(init.state);
     expect(bugbear.instance.hp.current).toBe(bugbear.instance.hp.max);
   });
@@ -89,7 +90,7 @@ describe('Ranged payoff — kept at range', () => {
     const before1 = init.state.log.length;
     const a1 = monsterAttack({ roller, character: init.character, state: init.state }, gid);
     const line1 = a1.state.log.slice(before1).find((l) => l.kind === 'roll');
-    expect(line1?.text).toContain('(disadvantage — kept at range)');
+    expect(line1?.text).toMatch(logLine('disRange'));
     // The evasion window is spent by that first swing.
     expect(a1.state.rangedEvasionRemaining ?? 0).toBe(0);
 
@@ -106,7 +107,7 @@ describe('Ranged payoff — kept at range', () => {
     const before2 = reset.log.length;
     const a2 = monsterAttack({ roller, character: a1.character, state: reset }, gid);
     const line2 = a2.state.log.slice(before2).find((l) => l.kind === 'roll');
-    expect(line2?.text).not.toContain('kept at range');
+    expect(line2?.text).not.toMatch(logLine('disRange'));
   });
 
   it('a melee wielder gets no early evasion', () => {
@@ -121,6 +122,6 @@ describe('Ranged payoff — kept at range', () => {
     const before = init.state.log.length;
     const a1 = monsterAttack({ roller, character: init.character, state: init.state }, gid);
     const line1 = a1.state.log.slice(before).find((l) => l.kind === 'roll');
-    expect(line1?.text).not.toContain('kept at range');
+    expect(line1?.text).not.toMatch(logLine('disRange'));
   });
 });

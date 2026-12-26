@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -275,7 +276,7 @@ describe('Martial OFFENSE — heavy/aimed strike', () => {
     );
     expect(
       damageLines(state).some((t) =>
-        new RegExp(`cleaves on into ${b.instance.displayName}`).test(t),
+        logLine('cleave', { target: b.instance.displayName }).test(t),
       ),
     ).toBe(true);
   });
@@ -359,7 +360,7 @@ describe('Martial DISRUPT — staggering strike', () => {
     expect(hit.character.martialDisruptActive).toBe(false);
 
     const turn = monsterAttack({ roller, character: hit.character, state: hit.state }, foe.id);
-    expect(turn.state.log.some((l) => /knocked down — the turn is lost/.test(l.text))).toBe(true);
+    expect(turn.state.log.some((l) => logLine('knockedDown').test(l.text))).toBe(true);
     expect(monsters(turn.state)[0].instance.staggeredTurns).toBe(0);
   });
 
@@ -377,7 +378,7 @@ describe('Martial DISRUPT — staggering strike', () => {
     expect(miss.state.lastAttack?.hit).toBe(false); // guard: the strike really missed
     expect(miss.character.martialDisruptActive).toBe(false); // the spent point is gone
     expect(monsters(miss.state)[0].instance.staggeredTurns ?? 0).toBe(0); // no stagger applied
-    expect(miss.state.log.some((l) => /staggering strike goes wide/.test(l.text))).toBe(true);
+    expect(miss.state.log.some((l) => logLine('disruptWide').test(l.text))).toBe(true);
   });
 });
 
