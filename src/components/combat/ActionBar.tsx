@@ -590,7 +590,7 @@ function weaponLine(
   return t('combat.bar.attack', {
     weapon: tc('items', weapon.id, 'name', weapon.name),
     dice: weaponDamageDice(weapon, !character.equipped.offHand),
-    type: t(`combat.dmg.${weapon.damageType}`),
+    type: t(`combat.dmgOf.${weapon.damageType}`),
   });
 }
 

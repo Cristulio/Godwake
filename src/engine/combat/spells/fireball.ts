@@ -92,7 +92,7 @@ export function castFireball(ctx: CastSpellContext): CastResult {
       text: t('combat.log.takesDamage', {
         name: m.instance.displayName,
         dmg: damaged.landed,
-        type: t('combat.dmg.fire'),
+        type: t('combat.dmgOf.fire'),
       }) + damaged.note,
     });
   }

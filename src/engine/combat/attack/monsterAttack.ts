@@ -744,7 +744,7 @@ function strikePlayer(
   const blow = monsterBlowDamage(instance, raging, damageRoll.total, damageExpr.modifier);
   const mitigated = mitigatePlayerDamage(character, damageType, halved ? Math.floor(blow.raw / 2) : blow.raw);
   const damaged = applyDamage(state, 'player', mitigated.total, character);
-  const dmgWord = t(`combat.dmg.${damageType}`);
+  const dmgWord = t(`combat.dmgOf.${damageType}`);
   const breakdown: string[] = [`${damageRoll.total} ${t('combat.part.dice')}`];
   if (damageExpr.modifier !== 0) {
     breakdown.push(
@@ -1094,7 +1094,7 @@ function resolveSingleAttack(
     const grazeDamage = mitigated.immune
       ? 0
       : Math.max(1, Math.floor(mitigated.total * GRAZE_DAMAGE_FRACTION));
-    const dmgWord = t(`combat.dmg.${action.damageType}`);
+    const dmgWord = t(`combat.dmgOf.${action.damageType}`);
 
     if (grazeDamage > 0) {
       const damaged = applyDamage(nextState, 'player', grazeDamage, nextCharacter);

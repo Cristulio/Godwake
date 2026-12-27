@@ -55,7 +55,7 @@ function castAreaBlast(ctx: CastSpellContext, cfg: BlastConfig): CastResult {
       flavor: cfg.flavor,
       rolls: damageRoll.rolls.join('+'),
       dmg: fullDmg,
-      type: t(`combat.dmg.${cfg.damageType}`),
+      type: t(`combat.dmgOf.${cfg.damageType}`),
       dc,
     }),
   });

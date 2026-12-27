@@ -68,7 +68,7 @@ export function logTraitNote(
     id: nextLogId(state),
     kind: 'damage',
     text:
-      t('combat.log.takesDamage', { name, dmg: damaged.landed, type: t(`combat.dmg.${type}`) }) +
+      t('combat.log.takesDamage', { name, dmg: damaged.landed, type: t(`combat.dmgOf.${type}`) }) +
       damaged.note,
   });
 }

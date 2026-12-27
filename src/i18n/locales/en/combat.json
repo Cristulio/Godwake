@@ -33,6 +33,21 @@
     "force": "force",
     "psychic": "psychic"
   },
+  "dmgOf": {
+    "bludgeoning": "bludgeoning",
+    "piercing": "piercing",
+    "slashing": "slashing",
+    "fire": "fire",
+    "cold": "cold",
+    "lightning": "lightning",
+    "thunder": "thunder",
+    "acid": "acid",
+    "poison": "poison",
+    "necrotic": "necrotic",
+    "radiant": "radiant",
+    "force": "force",
+    "psychic": "psychic"
+  },
   "abil": {
     "str": "STR",
     "dex": "DEX",
@@ -216,7 +231,6 @@
     "offhandRoll": "{name}'s off hand follows with {weapon} on {target}: d20{mod} = {total} vs AC {ac}, {result}.",
     "reroll": "{source}, reroll: d20{mod} = {total} vs AC {ac}, {result}.",
     "damageLine": "Damage: {headline} ({breakdown}){note}.",
-    "damageHeadlineOne": "{total} {type}",
     "lifesteal": "{name} steals {amount} HP.",
     "spellLifesteal": "{name} steals {amount} HP with the spell.",
     "mendKindled": "{name} starts healing {n} HP a turn, for 3 turns.",
@@ -542,7 +556,6 @@
     "mageArmorDesc": "Your AC is 14 + DEX while you wear no armor.",
     "shieldDesc": "+5 AC until your next turn.",
     "mistyStepDesc": "+2 AC until your next turn.",
-    "buffActive": "{name} active",
     "tempHpBane": "+{n} temporary HP ({banes} soul mark{s})",
     "tempHpLevel": "+{n} temporary HP (level {level})",
     "acBane": "+{n} AC ({banes} soul mark{s})",

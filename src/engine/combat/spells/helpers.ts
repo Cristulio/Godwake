@@ -361,7 +361,7 @@ export function applyAreaSaveForHalf(
       text: t('combat.log.takesDamage', {
         name: m.instance.displayName,
         dmg: damaged.landed,
-        type: t(`combat.dmg.${damageType}`),
+        type: t(`combat.dmgOf.${damageType}`),
       }) + damaged.note,
     });
   }

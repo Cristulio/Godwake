@@ -1,7 +1,7 @@
 import type { Monster, MonsterAction } from '../../schemas/monster';
 import { getMonster } from '../../content/monsters';
 import { abilityModifier, formatModifier, ABILITY_NAMES } from '../../types/abilities';
-import { localizedDamageType } from '../inventory/itemDisplay';
+import { damageOf, localizedDamageType } from '../inventory/itemDisplay';
 import { Icon, hasIcon } from '../ui/Icon';
 import { useGameStore } from '../../stores/gameStore';
 import { useT } from '../../i18n/useT';
@@ -31,13 +31,13 @@ export function MonsterEntry({ monster }: { monster: Monster }) {
     const save = 'saveDC' in a ? t('screens.monsterDetail.save', { ability: t(`ui.level.ability.${a.saveAbility}`), dc: a.saveDC }) : '';
     const hurts = (text: string) =>
       (a.kind === 'paralyze' || a.kind === 'debuff') && a.damage && a.damageType
-        ? `${text}. ${t('screens.monsterDetail.saveDamage', { damage: a.damage, type: localizedDamageType(a.damageType) })}`
+        ? `${text}. ${t('screens.monsterDetail.saveDamage', { damage: a.damage, type: damageOf(a.damageType) })}`
         : text;
     switch (a.kind) {
       case 'attack':
         return {
           icon: attackIcon(a),
-          text: t('screens.monsterDetail.attack', { bonus: formatModifier(a.attackBonus), damage: a.damage, type: localizedDamageType(a.damageType) }),
+          text: t('screens.monsterDetail.attack', { bonus: formatModifier(a.attackBonus), damage: a.damage, type: damageOf(a.damageType) }),
         };
       case 'paralyze':
         return { icon: 'paralyze', text: hurts(t('screens.monsterDetail.paralyze', { save, n: a.durationRounds })) };

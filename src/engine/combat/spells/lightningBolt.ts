@@ -99,7 +99,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
       text: t('combat.log.takesDamage', {
         name: primary.instance.displayName,
         dmg: damaged.landed,
-        type: t('combat.dmg.lightning'),
+        type: t('combat.dmgOf.lightning'),
       }) + damaged.note,
     });
   }

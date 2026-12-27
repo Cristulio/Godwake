@@ -15,6 +15,11 @@ export function localizedDamageType(type: string): string {
   return v === key ? type : v;
 }
 
+/** The same word as it follows "damage" in a sentence: Spanish says "daño cortante" but "daño de fuego". */
+export function damageOf(type: string): string {
+  return t(`combat.dmgOf.${type}`);
+}
+
 /** Localized loot-rarity word (white/green/blue/purple/legendary/set). */
 export function gearRarityLabel(rarity: GearRarity): string {
   return t(`screens.rarity.gear.${rarity}`);

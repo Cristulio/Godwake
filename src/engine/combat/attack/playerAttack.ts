@@ -1155,9 +1155,9 @@ function resolveSwing(
     // parenthetical sums to) plus any off-type segments shown by their own type.
     const headline =
       offTypeParts.length > 0
-        ? `${weaponTypeDamage} ${t(`combat.dmg.${weapon.damageType}`)}` +
-          offTypeParts.map((p) => ` + ${p.amount} ${t(`combat.dmg.${p.type}`)}`).join('')
-        : `${weaponTypeDamage} ${t(`combat.dmg.${weapon.damageType}`)}`;
+        ? `${weaponTypeDamage} ${t(`combat.dmgOf.${weapon.damageType}`)}` +
+          offTypeParts.map((p) => ` + ${p.amount} ${t(`combat.dmgOf.${p.type}`)}`).join('')
+        : `${weaponTypeDamage} ${t(`combat.dmgOf.${weapon.damageType}`)}`;
     const noteSuffix = damageNotes.length > 0 ? ` [${damageNotes.join(', ')}]` : '';
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
@@ -1341,7 +1341,7 @@ function resolveSwing(
             name: nextCharacter.name,
             target: other.instance.displayName,
             dmg: splashed.landed,
-            type: t(`combat.dmg.${weapon.damageType}`),
+            type: t(`combat.dmgOf.${weapon.damageType}`),
           }) + splashed.note,
         });
         nextState = attachCombatVfx(nextState, weaponVfxKind(w), 'player', other.id);
@@ -1379,7 +1379,7 @@ function resolveSwing(
             name: nextCharacter.name,
             target: second.instance.displayName,
             dmg: cleaved.landed,
-            type: t(`combat.dmg.${weapon.damageType}`),
+            type: t(`combat.dmgOf.${weapon.damageType}`),
           }) + cleaved.note,
         });
         nextState = attachCombatVfx(nextState, weaponVfxKind(w), 'player', second.id);

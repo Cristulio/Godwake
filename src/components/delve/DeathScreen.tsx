@@ -3,7 +3,7 @@ import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Scene, SceneActor } from '../ui/Scene';
 import { useGameStore } from '../../stores/gameStore';
-import { localizedDamageType } from '../inventory/itemDisplay';
+import { damageOf } from '../inventory/itemDisplay';
 import { getLocalizedMonsterActionName } from '../../i18n';
 import { useT } from '../../i18n/useT';
 
@@ -19,7 +19,7 @@ export function DeathScreen({ postmortem: p, onWake, onViewBestiary }: DeathScre
   const { t } = useT();
   const kept = useGameStore((s) => s.delve?.renownSettledBreakdown?.total ?? 0);
   const blow = p.attackName
-    ? t(p.damageDealt ? 'ui.death.blow' : 'ui.death.blowPlain', { attack: p.killerDefId ? getLocalizedMonsterActionName(p.killerDefId, p.attackName) : p.attackName, n: p.damageDealt ?? 0, type: p.damageType ? localizedDamageType(p.damageType) : '' })
+    ? t(p.damageDealt ? 'ui.death.blow' : 'ui.death.blowPlain', { attack: p.killerDefId ? getLocalizedMonsterActionName(p.killerDefId, p.attackName) : p.attackName, n: p.damageDealt ?? 0, type: p.damageType ? damageOf(p.damageType) : '' })
     : t('ui.death.unseen');
   return (
     <div className="story death">
