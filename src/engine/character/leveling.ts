@@ -4,7 +4,7 @@ import { abilityModifier } from '../../types/abilities';
 import { effectiveAbilityScores, characterHasMechanic } from './derived';
 import { getClass } from '../../content/classes';
 import { getRace } from '../../content/races';
-import { casterSpellSlots } from './actions';
+import { casterSpellSlots, fighterActionSurgeMax } from './actions';
 import { listSpells } from '../../content/spells';
 import type { Spell, SpellLevel } from '../../schemas/spell';
 
@@ -119,9 +119,8 @@ export function applyLevelUp(character: Character): Character {
   const newMaxHp = character.hp.max + hpDelta;
   const resources = { ...character.resources };
 
-  if (character.classId === 'fighter' && newLevel >= 2) {
-    // Improved Action Surge (L17) opens a second charge.
-    resources.actionSurgeRemaining = newLevel >= 17 ? 2 : 1;
+  if (character.classId === 'fighter') {
+    resources.actionSurgeRemaining = fighterActionSurgeMax({ ...character, level: newLevel });
   }
 
   // Default the subclass to the class's first archetype when the subclass-pick

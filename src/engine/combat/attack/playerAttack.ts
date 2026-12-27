@@ -1565,7 +1565,6 @@ export function maxAttacksPerAction(character: Readonly<Character>): number {
     const item = getItem(mainHand.itemId);
     if (item.kind === 'weapon' && item.properties.includes('loading')) return 1;
   }
-  if (characterHasMechanic(character, 'extra-attack-3')) return 4;
   if (characterHasMechanic(character, 'extra-attack-2')) return 3;
   return 2;
 }

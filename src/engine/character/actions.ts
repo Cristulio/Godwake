@@ -14,12 +14,11 @@ export function withResetActionEconomy(character: Character): Character {
   };
 }
 
-/** Action Surge charges available at a given Fighter level — 1 at L2, 2 at L17. */
-function fighterActionSurgeMax(character: Character): number {
+/** Action Surge charges per rest: 1, or 2 with Improved Surge. */
+export function fighterActionSurgeMax(character: Character): number {
   if (character.classId !== 'fighter') return 0;
-  if (character.level >= 17) return 2;
-  if (character.level >= 2) return 1;
-  return 0;
+  if (characterHasMechanic(character, 'improved-action-surge')) return 2;
+  return characterHasMechanic(character, 'action-surge') ? 1 : 0;
 }
 
 /** Rounds a Rage burst lasts once entered — a long window now that it's a rationed charge, not an always-on toggle. */

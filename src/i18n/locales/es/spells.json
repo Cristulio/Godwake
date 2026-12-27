@@ -69,7 +69,7 @@
   },
   "sunfire-burst": {
     "name": "Fuego solar",
-    "description": "11d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
+    "description": "16d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "exsanguinate": {
     "name": "Desangrar",
@@ -81,7 +81,7 @@
   },
   "stormcrash": {
     "name": "Golpe de tormenta",
-    "description": "13d6 de daño de rayo a todos los enemigos, la mitad si superan una salvación de Destreza."
+    "description": "18d6 de daño de rayo a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "soul-snare": {
     "name": "Trampa del alma",
@@ -89,7 +89,7 @@
   },
   "cataclysm": {
     "name": "Cataclismo",
-    "description": "15d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
+    "description": "22d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "wither": {
     "name": "Marchitar",
@@ -149,7 +149,7 @@
   },
   "fire-storm": {
     "name": "Tormenta de fuego",
-    "description": "11d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
+    "description": "16d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "spirit-beast": {
     "name": "Bestia espiritual",
@@ -157,7 +157,7 @@
   },
   "wrath-of-silvanus": {
     "name": "Ira de Silvano",
-    "description": "15d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
+    "description": "22d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "avatar-of-the-wilds": {
     "name": "Gran oso",

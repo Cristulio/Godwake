@@ -78,7 +78,7 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'magical-secrets',
         name: 'Louder Songs',
-        description: 'Your songs are stronger: 4 instead of 3. Your song die is now a d10.',
+        description: 'Your songs are stronger: 5 instead of 3. Your song die is now a d10.',
       },
     ],
     '12': [
@@ -99,7 +99,7 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'superior-inspiration',
         name: 'Superior Inspiration',
-        description: 'Your songs are stronger: 5 instead of 4. Your song die is now a d12.',
+        description: 'Your songs are stronger: 8 instead of 5. Your song die is now a d12.',
       },
     ],
     '16': [
@@ -145,7 +145,7 @@ export const BARD: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Caster',
         levers: [
-          '+1 to your spell save DC, and +2 damage on your spells (up to +5).',
+          '+1 to your spell save DC, and +2 damage on your spells (up to +8).',
           'Cutting Words: spend an Inspiration die to turn a hit against you into a miss.',
           'Level 10: two songs at once and +1 Inspiration die.',
         ],
@@ -163,7 +163,7 @@ export const BARD: Class = ClassSchema.parse({
             id: 'resonant-lore',
             name: 'Resonant Lore',
             description:
-              '+1 to your spell save DC, and +2 damage on your spells. The damage grows with your songs, up to +5.',
+              '+1 to your spell save DC, and +2 damage on your spells. The damage grows with your songs, up to +8.',
             mechanicKey: 'resonant-lore',
           },
         ],
@@ -201,7 +201,7 @@ export const BARD: Class = ClassSchema.parse({
             id: 'war-song',
             name: 'War Song',
             description:
-              '+1 song die of damage on every weapon hit, and 6 temporary HP each round. Both grow with your songs.',
+              '+1 song die of damage on every weapon hit, and 4 temporary HP each round. Both grow with your songs.',
             mechanicKey: 'war-song',
           },
         ],
@@ -230,8 +230,8 @@ export const BARD: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Controller',
         levers: [
-          'Each round, the enemy with the most HP must pass a Wisdom save or attack with disadvantage.',
-          'Level 10: it works on every enemy, and frightened enemies take +4 damage from you.',
+          'Each round, the enemy with the most HP must pass a Wisdom save or attack with disadvantage and take +2 damage from you (up to +8).',
+          'Level 10: it works on every enemy.',
         ],
       },
       featuresByLevel: {
@@ -240,7 +240,7 @@ export const BARD: Class = ClassSchema.parse({
             id: 'words-of-terror',
             name: 'Words of Terror',
             description:
-              'Each round, the enemy with the most HP must pass a Wisdom save or be frightened: it attacks with disadvantage.',
+              'Each round, the enemy with the most HP must pass a Wisdom save or be frightened: it attacks with disadvantage and takes +2 damage from you. The damage grows with your songs, up to +8.',
             mechanicKey: 'words-of-terror',
           },
         ],
@@ -249,7 +249,7 @@ export const BARD: Class = ClassSchema.parse({
             id: 'mantle-of-dread',
             name: 'Mantle of Dread',
             description:
-              'Your song can frighten every enemy, not just one. Frightened enemies take +4 damage from you (+5 from level 15).',
+              'Your song can frighten every enemy, not just one.',
             mechanicKey: 'mantle-of-dread',
           },
         ],

@@ -237,7 +237,7 @@ export const SUNFIRE_BURST: Spell = SpellSchema.parse({
   range: '150 ft',
   target: 'area',
   damageType: 'fire',
-  description: '11d6 fire damage to every enemy, half if they pass a Dexterity save.',
+  description: '16d6 fire damage to every enemy, half if they pass a Dexterity save.',
   effectKey: 'sunfire-burst',
 });
 
@@ -277,7 +277,7 @@ export const STORMCRASH: Spell = SpellSchema.parse({
   range: '120 ft',
   target: 'area',
   damageType: 'lightning',
-  description: '13d6 lightning damage to every enemy, half if they pass a Dexterity save.',
+  description: '18d6 lightning damage to every enemy, half if they pass a Dexterity save.',
   effectKey: 'stormcrash',
 });
 
@@ -303,7 +303,7 @@ export const CATACLYSM: Spell = SpellSchema.parse({
   range: '150 ft',
   target: 'area',
   damageType: 'fire',
-  description: '15d6 fire damage to every enemy, half if they pass a Dexterity save.',
+  description: '22d6 fire damage to every enemy, half if they pass a Dexterity save.',
   effectKey: 'cataclysm',
 });
 
@@ -512,7 +512,7 @@ export const FIRE_STORM: Spell = SpellSchema.parse({
   range: '150 ft',
   target: 'area',
   damageType: 'fire',
-  description: '11d6 fire damage to every enemy, half if they pass a Dexterity save.',
+  description: '16d6 fire damage to every enemy, half if they pass a Dexterity save.',
   effectKey: 'sunfire-burst',
 });
 
@@ -542,7 +542,7 @@ export const WRATH_OF_SILVANUS: Spell = SpellSchema.parse({
   range: '150 ft',
   target: 'area',
   damageType: 'fire',
-  description: '15d6 fire damage to every enemy, half if they pass a Dexterity save.',
+  description: '22d6 fire damage to every enemy, half if they pass a Dexterity save.',
   effectKey: 'cataclysm',
 });
 
