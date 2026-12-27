@@ -79,7 +79,7 @@ function makeFighter(extra: Partial<Character> = {}): Character {
 function seedRun(overrides: Partial<Character> = {}) {
   const character = makeFighter({ level: 3, ...overrides });
   useCharacterStore.setState({ character, saveSeed: null });
-  useDelveStore.setState({ delve: createGodwakeDelve(1) });
+  useDelveStore.setState({ delve: createGodwakeDelve(1), pendingSpoilsRoom: null });
   useCombatStore.setState({ combat: null });
   useMetaStore.setState({
     hasReincarnated: false,

@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 import type { CombatState } from '../types/combat';
 
-/**
- * Active combat state. Session-only — never persisted (combat is mid-room
- * ephemera; on reload the player is dropped to the hub).
- */
+/** The fight in progress. gameStore saves it with the run, so a reload resumes it. */
 interface CombatStoreState {
   combat: CombatState | null;
   setCombat: (combat: CombatState | null) => void;

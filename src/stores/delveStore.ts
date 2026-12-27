@@ -385,15 +385,14 @@ export interface LootSummary {
 
 /**
  * The active run: delve state + the cross-cutting orchestrators that mutate
- * delve, character, combat, screen, and meta together. Session-only — never
- * persisted (delve drops on reload).
+ * delve, character, combat, screen, and meta together. gameStore saves
+ * the run, so a reload resumes it.
  */
 interface DelveStoreState {
   delve: DelveState | null;
   /**
    * Everything the most recent fight dropped — shown on the blocking spoils
-   * screen before the player may advance. Session-only; set on a combat-room
-   * clear, cleared by acceptSpoils. Gathers gold + xp + each rolled item, plus
+   * screen before the player may advance. Set on a combat-room clear, cleared by acceptSpoils. Gathers gold + xp + each rolled item, plus
    * a `bankedLegendary` name when an elite coughs up a relic.
    */
   lastLoot: LootSummary | null;
@@ -409,7 +408,7 @@ interface DelveStoreState {
    * the same delve (the buy-state used to live in component state and reset on
    * unmount, so bought items re-appeared and were re-buyable). Keyed by room id
    * so each shop tracks its own sold-state and a different shop starts fresh;
-   * cleared on every descent since room ids repeat across delves. Session-only.
+   * cleared on every descent since room ids repeat across delves.
    */
   purchasedShopKeys: Record<string, string[]>;
 
