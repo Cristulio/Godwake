@@ -1,7 +1,9 @@
 import type { Character } from '../types/character';
 import type { ClassId } from '../schemas/ids';
+import type { ItemRef } from '../schemas/item';
 import type { UnlockedUpgrades } from '../engine/character/upgrades';
-import { getAffix } from '../content/items';
+import { getAffix, getItem } from '../content/items';
+import { getCampBoon } from '../content/campBoons';
 import { isUnarmedStrikeId } from '../engine/combat/monk';
 import { getBlessing } from '../content/blessings';
 import { getQuirk } from '../content/quirks';
@@ -237,6 +239,12 @@ export function migrateCharacter(
 function isKnownAffix(id: string): boolean {
   try { getAffix(id); return true; } catch { return false; }
 }
+function isKnownItem(id: string): boolean {
+  try { getItem(id); return true; } catch { return false; }
+}
+function isKnownCampBoon(id: string): boolean {
+  try { getCampBoon(id); return true; } catch { return false; }
+}
 function isKnownBlessing(id: string): boolean {
   try { getBlessing(id); return true; } catch { return false; }
 }
@@ -244,10 +252,9 @@ function isKnownQuirk(id: string): boolean {
   try { getQuirk(id); return true; } catch { return false; }
 }
 
-function pruneItemAffixes<
-  T extends { rolled?: { affixes?: string[]; enhancement?: number } } | null,
->(ref: T): T {
-  if (!ref || !ref.rolled) return ref;
+function pruneItem(ref: ItemRef | null): ItemRef | null {
+  if (!ref || !isKnownItem(ref.itemId)) return null;
+  if (!ref.rolled) return ref;
   const affixes = ref.rolled.affixes ?? [];
   const pruned = affixes.filter(isKnownAffix);
   // v13 → v14: default-fill the new enhancement axis on pre-v14 rolled loot.
@@ -263,19 +270,26 @@ function pruneDeadContentIds(character: Character): Character {
   const eq = character.equipped;
   const nextEquipped = {
     ...eq,
-    mainHand: pruneItemAffixes(eq.mainHand),
-    offHand: pruneItemAffixes(eq.offHand),
-    armor: pruneItemAffixes(eq.armor),
-    helm: pruneItemAffixes(eq.helm ?? null),
-    amulet: pruneItemAffixes(eq.amulet ?? null),
-    ring1: pruneItemAffixes(eq.ring1 ?? null),
-    ring2: pruneItemAffixes(eq.ring2 ?? null),
-    belt: pruneItemAffixes(eq.belt ?? null),
-    boots: pruneItemAffixes(eq.boots ?? null),
+    mainHand: pruneItem(eq.mainHand),
+    offHand: pruneItem(eq.offHand),
+    armor: pruneItem(eq.armor),
+    helm: pruneItem(eq.helm ?? null),
+    amulet: pruneItem(eq.amulet ?? null),
+    ring1: pruneItem(eq.ring1 ?? null),
+    ring2: pruneItem(eq.ring2 ?? null),
+    belt: pruneItem(eq.belt ?? null),
+    boots: pruneItem(eq.boots ?? null),
   };
   const nextBlessings = (character.blessings ?? []).filter(isKnownBlessing);
   const nextQuirks = (character.quirks ?? []).filter(isKnownQuirk);
-  return { ...character, equipped: nextEquipped, blessings: nextBlessings, quirks: nextQuirks };
+  return {
+    ...character,
+    equipped: nextEquipped,
+    inventory: (character.inventory ?? []).map(pruneItem).filter((ref) => ref !== null),
+    blessings: nextBlessings,
+    campBoons: (character.campBoons ?? []).filter(isKnownCampBoon),
+    quirks: nextQuirks,
+  };
 }
 
 export interface MigratedSnapshot {

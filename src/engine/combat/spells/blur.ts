@@ -21,12 +21,14 @@ export const BLUR_ROUNDS = 5;
 
 export function castBlur(character: Readonly<Character>, state: CombatState): CastResult {
   let nextCharacter: Character = consumeSlot(character, 2);
-  nextCharacter = patchResources(nextCharacter, { blurRoundsRemaining: BLUR_ROUNDS });
+  // The illusionist walks in veiled for the whole fight; a cast never cuts that short.
+  const rounds = Math.max(BLUR_ROUNDS, nextCharacter.resources.blurRoundsRemaining ?? 0);
+  nextCharacter = patchResources(nextCharacter, { blurRoundsRemaining: rounds });
   nextCharacter = markActionUsed(nextCharacter);
   let nextState: CombatState = appendLog(state, {
     id: nextLogId(state),
     kind: 'narration',
-    text: t('combat.log.blur', { name: nextCharacter.name, rounds: BLUR_ROUNDS }),
+    text: t('combat.log.blur', { name: nextCharacter.name, rounds }),
   });
   // Reuse the Misty Step self-shimmer overlay — a smear of displacement.
   nextState = attachSpellEffect(nextState, 'misty-step', 'player');

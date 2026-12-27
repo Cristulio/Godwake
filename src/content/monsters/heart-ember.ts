@@ -12,8 +12,8 @@ export const HEART_EMBER: Monster = MonsterSchema.parse({
   speed: 0,
   abilityScores: { str: 5, dex: 14, con: 20, int: 3, wis: 10, cha: 16 },
   passivePerception: 8,
-  resistances: ['bludgeoning', 'piercing', 'slashing'],
-  immunities: ['fire', 'poison'],
+  resistances: ['bludgeoning', 'piercing', 'slashing', 'fire'],
+  immunities: ['poison'],
   actions: [
     {
       kind: 'attack',

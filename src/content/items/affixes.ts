@@ -48,7 +48,7 @@ const BLOODLETTING: Affix = AffixSchema.parse({
 const MENDING: Affix = AffixSchema.parse({
   id: 'mending',
   namePart: { kind: 'suffix', word: 'of Mending' },
-  effect: 'Heal 4 HP at the start of your next 3 turns after a weapon hit',
+  effect: 'Heal 4 HP at the start of your next 3 turns after you hurt an enemy',
   appliesTo: ['weapon'],
   modifiers: { regenPerTurn: 4 },
 });

@@ -28,7 +28,7 @@ import { clearEncounterConsumables } from './attack/damage';
 import { playerAttack } from './attack/playerAttack';
 import { wieldsRangedWeapon, wearsHeavierThanLight } from '../character/equip';
 import { getActiveRoller } from '../dice';
-import { t } from '../../i18n';
+import { getLocalized, t } from '../../i18n';
 import {
   applyAscensionToMonster,
   ascensionBossExtraPhase,
@@ -150,21 +150,22 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   const { monsters } = input;
   let nextCharacter: Character = input.character;
 
-  // Clear one-shot save advantage from any prior fight. nextAttackAdvantage
-  // is cleared per-class below (only Rogue can leave one armed); save-advantage
-  // can come from both Rogue (Steel Yourself) and Wizard (Misty Step), so wipe
-  // it here for everyone.
-  if (nextCharacter.nextSaveAdvantage) {
-    nextCharacter = { ...nextCharacter, nextSaveAdvantage: false };
-  }
-
-  // Potion of Vitality leaves a regen on resources that ANY class can carry, so
-  // clear stale ticks here for everyone — the Druid HOT/DOT resets below are
-  // class-gated and would otherwise let a fighter's half-spent draught bleed
-  // into the next fight.
+  // Whatever the last fight left armed or half spent stops here, for every
+  // class: several share these effects (the bard's Reel and boss knowledge also
+  // arm attack advantage, three classes heal over time, two turn ascendant).
+  nextCharacter = {
+    ...nextCharacter,
+    nextSaveAdvantage: false,
+    nextAttackAdvantage: false,
+    nextAttackBonus: 0,
+    incomingDamageReduction: 0,
+  };
   nextCharacter = patchResources(nextCharacter, {
     vitalityRegenTurnsRemaining: 0,
     vitalityRegenHealPerTurn: 0,
+    regrowthTurnsRemaining: 0,
+    regrowthHealPerTurn: 0,
+    ascendantRoundsRemaining: 0,
   });
 
   // Per-combat consumable effects (Antitoxin/Elixir of Iron/Oil of Sharpness)
@@ -205,6 +206,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // its knobs feed the spawn (Bloodscent enemy damage) and the combat state
   // (Cursed Ground chip, Gloom first-strike, Sealed Wards, Quickening order).
   const twist = twistCombatEffect(input.twistId);
+  if (twist.suppressBlessings) nextCharacter = { ...nextCharacter, blessingsSealed: true };
   // Ascension scales damage MULTIPLICATIVELY (damageMult) so it bites in the
   // endgame; a twist's flat surcharge stays additive (bonusDamage). The chapter
   // ramp's damage factor multiplies in here too, so it rides the exact same path.
@@ -279,16 +281,14 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     log.push({
       id: log.length + 1,
       kind: 'system' as const,
-      text: `${activeTwist.name}. ${activeTwist.telegraph}`,
+      text: `${getLocalized('twists', activeTwist.id, 'name', activeTwist.name)}. ${getLocalized('twists', activeTwist.id, 'telegraph', activeTwist.telegraph)}`,
     });
   }
 
-  // Rogue: refresh per-combat resources. Stale Hide from before combat is
-  // dropped; Cunning Action pool refills.
+  // Rogue: refresh per-combat resources.
   if (nextCharacter.classId === 'rogue') {
     nextCharacter = {
       ...nextCharacter,
-      nextAttackAdvantage: false,
       bonusAttackAvailable: false,
       nextAttackForceSneak: false,
       opportunistUsedThisRound: false,
@@ -357,10 +357,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
       // Drop any stale Avatar of the Wilds (Great Bear) form from a prior fight.
       bearFormRoundsRemaining: 0,
       wildShapeUsesRemaining: wildShapeUsesMax(nextCharacter),
-      // Clear any stale signature-spell DOT/HOT carried from the prior fight —
-      // Regrowth and Spirit Beast are per-combat effects.
-      regrowthTurnsRemaining: 0,
-      regrowthHealPerTurn: 0,
       spiritBeastTurnsRemaining: 0,
       spiritBeastDamagePerTurn: 0,
     });
@@ -433,9 +429,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // (Hecate's Reserve), and a boss-only gird (Argus's Bastion). Temp HP doesn't
   // stack — take the single largest source, then the higher of that and any
   // temp HP already on the sheet (RAW).
-  // Sealed Wards twist: blessing modifiers are inert this fight — fall back to a
-  // neutral (empty) mod set so the start-of-combat gird/regen/reroll never seed.
-  const blessingMods = twist.suppressBlessings ? {} : characterBlessingMods(nextCharacter);
+  const blessingMods = characterBlessingMods(nextCharacter);
   // Stoneblood armour affix folds into the same pool (temp HP doesn't stack —
   // the single largest source wins, RAW).
   const affixMods = characterAffixMods(nextCharacter);
@@ -497,8 +491,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // levers only — opening-strike advantage, advantage on the first save (the
   // held-opener counter), and a temp-HP gird — so the buff is spent in this
   // fight and never leaks into later chapters. Resolved by the boss def id.
-  // Set after the per-class patches above (Rogue clears nextAttackAdvantage)
-  // and before the paralyzed-on-entry resolver so a braced save applies.
+  // Set after the clean slate at the top of this function and before the paralyzed-on-entry resolver so a braced save applies.
   if (isBoss && monsters.length > 0) {
     const bossDefId = monsters[0].def.id;
     const tier = nextCharacter.bossIntel?.[bossDefId];
@@ -553,7 +546,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     // fights (and every fight below Asc 4) carry no extra combat-state weight.
     ...(twist.cursedGroundChipPct ? resolveCursedGround(nextCharacter.hp.max, twist.cursedGroundChipPct) : {}),
     ...(twist.firstAttackDisadvantage ? { gloomActive: true } : {}),
-    ...(twist.suppressBlessings ? { blessingsSealed: true } : {}),
     // Paladin Oath of Vengeance — Vow of Enmity: swear vengeance on the deadliest
     // foe (highest max HP, ties → spawn order) as the fight opens. Omitted for any
     // other build so non-Vengeance fights carry no extra state weight.
@@ -649,17 +641,11 @@ function resolveRangedOpeningVolley(
   );
   if (!target) return { state, character };
 
-  const opened: CombatState = {
-    ...state,
-    log: [
-      ...state.log,
-      {
-        id: state.log.length + 1,
-        kind: 'system' as const,
-        text: t('combat.log.openingVolley', { name: character.name }),
-      },
-    ],
-  };
+  const opened = appendLog(state, {
+    id: state.log.length + 1,
+    kind: 'system',
+    text: t('combat.log.openingVolley', { name: character.name }),
+  });
   const result = playerAttack(
     { roller: roller ?? getActiveRoller(), character, state: opened },
     target.id,

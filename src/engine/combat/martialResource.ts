@@ -8,6 +8,7 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { isPlayerParalyzed } from './holdPerson';
 import { appendLog } from './log';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
@@ -286,6 +287,7 @@ export function useMartialOffense(ctx: MartialContext): CombatActionResult {
  */
 export function useMartialDefense(ctx: MartialContext): CombatActionResult {
   const { character, state } = ctx;
+  if (isPlayerParalyzed(character)) return combatResult(state, character);
   const costsBonus = martialSpendCostsBonusAction(character);
   if (costsBonus && character.actionEconomy.bonusActionUsed) return combatResult(state, character);
   if (!canSpend(character, 'martial-defense', MARTIAL_DEFENSE_COST)) {

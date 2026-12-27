@@ -23,8 +23,8 @@ import type { ConditionName } from '../../../types/conditions';
 import { computeAC, isRaging, characterHasMechanic } from '../../character/derived';
 import { effectiveAC } from '../../character/effectiveAC';
 import { wearsHeavierThanLight, rageBrokenByArmor } from '../../character/equip';
-import { characterQuirkMods } from '../../character/quirks';
 import { characterAffixMods } from '../../items/affixMods';
+import { getItem } from '../../../content/items';
 import { getMonster } from '../../../content/monsters';
 import { getRace } from '../../../content/races';
 import {
@@ -43,11 +43,14 @@ import { chapterRamp } from '../../delve/chapterRamp';
 import {
   effectiveActionsPerTurn,
   effectiveMonsterActions,
+  fightsInBattleRage,
   liveMonsters,
+  monsterWeakness,
   pickAllyTarget,
   pickMonsterAction,
   resolveIntentAction,
   selectMonsterIntent,
+  shrugsOffPoison,
 } from './monsterIntent';
 import { tryShieldReaction } from '../spells/shield';
 import { bardDirgePenalty, tryCuttingWords } from '../bard';
@@ -60,7 +63,7 @@ import {
 } from '../types';
 import { appendLog } from '../log';
 import { applyDamage, evaluateCombatEnd, nextLogId } from './damage';
-import { sneakAttackDiceForLevel } from './playerAttack';
+import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
 import {
   t,
   getLocalized,
@@ -218,8 +221,7 @@ function applyPhaseTransitions(
 /**
  * boss-framework: begin charging a telegraphed special. No effect lands this
  * turn — the monster winds up, the charge is logged + flashed, and a pending
- * marker is parked on the instance to resolve on its next turn. Winding up is
- * full focus, so the caller ends the monster's turn here.
+ * marker is parked on the instance to resolve on its next turn.
  */
 function beginTelegraphCharge(
   state: CombatState,
@@ -296,7 +298,7 @@ function cancelChargeIfAny(state: CombatState, attackerId: string): CombatState 
  *
  * boss-framework: a turn now resolves `actionsPerTurn` actions in sequence
  * (default 1 — identical to before); HP-threshold phases are evaluated up front;
- * a telegraphed action spends the turn charging and resolves on the next.
+ * a telegraphed action charges this turn and resolves on the next.
  */
 export function monsterAttack(
   ctx: AttackContext,
@@ -305,6 +307,9 @@ export function monsterAttack(
   const { roller, character, state } = ctx;
   const attacker = findCombatant(state, attackerId);
   if (!attacker || attacker.kind !== 'monster') return combatResult(state, character);
+  if (state.status !== 'active' || attacker.instance.hp.current <= 0) {
+    return combatResult(state, character);
+  }
 
   // Staggered (Barbarian Knockdown): the foe is on the ground — tick the counter
   // and lose the action. No save; the fury put it down.
@@ -455,24 +460,25 @@ export function monsterAttack(
     }
 
     // 2) Pick this slot's action. The first slot honors the telegraphed intent
-    //    the player saw; later slots (multi-action bosses) pick fresh.
+    //    the player saw; later slots (multi-action bosses) pick fresh, except
+    //    that a boss with a wound-up blow and a quick one swings the quick one.
+    const actions = effectiveMonsterActions(monsterDef, inst);
+    const blows = actions.filter((a) => a.kind === 'attack');
+    const quickBlow = blows.some((a) => a.telegraph) ? blows.find((a) => !a.telegraph) : undefined;
     const action =
       slot === 0
         ? resolveIntentAction(monsterDef, inst, result.state, result.character)
-        : pickMonsterAction(
-            effectiveMonsterActions(monsterDef, inst),
-            inst,
-            result.state,
-            result.character,
-          );
+        : quickBlow ?? pickMonsterAction(actions, inst, result.state, result.character);
 
-    // 3) A telegraphed action spends the whole turn CHARGING — it lands next
-    //    turn instead, giving the player a window to race / mitigate / cancel it.
+    // 3) A telegraphed action CHARGES this turn and lands on the next, giving the
+    //    player a window to race / mitigate / cancel it. Winding up a blow leaves
+    //    the other actions free for a quick one; anything else takes the whole turn.
     if (action.telegraph) {
       result = {
         state: beginTelegraphCharge(result.state, attackerId, inst.displayName, action),
         character: result.character,
       };
+      if (action.kind === 'attack' && quickBlow) continue;
       break;
     }
 
@@ -674,9 +680,7 @@ function monsterBlowDamage(
   // Wither (8th wizard) leaves a monster 'weakened' — a flat cut to its OWN
   // outgoing damage (the one self-debuff the monster turn reads against
   // itself). A landed hit still grazes for at least 1.
-  const selfWeakened = instance.conditions
-    .filter((c) => c.name === 'weakened')
-    .reduce((sum, c) => sum + (c.level ?? DEFAULT_WEAKENED_AMOUNT), 0);
+  const selfWeakened = monsterWeakness(instance);
   const rawBlow = diceTotal + flatModifier + rageBonus + twistBonus + phaseBonus;
   const rawBeforeWeaken = damageMult !== 1 ? Math.round(rawBlow * damageMult) : rawBlow;
   const raw = selfWeakened > 0 ? Math.max(1, rawBeforeWeaken - selfWeakened) : rawBeforeWeaken;
@@ -695,10 +699,7 @@ function mitigatePlayerDamage(
   damageType: MonsterAttack['damageType'],
   raw: number,
 ): { total: number; immune: boolean; resisted: boolean; rageOnly: boolean } {
-  const quirkMods = characterQuirkMods(character);
-  const immune =
-    damageType === 'poison' &&
-    (quirkMods.poisonImmune === true || character.poisonImmuneEncounter === true);
+  const immune = damageType === 'poison' && shrugsOffPoison(character);
   const race = getRace(character.raceId);
   const raceResists = race.damageResistances?.includes(damageType) ?? false;
   // Barbarian Rage halves physical damage (bludgeoning / piercing / slashing).
@@ -752,10 +753,8 @@ function resolveSingleAttack(
   let workingState: CombatState = rangedEvasion
     ? { ...state, rangedEvasionRemaining: 0 }
     : state;
-  const bloodied = attacker.instance.hp.current * 2 <= attacker.instance.hp.max;
-  const hasBattleRage = monsterDef.bossMechanic === 'battle-rage';
-  const enteringRage = hasBattleRage && bloodied && !attacker.instance.bossRageActive;
-  if (enteringRage) {
+  const raging = fightsInBattleRage(monsterDef, attacker.instance);
+  if (raging && !attacker.instance.bossRageActive) {
     workingState = patchMonsterInstance(workingState, attackerId, (inst) => ({
       ...inst,
       bossRageActive: true,
@@ -767,8 +766,6 @@ function resolveSingleAttack(
     });
     workingState = attachEnemyEffect(workingState, 'enemy-frenzy', attackerId);
   }
-  const raging =
-    hasBattleRage && (enteringRage || attacker.instance.bossRageActive === true);
 
   const playerParalyzed = isPlayerParalyzed(nextCharacter);
   const condMods = playerConditionMods(nextCharacter);
@@ -950,12 +947,13 @@ function resolveSingleAttack(
     attackerId,
     attackerDefId: attacker.instance.defId,
     weaponName: getLocalizedMonsterActionName(attacker.instance.defId, action.name),
+    actionName: action.name,
     attackBonus: effectiveAttackBonus,
     natural: toHit.rolls[0],
     total: toHit.total,
     targetAC: ac,
     hit,
-    crit,
+    crit: crit && hit,
     ...(grazes ? { graze: true } : {}),
     damageType: action.damageType,
   };
@@ -988,7 +986,7 @@ function resolveSingleAttack(
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
       nextState = {
         ...nextState,
-        lastAttack: { ...nextState.lastAttack, damageDealt: totalDamage },
+        lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
       };
     }
     const dmgWord = t(`combat.dmg.${action.damageType}`);
@@ -1011,7 +1009,7 @@ function resolveSingleAttack(
     const damageLine = mitigated.immune
       ? t('combat.log.monsterImmune', { name: nextCharacter.name, type: dmgWord })
       : t('combat.log.monsterDamage', {
-          dmg: totalDamage,
+          dmg: damaged.landed,
           type: dmgWord,
           breakdown: breakdown.join(' '),
           resist: resistSuffix,
@@ -1025,8 +1023,8 @@ function resolveSingleAttack(
 
     // Life-drain: the attacker heals for a fraction of damage dealt, capped at
     // its max HP. Reads the live instance from state (HP may already be patched).
-    if (action.lifeDrain && totalDamage > 0) {
-      const healed = Math.floor(totalDamage * action.lifeDrain);
+    if (action.lifeDrain && damaged.landed > 0) {
+      const healed = Math.floor(damaged.landed * action.lifeDrain);
       if (healed > 0) {
         const live = nextState.combatants.find(
           (c): c is MonsterCombatant => c.id === attackerId && c.kind === 'monster',
@@ -1080,14 +1078,14 @@ function resolveSingleAttack(
       if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
         nextState = {
           ...nextState,
-          lastAttack: { ...nextState.lastAttack, damageDealt: grazeDamage },
+          lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
         };
       }
       nextState = appendLog(nextState, {
         id: nextLogId(nextState),
         kind: 'damage',
         source: 'enemy',
-        text: t('combat.log.monsterGraze', { dmg: grazeDamage, type: dmgWord }),
+        text: t('combat.log.monsterGraze', { dmg: damaged.landed, type: dmgWord }),
       });
     } else {
       // An immune body shrugs even the graze — same negation line as a hit.
@@ -1119,7 +1117,14 @@ function resolveSingleAttack(
       const diceN = opportunistRiposteDice(nextCharacter.level);
       const riposte = roller.roll({ count: diceN, die: 6, modifier: 0 });
       nextCharacter = { ...nextCharacter, opportunistUsedThisRound: true };
-      const dealt = applyDamage(nextState, attackerId, riposte.total, nextCharacter);
+      const weaponId = attackWeaponId(nextCharacter);
+      const weapon = weaponId ? getItem(weaponId) : undefined;
+      const dealt = applyDamage(
+        nextState,
+        attackerId,
+        weapon?.kind === 'weapon' ? [{ amount: riposte.total, type: weapon.damageType }] : riposte.total,
+        nextCharacter,
+      );
       nextState = dealt.state;
       nextCharacter = dealt.character;
       nextState = appendLog(nextState, {
@@ -1128,9 +1133,9 @@ function resolveSingleAttack(
         text: t('combat.log.opportunistRiposte', {
           name: attacker.instance.displayName,
           player: nextCharacter.name,
-          dmg: riposte.total,
+          dmg: dealt.landed,
           n: diceN,
-        }),
+        }) + dealt.note,
       });
     }
   }
@@ -1179,6 +1184,12 @@ function monsterMultiattack(
     workingChar = r.character;
   }
   return { state: workingState, character: workingChar };
+}
+
+/** A to Z, then AA, AB and so on. */
+function letterSuffix(index: number): string {
+  const last = String.fromCharCode(65 + (index % 26));
+  return index < 26 ? last : letterSuffix(Math.floor(index / 26) - 1) + last;
 }
 
 function monsterSummon(
@@ -1238,8 +1249,7 @@ function monsterSummon(
   const localizedSummonName = getLocalized('monsters', summonDef.id, 'name', summonDef.name);
   const newCombatants: MonsterCombatant[] = [];
   for (let i = 0; i < count; i++) {
-    const suffix = String.fromCharCode(65 + existing + i);
-    const displayName = `${localizedSummonName} ${suffix}`;
+    const displayName = `${localizedSummonName} ${letterSuffix(existing + i)}`;
     const instance = spawnMonsterInstance(summonDef, displayName);
     newCombatants.push({
       kind: 'monster',
@@ -1384,12 +1394,10 @@ function monsterCastDebuff(
 
   // Antitoxin / Iron Stomach: a body immune to poison damage shrugs the
   // POISONED sickness too — the venom never takes hold at all.
-  const poisonShrugged =
-    action.condition === 'poisoned' &&
-    (characterQuirkMods(nextCharacter).poisonImmune === true ||
-      nextCharacter.poisonImmuneEncounter === true);
+  const poisonShrugged = action.condition === 'poisoned' && shrugsOffPoison(nextCharacter);
+  const takesHold = !save.success && !poisonShrugged;
 
-  if (!save.success && !poisonShrugged) {
+  if (takesHold) {
     nextCharacter = applyPlayerCondition(nextCharacter, {
       name: action.condition,
       rounds: action.durationRounds,
@@ -1432,8 +1440,8 @@ function monsterCastDebuff(
     advantage: save.advantage,
   };
   nextState = { ...nextState, saveEventCounter: saveEventId, lastSave: saveEvent };
-  // Telegraph the affliction only when it actually lands (save failed).
-  if (!save.success) {
+  // Telegraph the affliction only when it actually takes hold.
+  if (takesHold) {
     const effectKind = debuffEffectKind(action.condition);
     if (effectKind) {
       nextState = attachEnemyEffect(nextState, effectKind, attackerId, 'player');

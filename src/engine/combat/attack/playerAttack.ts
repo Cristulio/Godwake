@@ -1,4 +1,6 @@
 import type { DiceRoller } from '../../dice';
+import { sneakAngle } from '../sneakAttack';
+import { kindleMending } from '../mending';
 import { parseDiceExpression } from '../../dice';
 import type { Character } from '../../../types/character';
 import type {
@@ -63,7 +65,7 @@ import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
 import { characterQuirkMods } from '../../character/quirks';
 import { characterBlessingMods } from '../../character/blessings';
 import { characterCampBoonMods } from '../../character/campBoons';
-import { characterAffixMods, enhancementOf, swingAffixMods } from '../../items/affixMods';
+import { enhancementOf, swingAffixMods } from '../../items/affixMods';
 import { getItem } from '../../../content/items';
 import { playerConditionMods } from '../playerConditions';
 import { playSfx, swingSfxForWeapon } from '../../audio';
@@ -75,7 +77,7 @@ import {
 } from '../types';
 import { appendLog, markPlayerLog } from '../log';
 import { attachCombatVfx, weaponVfxKind } from '../vfx';
-import { applyDamage, evaluateCombatEnd, nextLogId } from './damage';
+import { applyDamage, evaluateCombatEnd, nextLogId, type TypedDamage } from './damage';
 import { t, getLocalized } from '../../../i18n';
 
 export interface AttackContext {
@@ -246,6 +248,20 @@ export function attackWeaponId(character: Readonly<Character>): string | undefin
   return character.equipped.mainHand?.itemId;
 }
 
+/** The Attack action, or a swing another ability already paid for. */
+function hasSwingLeft(character: Readonly<Character>): boolean {
+  return (
+    !character.actionEconomy.actionUsed ||
+    character.bonusAttackAvailable === true ||
+    (character.flurryStrikesRemaining ?? 0) > 0
+  );
+}
+
+function isLiveFoe(state: CombatState, id: string): boolean {
+  const target = findCombatant(state, id);
+  return target?.kind === 'monster' && target.instance.hp.current > 0;
+}
+
 /**
  * Player attacks a target with a weapon (must be the equipped main-hand).
  * Returns CombatActionResult: callers use result.state and result.character
@@ -267,6 +283,7 @@ export function playerAttack(
   weaponItemId: string,
 ): CombatActionResult {
   const { roller, character, state } = ctx;
+  if (!hasSwingLeft(character) || !isLiveFoe(state, targetId)) return combatResult(state, character);
   // Eligibility reads the PRE-swing state: an Attack-action swing (the action
   // not yet spent — bonus swings enter with it already used) and the turn's
   // first (the per-action counter still at 0), made with the equipped
@@ -387,9 +404,7 @@ function resolveSwing(
   const monkKitOn = monkKitActive(nextCharacter);
 
   const quirkMods = characterQuirkMods(nextCharacter);
-  // Sealed Wards twist: blessings are inert this fight — every blessing-sourced
-  // to-hit/damage/advantage line below reads off a neutral (empty) mod set.
-  const blessingMods = state.blessingsSealed ? {} : characterBlessingMods(nextCharacter);
+  const blessingMods = characterBlessingMods(nextCharacter);
   const boonMods = characterCampBoonMods(nextCharacter);
   // Per-SWING affix view: while dual wielding, each weapon's affixes ride its
   // own swings only — the resting hand's blade contributes nothing here.
@@ -671,7 +686,7 @@ function resolveSwing(
     // parenthetical math adds up. Off-type bonuses (radiant) get their own
     // headline segment — never folded into / mislabeled as the weapon type.
     const onTypeParts: { amount: number; label: string }[] = [];
-    const offTypeParts: { amount: number; type: string }[] = [];
+    const offTypeParts: TypedDamage[] = [];
     const damageNotes: string[] = [];
 
     // Extra-strike compounding guard. A Flurry strike fires AFTER the Attack
@@ -913,39 +928,14 @@ function resolveSwing(
       damageNotes.push(t('combat.part.vowReroll', { n: bladeOfVowDelta }));
     }
 
-    // Rogue Sneak Attack: once per turn, when the strike has the angle —
-    // either rolled with advantage, or the target is already bloodied
-    // (HP at half or less). Engine substitute for 5e's "ally adjacent"
-    // clause: there are no allies here, but a wounded foe is leaning.
-    const sneakAlreadyUsed = state.sneakAttackUsedThisTurn === true;
-    const isRogue = nextCharacter.classId === 'rogue';
-    // Dagger synergy: a Rogue's quick blade always finds the gap — Sneak Attack
-    // can fire with a dagger even without advantage or a wounded mark.
-    const wieldsDagger = w.id === 'dagger';
-    // Roguish archetypes loosen the Sneak Attack trigger:
-    //  - Swashbuckler needs no setup at all — the gap is always there (rewards
-    //    steady, consistent flat-damage gear).
-    //  - Assassin finds it against any foe still at full health — the opener
-    //    (rewards burst / first-strike gear).
-    const swashbucklerSneak = characterHasMechanic(nextCharacter, 'swashbuckler');
-    const assassinSneak = characterHasMechanic(nextCharacter, 'assassin') && targetFullHp;
-    // Opening strike: the first attack of each combat always finds the gap —
-    // the rogue steps from shadow even without setting up Hide first. The
-    // dual-wield follow of the OPENING pair inherits the window: a whiffed
-    // main hand hands the gap to the second knife (the once-per-turn flag
-    // above still blocks a second payout when the main hand already landed it).
-    const openingStrike = isFirstAttack || offHand?.openerWindow === true;
-    // Feint guarantees the gap with no setup at all (Cunning Action above).
+    // Rogue Sneak Attack, once per turn. The off-hand follow of the opening pair
+    // inherits its window: a whiffed main hand hands the gap to the second knife.
     const sneakTriggers =
       advantage === 'advantage' ||
-      targetWounded ||
-      wieldsDagger ||
-      swashbucklerSneak ||
-      assassinSneak ||
-      rakishSoleFoe ||
-      openingStrike ||
-      forceSneak;
-    if (isRogue && !sneakAlreadyUsed && sneakTriggers) {
+      forceSneak ||
+      offHand?.openerWindow === true ||
+      (target.kind === 'monster' && sneakAngle(nextCharacter, state, target, w.id) !== null);
+    if (nextCharacter.classId === 'rogue' && !state.sneakAttackUsedThisTurn && sneakTriggers) {
       sneakDice =
         sneakAttackDiceForLevel(nextCharacter.level) +
         (nextCharacter.permanentBonuses?.sneakAttackDice ?? 0) +
@@ -1099,16 +1089,20 @@ function resolveSwing(
               : DUAL_WIELD_OFFHAND_ABIL_MOD_DENOM),
         )
       : abilMod;
-    const totalDamage = Math.max(
-      1,
-      damageRoll.total + damageAbilMod + damageExpr.modifier + bonusDamage,
+    const weaponTypeDamage = Math.max(
+      offTypeDamage > 0 ? 0 : 1,
+      damageRoll.total + damageAbilMod + damageExpr.modifier + bonusDamage - offTypeDamage,
     );
-    const weaponTypeDamage = totalDamage - offTypeDamage;
 
     const targetBeforeHit = nextState.combatants.find((c) => c.id === targetId);
     const hpBeforeHit =
       targetBeforeHit?.kind === 'monster' ? targetBeforeHit.instance.hp.current : 0;
-    const damaged = applyDamage(nextState, targetId, totalDamage, nextCharacter);
+    const damaged = applyDamage(
+      nextState,
+      targetId,
+      [{ amount: weaponTypeDamage, type: w.damageType }, ...offTypeParts],
+      nextCharacter,
+    );
     nextState = damaged.state;
     nextCharacter = damaged.character;
     // Actual HP this swing removed — POST boss-ward-gate and POST overkill. Lifesteal
@@ -1120,14 +1114,14 @@ function resolveSwing(
       0,
       hpBeforeHit - (targetAfterHit?.kind === 'monster' ? targetAfterHit.instance.hp.current : 0),
     );
-    // Surface the full pre-clamp damage on the attack event so the floating
-    // combat number reads true even when the hit overkills the target's HP.
+    // Surface what got past a boss ward, before overkill clamps it, so the
+    // floating number reads true.
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
       nextState = {
         ...nextState,
         lastAttack: {
           ...nextState.lastAttack,
-          damageDealt: totalDamage,
+          damageDealt: damaged.landed,
           damageType: weapon.damageType,
         },
       };
@@ -1156,7 +1150,7 @@ function resolveSwing(
       offTypeParts.length > 0
         ? `${weaponTypeDamage} ${t(`combat.dmg.${weapon.damageType}`)}` +
           offTypeParts.map((p) => ` + ${p.amount} ${t(`combat.dmg.${p.type}`)}`).join('')
-        : `${totalDamage} ${t(`combat.dmg.${weapon.damageType}`)}`;
+        : `${weaponTypeDamage} ${t(`combat.dmg.${weapon.damageType}`)}`;
     const noteSuffix = damageNotes.length > 0 ? ` [${damageNotes.join(', ')}]` : '';
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
@@ -1165,7 +1159,7 @@ function resolveSwing(
         headline,
         breakdown: breakdown.join(' '),
         note: noteSuffix,
-      }),
+      }) + damaged.note,
     });
 
     // Weapon-swing VFX on a connecting hit. Colossus Slayer is a once-per-turn
@@ -1212,21 +1206,7 @@ function resolveSwing(
       }
     }
 
-    // "of Mending" weapon affix: on every hit, refresh the regen clock to 3
-    // turns. The actual healing ticks in turn.ts at the start of the player's
-    // turn (Rage halves the tick there, it no longer suppresses the clock).
-    if (affixMods.regenPerTurn > 0) {
-      nextState = { ...nextState, playerRegenStacks: 3 };
-      nextState = appendLog(nextState, {
-        id: nextLogId(nextState),
-        kind: 'system',
-        // turn.ts heals from everything worn, whichever weapon started the clock.
-        text: t('combat.log.mendKindled', {
-          name: nextCharacter.name,
-          n: ragedHealAmount(nextCharacter, characterAffixMods(nextCharacter).regenPerTurn),
-        }),
-      });
-    }
+    if (affixMods.regenPerTurn > 0) nextState = kindleMending(nextState, nextCharacter);
 
     // "of Bloodletting" weapon affix (+ Gauntlets of the Titan legendary):
     // apply a bleed DOT to the target. Folded max-of (like Envenom/BM below) so
@@ -1344,7 +1324,7 @@ function resolveSwing(
           modifier: 0,
         });
         const splashDamage = Math.max(1, splashRoll.total + (affixMods.damageBonus ?? 0));
-        const splashed = applyDamage(nextState, other.id, splashDamage, nextCharacter);
+        const splashed = applyDamage(nextState, other.id, [{ amount: splashDamage, type: w.damageType }], nextCharacter);
         nextState = splashed.state;
         nextCharacter = splashed.character;
         nextState = appendLog(nextState, {
@@ -1353,9 +1333,9 @@ function resolveSwing(
           text: t('combat.log.shotCarries', {
             name: nextCharacter.name,
             target: other.instance.displayName,
-            dmg: splashDamage,
+            dmg: splashed.landed,
             type: t(`combat.dmg.${weapon.damageType}`),
-          }),
+          }) + splashed.note,
         });
         nextState = attachCombatVfx(nextState, weaponVfxKind(w), 'player', other.id);
       }
@@ -1382,7 +1362,7 @@ function resolveSwing(
           modifier: 0,
         });
         const cleaveDamage = Math.max(1, cleaveRoll.total + (affixMods.damageBonus ?? 0));
-        const cleaved = applyDamage(nextState, second.id, cleaveDamage, nextCharacter);
+        const cleaved = applyDamage(nextState, second.id, [{ amount: cleaveDamage, type: w.damageType }], nextCharacter);
         nextState = cleaved.state;
         nextCharacter = cleaved.character;
         nextState = appendLog(nextState, {
@@ -1391,9 +1371,9 @@ function resolveSwing(
           text: t('combat.log.cleave', {
             name: nextCharacter.name,
             target: second.instance.displayName,
-            dmg: cleaveDamage,
+            dmg: cleaved.landed,
             type: t(`combat.dmg.${weapon.damageType}`),
-          }),
+          }) + cleaved.note,
         });
         nextState = attachCombatVfx(nextState, weaponVfxKind(w), 'player', second.id);
       }

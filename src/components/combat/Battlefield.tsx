@@ -1,6 +1,7 @@
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
 import { getMonster } from '../../content/monsters';
+import { wardLabel } from '../../engine/combat/attack';
 import { t, getLocalizedMonsterPhaseName } from '../../i18n';
 import { chapterScene } from '../../assets/scenes';
 import { Scene } from '../ui/Scene';
@@ -8,24 +9,6 @@ import { BattlefieldSprite } from './BattlefieldSprite';
 import { FIELD_HEIGHT, GROUND_Y, heroX, layoutMonsterSprites } from './battlefieldLayout';
 import { PixelFilter } from './PixelFilter';
 import { SpellEffectLayer } from './SpellEffect';
-
-/**
- * boss-framework: the active condition-gate ward label for a monster, or
- * undefined when it isn't currently warded. The gate holds while its linked add
- * lives — a read only the whole-field view here can make, so it's resolved here
- * and passed down to the (instance-only) sprite.
- */
-function gateWardLabel(state: CombatState, instance: MonsterInstance): string | undefined {
-  const gate = getMonster(instance.defId).gate;
-  if (!gate) return undefined;
-  const addAlive = state.combatants.some(
-    (c) =>
-      c.kind === 'monster' &&
-      c.instance.hp.current > 0 &&
-      c.instance.defId === gate.whileAddAlive,
-  );
-  return addAlive ? gate.wardLabel : undefined;
-}
 
 /** boss-framework: the active phase name once a monster has shifted, else undefined. */
 function phaseLabel(instance: MonsterInstance): string | undefined {
@@ -67,6 +50,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
     attackEvents: state.attackEvents,
     spellEffectEvent: state.spellEffectEvent,
     spellEffectEvents: state.spellEffectEvents,
+    damageTraitEvents: state.damageTraitEvents,
   };
 
   return (
@@ -104,7 +88,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
             onSelect={() => onSelectTarget(c.id)}
             attackPulse={monsterAttackPulseFor(c)}
             marked={state.huntersMarkTargetId === c.id}
-            wardLabel={gateWardLabel(state, c.instance)}
+            wardLabel={wardLabel(state, c.instance)}
             phaseLabel={phaseLabel(c.instance)}
             {...shared}
           />

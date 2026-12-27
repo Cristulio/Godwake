@@ -19,9 +19,7 @@ function flatOutcomes(): EventOutcome[] {
   for (const ev of listEvents()) {
     for (const choice of ev.choices) {
       for (const oc of [choice.outcome, choice.failureOutcome]) {
-        if (!oc) continue;
-        if ('random' in oc) out.push(...oc.random.map((r) => r.outcome));
-        else out.push(oc);
+        if (oc) out.push(oc);
       }
     }
   }

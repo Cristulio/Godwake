@@ -4,7 +4,7 @@ export interface Postmortem {
   killerName: string;
   /** Monster def id of the killer, when known. Lets the postmortem deep-link to the codex. */
   killerDefId?: string;
-  /** Name of the attack that finished the player; missing when nothing struck them. */
+  /** English name of the attack that finished the player, the key it is counted under; missing when nothing struck them. */
   attackName?: string;
   /** Damage delivered on the killing blow (after resists). */
   damageDealt?: number;

@@ -42,7 +42,7 @@
   "band-of-renewal": {
     "name": "Anillo de la renovación",
     "flavor": "Un anillo verde y sencillo que las viudas del campo se heredan.",
-    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "totem-of-the-self": {
     "name": "Tótem del yo",
@@ -82,7 +82,7 @@
   "hymnal-of-slow-mending": {
     "name": "Himnario de la cura lenta",
     "flavor": "Cantos a Eos, gastados junto a cien camas de enfermos.",
-    "effect": "Te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 3 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "idol-of-the-threefold-hunt": {
     "name": "Ídolo de la triple cacería",
@@ -107,7 +107,7 @@
   "ring-of-gaxx": {
     "name": "Anillo del liche insomne",
     "flavor": "El dedo del que salió todavía se mueve en algún frasco.",
-    "effect": "+12 PG temporales al inicio de cada pelea, te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "+12 PG temporales al inicio de cada pelea, te cura 3 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "carsomyr": {
     "name": "El último juramento",
@@ -127,7 +127,7 @@
   "wardstone-of-the-unbroken": {
     "name": "Piedra de guarda inquebrantable",
     "flavor": "La piedra clave de un fuerte que nunca cayó.",
-    "effect": "+14 PG temporales al inicio de cada pelea, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "+14 PG temporales al inicio de cada pelea, te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "mask-of-the-perfect-kill": {
     "name": "Máscara de la muerte perfecta",

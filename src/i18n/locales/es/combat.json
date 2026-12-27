@@ -374,7 +374,12 @@
     "songSteelDull": "La Canción del acero le quita {n} al golpe.",
     "elixirIronDull": "La piel de hierro le quita {n} al golpe.",
     "songWarTempHp": "El canto de guerra le da {n} PG temporales a {name}.",
-    "dirgeDrag": ", Endecha −{n}"
+    "dirgeDrag": ", Endecha −{n}",
+    "trait": {
+      "weak": "Débil a {type}: {from} pasa a {to}.",
+      "resisted": "Resiste {type}: {from} pasa a {to}.",
+      "immune": "Inmune a {type}: {from} pasa a {to}."
+    }
   },
   "screen": {
     "encounter": "Encuentro",
@@ -463,7 +468,12 @@
     "blocked": " bloqueado",
     "graze": " roce",
     "landed": "AFECTA",
-    "resisted": "RESISTE"
+    "resisted": "RESISTE",
+    "trait": {
+      "weak": "DÉBIL",
+      "resisted": "MITAD",
+      "immune": "INMUNE"
+    }
   },
   "coach": {
     "attack": "Pulsa Atacar.",
@@ -499,9 +509,7 @@
     "sneakSpent": "Usado",
     "sneakIdle": "Todavía no",
     "sneakUsedTitle": "Ya lo usaste este turno.",
-    "sneakAdvTitle": "Tu próximo impacto es un Ataque furtivo: tienes ventaja.",
-    "sneakBloodiedTitle": "Tu próximo impacto contra un enemigo malherido es un Ataque furtivo.",
-    "sneakNeedTitle": "Necesita ventaja (prueba Esconderse), una daga, tu primer ataque de la pelea o un enemigo con la mitad de sus PG o menos.",
+    "sneakNeedTitle": "Necesita ventaja (prueba Esconderse) o un enemigo con la mitad de sus PG o menos.",
     "reaction": "Reacción",
     "udReady": "Esquiva asombrosa",
     "udUsed": "Usada",
@@ -551,7 +559,17 @@
     "songWell": "Inspiración (d{die})",
     "songWellReady": "Cambia la canción y debilita los golpes en tu contra. Se rellena al empezar cada pelea.",
     "cunningBack": "Acción astuta",
-    "slots": "Espacios"
+    "slots": "Espacios",
+    "sneakWhy": {
+      "feint": "Tu finta convierte el próximo impacto en un Ataque furtivo.",
+      "advantage": "Tu próximo impacto es un Ataque furtivo: tienes ventaja.",
+      "opener": "Tu primer ataque de la pelea es un Ataque furtivo si acierta.",
+      "dagger": "Con una daga, un impacto por turno es un Ataque furtivo.",
+      "always": "Un impacto por turno es un Ataque furtivo, pase lo que pase.",
+      "fresh": "Tu próximo impacto contra un enemigo ileso es un Ataque furtivo.",
+      "duel": "Queda un solo enemigo, así que tu próximo impacto es un Ataque furtivo.",
+      "wounded": "Tu próximo impacto contra un enemigo con la mitad de sus PG o menos es un Ataque furtivo."
+    }
   },
   "bar": {
     "secondWind": "Cura 1d10+{n}. Una vez por pelea.",

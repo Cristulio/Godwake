@@ -374,7 +374,12 @@
     "songSteelDull": "The Song of Steel takes {n} off the hit.",
     "elixirIronDull": "Iron skin takes {n} off the hit.",
     "songWarTempHp": "The war song gives {name} {n} temporary HP.",
-    "dirgeDrag": ", Dirge −{n}"
+    "dirgeDrag": ", Dirge −{n}",
+    "trait": {
+      "weak": "Weak to {type}: {from} becomes {to}.",
+      "resisted": "Resists {type}: {from} becomes {to}.",
+      "immune": "Immune to {type}: {from} becomes {to}."
+    }
   },
   "screen": {
     "encounter": "Encounter",
@@ -463,7 +468,12 @@
     "blocked": " blocked",
     "graze": " graze",
     "landed": "LANDED",
-    "resisted": "RESISTED"
+    "resisted": "RESISTED",
+    "trait": {
+      "weak": "WEAK",
+      "resisted": "HALF",
+      "immune": "IMMUNE"
+    }
   },
   "coach": {
     "attack": "Press Attack.",
@@ -499,9 +509,7 @@
     "sneakSpent": "Used",
     "sneakIdle": "Not yet",
     "sneakUsedTitle": "Already used this turn.",
-    "sneakAdvTitle": "Your next hit is a Sneak Attack: you have advantage.",
-    "sneakBloodiedTitle": "Your next hit on a half-dead enemy is a Sneak Attack.",
-    "sneakNeedTitle": "Needs advantage (try Hide), a dagger, your first attack of the fight or an enemy at half HP or less.",
+    "sneakNeedTitle": "Needs advantage (try Hide) or an enemy at half HP or less.",
     "reaction": "Reaction",
     "udReady": "Uncanny Dodge",
     "udUsed": "Used",
@@ -551,7 +559,17 @@
     "songWell": "Inspiration (d{die})",
     "songWellReady": "Changes the song and weakens blows against you. It refills when a fight starts.",
     "cunningBack": "Cunning Action",
-    "slots": "Spell slots"
+    "slots": "Spell slots",
+    "sneakWhy": {
+      "feint": "Your Feint makes the next hit a Sneak Attack.",
+      "advantage": "Your next hit is a Sneak Attack: you have advantage.",
+      "opener": "Your first attack of the fight is a Sneak Attack if it hits.",
+      "dagger": "With a dagger, one hit a turn is a Sneak Attack.",
+      "always": "One hit a turn is a Sneak Attack, no matter what.",
+      "fresh": "Your next hit on an unhurt enemy is a Sneak Attack.",
+      "duel": "There's only one enemy left, so your next hit is a Sneak Attack.",
+      "wounded": "Your next hit on an enemy at half HP or less is a Sneak Attack."
+    }
   },
   "bar": {
     "secondWind": "Heal 1d10+{n}. Once per fight.",
