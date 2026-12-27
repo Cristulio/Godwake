@@ -409,15 +409,15 @@ const DRUID_AOE_PRIORITY = [
 const DRUID_CAPSTONE_PRIORITY = ['wrath-of-silvanus', 'fire-storm'] as const;
 const DRUID_NUKE_PRIORITY = ['avalanche', 'call-lightning', 'wildfire', 'ice-storm'] as const;
 
-/** Bard single-target focused nukes, deepest slot first — the caster bard's
- *  burst to close a beefy fight (the bard has no true pack-clear AoE; Shatter's
- *  fork is handled separately for an exact pair). */
+/** Bard single-target focused nukes — the burst to close a beefy fight (the bard
+ *  has no true pack-clear AoE; Shatter's fork is handled separately for an exact
+ *  pair). Feeblemind first because it softens every blow after it, then by damage. */
 const BARD_NUKE_PRIORITY = [
   'feeblemind',
   'resounding-force',
-  'dirge-of-despair',
   'sphere-of-discord',
   'shatter',
+  'dirge-of-despair',
 ] as const;
 
 /**
@@ -814,13 +814,16 @@ export function chooseCombatAction(
       if (wizardAction) return wizardAction;
     }
     if (isDruid) {
-      // In beast form the druid fights with claws — the attack dispatch swaps in
-      // the natural weapon. Out of beast form it casts the nature book.
-      if (isWildShaped(character) && primary) {
-        return { kind: 'attack', targetId: primary.id };
-      }
+      // A beast can still cast: the book beats the claws while it has slots. Only
+      // the Moon's claws beat the cantrip.
       const druidAction = chooseDruidAction(character, live, primary, threat, profile);
-      if (druidAction) return druidAction;
+      const clawsFirst =
+        isWildShaped(character) &&
+        characterHasMechanic(character, 'circle-of-the-moon') &&
+        druidAction?.kind === 'cast' &&
+        getSpell(druidAction.spellId).level === 0;
+      if (druidAction && !clawsFirst) return druidAction;
+      if (isWildShaped(character) && primary) return { kind: 'attack', targetId: primary.id };
     }
     if (isBard) {
       const bardAction = chooseBardAction(character, live, primary, threat, profile);
@@ -1450,9 +1453,13 @@ function chooseBardAction(
     return { kind: 'cast', spellId: 'final-crescendo' };
   }
 
-  // Valor leans martial — once control / the capstone are handled it just swings
-  // (the War-Song die rides every hit). Lore / core assemble the book below.
-  if (isValor) return null;
+  // Valor swings: two strikes with the War-Song die beat everything but its deeper
+  // slots, and those go to a beefy foe like any other bard's.
+  if (isValor) {
+    if (!beefy || beefy.instance.hp.current < BOSS_NUKE_HP || !worthSlots(live, character)) return null;
+    const nuke = bestAffordable(character, BARD_NUKE_PRIORITY, [beefy]);
+    return nuke ? { kind: 'cast', spellId: nuke, targetId: beefy.id } : null;
+  }
 
   // AoE when the room is crowded — Thunderwave is the bard's one pack-clear, the
   // answer to a multi-mob room its single-target book can't thin fast enough.

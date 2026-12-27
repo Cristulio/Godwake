@@ -6,6 +6,8 @@ import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { simulateLevelUp } from '../character/leveling';
 import { createDiceRoller } from '../dice';
 import { getMonster, _setTestMonster } from '../../content/monsters';
+import { getSpell } from '../../content/spells';
+import { isWildShaped } from '../character/derived';
 import { createCombat } from './createCombat';
 import { chooseCombatAction, applyPlannedAction } from './actionPolicy';
 import { applyParalyze, lockOutActionEconomy } from './holdPerson';
@@ -660,5 +662,35 @@ describe('a hurt monk in Auto-Battle', () => {
   it('guards against a wound-up blow and keeps punching through the rest', () => {
     expect(plan(true)).toBe('patient-defense');
     expect(plan(false)).toBe('flurry-of-blows');
+  });
+});
+
+describe('casters in Auto-Battle against a boss', () => {
+  const pick = (hero: Character) => {
+    const fight = openFight(hero, ['melissan'], { isBoss: true });
+    const character = {
+      ...fight.character,
+      inventory: [],
+      resources: hero.resources,
+      actionEconomy: { ...fight.character.actionEconomy, bonusActionUsed: true },
+    };
+    return chooseCombatAction(fight.state, character);
+  };
+
+  it('a druid keeps casting in bear form, and claws once the slots are gone', () => {
+    const druid = makeHero('druid', 11, { subclassId: 'circle-of-the-moon' });
+    const shaped = { ...druid, resources: { ...druid.resources, wildShapeRoundsRemaining: 5 } };
+    expect(isWildShaped(shaped)).toBe(true);
+    const cast = pick(shaped);
+    expect(cast.kind === 'cast' && getSpell(cast.spellId).level).toBeGreaterThanOrEqual(3);
+    const spent = { ...shaped, resources: { ...shaped.resources, spellSlots: {} } };
+    expect(pick(spent).kind).toBe('attack');
+  });
+
+  it('a Valor bard spends its deep slots, and swings once they are gone', () => {
+    const bard = makeHero('bard', 11, { subclassId: 'valor' });
+    const cast = pick(bard);
+    expect(cast.kind).toBe('cast');
+    expect(pick({ ...bard, resources: { ...bard.resources, spellSlots: {} } }).kind).toBe('attack');
   });
 });
