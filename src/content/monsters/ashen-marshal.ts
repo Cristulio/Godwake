@@ -11,7 +11,7 @@ export const ASHEN_MARSHAL: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 20, dex: 14, con: 19, int: 13, wis: 16, cha: 18 },
   passivePerception: 16,
-  resistances: ['fire', 'necrotic', 'bludgeoning'],
+  resistances: ['fire', 'necrotic'],
   bossMechanic: 'battle-rage',
   actionsPerTurn: 2,
   actions: [

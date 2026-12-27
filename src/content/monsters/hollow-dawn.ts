@@ -11,8 +11,7 @@ export const HOLLOW_DAWN: Monster = MonsterSchema.parse({
   speed: 40,
   abilityScores: { str: 20, dex: 16, con: 20, int: 16, wis: 20, cha: 22 },
   passivePerception: 16,
-  resistances: ['radiant', 'necrotic'],
-  immunities: ['psychic'],
+  resistances: ['radiant', 'psychic'],
   actions: [
     {
       kind: 'paralyze',

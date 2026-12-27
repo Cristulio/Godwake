@@ -11,7 +11,7 @@ export const MELISSAN: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 20, dex: 20, con: 22, int: 20, wis: 22, cha: 24 },
   passivePerception: 19,
-  resistances: ['necrotic', 'psychic', 'fire', 'cold', 'radiant'],
+  resistances: ['necrotic', 'psychic'],
   bossMechanic: 'battle-rage',
   actionsPerTurn: 2,
   phases: [

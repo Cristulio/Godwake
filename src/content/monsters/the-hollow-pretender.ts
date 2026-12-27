@@ -11,7 +11,7 @@ export const THE_HOLLOW_PRETENDER: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 18, dex: 20, con: 19, int: 17, wis: 16, cha: 22 },
   passivePerception: 16,
-  resistances: ['psychic', 'force', 'necrotic'],
+  resistances: ['psychic', 'necrotic'],
   bossMechanic: 'battle-rage',
   actionsPerTurn: 2,
   gate: {

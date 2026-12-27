@@ -42,7 +42,7 @@ export const DROW_MATRON_MOTHER: Monster = MonsterSchema.parse({
       reach: 5,
     },
   ],
-  resistances: ['poison', 'psychic'],
+  resistances: ['poison'],
   gate: {
     damageTakenPct: 0.25,
     whileAddAlive: 'driderling',
