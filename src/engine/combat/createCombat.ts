@@ -434,21 +434,22 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // the single largest source wins, RAW).
   const affixMods = characterAffixMods(nextCharacter);
   // Abjurer's Arcane Ward + Totem (Bear) endurance: a per-combat temp-HP layer
-  // scaling with level (2 + level). Temp HP doesn't stack — it joins the same
+  // scaling with level. Temp HP doesn't stack — it joins the same
   // single-largest-source pool below.
-  // Abjuration Greater Arcane Ward (L10) deepens the abjurer's per-combat ward
-  // from 2+level to 5+level; it sits above the base abjurer branch so the larger
+  // Abjuration Greater Arcane Ward (L10) deepens the abjurer's per-combat ward;
+  // it sits above the base abjurer branch so the larger
   // grant wins.
   const archetypeWardTempHp = characterHasMechanic(nextCharacter, 'defender')
     ? 3 + nextCharacter.level
     : characterHasMechanic(nextCharacter, 'arcane-ward')
-      ? 5 + nextCharacter.level
+      ? 12 + 4 * nextCharacter.level
       : characterHasMechanic(nextCharacter, 'wholeness-of-body')
         ? nextCharacter.level
-        : characterHasMechanic(nextCharacter, 'abjurer') ||
-            characterHasMechanic(nextCharacter, 'totem-warrior')
-          ? 2 + nextCharacter.level
-          : 0;
+        : characterHasMechanic(nextCharacter, 'abjurer')
+          ? 8 + 3 * nextCharacter.level
+          : characterHasMechanic(nextCharacter, 'totem-warrior')
+            ? 2 + nextCharacter.level
+            : 0;
   const tempHpGrant = Math.max(
     blessingMods.extraTempHpPerRoom ?? 0,
     (blessingMods.tempHpPerDelveLevel ?? 0) * nextCharacter.level,
@@ -484,6 +485,20 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
       id: log.length + 1,
       kind: 'system' as const,
       text: t('combat.log.blessingRecover', { name: nextCharacter.name, amount: after - before }),
+    });
+  }
+
+  const campRegen = Math.floor(
+    (nextCharacter.hp.max * (characterCampBoonMods(nextCharacter).regenPctPerCombat ?? 0)) / 100,
+  );
+  if (campRegen > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
+    const before = nextCharacter.hp.current;
+    const after = Math.min(nextCharacter.hp.max, before + campRegen);
+    nextCharacter = patchHp(nextCharacter, { current: after });
+    log.push({
+      id: log.length + 1,
+      kind: 'system' as const,
+      text: t('combat.log.coalsRecover', { name: nextCharacter.name, amount: after - before }),
     });
   }
 

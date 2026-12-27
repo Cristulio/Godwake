@@ -99,10 +99,10 @@ export const FIGHTER: Class = ClassSchema.parse({
     ],
     '11': [
       {
-        id: 'extra-attack-2',
-        name: 'Relentless Assault',
-        description: 'Strike three times each time you Attack.',
-        mechanicKey: 'extra-attack-2',
+        id: 'improved-action-surge',
+        name: 'Improved Surge',
+        description: 'Use Action Surge twice per rest instead of once.',
+        mechanicKey: 'improved-action-surge',
       },
     ],
     '12': [
@@ -131,10 +131,10 @@ export const FIGHTER: Class = ClassSchema.parse({
     ],
     '17': [
       {
-        id: 'improved-action-surge',
-        name: 'Improved Surge',
-        description: 'Use Action Surge twice per rest instead of once.',
-        mechanicKey: 'improved-action-surge',
+        id: 'extra-attack-2',
+        name: 'Relentless Assault',
+        description: 'Strike three times each time you Attack.',
+        mechanicKey: 'extra-attack-2',
       },
     ],
     '19': [

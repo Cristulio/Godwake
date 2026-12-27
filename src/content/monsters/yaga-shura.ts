@@ -11,7 +11,7 @@ export const YAGA_SHURA: Monster = MonsterSchema.parse({
   speed: 40,
   abilityScores: { str: 27, dex: 13, con: 23, int: 14, wis: 17, cha: 18 },
   passivePerception: 17,
-  resistances: ['bludgeoning', 'slashing', 'fire'],
+  resistances: ['fire'],
   bossMechanic: 'battle-rage',
   actionsPerTurn: 2,
   gate: {
@@ -43,7 +43,7 @@ export const YAGA_SHURA: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Burning Boulder',
       attackBonus: 15,
-      damage: '3d12+10',
+      damage: '4d12+12',
       damageType: 'bludgeoning',
       range: [60, 240],
       telegraph: {
@@ -55,7 +55,7 @@ export const YAGA_SHURA: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Burning Hammer',
       attackBonus: 15,
-      damage: '2d12+10',
+      damage: '2d12+13',
       damageType: 'fire',
       reach: 15,
     },

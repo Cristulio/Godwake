@@ -24,8 +24,8 @@ export const ASHCHOKE_HERALD: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Red-Hot Crook',
-      attackBonus: 8,
-      damage: '2d8+4',
+      attackBonus: 10,
+      damage: '2d10+6',
       damageType: 'fire',
       reach: 10,
     },

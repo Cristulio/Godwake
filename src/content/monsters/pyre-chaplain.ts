@@ -24,8 +24,8 @@ export const PYRE_CHAPLAIN: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Hot Censer',
-      attackBonus: 8,
-      damage: '2d6+5',
+      attackBonus: 10,
+      damage: '2d8+6',
       damageType: 'fire',
       reach: 5,
     },

@@ -290,9 +290,9 @@ describe('druid nature book', () => {
 });
 
 describe('high-level martial feature grants', () => {
-  it('gives the Fighter a third attack at 11 and a fourth at 20', () => {
-    expect(maxAttacksPerAction(charAt('fighter', 8))).toBe(2);
-    expect(maxAttacksPerAction(charAt('fighter', 11))).toBe(3);
+  it('gives the Fighter a third attack at 17 and a fourth at 20', () => {
+    expect(maxAttacksPerAction(charAt('fighter', 16))).toBe(2);
+    expect(maxAttacksPerAction(charAt('fighter', 17))).toBe(3);
     expect(maxAttacksPerAction(charAt('fighter', 20))).toBe(4);
   });
 

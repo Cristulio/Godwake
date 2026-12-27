@@ -16,8 +16,8 @@ export const GRAVESMOKE_REVENANT: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Smother',
-      attackBonus: 9,
-      damage: '2d8+6',
+      attackBonus: 11,
+      damage: '2d10+7',
       damageType: 'necrotic',
       reach: 5,
       lifeDrain: 0.5,

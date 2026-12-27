@@ -11,12 +11,14 @@ export const IRENICUS: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 18, dex: 18, con: 20, int: 22, wis: 17, cha: 21 },
   passivePerception: 17,
-  resistances: ['fire', 'necrotic', 'psychic', 'force'],
+  resistances: ['necrotic', 'psychic'],
   actionsPerTurn: 2,
   actions: [
     {
       kind: 'paralyze',
       name: 'Binding Word',
+      damage: '6d10+12',
+      damageType: 'force',
       saveDC: 22,
       saveAbility: 'wis',
       durationRounds: 2,

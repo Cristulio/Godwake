@@ -120,13 +120,11 @@ export function paladinHasSmiteSlot(character: Readonly<Character>): boolean {
 }
 
 /** Smite dice (d8) for a slot of the given tier, before crit doubling: a base of
- *  1 + slot tier (capped at 5), deepened by the Radiant oath's smite milestones
- *  and the core Improved Divine Smite. */
+ *  1 + slot tier (capped at 5), deepened by the Radiant oath's smite milestones. */
 export function divineSmiteDice(character: Readonly<Character>, slotLevel: number): number {
   let dice = Math.min(1 + slotLevel, 5);
-  if (characterHasMechanic(character as Character, 'radiant-smite')) dice += 1;
-  if (characterHasMechanic(character as Character, 'sears-the-wicked')) dice += 1;
-  if (characterHasMechanic(character as Character, 'improved-divine-smite')) dice += 1;
+  if (characterHasMechanic(character as Character, 'radiant-smite')) dice += 2;
+  if (characterHasMechanic(character as Character, 'sears-the-wicked')) dice += 2;
   return dice;
 }
 

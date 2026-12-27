@@ -94,14 +94,12 @@ export function spellSaveDC(character: Readonly<Character>): number {
 
 /**
  * Evocation Empowered Evocation (L10): every damaging spell lands for an extra
- * +⌊level/2⌋. Folded into {@link spellDamageBonus} so every handler that reads
+ * +level. Folded into {@link spellDamageBonus} so every handler that reads
  * the shared rider picks it up; the two AoE blasts that bypass spellDamageBonus
  * (Fireball, Lightning Bolt) add it explicitly in their own handlers.
  */
 export function empoweredEvocationBonus(character: Readonly<Character>): number {
-  return characterHasMechanic(character as Character, 'empowered-evocation')
-    ? Math.floor(character.level / 2)
-    : 0;
+  return characterHasMechanic(character as Character, 'empowered-evocation') ? character.level : 0;
 }
 
 /** Necromancy — Grim Harvest (L3): heal a % of the damage your spells deal. */
@@ -124,7 +122,7 @@ export function necromancyLifestealPct(character: Readonly<Character>): number {
 }
 
 /**
- * Druid Circle of the Tempest — spell save DC bonus: +1 at the L2 circle pick
+ * Druid Circle of the Tempest — spell save DC bonus: +1 at L6
  * (`circle-of-the-tempest`), +1 again at L10 (`eye-of-the-storm`), +2 in all.
  * Folded into {@link spellSaveDC}, mirroring the bard's Lore amp.
  */
@@ -137,15 +135,13 @@ export function tempestCircleDcBonus(character: Readonly<Character>): number {
 }
 
 /**
- * Druid Circle of the Tempest — Gathering Storm (L6): every damaging spell lands
- * for an extra +⌊level/2⌋, the caster-fork mirror of Empowered Evocation. Folded
+ * Druid Circle of the Tempest — Gathering Storm (L2): every damaging spell lands
+ * for an extra +level, the caster-fork mirror of Empowered Evocation. Folded
  * into {@link spellDamageBonus} so every handler reading the shared rider picks
  * it up (the druid's damaging workings all route through it).
  */
 export function gatheringStormBonus(character: Readonly<Character>): number {
-  return characterHasMechanic(character as Character, 'gathering-storm')
-    ? Math.floor(character.level / 2)
-    : 0;
+  return characterHasMechanic(character as Character, 'gathering-storm') ? character.level : 0;
 }
 
 export function spellDamageBonus(character: Readonly<Character>): number {
@@ -158,7 +154,7 @@ export function spellDamageBonus(character: Readonly<Character>): number {
     blessingBonus +
     ascendantBonus +
     empoweredEvocationBonus(character) +
-    // Druid Circle of the Tempest — Gathering Storm (L6): +⌊level/2⌋ on every
+    // Druid Circle of the Tempest — Gathering Storm (L2): +level on every
     // damaging working, the caster-fork mirror of Empowered Evocation.
     gatheringStormBonus(character) +
     // Bard College of Lore — Resonant Lore: the playing song amplifies every

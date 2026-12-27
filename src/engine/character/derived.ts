@@ -75,7 +75,7 @@ export function computeAC(character: Character): number {
   if (equipped.armor) {
     const item = getItem(equipped.armor.itemId);
     // A robe sits in the body slot but is not armour: it sets no AC base and
-    // stays invisible here, so Mage Armour's `!bodyArmor` +3 still lands.
+    // stays invisible here, so Mage Armour's `!bodyArmor` +4 still lands.
     if (item.kind === 'armor' && item.category !== 'shield' && item.category !== 'robe') {
       bodyArmor = item;
       if (item.category === 'light') {
@@ -140,7 +140,7 @@ export function computeAC(character: Character): number {
 
   // Wizard buffs.
   if (character.classId === 'wizard' && !bodyArmor) {
-    base += 3;
+    base += 4;
   }
   if (character.resources.shieldActive) {
     base += 5;

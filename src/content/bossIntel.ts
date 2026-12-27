@@ -132,7 +132,7 @@ export const BOSS_INTEL_CARDS: BossIntelCard[] = [
     weakSpotResolution:
       'It spends its whole first turn reaching for you. That turn is yours.',
     battlePlanResolution:
-      'It takes a turn to wind up, then tries to paralyze you: a DC 18 Wisdom save, or you lose up to 2 turns. Next it sets down a witness-mote, and while the mote lives the Unmade takes a fifth of the damage. It strikes twice a turn, and for 2 more below half health.',
+      'It takes a turn to wind up, then tries to paralyze you: a DC 18 Wisdom save, or you lose up to 2 turns. It hurts too, for half if you pass. Next it sets down a witness-mote, and while the mote lives the Unmade takes a fifth of the damage. It strikes twice a turn, and for 2 more below half health.',
     walkPastResolution:
       "You step over the warning. Beat it with no help and it'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(6),
@@ -146,7 +146,7 @@ export const BOSS_INTEL_CARDS: BossIntelCard[] = [
     weakSpotResolution:
       "He always starts by looking for your name in his book. It's a long book.",
     battlePlanResolution:
-      'Hearing your name paralyzes you: a DC 19 Wisdom save, or you lose up to 2 turns. From round 2 he calls drowned acolytes, one at a time. When the water pulls back, a wave lands on his next turn and pins you (DC 17 Strength save). Below half health he heals himself and hits for 2 more.',
+      'Hearing your name paralyzes you: a DC 19 Wisdom save, or you lose up to 2 turns. From round 2 he calls drowned acolytes, one at a time. When the water pulls back, a wave lands on his next turn: cold damage, and it pins you (DC 17 Strength save for half and no pin). Below half health he heals himself and hits for 2 more.',
     walkPastResolution:
       "You leave the note on its shelf. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(7),
@@ -160,7 +160,7 @@ export const BOSS_INTEL_CARDS: BossIntelCard[] = [
     weakSpotResolution:
       'He starts every battle by shouting an order. The sword comes after. You plan to get there before the sword.',
     battlePlanResolution:
-      'He acts twice a turn. "Halt!" paralyzes you: a DC 19 Wisdom save, or you lose up to 2 turns. A turn after he lifts the horn it frightens you (DC 18 Wisdom save). Below half health he calls two legionaries, his brand weakens you (DC 18 Constitution save), he hits for 2 more and he loses 2 AC.',
+      'He acts twice a turn. "Halt!" paralyzes you: a DC 18 Wisdom save, or you lose up to 2 turns. A turn after he lifts the horn, the blast hurts and frightens you (DC 18 Wisdom save for half and no fear). Below half health he calls two legionaries, his brand weakens you (DC 18 Constitution save), he hits for 2 more and he loses 2 AC.',
     walkPastResolution:
       "You leave the map pinned to its table. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(8),
@@ -174,7 +174,7 @@ export const BOSS_INTEL_CARDS: BossIntelCard[] = [
     weakSpotResolution:
       'He always starts by lifting his mask, because he wants you to look. You plan to be busy.',
     battlePlanResolution:
-      'He acts twice a turn. His real face paralyzes you: a DC 20 Wisdom save, or you lose up to 2 turns. Then he calls a mirror double, and while it stands he takes 40% of the damage. A turn after he grabs the edge of his mask, he frightens you (DC 17 Wisdom save). Below half health he hits for 2 more and calls another double.',
+      'He acts twice a turn. His real face paralyzes you: a DC 20 Wisdom save, or you lose up to 2 turns. Then he calls a mirror double, and while it stands he takes 40% of the damage. A turn after he grabs the edge of his mask, the sight hurts and frightens you (DC 17 Wisdom save for half and no fear). Below half health he hits for 2 more and calls another double.',
     walkPastResolution:
       "You leave the wall unread. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(9),

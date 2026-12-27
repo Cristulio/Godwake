@@ -16,8 +16,8 @@ export const MASQUE_WISP: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Thin Blade',
-      attackBonus: 9,
-      damage: '2d8+5',
+      attackBonus: 11,
+      damage: '2d10+7',
       damageType: 'piercing',
       reach: 5,
     },

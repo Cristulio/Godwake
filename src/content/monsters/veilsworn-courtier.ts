@@ -24,8 +24,8 @@ export const VEILSWORN_COURTIER: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Bladed Fan',
-      attackBonus: 9,
-      damage: '2d8+6',
+      attackBonus: 12,
+      damage: '2d12+7',
       damageType: 'piercing',
       reach: 5,
     },

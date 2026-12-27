@@ -152,8 +152,8 @@ export interface DelveState {
   /**
    * Per-camp boon resolutions: one entry appended each time the player
    * picks a boon OR explicitly skips the picker at a camp. `boonId === null`
-   * means "skipped, do not offer again at this camp". Tier corresponds to
-   * the 1st/2nd/3rd camp encountered in the delve. Cleared on delve end.
+   * means "skipped, do not offer again at this camp". `tier` is the
+   * number of the camp in this delve (1st, 2nd, 3rd...). Cleared on delve end.
    */
   campBoons?: Array<{ tier: number; boonId: string | null }>;
   /**

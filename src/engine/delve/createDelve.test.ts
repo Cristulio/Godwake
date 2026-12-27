@@ -7,6 +7,7 @@ import {
   REST_MIN_SPACING,
   TOTAL_CHAPTERS,
   BASE_GAME_CHAPTERS,
+  FIRST_FIGHT_MULT,
 } from './createDelve';
 import { ASCENDANT_ELITE_POOL } from './ascensionElitePool';
 import { getMonster } from '../../content/monsters';
@@ -208,6 +209,21 @@ describe('createGodwakeDelve', () => {
       expect(campIndices[i]).toBeGreaterThan(bossIndices[i]);
       expect(campIndices[i]).toBeLessThan(bossIndices[i + 1]);
     }
+  });
+});
+
+describe('createGodwakeDelve — the very first descent', () => {
+  it('weakens room 1 and nothing else', () => {
+    const later = createGodwakeDelve({ seed: 7 });
+    const first = createGodwakeDelve({ seed: 7, firstLife: true });
+    expect(first.rooms[0].monsters!.every((m) => m.statMult === FIRST_FIGHT_MULT)).toBe(true);
+    expect(first.rooms[0].monsters!.map((m) => m.defId)).toEqual(later.rooms[0].monsters!.map((m) => m.defId));
+    expect(first.rooms.slice(1)).toEqual(later.rooms.slice(1));
+  });
+
+  it('is what the game builds when the intro ends, and never what a later life gets', () => {
+    expect(createGodwakeDelve().rooms[0].monsters!.every((m) => m.statMult === FIRST_FIGHT_MULT)).toBe(true);
+    expect(createGodwakeDelve({ elitesEnabled: true }).rooms[0].monsters!.every((m) => m.statMult === undefined)).toBe(true);
   });
 });
 

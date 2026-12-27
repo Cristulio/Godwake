@@ -16,6 +16,7 @@ import type {
   MonsterAction,
   MonsterAttack,
   MonsterDebuff,
+  MonsterParalyze,
   MonsterSummon,
   MonsterSustain,
 } from '../../../schemas/monster';
@@ -724,6 +725,76 @@ function mitigatePlayerDamage(
   return { total, immune, resisted, rageOnly: rageResists && !raceResists };
 }
 
+/** Roll a monster's damage, take off what the hero resists, apply it and log it. */
+function strikePlayer(
+  state: CombatState,
+  character: Readonly<Character>,
+  instance: MonsterInstance,
+  raging: boolean,
+  { damage, damageType }: Pick<MonsterAttack, 'damage' | 'damageType'>,
+  roller: DiceRoller,
+  { crit = false, halved = false }: { crit?: boolean; halved?: boolean },
+): { state: CombatState; character: Character; landed: number } {
+  const damageExpr = parseDiceExpression(damage);
+  const damageRoll = roller.roll({
+    count: damageExpr.count * (crit ? 2 : 1),
+    die: damageExpr.die,
+    modifier: 0,
+  });
+  const blow = monsterBlowDamage(instance, raging, damageRoll.total, damageExpr.modifier);
+  const mitigated = mitigatePlayerDamage(character, damageType, halved ? Math.floor(blow.raw / 2) : blow.raw);
+  const damaged = applyDamage(state, 'player', mitigated.total, character);
+  const dmgWord = t(`combat.dmg.${damageType}`);
+  const breakdown: string[] = [`${damageRoll.total} ${t('combat.part.dice')}`];
+  if (damageExpr.modifier !== 0) {
+    breakdown.push(
+      damageExpr.modifier > 0
+        ? `+ ${damageExpr.modifier} ${t('combat.part.bonus')}`
+        : `- ${Math.abs(damageExpr.modifier)} ${t('combat.part.bonus')}`,
+    );
+  }
+  if (blow.rageBonus > 0) breakdown.push(`+ ${blow.rageBonus} ${t('combat.part.rage')}`);
+  if (blow.twistBonus > 0) breakdown.push(`+ ${blow.twistBonus} ${t('combat.part.ascension')}`);
+  if (blow.phaseBonus > 0) breakdown.push(`+ ${blow.phaseBonus} ${t('combat.part.phase')}`);
+  const resistSuffix = mitigated.resisted
+    ? mitigated.rageOnly
+      ? t('combat.log.resistRagePhysical')
+      : t('combat.log.resistType', { type: dmgWord })
+    : '';
+  return {
+    state: appendLog(damaged.state, {
+      id: nextLogId(damaged.state),
+      kind: 'damage',
+      source: 'enemy',
+      text: mitigated.immune
+        ? t('combat.log.monsterImmune', { name: character.name, type: dmgWord })
+        : t('combat.log.monsterDamage', {
+            dmg: damaged.landed,
+            type: dmgWord,
+            breakdown: breakdown.join(' '),
+            resist: resistSuffix,
+          }),
+    }),
+    character: damaged.character,
+    landed: damaged.landed,
+  };
+}
+
+/** The damage a hold or a debuff carries besides its condition, if it carries any. */
+function saveDamage(
+  state: CombatState,
+  character: Character,
+  attackerId: string,
+  action: { damage?: string; damageType?: MonsterAttack['damageType'] },
+  saved: boolean,
+  roller: DiceRoller,
+): { state: CombatState; character: Character } {
+  const instance = monsterInstanceOf(state, attackerId);
+  if (!action.damage || !action.damageType || !instance) return { state, character };
+  const raging = fightsInBattleRage(getMonster(instance.defId), instance);
+  return strikePlayer(state, character, instance, raging, { damage: action.damage, damageType: action.damageType }, roller, { halved: saved });
+}
+
 /**
  * Resolve ONE monster attack against the player. Does NOT mark the action used
  * or evaluate combat end — the caller (monsterAttack / monsterMultiattack)
@@ -965,66 +1036,20 @@ function resolveSingleAttack(
   };
 
   if (hit) {
-    const damageExpr = parseDiceExpression(action.damage);
-    const damageRoll = roller.roll({
-      count: damageExpr.count * (crit ? 2 : 1),
-      die: damageExpr.die,
-      modifier: 0,
-    });
-    const blow = monsterBlowDamage(
-      attacker.instance,
-      raging,
-      damageRoll.total,
-      damageExpr.modifier,
-    );
-    const mitigated = mitigatePlayerDamage(nextCharacter, action.damageType, blow.raw);
-    const totalDamage = mitigated.total;
-
-    const damaged = applyDamage(nextState, 'player', totalDamage, nextCharacter);
-    nextState = damaged.state;
-    nextCharacter = damaged.character;
+    const struck = strikePlayer(nextState, nextCharacter, attacker.instance, raging, action, roller, { crit });
+    nextState = struck.state;
+    nextCharacter = struck.character;
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
       nextState = {
         ...nextState,
-        lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
+        lastAttack: { ...nextState.lastAttack, damageDealt: struck.landed },
       };
     }
-    const dmgWord = t(`combat.dmg.${action.damageType}`);
-    const breakdown: string[] = [`${damageRoll.total} ${t('combat.part.dice')}`];
-    if (damageExpr.modifier !== 0) {
-      breakdown.push(
-        damageExpr.modifier > 0
-          ? `+ ${damageExpr.modifier} ${t('combat.part.bonus')}`
-          : `- ${Math.abs(damageExpr.modifier)} ${t('combat.part.bonus')}`,
-      );
-    }
-    if (blow.rageBonus > 0) breakdown.push(`+ ${blow.rageBonus} ${t('combat.part.rage')}`);
-    if (blow.twistBonus > 0) breakdown.push(`+ ${blow.twistBonus} ${t('combat.part.ascension')}`);
-    if (blow.phaseBonus > 0) breakdown.push(`+ ${blow.phaseBonus} ${t('combat.part.phase')}`);
-    const resistSuffix = mitigated.resisted
-      ? mitigated.rageOnly
-        ? t('combat.log.resistRagePhysical')
-        : t('combat.log.resistType', { type: dmgWord })
-      : '';
-    const damageLine = mitigated.immune
-      ? t('combat.log.monsterImmune', { name: nextCharacter.name, type: dmgWord })
-      : t('combat.log.monsterDamage', {
-          dmg: damaged.landed,
-          type: dmgWord,
-          breakdown: breakdown.join(' '),
-          resist: resistSuffix,
-        });
-    nextState = appendLog(nextState, {
-      id: nextLogId(nextState),
-      kind: 'damage',
-      source: 'enemy',
-      text: damageLine,
-    });
 
     // Life-drain: the attacker heals for a fraction of damage dealt, capped at
     // its max HP. Reads the live instance from state (HP may already be patched).
-    if (action.lifeDrain && damaged.landed > 0) {
-      const healed = Math.floor(damaged.landed * action.lifeDrain);
+    if (action.lifeDrain && struck.landed > 0) {
+      const healed = Math.floor(struck.landed * action.lifeDrain);
       if (healed > 0) {
         const live = nextState.combatants.find(
           (c): c is MonsterCombatant => c.id === attackerId && c.kind === 'monster',
@@ -1388,7 +1413,7 @@ function monsterCastDebuff(
       mod: `${save.mod >= 0 ? '+' : ''}${save.mod}`,
       total: save.total,
       dc: action.saveDC,
-      result: save.success ? t('combat.f.success') : t('combat.f.fail'),
+      result: save.success ? t(action.damage ? 'combat.f.successHalf' : 'combat.f.success') : t('combat.f.fail'),
     }),
   });
 
@@ -1447,20 +1472,12 @@ function monsterCastDebuff(
       nextState = attachEnemyEffect(nextState, effectKind, attackerId, 'player');
     }
   }
-  return { state: nextState, character: nextCharacter };
-}
-
-interface ParalyzeActionLike {
-  kind: 'paralyze';
-  name: string;
-  saveDC: number;
-  saveAbility: 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
-  durationRounds: number;
+  return saveDamage(nextState, nextCharacter, attackerId, action, save.success, roller);
 }
 
 /**
  * Monster casts a paralyze effect (e.g. Hold Person). Rolls the player's save
- * against the spell's DC; on a fail, applies the paralyzed condition. No damage.
+ * against the spell's DC; on a fail, applies the paralyzed condition.
  */
 function monsterCastParalyze(
   state: CombatState,
@@ -1468,7 +1485,7 @@ function monsterCastParalyze(
   attackerName: string,
   character: Readonly<Character>,
   roller: DiceRoller,
-  action: ParalyzeActionLike,
+  action: MonsterParalyze,
 ): { state: CombatState; character: Character } {
   let nextCharacter: Character = character;
   const save = rollPlayerSave(roller, nextCharacter, action.saveAbility, action.saveDC);
@@ -1487,7 +1504,7 @@ function monsterCastParalyze(
       mod: `${save.mod >= 0 ? '+' : ''}${save.mod}`,
       total: save.total,
       dc: action.saveDC,
-      result: save.success ? t('combat.f.success') : t('combat.f.fail'),
+      result: save.success ? t(action.damage ? 'combat.f.successHalf' : 'combat.f.success') : t('combat.f.fail'),
     }),
   });
 
@@ -1538,5 +1555,5 @@ function monsterCastParalyze(
       targetId: 'player',
     },
   };
-  return { state: nextState, character: nextCharacter };
+  return saveDamage(nextState, nextCharacter, attackerId, action, save.success, roller);
 }

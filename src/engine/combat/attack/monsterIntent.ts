@@ -194,7 +194,7 @@ export function pickMonsterAction(
  * rage, less its own weakness. Pre-resistance, like the resolver's `rawDamage`.
  */
 function attackDamageRange(
-  action: MonsterAttack,
+  action: Pick<MonsterAttack, 'damage'>,
   instance: MonsterInstance,
   def: Monster,
 ): { min: number; max: number } {
@@ -260,11 +260,24 @@ function buildMonsterIntent(
  * one the boss is only just beginning to wind up.
  */
 function windupIntent(
-  actionKind: MonsterAction['kind'],
-  actionName: string,
+  ref: Pick<MonsterIntent, 'actionKind' | 'actionName'>,
   imminent: boolean,
+  instance: MonsterInstance,
+  def: Monster,
 ): MonsterIntent {
-  return { kind: 'windup', actionKind, actionName, imminent };
+  const action = effectiveMonsterActions(def, instance).find(
+    (a) => a.kind === ref.actionKind && a.name === ref.actionName,
+  );
+  const damage = action && 'damage' in action ? action.damage : undefined;
+  const range = damage ? attackDamageRange({ damage }, instance, def) : undefined;
+  return {
+    kind: 'windup',
+    actionKind: ref.actionKind,
+    actionName: ref.actionName,
+    imminent,
+    damageMin: range?.min,
+    damageMax: range?.max,
+  };
 }
 
 /** Choose the monster's next action and package it as a display intent. */
@@ -277,11 +290,7 @@ export function selectMonsterIntent(
   // boss-framework: a charged special outranks any fresh pick — it WILL resolve
   // on the monster's next turn, so the badge reads it as the incoming threat.
   if (instance.pendingTelegraph) {
-    return windupIntent(
-      instance.pendingTelegraph.actionKind,
-      instance.pendingTelegraph.actionName,
-      true,
-    );
+    return windupIntent(instance.pendingTelegraph, true, instance, def);
   }
   const action = pickMonsterAction(
     effectiveMonsterActions(def, instance),
@@ -291,7 +300,7 @@ export function selectMonsterIntent(
   );
   // A telegraphed action the picker just chose will spend the coming turn
   // CHARGING (not landing) — surface that lighter "winding up" read.
-  if (action.telegraph) return windupIntent(action.kind, action.name, false);
+  if (action.telegraph) return windupIntent({ actionKind: action.kind, actionName: action.name }, false, instance, def);
   return buildMonsterIntent(action, instance, def);
 }
 

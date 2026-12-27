@@ -25,8 +25,8 @@ export const SLAG_COLOSSUS: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Siege Fist',
-      attackBonus: 11,
-      damage: '1d10+7',
+      attackBonus: 12,
+      damage: '2d10+8',
       damageType: 'bludgeoning',
       reach: 10,
     },

@@ -7,7 +7,7 @@ export const FIRE_GIANT_SHAMAN: Monster = MonsterSchema.parse({
   size: 'large',
   creatureType: 'giant',
   ac: 19,
-  maxHp: 186,
+  maxHp: 160,
   speed: 30,
   abilityScores: { str: 19, dex: 12, con: 18, int: 13, wis: 17, cha: 14 },
   passivePerception: 14,
@@ -27,7 +27,7 @@ export const FIRE_GIANT_SHAMAN: Monster = MonsterSchema.parse({
       summonDefId: 'burning-dead',
       count: 1,
       maxActive: 2,
-      cooldownRounds: 2,
+      cooldownRounds: 4,
     },
     {
       kind: 'debuff',

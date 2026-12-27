@@ -307,6 +307,20 @@ function bestPowerWordKillTarget(live: MonsterCombatant[]): MonsterCombatant | u
   })[0];
 }
 
+/** An ordinary fight one hit from over doesn't need the 3rd to 5th level slots an elite or a boss will. */
+function worthSlots(live: readonly MonsterCombatant[], character: Character): boolean {
+  return (
+    live.some((m) => m.instance.rank !== undefined) ||
+    live.length >= 3 ||
+    character.hp.current < 0.5 * character.hp.max
+  );
+}
+
+/** The 6th to 8th level slots only come back at a rest: keep them for elites and bosses. */
+function deservesDeepSlots(m: MonsterCombatant): boolean {
+  return m.instance.rank !== undefined && m.instance.hp.current >= CAPSTONE_NUKE_HP;
+}
+
 /** True when no target takes full damage from the spell. */
 function isBlunted(targets: readonly MonsterCombatant[], spellId: string): boolean {
   const type = getSpell(spellId).damageType;
@@ -359,14 +373,21 @@ const HIGH_AOE_PRIORITY = [
   'rime-blast',
 ] as const;
 
-/** Single-target capstones (8th/6th), biggest first — reserved for a genuine
- *  boss; never spent on a mere elite. */
-const CAPSTONE_NUKE_PRIORITY = ['wither', 'dissolution'] as const;
+/** What a deep slot (6th to 8th) buys against one big target, biggest first. A
+ *  blast that would hit a whole pack still beats a cantrip on a lone boss. */
+const CAPSTONE_NUKE_PRIORITY = ['wither', 'dissolution', 'cataclysm', 'stormcrash', 'sunfire-burst'] as const;
 
 /** Mid-tier focused nukes (≤5th), biggest first — the right slot for a beefy
  *  elite that doesn't merit a capstone. Lightning Bolt (full + one half-fork)
  *  belongs here, not with the AoE. */
-const MID_NUKE_PRIORITY = ['void-ray', 'force-lance', 'lightning-bolt'] as const;
+const MID_NUKE_PRIORITY = [
+  'void-ray',
+  'glacial-cone',
+  'force-lance',
+  'lightning-bolt',
+  'fireball',
+  'rime-blast',
+] as const;
 
 /** Life-drains, CHEAPEST first — when hurt, the lowest slot that still heals
  *  banks the deeper slots for damage. */
@@ -382,6 +403,11 @@ const DRUID_AOE_PRIORITY = [
   'ice-storm',
   'wildfire',
 ] as const;
+
+/** The druid's book against one or two big targets, biggest first: the deep slots
+ *  for an elite or a boss, the rest for anything beefy. */
+const DRUID_CAPSTONE_PRIORITY = ['wrath-of-silvanus', 'fire-storm'] as const;
+const DRUID_NUKE_PRIORITY = ['avalanche', 'call-lightning', 'wildfire', 'ice-storm'] as const;
 
 /** Bard single-target focused nukes, deepest slot first — the caster bard's
  *  burst to close a beefy fight (the bard has no true pack-clear AoE; Shatter's
@@ -489,6 +515,7 @@ function telegraphedDamage(m: MonsterCombatant): number {
   const it = m.instance.intent;
   if (!it) return monsterThreat(m);
   if (it.kind === 'attack' || it.kind === 'drain') return it.damageMax ?? monsterThreat(m);
+  if (it.kind === 'windup' && it.imminent) return it.damageMax ?? 0;
   if (it.kind === 'multiattack') return (it.damageMax ?? monsterThreat(m)) * (it.hits ?? 1);
   return 0;
 }
@@ -497,7 +524,9 @@ function telegraphedDamage(m: MonsterCombatant): number {
  *  denying outright — a paralyze, a summon, or an inflicted debuff. */
 function telegraphsControl(m: MonsterCombatant): boolean {
   const it = m.instance.intent;
-  return !!it && (it.kind === 'paralyze' || it.kind === 'summon' || it.kind === 'debuff');
+  if (!it) return false;
+  const kind = it.kind === 'windup' && it.imminent ? it.actionKind : it.kind;
+  return kind === 'paralyze' || kind === 'summon' || kind === 'debuff';
 }
 
 /** A telegraphed hit of at least this much is "big" — worth spending a martial
@@ -659,14 +688,15 @@ export function chooseCombatAction(
       return { kind: 'cast', spellId: 'entangling-roots', targetId: threat.id };
     }
 
-    // Monk: spend the bonus action and a Ki point on tempo. Patient Defense when
-    // hurt enough to want the flowing guard (a turn to be weathered); otherwise
-    // pour a Flurry of Blows into the strikes to come — the signature deluge.
+    // Monk: spend the bonus action and a Ki point on tempo. Patient Defense only
+    // when hurt AND a wound-up blow is about to land; otherwise pour a Flurry of
+    // Blows into the strikes to come — ending the fight sooner saves more blood.
     if (monkKit && (character.resources.kiPointsRemaining ?? 0) > 0) {
       if (
         characterHasMechanic(character, 'patient-defense') &&
         character.patientDefenseActive !== true &&
-        hpPct <= profile.wizardDefensiveHp
+        hpPct <= profile.wizardDefensiveHp &&
+        live.some((m) => m.instance.intent?.kind === 'windup' && m.instance.intent.imminent)
       ) {
         return { kind: 'patient-defense' };
       }
@@ -1069,7 +1099,7 @@ function chooseWizardAction(
       if (knows(character, 'unmake') && slotsAt(character, 9) > 0) {
         return { kind: 'cast', spellId: 'unmake', targetId: beefy.id };
       }
-      const capstone = bestAffordable(character, CAPSTONE_NUKE_PRIORITY, [beefy]);
+      const capstone = deservesDeepSlots(beefy) ? bestAffordable(character, CAPSTONE_NUKE_PRIORITY, [beefy]) : null;
       if (capstone) return { kind: 'cast', spellId: capstone, targetId: beefy.id };
       // Power Word: Kill as a boss nuke — only here, when nothing better
       // remains at the deep tiers. A boss never dies to the word, so the
@@ -1079,7 +1109,7 @@ function chooseWizardAction(
         return { kind: 'cast', spellId: 'power-word-kill', targetId: beefy.id };
       }
     }
-    const nuke = bestAffordable(character, MID_NUKE_PRIORITY, [beefy]);
+    const nuke = worthSlots(live, character) ? bestAffordable(character, MID_NUKE_PRIORITY, [beefy]) : null;
     if (nuke) return { kind: 'cast', spellId: nuke, targetId: beefy.id };
   }
 
@@ -1098,6 +1128,7 @@ function chooseWizardAction(
   // concentrates the kill. Only when the pair is tanky enough to merit the slot.
   if (
     enemyCount === 2 &&
+    worthSlots(live, character) &&
     knows(character, 'lightning-bolt') &&
     slotsAt(character, 3) > 0 &&
     !isBlunted(live, 'lightning-bolt') &&
@@ -1163,7 +1194,7 @@ function chooseWizardAction(
     return { kind: 'cast', spellId: 'scorching-ray', targetId: threat.id };
   }
 
-  // Mage Armor opener: a squishy (unarmored) wizard pre-buffs +3 AC for the rest
+  // Mage Armor opener: a squishy (unarmored) wizard pre-buffs +4 AC for the rest
   // of the fight — but only on the opening turn of a sustained fight (a real
   // boss present) and only when nothing more urgent fired above. At low levels,
   // with no big nuke yet, this durable AC is exactly what carries the early-game
@@ -1280,17 +1311,12 @@ function chooseDruidAction(
     if (aoe) return { kind: 'cast', spellId: aoe, targetId: anchor };
   }
 
-  // A beefy pair / single boss: Call Lightning strikes one in full and forks to a
-  // second for half — the focused nuke that actually closes the fight.
-  if (
-    beefy &&
-    beefy.instance.hp.current >= BOSS_NUKE_HP &&
-    enemyCount <= 2 &&
-    knows(character, 'call-lightning') &&
-    slotsAt(character, 3) > 0 &&
-    !isShutOut([beefy], 'call-lightning')
-  ) {
-    return { kind: 'cast', spellId: 'call-lightning', targetId: beefy.id };
+  // One or two foes: the deep slots go to an elite or a boss, the rest to anything beefy.
+  if (beefy && beefy.instance.hp.current >= BOSS_NUKE_HP && worthSlots(live, character)) {
+    const nuke =
+      (deservesDeepSlots(beefy) ? bestAffordable(character, DRUID_CAPSTONE_PRIORITY, [beefy]) : null) ??
+      bestAffordable(character, DRUID_NUKE_PRIORITY, [beefy]);
+    if (nuke) return { kind: 'cast', spellId: nuke, targetId: beefy.id };
   }
 
   // (Entangling Roots is no longer a main-action cast — it's a BONUS action now,
@@ -1439,7 +1465,7 @@ function chooseBardAction(
   }
 
   // Beefy single threat: drop the deepest focused nuke that matches it.
-  if (beefy && beefy.instance.hp.current >= BOSS_NUKE_HP) {
+  if (beefy && beefy.instance.hp.current >= BOSS_NUKE_HP && worthSlots(live, character)) {
     const nuke = bestAffordable(character, BARD_NUKE_PRIORITY, [beefy]);
     if (nuke) return { kind: 'cast', spellId: nuke, targetId: beefy.id };
   }
@@ -1447,6 +1473,7 @@ function chooseBardAction(
   // A beefy pair: Shatter hammers the tougher in full and forks to the other.
   if (
     enemyCount === 2 &&
+    worthSlots(live, character) &&
     knows(character, 'shatter') &&
     slotsAt(character, 3) > 0 &&
     beefy &&
@@ -1455,8 +1482,12 @@ function chooseBardAction(
     return { kind: 'cast', spellId: 'shatter', targetId: beefy.id };
   }
 
+  // Whispers and mockery are both psychic: a foe that shrugs them off takes more from the weapon.
+  const heard = !!primary && !isBlunted([primary], 'vicious-mockery');
+
   // Guaranteed finish: Dissonant Whispers auto-hits, so a low target dies for sure.
   if (
+    heard &&
     knows(character, 'dissonant-whispers') &&
     slotsAt(character, 1) > 0 &&
     primary &&
@@ -1467,6 +1498,7 @@ function chooseBardAction(
 
   // Spend a level-1 slot (Dissonant Whispers) when the cantrip is too weak to matter.
   if (
+    heard &&
     knows(character, 'dissonant-whispers') &&
     slotsAt(character, 1) > 0 &&
     primary &&
@@ -1477,7 +1509,7 @@ function chooseBardAction(
 
   // Cantrip — Vicious Mockery (chip + a rattling debuff), or out of slots → fall
   // through to a War Lute swing.
-  if (knows(character, 'vicious-mockery') && primary) {
+  if (heard && knows(character, 'vicious-mockery') && primary) {
     return { kind: 'cast', spellId: 'vicious-mockery', targetId: primary.id };
   }
 

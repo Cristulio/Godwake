@@ -234,16 +234,16 @@ describe('spell scaling — worked examples', () => {
   it('Fire Bolt is a relevant at-will at L20 again — dice-core climbs back near the old 4d10 cap', () => {
     // Cantrips use the steeper CANTRIP_LEVEL_K so the tiny 1d10 base still grows
     // meaningfully. dieFace 7 → the 1d10 shows 7; +3 is the flat INT mod the
-    // handler adds. Dice-core = round(7 × (1 + 0.12·(L−1))):
-    //   L8  core 13 → 16 dealt
-    //   L14 core 18 → 21 dealt
-    //   L20 core 23 → 26 dealt   (the flat-K curve had left L20 at only 14 → 17)
+    // handler adds. Dice-core = round(7 × (1 + 0.16·(L−1))):
+    //   L8  core 15 → 18 dealt
+    //   L14 core 22 → 25 dealt
+    //   L20 core 28 → 31 dealt
     const l8 = castDamage('fire-bolt', 8, 7);
     const l14 = castDamage('fire-bolt', 14, 7);
     const l20 = castDamage('fire-bolt', 20, 7);
-    expect(l8).toBe(16);
-    expect(l14).toBe(21);
-    expect(l20).toBe(26);
+    expect(l8).toBe(18);
+    expect(l14).toBe(25);
+    expect(l20).toBe(31);
     expect(l14).toBeGreaterThan(l8);
     expect(l20).toBeGreaterThan(l14);
   });

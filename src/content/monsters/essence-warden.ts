@@ -7,7 +7,7 @@ export const ESSENCE_WARDEN: Monster = MonsterSchema.parse({
   size: 'medium',
   creatureType: 'fiend (cultist)',
   ac: 21,
-  maxHp: 250,
+  maxHp: 215,
   speed: 30,
   abilityScores: { str: 17, dex: 14, con: 18, int: 14, wis: 18, cha: 16 },
   passivePerception: 16,

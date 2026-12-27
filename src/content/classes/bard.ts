@@ -201,7 +201,7 @@ export const BARD: Class = ClassSchema.parse({
             id: 'war-song',
             name: 'War Song',
             description:
-              '+1 song die of damage on every weapon hit, and 2 temporary HP each round. Both grow with your songs.',
+              '+1 song die of damage on every weapon hit, and 6 temporary HP each round. Both grow with your songs.',
             mechanicKey: 'war-song',
           },
         ],

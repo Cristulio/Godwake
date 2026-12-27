@@ -62,7 +62,7 @@ export const MAGE_ARMOR: Spell = SpellSchema.parse({
   school: 'abjuration',
   range: 'Self',
   target: 'self',
-  description: '+3 AC while you wear no armor. Always on, no slot needed.',
+  description: '+4 AC while you wear no armor. Always on, no slot needed.',
   effectKey: 'mage-armor',
 });
 

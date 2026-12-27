@@ -14,11 +14,10 @@ import { enhancementOf } from '../../items/affixMods';
  *
  * K is steeper for cantrips than for leveled spells. A cantrip's base is tiny
  * (Fire Bolt 1d10 ≈ 5.5), so the leveled growth rate gives it almost no ABSOLUTE
- * climb — at L20 the flat-K curve left Fire Bolt at a ~11 dice-core, HALF the old
- * 4d10 ≈ 22 cap, and the at-will fell off a cliff by endgame. The steeper
- * {@link CANTRIP_LEVEL_K} restores it to a relevant endgame at-will (~18 dice-core
- * at L20) while keeping it BELOW the cheapest leveled spell sharing its L1 anchor
- * (Burning Hands 3d6) — a cantrip stays an opener, never eclipses a real slot.
+ * climb and the at-will falls off a cliff by endgame. The steeper
+ * {@link CANTRIP_LEVEL_K} keeps it a relevant endgame at-will (~22 dice-core at
+ * L20, the old 4d10 cap) and still well BELOW the cheapest leveled spell sharing
+ * its L1 anchor (Burning Hands 3d6 ≈ 40, Thornlash): a slot always beats it.
  *
  * weaponEnhancement is the +N on the equipped main-hand (the same flat axis
  * playerAttack adds to a weapon swing) — a caster's +N staff/dagger now adds
@@ -27,10 +26,7 @@ import { enhancementOf } from '../../items/affixMods';
  * crit (crit doubles the dice upstream, before this is called), exactly mirroring
  * how a martial enhancement lands once per hit and is not doubled on a crit. This
  * +N IS the "INT/gear matters" lever for casters (see #398); there is no separate
- * casting-modifier term — stats are fixed at character creation (no ASIs), so a
- * caster sits at the same casting mod the whole game and an INT factor would never
- * move with progression. It only ever differentiated builds that, in practice,
- * all start at the same mod, so it was dead weight and is gone.
+ * casting-modifier term here: the handlers that want one add it themselves.
  *
  * At level == acqLevel the multiplier is exactly 1, so a spell is precisely as
  * strong as it is today the moment you gain it (acquisition power preserved).
@@ -38,21 +34,18 @@ import { enhancementOf } from '../../items/affixMods';
  * additive INT on the single-target strikes, ignite/fork/drain-heal) are layered
  * on top of the scaled base, unchanged.
  *
- * Constants are deliberately CONSERVATIVE and provisional — a separate sim pass
- * calibrates them against the caster band after merge. Do not hand-tune them to a
- * win-rate target here.
+ * Both constants come from the sweep in docs/sim-findings/overhaul-2026-12.md:
+ * measure again before moving them. Past 0.15 an old level 3 slot starts to
+ * out-damage a fresh level 9 one.
  */
-export const LEVEL_K = 0.05;
+export const LEVEL_K = 0.15;
 
 /**
  * Cantrip level factor — steeper than {@link LEVEL_K} so an at-will with a tiny
- * base stays a relevant (if never a closing) damage option at endgame. Tuned so
- * Fire Bolt's L20 dice-core climbs back near its old 4d10 cap
- * (5.5 × (1 + 0.12 × 19) ≈ 18) without overtaking the cheapest leveled spell on
- * the same L1 anchor (Burning Hands 3d6 ≈ 20 at L20). Provisional — pending the
- * validation sim.
+ * base stays a relevant (if never a closing) damage option at endgame. It has to
+ * stay at least a fifth under a level 1 slot (druid.test.ts).
  */
-export const CANTRIP_LEVEL_K = 0.12;
+export const CANTRIP_LEVEL_K = 0.16;
 
 /**
  * The character level at which a full caster first gains a spell of the given

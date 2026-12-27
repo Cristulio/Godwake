@@ -11,7 +11,7 @@ export const DROWNED_CUSTODIAN: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 20, dex: 15, con: 20, int: 19, wis: 20, cha: 18 },
   passivePerception: 20,
-  resistances: ['cold', 'necrotic', 'psychic'],
+  resistances: ['cold', 'psychic'],
   bossMechanic: 'battle-rage',
   actions: [
     {
@@ -44,6 +44,8 @@ export const DROWNED_CUSTODIAN: Monster = MonsterSchema.parse({
       kind: 'debuff',
       name: 'Tidal Surge',
       condition: 'restrained',
+      damage: '4d10+10',
+      damageType: 'cold',
       saveDC: 17,
       saveAbility: 'str',
       durationRounds: 2,

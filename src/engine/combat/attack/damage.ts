@@ -17,6 +17,7 @@ import { useMetaStore } from '../../../stores/metaStore';
 import { wearsHeavierThanLight } from '../../character/equip';
 import { paladinAuraDamageReduction, reconcileVow } from '../paladin';
 import { bardSteelReduction, dreadTerrorBonus } from '../bard';
+import { characterCampBoonMods } from '../../character/campBoons';
 import { getLocalized, t } from '../../../i18n';
 
 const UNCANNY_DODGE_LEVEL = 5;
@@ -203,10 +204,11 @@ export function applyDamage(
       text: t('combat.log.disengage', { name: nextCharacter.name, reduction }),
     });
   }
-  // Paladin Oath of the Bulwark — Unbreakable Aura: a flat cushion shaves every
-  // incoming hit (a persistent passive, so it stays silent to keep the log clean,
-  // unlike the one-shot braces above). Never below zero.
-  const auraReduction = paladinAuraDamageReduction(nextCharacter);
+  // Paladin Oath of the Bulwark — Unbreakable Aura, and the padding camp boons:
+  // a flat cushion shaves every incoming hit (a persistent passive, so it stays
+  // silent to keep the log clean, unlike the one-shot braces above). Never below zero.
+  const auraReduction =
+    paladinAuraDamageReduction(nextCharacter) + (characterCampBoonMods(nextCharacter).damageReduction ?? 0);
   if (auraReduction > 0 && workingAmount > 0) {
     workingAmount = Math.max(0, workingAmount - auraReduction);
   }

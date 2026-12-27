@@ -16,8 +16,8 @@ export const CINDERWAKE_HOUND: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Burning Lunge',
-      attackBonus: 9,
-      damage: '2d8+5',
+      attackBonus: 11,
+      damage: '2d10+7',
       damageType: 'fire',
       reach: 5,
     },

@@ -512,7 +512,7 @@
   },
   "wizard.spellcasting": {
     "name": "Lanzar conjuros",
-    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. La Armadura de mago siempre está activa: +3 a la CA sin armadura."
+    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. La Armadura de mago siempre está activa: +4 a la CA sin armadura."
   },
   "wizard.arcane-cantrips": {
     "name": "Rayo de fuego",
@@ -590,31 +590,31 @@
     "name": "Escuela de Evocación",
     "description": "Más fuego, más dados, más daño.",
     "archetype": "Devastador",
-    "lever0": "+1 dado de daño en Manos ardientes, Bola de fuego y Relámpago.",
-    "lever1": "Nivel 10: tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel."
+    "lever0": "+2 dados de daño en Manos ardientes, Bola de fuego y Relámpago.",
+    "lever1": "Nivel 10: tus conjuros de daño hacen un daño extra igual a tu nivel."
   },
   "wizard.evocation.sculpt-spells": {
     "name": "Más potencia",
-    "description": "+1 dado de daño en Manos ardientes, Bola de fuego y Relámpago."
+    "description": "+2 dados de daño en Manos ardientes, Bola de fuego y Relámpago."
   },
   "wizard.evocation.empowered-evocation": {
     "name": "Evocación potenciada",
-    "description": "Tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel."
+    "description": "Tus conjuros de daño hacen un daño extra igual a tu nivel."
   },
   "wizard.abjuration": {
     "name": "Escuela de Abjuración",
     "description": "Un escudo mágico recibe los primeros golpes y te da tiempo para otro conjuro.",
     "archetype": "Guardián",
-    "lever0": "Empiezas cada pelea con 2 + tu nivel en PG temporales.",
-    "lever1": "Nivel 10: 5 + tu nivel."
+    "lever0": "Empiezas cada pelea con 8 + 3 por nivel en PG temporales.",
+    "lever1": "Nivel 10: 12 + 4 por nivel."
   },
   "wizard.abjuration.abjurer": {
     "name": "Guarda arcana",
-    "description": "Empiezas cada pelea con 2 + tu nivel en PG temporales."
+    "description": "Empiezas cada pelea con 8 + 3 por nivel en PG temporales."
   },
   "wizard.abjuration.arcane-ward": {
     "name": "Gran guarda",
-    "description": "Empiezas cada pelea con 5 + tu nivel en PG temporales, en vez de 2 + tu nivel."
+    "description": "Empiezas cada pelea con 12 + 4 por nivel en PG temporales, en vez de 8 + 3 por nivel."
   },
   "wizard.illusion": {
     "name": "Escuela de Ilusión",
@@ -748,8 +748,8 @@
     "name": "Círculo de tormenta",
     "description": "Se queda en dos piernas y deja que la tormenta trabaje.",
     "archetype": "Tormenta",
-    "lever0": "+1 a la CD de tus conjuros: cuesta más resistirlos.",
-    "lever1": "Nivel 6: tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel.",
+    "lever0": "Tus conjuros de daño hacen un daño extra igual a tu nivel.",
+    "lever1": "Nivel 6: +1 a la CD de tus conjuros, así que cuesta más resistirlos.",
     "lever2": "Nivel 10: +1 más a la CD de tus conjuros."
   },
   "druid.circle-of-the-tempest.circle-of-the-tempest": {
@@ -758,7 +758,7 @@
   },
   "druid.circle-of-the-tempest.gathering-storm": {
     "name": "Tormenta creciente",
-    "description": "Tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel."
+    "description": "Tus conjuros de daño hacen un daño extra igual a tu nivel."
   },
   "druid.circle-of-the-tempest.eye-of-the-storm": {
     "name": "Ojo de tormenta",
@@ -983,7 +983,7 @@
   },
   "bard.valor.war-song": {
     "name": "Canto de guerra",
-    "description": "+1 dado de canción de daño en cada golpe con arma, y 2 PG temporales cada ronda. Los dos crecen con tus canciones."
+    "description": "+1 dado de canción de daño en cada golpe con arma, y 6 PG temporales cada ronda. Los dos crecen con tus canciones."
   },
   "bard.valor.extra-attack": {
     "name": "Ataque adicional",
@@ -1043,7 +1043,7 @@
   },
   "paladin.improved-divine-smite": {
     "name": "Castigo mejorado",
-    "description": "+1d8 de daño en cada Castigo divino."
+    "description": "Cada golpe con arma hace +2d8 de daño radiante, sin gastar espacios de conjuro."
   },
   "paladin.asi-12": {
     "name": "Mejora de característica",
@@ -1065,16 +1065,16 @@
     "name": "Juramento de luz",
     "description": "Se apoya en el Carisma y pega más fuerte cuando gasta un espacio.",
     "archetype": "Lanzador",
-    "lever0": "+1d8 de daño en cada Castigo divino.",
-    "lever1": "Nivel 10: +2d8 en vez de +1d8."
+    "lever0": "+2d8 de daño en cada Castigo divino.",
+    "lever1": "Nivel 10: +4d8 en vez de +2d8."
   },
   "paladin.radiant.radiant-smite": {
     "name": "Castigo radiante",
-    "description": "+1d8 de daño en cada Castigo divino."
+    "description": "+2d8 de daño en cada Castigo divino."
   },
   "paladin.radiant.sears-the-wicked": {
     "name": "Juicio abrasador",
-    "description": "+2d8 de daño en cada Castigo divino, en vez de +1d8."
+    "description": "+4d8 de daño en cada Castigo divino, en vez de +2d8."
   },
   "paladin.bulwark": {
     "name": "Juramento del escudo",

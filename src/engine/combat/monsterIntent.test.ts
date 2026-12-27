@@ -172,3 +172,55 @@ describe('enemy-intent telegraph', () => {
     expect(monster(refreshed, 'athkatla-magistrate').instance.intent!.kind).toBe('attack');
   });
 });
+
+describe('a wind-up that hurts', () => {
+  type Row = [defId: string, actionKind: 'paralyze' | 'debuff', actionName: string];
+  const HURTS: Row[] = [
+    ['the-unmade', 'paralyze', 'Unmaking'],
+    ['drowned-custodian', 'debuff', 'Tidal Surge'],
+    ['irenicus', 'paralyze', 'Binding Word'],
+  ];
+  const wound = ([defId, actionKind, actionName]: Row) => {
+    _resetMonsterInstanceCounter();
+    const hero = { ...makeFighter(), hp: { current: 500, max: 500, temp: 0 } };
+    const { state } = createCombat({ roller: createDiceRoller(1), character: hero, monsters: [{ def: getDef(defId) }] });
+    const id = monster(state, defId).id;
+    const combatants = state.combatants.map((c) =>
+      c.kind === 'monster' && c.id === id
+        ? { ...c, instance: { ...c.instance, pendingTelegraph: { actionKind, actionName, resolveOnRound: 1 } } }
+        : c,
+    );
+    return { hero, id, state: { ...state, combatants } };
+  };
+
+  it.each(HURTS)('%s: half on a passed save, in full on a failed one, and only then the condition', (...row) => {
+    const land = (d20: number) => {
+      const { hero, id, state } = wound(row);
+      const roller = createDiceRoller(5);
+      const rigged = {
+        ...roller,
+        roll: roller.roll.bind(roller),
+        d20: (advantage: 'normal' | 'advantage' | 'disadvantage' = 'normal', modifier = 0) => ({
+          ...roller.d20(advantage, modifier),
+          rolls: [d20],
+          total: d20 + modifier,
+        }),
+      };
+      const after = monsterAttack({ roller: rigged, state, character: hero }, id);
+      return { lost: 500 - after.character.hp.current, conditions: after.character.conditions.length };
+    };
+    const failed = land(1);
+    const saved = land(40);
+    expect(failed.lost).toBeGreaterThan(0);
+    expect(failed.conditions).toBeGreaterThan(0);
+    expect(saved).toEqual({ lost: Math.floor(failed.lost / 2), conditions: 0 });
+  });
+
+  it.each(HURTS)('%s: the badge shows how much is coming', (...row) => {
+    const { hero, state } = wound(row);
+    const intent = monster(refreshMonsterIntents(state, hero), row[0]).instance.intent!;
+    expect(intent).toMatchObject({ kind: 'windup', imminent: true, actionName: row[2] });
+    expect(intent.damageMin).toBeGreaterThan(0);
+    expect(intent.damageMax).toBeGreaterThan(intent.damageMin!);
+  });
+});

@@ -16,8 +16,8 @@ export const PALE_FAVOURITE: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Draining Hug',
-      attackBonus: 10,
-      damage: '2d8+7',
+      attackBonus: 12,
+      damage: '2d12+7',
       damageType: 'psychic',
       reach: 5,
       lifeDrain: 0.5,

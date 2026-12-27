@@ -73,10 +73,13 @@ function describeIntent(i: MonsterIntent, t: TFn, monsterId?: string): string {
       return t('combat.intent.sustainHeal');
     case 'ward':
       return t('combat.intent.ward');
-    case 'windup':
-      return i.imminent
+    case 'windup': {
+      const line = i.imminent
         ? t('combat.intent.windupImminent', { action: actionName })
         : t('combat.intent.windupCharging', { action: actionName });
+      const dmg = rangeText(i);
+      return dmg ? `${line} ${t('combat.intent.windupDamage', { dmg })}` : line;
+    }
   }
 }
 

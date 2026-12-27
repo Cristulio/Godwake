@@ -16,8 +16,8 @@ export const MIRROR_DOUBLE: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Your Own Strike',
-      attackBonus: 10,
-      damage: '2d8+5',
+      attackBonus: 12,
+      damage: '2d10+7',
       damageType: 'slashing',
       reach: 5,
     },

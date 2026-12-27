@@ -19,7 +19,7 @@ export const WIZARD: Class = ClassSchema.parse({
         id: 'spellcasting',
         name: 'Spellcasting',
         description:
-          'Each spell costs a spell slot, and your slots come back when you rest. Mage Armor is always on: +3 AC while you wear no armor.',
+          'Each spell costs a spell slot, and your slots come back when you rest. Mage Armor is always on: +4 AC while you wear no armor.',
         mechanicKey: 'spellcasting',
       },
       {
@@ -177,8 +177,8 @@ export const WIZARD: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Blaster',
         levers: [
-          '+1 damage die on Burning Hands, Fireball and Lightning Bolt.',
-          'Level 10: your damaging spells do extra damage equal to half your level.',
+          '+2 damage dice on Burning Hands, Fireball and Lightning Bolt.',
+          'Level 10: your damaging spells do extra damage equal to your level.',
         ],
       },
       featuresByLevel: {
@@ -186,7 +186,7 @@ export const WIZARD: Class = ClassSchema.parse({
           {
             id: 'sculpt-spells',
             name: 'Bigger Blasts',
-            description: '+1 damage die on Burning Hands, Fireball and Lightning Bolt.',
+            description: '+2 damage dice on Burning Hands, Fireball and Lightning Bolt.',
             mechanicKey: 'sculpt-spells',
           },
         ],
@@ -194,7 +194,7 @@ export const WIZARD: Class = ClassSchema.parse({
           {
             id: 'empowered-evocation',
             name: 'Empowered Evocation',
-            description: 'Your damaging spells do extra damage equal to half your level.',
+            description: 'Your damaging spells do extra damage equal to your level.',
             mechanicKey: 'empowered-evocation',
           },
         ],
@@ -207,8 +207,8 @@ export const WIZARD: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Warden',
         levers: [
-          'Start every fight with 2 + your level in temporary HP.',
-          'Level 10: 5 + your level instead.',
+          'Start every fight with 8 + 3 per level in temporary HP.',
+          'Level 10: 12 + 4 per level instead.',
         ],
       },
       featuresByLevel: {
@@ -216,7 +216,7 @@ export const WIZARD: Class = ClassSchema.parse({
           {
             id: 'abjurer',
             name: 'Arcane Ward',
-            description: 'Start every fight with 2 + your level in temporary HP.',
+            description: 'Start every fight with 8 + 3 per level in temporary HP.',
             mechanicKey: 'abjurer',
           },
         ],
@@ -225,7 +225,7 @@ export const WIZARD: Class = ClassSchema.parse({
             id: 'arcane-ward',
             name: 'Greater Ward',
             description:
-              'Start every fight with 5 + your level in temporary HP, up from 2 + your level.',
+              'Start every fight with 12 + 4 per level in temporary HP, up from 8 + 3 per level.',
             mechanicKey: 'arcane-ward',
           },
         ],

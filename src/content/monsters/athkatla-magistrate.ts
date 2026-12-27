@@ -64,7 +64,6 @@ export const ATHKATLA_MAGISTRATE: Monster = MonsterSchema.parse({
       ],
     },
   ],
-  resistances: ['psychic'],
   flavorText:
     "He signs death warrants over breakfast. First he freezes you in place and calls a bailiff. Once you've made him bleed, he passes sentence.",
 });

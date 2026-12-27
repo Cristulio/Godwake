@@ -435,7 +435,7 @@ describe('Bard — the college is a build-defining fork', () => {
   it('the Valor war-song pulses temp HP each round (the front-line staying power)', () => {
     const valor = makeBard(3, 'valor');
     const { character } = createCombat({ character: valor, monsters: [{ def: getMonster('goblin') }] });
-    expect(character.hp.temp).toBe(bardSongPower(valor));
+    expect(character.hp.temp).toBe(3 * bardSongPower(valor));
     // A Lore bard's pulse girds nothing.
     _resetMonsterInstanceCounter();
     const lore = createCombat({ character: makeBard(3, 'lore'), monsters: [{ def: getMonster('goblin') }] });

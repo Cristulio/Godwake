@@ -38,7 +38,7 @@ export const ABAZIGAL: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Lightning Breath',
       attackBonus: 15,
-      damage: '4d10+8',
+      damage: '5d10+12',
       damageType: 'lightning',
       reach: 15,
       telegraph: {
@@ -50,7 +50,7 @@ export const ABAZIGAL: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Bite and Claws',
       attackBonus: 16,
-      damage: '2d10+9',
+      damage: '2d12+12',
       damageType: 'piercing',
       reach: 10,
     },

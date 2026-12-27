@@ -195,22 +195,22 @@ describe('Fighter Defender — Hold the Wall', () => {
 });
 
 describe('Wizard Evocation — Empowered Evocation', () => {
-  it('adds +floor(level/2) to the shared spell-damage rider', () => {
-    expect(empoweredEvocationBonus(makeChar('wizard', 10, 'evocation'))).toBe(5);
+  it('adds its level to the shared spell-damage rider', () => {
+    expect(empoweredEvocationBonus(makeChar('wizard', 10, 'evocation'))).toBe(10);
     expect(empoweredEvocationBonus(makeChar('wizard', 10, 'abjuration'))).toBe(0);
     const evoc = makeChar('wizard', 10, 'evocation');
     const abj = makeChar('wizard', 10, 'abjuration');
-    expect(spellDamageBonus(evoc) - spellDamageBonus(abj)).toBe(5);
+    expect(spellDamageBonus(evoc) - spellDamageBonus(abj)).toBe(10);
   });
 });
 
 describe('Wizard Abjuration — Greater Arcane Ward', () => {
-  it('deepens the per-combat ward from 2+level to 5+level at L10', () => {
+  it('deepens the per-combat ward at L10', () => {
     const startTemp = (c: Character) =>
       createCombat({ roller: createDiceRoller(1), character: c, monsters: [{ def: getMonster('goblin') }] })
         .character.hp.temp;
-    expect(startTemp(makeChar('wizard', 9, 'abjuration'))).toBe(11); // 2 + 9
-    expect(startTemp(makeChar('wizard', 10, 'abjuration'))).toBe(15); // 5 + 10
+    expect(startTemp(makeChar('wizard', 9, 'abjuration'))).toBe(35); // 8 + 3 * 9
+    expect(startTemp(makeChar('wizard', 10, 'abjuration'))).toBe(52); // 12 + 4 * 10
   });
 });
 

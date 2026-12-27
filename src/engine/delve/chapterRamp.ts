@@ -28,6 +28,8 @@
  * cliff (growth 1.045, ToB kicker 1.18 → Ch12 ≈ 1.42×, Ch14 ≈ 1.98×): the
  * full-Grove tail now rides to Ch12-13 and dies AT the Throne, which is the
  * owner-approved shape — ToB is the hardest content, carried by the kicker.
+ * The damage kicker was flattened later: Ch13 now hits as hard as Ch14 climbs to
+ * (docs/sim-findings/overhaul-2026-12.md), because Ch13 was easier than Ch11.
  * Band: bare soul walls early/mid with ToB ≈ 0 (never impossible — owner
  * ruling "brutally unlikely"); mid-Grove walls ~Ch9-12; full-Grove reaches ToB
  * and dies there, not before. Do NOT hand-tune the numbers here — change them
@@ -49,11 +51,12 @@ const DAMAGE_GROWTH_PER_CHAPTER = 1.045;
 /** First Throne-of-the Slain God chapter — Ch13-14 carry the steeper kicker. */
 const TOB_FIRST_CHAPTER = 13;
 /**
- * Extra per-chapter multiplier compounded across the ToB act, ON TOP of the
- * geometric growth (Ch13 ×kicker¹, Ch14 ×kicker²). SIM-TUNED (see header) —
+ * Extra HP multiplier compounded across the ToB act, ON TOP of the geometric
+ * growth (Ch13 ×kicker¹, Ch14 ×kicker²), and one flat damage step for both. SIM-TUNED (see header) —
  * deliberately the steepest step in the game: the Throne is the cliff.
  */
 const TOB_KICKER_PER_CHAPTER = 1.18;
+const TOB_DAMAGE_KICKER = 1.39;
 /**
  * Safety clamp so a stray/legacy chapter index can't produce a degenerate fight.
  * At the provisional constants the deepest chapter (Ch14) lands well inside this
@@ -78,9 +81,8 @@ export function chapterRamp(chapter: number): ChapterRamp {
   let dmg = DAMAGE_GROWTH_PER_CHAPTER ** steps;
   if (chapter >= TOB_FIRST_CHAPTER) {
     const tobSteps = chapter - (TOB_FIRST_CHAPTER - 1); // Ch13 → 1, Ch14 → 2
-    const kicker = TOB_KICKER_PER_CHAPTER ** tobSteps;
-    hp *= kicker;
-    dmg *= kicker;
+    hp *= TOB_KICKER_PER_CHAPTER ** tobSteps;
+    dmg *= TOB_DAMAGE_KICKER;
   }
   return {
     hpMult: Math.min(MAX_HP_MULT, Math.max(1, hp)),

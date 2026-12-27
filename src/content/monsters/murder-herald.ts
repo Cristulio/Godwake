@@ -7,7 +7,7 @@ export const MURDER_HERALD: Monster = MonsterSchema.parse({
   size: 'medium',
   creatureType: 'fiend (cultist)',
   ac: 20,
-  maxHp: 208,
+  maxHp: 170,
   speed: 30,
   abilityScores: { str: 16, dex: 17, con: 17, int: 15, wis: 16, cha: 18 },
   passivePerception: 15,
@@ -19,7 +19,7 @@ export const MURDER_HERALD: Monster = MonsterSchema.parse({
       summonDefId: 'bhaal-essence-mote',
       count: 1,
       maxActive: 2,
-      cooldownRounds: 3,
+      cooldownRounds: 4,
     },
     {
       kind: 'attack',
