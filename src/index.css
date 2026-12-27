@@ -1542,6 +1542,7 @@ img, svg.pixel {
 .turn-face-hero { border-color: var(--color-accent-gold); }
 .turn-face-active { opacity: 1; transform: translateY(6px) scale(1.18); border-color: #ffe0a0; box-shadow: 0 0 14px rgba(255, 190, 90, 0.75); z-index: 1; }
 .dice-overlay { position: absolute; z-index: 24; top: 66px; left: 0; right: 0; margin: 0 auto; width: fit-content; pointer-events: none; padding: 8px 18px 0; background: radial-gradient(ellipse, rgba(6, 3, 2, 0.82) 30%, rgba(6, 3, 2, 0) 72%); }
+.dice-roll { display: flex; flex-direction: column; align-items: center; }
 .combat-prompt { position: absolute; z-index: 24; top: 74px; left: 50%; transform: translateX(-50%); padding: 4px 16px; font-size: 19px; font-weight: 700; color: var(--color-accent-amber); background: rgba(10, 6, 4, 0.82); border: 2px solid var(--color-border-warm); white-space: nowrap; }
 .combat-verdict { position: absolute; inset: 0; z-index: 28; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 45%, rgba(6, 3, 2, 0.8), rgba(6, 3, 2, 0.25) 75%); text-shadow: 0 3px 0 #000; }
 
@@ -1670,7 +1671,11 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
   .combat-actions { order: -1; }
   .move-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .combat-log { height: 170px; }
-  .dice-overlay { top: 36px; transform: scale(0.72); transform-origin: top center; }
+  .dice-overlay { top: 26px; padding: 6px 12px 0; }
+  .dice-overlay .die { zoom: 0.66; }
+  .dice-roll-single { flex-direction: row; gap: 10px; }
+  .dice-roll-single > .h-14 { min-width: 120px; padding-top: 8px; }
+  .dice-overlay .text-2xl { font-size: 20px; }
   .combat-prompt { top: 40px; font-size: 16px; }
   .cast-name { font-size: calc(12px / var(--bf-scale, 1)); line-height: 1.05; }
   .cast-hp { height: 20px; }
