@@ -4,6 +4,7 @@ import type { MonsterInstance, AttackEvent, SpellEffectEvent, DamageTraitEvent }
 import { computeAC, isWildShaped } from '../../engine/character/derived';
 import { isDragonForm } from '../../engine/combat/shapeChange';
 import { isBearForm } from '../../engine/combat/bearForm';
+import { OFF_BALANCE_BONUS } from '../../engine/combat/guard';
 import { MonsterPortrait } from './MonsterPortrait';
 import { PlayerPortrait } from './PlayerPortrait';
 import { BeastPortrait, beastSpriteId } from './BeastPortrait';
@@ -556,11 +557,19 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
               </span>
             )}
           </span>
-          {props.kind === 'monster' && (props.wardLabel || props.phaseLabel) && (
+          {props.kind === 'monster' && (props.wardLabel || props.phaseLabel || props.instance.offBalance) && (
             <span className="flex flex-wrap items-center justify-center gap-1">
               {props.wardLabel && (
                 <Tip className="boss-state-chip boss-state-warded" content={t('combat.phase.wardTitle', { label: props.wardLabel })}>
                   {props.wardLabel}
+                </Tip>
+              )}
+              {props.instance.offBalance && (
+                <Tip
+                  className="boss-state-chip boss-state-open"
+                  content={t('combat.offBalance.tip', { pct: OFF_BALANCE_BONUS * 100 })}
+                >
+                  {t('combat.offBalance.chip')}
                 </Tip>
               )}
               {props.phaseLabel && (

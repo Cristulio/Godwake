@@ -11,6 +11,7 @@ import {
   isPlayerTurn,
   monsterAttack,
   playerAttack,
+  guard,
   useSecondWind,
   useActionSurge,
   useMartialOffense,
@@ -590,6 +591,13 @@ export function CombatScreen({
     if (coachStep === 'target') setCoachStep('attack');
   }
 
+  function handleGuard() {
+    cancelTargeting();
+    const result = guard({ character, state });
+    setCharacter(result.character);
+    setCombat(result.state);
+  }
+
   function handleSecondWind() {
     cancelTargeting();
     const roller = getActiveRoller();
@@ -845,6 +853,7 @@ export function CombatScreen({
           <ActionBar
             character={character}
             state={state}
+            onGuard={handleGuard}
             onAttack={handleAttackClick}
             onSecondWind={handleSecondWind}
             onActionSurge={handleActionSurge}

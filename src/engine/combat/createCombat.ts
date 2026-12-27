@@ -159,6 +159,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     nextAttackAdvantage: false,
     nextAttackBonus: 0,
     incomingDamageReduction: 0,
+    guarding: false,
   };
   nextCharacter = patchResources(nextCharacter, {
     vitalityRegenTurnsRemaining: 0,

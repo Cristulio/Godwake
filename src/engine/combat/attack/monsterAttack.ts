@@ -62,6 +62,7 @@ import {
   patchResources,
   type CombatActionResult,
 } from '../types';
+import { OFF_BALANCE_BONUS } from '../guard';
 import { appendLog } from '../log';
 import { applyDamage, evaluateCombatEnd, nextLogId, silentGuard } from './damage';
 import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
@@ -292,6 +293,20 @@ function cancelChargeIfAny(state: CombatState, attackerId: string): CombatState 
   });
 }
 
+/** A charged blow spent on a raised guard, hit or miss, leaves the foe open through the hero's next turn. */
+function loseBalance(state: CombatState, attackerId: string): CombatState {
+  const inst = monsterInstanceOf(state, attackerId);
+  if (!inst || inst.hp.current <= 0) return state;
+  return appendLog(
+    patchMonsterInstance(state, attackerId, (i) => ({ ...i, offBalance: true })),
+    {
+      id: nextLogId(state),
+      kind: 'system',
+      text: t('combat.log.offBalance', { name: inst.displayName, pct: OFF_BALANCE_BONUS * 100 }),
+    },
+  );
+}
+
 /**
  * Monster takes its turn. Picks an action (the monster-side AI) and resolves
  * it, then centrally marks the action used and evaluates combat end. Half-pure:
@@ -456,6 +471,9 @@ export function monsterAttack(
         state: { ...chargedResolved.state, evasionWindowActive: false },
         character: chargedResolved.character,
       };
+      if (result.character.guarding && charged.kind !== 'summon' && charged.kind !== 'sustain') {
+        result = { ...result, state: loseBalance(result.state, attackerId) };
+      }
       lastResolvedAction = charged;
       continue;
     }
@@ -759,7 +777,8 @@ function strikePlayer(
   if (blow.scaled > 0) breakdown.push(`+ ${blow.scaled} ${t('combat.part.depth')}`);
   if (blow.scaled < 0) breakdown.push(`- ${-blow.scaled} ${t('combat.part.clumsy')}`);
   if (blow.weakened > 0) breakdown.push(`- ${blow.weakened} ${t('combat.part.weakened')}`);
-  const soaked = Math.min(mitigated.total, silentGuard(character));
+  const incoming = character.guarding ? Math.floor(mitigated.total / 2) : mitigated.total;
+  const soaked = Math.min(incoming, silentGuard(character));
   const resistSuffix = mitigated.resisted
     ? mitigated.rageOnly
       ? t('combat.log.resistRagePhysical')

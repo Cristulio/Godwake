@@ -24,6 +24,7 @@ import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
 import { useConsumable } from './useItem';
+import { guard } from './guard';
 import { useSecondWind } from './secondWind';
 import { useActionSurge } from './actionSurge';
 import {
@@ -74,6 +75,7 @@ import { useLayOnHands, useDivineSmite, isPaladin, layOnHandsLeft, paladinHasSmi
  */
 export type PlannedAction =
   | { kind: 'attack'; targetId: string }
+  | { kind: 'guard' }
   | { kind: 'cast'; spellId: string; targetId?: string }
   | { kind: 'item'; inventoryIndex: number }
   | { kind: 'second-wind' }
@@ -1637,6 +1639,10 @@ export function applyPlannedAction(
     }
     case 'item': {
       const r = useConsumable({ roller, character, state }, action.inventoryIndex);
+      return { state: r.state, character: r.character };
+    }
+    case 'guard': {
+      const r = guard({ character, state });
       return { state: r.state, character: r.character };
     }
     case 'second-wind': {

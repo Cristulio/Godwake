@@ -133,6 +133,8 @@ export interface MonsterInstance {
    * that haven't been knocked down.
    */
   staggeredTurns?: number;
+  /** Its charged blow met the hero's guard: every hit on it does half again as much until the hero's next turn ends. */
+  offBalance?: boolean;
   /**
    * boss-framework: actions this monster resolves per turn. Seeded from the
    * def's `actionsPerTurn` at spawn (absent = 1); a phase can raise it mid-fight.
@@ -392,13 +394,14 @@ export interface SpellEffectEvent {
 
 export type DamageTrait = 'weak' | 'resisted' | 'immune';
 
-/** A blow that a creature's weakness, resistance or immunity changed. */
+/** A blow that a creature's weakness, resistance, immunity or lost balance changed. */
 export interface DamageTraitEvent {
   /** Goes up by one per event in a fight, so the screen can show only the new ones. */
   id: number;
   targetId: string;
-  trait: DamageTrait;
-  damageType: DamageType;
+  trait: DamageTrait | 'offBalance';
+  /** Absent when the change is not about a type. */
+  damageType?: DamageType;
   from: number;
   to: number;
 }

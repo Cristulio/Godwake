@@ -3,6 +3,7 @@ import type {
   Combatant,
   CombatState,
   DamageTrait,
+  DamageTraitEvent,
   MonsterCombatant,
   MonsterInstance,
 } from '../../../types/combat';
@@ -11,6 +12,7 @@ import { characterBlessingMods } from '../../character/blessings';
 import { characterHasMechanic } from '../../character/derived';
 import { getMonster } from '../../../content/monsters';
 import { playSfx } from '../../audio';
+import { OFF_BALANCE_BONUS } from '../guard';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchDelveBudgets, patchHp } from '../types';
 import { useMetaStore } from '../../../stores/metaStore';
@@ -110,24 +112,20 @@ export function applyDamage(
   if (target.kind === 'monster') {
     const mc = target as MonsterCombatant;
     const wasAlive = mc.instance.hp.current > 0;
+    const show = (change: Omit<DamageTraitEvent, 'id' | 'targetId'>) => {
+      const events = next.damageTraitEvents ?? [];
+      next.damageTraitEvents = [
+        ...events,
+        { id: (events.at(-1)?.id ?? 0) + 1, targetId, ...change },
+      ].slice(-MAX_TRAIT_EVENTS);
+    };
     for (const part of parts) {
       const trait = damageTrait(mc.instance.defId, part.type);
       if (trait === undefined || part.amount <= 0) continue;
       const to = damageAfterTrait(part.amount, trait);
       amount += to - part.amount;
       note += ` ${t(`combat.log.trait.${trait}`, { type: t(`combat.dmg.${part.type}`), from: part.amount, to })}`;
-      const events = next.damageTraitEvents ?? [];
-      next.damageTraitEvents = [
-        ...events,
-        {
-          id: (events.at(-1)?.id ?? 0) + 1,
-          targetId,
-          trait,
-          damageType: part.type,
-          from: part.amount,
-          to,
-        },
-      ].slice(-MAX_TRAIT_EVENTS);
+      show({ trait, damageType: part.type, from: part.amount, to });
     }
     // boss-framework: a condition gate negates / heavily reduces incoming damage
     // while its linked add (a hidden heart, a statue, a weak-point) still lives.
@@ -163,6 +161,14 @@ export function applyDamage(
       if (terror > 0 && mc.instance.conditions.some((c) => c.name === 'frightened')) {
         effectiveAmount += terror;
       }
+    }
+    // Its charged blow met the hero's guard: this is the opening that buys.
+    const opening = mc.instance.offBalance ? Math.floor(effectiveAmount * OFF_BALANCE_BONUS) : 0;
+    if (opening > 0) {
+      const from = effectiveAmount;
+      effectiveAmount += opening;
+      note += ` ${t('combat.log.offBalanceHit', { from, to: effectiveAmount })}`;
+      show({ trait: 'offBalance', from, to: effectiveAmount });
     }
     const remainingTemp = Math.max(0, mc.instance.hp.temp - effectiveAmount);
     const overflow = Math.max(0, effectiveAmount - mc.instance.hp.temp);
@@ -200,6 +206,17 @@ export function applyDamage(
   // a bonus action for it.
   const reduction = nextCharacter.incomingDamageReduction ?? 0;
   let workingAmount = amount;
+  // Guard halves the blow as it comes in, so whatever else the hero has up
+  // (Brace, an aura, a song) still takes its full bite out of what is left.
+  if (nextCharacter.guarding && workingAmount > 0) {
+    const halved = Math.floor(workingAmount / 2);
+    next = appendLog(next, {
+      id: next.log.length + 1,
+      kind: 'system',
+      text: t('combat.log.guardHalf', { from: workingAmount, to: halved }),
+    });
+    workingAmount = halved;
+  }
   if (reduction > 0) {
     workingAmount = Math.max(0, workingAmount - reduction);
     nextCharacter = { ...nextCharacter, incomingDamageReduction: 0 };
