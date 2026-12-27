@@ -129,14 +129,6 @@ export const FIGHTER: Class = ClassSchema.parse({
         mechanicKey: 'asi',
       },
     ],
-    '17': [
-      {
-        id: 'extra-attack-2',
-        name: 'Relentless Assault',
-        description: 'Strike three times each time you Attack.',
-        mechanicKey: 'extra-attack-2',
-      },
-    ],
     '19': [
       {
         id: 'asi-19',
@@ -147,10 +139,10 @@ export const FIGHTER: Class = ClassSchema.parse({
     ],
     '20': [
       {
-        id: 'extra-attack-3',
-        name: 'Unstoppable',
-        description: 'Strike four times each time you Attack.',
-        mechanicKey: 'extra-attack-3',
+        id: 'extra-attack-2',
+        name: 'Relentless Assault',
+        description: 'Strike three times each time you Attack.',
+        mechanicKey: 'extra-attack-2',
       },
     ],
   },

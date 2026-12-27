@@ -115,7 +115,7 @@ export function classStartingResources(classId: ClassId) {
     case 'fighter':
       return {
         secondWindAvailable: true,
-        actionSurgeRemaining: 0, // 1 at lv2, 2 at lv17
+        actionSurgeRemaining: 0, // 1 at lv2, 2 at lv11
         // Resolve pool — refreshed every encounter by createCombat.
         martialPointsRemaining: MARTIAL_POOL_MAX,
       };

@@ -109,12 +109,12 @@ function attackLabel(character: Character): string {
 describe('ActionBar attack label', () => {
   // The denominator must track the real swing count (maxAttacksPerAction), not a
   // hardcoded /2 — an L11+ Fighter swings 3-4 times per Attack action.
-  it('uses maxAttacksPerAction as the denominator — 1 / 2 / 3 / 4 by mechanic', () => {
+  it('uses maxAttacksPerAction as the denominator — 1 / 2 / 3 by mechanic', () => {
     const cases = [
       { levelUps: 0, expected: 1 }, // L1  — no Extra Attack
       { levelUps: 4, expected: 2 }, // L5  — Extra Attack
-      { levelUps: 16, expected: 3 }, // L17 — Relentless Assault
-      { levelUps: 19, expected: 4 }, // L20 — Unstoppable
+      { levelUps: 18, expected: 2 }, // L19
+      { levelUps: 19, expected: 3 }, // L20 — Relentless Assault
     ];
     for (const { levelUps, expected } of cases) {
       const f = fighterAt(levelUps);
