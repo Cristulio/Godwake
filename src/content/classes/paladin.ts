@@ -24,7 +24,7 @@ export const PALADIN: Class = ClassSchema.parse({
         id: 'lay-on-hands',
         name: 'Lay on Hands',
         description:
-          'Bonus action: heal half of a pool of 4 + 2 per level + Charisma HP. The pool refills every fight.',
+          'Bonus action: heal half of a pool of 14 + 2 per level + Charisma HP. The pool refills every fight.',
         mechanicKey: 'lay-on-hands',
       },
       {

@@ -194,7 +194,7 @@
     "disrupt": "{name} readies {disrupt}. The next hit costs its target a turn.",
     "rageBlockedArmor": "{name} can't Rage in heavy armor.",
     "rageEnter": "{name} enters a Rage for {rounds} rounds: half physical damage, harder melee hits, half healing.",
-    "secondWind": "{name} uses Second Wind. 1d10+{bonus} = {roll}, +{healed} HP.",
+    "secondWind": "{name} uses Second Wind. 2d10+{bonus} = {roll}, +{healed} HP.",
     "actionSurge": "{name} uses Action Surge and can act again.",
     "cunningHide": "{name} hides. Advantage on the next attack.",
     "cunningFeint": "{name} feints. The next hit is a Sneak Attack.",
@@ -576,7 +576,7 @@
     }
   },
   "bar": {
-    "secondWind": "Heal 1d10+{n}. Once per fight.",
+    "secondWind": "Heal 2d10+{n}. Once per fight.",
     "actionSurge": "Act again this turn. Comes back when you rest.",
     "offenseFighter": "+{hit} to hit and +{dmg} damage on this turn's attacks.",
     "offenseOther": "+{dmg} damage on this turn's attacks.",

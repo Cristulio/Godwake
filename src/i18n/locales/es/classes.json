@@ -10,7 +10,7 @@
   },
   "fighter.second-wind": {
     "name": "Segundo aliento",
-    "description": "Acción adicional: cura 1d10 + tu nivel. Una vez por pelea."
+    "description": "Acción adicional: cura 2d10 + tu nivel. Una vez por pelea."
   },
   "fighter.power-attack": {
     "name": "Golpe potente",
@@ -1015,7 +1015,7 @@
   },
   "paladin.lay-on-hands": {
     "name": "Imponer manos",
-    "description": "Acción adicional: te curas la mitad de una reserva de 4 + 2 por nivel + Carisma PG. La reserva se llena en cada pelea."
+    "description": "Acción adicional: te curas la mitad de una reserva de 14 + 2 por nivel + Carisma PG. La reserva se llena en cada pelea."
   },
   "paladin.aura-of-protection": {
     "name": "Aura de protección",

@@ -38,7 +38,7 @@ export function layOnHandsMax(character: Readonly<Character>): number {
   if (!isPaladin(character) || !characterHasMechanic(character as Character, 'lay-on-hands')) {
     return 0;
   }
-  const base = 4 + character.level * 2 + Math.max(0, chaMod(character));
+  const base = 14 + character.level * 2 + Math.max(0, chaMod(character));
   // Unyielding Oath (L20 capstone): the well of mercy runs a full level deeper.
   const capstone = characterHasMechanic(character as Character, 'oathkeeper') ? character.level : 0;
   // Grove "Deepwell Mercy" pours more HP into the renewable well.
