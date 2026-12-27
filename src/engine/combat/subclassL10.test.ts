@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildPlayerCharacter, presetCreationInput } from '../character/defaultCharacter';
 import { listClasses } from '../../content/classes';
@@ -185,7 +186,7 @@ describe('Fighter Defender — Hold the Wall', () => {
     expect(hit.character.hp.current).toBe(40); // below half (50)
     expect(hit.character.hp.temp).toBe(10); // temp HP = level
     expect(hit.state.holdTheWallUsed).toBe(true);
-    expect(hit.state.log.some((e) => /sets the line/i.test(e.text))).toBe(true);
+    expect(hit.state.log.some((e) => logLine('holdTheWall').test(e.text))).toBe(true);
 
     // A second below-half blow does not re-trigger.
     const again = applyDamage(hit.state, 'player', 5, hit.character);
@@ -194,22 +195,22 @@ describe('Fighter Defender — Hold the Wall', () => {
 });
 
 describe('Wizard Evocation — Empowered Evocation', () => {
-  it('adds +floor(level/2) to the shared spell-damage rider', () => {
-    expect(empoweredEvocationBonus(makeChar('wizard', 10, 'evocation'))).toBe(5);
+  it('adds its level to the shared spell-damage rider', () => {
+    expect(empoweredEvocationBonus(makeChar('wizard', 10, 'evocation'))).toBe(10);
     expect(empoweredEvocationBonus(makeChar('wizard', 10, 'abjuration'))).toBe(0);
     const evoc = makeChar('wizard', 10, 'evocation');
     const abj = makeChar('wizard', 10, 'abjuration');
-    expect(spellDamageBonus(evoc) - spellDamageBonus(abj)).toBe(5);
+    expect(spellDamageBonus(evoc) - spellDamageBonus(abj)).toBe(10);
   });
 });
 
 describe('Wizard Abjuration — Greater Arcane Ward', () => {
-  it('deepens the per-combat ward from 2+level to 5+level at L10', () => {
+  it('deepens the per-combat ward at L10', () => {
     const startTemp = (c: Character) =>
       createCombat({ roller: createDiceRoller(1), character: c, monsters: [{ def: getMonster('goblin') }] })
         .character.hp.temp;
-    expect(startTemp(makeChar('wizard', 9, 'abjuration'))).toBe(11); // 2 + 9
-    expect(startTemp(makeChar('wizard', 10, 'abjuration'))).toBe(15); // 5 + 10
+    expect(startTemp(makeChar('wizard', 9, 'abjuration'))).toBe(35); // 8 + 3 * 9
+    expect(startTemp(makeChar('wizard', 10, 'abjuration'))).toBe(52); // 12 + 4 * 10
   });
 });
 
@@ -389,7 +390,7 @@ describe('Ranger Horde Breaker — Whirling Hunter', () => {
     });
     const targetId = monstersOf(init.state)[0].id;
     const r = playerAttack({ roller: scriptRoller([18]), character: init.character, state: init.state }, targetId, 'longsword');
-    const carries = r.state.log.filter((e) => /carries|continúa/i.test(e.text));
+    const carries = r.state.log.filter((e) => logLine('shotCarries').test(e.text));
     expect(carries.length).toBe(2);
   });
 });
@@ -405,6 +406,6 @@ describe('Ranger Giant Killer — Giantsbane', () => {
     });
     const targetId = monstersOf(init.state)[0].id;
     const r = playerAttack({ roller: scriptRoller([18]), character: init.character, state: init.state }, targetId, 'longsword');
-    expect(lastDamageLine(r.state)).toMatch(/\+ 12 giant-killer/);
+    expect(lastDamageLine(r.state)).toMatch(/\+ 12 giant killer/);
   });
 });

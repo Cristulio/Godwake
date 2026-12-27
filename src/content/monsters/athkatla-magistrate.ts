@@ -1,42 +1,16 @@
 import { MonsterSchema, type Monster, type MonsterSummon } from '../../schemas/monster';
 
-/**
- * Stormhaven Magistrate — Ch2 boss. A senior Veiled Magus who sits as
- * magistrate over a guild court and rules with the kind of casual cruelty
- * that requires no warrant. Brittle (low HP, light armor) but lethal: opens
- * combat with a Hold Person and then chips the paralyzed player to death
- * with Mind Spike. Hold Person DC is intentionally soft (11) — at the L3-4
- * power band the player hits with WIS+0/+1, so DC 11 lands at roughly 50/55.
- * Three rounds of guaranteed paralyze + auto-advantage Mind Spike was a
- * save-or-die at DC 14; the playtest-tour synthesis (deaths to Magistrate
- * even for WIS-poor classes) pushed the DC further from 12 → 11. The boss-
- * gauntlet sim still read low-WIS martials chain-locked (Fighter 25% / Rogue
- * 18%) at a three-round hold, so the GUARANTEED lockout is cut to two rounds —
- * the soft DC 11 and the braced-save boss-intel carry the rest, no double-soften.
- *
- * boss-framework content (layered on, stats unchanged):
- *  - A periodic guard summon: from round 2 he calls the court's enforcers
- *    (reusing the `slaver-cuirassier` bestiary def), never more than one alive
- *    at a time, on a cooldown — a brittle caster buying himself a body to hide
- *    behind. `minRound: 2` is load-bearing: it keeps the round-1 opener telegraph
- *    (paralyze) and the held-player fallback (attack) correct.
- *  - A half-HP PHASE, "The Sentence": once bloodied he stops chipping and passes
- *    judgement, swapping Mind Spike for a telegraphed Sentence (a heavy psychic
- *    execution the player gets one turn to race or mitigate) while still calling
- *    guards. Conservative magnitudes pending the sim pass.
- */
 const COURT_GUARD_SUMMON: MonsterSummon = {
   kind: 'summon',
-  name: 'Summon the Court Guard',
+  name: 'Call the Bailiff',
   summonDefId: 'slaver-cuirassier',
   count: 1,
   maxActive: 1,
   minRound: 2,
   cooldownRounds: 3,
-  description:
-    'The Magistrate raps the seal of office against the bench. "Bailiff." A uniformed enforcer steps from the gallery, chain already in hand.',
 };
 
+// The opening hold stays at two rounds and DC 11: at three rounds low-Wisdom martials were chain-locked in the boss sim.
 export const ATHKATLA_MAGISTRATE: Monster = MonsterSchema.parse({
   id: 'athkatla-magistrate',
   name: 'The Magistrate',
@@ -55,8 +29,6 @@ export const ATHKATLA_MAGISTRATE: Monster = MonsterSchema.parse({
       saveDC: 11,
       saveAbility: 'wis',
       durationRounds: 2,
-      description:
-        'The Magistrate raises one gloved hand. The air between you turns to glass. "Stand still for the sentence."',
     },
     COURT_GUARD_SUMMON,
     {
@@ -66,8 +38,6 @@ export const ATHKATLA_MAGISTRATE: Monster = MonsterSchema.parse({
       damage: '3d6+4',
       damageType: 'psychic',
       range: [60, 120],
-      description:
-        'A bar of cold silver light crosses the hall and ends in your skull. The Magistrate does not so much as raise his voice.',
     },
   ],
   phases: [
@@ -75,7 +45,7 @@ export const ATHKATLA_MAGISTRATE: Monster = MonsterSchema.parse({
       atHpPctBelow: 50,
       name: 'The Sentence',
       enterText:
-        'The Magistrate rises from the bench, robe falling straight. "The court has heard enough. The defendant is found wanting. Sentence is passed."',
+        'The Magistrate stands and straightens his robe. "The court has heard enough. Guilty."',
       replaceActions: true,
       addActions: [
         COURT_GUARD_SUMMON,
@@ -88,15 +58,12 @@ export const ATHKATLA_MAGISTRATE: Monster = MonsterSchema.parse({
           range: [60, 120],
           telegraph: {
             chargeText:
-              'The Magistrate lifts the seal of office overhead and begins to read the sentence aloud — the words landing like weights, the air thickening to glass around your skull.',
+              'The Magistrate lifts his gavel and starts reading your sentence. He finishes next turn.',
           },
-          description:
-            'He speaks the last word of the sentence and it detonates behind your eyes — a verdict made of pure psychic weight, carried out at once.',
         },
       ],
     },
   ],
-  resistances: ['psychic'],
   flavorText:
-    "Beneath the high silver collar of the Veiled Court, a thin man in his fifties with a magistrate's seal of office on a chain. He has had people killed before lunch and signed the next warrant before the body was lifted. When the chipping is too slow he calls the bailiffs; when you have bled him pale he stops chipping and simply passes sentence.",
+    "He signs death warrants over breakfast. First he freezes you in place and calls a bailiff. Once you've made him bleed, he passes sentence.",
 });

@@ -13,16 +13,13 @@ afterEach(() => cleanup());
 
 /** Pull the `text-[Npx]` size baked into the row's wrapper class. */
 function rowPx(container: HTMLElement, needle: string): number {
-  const span = [...container.querySelectorAll('span.flex-1')].find((s) =>
-    s.textContent?.includes(needle),
-  );
-  const row = span?.closest('div');
+  const row = [...container.querySelectorAll('.combat-log > div')].find((s) => s.textContent?.includes(needle));
   const m = /text-\[(\d+)px\]/.exec(row?.className ?? '');
   if (!m) throw new Error(`no px size on row for "${needle}": ${row?.className}`);
   return Number(m[1]);
 }
 
-describe('CombatLog — the hero\'s own lines read larger than the foe\'s', () => {
+describe('CombatLog: the hero\'s own lines read larger than the foe\'s', () => {
   it('sizes a player damage line above an enemy damage line', () => {
     const entries: CombatLogEntry[] = [
       { id: 1, kind: 'damage', source: 'player', text: 'Damage: 12 slashing (mine).' },
@@ -56,14 +53,23 @@ describe('CombatLog — the hero\'s own lines read larger than the foe\'s', () =
   });
 
   it('does not promote a player-sourced system line (flavor never shouts)', () => {
-    const playerSystem = render(
-      <CombatLog entries={[{ id: 1, kind: 'system', source: 'player', text: 'sys-p' }]} />,
-    );
-    const sysSpan = [...playerSystem.container.querySelectorAll('span.flex-1')].find((s) =>
-      s.textContent?.includes('sys-p'),
-    );
-    // system has no px-size class (it uses text-[9px]); confirm it stayed the
-    // small system style, never the promoted 15/17px.
-    expect(sysSpan?.closest('div')?.className).toContain('text-[9px]');
+    const own = render(<CombatLog entries={[{ id: 1, kind: 'system', source: 'player', text: 'sys-p' }]} />);
+    const px = rowPx(own.container, 'sys-p');
+    cleanup();
+    const plain = render(<CombatLog entries={[{ id: 1, kind: 'system', text: 'sys' }]} />);
+    expect(px).toBe(rowPx(plain.container, 'sys'));
+  });
+});
+
+describe('CombatLog: scrolling', () => {
+  it('keeps following the newest line once the log is full and its length stops changing', () => {
+    const full = (from: number): CombatLogEntry[] =>
+      Array.from({ length: 200 }, (_, i) => ({ id: from + i, kind: 'system', text: `line ${from + i}` }));
+    const { container, rerender } = render(<CombatLog entries={full(0)} />);
+    const el = container.querySelector('.combat-log')!;
+    Object.defineProperty(el, 'scrollHeight', { value: 3000 });
+    el.scrollTop = 0;
+    rerender(<CombatLog entries={full(1)} />);
+    expect(el.scrollTop).toBe(3000);
   });
 });

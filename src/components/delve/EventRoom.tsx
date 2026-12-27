@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { RoomSpec } from '../../types/delve';
-import { Panel } from '../ui/Panel';
+import type { EventPick, RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { useGameStore } from '../../stores/gameStore';
+import { useDelveStore } from '../../stores/delveStore';
 import { getActiveRoller } from '../../engine/dice';
 import { getEvent } from '../../content/events';
-import { EventIllustration } from './EventIllustration';
 import {
   applyEventOutcome,
   canTakeChoice,
+  choiceHpPrice,
   eventGoldScale,
   eventHpScale,
-  resolveChoiceOutcome,
   rollChoiceCheck,
   scaleGold,
   type AppliedEffect,
-  type EventOutcomeResult,
 } from '../../engine/delve';
 import { skillBonus, type SkillCheckResult } from '../../engine/character/skillCheck';
 import { bossIntelBuffFor } from '../../content/bossIntel';
@@ -28,6 +27,9 @@ import type { EventChoice } from '../../schemas/event';
 import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { useT } from '../../i18n/useT';
 import { EventDiceRoll } from './EventDiceRoll';
+import { RoomStage } from './RoomStage';
+import { eventFigure } from './eventCast';
+import { bossDefIdForRoom } from './roomTitle';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
 
@@ -49,34 +51,12 @@ interface OverlayRef {
   field: string;
 }
 
-interface ResolvedTurn {
-  choiceId: string;
-  choiceLabel: string;
-  /**
-   * The overlay row to read the resolution from (`events`/`choice.<id>.…` for
-   * ordinary events, `bossIntel`/<resolution-field> for intel rooms), or null
-   * when the displayed resolution can't be mapped to a canonical one (a
-   * random-weighted branch or an appended suffix) — then the engine's English
-   * resolution stands.
-   */
-  resolutionRef: OverlayRef | null;
-  result: EventOutcomeResult;
-  /** Present when the chosen option resolved via a skill check. */
-  check?: SkillCheckResult;
-}
-
 /** boss-intel choice id → the es/bossIntel.json resolution field for it. */
 const BOSS_INTEL_RESOLUTION_FIELD: Record<string, string> = {
   'find-weak-spot': 'weakSpotResolution',
   'study-the-approach': 'battlePlanResolution',
   'walk-past': 'walkPastResolution',
 };
-
-/** Boss def id when this room is a boss-intel beat, else null. */
-function bossDefIdForRoom(room: RoomSpec): string | null {
-  const id = room.eventTemplateId;
-  return id && id.startsWith('boss-intel-') ? id.slice('boss-intel-'.length) : null;
-}
 
 export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
   useEffect(() => {
@@ -99,8 +79,9 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     }
   }, [room.eventTemplateId]);
 
-  const [resolved, setResolved] = useState<ResolvedTurn | null>(null);
-  const [rolling, setRolling] = useState<{ check: SkillCheckResult; skillName: string; turn: ResolvedTurn } | null>(null);
+  const pick = useDelveStore((s) => (s.delve?.eventPick?.roomId === room.id ? s.delve.eventPick : null));
+  const [rolling, setRolling] = useState<{ check: SkillCheckResult; skillName: string } | null>(null);
+  const resolved = rolling ? null : pick;
   const delveCount = useGameStore((s) => s.delveCount);
   const chaptersCleared = useGameStore((s) => s.chaptersCleared);
   const renownSpent = useGameStore((s) => s.renownSpent);
@@ -110,53 +91,24 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
 
   if (!character) return null;
 
-  // Boss-intel rooms are event-kind rooms whose template id starts with
-  // "boss-intel-". Before the feature unlocks, the preparation choices are
-  // hidden: the player just walks past with a locked-room notice.
+  // Boss-intel rooms are event rooms whose template id starts with "boss-intel-".
+  // Until the feature unlocks there is nothing to prepare, only the scene.
   const bossDefId = bossDefIdForRoom(room);
   const isBossIntelRoom = bossDefId != null;
-  if (isBossIntelRoom && !bossIntelUnlocked) {
+  if (!template || (isBossIntelRoom && !bossIntelUnlocked)) {
     return (
-      <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-4 animate-fade-in">
-        <EventIllustration explicit={template?.illustration} chapter={room.chapter} />
-        <Panel>
-          <p className="text-[var(--color-text-dim)] text-xs uppercase tracking-widest mb-2">
-            {t('delve.event.sealed')}
-          </p>
-          <h2 className="font-display text-[var(--color-accent-amber)] text-lg uppercase tracking-wider mb-3">
-            {tc('bossIntel', bossDefId, 'roomTitle', room.title)}
-          </h2>
-          <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed font-narrative italic">
-            {tc('bossIntel', bossDefId, 'roomFlavor', room.flavorText)}
-          </p>
-          <p className="text-[var(--color-text-dim)] text-xs mt-4 italic">
-            {t('delve.event.sealedNote')}
-          </p>
-        </Panel>
-        <div className="flex justify-center">
+      <RoomStage
+        room={room}
+        title={bossDefId ? tc('bossIntel', bossDefId, 'roomTitle', room.title) : room.title}
+        caption={bossDefId ? tc('bossIntel', bossDefId, 'roomFlavor', room.flavorText) : undefined}
+        actions={
           <Button variant="primary" onClick={onContinue}>
             {t('delve.common.pressOn')}
           </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!template) {
-    return (
-      <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-4 animate-fade-in">
-        <EventIllustration chapter={room.chapter} />
-        <Panel>
-          <p className="text-[var(--color-text-secondary)] text-sm">
-            {t('delve.event.nothing')}
-          </p>
-        </Panel>
-        <div className="flex justify-center">
-          <Button variant="primary" onClick={onContinue}>
-            {t('delve.common.continueDeeper')}
-          </Button>
-        </div>
-      </div>
+        }
+      >
+        <p className="card-text">{isBossIntelRoom ? t('delve.event.sealedNote') : t('delve.event.nothing')}</p>
+      </RoomStage>
     );
   }
 
@@ -183,138 +135,90 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     ? tc('bossIntel', bossDefId, 'roomFlavor', template.flavor)
     : tc('events', template.id, 'flavor', template.flavor);
 
-  // The resolution is translatable only when the displayed text is verbatim a
-  // canonical outcome resolution the overlay carries — not a random-weighted
-  // branch and not a suffixed string. Boss-intel resolutions live in the
-  // bossIntel overlay (keyed by boss def id); ordinary events in the events
-  // overlay (keyed by template + choice id).
-  function resolutionRefFor(
-    choice: EventChoice,
-    succeeded: boolean | undefined,
-    displayedResolution: string,
-  ): OverlayRef | null {
+  // Boss-intel resolutions live in the bossIntel overlay (keyed by boss def id),
+  // ordinary events in the events overlay (keyed by template + choice id).
+  function resolutionRefFor({ choiceId, succeeded }: EventPick): OverlayRef {
     if (bossDefId) {
-      const field = BOSS_INTEL_RESOLUTION_FIELD[choice.id];
-      if (field && choice.outcome && 'resolution' in choice.outcome && choice.outcome.resolution === displayedResolution) {
-        return { namespace: 'bossIntel', id: bossDefId, field };
-      }
-      return null;
+      return { namespace: 'bossIntel', id: bossDefId, field: BOSS_INTEL_RESOLUTION_FIELD[choiceId] };
     }
-    const srcOutcome = succeeded === false ? choice.failureOutcome : choice.outcome;
-    if (srcOutcome && 'resolution' in srcOutcome && srcOutcome.resolution === displayedResolution) {
-      const field = succeeded === false ? 'failureResolution' : 'resolution';
-      return { namespace: 'events', id: template!.id, field: `choice.${choice.id}.${field}` };
-    }
-    return null;
+    const field = succeeded === false ? 'failureResolution' : 'resolution';
+    return { namespace: 'events', id: template!.id, field: `choice.${choiceId}.${field}` };
   }
 
   function handlePick(choice: EventChoice) {
-    if (!character) return;
+    if (!character || pick) return;
     const roller = getActiveRoller();
     const checked = rollChoiceCheck(choice, roller, character);
-    const outcome = resolveChoiceOutcome(checked.outcome, roller);
-    const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale);
+    const { outcome } = checked;
+    const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale, room.chapter ?? 1);
     setCharacter(result.character);
-    const turn: ResolvedTurn = {
+    const made: EventPick = {
+      roomId: room.id,
       choiceId: choice.id,
-      choiceLabel: choice.label,
-      resolutionRef: resolutionRefFor(choice, checked.succeeded, result.resolution),
-      result,
+      succeeded: checked.succeeded,
+      resolution: outcome.resolution,
+      effectsApplied: result.effectsApplied,
+      goldGained: result.goldGained,
+      ambush: result.ambush,
       check: checked.skillCheck,
     };
+    useDelveStore.setState((s) =>
+      s.delve
+        ? { delve: { ...s.delve, eventPick: made, goldEarned: s.delve.goldEarned + made.goldGained } }
+        : s,
+    );
+    playSfx('ui_click');
     // A contested choice shows the die first (BG3-style); the resolution panel
     // commits when the roll finishes. Uncontested choices resolve immediately.
     if (checked.skillCheck) {
-      playSfx('ui_click');
-      setRolling({ check: checked.skillCheck, skillName: skillLabel(checked.skillCheck.skill, t), turn });
-      return;
+      setRolling({ check: checked.skillCheck, skillName: skillLabel(checked.skillCheck.skill, t) });
     }
-    setResolved(turn);
-    playSfx('ui_click');
   }
 
   function handleContinue() {
-    if (!resolved) {
-      onContinue();
-      return;
-    }
-    if (resolved.result.ambush) {
-      onAmbush(resolved.result.ambush.monsterDefIds);
-      return;
-    }
-    onContinue();
+    if (resolved?.ambush) onAmbush(resolved.ambush.monsterDefIds);
+    else onContinue();
   }
 
   return (
-    <div className="min-h-screen p-4 md:p-6 max-w-3xl mx-auto flex flex-col gap-6 animate-fade-in [background-image:radial-gradient(circle_at_50%_30%,rgba(212,176,98,0.07),transparent_55%)]">
-      <EventIllustration explicit={template.illustration} chapter={room.chapter} />
-      <header className="pb-3 border-b border-[var(--color-border-warm)] flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl text-[var(--color-accent-amber)] tracking-wider">
-            {localizedTitle.toUpperCase()}
-          </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs uppercase tracking-widest">
-            {t('delve.event.label')}
-          </p>
-        </div>
-        <div data-testid="gold-balance" className="shrink-0 text-right">
-          <div className="text-[var(--color-accent-gold)] text-lg font-bold tracking-wider">
-            {character.goldInPocket}g
-          </div>
-          <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest">
-            {t('delve.event.inPocket')}
-          </div>
-        </div>
-      </header>
-
-      <Panel tone="warm" className="bg-gradient-to-br from-[#2d2418] to-[#221a14]">
-        <p className="text-[var(--color-text-primary)] text-base italic leading-7">
-          {localizedFlavor}
-        </p>
-      </Panel>
-
-      {!resolved ? (
-        <>
-          <div className="text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.3em] text-center">
-            {t('delve.event.chooseRoad')}
-          </div>
-          <div className="flex flex-col gap-3">
-            {template.choices.map((choice) => (
-              <ChoiceButton
-                key={choice.id}
-                templateId={template.id}
-                choice={choice}
-                character={character}
-                goldScale={goldScale}
-                bossDefId={bossDefId}
-                onPick={() => handlePick(choice)}
-              />
-            ))}
-          </div>
-        </>
+    <RoomStage
+      room={room}
+      title={localizedTitle}
+      caption={localizedFlavor}
+      figure={eventFigure(template.id, character.classId)}
+      scene={template.id === 'trial-of-greed' ? 'treasure' : undefined}
+      actions={
+        resolved && (
+          <Button variant="primary" onClick={handleContinue}>
+            {resolved.ambush ? t('delve.event.drawSteel') : t('delve.common.continueDeeper')}
+          </Button>
+        )
+      }
+    >
+      {resolved ? (
+        <Resolution resolutionRef={resolutionRefFor(resolved)} pick={resolved} />
       ) : (
-        <ResolutionPanel
-          templateId={template.id}
-          choiceId={resolved.choiceId}
-          choiceLabel={resolved.choiceLabel}
-          resolutionRef={resolved.resolutionRef}
-          result={resolved.result}
-          check={resolved.check}
-          onContinue={handleContinue}
-        />
+        template.choices.map((choice) => (
+          <ChoiceButton
+            key={choice.id}
+            templateId={template.id}
+            choice={choice}
+            character={character}
+            goldScale={goldScale}
+            hpScale={hpScale}
+            bossDefId={bossDefId}
+            onPick={() => handlePick(choice)}
+          />
+        ))
       )}
-
       {rolling && (
         <EventDiceRoll
           check={rolling.check}
           skillName={rolling.skillName}
-          onDone={() => {
-            setResolved(rolling.turn);
-            setRolling(null);
-          }}
+          onDone={() => setRolling(null)}
         />
       )}
-    </div>
+    </RoomStage>
   );
 }
 
@@ -324,6 +228,8 @@ interface ChoiceButtonProps {
   character: Character;
   /** Chapter gold multiplier — scales the displayed cost and the gate check. */
   goldScale: number;
+  /** Chapter HP multiplier, for the displayed HP price and its gate. */
+  hpScale: number;
   /** Set on a boss-intel room — its three generic choices localize via fixed keys. */
   bossDefId: string | null;
   onPick: () => void;
@@ -336,7 +242,7 @@ const INTEL_CHOICE_KEY: Record<string, string> = {
   'walk-past': 'walkPast',
 };
 
-function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onPick }: ChoiceButtonProps) {
+function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossDefId, onPick }: ChoiceButtonProps) {
   const { t, tc } = useT();
   // Boss-intel choices are generic (same labels every boss) and the per-boss
   // template id never matches an es/events overlay — localize them via fixed
@@ -350,11 +256,14 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
     ? t(`delve.intel.${intelKey}.label`)
     : tc('events', templateId, `choice.${choice.id}.label`, choice.label);
   const hint = intelKey
-    ? t(`delve.intel.${intelKey}.hint`, { n: intelGird })
+    ? intelKey === 'findWeakSpot' && bossDefId
+      ? bossIntelBuffFor(bossDefId, 'weak-spot', character)?.description
+      : t(`delve.intel.${intelKey}.hint`, { n: intelGird })
     : choice.hint
       ? tc('events', templateId, `choice.${choice.id}.hint`, choice.hint)
       : null;
-  const availability = canTakeChoice(character, choice, goldScale);
+  const availability = canTakeChoice(character, choice, goldScale, hpScale);
+  const hpPrice = choiceHpPrice(choice, hpScale);
   const disabled = !availability.ok;
   const disabledReason = !availability.ok ? availability.reason : null;
   let skillTag: { skill: SkillName; dc: number; bonus: number; proficient: boolean } | null = null;
@@ -370,177 +279,110 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
     };
   }
 
+  const signed = skillTag && `${skillTag.bonus >= 0 ? '+' : ''}${skillTag.bonus}`;
   return (
-    <button
-      type="button"
-      onClick={onPick}
-      disabled={disabled}
-      className={`
-        text-left p-4 border-2 transition-all
-        ${disabled
-          ? 'border-[var(--color-border-dim)] bg-[var(--color-bg-panel)]/40 cursor-not-allowed opacity-60'
-          : 'panel-etched-warm border-[var(--color-border-warm)] hover:border-[var(--color-accent-amber)] hover:bg-[var(--color-bg-panel-hover)] cursor-pointer'}
-      `}
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5">
-        <div className="text-[var(--color-text-primary)] uppercase tracking-wider text-sm font-bold">
-          {label}
-        </div>
-        <div className="flex flex-wrap items-baseline gap-2 shrink-0">
-          {skillTag && (
-            <div
-              data-testid="skillcheck-badge"
-              title={t('delve.event.checkTitle', {
-                skill: skillLabel(skillTag.skill, t),
-                ability: ABILITY_FULL_NAMES[SKILL_TO_ABILITY[skillTag.skill]],
-                bonus: `${skillTag.bonus >= 0 ? '+' : ''}${skillTag.bonus}`,
-                proficient: skillTag.proficient ? t('delve.event.proficientSuffix') : '',
-              })}
-              className={`text-[10px] uppercase tracking-widest border px-1.5 py-0.5 ${
-                skillTag.proficient
-                  ? 'text-[var(--color-accent-amber)] border-[var(--color-accent-amber)]/60'
-                  : 'text-[var(--color-text-secondary)] border-[var(--color-border-warm)]'
-              }`}
-            >
-              {t('delve.event.dcBadge', {
-                skill: skillLabel(skillTag.skill, t),
-                dc: skillTag.dc,
-                bonus: `${skillTag.bonus >= 0 ? '+' : ''}${skillTag.bonus}`,
-              })}
-            </div>
-          )}
-          {choice.successChance !== undefined && (
-            <div
-              data-testid="chance-badge"
-              className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest border border-[var(--color-border-warm)] px-1.5 py-0.5"
-            >
-              {Math.round(choice.successChance * 100)}%
-            </div>
-          )}
-          {choice.requiresGold !== undefined && (
-            <div className="text-[var(--color-accent-gold)] text-xs uppercase tracking-widest">
-              {scaleGold(choice.requiresGold, goldScale)}g
-            </div>
-          )}
-        </div>
-      </div>
-      {hint && (
-        <div className="text-[var(--color-text-secondary)] text-xs italic mt-1">
-          {hint}
-        </div>
-      )}
-      {disabled && (
-        <div className="text-[var(--color-accent-blood)] text-[10px] uppercase tracking-widest mt-2">
-          ✕ {disabledReason}
-        </div>
-      )}
+    <button type="button" onClick={onPick} disabled={disabled} className="card choice">
+      <span className="card-title">{label}</span>
+      <span className="card-side">
+        {skillTag && (
+          <span
+            data-testid="skillcheck-badge"
+            title={t('delve.event.checkTitle', {
+              skill: skillLabel(skillTag.skill, t),
+              ability: ABILITY_FULL_NAMES[SKILL_TO_ABILITY[skillTag.skill]],
+              bonus: signed!,
+              proficient: skillTag.proficient ? t('delve.event.proficientSuffix') : '',
+            })}
+            className={`event-tag ${skillTag.proficient ? 'text-[var(--color-accent-amber)]' : ''}`}
+          >
+            <Icon name="dice" />
+            {t('delve.event.dcBadge', { skill: skillLabel(skillTag.skill, t), dc: skillTag.dc, bonus: signed! })}
+          </span>
+        )}
+        {choice.successChance !== undefined && (
+          <span data-testid="chance-badge" className="event-tag">
+            <Icon name="dice" />
+            {Math.round(choice.successChance * 100)}%
+          </span>
+        )}
+        {choice.requiresGold !== undefined && (
+          <span className="ware-price">
+            <Icon name="gold" />
+            {scaleGold(choice.requiresGold, goldScale)}
+          </span>
+        )}
+        {hpPrice > 0 && (
+          <span className="ware-price" style={{ color: '#ff8a74' }}>
+            <Icon name="hp" />
+            {hpPrice}
+          </span>
+        )}
+      </span>
+      {hint && <span className="card-text">{hint}</span>}
+      {disabledReason && <span className="card-note text-[#ff8a74]">{disabledReason}</span>}
     </button>
   );
 }
 
-interface ResolutionPanelProps {
-  templateId: string;
-  choiceId: string;
-  choiceLabel: string;
-  /** Overlay row to read the resolution from, or null to keep English. */
-  resolutionRef: OverlayRef | null;
-  result: EventOutcomeResult;
-  check?: SkillCheckResult;
-  onContinue: () => void;
+interface ResolutionProps {
+  resolutionRef: OverlayRef;
+  pick: EventPick;
 }
 
-function ResolutionPanel({
-  templateId,
-  choiceId,
-  choiceLabel,
-  resolutionRef,
-  result,
-  check,
-  onContinue,
-}: ResolutionPanelProps) {
+function Resolution({ resolutionRef, pick }: ResolutionProps) {
   const { t, tc } = useT();
-  const continueLabel = result.ambush ? t('delve.event.drawSteel') : t('delve.common.continueDeeper');
-  const resolutionText = resolutionRef
-    ? tc(resolutionRef.namespace, resolutionRef.id, resolutionRef.field, result.resolution)
-    : result.resolution;
+  const { check, resolution, effectsApplied } = pick;
   return (
     <div className="flex flex-col gap-4 animate-fade-in">
-      <div className="text-[var(--color-text-dim)] text-[10px] uppercase tracking-widest text-center">
-        {t('delve.event.youChose', {
-          label: tc('events', templateId, `choice.${choiceId}.label`, choiceLabel),
-        })}
-      </div>
       {check && (
-        <div
-          data-testid="skillcheck-result"
-          className={`text-center text-xs uppercase tracking-widest font-mono ${
-            check.passed
-              ? 'text-[var(--color-status-poison)]'
-              : 'text-[var(--color-accent-blood)]'
-          }`}
-        >
-          {skillLabel(check.skill, t)} · d20 {check.d20}
-          {check.abilityMod !== 0 && ` ${check.abilityMod >= 0 ? '+' : '−'}${Math.abs(check.abilityMod)}`}
-          {check.proficiencyMod !== 0 && ` +${check.proficiencyMod}`} = {check.total} vs DC {check.dc} —{' '}
-          {check.passed ? t('delve.event.success') : t('delve.event.failure')}
-        </div>
-      )}
-      <Panel tone="warm">
-        <p className="text-[var(--color-text-primary)] text-sm leading-relaxed">
-          {resolutionText}
+        <p data-testid="skillcheck-result" className="section-title flex items-center gap-2" style={{ color: check.passed ? '#b6e04a' : '#ff8a74' }}>
+          <Icon name="dice" size={48} />
+          <span>
+            {skillLabel(check.skill, t)}: {check.total} {t('delve.event.vsDc', { dc: check.dc })}.{' '}
+            {check.passed ? t('delve.event.success') : t('delve.event.failure')}
+          </span>
         </p>
-        {result.effectsApplied.length > 0 && (
-          <ul className="mt-3 pt-3 border-t border-[var(--color-border-dim)] flex flex-col gap-2">
-            {result.effectsApplied.map((eff, idx) => (
-              <li
-                key={`${eff.kind}-${idx}`}
-                className={`text-xs uppercase tracking-widest font-mono ${toneForEffect(eff)}`}
-              >
-                · {eff.detail}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-      <div className="flex justify-center">
-        <Button variant="primary" onClick={onContinue}>
-          {continueLabel}
-        </Button>
-      </div>
+      )}
+      <p className="font-narrative text-[21px] leading-[1.45]">
+        {tc(resolutionRef.namespace, resolutionRef.id, resolutionRef.field, resolution)}
+      </p>
+      {effectsApplied.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {effectsApplied.map((eff, idx) => (
+            <li key={`${eff.kind}-${idx}`} className="card items-center" style={{ color: toneForEffect(eff) }}>
+              <Icon name={iconForEffect(eff)} size={24} />
+              <b className="card-text" style={{ color: 'inherit' }}>
+                {eff.detail}
+              </b>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
 
+const EFFECT_ICONS: Partial<Record<AppliedEffect['kind'], string>> = {
+  hp_delta: 'hp',
+  temp_hp: 'aegis',
+  gold_delta: 'gold',
+  cha_scaled_gold: 'gold',
+  grant_item: 'pack',
+  grant_blessing: 'blessing',
+  grant_blessing_id: 'blessing',
+  grant_quirk_reroll: 'quirk',
+  apply_attack_bonus_run: 'attack',
+  spawn_ambush: 'combat',
+  grant_boss_buff: 'intel',
+  mark_bold_approach: 'gold',
+};
+
+function iconForEffect(eff: AppliedEffect): string {
+  return EFFECT_ICONS[eff.kind] ?? 'event';
+}
+
 function toneForEffect(eff: AppliedEffect): string {
-  switch (eff.kind) {
-    case 'hp_delta':
-      return eff.detail.includes('+')
-        ? 'text-[var(--color-status-poison)]'
-        : 'text-[var(--color-accent-blood)]';
-    case 'temp_hp':
-      return 'text-[var(--color-accent-amber)]';
-    case 'gold_delta':
-      return eff.detail.includes('+')
-        ? 'text-[var(--color-accent-gold)]'
-        : 'text-[var(--color-accent-blood)]';
-    case 'cha_scaled_gold':
-      return 'text-[var(--color-accent-gold)]';
-    case 'grant_item':
-      return 'text-[var(--color-accent-amber)]';
-    case 'grant_blessing':
-    case 'grant_blessing_id':
-      return 'text-[var(--color-accent-amber)]';
-    case 'grant_quirk_reroll':
-      return 'text-[var(--color-text-secondary)]';
-    case 'apply_attack_bonus_run':
-      return 'text-[var(--color-accent-amber)]';
-    case 'spawn_ambush':
-      return 'text-[var(--color-accent-blood)]';
-    case 'grant_boss_buff':
-      return 'text-[var(--color-accent-amber)]';
-    case 'mark_bold_approach':
-      return 'text-[var(--color-accent-gold)]';
-    default:
-      return 'text-[var(--color-text-secondary)]';
-  }
+  if (eff.kind === 'spawn_ambush') return '#ff8a74';
+  if (eff.kind === 'hp_delta' || eff.kind === 'gold_delta') return eff.detail.startsWith('-') ? '#ff8a74' : eff.kind === 'hp_delta' ? '#b6e04a' : '#ffd76a';
+  return '#ffd890';
 }

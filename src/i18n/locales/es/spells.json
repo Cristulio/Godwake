@@ -1,230 +1,230 @@
 {
   "fire-bolt": {
-    "name": "Rayo de Fuego",
-    "description": "Una mota de fuego surca el aire hacia un objetivo que puedas ver. Inflige d10 de daño de fuego más tu modificador de Inteligencia, y el rayo arde con más fuerza a medida que creces en poder. Una salvación de Destreza reduce la quemadura a la mitad."
+    "name": "Rayo de fuego",
+    "description": "1d10 de daño de fuego + Inteligencia a un enemigo, la mitad si supera una salvación de Destreza. No gasta espacio y crece con cada nivel."
   },
   "magic-missile": {
-    "name": "Proyectil Mágico",
-    "description": "Dardos de fuerza salen disparados de tus dedos —1d4+1 cada uno, sin tirada de ataque ni salvación: sencillamente impactan. Tres al principio, y otro a medida que creces (4 a nivel 5, 5 a nivel 8, y así). La respuesta a un enemigo demasiado acorazado o demasiado escurridizo para acertarle."
+    "name": "Proyectil mágico",
+    "description": "3 dardos de 1d4+1 de daño de fuerza cada uno. Nunca fallan, y sumas uno más en los niveles 5, 8, 11, 14 y 17."
   },
   "burning-hands": {
-    "name": "Manos Ardientes",
-    "description": "Un manto de llamas brota rugiendo de tus dedos extendidos —3d6 de daño de fuego. Los magos de Evocación queman un dado más caliente."
+    "name": "Manos ardientes",
+    "description": "3d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "shield": {
     "name": "Escudo",
-    "description": "Un muro de fuerza invisible se alza de golpe. +5 a la CA hasta tu siguiente turno."
+    "description": "+5 a la CA hasta tu próximo turno. Se lanza solo cuando estás a la mitad de tus PG o menos y haría fallar un golpe."
   },
   "mage-armor": {
-    "name": "Armadura de Mago",
-    "description": "Una película reluciente de fuerza se asienta sobre ti. +3 a la CA durante el resto de este combate."
+    "name": "Armadura de mago",
+    "description": "+4 a la CA mientras no lleves armadura. Siempre activa y sin gastar espacios."
   },
   "hold-person": {
-    "name": "Inmovilizar Persona",
-    "description": "Una palabra de atadura: el objetivo debe superar una salvación de Sabiduría o quedar paralizado durante los siguientes 2 asaltos."
+    "name": "Inmovilizar persona",
+    "description": "Un enemigo debe superar una salvación de Sabiduría o queda paralizado 2 rondas. Pierde sus turnos, y tus ataques contra él tienen ventaja."
   },
   "misty-step": {
-    "name": "Paso Brumoso",
-    "description": "Te deslizas a un breve pliegue de bruma plateada y reapareces medio paso a un lado. +2 a la CA hasta el inicio de tu siguiente turno. Se lanza como acción adicional."
+    "name": "Paso brumoso",
+    "description": "Acción adicional: +2 a la CA hasta tu próximo turno y ventaja en tu próxima salvación."
   },
   "scorching-ray": {
-    "name": "Rayo Abrasador",
-    "description": "Rayos abrasadores salen de tu mano hacia un objetivo —cada uno con su propia tirada de ataque, 2d6 de fuego al impactar. Tres al principio, y más a medida que creces (4 a nivel 6, 5 a nivel 9, y así). Cada rayo es una nueva oportunidad de crítico; un objetivo duro rara vez sale ileso de toda la andanada."
+    "name": "Rayo abrasador",
+    "description": "3 rayos a un enemigo, de 2d6 de daño de fuego cada uno. Cada rayo tira para acertar por separado, y sumas uno más en los niveles 6, 9, 12, 15 y 18."
   },
   "blur": {
     "name": "Desenfoque",
-    "description": "Tu silueta se difumina y se desdobla. Durante los siguientes 5 asaltos, los atacantes tiran contra ti con desventaja."
+    "description": "Durante 5 rondas, los ataques contra ti tienen desventaja."
   },
   "mirror-image": {
-    "name": "Imagen Especular",
-    "description": "Tres duplicados parpadeantes giran a tu alrededor. Cada golpe que fuera a impactarte destroza un duplicado en su lugar, hasta que no queda ninguno."
+    "name": "Imagen múltiple",
+    "description": "Aparecen 3 copias de ti. Cada una tiene un 60% de recibir un golpe en tu lugar, y después desaparece."
   },
   "fireball": {
-    "name": "Bola de Fuego",
-    "description": "Una cuenta de brasa florece en un rugido —8d6 de fuego a cada enemigo. Una salvación de DES reduce a la mitad. Los enemigos que fallan se incendian: 1d6 de fuego al inicio de tu siguiente turno."
+    "name": "Bola de fuego",
+    "description": "8d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza. Los que no la superan arden por 1d6 más en tu próximo turno."
   },
   "lightning-bolt": {
     "name": "Relámpago",
-    "description": "Una lanza de rayo martillea a un objetivo por 10d6 y se bifurca hacia un segundo enemigo por la mitad —y no más allá. Una salvación de Destreza reduce a la mitad en cada uno. Más dados que la Bola de Fuego, pero elige a sus presas: el golpe concentrado frente al barrido de masas de la Bola de Fuego."
+    "description": "10d6 de daño de rayo a un enemigo y la mitad a un segundo. Cada uno recibe la mitad si supera una salvación de Destreza."
   },
   "vampiric-touch": {
-    "name": "Toque Vampírico",
-    "description": "Tu mano se vuelve fría como la tumba y arrancas el calor de un objetivo —5d6 de daño necrótico, sin tirada de ataque ni salvación. La mitad de esa vida robada cierra tus propias heridas. Los espacios gastados en sangre se convierten en espacios que te mantienen en pie."
+    "name": "Toque vampírico",
+    "description": "5d6 de daño necrótico + Inteligencia a un enemigo. Nunca falla, y te curas la mitad del daño."
   },
   "rime-blast": {
-    "name": "Estallido de Escarcha",
-    "description": "Una onda de presión de escarcha letal detona por toda la sala —7d6 de frío a cada enemigo. Una salvación de Destreza reduce el mordisco a la mitad."
+    "name": "Estallido de escarcha",
+    "description": "7d6 de daño de frío a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "force-lance": {
-    "name": "Lanza de Fuerza",
-    "description": "Una lanza de fuerza endurecida atraviesa limpiamente a un objetivo —6d8 de daño de fuerza. Sin tirada de ataque, sin salvación; sencillamente impacta."
+    "name": "Lanza de fuerza",
+    "description": "6d8 de daño de fuerza + Inteligencia a un enemigo. Nunca falla."
   },
   "glacial-cone": {
-    "name": "Cono Glacial",
-    "description": "Un abanico rugiente de frío glacial barre la sala —9d8 de frío a cada enemigo. Una salvación de Destreza lo reduce a la mitad."
+    "name": "Cono glacial",
+    "description": "9d8 de daño de frío a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "void-ray": {
-    "name": "Rayo del Vacío",
-    "description": "Un hilo de antiluz taladra a un objetivo —un ataque de conjuro por 10d6 de daño necrótico al impactar, e incluso un fallo roza por la mitad. La herida se niega a cerrarse."
+    "name": "Rayo del vacío",
+    "description": "Ataque de conjuro: 10d6 de daño necrótico + Inteligencia a un enemigo. Aunque falles, hace la mitad."
   },
   "sunfire-burst": {
-    "name": "Estallido de Fuego Solar",
-    "description": "Un segundo sol florece y se apaga —11d6 de fuego a cada enemigo. Una salvación de Destreza reduce la llamarada a la mitad."
+    "name": "Fuego solar",
+    "description": "16d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "exsanguinate": {
     "name": "Desangrar",
-    "description": "Cierras el puño en el aire y un objetivo se vacía desde el otro lado de la sala —10d6 de daño necrótico arrancado de cuajo, sin tirada de ataque ni salvación. La mitad de la vida derramada vuelve a verterse en ti. El drenaje llevado al límite; se paga a sí mismo en sangre."
+    "description": "10d6 de daño necrótico + Inteligencia a un enemigo. Nunca falla, y te curas la mitad del daño."
   },
   "dissolution": {
     "name": "Disolución",
-    "description": "La materia se desteje con una palabra —12d6+24 de daño de fuerza a un objetivo. Una salvación de Constitución lo reduce a la mitad; un enemigo reducido a la nada sencillamente desaparece."
+    "description": "12d6 + 24 de daño de fuerza a un enemigo, la mitad si supera una salvación de Constitución."
   },
   "stormcrash": {
-    "name": "Fragor de Tormenta",
-    "description": "El cielo cae bajo techo —13d6 de relámpago a cada enemigo. Una salvación de Destreza lo reduce a la mitad; incluso una salvación limpia atrae un arco."
+    "name": "Golpe de tormenta",
+    "description": "18d6 de daño de rayo a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "soul-snare": {
-    "name": "Trampa del Alma",
-    "description": "Ataduras de pura voluntad apresan a un objetivo —una salvación de Sabiduría o quedar paralizado durante los siguientes 3 asaltos. La presa es mucho más difícil de romper que una atadura menor."
+    "name": "Trampa del alma",
+    "description": "Un enemigo debe superar una salvación de Sabiduría o queda paralizado 3 rondas. Pierde sus turnos, y tus ataques contra él tienen ventaja."
   },
   "cataclysm": {
     "name": "Cataclismo",
-    "description": "Una columna de ruina desciende y el suelo se agrieta —15d6 de fuego a cada enemigo. Una salvación de Destreza reduce la devastación a la mitad."
+    "description": "22d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "wither": {
     "name": "Marchitar",
-    "description": "Los años drenan de un objetivo en un latido —16d6 de daño necrótico, y el superviviente queda debilitado (sus golpes impactan con menos fuerza) durante el resto del combate."
+    "description": "16d6 de daño necrótico + Inteligencia a un enemigo. Nunca falla, y el enemigo hace 4 menos de daño por golpe el resto de la pelea."
   },
   "apotheosis": {
     "name": "Apoteosis",
-    "description": "Te despojas de los límites de la carne y ardes como algo mayor. Durante 4 asaltos ganas 30 puntos de golpe temporales, +2 a la CA, y cada ataque que haces —hoja o conjuro— muerde con mucha más fuerza."
+    "description": "Durante 4 rondas: 30 PG temporales, +2 a la CA y +6 de daño en cada golpe y conjuro."
   },
   "unmake": {
     "name": "Deshacer",
-    "description": "Pronuncias a un enemigo medio fuera de la existencia —su forma se quiebra por 18d8 de daño necrótico y queda rehecho en algo indefenso, paralizado durante 2 asaltos. Una salvación de Constitución resiste la atadura, no el deshacer."
+    "description": "18d8 de daño necrótico + Inteligencia a un enemigo. Si no supera una salvación de Constitución, además queda paralizado 2 rondas."
   },
   "time-stop": {
-    "name": "Detener el Tiempo",
-    "description": "Detienes el tiempo para todos menos para ti. El mundo se congela a media respiración y tomas tres turnos completos más —golpeando y lanzando conjuros a voluntad— antes de que un solo enemigo pueda siquiera estremecerse. Un instante suspendido para preparar la muerte."
+    "name": "Detener el tiempo",
+    "description": "Haces 3 turnos más antes de que se mueva ningún enemigo."
   },
   "shape-change": {
-    "name": "Cambiar de Forma",
-    "description": "Tu cuerpo se hincha y se cubre de escamas —te conviertes en un dragón. Durante 5 asaltos ganas 100 puntos de golpe temporales y desgarras con tres ataques de garra por Ataque, cada uno mordiendo como una hoja encantada +3. Aún puedes obrar magia, pero un turno lanzando conjuros es un turno sin garras."
+    "name": "Cambiar de forma",
+    "description": "Te conviertes en dragón durante 5 rondas: 100 PG temporales y 3 garras cada vez que atacas, de 3d8 de daño cada una con +3 para acertar y al daño."
   },
   "power-word-kill": {
-    "name": "Palabra de Poder: Matar",
-    "description": "Pronuncias la única sílaba a la que la muerte responde. Un enemigo que falla una salvación de Constitución es des-dicho —muerto donde está, por fuerte que sea su cuerpo, incluso los campeones coronados entre ellos. Uno que logra mantenerse entero sufre aun así 10d12 necrótico. Solo los señores de los lugares profundos no pueden ser deshechos por una sola palabra: la Palabra arranca 14d12 a aquel cuya voluntad cede, 7d12 a aquel cuya voluntad resiste."
+    "name": "Palabra mortal",
+    "description": "Un enemigo muere si no supera una salvación de Constitución, y si la supera recibe 10d12 de daño necrótico. Los jefes reciben 14d12 o 7d12."
   },
   "produce-flame": {
-    "name": "Producir Llama",
-    "description": "Una llama trémula prende en el cuenco de tu mano y salta hacia un objetivo —d10 de fuego más tu modificador de Sabiduría, y la llama crece más feroz conforme tú lo haces. Una salvación de Destreza reduce la quemadura a la mitad. La luz nunca te deja sin antorcha."
+    "name": "Producir llama",
+    "description": "1d10 de daño de fuego + Sabiduría a un enemigo, la mitad si supera una salvación de Destreza. No gasta espacio y crece con cada nivel."
   },
   "thornlash": {
-    "name": "Latigazo de Espinas",
-    "description": "Zarcillos espinosos azotan desde la tierra y golpean a un objetivo —1d6+1 cada uno, sin tirada de ataque ni salvación: sencillamente encuentran la piel. Tres latigazos al principio, y más a medida que creces. Espinas más pesadas que un mero dardo arcano: un espacio bien gastado frente a la llama a voluntad."
+    "name": "Latigazo de espinas",
+    "description": "3 latigazos de 1d6+1 de daño de fuerza cada uno. Nunca fallan, y sumas uno más en los niveles 5, 8, 11, 14 y 17."
   },
   "entangling-roots": {
-    "name": "Raíces Enredaderas",
-    "description": "Raíces aferrantes irrumpen por todo el suelo —cada enemigo debe superar una salvación de Fuerza o quedar enraizado, perdiendo su siguiente turno mientras se libera a tirones. Toda una sala retenida por un instante, donde una palabra de atadura solo sujeta a uno. Una palabra ágil las invoca —enraíza el suelo como acción adicional y aún golpea en el mismo aliento."
+    "name": "Raíces enredaderas",
+    "description": "Acción adicional: cada enemigo debe superar una salvación de Fuerza o pierde su próximo turno."
   },
   "regrowth": {
     "name": "Rebrote",
-    "description": "Vida verde mana a través de ti y sigue manando —tus heridas se cierran de cuando en cuando al inicio de cada uno de tus dos siguientes turnos. La curación lenta y segura de lo silvestre; la única sanación que guarda el libro de la naturaleza."
+    "description": "Te curas 1d6 + Sabiduría ahora, y otra vez al empezar tus próximos 2 turnos."
   },
   "call-lightning": {
-    "name": "Convocar Relámpago",
-    "description": "Arrancas un rayo del aire sobre un objetivo por 10d6 —y se bifurca hacia un segundo enemigo por la mitad, y no más allá. Una salvación de Destreza lo reduce a la mitad en cada uno. El golpe concentrado frente al barrido de masas del Fuego Salvaje."
+    "name": "Convocar relámpago",
+    "description": "10d6 de daño de rayo a un enemigo y la mitad a un segundo. Cada uno recibe la mitad si supera una salvación de Destreza."
   },
   "wildfire": {
-    "name": "Fuego Salvaje",
-    "description": "Un muro de maleza ardiente se alza rugiendo y barre la sala —8d6 de fuego a cada enemigo. Una salvación de DES reduce a la mitad. Los enemigos que fallan siguen ardiendo: 1d6 de fuego al inicio de tu siguiente turno."
+    "name": "Fuego salvaje",
+    "description": "8d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza. Los que no la superan arden por 1d6 más en tu próximo turno."
   },
   "ice-storm": {
-    "name": "Tormenta de Hielo",
-    "description": "Una borrasca de granizo dentado azota la sala —7d6 de frío a cada enemigo. Una salvación de Destreza reduce el mordisco a la mitad."
+    "name": "Tormenta de hielo",
+    "description": "7d6 de daño de frío a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "avalanche": {
     "name": "Avalancha",
-    "description": "La montaña se desploma a tu palabra —un abanico rugiente de hielo y piedra barre la sala por 9d8 de frío. Una salvación de Destreza lo reduce a la mitad."
+    "description": "9d8 de daño de frío a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "fire-storm": {
-    "name": "Tormenta de Fuego",
-    "description": "Mantos de llama rugiente florecen donde tú los quieres —11d6 de fuego a cada enemigo. Una salvación de Destreza reduce la llamarada a la mitad."
+    "name": "Tormenta de fuego",
+    "description": "16d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "spirit-beast": {
-    "name": "Bestia Espiritual",
-    "description": "Llamas a tu lado a un gran espíritu de lo silvestre —colmillo y garra hechos forma. Destroza a tu enemigo de cuando en cuando al inicio de cada uno de tus dos siguientes turnos, desgarrando al que esté más cerca de caer. Un cazador que sigue luchando mientras tú trabajas."
+    "name": "Bestia espiritual",
+    "description": "Un espíritu muerde al enemigo más débil por 2d8 de daño de fuerza ahora, y otra vez al empezar tus próximos 2 turnos."
   },
   "wrath-of-silvanus": {
-    "name": "Ira de Silvanus",
-    "description": "El Padre Roble responde —el suelo se abre y desciende una columna de fuego salvaje y ruina. 15d6 de fuego a cada enemigo. Una salvación de Destreza reduce la devastación a la mitad."
+    "name": "Ira de Silvano",
+    "description": "22d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "avatar-of-the-wilds": {
-    "name": "Avatar de lo Silvestre",
-    "description": "Dejas que lo silvestre te inunde por entero y te alzas como el Gran Oso —una Forma Salvaje más allá de toda bestia que hayas vestido. Durante 5 asaltos ganas 90 puntos de golpe temporales y +3 a la CA, y desgarras con dos pesados zarpazos cada turno (Sabiduría para acertar y dañar, +3 a ambos). Una metamorfosis mejorada: un muro de pelaje y una tormenta de garras."
+    "name": "Gran oso",
+    "description": "Te conviertes en un oso gigante durante 5 rondas: 90 PG temporales, +3 a la CA y 2 garras cada vez que atacas, de 2d12 de daño cada una con +3 para acertar y al daño."
   },
   "vicious-mockery": {
-    "name": "Burla Cruel",
-    "description": "Una sarta de insultos mordaces y certeros se clava en un objetivo: d4s psíquicos + tu modificador de Carisma, ganando un dado conforme la campaña se ahonda (2d4 a nivel 5, 3d4 a nivel 11, 4d4 a nivel 17), y la Canción que suena añade su propio dado a la pulla. Con una salvación de Sabiduría fallida el blanco queda desconcertado y tira su próximo golpe a lo loco (desventaja). Una salvación superada aún recibe la mitad. El insulto nunca desperdicia un turno."
+    "name": "Burla cruel",
+    "description": "1d4 de daño psíquico + Carisma + tu dado de canción a un enemigo, la mitad si supera una salvación de Sabiduría. Si no la supera, su próximo ataque tiene desventaja; no gasta espacio y suma otro d4 en los niveles 5, 11 y 17."
   },
   "dissonant-whispers": {
-    "name": "Susurros Disonantes",
-    "description": "Susurras una melodía discordante que solo un enemigo oye: tres notas lancinantes que simplemente impactan, sin tirada de ataque ni salvación, y más conforme creces. La mente que las oye no puede evitar estremecerse."
+    "name": "Susurros disonantes",
+    "description": "3 susurros de 1d4+1 de daño psíquico cada uno. Nunca fallan, y sumas uno más en los niveles 5, 8, 11, 14 y 17."
   },
   "healing-word": {
-    "name": "Palabra de Curación",
-    "description": "Una sola palabra cantada de remiendo: tus heridas se cierran un poco al inicio de cada uno de tus dos próximos turnos. El sustento propio del bardo, cantado en un soplo para que aún golpees el mismo turno."
+    "name": "Palabra de curación",
+    "description": "Acción adicional: te curas 1d6 + Carisma ahora, y otra vez al empezar tus próximos 2 turnos."
   },
   "bard-hold-person": {
-    "name": "Inmovilizar Persona",
-    "description": "Una cadencia atadora aferra a un objetivo: debe superar una salvación de Sabiduría o quedar paralizado durante los siguientes 2 asaltos."
+    "name": "Inmovilizar persona",
+    "description": "Un enemigo debe superar una salvación de Sabiduría o queda paralizado 2 rondas. Pierde sus turnos, y tus ataques contra él tienen ventaja."
   },
   "shatter": {
     "name": "Estruendo",
-    "description": "Un súbito y resonante chasquido de sonido ruinoso golpea a un enemigo por 10d6 y se bifurca a un segundo a su lado por la mitad. Una salvación de Destreza lo reduce a la mitad en cada uno: el trueno enfocado del bardo."
+    "description": "10d6 de daño de rayo a un enemigo y la mitad a un segundo. Cada uno recibe la mitad si supera una salvación de Destreza."
   },
   "sphere-of-discord": {
-    "name": "Esfera de Discordia",
-    "description": "Un nudo de sonido en guerra implosiona dentro de un objetivo: 6d8 de fuerza, sin tirada de ataque ni salvación; simplemente lo desgarra."
+    "name": "Esfera de discordia",
+    "description": "6d8 de daño de fuerza + Carisma a un enemigo. Nunca falla."
   },
   "dirge-of-despair": {
-    "name": "Endecha de Desesperación",
-    "description": "Cantas a un enemigo una canción de su propio final: un ataque de conjuro por 10d6 necrótico al impactar, y aun fallando roza por la mitad. La endecha se aferra; la herida no cerrará."
+    "name": "Endecha de desesperación",
+    "description": "Ataque de conjuro: 10d6 de daño necrótico + Carisma a un enemigo. Aunque falles, hace la mitad."
   },
   "resounding-force": {
-    "name": "Fuerza Resonante",
-    "description": "Una sola nota sostenida crece más allá de lo soportable y estalla dentro de un objetivo: 12d6+24 de fuerza. Una salvación de Constitución la reduce a la mitad; a quien deshaga, simplemente lo deshace."
+    "name": "Fuerza resonante",
+    "description": "12d6 + 24 de daño de fuerza a un enemigo, la mitad si supera una salvación de Constitución."
   },
   "power-word-bind": {
-    "name": "Palabra de Poder: Atar",
-    "description": "Una palabra de mando absoluto, y el objetivo queda atado donde está: una salvación de Sabiduría o quedar paralizado durante los siguientes 3 asaltos. Mucho más difícil de romper que una atadura menor."
+    "name": "Palabra de atadura",
+    "description": "Un enemigo debe superar una salvación de Sabiduría o queda paralizado 3 rondas. Pierde sus turnos, y tus ataques contra él tienen ventaja."
   },
   "feeblemind": {
-    "name": "Mente en Blanco",
-    "description": "Un estallido de discordia psíquica hunde una mente: 16d6 necrótico, y el superviviente queda tambaleante, sus golpes cayendo blandos (debilitado) durante el resto del combate."
+    "name": "Mente en blanco",
+    "description": "16d6 de daño necrótico + Carisma a un enemigo. Nunca falla, y el enemigo hace 4 menos de daño por golpe el resto de la pelea."
   },
   "final-crescendo": {
-    "name": "Crescendo Final",
-    "description": "Te conviertes en la canción entera. Durante 4 asaltos ganas 30 puntos de golpe temporales, +2 a la CA, y cada golpe —hoja, laúd o conjuro— muerde mucho más hondo."
+    "name": "Crescendo final",
+    "description": "Durante 4 rondas: 30 PG temporales, +2 a la CA y +6 de daño en cada golpe y conjuro."
   },
   "thunderwave": {
-    "name": "Onda Atronadora",
-    "description": "Una onda de sonido concusivo estalla desde ti y barre toda la línea enemiga —trueno a cada rival. Una salvación de Destreza la reduce a la mitad. La respuesta del bardo a una sala atestada."
+    "name": "Onda atronadora",
+    "description": "5d6 de daño de trueno a todos los enemigos, la mitad si superan una salvación de Destreza."
   },
   "castigate": {
     "name": "Reprensión",
-    "description": "Lanzas de fuerza divina saltan de tu mano abierta y encuentran un objetivo —1d4+1 cada una, sin tirada de ataque y sin salvación: el juramento simplemente da en el blanco. Tres para empezar, y más a medida que creces. La respuesta a un enemigo demasiado acorazado para cortarlo."
+    "description": "3 lanzas sagradas de 1d4+1 de daño de fuerza cada una. Nunca fallan, y sumas una más en los niveles 5, 8, 11, 14 y 17."
   },
   "cure-wounds": {
-    "name": "Curar Heridas",
-    "description": "Pones la luz sobre tus propias heridas y se cierran de tanto en tanto al inicio de cada uno de tus dos próximos turnos. Cantado como una plegaria veloz, así que aún golpeas el mismo aliento."
+    "name": "Curar heridas",
+    "description": "Acción adicional: te curas 1d6 + Carisma ahora, y otra vez al empezar tus próximos 2 turnos."
   },
   "compel": {
-    "name": "Duelo Forzado",
-    "description": "Una palabra de mando que ata —el objetivo debe superar una salvación de Sabiduría o quedar sujeto, paralizado durante los siguientes 2 asaltos. El juramento vuelto contra el quebrantador de juramentos."
+    "name": "Duelo forzado",
+    "description": "Un enemigo debe superar una salvación de Sabiduría o queda paralizado 2 rondas. Pierde sus turnos, y tus ataques contra él tienen ventaja."
   },
   "searing-light": {
-    "name": "Luz Abrasadora",
-    "description": "Un haz de resplandor puro atraviesa limpio a un objetivo —6d8 de daño radiante. Sin tirada de ataque, sin salvación; la luz simplemente lo encuentra. El estallido del juramento del Resplandor hecho manifiesto."
+    "name": "Luz abrasadora",
+    "description": "6d8 de daño radiante + Carisma a un enemigo. Nunca falla."
   }
 }

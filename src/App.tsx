@@ -7,6 +7,7 @@ import { FeedbackModal } from './components/ui/FeedbackModal';
 import { FirstRunModal } from './components/ui/FirstRunModal';
 import { useSettingsStore } from './stores/settingsStore';
 import { useCombatAudio } from './hooks/useCombatAudio';
+import { useScreenMusic } from './hooks/useScreenMusic';
 import { useT } from './i18n/useT';
 
 // Lazy-load screens that aren't on the critical path. Cuts the initial bundle
@@ -28,8 +29,8 @@ const AscensionSelectScreen = lazy(() =>
 const DruidGroveScreen = lazy(() =>
   import('./components/hub/DruidGroveScreen').then((m) => ({ default: m.DruidGroveScreen })),
 );
-const CodexScreen = lazy(() =>
-  import('./components/codex/CodexScreen').then((m) => ({ default: m.CodexScreen })),
+const LibraryScreen = lazy(() =>
+  import('./components/library/LibraryScreen').then((m) => ({ default: m.LibraryScreen })),
 );
 const InventoryScreen = lazy(() =>
   import('./components/inventory/InventoryScreen').then((m) => ({ default: m.InventoryScreen })),
@@ -55,8 +56,8 @@ const UnlockTutorialCard = lazy(() =>
     default: m.UnlockTutorialCard,
   })),
 );
-const IrenicusTaunt = lazy(() =>
-  import('./components/lore/IrenicusTaunt').then((m) => ({ default: m.IrenicusTaunt })),
+const SoulVoice = lazy(() =>
+  import('./components/lore/SoulVoice').then((m) => ({ default: m.SoulVoice })),
 );
 const AchievementToast = lazy(() =>
   import('./components/system/AchievementToast').then((m) => ({
@@ -75,7 +76,7 @@ const SpoilsScreen = lazy(() =>
 
 // Warm the lazy chunks the player is most likely to open next, during browser
 // idle time, so the next navigation hits a warm module cache instead of the
-// ◆ Loading fallback. The specifiers MIRROR the lazy() imports above, so each
+// loading fallback. The specifiers MIRROR the lazy() imports above, so each
 // thunk resolves the very same chunk Suspense will later request. Best-effort:
 // re-fetches dedupe in the module cache and failures are swallowed. DelveScreen
 // is the heavy one (combat + portraits), so warming it from the hub kills the
@@ -85,7 +86,7 @@ const PREFETCH: Partial<Record<string, (() => Promise<unknown>)[]>> = {
   hub: [
     () => import('./components/delve/DelveScreen'),
     () => import('./components/inventory/InventoryScreen'),
-    () => import('./components/codex/CodexScreen'),
+    () => import('./components/library/LibraryScreen'),
   ],
   'ascension-select': [() => import('./components/delve/DelveScreen')],
   delve: [
@@ -99,11 +100,14 @@ function ScreenFallback() {
   const { t } = useT();
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="font-display text-[var(--color-accent-amber)] text-xs uppercase tracking-[0.4em] animate-pulse">
-        ◆ {t('ui.loading')}
-      </div>
+      <p className="section-title animate-pulse">{t('ui.loading')}</p>
     </div>
   );
+}
+
+function ScreenMusic() {
+  useScreenMusic();
+  return null;
 }
 
 function App() {
@@ -135,7 +139,7 @@ function App() {
   useCombatAudio();
 
   // Prefetch the chunks for the screens likely to follow this one, on idle, so
-  // navigation lands on a warm cache instead of the ◆ Loading fallback.
+  // navigation lands on a warm cache instead of the loading fallback.
   useEffect(() => {
     const thunks = PREFETCH[screen];
     if (!thunks) return;
@@ -151,21 +155,12 @@ function App() {
     return () => window.clearTimeout(id);
   }, [screen]);
 
-  // Show the quirks tutorial once: after first death has happened, the taunt
-  // has dismissed, and the tutorial hasn't been shown yet.
-  const showQuirksTutorial =
-    hasReincarnated && !quirksTutorialSeen && !taunt && screen === 'hub';
-
-  // In-delve unlock reveals (chapter unlocks, first-gear) — fire mid-run and
-  // render over whatever screen is up. Held behind any active taunt so two
-  // modals never stack.
-  const pendingUnlock = !taunt ? tutorialQueue[0] : undefined;
-  // Onboarding (delve-count) unlock cards are HUB-ONLY: a descent that crosses a
-  // threshold is parked at the hub until these are dismissed, so they never paint
-  // over the delve. Gate to the hub (like showQuirksTutorial) and hold behind a
-  // taunt or an in-delve card so at most one modal shows.
-  const pendingHubUnlock =
-    !taunt && !pendingUnlock && screen === 'hub' ? hubUnlockQueue[0] : undefined;
+  // Windows wait their turn, so there is never more than one up: a voice, then
+  // whatever just opened mid-run, then (in town) the quirks, then town unlocks.
+  const pendingUnlock = taunt ? undefined : tutorialQueue[0];
+  const calmInTown = !taunt && !pendingUnlock && screen === 'hub';
+  const showQuirksTutorial = calmInTown && hasReincarnated && !quirksTutorialSeen;
+  const pendingHubUnlock = calmInTown && !showQuirksTutorial ? hubUnlockQueue[0] : undefined;
 
   let content;
   switch (screen) {
@@ -194,7 +189,7 @@ function App() {
       content = <SpoilsScreen />;
       break;
     case 'codex':
-      content = <CodexScreen />;
+      content = <LibraryScreen />;
       break;
     case 'inventory':
       content = <InventoryScreen />;
@@ -213,24 +208,19 @@ function App() {
   }
 
   return (
-    <div className="crt-scanlines">
+    <div className="crt-scanlines" data-screen={screen}>
       <Suspense fallback={<ScreenFallback />}>
         {/* Keyed on `screen` so each route change remounts and replays the
-            scene fade — the only thing that gives moving between hub/map/
-            delve/level-up an intentional beat. Opacity-only (see index.css).
-            `pt-12` below `lg` reserves a top safe-area so the fixed Sound/
-            Settings cluster never paints over a screen header on narrow
-            phones/tablets; desktop leaves the corner empty, so no gutter. */}
-        <div
-          key={screen}
-          className={`animate-scene-in${screen === 'title' ? '' : ' pt-12 lg:pt-0'}`}
-        >
+            scene fade. */}
+        <div key={screen} className="animate-scene-in">
           {content}
         </div>
+        {/* In here with the screens: while the next one loads, the last one is still up and hasn't stopped its music yet. */}
+        <ScreenMusic />
       </Suspense>
       {taunt && (
         <Suspense fallback={null}>
-          <IrenicusTaunt
+          <SoulVoice
             speaker={taunt.speaker}
             context={taunt.context}
             seed={taunt.seed}

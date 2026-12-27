@@ -1,5 +1,4 @@
 import type { DelveState, RoomSpec } from '../../types/delve';
-import { t, getLocalized } from '../../i18n';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from './constants';
 import { createRng, randomSeed } from '../dice/rng';
 import { clampAscension, ascensionEliteVariants, ascensionDungeonTwists } from './ascension';
@@ -246,7 +245,16 @@ export interface GodwakeDelveOptions {
    * it. The generator guarantees a selectable alternate at every step.
    */
   elitesEnabled?: boolean;
+  /**
+   * The soul's very first descent: whoever waits in room 1 has {@link FIRST_FIGHT_MULT}
+   * of its usual HP and damage. Nothing past that room changes.
+   */
+  firstLife?: boolean;
 }
+
+/** Sim-tuned (docs/sim-findings/2026-12-overhaul.md): a first-timer who only ever attacks
+ *  loses room 1 about 4% of the time as a Fighter and 1% as a Wizard or Ranger. */
+export const FIRST_FIGHT_MULT = 0.45;
 
 /** A chapter-map column slot. Combat slots draw from the chapter's themed pools. */
 type SlotKind =
@@ -1278,6 +1286,7 @@ interface ChapterContent {
  */
 function buildChapterNodes(
   rng: Rng,
+  moodRng: Rng,
   content: ChapterContent,
   nextEvent: (id: string, chapter: number) => RoomSpec,
   elitesEnabled = true,
@@ -1306,8 +1315,10 @@ function buildChapterNodes(
   // Ascension >= 4. The roll consumes RNG only when twists are live, so low-
   // ascension maps draw the exact same stream they always did.
   const twistsLive = ascensionDungeonTwists(ascension);
-  let shrineI = 0;
-  let restI = 0;
+  // A chapter holds one shrine and one or two rests, so the first one met has to
+  // be drawn: counting from zero left every chapter's second altar unseen.
+  let shrineI = roll(moodRng, 0, content.shrines.length - 1);
+  let restI = roll(moodRng, 0, content.rests.length - 1);
 
   const layers: RoomSpec[][] = plan.map((slots, layer) =>
     slots.map((slot, slotIdx) => {
@@ -1378,38 +1389,38 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
     },
     shrines: [
       {
-        title: 'A Forgotten Altar',
+        title: 'The Forgotten Altar',
         flavorText:
-          'An altar of weathered stone, three sigils flickering as you approach. The labs above never sealed this off — gods bleed through cracks the master cannot find.',
+          'Somebody still lights candles for the gods down here. Say a prayer. One of them might be listening.',
       },
       {
-        title: 'The Cracked Sigil',
+        title: "The Prisoners' Saint",
         flavorText:
-          'A second altar, half-buried in rubble. Someone tried to chisel the sigils out — and someone else, later, deepened them again. The god is still listening.',
+          'The prisoners carved this saint out of the wall with a spoon. It took them years, and some god was watching.',
       },
     ],
     rests: [
       {
-        title: 'A Quiet Alcove',
+        title: 'A Patch of Daylight',
         flavorText:
-          'A side-passage with a broken lantern. The walls are scratched with prayers in a language you almost know.',
+          "There's a hole in the roof, with real sunlight coming through. The guards never look in here, so sit down for a bit.",
       },
       {
-        title: 'A Collapsed Stairwell',
+        title: 'The Fallen Roof',
         flavorText:
-          'A stretch of stair the ceiling came down on, sealing the corridor behind you. For a little while, at least, nothing can follow.',
+          'The roof came down behind you and blocked the passage. Nobody can get at you in here for a while.',
       },
     ],
     shop: {
-      title: 'A Fence in the Dark',
+      title: "The Prisoner's Shop",
       flavorText:
-        "A trembling prisoner the slavers kept as a quartermaster has a stash behind a loose stone — arms stripped from the dead, draughts skimmed from the labs. He wants coin, not company.",
+        'One of the prisoners runs a shop, and the guards take a cut. Everything on the counter belonged to somebody who died here.',
     },
     bossDefId: 'duergar-ilyich',
     boss: {
       title: "Karzok's Hall",
       flavorText:
-        'The duergar slaver waits at the centre of a wide stone hall. He spits on the floor when he sees you. "Another of his pets, are you? Walking. Tch. We\'ll see how long."',
+        'Karzok the slaver is sitting in front of the only stair out. "Another one of his pets," he says. "This one walks."',
       xpReward: 250,
     },
   },
@@ -1424,38 +1435,38 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
     },
     shrines: [
       {
-        title: 'A Curbside Shrine to Pecunia',
+        title: "Pecunia's Shrine",
         flavorText:
-          "A pillar of guilded sandstone, four niches at the base. Stormhaven's merchant queen does not promise gold — only that the scale will tip true. Coins clink at the bottom of the basin.",
+          'Pecunia is the goddess of money, and this is her city. Once in a while, even she gives something away.',
       },
       {
-        title: 'A Plague-Worn Altar to Atlas',
+        title: "Atlas's Corner",
         flavorText:
-          "Even Stormhaven cannot stamp out the Crying God. A cracked stone basin half-hidden in a brick recess — Atlas's red knot scratched in chalk and re-chalked a hundred times. Bandages hang dry on a nail.",
+          "Atlas weeps for everyone in chains, so he isn't popular here. Somebody lights his candles every night all the same.",
       },
     ],
     rests: [
       {
-        title: 'A Festhall Backroom',
+        title: 'The Bronze Lion',
         flavorText:
-          "A back room of the Bronze Lion, its proprietor pretending not to see. A jug of watered wine and a stool by the brazier.",
+          'The innkeeper sees the marks on your wrists and asks no questions. She brings you soup and a chair by the back door.',
       },
       {
-        title: "A Shuttered Notary's Office",
+        title: "The Notary's House",
         flavorText:
-          "A notary's back office with the shutters drawn and the day's warrants still drying on a line. Whoever worked here left in a hurry. The cot in the corner is narrow, but the door bolts from the inside.",
+          'The notary left town in a hurry and forgot to lock up. His bed is narrow, but the door bolts from the inside.',
       },
     ],
     shop: {
-      title: 'A Coin-Lender at the Curb',
+      title: 'The Market Stall',
       flavorText:
-        "A Pecunian coin-lender keeps a folding stall in the colonnade, scales out, ledger open. In Stormhaven everything is for sale and the only sin is a debt unpaid. He weighs your purse before he weighs his words.",
+        'This man buys from the slavers and sells to anyone. He looks at your purse before he looks at you.',
     },
     bossDefId: 'athkatla-magistrate',
     boss: {
-      title: "The Magistrate's Hall",
+      title: "The Magistrate's Court",
       flavorText:
-        "A vaulted chamber, marble underfoot, a high bench at the far end. The Magistrate is already seated. He looks up from a warrant and folds it once. \"You are not on the docket. The exception is easily corrected.\"",
+        'The man who signed your sale is sitting at the bench. "You\'re not on today\'s list," he says, and writes you in.',
       xpReward: 700,
       goldReward: 80,
     },
@@ -1471,38 +1482,38 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
     },
     shrines: [
       {
-        title: 'A Smuggled Shrine to Hecate',
+        title: 'The Hidden Altar',
         flavorText:
-          "Half-hidden behind a moved bookcase in a side-cell — a chalk circle around a star of seven points, and a stub of candle burned by hand-shielding rather than by holder. The Weft is thin in here, but Hecate's silver hand still reaches.",
+          "The patients keep an altar to Hecate, goddess of magic, behind a bookcase. The wardens don't read, so it's safe.",
       },
       {
-        title: "The Crying God's Mark",
+        title: 'The Red Knot',
         flavorText:
-          "A red-knotted bandage hangs on a nail above a cracked basin in a warden's washroom. Someone has been smuggling Atlas's mercy into Glassreach one prayer at a time. The basin is still wet.",
+          'Someone paints the red knot of Atlas, the crying god, on this wall every night. The wardens scrub it off every morning.',
       },
     ],
     rests: [
       {
-        title: 'The Disused Cell-Block',
+        title: 'The Exercise Yard',
         flavorText:
-          "A row of cells the wardens stopped using after the last riot — doors hanging open, straw mouldering on the floors. Quiet enough to sit down.",
+          "Nobody has been out here since the last riot. There's a bench, and you can hear the sea.",
       },
       {
-        title: 'A Water-Stained Observation Gallery',
+        title: 'The Old Garden',
         flavorText:
-          "A gallery the wardens once used to watch the cells below — the glass long since cracked, the floor warped with old flood-water. Nothing watches you here.",
+          "The wardens can't see this corner from the tower. Somebody has hidden half a loaf of bread under the bench.",
       },
     ],
     shop: {
-      title: "A Warden's Confiscations-Locker",
+      title: 'Confiscated Goods',
       flavorText:
-        "A bent warden has left the contraband-locker ajar and himself conveniently elsewhere. Inmates' gear, smuggled draughts, a blade or two the asylum never logged — all of it yours, for the right weight of coin in his pocket.",
+        "A crooked warden sells what they took from the patients. He doesn't give receipts.",
     },
     bossDefId: 'asylum-director',
     boss: {
-      title: "The Director's Chamber",
+      title: "The Director's Office",
       flavorText:
-        "A long vaulted room at the heart of the warden's wing — a desk at the far end with the asylum's ledgers stacked in perfect order, and behind it, in the silver-trim robe and the small round monocle, the man who has been signing the warrants. He does not look surprised. \"You will be still while I work.\"",
+        'These shelves are full of notes on people like you. "Hold still," the Director says, and opens a new page.',
       xpReward: 1100,
       goldReward: 140,
     },
@@ -1518,45 +1529,42 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
     },
     shrines: [
       {
-        title: 'A Deepglow Sigil to Selene',
+        title: 'The Chalk Moon',
         flavorText:
-          "Hidden behind a fallen slab in the lower tunnels — a circle scratched in chalk, a moon-and-sword glyph at its centre. The drow goddess of the dance, the one Arachne's priestesses have a standing kill-order on. The bone-light flickers green here in a way that is not entirely natural.",
+          'Praying to Selene, the moon, is forbidden down here. Somebody drew her in chalk anyway, and the chalk is glowing.',
       },
       {
-        title: "A Surface-Smuggled Altar to Selene",
+        title: "The Slaves' Candle",
         flavorText:
-          "A scrap of silver-moon tapestry pinned to a niche wall, half a candle-stub still warm. Some surface-elf slave from a previous caravan smuggled the moon-mother down here a prayer at a time. The drow priestesses have not yet found this one. The Lady is still listening.",
+          'The slaves have kept one candle lit for the moon for thirty years. The drow have never found it.',
       },
     ],
     rests: [
       {
-        title: 'A Disused Slave-Pen',
+        title: 'The Mushroom Lake',
         flavorText:
-          "A cage-tier the slavers have not stocked this season — the chains hang slack, the straw is old. The deepglow glow is dim enough here that the corridor-watch will not look in.",
+          "The mushrooms give just enough light to see by. The drow don't come to this lake, because the fish bite.",
       },
       {
-        title: 'A Cold Deepglow Hollow',
+        title: 'The Empty Camp',
         flavorText:
-          "A pocket in the rock where the deepglow has guttered out — no glow, no warmth, and for that reason no drow patrol bothers to sweep it. The dark is total and, for once, on your side.",
+          'Slaves used to sleep on this shore. The straw is still here, but nobody comes to count the beds.',
       },
     ],
     shop: {
-      title: "A Surface-Smuggler's Cache",
+      title: "The Smuggler's Stall",
       flavorText:
-        "A duergar smuggler runs surface-goods past the Spider-Queen's tithe-takers and has a tarp of them spread on the stone — steel that doesn't crumble in the deep damp, draughts the priestesses would burn him for. He trades fast and watches the tunnel-mouth the whole time.",
+        'A gray dwarf sells goods from the surface. The priestesses would burn him for it, so he talks fast.',
     },
     bossDefId: 'drow-matron-mother',
     boss: {
-      title: "The Matron Mother's Audience",
+      title: 'The Spider Throne',
       flavorText:
-        "The inner temple of Arachne — black basalt, eight-legged sigils in arterial red along the walls, the air thick with the resin-smoke the priestesses burn for visions. At the centre, on a low throne carved from a single spider's egg-case, the Matron Mother does not rise. \"You are not on the slave-roll. The exception is easily corrected.\"",
+        'The Matron Mother doesn\'t get up. "I can smell the dead god in you," she says. "Arachne will want a taste."',
       xpReward: 1650,
       goldReward: 220,
     },
   },
-  // Ch5 · The Godwake — past the Deepdark, into the dead god of dawns that
-  // could not let anything stay ended. Non-combat flavor authored here; the
-  // chapter5Pools file ships only the encounter pools + threshold flavor.
   {
     chapter: 5,
     prefix: 'c5',
@@ -1568,38 +1576,38 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
     },
     shrines: [
       {
-        title: 'A Reliquary of Borrowed Mornings',
+        title: 'The First Light',
         flavorText:
-          "A niche in the pale stone holds the dawn-god's cast-offs: a phial of the first light there ever was, gone cold and still; a sun-disc worn smooth by ten thousand grasping hands. The relics remember being holy. Press your palm to the cold glass, and for a moment so do you.",
+          "There's a jar on the altar with the world's first sunrise in it. It's gone cold, but it still works.",
       },
       {
-        title: 'The Last Honest Altar',
+        title: 'The Pocket God',
         flavorText:
-          "Some pilgrim who climbed this far before you scratched a true god's sign into the bleached floor — not the dawn that will not end, but one of the small surface gods who let their dead stay dead. The chalk is faint. The mercy in it is not. Kneel, while the kneeling still means something.",
+          'A pilgrim carried a small, kind god up here in his pocket. He left it for whoever came next.',
       },
     ],
     rests: [
       {
-        title: 'A Stair the Light Scoured White',
+        title: 'The Candle Field',
         flavorText:
-          "A flight of steps the dawn has burned bone-pale, the corridor above fallen in behind you. Nothing reborn climbs this way — the cycle does not waste its risen on stairs that go nowhere. Sit. The light here is steady, and for once it asks nothing back.",
+          'Everyone who comes this way lights a candle with their name on it. You find yours three times.',
       },
       {
-        title: 'The Lee of a Toppled Seraph',
+        title: 'The Stone Hand',
         flavorText:
-          "A hollow seraph fell here long enough ago that the light has bleached its armour to bone, and in the long shadow it throws the warmth of you is hidden from the song. For a little while the cycle's choir cannot find the tune of you, and you can close your eyes.",
+          "One of the god's stone hands has fallen here. You can sleep in the palm, out of the light.",
       },
     ],
     shop: {
-      title: "A Pilgrim's Cast-Off Cache",
+      title: 'Lost Property',
       flavorText:
-        "The dawn-god kept the coin and gear of every soul it ever turned and sent back, heaped where the climb steepens. Something that was once a pilgrim and is now only a habit sits the hoard, trading the dead's possessions for coin it has no more use for than they did. It does not haggle. It only counts.",
+        'An old pilgrim sells whatever the dead left behind on the climb. Some of it might have been yours.',
     },
     bossDefId: 'hollow-dawn',
     boss: {
-      title: 'Where the Morning Will Not Break',
+      title: 'Where Morning Stopped',
       flavorText:
-        "The climb ends in a vault of fixed, sourceless dawn — no sun, no horizon, only the first light there ever was, held forever at the instant before it falls. At the centre of it Aurelach waits, luminous and vast and unspeakably tired, and as you cross the threshold it says your name — the one you wore before your first death, the one you do not remember — and adds, almost gently, \"You have come the whole way round again. Be still. Let the morning break on you as it has broken on all the others.\"",
+        'The dying god says your first name, the one you\'ve forgotten. "You again," it says. "Stay. I\'m so tired of mornings."',
       xpReward: 2000,
       goldReward: 280,
     },
@@ -1779,100 +1787,121 @@ const GODWAKE_CHAPTERS: ChapterContent[] = [
  */
 export { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS };
 
+export interface MonsterHome {
+  chapter: number;
+  kind: 'combat' | 'elite' | 'boss';
+}
+
+/** Every ordinary fight a chapter can draw: no elites, no boss. */
+export function normalFights(chapter: number): EncounterEntry[] {
+  const { warmup, earlyMid, mid } = GODWAKE_CHAPTERS[chapter - 1].pools;
+  return [...warmup, ...earlyMid, ...mid];
+}
+
+/**
+ * What a chapter's ordinary fights pay on average, before the enemies' own gold.
+ * A fight started by an event has no pay of its own written down, so it uses this.
+ */
+export function normalFightReward(chapter: number): { goldReward: number; xpReward: number } {
+  const fights = normalFights(chapter);
+  const average = (pay: (fight: EncounterEntry) => number) =>
+    Math.round(fights.reduce((sum, fight) => sum + pay(fight), 0) / fights.length);
+  return { goldReward: average((f) => f.goldReward ?? 0), xpReward: average((f) => f.xpReward) };
+}
+
+/** The first chapter each creature shows up in, and in which kind of room. */
+export function monsterHomes(): Map<string, MonsterHome> {
+  const homes = new Map<string, MonsterHome>();
+  const add = (id: string, home: MonsterHome) => {
+    if (!homes.has(id)) homes.set(id, home);
+  };
+  for (const { chapter, pools, bossDefId } of GODWAKE_CHAPTERS) {
+    add(bossDefId, { chapter, kind: 'boss' });
+    for (const e of normalFights(chapter)) for (const m of e.monsters) add(m.defId, { chapter, kind: 'combat' });
+    for (const e of pools.elite) for (const m of e.monsters) add(m.defId, { chapter, kind: 'elite' });
+  }
+  return homes;
+}
+
+/** The fires between chapters, in order: number N burns after the boss of chapter N. */
 const GODWAKE_CAMPS: RoomFlavor[] = [
   {
-    title: 'A Roadside Fire',
+    title: 'The Roadside Fire',
     flavorText:
-      "Three days south of the Iron Cells the trees thin, and the Trade Road bends towards Sudria. A caravan-merchant has a fire going by the milestone — kettle on, ox unhitched, a tarp pegged out in case the night turns. He looks up without surprise, as if he had been expecting someone walking out of the north on foot and bloody.",
+      "You're out, and the sky is still there. A merchant on his way to Stormhaven makes room for you at his fire.",
   },
   {
-    title: 'A Harbour-Lamp at the Docks',
+    title: 'The Night Pier',
     flavorText:
-      "The Magistrate's hall is hours behind you and the docks of Stormhaven have not yet been told. A harbour-merchant has set a lamp on a coil of rope at the end of the jetty — kettle in his hand, the keel of a smuggler's wherry ticking against the boards beneath. He sees the blood on your sleeve and offers a cup before he offers a name.",
+      "The Magistrate is dead, and nobody has found him yet. A boatman will take you to Glassreach once you've had some tea.",
   },
   {
-    title: 'A Smuggler-Fire in the Deepdark',
+    title: "The Smuggler's Cave",
     flavorText:
-      "Past the Director's wing the Veiled Court keep a service-shaft that drops into the Upperdark. At the first widening, a surface-smuggler has a chemical-fire going in a brass bowl that does not give off smoke. He has been waiting for someone who walked out of Glassreach alive. He has goods to move down. You have a road to walk.",
+      'Your sister is gone. They took her down, toward the drow city. A smuggler shares his fire, and he knows the way.',
   },
   {
-    title: 'A Fire at the Edge of the Light',
+    title: 'The Crack of Dawn',
     flavorText:
-      "The Matron's temple is behind you and the deepglow thins to nothing ahead, where a pale dawn-coloured glow leaks up through the floor of the world. A last camp on the lip of it — a deep-gnome exile who fled the Deepdark and could go no further, a small cold fire that throws no shadow toward the light. He does not ask where you mean to go. He has seen the look before, on the others who climbed past him and did not come back down.",
+      "The Matron is dead. An old gnome keeps a fire by a crack full of daylight. He's never seen anyone come back out of it.",
   },
   {
-    title: 'A Stillness Before the Wheel',
+    title: 'Under the Wheel',
     flavorText:
-      "Aurelach is dead, or as dead as a god of endings can be made, and the dawn it held has gone out. Where the light failed there is one last seam of quiet — no merchant here, only a guttering thing that was a pilgrim once, tending a fire out of habit at the rim of something too large to see the curve of. It pours you a cup with a hand worn nearly smooth. \"Past here the road only goes round,\" it says. \"You will want to be rested when you reach the part that turns.\"",
+      'The dawn has gone out. Behind it turns the wheel that brings you back each time. An old pilgrim has a fire going underneath.',
   },
-  // ─── Chapter 7 seam · the descent below the wheel begins ──────────────────
-  // (Append-only: sibling Ch8/Ch9 lanes add their camp seams after this one.)
   {
-    title: 'The Lip of the Long Descent',
+    title: 'The Flooded Stair',
     flavorText:
-      "The wheel is stopped — broken or refused, it makes no difference now — and where it stood the floor of the world has cracked open onto a stair that goes down, and down, into a dark that smells of cold salt water. Someone keeps a fire at the lip of it: a deep-salvager with a coil of sounding-rope and a lamp shuttered against the damp, who has lowered others into the drowned places below and hauled most of them back up empty. \"There's a library down there,\" she says, not looking at you, paying out rope hand over hand into the black. \"Sunk on purpose, by the one you're going down to find. They drowned it rather than let anyone read it. Whatever you think is waiting at the bottom — it knew you'd come this far. Rest while the lamp holds. The water doesn't care how tired you are.\"",
+      'The wheel has stopped. A stair runs down from it into black water, and a woman with a lamp is fishing for books.',
   },
-  // Ch7→Ch8 seam: up out of the drowned stacks, the water gives way to ash and
-  // the smell of old burning. The last fire before the ashfields. (Sibling Ch9
-  // lane appends its seam after this one — keep-both, do not reorder.)
   {
-    title: 'A Fire Where the Water Ends',
+    title: 'The Last Wet Stone',
     flavorText:
-      "The drowned stacks are behind you and below, and the water gives out all at once — the road lifts clear of the cold black into an air gone dry and bitter, tasting of grit and old burning before you can see what burns. At the last wet stone someone keeps a fire that has no business staying lit, a figure in the rags of a uniform you do not know, warming hands that long ago stopped feeling the warmth. \"You'll hear them before you see them,\" it says, not looking up — \"the drums, and the cadence, and a man who won't be told the war is over. There's a field ahead that has burned for a hundred years and an army on it that was never stood down. Dry off. Sleep if the cold will let you. You go into the ashfall come morning, and there's no morning down there to wake to.\"",
+      'An old soldier is drying his socks where the water ends. He deserted a hundred years ago. He can still hear the drums.',
   },
-  // Ch8→Ch9 seam: past the ashfields the road drops into a fallen palace of
-  // mirrors and masks — the captor's own old court. The last fire before the
-  // hall of liars.
   {
-    title: 'A Fire Among the Broken Mirrors',
+    title: 'The Broken Mirrors',
     flavorText:
-      "The ashfield is behind you and the march has lost your beat, and the road tips down out of the grit into marble — a grand fallen stair, the burnt smell giving way to dust and old perfume and the faint, sourceless sound of music a hundred years stopped. Someone keeps a small fire on a cracked dance-floor, sat among shards of mirror that throw a dozen of your tired faces back at you, a hooded figure who does not turn round and whose reflection, you notice, does not quite match the back of its head. \"You're nearly down to it now,\" it says, watching you in the glass instead of over its shoulder. \"This was the captor's own house, before it was anything else — where it learned to be whatever a room needed, and rule by it. Everything past here will wear a face you trust. None of them mean it. Rest while you still know which face is yours; it's the one thing the Court will try hardest to take, and the only thing you can't climb the rest of the way down without.\"",
+      'Somebody in a hood has lit a fire on the dance floor, among the broken mirrors. The reflection waves at you first.',
   },
-  // Ch9→Ch10 seam: out of the hall of masks the road climbs again, up toward a
-  // burning elven city and the Tree of Life the captor means to drain.
   {
-    title: 'A Fire Beneath the Burning Boughs',
+    title: 'The Burning Trees',
     flavorText:
-      "The last mask is behind you and the music has stopped for good, and the broken stair turns upward — out of the captor's old house and into the open dark under a canopy lit orange from above, where a whole city is burning slow in the crowns of the trees. At the forest's edge a fugitive elf keeps a low fire that throws no light past its own ring, a bow unstrung across its knees because its hands have stopped being steady. \"That was Tor Maladin,\" it says, not taking its eyes from the glow. \"The hidden city. He has it now — charmed its watch, turned its woodland, loosed a dragon in the temple of the tree-father — and he is climbing it to the Tree of Life, to drain what the elves stripped from him and take back his godhood by the root. You can still beat him to the top. Rest. The climb is steep, and everything on it that was ours will try to kill you with our own hands.\"",
+      "An elf sits with his bow across his knees and watches his city burn. The man you're after is up there, climbing the Tree.",
   },
-  // Ch10→Ch11 seam: the Tree is reached too late — the captor drains it and
-  // strikes you down, and you wake falling into his hells. No surface fire here;
-  // a held breath on the threshold of the Pit.
   {
-    title: 'A Breath on the Threshold of the Pit',
+    title: 'The Ledge',
     flavorText:
-      "You reach the Tree of Life with the dragon's blood still on you and you are too late by a held breath — the captor takes the last of its light as you watch, and takes yours with it, and the world tips out from under you into a long red falling. You come to rest on a ledge that is not a place so much as a held idea of one, hung over a pit that breathes. There is no merchant, no kettle; only a guttering soul-light someone left burning, and scratched beside it in a hand that shook: HE BUILT THIS OUT OF YOU. Below, smaller: each trial is a thing you carry — pride, greed, wrath, fear, the killer under your skin — and at the bottom of all of them, him. Breathe. Steady the thing you are before the Pit names it back to you.",
+      'You got to the Tree too late, and he killed you there. You wake on a ledge above the Pit. Somebody has left a light on.',
   },
-  // Ch11→Ch12 seam: the captor is felled in his own hell and the Pit lets you go.
-  // The descent ends; ToB opens with a Slainkin war and a besieged city afire.
   {
-    title: 'A Fire at the Edge of the Burning Siege',
+    title: 'The Hill Above Karthen',
     flavorText:
-      "The captor is dead in the heart of his own hell and the Pit, having no further use for you, spits you back into a world that has moved on without you — and gone to war while it did. The road comes out of the dark onto a ridge above a walled city ringed in fire and giants, and at the ridge a refugee keeps a thin fire among others who fled the same gates. \"You've been gone a long while,\" an old woman says, feeding the flames a broken chair-leg. \"It's the Children now — the dead god's blood, all of us hunted for the divinity in it, and one of them means to make himself whole by murdering every brother and sister he can find. That's Karthen, burning. He's put a fire-giant warlord at its throat — Hargan-Vor, and they say his heart isn't in his body to be reached. You carry the same blood they're dying for. Rest while the wall still holds. After this the road only runs toward the throne.\"",
+      "The Pit has let you go. On a hill above a burning city, some refugees give you what's left of their soup.",
   },
-  // Ch12→Ch13 seam: Karthen relieved, the warlord felled; the hunt narrows to
-  // the last two Slainkin lords before the throne stands open.
   {
-    title: 'A Fire Between the Last Two Doors',
+    title: 'The Fork',
     flavorText:
-      "Hargan-Vor's fire is finally out and Karthen, what's left of it, will stand. The road past the siege forks once and runs down toward two dark doors — a drow enclave sunk under a mountain and a dragon's lair in the deep waste — and between them a Harper agent keeps a watch-fire and a short list, two names left uncrossed. \"Szendra and Korvazel,\" she says, turning a blade over in the firelight. \"The last of the Five strong enough to matter. She's a drow matron with a petrified garden of everyone who came at her before; he's half a dragon and twice as proud. Kill them and there's no one left between you and the throne the dead god left empty — only the one already sitting on it, pretending to be your friend. Rest. You'll want both hands steady for the last two.\"",
+      'A woman from the Quiet Hand is waiting where the road splits. There are two names left on her list: Szendra and Korvazel.',
   },
-  // Ch13→Ch14 seam: the last lords fall and the Threshold opens for the end.
-  // The final fire before the Throne of the Slain God and the betrayer Maevra.
-  // (Append-only — terminal seam; the finale chapter follows, then nothing.)
   {
-    title: 'A Fire in the Threshold',
+    title: 'The Last Fire',
     flavorText:
-      "Szendra is stone among her own statues and Korvazel's pride has cooled at last, and the world thins around you until there is only the small folded plane that has been yours since the first death — your own pocket of the dead god's making, where the road has always come to rest. The fire here needs no keeper; it has been burning the whole way, waiting. Across it sits the only ally who came the whole distance with you, and for the first time will not meet your eye. \"It was her,\" your guide says quietly. \"Maevra — Maevra — the one who gathered the Five and set them killing each other, the one who has been steering you down this road from the start. She means to take all of it, every drop of the god's blood, and wake as the Slain God reborn. There is one door left, and the throne behind it. Rest, if you can. Everything has been for this, and there is no chapter after.\"",
+      'There\'s one door left. "It was Maevra," your sister says across the fire. "She walked us here so she could take the Throne."',
   },
 ];
 
+/** Called with nothing at all, it builds a soul's very first descent. */
 export function createGodwakeDelve(
-  optsOrSeed: number | GodwakeDelveOptions = {},
+  optsOrSeed: number | GodwakeDelveOptions = { firstLife: true },
 ): DelveState {
   const opts: GodwakeDelveOptions =
     typeof optsOrSeed === 'number' ? { seed: optsOrSeed } : optsOrSeed;
-  const rng = createRng(opts.seed ?? randomSeed());
+  const seed = opts.seed ?? randomSeed();
+  const rng = createRng(seed);
+  // Its own stream: which altar or alcove you meet must not shift the map a seed draws.
+  const moodRng = createRng(~seed);
 
   // One delve never repeats a narrative beat: the event picker tracks used
   // templates across every chapter filter (eventsForChapter is cumulative).
@@ -1892,7 +1921,7 @@ export function createGodwakeDelve(
   // it (camp-seam invariant).
   const chapterCount = opts.fullChain ? TOTAL_CHAPTERS : BASE_GAME_CHAPTERS;
   const chapters = GODWAKE_CHAPTERS.slice(0, chapterCount).map((c) =>
-    buildChapterNodes(rng, c, nextEvent, elitesEnabled, ascension),
+    buildChapterNodes(rng, moodRng, c, nextEvent, elitesEnabled, ascension),
   );
   const camps = GODWAKE_CAMPS.slice(0, chapterCount - 1).map((f, i) =>
     campNode(`camp-${i + 1}`, i + 1, f),
@@ -1914,9 +1943,13 @@ export function createGodwakeDelve(
   });
 
   const entry = rooms[0];
+  if (opts.firstLife) {
+    entry.monsters = entry.monsters?.map((m) => ({ ...m, statMult: FIRST_FIGHT_MULT }));
+  }
   return {
     dungeonName: 'Godwake',
     chapterId: 'godwake',
+    seed,
     chapterCount,
     rooms,
     currentRoomIdx: 0,
@@ -1960,23 +1993,4 @@ export function reachableRooms(state: DelveState, room: RoomSpec): RoomSpec[] {
  */
 export function chapterMapNodes(state: DelveState, chapter: number): RoomSpec[] {
   return state.rooms.filter((r) => r.chapter === chapter && r.kind !== 'camp');
-}
-
-/**
- * Breadcrumb label naming a chapter by its number and title, e.g.
- * "Chapter 1 — Karzok's Hall". A chapter's name is the title of its boss room
- * — there is no separate name. Reads as a chapter title rather than a heading
- * ("toward …") so it stays true at the post-boss camp seam too. Falls back to
- * the bare number when the boss node can't be resolved. Shared by the route
- * map and the in-delve room header so every screen names the chapter alike.
- */
-export function chapterLabel(state: DelveState, chapter: number): string {
-  const bossTitle = state.rooms.find(
-    (r) => r.chapter === chapter && r.kind === 'boss',
-  )?.title;
-  if (!bossTitle) return t('scenes.chapterBare', { n: chapter });
-  // The chapter name is its boss room's title; the data lane overlays it in
-  // es/chapters.json keyed by chapter number (field 'name'), English until then.
-  const name = getLocalized('chapters', String(chapter), 'name', bossTitle);
-  return t('scenes.chapter', { n: chapter, name });
 }

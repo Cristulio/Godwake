@@ -1,4 +1,7 @@
-import { Component, type ReactNode, type ErrorInfo } from 'react';
+import { Component, useState, type ReactNode, type ErrorInfo } from 'react';
+import { t } from '../../i18n';
+import { useGameStore } from '../../stores/gameStore';
+import { Button } from '../ui/Button';
 
 interface Props {
   children: ReactNode;
@@ -70,9 +73,9 @@ function clearReloadFlag(): void {
  *    open) is recoverable: auto-reload ONCE to fetch the current build. Guarded
  *    by a sessionStorage flag so it can never loop — a second failure after the
  *    reload falls through to the manual screen.
- *  - Anything else gets the manual "wheel slipped" screen: reload, or wipe save
- *    + reload. We don't know which state is corrupted, so less destructive
- *    recovery isn't safe.
+ *  - Anything else gets the crash screen: reload, copy the details and the save,
+ *    or, after a warning, leave the run (it is saved mid-room, so what broke
+ *    can break again on reload) or delete the game in progress.
  */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, componentStack: null, reloading: false };
@@ -106,87 +109,82 @@ export class ErrorBoundary extends Component<Props, State> {
     }
   }
 
-  reload = () => {
-    window.location.reload();
-  };
-
-  wipeAndReload = () => {
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key?.startsWith('godwake-')) {
-          localStorage.removeItem(key);
-        }
-      }
-    } catch {
-      // ignore — even if wipe fails, reload still tries
-    }
-    window.location.reload();
-  };
-
   render() {
-    if (!this.state.error) return this.props.children;
-
-    // Recoverable stale-chunk failure: a reload is already in flight. Show a calm
-    // in-world beat instead of the alarm screen — the page is about to refresh.
-    if (this.state.reloading) {
+    const { error, reloading, componentStack } = this.state;
+    if (!error) return this.props.children;
+    // The page is about to refresh itself: say so instead of raising the alarm.
+    if (reloading) {
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-2xl mx-auto gap-5 text-center">
-          <div
-            className="font-display text-2xl md:text-3xl text-[var(--color-accent-amber)] uppercase tracking-[0.3em] animate-pulse"
-            style={{ textShadow: '0 0 24px rgba(244,167,66,0.5), 4px 4px 0 rgba(0,0,0,0.9)' }}
-          >
-            ◆ The wheel turns ◆
-          </div>
-          <p className="font-narrative italic text-[var(--color-text-secondary)] text-base leading-relaxed">
-            The world has been remade beneath your feet. Drawing the soul through to
-            the new shape of things…
-          </p>
+        <div className="crash">
+          <h1 className="crash-title animate-pulse">{t('ui.crash.updating')}</h1>
         </div>
       );
     }
-
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-2xl mx-auto gap-6 text-center">
-        <div
-          className="font-display text-3xl md:text-4xl text-[var(--color-accent-blood)] uppercase tracking-[0.3em]"
-          style={{ textShadow: '0 0 24px rgba(200,51,46,0.6), 4px 4px 0 rgba(0,0,0,0.9)' }}
-        >
-          ✗ The Wheel Slipped ✗
-        </div>
-        <p className="font-narrative italic text-[var(--color-text-secondary)] text-base leading-relaxed">
-          Something tore loose between the soul and the flesh. The Grove cannot fix this one
-          itself.
-        </p>
-        <div className="panel-etched border border-[var(--color-border-warm)] p-4 font-mono text-xs text-[var(--color-text-dim)] text-left w-full max-h-48 overflow-auto">
-          <div className="text-[var(--color-accent-blood)] mb-2 font-display uppercase tracking-widest text-[10px]">
-            {this.state.error.name}
-          </div>
-          <div className="break-words">{this.state.error.message}</div>
-          {this.state.componentStack && (
-            <pre className="mt-2 text-[10px] opacity-60 whitespace-pre-wrap">
-              {this.state.componentStack.split('\n').slice(0, 6).join('\n')}
-            </pre>
-          )}
-        </div>
-        <div className="flex gap-3">
-          <button
-            onClick={this.reload}
-            className="btn-chunky border-2 border-[var(--color-border-warm)] bg-[var(--color-bg-panel)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-panel-hover)] px-4 py-2 uppercase tracking-wider text-sm font-bold"
-          >
-            ↻ Reload
-          </button>
-          <button
-            onClick={this.wipeAndReload}
-            className="btn-chunky border-2 border-[var(--color-accent-blood)] bg-[var(--color-accent-deep-blood)] text-[var(--color-text-primary)] hover:bg-[var(--color-accent-blood)] px-4 py-2 uppercase tracking-wider text-sm font-bold"
-          >
-            ⚠ Wipe save + Reload
-          </button>
-        </div>
-        <p className="text-[var(--color-text-muted)] text-[10px] uppercase tracking-widest mt-2 italic">
-          If reload fails twice, wipe — your save is the most likely culprit.
-        </p>
-      </div>
-    );
+    return <CrashScreen error={error} componentStack={componentStack} />;
   }
+}
+
+/** The game in progress. The copies the player made by hand are never touched. */
+const CURRENT_GAME_KEYS = ['godwake-save', 'godwake-save-slot-0'];
+
+function CrashScreen({ error, componentStack }: { error: Error; componentStack: string | null }) {
+  const [copied, setCopied] = useState(false);
+  const [asking, setAsking] = useState<'leave' | 'delete' | null>(null);
+  const ways = useGameStore.getState().delve ? (['leave', 'delete'] as const) : (['delete'] as const);
+  const details = [`${error.name}: ${error.message}`, ...(componentStack ?? '').split('\n').slice(0, 8)].join('\n').trim();
+
+  async function copyAll() {
+    try {
+      const save = localStorage.getItem('godwake-save-slot-0') ?? localStorage.getItem('godwake-save') ?? '';
+      await navigator.clipboard.writeText(`${details}\n\n${save}`);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function giveUp(what: 'leave' | 'delete') {
+    try {
+      if (what === 'leave') useGameStore.getState().abandonDelve();
+      else CURRENT_GAME_KEYS.forEach((key) => localStorage.removeItem(key));
+    } catch {
+      // The reload below still gives them another try.
+    }
+    window.location.reload();
+  }
+
+  return (
+    <div className="crash">
+      <h1 className="crash-title">{t('ui.crash.title')}</h1>
+      <p>{t('ui.crash.text')}</p>
+      <pre className="crash-details">{details}</pre>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button variant="primary" size="lg" clickSound={false} onClick={() => window.location.reload()}>
+          {t('ui.crash.reload')}
+        </Button>
+        <Button size="lg" clickSound={false} onClick={copyAll}>
+          {t(copied ? 'ui.crash.copied' : 'ui.crash.copy')}
+        </Button>
+      </div>
+      {asking ? (
+        <div className="flex flex-col items-center gap-3">
+          <p>{t(`ui.crash.${asking}Ask`)}</p>
+          <div className="flex gap-3">
+            <Button clickSound={false} onClick={() => setAsking(null)}>
+              {t('ui.common.cancel')}
+            </Button>
+            <Button variant="danger" clickSound={false} onClick={() => giveUp(asking)}>
+              {t(`ui.crash.${asking}`)}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        ways.map((way) => (
+          <button key={way} type="button" className="crash-last" onClick={() => setAsking(way)}>
+            {t(`ui.crash.${way}Offer`)}
+          </button>
+        ))
+      )}
+    </div>
+  );
 }

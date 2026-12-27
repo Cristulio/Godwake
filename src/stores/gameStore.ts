@@ -12,13 +12,13 @@ import {
   type CharacterCreationInput,
 } from '../engine/character/defaultCharacter';
 import { type ClassId } from '../schemas/ids';
-import { getClass } from '../content/classes';
+import { listClasses } from '../content/classes';
 import type { RelicSlot } from '../content/legendaries';
 import type { ItemRef } from '../schemas/item';
 import { type UnlockedUpgrades } from '../engine/character/upgrades';
 import { type EquipSlot } from '../engine/character/equip';
 import { useCharacterStore } from './characterStore';
-import { useDelveStore, type LootSummary } from './delveStore';
+import { NOTHING_CARRIED, useDelveStore, type LootSummary } from './delveStore';
 import { useCombatStore } from './combatStore';
 import { useMetaStore, type UpgradePurchaseError } from './metaStore';
 import { useScreenStore, type Screen } from './screenStore';
@@ -27,7 +27,7 @@ import { newlyUnlockedClasses } from '../engine/progression/unlocks';
 import { getTutorial } from '../content/tutorials';
 import { loadDelveFactory } from '../engine/delve/loadDelveFactory';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
-import type { TauntContext, SoulVoiceSpeaker } from '../components/lore/IrenicusTaunt';
+import type { TauntContext, SoulVoiceSpeaker } from '../content/soulVoice';
 
 export type { Screen };
 export {
@@ -53,38 +53,7 @@ export interface SaveSlotMetadata {
   savedAt: string;
   characterName: string;
   characterLevel: number;
-  characterClass: string;
-  location: string;
   chapterCleared: number;
-}
-
-/** Pretty location label for the save-slot UI. */
-function locationLabel(screen: Screen): string {
-  switch (screen) {
-    case 'title':
-      return 'Title';
-    case 'character-creation':
-      return 'Soul-shaping';
-    case 'intro':
-      return 'Soul-bond intro';
-    case 'hub':
-      return 'Wakeford';
-    case 'druid-grove':
-      return 'Druid Grove';
-    case 'codex':
-      return 'Bestiary';
-    case 'inventory':
-      return 'Pack';
-    case 'level-up':
-      return 'Forge of Worlds';
-    case 'delve':
-    case 'spoils':
-      return 'In delve';
-    case 'reincarnation':
-      return 'Between lives';
-    default:
-      return String(screen);
-  }
 }
 
 /** Migrate the legacy single-key save into slot 0. Runs once on module load. */
@@ -126,7 +95,7 @@ interface GameState {
   character: Character | null;
   delve: DelveState | null;
   lastLoot: LootSummary | null;
-  /** Per-shop set of bought stock keys, mirrored from delveStore (session-only). */
+  /** Per-shop set of bought stock keys, mirrored from delveStore. */
   purchasedShopKeys: Record<string, string[]>;
   combat: CombatState | null;
   taunt: {
@@ -413,21 +382,8 @@ function gatherSnapshot(screenOverride?: Screen): PersistedSnapshot {
     highestThroneAscension: meta.highestThroneAscension,
     __metadata: {
       savedAt: new Date().toISOString(),
-      characterName: ch.character?.name ?? '—',
+      characterName: ch.character?.name ?? '',
       characterLevel: ch.character?.level ?? 0,
-      // getClass THROWS on an unknown id; this label runs on EVERY persist write
-      // (partialize), so a corrupt/edited classId must not be able to kill the
-      // autosave. Fall back to the raw id rather than throw — the label is cosmetic.
-      characterClass: ch.character
-        ? (() => {
-            try {
-              return getClass(ch.character.classId).name;
-            } catch {
-              return ch.character.classId;
-            }
-          })()
-        : '—',
-      location: locationLabel(screen.screen),
       chapterCleared: meta.chaptersCleared,
     },
   };
@@ -452,6 +408,19 @@ function isValidCombat(c: CombatState | null | undefined): c is CombatState {
     Array.isArray(c.turnOrder) &&
     c.turnOrder.length > 0 &&
     c.combatants.some((cb) => cb && cb.kind === 'player')
+  );
+}
+
+/** Structural guard: a snapshot whose hero, if it has one, can be rebuilt. */
+function isLoadableState(state: unknown): boolean {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
+  const { character } = state as { character?: Partial<Character> | null };
+  if (character == null) return true;
+  return (
+    typeof character === 'object' &&
+    listClasses().some((c) => c.id === character.classId) &&
+    typeof character.hp?.max === 'number' &&
+    typeof character.baseAbilityScores === 'object'
   );
 }
 
@@ -578,7 +547,8 @@ function scatterSnapshot(s: PersistedSnapshot) {
     }
     restoredDelve = delve;
     restoredCombat = combat;
-    restoredLastLoot = s.lastLoot && typeof s.lastLoot === 'object' ? s.lastLoot : null;
+    restoredLastLoot =
+      restoredScreen === 'spoils' && s.lastLoot && typeof s.lastLoot === 'object' ? s.lastLoot : null;
     restoredShopKeys =
       s.purchasedShopKeys &&
       typeof s.purchasedShopKeys === 'object' &&
@@ -599,6 +569,7 @@ function scatterSnapshot(s: PersistedSnapshot) {
     quirksTutorialSeen: !!s.quirksTutorialSeen,
     newGamePlusFlow: false,
     taunt: null,
+    tauntQueue: [],
     tutorialQueue: [],
     hubUnlockQueue: [],
     pendingDescent: false,
@@ -609,7 +580,10 @@ function scatterSnapshot(s: PersistedSnapshot) {
     delve: restoredDelve,
     lastLoot: restoredLastLoot,
     purchasedShopKeys: restoredShopKeys,
-    pendingSpoilsRoom: null,
+    pendingSpoilsRoom:
+      restoredScreen === 'spoils' && restoredDelve
+        ? restoredDelve.rooms[restoredDelve.currentRoomIdx]
+        : null,
   });
   useCombatStore.setState({ combat: restoredCombat });
   // Resume the exact dice cursor when present (no replay/exploit on the resumed
@@ -624,6 +598,15 @@ function scatterSnapshot(s: PersistedSnapshot) {
   // for current saves; for pre-v10 saves it converts the stripped stat field to
   // the new effect form so equipped relics actually apply.
   useMetaStore.getState().applyRelicLoadout();
+  // The hub never holds a run. One found there was cut short by closing the page
+  // on the ending, on the rebirth, or on a card shown before the descent.
+  if (restoredScreen === 'hub' && restoredDelve) {
+    if (restoredDelve.phase === 'completed' || restoredDelve.phase === 'failed') {
+      useDelveStore.getState().finishDelve();
+    } else {
+      useScreenStore.getState().setScreen('delve');
+    }
+  }
 }
 
 /**
@@ -841,7 +824,7 @@ export const useGameStore = create<GameState>()(
           // it carries across a New Game, reset only by deleting the save.
           const { gameCompleted, ascensionUnlocked, throneCompleted, unlockedAchievements } = prevMeta;
           useCharacterStore.setState({ character: null, saveSeed: seed });
-          useDelveStore.setState({ delve: null });
+          useDelveStore.setState({ delve: null, ...NOTHING_CARRIED });
           useCombatStore.setState({ combat: null });
           prevMeta.resetMeta();
           useMetaStore.setState({ gameCompleted, ascensionUnlocked, throneCompleted, unlockedAchievements });
@@ -1049,12 +1032,10 @@ export const useGameStore = create<GameState>()(
         loadFromSlot: (slot) => {
           const wrapper = readSlotWrapper(slot);
           if (!wrapper) return { ok: false, reason: 'Empty slot.' };
-          // Migrate older slot wrappers in flight so a slot saved on a prior
-          // build loads cleanly on the new build.
-          const migrated =
-            (wrapper.version ?? 1) < SAVE_VERSION
-              ? (migrateV1ToV2({ ...wrapper.state } as unknown as Record<string, unknown>) as unknown as PersistedSnapshot)
-              : wrapper.state;
+          // Always migrate: a build can drop content without raising the version.
+          const migrated = migrateV1ToV2({
+            ...wrapper.state,
+          } as unknown as Record<string, unknown>) as unknown as PersistedSnapshot;
           scatterSnapshot(migrated);
           // A save quit-to-title persists screen='title' — restoring it verbatim
           // makes Continue a visible no-op (owner-hit, 2026-06-12). A loaded soul
@@ -1072,7 +1053,7 @@ export const useGameStore = create<GameState>()(
           }
           if (slot === 0) {
             useCharacterStore.setState({ character: null, saveSeed: null });
-            useDelveStore.setState({ delve: null });
+            useDelveStore.setState({ delve: null, ...NOTHING_CARRIED });
             useCombatStore.setState({ combat: null });
             useMetaStore.getState().resetMeta();
             useScreenStore.setState({
@@ -1106,7 +1087,7 @@ export const useGameStore = create<GameState>()(
             return { ok: false, reason: 'Not valid JSON.' };
           }
           const candidate = parsed as Partial<SlotWrapper>;
-          if (!candidate || typeof candidate !== 'object' || !candidate.state) {
+          if (!candidate || typeof candidate !== 'object' || !isLoadableState(candidate.state)) {
             return { ok: false, reason: 'Missing save payload.' };
           }
           try {
@@ -1130,7 +1111,6 @@ export const useGameStore = create<GameState>()(
     {
       name: slotKey(0),
       storage: createJSONStorage(() => localStorage),
-      // Persist only the long-term snapshot; delve/combat are session-scoped.
       partialize: () => gatherSnapshot() as unknown as GameState,
       version: SAVE_VERSION,
       migrate: (persistedState, version) => {

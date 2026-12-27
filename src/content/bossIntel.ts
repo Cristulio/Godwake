@@ -1,10 +1,11 @@
 import {
   EventTemplateSchema,
   type EventTemplate,
-  type IllustrationCategory,
 } from '../schemas/event';
 import type { Character } from '../types/character';
 import { combatLean } from '../engine/character/combatLean';
+import { getLocalized } from '../i18n';
+import { getMonster } from './monsters';
 import { CHAPTER10_BOSS_INTEL } from '../engine/delve/chapter10Pools';
 import { CHAPTER11_BOSS_INTEL } from '../engine/delve/chapter11Pools';
 import { CHAPTER12_BOSS_INTEL } from '../engine/delve/chapter12Pools';
@@ -12,21 +13,14 @@ import { CHAPTER13_BOSS_INTEL } from '../engine/delve/chapter13Pools';
 import { CHAPTER14_BOSS_INTEL } from '../engine/delve/chapter14Pools';
 
 /**
- * Boss intel cards — the tactical edge a player can ready 1 room before each
- * chapter boss.
+ * Boss intel cards: the room right before each chapter boss, where the player
+ * can prepare for it. Three choices:
+ *   1. Look for a weak spot (free): one small edge in the fight, `weak-spot`.
+ *   2. Study how it fights (gold): both edges and temporary HP, `battle-plan`.
+ *   3. Go straight in (free): no edge, and 10% more gold from that boss.
  *
- * The intel beat is a BG2-style preparatory room (the Twisted Rune door, the
- * approach to Velora's lair). Reading the room no longer dumps a stat sheet —
- * once a boss is memorised, raw numbers are worthless. Instead each choice
- * grants a *combat* edge consumed at the boss fight:
- *   1. Find the weak spot (free)   — `weak-spot`: advantage on your opening strike.
- *   2. Study the approach (coin)   — `battle-plan`: opening strike + advantage on
- *                                     your first save (the held-opener counter) +
- *                                     a chapter-scaled temp-HP gird.
- *   3. Walk past (free)            — no edge, but boss gold drop +10% on this boss.
- *
- * Buff magnitudes are defined here (`bossIntelBuffFor`) and applied at boss
- * combat start in `createCombat`. The intel beat is preparation, not narration.
+ * The texts state what the boss does, with its real save DCs, so they have to
+ * change when the monster does (bossIntel.test.ts compares them).
  */
 export interface BossIntelCard {
   /** Monster def id this card foreshadows. Matches the boss room's monster. */
@@ -35,21 +29,16 @@ export interface BossIntelCard {
   chapter: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
   /** Title shown on the intel event room. */
   roomTitle: string;
-  /** Diegetic flavor text for the intel room — pre-boss BG2/FromSoft tone. */
+  /** Seen before choosing: what the boss is about to do, in somebody else's words. */
   roomFlavor: string;
   /** Resolution text for the free "find the weak spot" choice. */
   weakSpotResolution: string;
-  /** Resolution text for the paid "study the approach" choice. */
+  /** Resolution text for the paid "study the approach" choice: the whole fight, with numbers. */
   battlePlanResolution: string;
-  /** Walk-past resolution text (gods reward the bold). */
+  /** Resolution text for the free "walk past" choice. */
   walkPastResolution: string;
   /** Coin cost of the paid edge. Set via {@link bossIntelCoinCost}: 25 / 60 / 105 / 160. */
   coinCost: number;
-  /**
-   * Optional bespoke illustration override. Unset cards fall back to the
-   * chapter's region illustration (the representative-set default).
-   */
-  illustration?: IllustrationCategory;
 }
 
 /**
@@ -64,146 +53,132 @@ export function bossIntelCoinCost(chapter: BossIntelCard['chapter']): number {
 }
 
 export const BOSS_INTEL_CARDS: BossIntelCard[] = [
-  // ─── Ch1 · Karzok ─────────────────────────────────────────────────────
   {
     bossDefId: 'duergar-ilyich',
     chapter: 1,
-    roomTitle: 'A Duergar Shrine in the Wall',
+    roomTitle: "Karzok's Bunk",
     roomFlavor:
-      "A side-niche carved into the corridor wall — duergar hammers hung crossed above a small mound of bone-meal idols, the meal still loose enough to take a thumbprint. He prays here before each kill, by the look of the worn place on the floor. The smell is iron and old sweat. A scrap of grey hide pinned to the wall reads, in Undercommon, only this: when the iron breaks, the iron does not stop.",
+      'This is where Karzok sleeps. He carved some advice to himself over the bed: "Two hands on the hammer. When it hurts, stop blocking and swing from the top."',
     weakSpotResolution:
-      "You read the shrine the way a tracker reads a footprint. He fights right-handed and guards his off-side late — the iron does not stop, but it starts honest and slow. You will know where to put the first cut.",
+      'The mattress is worn on one side only. He always turns the same way, and it leaves his ribs open.',
     battlePlanResolution:
-      "You read the shrine and then the worn place on the floor, and you map the whole approach. He opens patient, swings two-handed, and only breaks into the rage once the wound is honest. You walk in with the first cut planned and your guard already set for the turn.",
+      "No tricks and nothing to save against, he just hits. Below half health he hits for 2 more and loses 2 AC, and he holds the hammer over his head for a whole turn before every swing. You'll always see it coming.",
     walkPastResolution:
-      "You step past the shrine without breaking stride. Somewhere in the rock the dust shifts as if a god noted the going. The gods reward the bold — Karzok's purse will weigh a touch heavier when it falls.",
+      "You leave his things alone. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(1),
   },
-  // ─── Ch2 · The Magistrate ─────────────────────────────────────────────
   {
     bossDefId: 'athkatla-magistrate',
     chapter: 2,
-    roomTitle: "A Court-Crier's Recess",
+    roomTitle: "The Clerk's Desk",
     roomFlavor:
-      "A side-arch off the main avenue where a court-crier has tacked the day's dockets on a board. Among the warrants is the Magistrate's own sentencing notice for last sevenday — twelve names, twelve crossed-out hands, the ink still glossy on three of them. Beneath the board, scratched into the marble by some defendant's last act before the bench, two crooked letters in Common: STAND STILL.",
+      'The Magistrate\'s clerk hid a letter of complaint under the blotter: "He freezes them first, every time. Then he calls the bailiffs and makes them do the work."',
     weakSpotResolution:
-      'You read the board the way a defendant reads it. He does not raise his voice — he raises his hand, and the cold-silver light comes after. Knowing the gesture is coming, your first blow finds the gap before he can lift it.',
+      "The letter says he clears his throat before the word that freezes people. You'll be moving by then.",
     battlePlanResolution:
-      'You read the board, then the order the names were crossed in. The opener is always the will-clamp; the sentence is read after. You time your guard to the gesture — your mind braced against the clamp — and put your first strike in before it lands.',
+      'He opens with Hold Person: a DC 11 Wisdom save, or you lose up to 2 turns. From round 2 he calls bailiffs, one at a time. Below half health he spends a turn reading your sentence, and it lands on the next one.',
     walkPastResolution:
-      'You leave the docket-board unread and the warrant un-named. The merchant queen counts the bold among her takers — the Magistrate\'s purse will weigh a touch heavier when the sentence reverses.',
+      "You leave the letter where it was. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(2),
   },
-  // ─── Ch3 · The Asylum Director ────────────────────────────────────────
   {
     bossDefId: 'asylum-director',
     chapter: 3,
-    roomTitle: "A Vivisector's Tray",
+    roomTitle: "The Surgeon's Tray",
     roomFlavor:
-      "A side-room the wardens have not stripped yet. A folding table, oilcloth, a tray of implements laid out in a precise hand: clamps, retractors, two blades of unfamiliar length. On the wall, a chart with twelve named subjects in a small clean script, every name crossed through but the freshest two. A glaive of greater reach than the wardens carry leans in the corner — the Director's, by the silver-and-grey trim of the haft. He sharpens it here.",
+      'The Director labels everything. One tray says "to keep them still". The other says "for the mind", and it\'s cleaner, because he saves it for last.',
     weakSpotResolution:
-      'You read the chart the way a subject reads it. He stills the subject first, then works the long blade. Knowing the order, you set your opening blow for the half-beat before the clamp closes.',
+      "There's a cold cup of tea by the trays. His hands shake until he's had it, so he'll be slow to start.",
     battlePlanResolution:
-      "You read the chart and the routine both: the will-clamp first, then the glaive at reach, and a second wind when the work is half-done. You walk in with your mind braced against the clamp and your first strike already aimed at the gap his routine leaves open.",
+      'He opens with Hold Person: a DC 13 Wisdom save, or you lose up to 3 turns. Below half health he hits for 3 more. He breaks your will (DC 13 Wisdom save, or your hits do 3 less damage), and he takes a whole turn to line up a cut into your mind.',
     walkPastResolution:
-      'You leave the tray as you found it and the chart un-named. The Crying God notes the going. The Director\'s strongbox will weigh a touch heavier when the chart breaks.',
+      "You don't touch the trays. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(3),
   },
-  // ─── Ch4 · The Matron Mother ──────────────────────────────────────────
   {
     bossDefId: 'drow-matron-mother',
     chapter: 4,
-    roomTitle: 'A Devotional Antechamber',
+    roomTitle: "The Matron's Prayer Room",
     roomFlavor:
-      "A small antechamber set into the temple corridor — a low basalt slab as an altar, a cup of priestess-cured venom evaporating slow in the air, a thumb-vial of fresh blood crusted around the rim. On the wall in arterial red, the eight-legged sigil of Arachne, and beneath it a litany scratched in drow script: BE STILL FOR THE SPIDER · BE STILL FOR THE PRIESTESS · BE STILL FOR THE TURN OF THE FANG. The stone has been knelt on. The kneel has been deep.",
+      'Two names are painted on the altar, hers and her driderling\'s. A servant scratched a note underneath, very small: "Kill the little one first."',
     weakSpotResolution:
-      "You read the litany the way a sacrifice reads it. The prayer comes first — be still — and the venom-edge after. Knowing the stilling is the opener, you set your first cut to land before she finishes the words.",
+      "She starts every fight with a prayer, and she shuts her eyes for it. That's when you'll move.",
     battlePlanResolution:
-      "You read the litany and the whole devotional pattern: the temple-prayer to still you, the venomed dagger turning on each stroke, the spider-glyph at distance, the second wind halfway down the prayer. You walk in with your mind set against the stilling and your opening strike already aimed past her guard.",
+      'Her prayer paralyzes you: a DC 16 Wisdom save, or you lose up to 3 turns. Then she calls a driderling. While it lives she takes a quarter of the damage, so kill it first. Her venom spoils your aim (DC 14 Constitution save). Below half health she hits for 2 more.',
     walkPastResolution:
-      "You leave the antechamber as you found it and the litany unread. Selene's hidden moon notes the going. The Matron's tribute-purse will weigh a touch heavier when the prayer is broken.",
+      "You leave the altar alone. Beat her with no help and she'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(4),
   },
-  // ─── Ch5 · The Hollow Dawn ────────────────────────────────────────────
   {
     bossDefId: 'hollow-dawn',
     chapter: 5,
-    roomTitle: 'A Reliquary of First Mornings',
+    roomTitle: "The Last Priest's Diary",
     roomFlavor:
-      "A side-shrine off the long climb into the light — a slab of pale stone, and on it the relics the dead god kept of its own dawns: a phial of the first light there ever was, gone still and cold; a sword-form scratched into the stone in a hand that drilled it ten thousand times; a litany in a script older than letters, glowing faint. You can read it anyway, the way you can read a thing in a dream: BE STILL · YOU HAVE RUN THE WHOLE CYCLE · REST NOW · LET THE MORNING BREAK ON YOU AS IT HAS BROKEN ON ALL THE OTHERS. The slab has been knelt at. The kneeling has worn the stone to fit a shape you recognise, with a cold turn in your chest, as your own.",
+      'The last priest up here kept a diary: "He tells me to kneel and I can\'t move. He shows me the end of the world and I can\'t aim. Then he hits me twice."',
     weakSpotResolution:
-      "You read the relics the way one of its turned souls reads them — and you have been one, more times than you have lived. The command comes first, your own forgotten name and then 'be still'; the dawn-blade after. Knowing the prayer is the opener, you set your first cut to land before the morning breaks.",
+      "The diary says he always gives the order first, looking at the horizon. He won't be looking at you.",
     battlePlanResolution:
-      "You read the relics and the whole shape of the climb: the command to still you with the name you wore before your first death, the dawn-blade falling twice where it has fallen on every soul before you, and the long patience that curdles to rage once the wound runs honest. You walk in with your mind set against your own name and your opening strike already aimed past the first light.",
+      'His order paralyzes you: a DC 15 Wisdom save, or you lose up to 2 turns. He calls one seraph to help him. His false mornings frighten you (DC 15 Wisdom save) and spoil your aim. He strikes twice a turn, and for 2 more below half health.',
     walkPastResolution:
-      "You leave the reliquary as you found it and the litany unread. Somewhere far up the climb, a vast and tired thing marks the going, almost glad. The Hollow Dawn's hoard — the coin of every pilgrim it ever turned and sent back — will weigh a touch heavier when the morning finally ends.",
+      "You close the diary. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(5),
   },
-  // ─── Ch6 · The Unmade (Beyond the Godwake) ────────────────────────────
   {
     bossDefId: 'the-unmade',
     chapter: 6,
-    roomTitle: 'A Worn Place on the Rim',
+    roomTitle: 'A Warning on the Rim',
     roomFlavor:
-      "A hand's breadth of the rim where the wheel turns slow enough to read. The thread comes off the axle here and you can see, for once, the pattern of the turning: the long still beat where nothing moves, and then the hand coming round. Scored into the rim by something that climbed this far before you and got no further, two words in a hand worn almost smooth: BE SOMETHING. Below them, where the same hand pressed too hard at the end: the still point does not move — STAND IN IT.",
+      'Somebody who got this far scratched a warning into the wheel: "First it freezes you. Then it puts down a little mote. BREAK THE MOTE."',
     weakSpotResolution:
-      "You read the rim the way a thing reads a millrace it means to walk against. The Unmade does not strike first — it withdraws first, and the unmaking comes in the still beat before the hand. Knowing where the beat falls, your opening blow lands in the gap it leaves while it is not yet looking at you.",
+      'It spends its whole first turn reaching for you. That turn is yours.',
     battlePlanResolution:
-      "You read the whole turning: the unmaking first, in the still beat, to empty you out — then the hand of the wheel, round and round, twice to the stroke — and the moment past half when it stops turning the wheel by habit and turns it by will. You walk into the still centre with your mind braced against the unmaking and your first strike already set for the gap before the hand comes round.",
+      'It takes a turn to wind up, then tries to paralyze you: a DC 18 Wisdom save, or you lose up to 2 turns. It hurts too, for half if you pass. Next it sets down a witness-mote, and while the mote lives the Unmade takes a fifth of the damage. It strikes twice a turn, and for 2 more below half health.',
     walkPastResolution:
-      "You leave the worn place unread and the warning un-heeded. Whatever climbed this far before you scored its last thought into the rim and you step over it without stopping. The thing at the centre marks the going — the bold take the still point on their own terms, and what the wheel sheds for you will weigh a touch heavier when the hand stops.",
+      "You step over the warning. Beat it with no help and it'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(6),
   },
-  // ─── Ch7 · The Drowned Custodian (The Drowned Archive) ─────────────────
-  // (Append-only: sibling Ch8/Ch9 lanes add their cards after this one.)
   {
     bossDefId: 'drowned-custodian',
     chapter: 7,
-    roomTitle: 'A Salvaged Reading-Slate',
+    roomTitle: "A Librarian's Note",
     roomFlavor:
-      "A dry shelf above the waterline where a junior keeper, before it drowned, laid out the one lesson it thought worth saving: a slate, a stub of chalk, and a diagram of the great rotunda scratched in a careful hand. The floodgate-wheel is marked at the centre, and the deep water around it, and a figure rising out of the deep — and beside the figure, underlined three times until the chalk snapped: IT READS YOU FIRST. Below, smaller, where the hand had begun to shake: don't let it find the name. don't be still. the closing comes in twos.",
+      'A librarian left this note before the water reached the shelf: "He\'ll read your name and you won\'t be able to move. When the water pulls back, hold on. If you hurt him, he drinks."',
     weakSpotResolution:
-      "You read the slate the way the keeper meant it to be read. The Custodian does not strike first — it reads first, in the still breath before the hands come round, and the reading empties you. Knowing where that still breath falls, your opening blow lands in the gap it leaves while it is still looking for your name.",
+      "He always starts by looking for your name in his book. It's a long book.",
     battlePlanResolution:
-      "You read the whole drowned routine off the slate: the reading first, to file you under your own forgotten name and still you with it — then the hands of the keeper closing twice to the stroke, like a book put away — and the moment past half when it stops cataloguing you and simply commits to closing you for good. You wade into the deep with your mind braced against your own name and your first strike already set for the gap before the hands come round.",
+      'Hearing your name paralyzes you: a DC 19 Wisdom save, or you lose up to 2 turns. From round 2 he calls drowned acolytes, one at a time. When the water pulls back, a wave lands on his next turn: cold damage, and it pins you (DC 17 Strength save for half and no pin). Below half health he heals himself and hits for 2 more.',
     walkPastResolution:
-      "You leave the slate unread and the keeper's warning un-heeded. Down in the black rotunda something that has filed a thousand readers marks the going, almost glad of the company. The bold take the deep on their own terms — and what the drowned vault sheds for you will weigh a touch heavier when the water finally closes.",
+      "You leave the note on its shelf. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(7),
   },
-  // ─── Ch8 · The Ashen Marshal (The Ashfall March) ──────────────────────
-  // (Append-only: sibling Ch9 lane adds its card after this one.)
   {
     bossDefId: 'ashen-marshal',
     chapter: 8,
-    roomTitle: "A Marshal's Order, Still Pinned",
+    roomTitle: "The Marshal's Map",
     roomFlavor:
-      "A command-post dug into the ash at the edge of the old line — a folding map-table half-melted to slag, a campaign chart pinned to a board the fire warped but did not take. The dispositions are all still marked in a precise hand: the line to hold, the reserve, the order of the march. Every unit on the chart has been crossed through in char but two. Scored into the table's edge by some adjutant's last act before the burning reached him, three words in a soldier's blocky capitals: HE WON'T HALT.",
+      'An officer wrote on this map before he burned: "When he shouts \'Halt!\', you will. When he lifts the horn you\'ve got one turn. And he always keeps two men in reserve."',
     weakSpotResolution:
-      "You read the chart the way an aide-de-camp reads it, and you find the shape of him in it: he opens with the order, never the blade — 'hold the line,' and your own body answers before your mind can. Knowing the command comes first, you set your opening strike for the half-beat before he gives it, while he still expects you to fall in.",
+      'He starts every battle by shouting an order. The sword comes after. You plan to get there before the sword.',
     battlePlanResolution:
-      "You read the whole campaign off the warped board: the order to root you first, drilled so deep it works on a thing that was never a soldier; the cracked horn at his harness that he raises when he means to break your nerve — a long wind-up you will see coming, one full breath to spend hurting him or to put him on the ground before it sounds; and a marshal's economy that never spends one act where two will serve, command and blade in the same breath. And the two units never crossed off the chart: past half, when the old fight reignites in him, he commits the reserve at last — the line answers, and it answers in slag and plate. You walk into the centre of the line with your mind set against the command, your eye on the horn, and your first cut already aimed at the gap his drill leaves open.",
+      'He acts twice a turn. "Halt!" paralyzes you: a DC 18 Wisdom save, or you lose up to 2 turns. A turn after he lifts the horn, the blast hurts and frightens you (DC 18 Wisdom save for half and no fear). Below half health he calls two legionaries, his brand weakens you (DC 18 Constitution save), he hits for 2 more and he loses 2 AC.',
     walkPastResolution:
-      "You leave the command-post unread and the chart un-studied, and step over the adjutant's last warning without stopping. Somewhere down the line a tall burnt shape marks a thing moving through his field and does not yet call it the enemy. The bold take the centre on their own terms — and what the march sheds for you will weigh a touch heavier when the line finally breaks.",
+      "You leave the map pinned to its table. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(8),
   },
-  // ─── Ch9 · The Hollow Pretender (The Court of Masks) ──────────────────
   {
     bossDefId: 'the-hollow-pretender',
     chapter: 9,
-    roomTitle: 'A Discarded Mask in the Antechamber',
+    roomTitle: 'The Crossed-Out Portraits',
     roomFlavor:
-      "An ante-room before the throne, where someone who climbed this far ahead of you stopped to think. On a dressing-table among the dust lies a single mask, set down face-up and never taken up again — and propped behind it, a sheaf of court-portraits, every painted ruler of this hall, each face crossed through in the same shaking hand until the last sheet, which is blank. Scored into the table's edge with a knife-point, four words: THERE IS NO FACE. Below, smaller, where the hand pressed through the wood: it opens by showing you the nothing — don't look in — keep your own name.",
+      'Every portrait in this hall has been crossed out. Someone wrote on the wall between them: "Don\'t look at his real face. Then kill your reflection. He hides behind it."',
     weakSpotResolution:
-      "You read the dressing-table the way the one who left it meant you to. The Pretender does not strike first — it unmasks first, lifting the face to show you the absence behind it, and the absence is the snare. Knowing the empty look is the opener, you set your first cut for the half-beat before the mask comes up, while it still expects you to want to see.",
+      'He always starts by lifting his mask, because he wants you to look. You plan to be busy.',
     battlePlanResolution:
-      "You read the whole hollow routine off the crossed-out portraits: the unmasking first, to fix you with the nothing where a face should be — then the borrowed two-stroke of every dead duellist it ever wore, no rhythm to read because there is no one behind it — and the moment past half when you crack the mask expecting the kill and find nothing under it, and the nothing fights hardest. You walk into the empty hall with your mind braced against the absence and your own name held close, and your first strike already set for the gap before the mask lifts.",
+      'He acts twice a turn. His real face paralyzes you: a DC 20 Wisdom save, or you lose up to 2 turns. Then he calls a mirror double, and while it stands he takes 40% of the damage. A turn after he grabs the edge of his mask, the sight hurts and frightens you (DC 17 Wisdom save for half and no fear). Below half health he hits for 2 more and calls another double.',
     walkPastResolution:
-      "You leave the mask where it lies and the warning unread, and step past the dressing-table without slowing. On the empty throne ahead a courtly shape inclines its head, charmed, as though you have already agreed to something. The bold take the throne-room on their own terms — and what the Court sheds for you will weigh a touch heavier when the last mask finally comes off and there is nothing beneath it after all.",
+      "You leave the wall unread. Beat him with no help and he'll drop 10% more gold.",
     coinCost: bossIntelCoinCost(9),
   },
-  // ─── Ch10-14 · the BG2 endgame (Tor Maladin → the Throne of the Slain God) ──
-  // Authored alongside their pools and folded in here; the chapter union above
-  // is widened to 14 to admit them. Each follows the same 5·ch²+20·ch cost curve.
   CHAPTER10_BOSS_INTEL,
   CHAPTER11_BOSS_INTEL,
   CHAPTER12_BOSS_INTEL,
@@ -232,29 +207,34 @@ export interface BossIntelBuff {
   label: string;
   /** Player-facing one-liner describing the edge. */
   description: string;
-  /** Temp-HP gird applied at boss-combat start (non-stacking with blessings). */
+  /** Temporary HP at the start of the fight (doesn't stack with blessings). */
   tempHp: number;
-  /** Advantage on the opening attack roll against the boss. */
+  /** Advantage on the first attack roll of the fight. */
   firstStrikeAdvantage: boolean;
-  /** Advantage on the first saving throw vs the boss — the held-opener counter. */
+  /** Advantage on the first save of the fight. */
   bracedSave: boolean;
 }
 
-/** Battle-plan gird scales with chapter: 6 / 9 / 12 / 15 / 18 temp HP. */
+/** Battle-plan temporary HP by chapter: 6 / 9 / 12 / 15 / 18. */
 function battlePlanTempHp(chapter: BossIntelCard['chapter']): number {
   return 3 * (chapter + 1);
 }
 
+/** Karzok and Hargan-Vor never ask for a save, so an edge on saves would do nothing against them. */
+function forcesSaves(bossDefId: string): boolean {
+  const { actions, phases = [] } = getMonster(bossDefId);
+  return [...actions, ...phases.flatMap((p) => p.addActions ?? [])].some(
+    (a) => a.kind === 'paralyze' || a.kind === 'debuff',
+  );
+}
+
 /**
- * Resolve the combat edge for a boss + tier. Returns null for an unknown boss
- * (defensive — the room only ever offers cards that exist).
+ * The combat edge for a boss and tier, or null for an unknown boss.
  *
- * Pass the character at runtime (createCombat) to get the lean-appropriate
- * weak-spot (combatLean — class + subclass): lean-martial souls get
- * firstStrikeAdvantage, lean-casters get bracedSave (advantage on the first
- * save vs the boss's opener) since their spells save-for-half or auto-hit
- * and rarely lead with a spell attack roll. A Valor bard or Moon druid keeps
- * the strike; a Radiant paladin gets the brace.
+ * Pass the character to get the weak spot that suits them (combatLean, by class
+ * and subclass): martials get advantage on their first attack, casters on their
+ * first save, because their spells rarely roll to hit. Against a boss that never
+ * asks for a save, casters get the attack too.
  */
 export function bossIntelBuffFor(
   bossDefId: string,
@@ -264,24 +244,29 @@ export function bossIntelBuffFor(
   const card = getBossIntelCard(bossDefId);
   if (!card) return null;
   if (tier === 'weak-spot') {
-    const isCaster = !!c && combatLean(c) === 'caster';
+    const save = !!c && combatLean(c) === 'caster' && forcesSaves(bossDefId);
     return {
       tier,
-      label: 'Weak Spot',
-      description: isCaster
-        ? "You have read the boss's opener — advantage on your first saving throw."
-        : 'Advantage on your opening strike against the boss.',
+      label: getLocalized('bossIntel', tier, 'label', 'Weak Spot'),
+      description: save
+        ? getLocalized('bossIntel', tier, 'save', 'Advantage on your first save.')
+        : getLocalized('bossIntel', tier, 'attack', 'Advantage on your first attack.'),
       tempHp: 0,
-      firstStrikeAdvantage: !isCaster,
-      bracedSave: isCaster,
+      firstStrikeAdvantage: !save,
+      bracedSave: save,
     };
   }
-  const gird = battlePlanTempHp(card.chapter);
+  const tempHp = battlePlanTempHp(card.chapter);
   return {
     tier,
-    label: 'Battle Plan',
-    description: `Advantage on your opening strike and first save vs the boss, plus ${gird} temporary HP.`,
-    tempHp: gird,
+    label: getLocalized('bossIntel', tier, 'label', 'Battle Plan'),
+    description: getLocalized(
+      'bossIntel',
+      tier,
+      'description',
+      'Advantage on your first attack and your first save, and {n} temporary HP.',
+    ).replace('{n}', String(tempHp)),
+    tempHp,
     firstStrikeAdvantage: true,
     bracedSave: true,
   };
@@ -308,12 +293,11 @@ export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
     id: intelEventIdFor(card.bossDefId),
     title: card.roomTitle,
     flavor: card.roomFlavor,
-    illustration: card.illustration,
     choices: [
       {
         id: 'find-weak-spot',
         label: 'Find the weak spot',
-        hint: `Free. Advantage on your opening attack (weapon) or first saving throw (caster).`,
+        hint: 'Advantage on your first attack against the boss, or on your first save if you cast.',
         outcome: {
           resolution: card.weakSpotResolution,
           effects: [
@@ -345,7 +329,7 @@ export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
       {
         id: 'walk-past',
         label: 'Walk past',
-        hint: 'Walk past. The bold take their road and ask no questions.',
+        hint: '+10% gold from the boss.',
         outcome: {
           resolution: card.walkPastResolution,
           effects: [{ kind: 'mark_bold_approach', bossDefId: card.bossDefId }],

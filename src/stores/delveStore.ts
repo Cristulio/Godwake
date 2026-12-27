@@ -31,9 +31,10 @@ import {
   ascensionGoldFindMult,
 } from '../engine/delve/ascension';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
+import { normalFightReward } from '../engine/delve/createDelve';
 import { getItem } from '../content/items';
 import { getCampBoon } from '../content/campBoons';
-import { nextLoreBeat } from '../content/loreBeats';
+import { chapterBeats, nextLoreBeat, type LoreBeat } from '../content/loreBeats';
 import { equippedInventoryIndices, type EquipSlot } from '../engine/character/equip';
 import { sellValue } from '../components/delve/shopStock';
 import { newlyUnlocked, newlyUnlockedByChapter } from '../engine/progression';
@@ -384,15 +385,14 @@ export interface LootSummary {
 
 /**
  * The active run: delve state + the cross-cutting orchestrators that mutate
- * delve, character, combat, screen, and meta together. Session-only — never
- * persisted (delve drops on reload).
+ * delve, character, combat, screen, and meta together. gameStore saves
+ * the run, so a reload resumes it.
  */
 interface DelveStoreState {
   delve: DelveState | null;
   /**
    * Everything the most recent fight dropped — shown on the blocking spoils
-   * screen before the player may advance. Session-only; set on a combat-room
-   * clear, cleared by acceptSpoils. Gathers gold + xp + each rolled item, plus
+   * screen before the player may advance. Set on a combat-room clear, cleared by acceptSpoils. Gathers gold + xp + each rolled item, plus
    * a `bankedLegendary` name when an elite coughs up a relic.
    */
   lastLoot: LootSummary | null;
@@ -408,7 +408,7 @@ interface DelveStoreState {
    * the same delve (the buy-state used to live in component state and reset on
    * unmount, so bought items re-appeared and were re-buyable). Keyed by room id
    * so each shop tracks its own sold-state and a different shop starts fresh;
-   * cleared on every descent since room ids repeat across delves. Session-only.
+   * cleared on every descent since room ids repeat across delves.
    */
   purchasedShopKeys: Record<string, string[]>;
 
@@ -500,29 +500,42 @@ interface DelveStoreState {
   clearLastLoot: () => void;
 }
 
-/**
- * Advance the progressive soul-bond story by at most one beat. Called on every
- * descent (the calm transition) AFTER the delve counter has been bumped, so the
- * milestone read is fresh. Plays the single next in-order, unseen, eligible beat
- * (content/loreBeats.ts), marks it seen, and — for the two reveal beats — flips
- * the named NPC to known so their real name appears from then on. One beat per
- * descent means a returning veteran walks the arc one step at a time, never a
- * wall of text. Own function — additive to the other startDelve descent hooks.
- */
-function playNextLoreBeat(): void {
+/** Play a story beat once: queue it, remember it, and name the speaker if it does. */
+function playBeat(beat: LoreBeat): void {
   const meta = useMetaStore.getState();
-  const beat = nextLoreBeat(meta);
-  if (!beat) return;
-  useScreenStore.getState().playLoreBeat(beat.speaker, beat.context, beat.text);
+  useScreenStore.getState().playLoreBeat(beat.speaker, 'story', beat.text);
   meta.markDialogueBeatSeen(beat.id);
   if (beat.reveals) meta.markNpcKnown(beat.reveals);
 }
 
-export const useDelveStore = create<DelveStoreState>()((set, get) => ({
-  delve: null,
+/**
+ * A chapter just fell: its unheard story beats play, and whoever comments on
+ * every clear (Velnaris up to his own death, Maevra after it) says a repeating
+ * line if none of those beats was theirs. The last boss of a run gets no Maevra,
+ * because there's no road left for her to point down.
+ */
+function speakAtChapterFall(chapter: number, roadGoesOn: boolean): void {
+  const beats = chapterBeats(chapter, roadGoesOn, useMetaStore.getState().seenDialogueBeats);
+  const { showTaunt } = useScreenStore.getState();
+  if (chapter <= BASE_GAME_CHAPTERS && !beats.some((b) => b.speaker === 'irenicus')) {
+    showTaunt('irenicus', 'chapter-clear', chapter);
+  }
+  beats.forEach(playBeat);
+  if (chapter >= BASE_GAME_CHAPTERS && roadGoesOn && !beats.some((b) => b.speaker === 'melissan')) {
+    showTaunt('melissan', 'chapter-clear', chapter);
+  }
+}
+
+/** Spoils and sold racks belong to one run: every start and end of a run clears them. */
+export const NOTHING_CARRIED: Pick<DelveStoreState, 'lastLoot' | 'pendingSpoilsRoom' | 'purchasedShopKeys'> = {
   lastLoot: null,
   pendingSpoilsRoom: null,
   purchasedShopKeys: {},
+};
+
+export const useDelveStore = create<DelveStoreState>()((set, get) => ({
+  delve: null,
+  ...NOTHING_CARRIED,
 
   setDelve: (delve) => set({ delve }),
 
@@ -566,6 +579,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       delveSpellAttackBonus: 0,
       nextAttackAdvantage: false,
       poisonImmuneEncounter: false,
+      blessingsSealed: false,
       damageReductionEncounter: 0,
       attackBonusEncounter: 0,
       damageBonusEncounter: 0,
@@ -574,29 +588,29 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       boldApproachBosses: [],
     };
     const unlocked = meta.unlockedUpgrades;
-    const withUpgrades = applyDelveStartUpgrades(
-      withResetActionEconomy(freshlyDescended),
+    // Quirks first: they write the run's reroll budget that Tyche's Wager adds to.
+    let hero = applyDelveStartUpgrades(
+      applyDelveStartQuirks(withResetActionEconomy(freshlyDescended)),
       unlocked,
     );
-    let withQuirkBudgets = applyDelveStartQuirks(withUpgrades);
 
     // Pilgrim's Step: seed N random blessings at delve start. Done here
     // because the upgrade's apply() is pure and can't reach the active
     // dice roller — this is the natural seam.
     const pilgrimRank = unlocked['pilgrims-step'] ?? 0;
     if (pilgrimRank > 0) {
-      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, withQuirkBudgets);
-      withQuirkBudgets = {
-        ...withQuirkBudgets,
-        blessings: [...withQuirkBudgets.blessings, ...rolled],
+      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, hero);
+      hero = {
+        ...hero,
+        blessings: [...hero.blessings, ...rolled],
       };
     }
 
     // Fresh rack on every descent: room ids repeat across delves, so a stale
     // sold-state would carry one run's purchases onto the next run's shops.
-    set({ delve, purchasedShopKeys: {} });
+    set({ delve, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
-    charSlice.setCharacter(withQuirkBudgets);
+    charSlice.setCharacter(hero);
     // Account-level: every descent is one delve started. Drives the
     // progressive-unlock ladder (engine/progression/unlocks.ts).
     const prevDelveCount = meta.delveCount;
@@ -609,13 +623,11 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // threshold, hold at the hub so the card(s) show BEFORE the delve — the
     // descent resumes into the delve once the last one is dismissed.
     queueUnlockTutorials(prevDelveCount, prevDelveCount + 1);
-    // The descent is the calm beat-trigger moment: drip the next story beat (and
-    // any name reveal it carries) now that the delve counter is current. Fire it
-    // BEFORE the screen flips to the delve, so the beat is already the active
-    // dialogue when DelveScreen mounts — its spawn-on-enter effect holds the first
-    // fight (and the first-combat coach) behind the dialogue until it's dismissed,
-    // instead of the beat painting over a live combat.
-    playNextLoreBeat();
+    // Fire the next story beat BEFORE the screen flips to the delve, so it is
+    // already up when DelveScreen mounts: its spawn-on-enter effect holds the
+    // first fight (and the first-combat coach) until the beat is dismissed.
+    const beat = nextLoreBeat('descent', useMetaStore.getState());
+    if (beat) playBeat(beat);
     const screenStore = useScreenStore.getState();
     if (screenStore.hubUnlockQueue.length > 0) {
       screenStore.holdForHubUnlock();
@@ -626,7 +638,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
 
   advanceRoom: () =>
     set((s) => {
-      if (!s.delve) return s;
+      if (s.delve?.phase !== 'in-room') return s;
       const d = s.delve;
       const cur = d.rooms[d.currentRoomIdx];
       useCombatStore.getState().setCombat(null);
@@ -744,34 +756,45 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const s = get();
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
-    if (!s.delve || !character) return;
-    const isBossRoom = room.kind === 'boss';
-    const isRegularCombat = room.kind === 'combat' || room.kind === 'elite' || isBossRoom;
+    // A room still waiting on its spoils has been paid already.
+    if (!s.delve || !character || s.pendingSpoilsRoom) return;
+    const pick = s.delve.eventPick?.roomId === room.id ? s.delve.eventPick : undefined;
+    // An event's ambush is one more fight of its chapter.
+    const fight: RoomSpec = pick?.ambush
+      ? {
+          ...room,
+          kind: 'combat',
+          ...normalFightReward(room.chapter ?? 1),
+          monsters: pick.ambush.monsterDefIds.map((defId) => ({ defId, count: 1 })),
+        }
+      : room;
+    const isBossRoom = fight.kind === 'boss';
+    const isRegularCombat = fight.kind === 'combat' || fight.kind === 'elite' || isBossRoom;
 
-    let goldGained = 0;
-    let xpGained = 0;
+    const goldBefore = character.goldInPocket;
+    const xpBefore = character.xp ?? 0;
     const droppedItems: LootSummary['items'] = [];
     let bankedLegendaryId: string | undefined;
     let foundSetPieceId: string | undefined;
 
     if (isRegularCombat) {
-      const roomGold = room.goldReward ?? 0;
-      const xpDrop = room.xpReward ?? 0;
+      const roomGold = fight.goldReward ?? 0;
+      const xpDrop = fight.xpReward ?? 0;
       // Per-monster CR-scaled gold drops, on top of any fixed room-level goldReward.
-      const monsterDefIds = (room.monsters ?? []).flatMap((m) =>
+      const monsterDefIds = (fight.monsters ?? []).flatMap((m) =>
         Array.from({ length: m.count }, () => m.defId),
       );
       const mobGold = rollRoomGoldDrops(getActiveRoller(), monsterDefIds);
       let goldDrop = roomGold + mobGold;
       // Boss intel "walk past" reward: +10% gold from that specific boss.
       if (isBossRoom) {
-        const bossDefId = room.monsters?.[0]?.defId;
+        const bossDefId = fight.monsters?.[0]?.defId;
         if (bossDefId && character.boldApproachBosses?.includes(bossDefId)) {
           goldDrop = Math.floor(goldDrop * 1.10);
         }
       }
-      const goldBefore = character.goldInPocket;
-      const xpBefore = character.xp ?? 0;
+      // Gold the event handed over up front is part of this fight's pay.
+      if (pick?.ambush) goldDrop = Math.max(0, goldDrop - pick.goldGained);
       // Skip level-up routing — acceptSpoils handles that after the room advances.
       if (goldDrop || xpDrop) get().addDelveReward(goldDrop, xpDrop, true);
       // Gear drop: a low-chance rolled item from the combat-room clear. Re-read
@@ -779,14 +802,14 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // Rarity is gated by the run's CURRENT chapter inside rollGearDrop (a fresh
       // run starts at greens, epic only deep in) — no cross-run rarity unlock.
       const meta = useMetaStore.getState();
-      const dropRarity: GearRarity | null = rollGearDrop(getActiveRoller(), room.kind, room.chapter ?? 1);
+      const dropRarity: GearRarity | null = rollGearDrop(getActiveRoller(), fight.kind, fight.chapter ?? 1);
       if (dropRarity) {
         const cur = useCharacterStore.getState().character;
         if (cur) {
           const ref = rollItem(getActiveRoller(), {
             rarity: dropRarity,
             classId: cur.classId,
-            depth: room.chapter ?? 1,
+            depth: fight.chapter ?? 1,
           });
           useCharacterStore.getState().setCharacter({
             ...cur,
@@ -799,7 +822,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // Healing-draught drop: a rarer side channel beside the gear roll. The
       // rung pool tiers with the run's chapter (the same CONSUMABLE_CHAPTER_GATE
       // the shops read), so deep clears pay in deep potions.
-      const potionId = rollPotionDrop(getActiveRoller(), room.kind, room.chapter ?? 1);
+      const potionId = rollPotionDrop(getActiveRoller(), fight.kind, fight.chapter ?? 1);
       if (potionId) {
         const cur = useCharacterStore.getState().character;
         if (cur) {
@@ -813,7 +836,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       }
       // Rare legendary relic drop: banked to the collection, not equipped this run.
       // Gate: elite legendary drops are only available once the legendaries feature is unlocked.
-      if (isFeatureUnlocked('legendaries', meta) && rollLegendaryDrop(getActiveRoller(), room.kind)) {
+      if (isFeatureUnlocked('legendaries', meta) && rollLegendaryDrop(getActiveRoller(), fight.kind)) {
         const allowAscendant = ascensionAscendantLoot(s.delve.ascensionLevel ?? 0);
         const bankedId = useMetaStore.getState().grantLegendaryDrop(allowAscendant);
         if (bankedId) bankedLegendaryId = bankedId;
@@ -823,7 +846,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // piece for THIS run. Gated on the sets feature; NG+ runs fold in the
       // exclusive sets. The piece is run-scoped loot (wiped next descent); only the
       // unlock persists, opening the set for purchase in shops.
-      if (isFeatureUnlocked('sets', meta) && rollSetPieceDrop(getActiveRoller(), room.kind)) {
+      if (isFeatureUnlocked('sets', meta) && rollSetPieceDrop(getActiveRoller(), fight.kind)) {
         const allowExclusive = ascensionExclusiveLoot(s.delve.ascensionLevel ?? 0);
         const droppedPieceId = useMetaStore.getState().grantSetPieceDrop(allowExclusive);
         if (droppedPieceId) {
@@ -837,24 +860,29 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           }
         }
       }
-      // Tally actual deltas (quirk multipliers applied by addDelveReward).
-      const after = useCharacterStore.getState().character;
-      goldGained = (after?.goldInPocket ?? character.goldInPocket) - goldBefore;
-      xpGained = (after?.xp ?? character.xp ?? xpBefore) - xpBefore;
       // Achievement counters: a win ending on a single hit point, and elites
       // felled in open battle (the fight path — the toll path never reaches here).
-      if ((after?.hp.current ?? 0) === 1) meta.recordLowHpWin();
-      if (room.kind === 'elite') meta.recordEliteFightWin();
+      if (useCharacterStore.getState().character?.hp.current === 1) meta.recordLowHpWin();
+      if (fight.kind === 'elite') meta.recordEliteFightWin();
     }
+    // Tally actual deltas (quirk multipliers applied by addDelveReward).
+    const after = useCharacterStore.getState().character ?? character;
+    const goldGained = after.goldInPocket - goldBefore;
+    const xpGained = (after.xp ?? xpBefore) - xpBefore;
 
+    // Codex: monsters a boss called in never appear in the room's own list.
+    for (const c of useCombatStore.getState().combat?.combatants ?? []) {
+      const meta = useMetaStore.getState();
+      if (c.kind === 'monster' && !meta.discoveredMonsters.includes(c.instance.defId)) meta.discoverMonster(c.instance.defId);
+    }
     useCombatStore.getState().setCombat(null);
     // Progress-renown: every mob this room held is now dead. Tally them onto the
     // run ledger (computeDelveRenown reads delve.mobsKilled at finish) and surface
     // this fight's slice on the spoils screen.
     const mobsThisRoom = isRegularCombat
-      ? (room.monsters ?? []).reduce((n, m) => n + m.count, 0)
+      ? (fight.monsters ?? []).reduce((n, m) => n + m.count, 0)
       : 0;
-    const fightRenown = roomRenownReward(room);
+    const fightRenown = roomRenownReward(fight);
     // Store the cleared room so acceptSpoils can fire boss taunts / bookkeeping.
     // Always show the spoils screen — the rhythm beat fires even on a 0/0 drop.
     set((cur) => ({
@@ -877,6 +905,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
   acceptSpoils: () => {
     const s = get();
     const room = s.pendingSpoilsRoom;
+    if (!room) return;
     set({ lastLoot: null, pendingSpoilsRoom: null });
 
     get().advanceRoom();
@@ -885,11 +914,12 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // at the transition (not deferred), so it's the active dialogue before the
     // next room mounts — DelveScreen then holds that room's fight behind it.
     const d = get().delve;
-    if (d && d.roomsCleared === 0) {
-      useScreenStore.getState().showTaunt('imoen', 'first-blood');
+    if (d?.roomsCleared === 1 && room.kind !== 'boss') {
+      const beat = nextLoreBeat('first-win', useMetaStore.getState());
+      if (beat) playBeat(beat);
+      else useScreenStore.getState().showTaunt('imoen', 'first-blood');
     }
-    // Velnaris taunts after a boss clear.
-    if (room?.kind === 'boss') {
+    if (room.kind === 'boss') {
       const bossIdx = s.delve?.rooms.findIndex((r) => r.id === room.id) ?? -1;
       const clearedChapter =
         bossIdx >= 0
@@ -903,26 +933,15 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       const prevChapters = useMetaStore.getState().chaptersCleared;
       useMetaStore.getState().recordChapterCleared(clearedChapter);
       queueChapterUnlockTutorials(prevChapters, useMetaStore.getState().chaptersCleared);
-      // Synchronous (was a 1.5s setTimeout that landed the overlay AFTER the next
-      // room loaded): fire it now so it precedes the next room rather than
-      // painting over it. The victory beat already played on the spoils screen.
-      // Velnaris IS the Ch11 boss (BASE_GAME_CHAPTERS) — clearing Ch11 is his
-      // death, so a final line there is fine, but he falls silent after. Through
-      // the Throne-of-the Slain God chapters (Ch12-13) Maevra, the false "kind ally,"
-      // whispers in his place — solicitous, the mask slipping as the Throne
-      // nears. Ch14 is her own death: the Throne finale fires there, no whisper.
-      if (clearedChapter <= BASE_GAME_CHAPTERS) {
-        useScreenStore.getState().showTaunt('irenicus', 'chapter-clear', clearedChapter);
-      } else if (clearedChapter < TOTAL_CHAPTERS) {
-        useScreenStore.getState().showTaunt('melissan', 'chapter-clear', clearedChapter);
-      }
+      // Synchronous, so it holds the next room instead of landing on top of it.
+      speakAtChapterFall(clearedChapter, clearedChapter < (s.delve?.chapterCount ?? TOTAL_CHAPTERS));
       get().creditChapterClearGold(clearedChapter);
     }
     // Chained Godwake delve: Karzok is the Ch1 boss. Flag the kill. The Voice is
     // NOT named here — the antagonist's name stays hidden until the Chapter-10 lore
     // beat (content/loreBeats.ts) reveals it; a Chapter-1 clear is far too early.
     if (
-      room?.kind === 'boss' &&
+      room.kind === 'boss' &&
       room.monsters?.[0]?.defId === 'duergar-ilyich' &&
       s.delve?.chapterId === 'godwake'
     ) {
@@ -1044,7 +1063,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           boldApproachBosses: [],
         };
     charSlice.setCharacter(settled);
-    set({ delve: null });
+    set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
     if (chaptersThisRun > 0) {
@@ -1082,7 +1101,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const s = get();
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
-    if (!s.delve || !character) return;
+    if (!s.delve || s.delve.phase === 'failed' || !character) return;
     // Death turns the wheel — but the run's renown belongs to the soul that
     // WALKED it: settle here with the DYING character (its bane soul-marks
     // boost the payout, per design), bank onto the reincarnated soul, and
@@ -1111,7 +1130,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
         boldApproachBosses: [],
       }),
     );
-    set({ delve: null });
+    set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
   },
@@ -1211,7 +1230,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
             current: nextCharacter.hp.current + bump,
           },
         };
-      } else if (boon.id === 'mantle-of-the-slain') {
+      } else if (boon.id === 'mantle-of-the-slain' || boon.id === 'scar-tissue') {
         const bump = nextCharacter.level;
         nextCharacter = {
           ...nextCharacter,
@@ -1221,7 +1240,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
             current: nextCharacter.hp.current + bump,
           },
         };
-      } else if (boon.id === 'patience-of-ilmater') {
+      } else if (boon.id === 'patience-of-ilmater' || boon.id === 'red-thread') {
         nextCharacter = {
           ...nextCharacter,
           delveStabiliseBonus: (nextCharacter.delveStabiliseBonus ?? 0) + 1,
@@ -1275,7 +1294,9 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
 
   pickEliteChoice: (choice) => {
     const s = get();
-    if (!s.delve || s.delve.eliteEngaged) return;
+    if (s.delve?.phase !== 'in-room' || s.delve.eliteEngaged) return;
+    const room = s.delve.rooms[s.delve.currentRoomIdx];
+    if (room.kind !== 'elite') return;
     if (choice === 'fight') {
       // Engage: the DelveScreen spawn-on-enter effect builds the encounter once
       // this flips. A win rolls the elite-only legendary drop in resolveRoomVictory.
@@ -1286,8 +1307,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // shouldn't pay like winning), then a parting blow (30% of max HP, cannot
     // kill). No fight, no XP, no loot, no relic. Keep the fraction + blow in sync
     // with EliteRoom's displayed numbers.
-    const room = s.delve.rooms[s.delve.currentRoomIdx];
-    const bounty = Math.round((room?.goldReward ?? 0) * 0.5);
+    const bounty = Math.round((room.goldReward ?? 0) * 0.5);
     if (bounty > 0) get().addDelveReward(bounty, 0);
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;

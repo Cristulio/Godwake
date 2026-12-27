@@ -2,6 +2,7 @@ import type { ActiveCondition, ConditionName } from './conditions';
 import type { ActionEconomy, HitPoints } from './character';
 import type { MonsterAction } from '../schemas/monster';
 import type { Size } from '../schemas/ids';
+import type { DamageType } from './damage';
 
 // === enemy-telegraph === Slay-the-Spire-style enemy intent. Each live monster
 // carries the action it will take on its NEXT turn, selected ahead of the
@@ -210,7 +211,10 @@ export interface AttackEvent {
   attackerId?: string;
   /** Monster def id of the attacker, when the attacker is a monster. Lets the postmortem resolve the killer's codex entry directly. */
   attackerDefId?: string;
+  /** Shown in the player's language. */
   weaponName: string;
+  /** The monster action's English name: the key its texts and death counts use. */
+  actionName?: string;
   attackBonus: number;
   natural: number;
   total: number;
@@ -386,6 +390,19 @@ export interface SpellEffectEvent {
   outcome?: 'landed' | 'resisted';
 }
 
+export type DamageTrait = 'weak' | 'resisted' | 'immune';
+
+/** A blow that a creature's weakness, resistance or immunity changed. */
+export interface DamageTraitEvent {
+  /** Goes up by one per event in a fight, so the screen can show only the new ones. */
+  id: number;
+  targetId: string;
+  trait: DamageTrait;
+  damageType: DamageType;
+  from: number;
+  to: number;
+}
+
 export interface CombatState {
   combatants: Combatant[];
   /**
@@ -407,6 +424,8 @@ export interface CombatState {
    */
   logSeq?: number;
   status: CombatStatus;
+  /** The latest blows changed by a weakness, resistance or immunity, oldest first. */
+  damageTraitEvents?: DamageTraitEvent[];
   /** Latest attack roll — populated for dice-roll overlay animation. */
   lastAttack?: AttackEvent;
   /**
@@ -509,12 +528,6 @@ export interface CombatState {
    * shot via playerHasAttacked). Absent means no gloom.
    */
   gloomActive?: boolean;
-  /**
-   * Ascension dungeon twist — Sealed Wards: blessing modifiers are inert this
-   * fight. createCombat skips blessing start effects; playerAttack skips the
-   * blessing first-attack bonus/advantage. Absent means blessings apply.
-   */
-  blessingsSealed?: boolean;
   /**
    * Transient window set only while a boss's CHARGED telegraph special is
    * resolving (monsterAttack sets it true around the wind-up's payoff, then

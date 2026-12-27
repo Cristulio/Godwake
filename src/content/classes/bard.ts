@@ -24,23 +24,22 @@ export const BARD: Class = ClassSchema.parse({
         id: 'spellcasting',
         name: 'Spellcasting',
         description:
-          'You weave magic through music and the spoken word, keyed to your Charisma — a College repertoire of control, mind-rending sound, and a little self-mending, drawn through a small pool of slots. Vicious Mockery answers at will: a withering insult that lances psychic damage, rattles its mark, and grows crueller with you — more dice as the campaigns deepen, and sharper still while your music plays. A long rest refills the well.',
+          'Each spell costs a spell slot, and your slots come back when you rest. Vicious Mockery is free: an insult that hurts and can spoil the next attack.',
         mechanicKey: 'spellcasting',
       },
       {
         id: 'bardic-inspiration',
         name: 'Battle Songs',
         description:
-          'You are never not performing. From your first breath in the fight one Song is always playing — an aura that beats out its power on its own, every round, no urging needed. Turning the music to a different Song is a bonus action and spends one die of your inspiration well (Charisma-many, refreshed each fight; the die itself grows d6 → d8 → d10 → d12 as you do, and every Song rings louder with it). Two tunes open the book: the SONG OF SPITE, a jeering air that gnaws every foe with psychic hurt each round — and the SONG OF STEEL, a fortifying march that dulls every blow that lands on you.',
+          'One song is always playing. Spite does 2 damage to every enemy each round, Steel takes 2 off every hit against you, and changing songs costs a bonus action and 1 Inspiration die.',
         mechanicKey: 'bardic-inspiration',
       },
     ],
     '2': [
       {
         id: 'jack-of-all-trades',
-        name: 'Jack of All Trades',
-        description:
-          'A little of everything sticks. You add half your proficiency bonus to any check you are not already trained in — the breadth that makes you a dangerous generalist whenever the road tests wit, nerve, or a silver tongue.',
+        name: 'Jack of all Trades',
+        description: "Add half your proficiency bonus to ability checks you aren't trained in.",
         mechanicKey: 'jack-of-all-trades',
       },
     ],
@@ -48,8 +47,7 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -57,16 +55,14 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'font-of-inspiration',
         name: 'Font of Inspiration',
-        description:
-          'The well runs deeper and the music rings louder — your song die grows to a d8. Every Song pulses harder for it, and your Vicious Mockery gains a second barb.',
+        description: 'Your songs are stronger: 3 instead of 2. Your song die is now a d8.',
       },
     ],
     '6': [
       {
         id: 'leaden-dirge',
-        name: 'The Leaden Dirge',
-        description:
-          'A third Song joins the book: a dragging, grave-slow march that hangs on enemy limbs like wet rope. While the Dirge plays, every blade raised against you swings heavy and late — their attack rolls suffer for it. Play it when the foes that remain hit hardest.',
+        name: 'Leaden Dirge',
+        description: 'New song: enemies have -2 to hit while it plays (-3 from level 10).',
         mechanicKey: 'leaden-dirge',
       },
     ],
@@ -74,32 +70,28 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '10': [
       {
         id: 'magical-secrets',
-        name: 'Magical Secrets',
-        description:
-          'You steal the deeper workings of the wider art — the repertoire opens past the College’s own, and your song die grows to a d10. The bard who borrows everything answers anything.',
+        name: 'Louder Songs',
+        description: 'Your songs are stronger: 5 instead of 3. Your song die is now a d10.',
       },
     ],
     '12': [
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
       {
         id: 'quickstep-reel',
-        name: 'The Quickstep Reel',
-        description:
-          'A fourth Song joins the book: a whirling reel that puts lightning in your heels. Each round it plays, your first strike comes quickened — the blow rolls with advantage, faster than any guard can settle.',
+        name: 'Quickstep Reel',
+        description: 'New song: while it plays, your first attack each round has advantage.',
         mechanicKey: 'quickstep-reel',
       },
     ],
@@ -107,16 +99,14 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'superior-inspiration',
         name: 'Superior Inspiration',
-        description:
-          'The song never runs dry at the worst moment — your song die grows to a d12, the loudest the music rings. Every aura you play beats at its full depth now.',
+        description: 'Your songs are stronger: 8 instead of 5. Your song die is now a d12.',
       },
     ],
     '16': [
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -124,8 +114,7 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -133,8 +122,7 @@ export const BARD: Class = ClassSchema.parse({
       {
         id: 'peerless-performer',
         name: 'Peerless Performer',
-        description:
-          'You are the song entire — the inspiration well runs two dice deeper than ever, an endless reserve to turn the music and cut the blows that dare interrupt it. The capstone of the College’s long road.',
+        description: '+2 Inspiration dice per fight.',
         mechanicKey: 'peerless-performer',
       },
     ],
@@ -147,36 +135,35 @@ export const BARD: Class = ClassSchema.parse({
     // / +1 INT the summary reads CHA 18, DEX 14, CON 14, WIS 12, INT 11, STR 8.
     abilityScores: { str: 8, dex: 14, con: 14, int: 10, wis: 12, cha: 16 },
     flavorBlurb:
-      'Talks her way past most of it and sings down what’s left. Stands alone where she has to, and is rarely the one who falls.',
+      'You play through the whole fight: one song hurts your enemies, another protects you, and you choose when to change the tune.',
   },
   subclasses: [
     {
       id: 'lore',
       name: 'College of Lore',
-      description:
-        'The true caster — a bard whose music amplifies the working. Best with caster gear (the War Lute, a spell-focus orb, spell-DC affixes); the playing Song hardens every curse and sharpens every nuke, and Cutting Words keeps the squishy support standing.',
+      description: 'The spellcaster: your songs make every spell stronger.',
       bottomLine: {
         archetype: 'Caster',
         levers: [
-          'While your Song plays (it always plays): spell save DC +1, every spell +2 damage, growing to +5.',
-          'Cutting Words: spend an Inspiration die to subtract it from an enemy hit.',
-          'L10: TWO Songs at once, +1 Inspiration die.',
+          '+1 to your spell save DC, and +2 damage on your spells (up to +8).',
+          'Cutting Words: spend an Inspiration die to turn a hit against you into a miss.',
+          'Level 10: two songs at once and +1 Inspiration die.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'cutting-words',
-            name: 'Bard College: College of Lore',
+            name: 'Cutting Words',
             description:
-              'You learn to lance the gap in a foe’s confidence at the worst instant for it. When an enemy’s blow would land, spend a Bardic Inspiration die as a reaction to subtract it from the attack — enough, and the strike whistles past. The squishy caster’s guard, paid for from the same well that turns the music.',
+              'When 1 Inspiration die is enough to turn a hit against you into a miss, you spend it on your own. It uses your reaction.',
             mechanicKey: 'cutting-words',
           },
           {
             id: 'resonant-lore',
             name: 'Resonant Lore',
             description:
-              'Your workings ride the music. While a Song plays — and yours never stops — the save DC of your craft rises by 1 and every spell strikes harder, the song-die’s depth poured into each working. Hold Person, Vicious Mockery, the focused nukes: all of it bites crueller set to music.',
+              '+1 to your spell save DC, and +2 damage on your spells. The damage grows with your songs, up to +8.',
             mechanicKey: 'resonant-lore',
           },
         ],
@@ -184,8 +171,7 @@ export const BARD: Class = ClassSchema.parse({
           {
             id: 'the-duet',
             name: 'The Duet',
-            description:
-              'The music deepens until one throat cannot hold it — TWO Songs play at once now, their auras layered (steel under spite, the dirge under either). The inspiration well also runs one die deeper, more music to turn and more Cutting Words to spend.',
+            description: 'Two songs play at once, and you get +1 Inspiration die per fight.',
             mechanicKey: 'the-duet',
           },
         ],
@@ -194,30 +180,28 @@ export const BARD: Class = ClassSchema.parse({
     {
       id: 'valor',
       name: 'College of Valor',
-      description:
-        'The true martial — a bard who fights in the front rank and lets the music drive the blade. Best with weapon gear (a rapier or finer martial arm, medium armour); every swing under a playing Song carries the song die, the war-song girds you round on round, and you swing twice from L6.',
+      description: 'The fighter of the three: in the front row, weapon in hand, still singing.',
       bottomLine: {
         archetype: 'Striker',
         levers: [
-          'Medium armour, shields, and the full martial weapon rack.',
-          'Every weapon hit adds the song die (d6, growing to d12) — and the song pulses fresh temporary HP each round.',
-          'L6: attack twice per Attack action.',
+          'Wear medium armor, carry a shield and use any weapon.',
+          '+1 song die of damage on every weapon hit (d6, up to d12), and temporary HP each round.',
+          'Level 6: strike twice each time you Attack.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'martial-training',
-            name: 'Bard College: College of Valor',
-            description:
-              'The war-skald’s training: you take up medium armour, shields, and the full martial weapon rack — the front-line kit the caster-bard goes without. You walk into the worst of it now, not around it.',
+            name: 'Martial Training',
+            description: 'You can wear medium armor, carry a shield and use any weapon.',
             mechanicKey: 'martial-training',
           },
           {
             id: 'war-song',
-            name: 'The War-Song',
+            name: 'War Song',
             description:
-              'In your hands every tune is a war-song. While any Song plays, each weapon blow you land carries the song die as extra hurt — no banking, no thought, the music IS the edge. And the war-song guards its singer: every round it pulses fresh temporary vigor into you, the staying power the front rank demands.',
+              '+1 song die of damage on every weapon hit, and 4 temporary HP each round. Both grow with your songs.',
             mechanicKey: 'war-song',
           },
         ],
@@ -225,8 +209,7 @@ export const BARD: Class = ClassSchema.parse({
           {
             id: 'extra-attack',
             name: 'Extra Attack',
-            description:
-              'The blade keeps time with the song — you can attack twice, instead of once, whenever you take the Attack action on your turn.',
+            description: 'Strike twice each time you Attack.',
             mechanicKey: 'extra-attack',
           },
         ],
@@ -234,8 +217,7 @@ export const BARD: Class = ClassSchema.parse({
           {
             id: 'combat-superiority',
             name: 'Battle Magic',
-            description:
-              'Hardened in the front rank, your war-song runs deeper — the inspiration well gains a die, more music to turn as the tide demands.',
+            description: '+1 Inspiration die per fight.',
             mechanicKey: 'combat-superiority',
           },
         ],
@@ -244,23 +226,21 @@ export const BARD: Class = ClassSchema.parse({
     {
       id: 'whispers',
       name: 'College of Whispers',
-      description:
-        'The dread-singer — a bard who unmakes the enemy rather than out-trading it. Best with caster gear (a spell-focus orb, spell-DC affixes): while your Song plays the terror in it sings on its own, and a frightened foe throws its blows wild. You win the deep delve by control — make the room afraid to strike you, then punish the ones too rattled to guard.',
+      description: "Scares enemies until they can't aim straight.",
       bottomLine: {
         archetype: 'Controller',
         levers: [
-          'While your Song plays (it always plays): each round the deadliest foe must save or be frightened — its next blow comes at disadvantage.',
-          'A frightened foe swings wild and wide; you weather the storm it cannot land.',
-          'L10: the dread grips EVERY foe each round, and frightened foes take +4 from all you deal — growing to +5.',
+          'Each round, the enemy with the most HP must pass a Wisdom save or attack with disadvantage and take +2 damage from you (up to +8).',
+          'Level 10: it works on every enemy.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'words-of-terror',
-            name: 'Bard College: College of Whispers',
+            name: 'Words of Terror',
             description:
-              'You learn the tunes beneath the tunes — the dread woven into the music that only the marrow hears. While a Song plays, and yours never stops, the terror sings on its own: each round the deadliest foe still standing must steel itself against your craft or be gripped by fright, and a frightened thing throws its next blow wild. No action, no cost — the horror rides the song you are already playing.',
+              'Each round, the enemy with the most HP must pass a Wisdom save or be frightened: it attacks with disadvantage and takes +2 damage from you. The damage grows with your songs, up to +8.',
             mechanicKey: 'words-of-terror',
           },
         ],
@@ -269,7 +249,7 @@ export const BARD: Class = ClassSchema.parse({
             id: 'mantle-of-dread',
             name: 'Mantle of Dread',
             description:
-              'The dread overflows the one and floods the many — now every foe on the field must steel itself against the terror each round, not just the deadliest. And the fear you sow you reap: a frightened enemy takes your every blow and working the deeper, the rattled guard too slow to keep the edge out. You stand in the eye of a panic of your own making, and cut the shaking crowd apart.',
+              'Your song can frighten every enemy, not just one.',
             mechanicKey: 'mantle-of-dread',
           },
         ],

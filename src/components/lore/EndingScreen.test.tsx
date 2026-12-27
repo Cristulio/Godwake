@@ -10,8 +10,8 @@ vi.mock('../../engine/audio', () => ({
   stopMusic: vi.fn(),
 }));
 
-const THRONE_EYEBROW = t('scenes.ending.throneEyebrow');
-const PIT_EYEBROW = t('scenes.ending.pitEyebrow');
+const THRONE = t('scenes.ending.throneTitle');
+const PIT = t('scenes.ending.pitTitle');
 
 describe('EndingScreen — isThrone resolves off the run chapterCount', () => {
   beforeEach(() => {
@@ -25,8 +25,8 @@ describe('EndingScreen — isThrone resolves off the run chapterCount', () => {
 
     render(<EndingScreen />);
 
-    expect(screen.getByText(THRONE_EYEBROW)).toBeInTheDocument();
-    expect(screen.queryByText(PIT_EYEBROW)).not.toBeInTheDocument();
+    expect(screen.getByText(THRONE)).toBeInTheDocument();
+    expect(screen.queryByText(PIT)).not.toBeInTheDocument();
   });
 
   it('shows the Pit finale for a base run (chapterCount < TOTAL_CHAPTERS)', () => {
@@ -36,7 +36,7 @@ describe('EndingScreen — isThrone resolves off the run chapterCount', () => {
 
     render(<EndingScreen />);
 
-    expect(screen.getByText(PIT_EYEBROW)).toBeInTheDocument();
-    expect(screen.queryByText(THRONE_EYEBROW)).not.toBeInTheDocument();
+    expect(screen.getByText(PIT)).toBeInTheDocument();
+    expect(screen.queryByText(THRONE)).not.toBeInTheDocument();
   });
 });

@@ -8,7 +8,7 @@ import type {
 } from '../../../types/combat';
 import { getSpell } from '../../../content/spells';
 import { getMonster } from '../../../content/monsters';
-import { applyDamage, evaluateCombatEnd as evaluateCombatEndShared } from '../attack';
+import { applyDamage, evaluateCombatEnd as evaluateCombatEndShared, type TypedDamage } from '../attack';
 import { abilityModifier } from '../../../types/abilities';
 import {
   characterHasMechanic,
@@ -21,6 +21,7 @@ import { characterBlessingMods } from '../../character/blessings';
 import { characterAffixMods } from '../../items/affixMods';
 import { APOTHEOSIS_BONUS_DAMAGE, isAscendant } from '../apotheosis';
 import { bardLoreAmpDamage, bardLoreAmpDc } from '../bard';
+import type { DamageType } from '../../../types/damage';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchSpellSlots } from '../types';
 import { attachCombatVfx, attachCombatVfxBatch, type BatchVfxEntry } from '../vfx';
@@ -93,14 +94,12 @@ export function spellSaveDC(character: Readonly<Character>): number {
 
 /**
  * Evocation Empowered Evocation (L10): every damaging spell lands for an extra
- * +⌊level/2⌋. Folded into {@link spellDamageBonus} so every handler that reads
+ * +level. Folded into {@link spellDamageBonus} so every handler that reads
  * the shared rider picks it up; the two AoE blasts that bypass spellDamageBonus
  * (Fireball, Lightning Bolt) add it explicitly in their own handlers.
  */
 export function empoweredEvocationBonus(character: Readonly<Character>): number {
-  return characterHasMechanic(character as Character, 'empowered-evocation')
-    ? Math.floor(character.level / 2)
-    : 0;
+  return characterHasMechanic(character as Character, 'empowered-evocation') ? character.level : 0;
 }
 
 /** Necromancy — Grim Harvest (L3): heal a % of the damage your spells deal. */
@@ -123,7 +122,7 @@ export function necromancyLifestealPct(character: Readonly<Character>): number {
 }
 
 /**
- * Druid Circle of the Tempest — spell save DC bonus: +1 at the L2 circle pick
+ * Druid Circle of the Tempest — spell save DC bonus: +1 at L6
  * (`circle-of-the-tempest`), +1 again at L10 (`eye-of-the-storm`), +2 in all.
  * Folded into {@link spellSaveDC}, mirroring the bard's Lore amp.
  */
@@ -136,15 +135,13 @@ export function tempestCircleDcBonus(character: Readonly<Character>): number {
 }
 
 /**
- * Druid Circle of the Tempest — Gathering Storm (L6): every damaging spell lands
- * for an extra +⌊level/2⌋, the caster-fork mirror of Empowered Evocation. Folded
+ * Druid Circle of the Tempest — Gathering Storm (L2): every damaging spell lands
+ * for an extra +level, the caster-fork mirror of Empowered Evocation. Folded
  * into {@link spellDamageBonus} so every handler reading the shared rider picks
  * it up (the druid's damaging workings all route through it).
  */
 export function gatheringStormBonus(character: Readonly<Character>): number {
-  return characterHasMechanic(character as Character, 'gathering-storm')
-    ? Math.floor(character.level / 2)
-    : 0;
+  return characterHasMechanic(character as Character, 'gathering-storm') ? character.level : 0;
 }
 
 export function spellDamageBonus(character: Readonly<Character>): number {
@@ -157,7 +154,7 @@ export function spellDamageBonus(character: Readonly<Character>): number {
     blessingBonus +
     ascendantBonus +
     empoweredEvocationBonus(character) +
-    // Druid Circle of the Tempest — Gathering Storm (L6): +⌊level/2⌋ on every
+    // Druid Circle of the Tempest — Gathering Storm (L2): +level on every
     // damaging working, the caster-fork mirror of Empowered Evocation.
     gatheringStormBonus(character) +
     // Bard College of Lore — Resonant Lore: the playing song amplifies every
@@ -216,6 +213,13 @@ export function spellElement(spellId: string): SpellElement | undefined {
   return dt && SPELL_ELEMENTS.has(dt) ? (dt as SpellElement) : undefined;
 }
 
+/** The damage of a spell, typed by its own content entry. */
+export function spellDamage(spellId: string, amount: number): TypedDamage[] {
+  const type = getSpell(spellId).damageType;
+  if (!type) throw new Error(`Spell ${spellId} deals damage without a damageType`);
+  return [{ amount, type }];
+}
+
 /**
  * Returns the count of slots available at level n, treating undefined as 0.
  */
@@ -251,6 +255,9 @@ export function firstLiveMonsterId(state: CombatState): string | undefined {
   return undefined;
 }
 
+/** Why a spell can't be cast right now. */
+export type SpellBlock = 'unknown' | 'action' | 'bonus' | 'reaction' | 'slot';
+
 /**
  * Whether the player can cast this spell right now (slot available, action open).
  * Returns reason on failure for UI tooltips.
@@ -258,24 +265,24 @@ export function firstLiveMonsterId(state: CombatState): string | undefined {
 export function canCastSpell(
   character: Readonly<Character>,
   spellId: string,
-): { ok: true } | { ok: false; reason: string } {
+): { ok: true } | { ok: false; reason: SpellBlock } {
   const known = character.resources.knownSpells ?? [];
-  if (!known.includes(spellId)) return { ok: false, reason: 'Spell not prepared.' };
+  if (!known.includes(spellId)) return { ok: false, reason: 'unknown' };
   const spell = getSpell(spellId);
   if (spell.castTime === 'bonus') {
     if (character.actionEconomy.bonusActionUsed) {
-      return { ok: false, reason: 'Bonus action already used.' };
+      return { ok: false, reason: 'bonus' };
     }
   } else if (spell.effectKey === 'shield') {
     if (character.actionEconomy.reactionUsed) {
-      return { ok: false, reason: 'Reaction already used.' };
+      return { ok: false, reason: 'reaction' };
     }
   } else if (character.actionEconomy.actionUsed) {
-    return { ok: false, reason: 'Action already used.' };
+    return { ok: false, reason: 'action' };
   }
   if (spell.level === 0) return { ok: true };
   const lvl = spell.level as SpellSlotLevel;
-  if (slotsAt(character, lvl) <= 0) return { ok: false, reason: `No level-${lvl} slot remaining.` };
+  if (slotsAt(character, lvl) <= 0) return { ok: false, reason: 'slot' };
   return { ok: true };
 }
 
@@ -313,7 +320,7 @@ export function applyAreaSaveForHalf(
   state: CombatState,
   character: Character,
   monsters: readonly MonsterCombatant[],
-  opts: { roller: DiceRoller; fullDmg: number; dc: number; damageType: string },
+  opts: { roller: DiceRoller; fullDmg: number; dc: number; damageType: DamageType },
 ): { state: CombatState; character: Character } {
   const { roller, fullDmg, dc, damageType } = opts;
   let nextState = state;
@@ -345,7 +352,7 @@ export function applyAreaSaveForHalf(
         result: success ? t('combat.f.successHalf') : t('combat.f.failFull'),
       }),
     });
-    const damaged = applyDamage(nextState, m.id, dmg, nextCharacter);
+    const damaged = applyDamage(nextState, m.id, [{ amount: dmg, type: damageType }], nextCharacter);
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -353,9 +360,9 @@ export function applyAreaSaveForHalf(
       kind: 'damage',
       text: t('combat.log.takesDamage', {
         name: m.instance.displayName,
-        dmg,
-        type: t(`combat.dmg.${damageType}`),
-      }),
+        dmg: damaged.landed,
+        type: t(`combat.dmgOf.${damageType}`),
+      }) + damaged.note,
     });
   }
 

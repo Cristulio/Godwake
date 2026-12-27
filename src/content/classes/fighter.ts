@@ -15,22 +15,21 @@ export const FIGHTER: Class = ClassSchema.parse({
     '1': [
       {
         id: 'fighting-style-defense',
-        name: 'Fighting Style: Defense',
-        description: 'While wearing armor, you gain a +1 bonus to AC.',
+        name: 'Defense Style',
+        description: '+1 AC while you wear armor.',
         mechanicKey: 'fighting-style-defense',
       },
       {
         id: 'second-wind',
         name: 'Second Wind',
-        description:
-          'On your turn, you can use a bonus action to regain hit points equal to 1d10 + your fighter level. Refreshes at the start of every combat encounter.',
+        description: 'Bonus action: heal 2d10 + your level. Once per fight.',
         mechanicKey: 'second-wind',
       },
       {
         id: 'power-attack',
         name: 'Power Attack',
         description:
-          'Your Resolve — three points of grit that refresh each fight, spent at most one a turn on the blows that matter. Power Attack is the offense: set your feet and swing heavy, and every strike this turn bites deeper. Costs 2 Resolve and your bonus action — heave the heavy swing or steady yourself, not both.',
+          '+2 to hit and +2 damage on every strike this turn. Costs 2 Resolve and your bonus action; you start each fight with 3 Resolve.',
         mechanicKey: 'martial-offense',
       },
     ],
@@ -38,15 +37,14 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'action-surge',
         name: 'Action Surge',
-        description:
-          'On your turn, you can take one additional action. Once per short or long rest.',
+        description: 'Take one more action this turn. Once per rest.',
         mechanicKey: 'action-surge',
       },
       {
         id: 'brace',
         name: 'Brace',
         description:
-          'Read the incoming blow and set your guard against it — shield, blade, or braced haft. Spend 1 Resolve and your bonus action; the next hit you take is blunted by 4 plus half your level. Hold it for the swing you can see coming.',
+          'The next hit you take does 4 + half your level less damage. Costs 1 Resolve and your bonus action.',
         mechanicKey: 'martial-defense',
       },
     ],
@@ -55,7 +53,7 @@ export const FIGHTER: Class = ClassSchema.parse({
         id: 'shield-bash',
         name: 'Shield Bash',
         description:
-          'Slam a foe mid-wind-up — shield boss, sword pommel, or staff-butt, whatever your off-hand holds. Spend 2 Resolve to arm a staggering strike — the next hit knocks the target down and costs it its next turn. (Dual-wielding, it reads as a Pommel Strike — same stagger.) Save it for the blow you least want answered.',
+          'Your next hit this turn makes its target lose a turn. Costs 2 Resolve, and a miss wastes it.',
         mechanicKey: 'martial-disrupt',
       },
     ],
@@ -63,8 +61,7 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -72,8 +69,7 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'extra-attack',
         name: 'Extra Attack',
-        description:
-          'You can attack twice, instead of once, whenever you take the Attack action on your turn.',
+        description: 'Strike twice each time you Attack.',
         mechanicKey: 'extra-attack',
       },
     ],
@@ -81,8 +77,7 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'asi-6',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -90,8 +85,7 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -99,26 +93,23 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'weapon-mastery',
         name: 'Weapon Mastery',
-        description:
-          'Years on the line sharpen every motion — your weapon attacks gain +1 damage, added to everything else you swing.',
+        description: '+1 damage on every weapon hit.',
         mechanicKey: 'weapon-mastery',
       },
     ],
     '11': [
       {
-        id: 'extra-attack-2',
-        name: 'Relentless Assault',
-        description:
-          'Your Attack action now strikes three times instead of twice. The pressure never lets up.',
-        mechanicKey: 'extra-attack-2',
+        id: 'improved-action-surge',
+        name: 'Improved Surge',
+        description: 'Use Action Surge twice per rest instead of once.',
+        mechanicKey: 'improved-action-surge',
       },
     ],
     '12': [
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -126,8 +117,7 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'asi-14',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each. A soldier\'s extra dedication to the craft.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -135,36 +125,24 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
-      },
-    ],
-    '17': [
-      {
-        id: 'improved-action-surge',
-        name: 'Improved Action Surge',
-        description:
-          'Your second wind of momentum runs deeper — you can call on Action Surge twice per combat instead of once.',
-        mechanicKey: 'improved-action-surge',
       },
     ],
     '19': [
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '20': [
       {
-        id: 'extra-attack-3',
-        name: 'Unstoppable',
-        description:
-          'The pinnacle of the soldier\'s craft: your Attack action strikes four times. Few things on two legs survive a full turn of it.',
-        mechanicKey: 'extra-attack-3',
+        id: 'extra-attack-2',
+        name: 'Relentless Assault',
+        description: 'Strike three times each time you Attack.',
+        mechanicKey: 'extra-attack-2',
       },
     ],
   },
@@ -174,29 +152,26 @@ export const FIGHTER: Class = ClassSchema.parse({
     // Standard array (15/14/13/12/10/8) tilted into STR/CON. With Human's
     // +1-across the table reads 16/15/14/13/11/9 in the summary.
     abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
-    flavorBlurb:
-      'A blunt instrument with a sword arm. Walks at the front, takes the first hit, lives to grumble about it.',
+    flavorBlurb: "You stand in front, take the hits and hit back, and it's hard to get it wrong.",
   },
   subclasses: [
     {
       id: 'champion',
       name: 'Champion',
-      description:
-        'Raw physical power honed to deadly perfection. Best with crit-range and big-die weapon gear that turns a widened crit window into reliable spikes.',
+      description: 'No tricks, just more crits. Big weapons make each one count.',
       bottomLine: {
         archetype: 'Striker',
         levers: [
-          'Crits land on 19–20.',
-          'L10: crits land on 18–20.',
+          'Crits land on 19-20 instead of 20.',
+          'Level 10: crits land on 18-20.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'improved-critical',
-            name: 'Martial Archetype: Champion',
-            description:
-              'Your weapon attacks score a critical hit on a roll of 19 or 20. Rewards crit-range and large-die weapons — every point of crit chance is worth more.',
+            name: 'Improved Critical',
+            description: 'Your weapon attacks crit on 19-20.',
             mechanicKey: 'improved-critical',
           },
         ],
@@ -204,8 +179,7 @@ export const FIGHTER: Class = ClassSchema.parse({
           {
             id: 'superior-critical',
             name: 'Superior Critical',
-            description:
-              'The killing eye opens wider still — your weapon attacks now score a critical hit on a roll of 18, 19, or 20. With a big-die weapon and any crit-range gear, the spikes come often enough to plan around.',
+            description: 'Your weapon attacks crit on 18-20.',
             mechanicKey: 'superior-critical',
           },
         ],
@@ -214,30 +188,29 @@ export const FIGHTER: Class = ClassSchema.parse({
     {
       id: 'battle-master',
       name: 'Battle Master',
-      description:
-        'A student of maneuvers who opens fights with a measured, crippling strike. Best with on-hit and effect gear that compounds the wounds you start.',
+      description: 'Opens each fight with a deep cut and keeps a blade in each hand.',
       bottomLine: {
         archetype: 'Two-Blades',
         levers: [
-          'Once per combat, your first hit adds your weapon dice + a bleed (3 damage a turn, 3 turns).',
-          'A light blade may ride the shield hand — every Attack is followed by an off-hand swing.',
-          'L10: +1 Resolve, recovered every round early in the fight.',
+          'If your first attack of a fight hits, it deals its weapon dice twice and 3 bleed damage a turn for 3 turns.',
+          'A light weapon in your off hand adds one strike each time you Attack.',
+          'Level 10: 4 Resolve instead of 3, and it comes back sooner.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'battle-master',
-            name: 'Martial Archetype: Battle Master',
+            name: 'Opening Maneuver',
             description:
-              'Once per combat, your first hit becomes a precise maneuver: bonus damage equal to your weapon dice and a bleeding wound (3 damage each turn for 3 turns). Rewards on-hit and bleed gear that builds on the opening cut.',
+              'If your first attack of a fight hits, it deals its weapon dice twice and 3 bleed damage a turn for 3 turns.',
             mechanicKey: 'battle-master',
           },
           {
             id: 'paired-steel',
             name: 'Paired Steel',
             description:
-              'You drill the second blade until it answers on its own. Your off-hand may carry a light weapon in a shield’s place; each turn your first strike is followed by a measured off-hand cut — its own attack roll, the weapon’s die plus your ability modifier, half its gear’s edge. The wall you give up answers in steel.',
+              'Hold a light weapon in your off hand and it adds one strike each time you Attack, with half its gear bonuses. You get a dagger to start.',
             mechanicKey: 'dual-wielder',
           },
         ],
@@ -245,8 +218,7 @@ export const FIGHTER: Class = ClassSchema.parse({
           {
             id: 'tactical-reserve',
             name: 'Tactical Reserve',
-            description:
-              'A deeper well of discipline: your Resolve pool grows by one, and you recover a point every round through the opening of a fight, not just every other round. More maneuvers, banked earlier, with less waiting between them.',
+            description: '+1 Resolve (4 in all), and you also get 1 back on round 2.',
             mechanicKey: 'tactical-reserve',
           },
         ],
@@ -255,22 +227,20 @@ export const FIGHTER: Class = ClassSchema.parse({
     {
       id: 'defender',
       name: 'Defender',
-      description:
-        'A bulwark who braces for the first blow of every fight. Best with high-HP, tank gear that deepens the cushion he walks in with.',
+      description: 'Takes the first blows of every fight without losing HP.',
       bottomLine: {
         archetype: 'Tank',
         levers: [
-          'Start every combat with 3 + level temporary HP.',
-          'L10: the first drop below half HP grants temporary HP equal to your level.',
+          'Start every fight with 3 + your level in temporary HP.',
+          'Level 10: the first time you drop below half HP, gain temporary HP equal to your level.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'defender',
-            name: 'Martial Archetype: Defender',
-            description:
-              'You brace behind armour and shield: at the start of each combat you gain temporary hit points equal to 3 + your level, soaking damage before your own. Rewards max-HP and tank gear that wants a deeper cushion to work behind.',
+            name: 'Iron Guard',
+            description: 'Start every fight with 3 + your level in temporary HP.',
             mechanicKey: 'defender',
           },
         ],
@@ -279,7 +249,7 @@ export const FIGHTER: Class = ClassSchema.parse({
             id: 'hold-the-wall',
             name: 'Hold the Wall',
             description:
-              'When the line bends, you set it. The first time you drop below half your hit points in a fight, you find a second wind of grit — temporary hit points equal to your level, soaking the blows that were about to land on bare flesh.',
+              'The first time you drop below half HP in a fight, gain temporary HP equal to your level.',
             mechanicKey: 'hold-the-wall',
           },
         ],

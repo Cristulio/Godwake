@@ -33,9 +33,7 @@ describe('LevelUpScreen — skills removed', () => {
   it('renders no skill-proficiency picker at an ASI level', () => {
     useGameStore.setState({ character: fighterAtAsi(LOW) });
     render(<LevelUpScreen />);
-    // The ASI panel is present (its point-spend copy is unique to the panel)…
-    expect(screen.getByText(/costs 2 per point/i)).toBeInTheDocument();
-    // …but the old skill-proficiency picker is gone.
+    expect(screen.getByText(/each step costs both/i)).toBeInTheDocument();
     expect(screen.queryByText(/skill proficiency/i)).not.toBeInTheDocument();
   });
 });
@@ -61,11 +59,11 @@ describe('LevelUpScreen — school chooser bottom lines', () => {
     expect(screen.getByText('Tank')).toBeInTheDocument();
     // One lever per school, numbers intact through the highlighter.
     expect(screen.getByText(/Crits land on/)).toBeInTheDocument();
-    expect(screen.getByText(/followed by an off-hand swing/)).toBeInTheDocument();
+    expect(screen.getByText(/adds one strike each time you Attack/)).toBeInTheDocument();
     // (the leading "3" sits in its own highlight span, so match the plain tail)
-    expect(screen.getByText(/\+ level temporary HP/)).toBeInTheDocument();
+    expect(screen.getByText(/\+ your level in temporary HP/)).toBeInTheDocument();
     // All schools share the martial lean — no contrast header.
-    expect(screen.queryByText(/play out very differently/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/fight with weapons and others with spells/)).not.toBeInTheDocument();
   });
 
   it('bard chooser shows both schools’ levers and the cross-lean contrast header', () => {
@@ -75,14 +73,14 @@ describe('LevelUpScreen — school chooser bottom lines', () => {
     expect(screen.getByText('Caster')).toBeInTheDocument();
     expect(screen.getByText('Striker')).toBeInTheDocument();
     expect(screen.getByText(/Cutting Words: spend an Inspiration die/)).toBeInTheDocument();
-    expect(screen.getByText(/attack twice per Attack action/)).toBeInTheDocument();
-    expect(screen.getByText(/play out very differently/)).toBeInTheDocument();
+    expect(screen.getByText(/strike twice each time you Attack/)).toBeInTheDocument();
+    expect(screen.getByText(/fight with weapons and others with spells/)).toBeInTheDocument();
   });
 
   it('paladin chooser shows the cross-lean contrast header', () => {
     useGameStore.setState({ character: unchosenAt('paladin', 2) });
     render(<LevelUpScreen />);
-    expect(screen.getByText(/play out very differently/)).toBeInTheDocument();
+    expect(screen.getByText(/fight with weapons and others with spells/)).toBeInTheDocument();
   });
 });
 
@@ -90,40 +88,40 @@ describe('LevelUpScreen — ASI costs 2 points per +1 above 18', () => {
   it('surfaces the 18+ cost in the panel copy', () => {
     useGameStore.setState({ character: fighterAtAsi(LOW) });
     render(<LevelUpScreen />);
-    expect(screen.getByText(/costs 2 per point/i)).toBeInTheDocument();
+    expect(screen.getByText(/each step costs both/i)).toBeInTheDocument();
   });
 
   it('an 18+ stat takes one point, consumes the whole budget, and caps at 20', () => {
     useGameStore.setState({ character: fighterAtAsi({ ...LOW, str: 18 }) }); // effective 19
     render(<LevelUpScreen />);
 
-    const strRow = screen.getByText('Strength').parentElement!.parentElement!;
-    const strPlus = within(strRow).getByRole('button', { name: '+' });
+    const strRow = screen.getByRole('group', { name: 'Strength' });
+    const strPlus = within(strRow).getByRole('button', { name: /^raise/i });
     expect(strPlus).not.toBeDisabled(); // a single +1 onto an 18+ score is allowed
 
     fireEvent.click(strPlus);
 
     // 19 → 20, never past the cap.
-    expect(strRow.textContent?.replace(/\s+/g, ' ')).toContain('18 → 20');
+    expect(strRow.textContent?.replace(/\s+/g, ' ')).toContain('19 → 20');
     // The one bump spent both points, so the level-up can be confirmed…
     expect(screen.getByRole('button', { name: /continue/i })).not.toBeDisabled();
     // …and no further bump is offered: at the cap and out of budget.
-    expect(within(strRow).getByRole('button', { name: '+' })).toBeDisabled();
+    expect(within(strRow).getByRole('button', { name: /^raise/i })).toBeDisabled();
     // Another stat cannot be raised either — the 2 points are gone.
-    const dexRow = screen.getByText('Dexterity').parentElement!.parentElement!;
-    expect(within(dexRow).getByRole('button', { name: '+' })).toBeDisabled();
+    const dexRow = screen.getByRole('group', { name: 'Dexterity' });
+    expect(within(dexRow).getByRole('button', { name: /^raise/i })).toBeDisabled();
   });
 
   it('two sub-18 stats can each take +1 to spend the budget', () => {
     useGameStore.setState({ character: fighterAtAsi(LOW) });
     render(<LevelUpScreen />);
 
-    expect(screen.getByRole('button', { name: /place 2 more point/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /2 points left/i })).toBeDisabled();
 
-    const strRow = screen.getByText('Strength').parentElement!.parentElement!;
-    const dexRow = screen.getByText('Dexterity').parentElement!.parentElement!;
-    fireEvent.click(within(strRow).getByRole('button', { name: '+' }));
-    fireEvent.click(within(dexRow).getByRole('button', { name: '+' }));
+    const strRow = screen.getByRole('group', { name: 'Strength' });
+    const dexRow = screen.getByRole('group', { name: 'Dexterity' });
+    fireEvent.click(within(strRow).getByRole('button', { name: /^raise/i }));
+    fireEvent.click(within(dexRow).getByRole('button', { name: /^raise/i }));
 
     expect(screen.getByRole('button', { name: /continue/i })).not.toBeDisabled();
   });

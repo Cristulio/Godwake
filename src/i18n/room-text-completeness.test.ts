@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { collectRoomStrings, TOTAL_CHAPTERS } from '../../scripts/roomI18nStrings';
+import { ASCENDANT_ELITE_POOL } from '../engine/delve/ascensionElitePool';
+import ascensionRooms from './locales/es/roomsAscension.json';
 
 /**
  * Structural guard for the procedural delve room-text overlay (es/rooms{N}.json).
@@ -37,4 +39,9 @@ describe('es room-text overlay completeness (es/rooms{N}.json)', () => {
       expect(orphans, `chapter ${ch} stale es slots (regenerate)`).toEqual([]);
     });
   }
+
+  it('covers the elites that can turn up in any chapter', () => {
+    const strings = ASCENDANT_ELITE_POOL.flatMap((e) => [e.title, e.flavorText]);
+    expect(Object.keys(ascensionRooms).sort()).toEqual([...new Set(strings)].sort());
+  });
 });

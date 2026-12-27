@@ -1,12 +1,6 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Mad Mage Prisoner — a Glassreach inmate whose memory has been shaved down to
- * the single hand-shape of Magic Missile. He still casts it, over and over,
- * at anything that moves. Auto-hits in 5e RAW; modelled here as a high-bonus
- * force-damage attack to approximate the no-miss feel within the existing
- * attack schema.
- */
+// Magic Missile never misses on paper. The high attack bonus stands in for that.
 export const MAD_MAGE_PRISONER: Monster = MonsterSchema.parse({
   id: 'mad-mage-prisoner',
   name: 'Mad Mage Prisoner',
@@ -26,20 +20,8 @@ export const MAD_MAGE_PRISONER: Monster = MonsterSchema.parse({
       damage: '3d4+4',
       damageType: 'force',
       range: [120, 120],
-      description:
-        'The prisoner traces the same three sigils he has traced ten thousand times. A bolt of grey-violet light unspools from his fingertip and finds you without bothering to look.',
-    },
-    {
-      kind: 'attack',
-      name: 'Wild Surge: Flame',
-      attackBonus: 3,
-      damage: '1d6',
-      damageType: 'fire',
-      range: [30, 60],
-      description:
-        "Something snaps loose in the shaved-headed man's litany — a wrong sigil, drawn wide and shaking. Flame coughs out of his palm in a stuttering arc that wasn't aimed at anything in particular.",
     },
   ],
   flavorText:
-    "A shaven-headed man in a stained robe, the brand of the Veiled Court still fresh on his palm. He mutters the incantation without breath between words — the only thing left in the cell that still has a shape.",
+    'Prison took everything from him except one spell. He throws Magic Missile at the walls, the rats and you, and he hardly ever misses.',
 });

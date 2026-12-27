@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { abilityModifier } from '../../types/abilities';
@@ -280,7 +281,7 @@ describe('Paralyzed player taking advantage attacks from a raging boss', () => {
     }
 
     expect(hitLog).toBeDefined();
-    expect(hitLog).toContain('(advantage — paralyzed)');
+    expect(hitLog).toMatch(logLine('advParalyzed'));
     expect(rageLog).toBeDefined();
     expect(rageLog).toContain('+ 2 rage');
   });
@@ -296,7 +297,7 @@ describe('Paralyzed player taking advantage attacks from a raging boss', () => {
 describe('Mage Armor passive + Shield reaction AC stack', () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it('stacks +3 and +5 while both flags are live, clears Shield at next player turn', () => {
+  it('stacks +4 and +5 while both flags are live, clears Shield at next player turn', () => {
     const goblin = getMonster('goblin');
     let wizard = makeHillDwarfWizard();
     // Remove armor so Mage Armor applies (it only adds when !bodyArmor).
@@ -313,7 +314,7 @@ describe('Mage Armor passive + Shield reaction AC stack', () => {
     expect(wizard.resources.mageArmorActive).toBe(true);
 
     const dex = abilityModifier(effectiveAbilityScores(wizard).dex);
-    const baselineAC = 10 + dex + 3; // mage armor only
+    const baselineAC = 10 + dex + 4; // mage armor only
 
     expect(computeAC(wizard)).toBe(baselineAC);
 

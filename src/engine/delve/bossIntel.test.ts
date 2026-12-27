@@ -12,6 +12,8 @@ import {
 } from '../../content/bossIntel';
 import { createCombat } from '../combat/createCombat';
 import { getMonster } from '../../content/monsters';
+import esBossIntel from '../../i18n/locales/es/bossIntel.json';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { createDiceRoller } from '../dice';
 import type { Character } from '../../types/character';
 import type { EventOutcome } from '../../schemas/event';
@@ -188,7 +190,7 @@ describe('boss intel rooms — choices', () => {
       roller(),
     );
     const detail = after.effectsApplied.find((e) => e.kind === 'mark_bold_approach')?.detail;
-    expect(detail).toBe('+10% gold on the boss');
+    expect(detail).toBe('+10% gold from the boss');
   });
 });
 
@@ -227,10 +229,10 @@ describe('boss intel — buff definitions', () => {
       { classId: 'bard', subclassId: 'lore' },
       { classId: 'paladin', subclassId: 'radiant' },
     ] as const) {
-      const buff = bossIntelBuffFor('duergar-ilyich', 'weak-spot', c);
+      const buff = bossIntelBuffFor('asylum-director', 'weak-spot', c);
       expect(buff!.bracedSave).toBe(true);
       expect(buff!.firstStrikeAdvantage).toBe(false);
-      expect(buff!.description).toContain('saving throw');
+      expect(buff!.description).toContain('save');
     }
     // Lean-martials: incl. Bulwark / the un-sworn paladin, Valor bard, Moon druid.
     for (const c of [
@@ -241,10 +243,25 @@ describe('boss intel — buff definitions', () => {
       { classId: 'bard', subclassId: 'valor' },
       { classId: 'druid', subclassId: 'circle-of-the-moon' },
     ] as const) {
-      const buff = bossIntelBuffFor('duergar-ilyich', 'weak-spot', c);
+      const buff = bossIntelBuffFor('asylum-director', 'weak-spot', c);
       expect(buff!.firstStrikeAdvantage).toBe(true);
       expect(buff!.bracedSave).toBe(false);
     }
+  });
+
+  it('gives casters the attack against the two bosses that never ask for a save', () => {
+    const attack = BOSS_INTEL_CARDS.filter(
+      (card) => bossIntelBuffFor(card.bossDefId, 'weak-spot', { classId: 'wizard', subclassId: null })!.firstStrikeAdvantage,
+    );
+    expect(attack.map((card) => card.bossDefId)).toEqual(['duergar-ilyich', 'yaga-shura']);
+  });
+
+  it('names the edge in the language of the game', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const buff = bossIntelBuffFor('duergar-ilyich', 'battle-plan')!;
+    expect(buff.label).toBe('Plan de pelea');
+    expect(buff.description).toBe('Ventaja en tu primer ataque y en tu primera salvación, y 6 PG temporales.');
+    useSettingsStore.setState({ locale: 'en' });
   });
 });
 
@@ -353,6 +370,42 @@ describe('boss intel cards — content', () => {
     // Each step grows faster than the last — tracks the rising purse by chapter.
     const steps = prices.slice(1).map((p, i) => p - prices[i]);
     expect(steps.every((s, i) => i === 0 || s > steps[i - 1])).toBe(true);
+  });
+
+  describe.each(BOSS_INTEL_CARDS.map((card) => [card.bossDefId, card] as const))('%s: the texts tell the truth', (id, card) => {
+    const def = getMonster(id);
+    const phases = def.phases ?? [];
+    const rage = def.bossMechanic === 'battle-rage' ? 2 : 0;
+    const saves = [...def.actions, ...phases.flatMap((p) => p.addActions ?? [])]
+      .filter((a) => a.kind === 'paralyze' || a.kind === 'debuff')
+      .map((a) => `${a.saveAbility} ${a.saveDC}`);
+    const en = card.battlePlanResolution;
+    const es = (esBossIntel as Record<string, Record<string, string>>)[id].battlePlanResolution;
+    const ABILITY: Record<string, string> = {
+      Wisdom: 'wis', Constitution: 'con', Strength: 'str',
+      Sabiduría: 'wis', Constitución: 'con', Fuerza: 'str',
+    };
+    const saidEn = [...en.matchAll(/DC (\d+) (\w+) save/g)].map((m) => `${ABILITY[m[2]]} ${m[1]}`);
+    const saidEs = [...es.matchAll(/salvación de (\S+) CD (\d+)/g)].map((m) => `${ABILITY[m[1]]} ${m[2]}`);
+
+    it('quotes real saves, the same ones in both languages', () => {
+      expect(saidEs).toEqual(saidEn);
+      // The cards from Chapter 10 on name the ability and leave the DC out.
+      if (card.chapter < 10) expect(new Set(saidEn)).toEqual(new Set(saves));
+      else expect(saves).toEqual(expect.arrayContaining(saidEn));
+    });
+
+    it('quotes the real damage and AC swing below half health', () => {
+      const harder = phases.reduce((n, p) => n + (p.bonusDamage ?? 0), 0) + rage;
+      const lessAc = -phases.reduce((n, p) => n + (p.acDelta ?? 0), 0);
+      for (const m of [...en.matchAll(/for (\d+) more/g), ...es.matchAll(/(\d+) más fuerte/g)]) expect(Number(m[1])).toBe(harder);
+      for (const m of [...en.matchAll(/(\d+) (?:less )?AC/g), ...es.matchAll(/(\d+) (?:menos )?de CA/g)]) expect(Number(m[1])).toBe(lessAc);
+    });
+
+    it('says what walking past pays', () => {
+      expect(card.walkPastResolution).toContain('10% more gold');
+      expect((esBossIntel as Record<string, Record<string, string>>)[id].walkPastResolution).toContain('10% más de oro');
+    });
   });
 
   it('every card carries the resolution prose for all three choices', () => {

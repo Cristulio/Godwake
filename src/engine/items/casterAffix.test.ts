@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
-import { wizardSpellSlots } from '../character/actions';
+import { presetCreationInput } from '../character/defaultCharacter';
+import { casterSpellSlots, wizardSpellSlots } from '../character/actions';
 import { spellSaveDC, spellDamageBonus, spellAttackBonus } from '../combat/spells/helpers';
 import { characterAffixMods } from './affixMods';
 import type { Character } from '../../types/character';
@@ -56,6 +57,14 @@ describe('caster affixes', () => {
     expect(runicSlots[1]).toBe((plainSlots[1] ?? 0) + 1);
     // Higher tiers are untouched.
     expect(runicSlots[2]).toBe(plainSlots[2]);
+  });
+
+  it('gives druids, bards and paladins the same extra slot, and full casters the DC', () => {
+    for (const classId of ['druid', 'bard', 'paladin'] as const) {
+      const base = { ...createCharacter({ id: classId, ...presetCreationInput(classId) }), level: 5 };
+      expect(casterSpellSlots(withRing(base, 'runic'))![1], classId).toBe(casterSpellSlots(base)![1]! + 1);
+      expect(spellSaveDC(withRing(base, 'arcane')), classId).toBe(spellSaveDC(base) + 1);
+    }
   });
 
   it('caster affix channels sum across two slots', () => {

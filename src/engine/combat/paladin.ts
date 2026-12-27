@@ -38,7 +38,7 @@ export function layOnHandsMax(character: Readonly<Character>): number {
   if (!isPaladin(character) || !characterHasMechanic(character as Character, 'lay-on-hands')) {
     return 0;
   }
-  const base = 4 + character.level * 2 + Math.max(0, chaMod(character));
+  const base = 14 + character.level * 2 + Math.max(0, chaMod(character));
   // Unyielding Oath (L20 capstone): the well of mercy runs a full level deeper.
   const capstone = characterHasMechanic(character as Character, 'oathkeeper') ? character.level : 0;
   // Grove "Deepwell Mercy" pours more HP into the renewable well.
@@ -120,13 +120,11 @@ export function paladinHasSmiteSlot(character: Readonly<Character>): boolean {
 }
 
 /** Smite dice (d8) for a slot of the given tier, before crit doubling: a base of
- *  1 + slot tier (capped at 5), deepened by the Radiant oath's smite milestones
- *  and the core Improved Divine Smite. */
+ *  1 + slot tier (capped at 5), deepened by the Radiant oath's smite milestones. */
 export function divineSmiteDice(character: Readonly<Character>, slotLevel: number): number {
   let dice = Math.min(1 + slotLevel, 5);
-  if (characterHasMechanic(character as Character, 'radiant-smite')) dice += 1;
-  if (characterHasMechanic(character as Character, 'sears-the-wicked')) dice += 1;
-  if (characterHasMechanic(character as Character, 'improved-divine-smite')) dice += 1;
+  if (characterHasMechanic(character as Character, 'radiant-smite')) dice += 2;
+  if (characterHasMechanic(character as Character, 'sears-the-wicked')) dice += 2;
   return dice;
 }
 
@@ -141,6 +139,7 @@ export function useDivineSmite(ctx: PaladinContext): CombatActionResult {
   if (!isPaladin(character)) return combatResult(state, character);
   if (!characterHasMechanic(character, 'divine-smite')) return combatResult(state, character);
   if (character.smiteArmed === true) return combatResult(state, character);
+  if (character.actionEconomy.actionUsed) return combatResult(state, character);
   if (!paladinHasSmiteSlot(character)) return combatResult(state, character);
 
   const nextCharacter: Character = { ...character, smiteArmed: true };

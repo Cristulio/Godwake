@@ -35,3 +35,6 @@ coverage/
 
 .briefs/
 .briefing.md
+
+# Python bytecode from tools/art
+__pycache__/

@@ -7,7 +7,7 @@ import { sfxForSpellEffect, useCombatAudio } from './useCombatAudio';
 
 const playSfx = vi.fn();
 vi.mock('../engine/audio', () => ({
-  playSfx: (...args: unknown[]) => playSfx(...args),
+  playImpactSfx: (...args: unknown[]) => playSfx(...args),
 }));
 
 // The hook only reads combat.spellEffectEvent; the rest of CombatState is irrelevant.
@@ -78,6 +78,15 @@ describe('useCombatAudio reaction', () => {
       });
     });
     expect(playSfx).toHaveBeenCalledTimes(1);
+  });
+
+  it('sounds the first event of the next fight, whose ids start over', () => {
+    renderHook(() => useCombatAudio());
+    const first = combatWith({ id: 1, kind: 'spell-burst', attackerId: 'player', element: 'fire' });
+    act(() => useCombatStore.setState({ combat: first }));
+    act(() => useCombatStore.setState({ combat: null }));
+    act(() => useCombatStore.setState({ combat: { ...first } }));
+    expect(playSfx).toHaveBeenCalledTimes(2);
   });
 
   it('stays silent for an unmapped weapon-swing event', () => {

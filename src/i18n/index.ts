@@ -144,9 +144,9 @@ export function getLocalized(
 }
 
 /**
- * Localize a monster ACTION name / description. These live inline on the monster
+ * Localize a monster ACTION name. These live inline on the monster
  * def's `actions[]`, so the overlay nests under the monster's es row as
- * `actions: { "<English action name>": { "name": "…", "desc": "…" } }`, keyed by
+ * `actions: { "<English action name>": { "name": "…" } }`, keyed by
  * the English action NAME (which doubles as the engine's stable action key — it
  * must stay English everywhere it's stored/looked-up, so localize ONLY at the
  * point of display). Falls back to the English source out of locale / untranslated.
@@ -154,14 +154,14 @@ export function getLocalized(
 function monsterActionRow(
   monsterId: string,
   englishName: string,
-): { name?: Json; desc?: Json; charge?: Json } | undefined {
+): { name?: Json; charge?: Json } | undefined {
   const row = registry.es?.monsters?.[monsterId];
   if (!row || typeof row !== 'object' || Array.isArray(row)) return undefined;
   const actions = (row as { [k: string]: Json }).actions;
   if (!actions || typeof actions !== 'object' || Array.isArray(actions)) return undefined;
   const entry = (actions as { [k: string]: Json })[englishName];
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return undefined;
-  return entry as { name?: Json; desc?: Json; charge?: Json };
+  return entry as { name?: Json; charge?: Json };
 }
 
 export function getLocalizedMonsterActionName(monsterId: string, englishName: string): string {
@@ -170,21 +170,11 @@ export function getLocalizedMonsterActionName(monsterId: string, englishName: st
   return typeof val === 'string' ? val : englishName;
 }
 
-export function getLocalizedMonsterActionDesc(
-  monsterId: string,
-  englishName: string,
-  englishDesc: string,
-): string {
-  if (getLocale() === DEFAULT_LOCALE) return englishDesc;
-  const val = monsterActionRow(monsterId, englishName)?.desc;
-  return typeof val === 'string' ? val : englishDesc;
-}
-
 /**
  * Localize a boss action's telegraph CHARGE line — the in-world wind-up shown in
  * the combat log + intent tooltip while a special is charging. It lives on the
  * action's `telegraph.chargeText`, so the overlay nests it alongside the action's
- * name/desc as `actions: { "<English action name>": { "charge": "…" } }`, keyed
+ * name as `actions: { "<English action name>": { "charge": "…" } }`, keyed
  * by the same stable English action name. Falls back to the English source.
  */
 export function getLocalizedMonsterActionCharge(
@@ -240,12 +230,12 @@ export function getLocalizedMonsterPhaseName(
  * Localize a PROCEDURAL delve room string — an encounter / room title or flavor.
  * These live inline in the pool + delve code with NO ids, so the overlay
  * (es/rooms{chapter}.json) is keyed by the ENGLISH SOURCE string and bucketed by
- * the chapter the room belongs to. Falls back to the English source out of locale
+ * the chapter the room belongs to (es/roomsAscension.json holds the rooms Ascension adds). Falls back to the English source out of locale
  * or when untranslated. Event / boss-intel rooms do NOT use this — they localize
  * through es/events.json / es/bossIntel.json.
  */
 export function localizeRoomText(chapter: number | undefined, englishSource: string): string {
   if (!englishSource || getLocale() === DEFAULT_LOCALE || !chapter) return englishSource;
-  const val = registry.es?.[`rooms${chapter}`]?.[englishSource];
+  const val = registry.es?.[`rooms${chapter}`]?.[englishSource] ?? registry.es?.roomsAscension?.[englishSource];
   return typeof val === 'string' ? val : englishSource;
 }

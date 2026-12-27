@@ -1,235 +1,4 @@
 {
-  "common": {
-    "continueDeeper": "Continue Deeper →",
-    "pressOn": "Press On →",
-    "openPack": "◆ Open Pack",
-    "gold": "◈ Gold",
-    "goldInPocketTitle": "Gold in pocket",
-    "hpStat": "HP {current}/{max}"
-  },
-  "header": {
-    "chapter": "Chapter {n}",
-    "chapterNamed": "Chapter {n} — {title}",
-    "soulLedger": "◆ Soul Ledger",
-    "soulLedgerTitle": "Show all active quirks and blessings",
-    "ledgerTitle": "◆ The Soul's Ledger",
-    "ledgerSub": "Quirks are scars of the soul — they survive the wheel. Blessings belong to the body and end with it.",
-    "close": "✕ Close",
-    "closeTitle": "Close (Esc)",
-    "quirks": "◉ Quirks",
-    "quirkMarks": {
-      "one": "· {n} mark on the soul",
-      "other": "· {n} marks on the soul"
-    },
-    "blessings": "◇ Blessings",
-    "blessingGifts": {
-      "one": "· {n} gift for the road",
-      "other": "· {n} gifts for the road"
-    }
-  },
-  "rest": {
-    "label": "Rest · Short",
-    "knits": "The wound knits deep, but not whole — true healing waits for the fire at the chapter's edge.",
-    "restButton": "Rest (heal 70%, refresh resources)",
-    "steadied": "You feel steadied.",
-    "forkIntro": "◆ The whetstone or the quiet hour — take one ◆",
-    "option": {
-      "rest": {
-        "title": "The Quiet Hour",
-        "flavor": "Sink down by the guttering light. Breath slows, the worst of the hurt closes, and what you spent comes back to your hand."
-      },
-      "hone": {
-        "title": "The Whetstone",
-        "flavor": "Spend the hour on steel, not sleep. Set edge to stone and one piece of your war-gear bites deeper — and stays sharp for the rest of the road."
-      }
-    },
-    "honeButton": "Set to the stone",
-    "honePrompt": "What will you sharpen?",
-    "honeUpgrade": "+{from} → +{to}",
-    "honeAtCap": "Honed to its limit",
-    "honeNone": "You carry nothing the stone can bite — no blade, no plate to sharpen.",
-    "honeAllCapped": "Every edge and plate you carry is already as keen as the stone can make it.",
-    "honeTaken": "Edge set to stone — your gear bites +1 deeper for the rest of the road.",
-    "honeCancel": "Leave the stone"
-  },
-  "shrine": {
-    "label": "Shrine · A god is listening",
-    "chooseBlessing": "► Choose a blessing",
-    "leave": "Leave the altar untouched",
-    "accepts": "◆ The god accepts the bargain",
-    "walkingDeeper": "walking deeper...",
-    "empty": "The altar is silent. The gods have emptied their hands to you — there are no blessings left to offer."
-  },
-  "treasure": {
-    "label": "Treasure",
-    "gold": "+{n} gold",
-    "bargain": "· bargain hunter"
-  },
-  "elite": {
-    "title": "An Elite Bars the Way",
-    "genericName": "An elite foe",
-    "intro": "{name} holds this ground — scarred, deadly, and guarding something the dark does not give up lightly. You can take it on, or take the coin it watches over and slip past.",
-    "fightHead": "⚔ Fight the elite",
-    "fightBodyA": "Risk the harder battle. A victory yields",
-    "fightBodyLoot": "XP + gold + loot",
-    "fightBodyB": ", and may add a",
-    "fightBodyRelic": "legendary relic",
-    "fightBodyC": "to the reliquary.",
-    "fightButton": "⚔ Face it",
-    "goldHead": "◆ Take the gold",
-    "goldBodyA": "Slip past with the coin it guards",
-    "goldBounty": "{n} gold",
-    "goldBodyB": ". The guardian's blade still finds you on the way out — a wound that cuts deeper the more life you carry,",
-    "goldLoseHp": "lose {n} HP",
-    "goldLoseHpUnknown": "lose HP",
-    "goldBodyC": "entering the next room. No XP, no loot, no relic.",
-    "goldButton": "◆ Take it and go"
-  },
-  "camp": {
-    "label": "Camp · A pause on the long road · The deeper dark ahead",
-    "goldTitle": "Gold in pocket — what you can spend at the caravan",
-    "forkIntro": "◆ The campfire — take one, the other two close ◆",
-    "fork": {
-      "passed": "The moment has passed.",
-      "nevermind": "Never mind ✕"
-    },
-    "rest": {
-      "title": "Make Camp at the Fire",
-      "flavor": "A full night by the coals. Wounds close, dice come home to the hand, and what was spent is yours again before dawn.",
-      "button": "Make camp",
-      "taken": "Full rest — HP restored, all resources readied."
-    },
-    "attune": {
-      "title": "Attune by the Coals",
-      "flavor": "A long study of what you carry. Bind one lasting boon into yourself — it holds for the rest of this delve.",
-      "button": "Choose the rite ↓",
-      "noRite": "No rite to attune",
-      "taken": "{name} — attuned. {description}",
-      "panelTitle": "◆ Attune one boon · Camp {tier}",
-      "panelBody": "The road has marked you. Bind one boon to carry south — this is the night's whole gift, so choose with the dark in mind."
-    },
-    "risk": {
-      "title": "Tempt the Dark",
-      "flavor": "Throw the bones into the fire and speak a name. Something out past the light is always listening — and it does not give for free.",
-      "button": "Throw the bones ↓",
-      "winBlessing": "{name} granted, and ",
-      "win": "The dark answered (rolled {roll}). {blessing}+{gold} gold.",
-      "loss": "The dark took its due (rolled {roll}). −{damage} HP.",
-      "panelTitle": "◆ Tempt the Dark",
-      "panelBody": "One throw of the bones. No fight, no flight — only the roll and what it brings.",
-      "highRoll": "11 or higher",
-      "highBody": " — the dark answers: a blessing's whisper and {gold} gold (or {altGold} gold if no blessing is left to give).",
-      "lowRoll": "10 or lower",
-      "lowBody": " — it takes its due: you lose {damage} HP (a quarter of your health), down to no less than 1.",
-      "throwButton": "Throw the bones",
-      "diceWin": "The dark answers",
-      "diceLoss": "It takes its due"
-    },
-    "caravan": {
-      "title": "◆ The Caravan-Merchant",
-      "quote": "\"Coin in this pocket, comfort in the other. The road keeps going — best you're well-stocked before the dark.\"",
-      "open": "Step up to the caravan →",
-      "openPack": "◆ Open your pack"
-    },
-    "pressSouth": "Press on into the dark →",
-    "shop": {
-      "title": "The Caravan-Merchant",
-      "sub": "Coin and a charter, no questions asked.",
-      "close": "Close ×",
-      "arms": "Arms & Armour",
-      "reliquary": "✦ Reliquary",
-      "draughts": "Draughts & Charms",
-      "done": "Done trading →"
-    },
-    "msg": {
-      "added": "{name} added to your pack.",
-      "itemFallback": "Item",
-      "legendaryBound": "{name} bound to your reliquary — attune it at the hub.",
-      "cannotPurchase": "Cannot purchase."
-    }
-  },
-  "intel": {
-    "findWeakSpot": {
-      "label": "Find the weak spot",
-      "hint": "Free. Advantage on your opening attack (weapon) or first saving throw (caster)."
-    },
-    "study": {
-      "label": "Study the approach",
-      "hint": "Advantage on your opening strike and first save vs the boss, plus {n} temporary HP."
-    },
-    "walkPast": {
-      "label": "Walk past",
-      "hint": "Walk past. The bold take their road and ask no questions."
-    }
-  },
-  "event": {
-    "label": "Event · The road pauses",
-    "inPocket": "in pocket",
-    "chooseRoad": "► Choose your road",
-    "sealed": "⚿ Sealed",
-    "sealedNote": "The signs are here, but the art of reading them is not yet yours. Descend deeper into the dark to learn it.",
-    "nothing": "Nothing of note here. The corridor goes on.",
-    "drawSteel": "Draw steel →",
-    "youChose": "you chose · {label}",
-    "success": "Success",
-    "failure": "Failure",
-    "vsDc": "vs DC {dc}",
-    "skipRoll": "Skip the roll",
-    "dcBadge": "{skill} DC {dc} · {bonus}",
-    "checkTitle": "{skill} ({ability}) check — your bonus {bonus}{proficient}",
-    "proficientSuffix": ", proficient",
-    "eff": {
-      "attackRun": "+{n} weapon attack (rest of delve)",
-      "spellAttackRun": "+{n} spell attack (rest of delve)"
-    }
-  },
-  "wares": {
-    "restores": "Restores {dice} HP.",
-    "buy": "Buy",
-    "sold": "Sold",
-    "needMore": "Need {n} more",
-    "sell": "Sell",
-    "priceGp": "{n} gp",
-    "sellPriceGp": "+{n} gp",
-    "buyBackPriceGp": "−{n} gp",
-    "legendaryBanks": "Legendary · banks to your reliquary",
-    "relicFallback": "A relic that death cannot take.",
-    "bound": "Bound",
-    "acquire": "Acquire",
-    "currentlyEquipped": "Currently equipped"
-  },
-  "screen": {
-    "noCharacter": "No character.",
-    "hub": "Hub",
-    "noDelve": "No active delve. Return to Wakeford.",
-    "returnToTown": "Return to Wakeford",
-    "preparing": "Preparing encounter...",
-    "bossPrefix": "Boss · ",
-    "elitePrefix": "Elite · ",
-    "round": "Round {n}"
-  },
-  "coach": {
-    "copy": "An Elite — a harder fight than the road around it, and richer for it. The choice to brave it is yours.",
-    "gotIt": "Got it",
-    "skip": "Skip",
-    "aria": "Elite node tutorial"
-  },
-  "campScene": {
-    "1": "A roadside fire under a dusk sky, the road bending south.",
-    "2": "A lamp on a coil of rope at the end of a jetty, the gilded towers of Stormhaven across dark water, a smuggler's wherry tied alongside.",
-    "3": "A smokeless chemical-fire in a brass bowl lighting a smuggler's cache in an Deepdark cavern, stalactites overhead.",
-    "4": "A cold fire on a rocky shelf at the edge of a rift, pale golden light rising from the crack in the floor ahead.",
-    "5": "A guttering fire at the rim of an immense Wheel in absolute void, a worn pilgrim offering a cup.",
-    "6": "A shuttered lamp at the lip of a stair that drops into cold salt-dark, a deep-salvager paying out sounding-rope toward a library drowned far below.",
-    "7": "A fire on the last wet stone where black water ends and an ashfield begins, a figure in the rags of an unknown uniform warming its hands as ash drifts down.",
-    "8": "A small fire on a cracked marble dance-floor among standing shards of mirror, a hooded figure watching a reflection whose masked face does not match.",
-    "9": "A low fire on the forest floor beneath a canopy burning orange overhead, embers drifting down, a fugitive elf seated with an unstrung bow across its knees.",
-    "10": "A pale soul-light guttering on a narrow ledge above a vast breathing pit in a red hell, words scratched into the rock beside it.",
-    "11": "A thin refugee fire on a ridge above a walled city ringed in flame and giants, smoke rising from Karthen burning below, huddled figures sharing the warmth.",
-    "12": "A watch-fire where the road forks toward two dark doors — a drow gate beneath a mountain on the left, a dragon's lair in the deep waste on the right — a Harper turning a blade in the light.",
-    "13": "A keeperless fire on a folded fragment of plane adrift in the void, a single dark door standing free behind it, an ally seated across the flame with eyes turned away.",
-    "14": "The empty Throne of the Slain God on a dark dais in the void, a thin bloodlight rising behind it, a low fire guttering at the foot of the steps."
-  },
   "skill": {
     "acrobatics": "Acrobatics",
     "animal-handling": "Animal Handling",
@@ -249,5 +18,170 @@
     "sleight-of-hand": "Sleight of Hand",
     "stealth": "Stealth",
     "survival": "Survival"
+  },
+  "common": {
+    "continueDeeper": "Go deeper",
+    "pressOn": "Walk on"
+  },
+  "header": {
+    "soulLedger": "Soul Ledger",
+    "soulLedgerTitle": "Your quirks and blessings",
+    "quirks": "Quirks",
+    "quirksNote": "You were reborn with these. They stay until you die.",
+    "blessings": "Blessings",
+    "blessingsNote": "Given to you on this run. They end with it."
+  },
+  "rest": {
+    "forkIntro": "There's time for one",
+    "option": {
+      "rest": {
+        "title": "Rest",
+        "text": "Heal {n} HP and get your short-rest powers back.",
+        "textUnhurt": "You aren't hurt. You only get your short-rest powers back."
+      },
+      "hone": {
+        "title": "Hone your gear",
+        "text": "+1 to one weapon, shield or armor you have on. It lasts the whole run."
+      }
+    },
+    "rested": "Rested.",
+    "honeUpgrade": "+{from} → +{to}",
+    "honeAtCap": "Can't go higher",
+    "honeNone": "You aren't wearing anything you can hone.",
+    "honeAllCapped": "Everything you wear is honed as far as it goes.",
+    "honeTaken": "+1, and it stays for the whole run."
+  },
+  "shrine": {
+    "chooseBlessing": "Take one blessing",
+    "leave": "Leave without one",
+    "accepts": "It's yours until you die",
+    "empty": "You already have every blessing this altar can give you",
+    "tithe": "Shrine Tithe: +{n} gold."
+  },
+  "elite": {
+    "title": "It's in your way",
+    "fightHead": "Fight it",
+    "fightBody": "A hard fight for XP, gold, better loot, and a chance at a legendary relic.",
+    "goldHead": "Grab its gold and run",
+    "goldBody": "+{gold} gold. It hits you on the way out for {hp} HP.",
+    "goldBodyLow": "+{gold} gold. It hits you on the way out and leaves you at 1 HP."
+  },
+  "camp": {
+    "forkIntro": "One night by the fire",
+    "rest": {
+      "title": "Sleep",
+      "text": "Heal to full and get everything back.",
+      "taken": "Healed to full. Everything is ready."
+    },
+    "attune": {
+      "title": "Stay up and train",
+      "text": "Pick one lasting boon for this run. You go on without healing."
+    },
+    "risk": {
+      "title": "Throw the bones",
+      "text": "One d20 against the dark. You could win a blessing or lose blood.",
+      "high": "11 or more: a blessing and {gold} gold. If there are none left, {altGold} gold.",
+      "low": "10 or less: you lose {damage} HP. It never kills you.",
+      "throwButton": "Throw",
+      "win": "You rolled {roll}: +{gold} gold.",
+      "winBlessing": "You rolled {roll}: {name} and +{gold} gold.",
+      "loss": "You rolled {roll}: you lose {damage} HP.",
+      "diceWin": "Something answers",
+      "diceLoss": "It takes its share"
+    },
+    "caravan": "Caravan",
+    "pressSouth": "Break camp"
+  },
+  "intel": {
+    "findWeakSpot": {
+      "label": "Look for a weak spot"
+    },
+    "study": {
+      "label": "Study how it fights",
+      "hint": "Advantage on your first attack and first save against the boss, and {n} temporary HP."
+    },
+    "walkPast": {
+      "label": "Go straight in",
+      "hint": "+10% gold from the boss."
+    }
+  },
+  "event": {
+    "sealedNote": "You can't make sense of any of this yet.",
+    "nothing": "There's nothing here.",
+    "drawSteel": "Fight",
+    "success": "It works",
+    "failure": "It doesn't work",
+    "vsDc": "against DC {dc}",
+    "skipRoll": "Skip the roll",
+    "dcBadge": "{skill} {bonus}, DC {dc}",
+    "checkTitle": "{skill} ({ability}): you add {bonus} to a d20{proficient}",
+    "proficientSuffix": ", trained",
+    "eff": {
+      "attackRun": "+{n} weapon attack for this run",
+      "spellAttackRun": "+{n} spell attack for this run"
+    }
+  },
+  "outcome": {
+    "miss": "It doesn't go your way.",
+    "hp": "{n} HP",
+    "hpFloor": "You're down to 1 HP. It can't take more",
+    "hpFull": "You're already at full HP",
+    "tempHp": "{n} temporary HP",
+    "tempHpKept": "You keep the {n} temporary HP you had",
+    "gold": "{n} gold",
+    "goldCharisma": "+{n} gold for your Charisma",
+    "item": "{name}, in your pack",
+    "blessing": "Blessing: {name}",
+    "noBlessing": "You already have every blessing you can use",
+    "quirk": "Quirk traded: {old} for {new}",
+    "noQuirk": "There's no other quirk left to trade for",
+    "noBane": "+{n} gold, because you have no bane to trade",
+    "ambush": {
+      "one": "1 enemy attacks",
+      "other": "{count} enemies attack"
+    },
+    "bossStrike": "Advantage on your first attack against the boss",
+    "bossSave": "Advantage on your first save against the boss",
+    "bossPlan": "Advantage on your first attack and first save against the boss, and {n} temporary HP",
+    "bossGold": "+10% gold from the boss",
+    "needGold": "Costs {cost} gold. You have {have}.",
+    "needHp": "Costs {cost} HP. You only have {have}."
+  },
+  "wares": {
+    "restores": "Heals {dice} HP.",
+    "buy": "Buy",
+    "sold": "Sold",
+    "needMore": "{n} short",
+    "sell": "Sell",
+    "legendaryBanks": "Legendary relic. You keep it forever.",
+    "bound": "Yours",
+    "currentlyEquipped": "You have this on"
+  },
+  "screen": {
+    "noDelve": "You aren't on the road right now.",
+    "bossPrefix": "Boss, ",
+    "elitePrefix": "Elite, ",
+    "round": "round {n}"
+  },
+  "coach": {
+    "copy": "That skull is an elite: a harder fight with better loot. You can always take another road.",
+    "gotIt": "Got it",
+    "aria": "About elites"
+  },
+  "campScene": {
+    "1": "A roadside fire at dusk, the road bending south",
+    "2": "A lamp at the end of a jetty, Stormhaven across the water",
+    "3": "A smokeless fire in a brass bowl, in a smuggler's cave",
+    "4": "A cold fire beside a crack in the ground full of pale light",
+    "5": "A fire on a floating rock under a huge wheel",
+    "6": "A lamp at the top of a stair going down into dark water",
+    "7": "A fire on the last wet stone before a field of ash",
+    "8": "A small fire on a cracked dance floor among broken mirrors",
+    "9": "A low fire in a forest whose treetops are burning",
+    "10": "A pale light on a ledge above a red pit",
+    "11": "Refugees' fire on a hill above a burning city",
+    "12": "A watch fire where the road splits towards two dark doors",
+    "13": "A fire on a rock adrift in nothing, a single door behind it",
+    "14": "An empty throne, a low fire at the foot of its steps"
   }
 }

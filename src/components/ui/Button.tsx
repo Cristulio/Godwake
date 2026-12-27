@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { playSfx } from '../../engine/audio';
+import { Icon } from './Icon';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
@@ -8,6 +9,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   variant?: Variant;
   size?: Size;
+  /** Icon from the atlas, drawn before the words. */
+  icon?: string;
   /** Set false to suppress the default ui_click sound. */
   clickSound?: boolean;
   /** Set false to suppress the default ui_hover sound. */
@@ -35,6 +38,7 @@ export function Button({
   children,
   variant = 'secondary',
   size = 'md',
+  icon,
   className = '',
   clickSound = true,
   hoverSound = true,
@@ -55,8 +59,9 @@ export function Button({
       {...rest}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
-      className={`btn-chunky relative border-2 uppercase tracking-wider font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none ${variantClass[variant]} ${sizeClass[size]} ${className}`}
+      className={`btn-chunky relative border-2 tracking-wide font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none ${variantClass[variant]} ${sizeClass[size]} ${className}`}
     >
+      {icon && <Icon name={icon} size={24} className="mr-2 -my-1" />}
       {children}
     </button>
   );

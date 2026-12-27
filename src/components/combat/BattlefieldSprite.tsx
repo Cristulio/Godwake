@@ -1,19 +1,26 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { Character } from '../../types/character';
-import type { MonsterInstance, AttackEvent, SpellEffectEvent } from '../../types/combat';
+import type { MonsterInstance, AttackEvent, SpellEffectEvent, DamageTraitEvent } from '../../types/combat';
 import { computeAC, isWildShaped } from '../../engine/character/derived';
 import { isDragonForm } from '../../engine/combat/shapeChange';
 import { isBearForm } from '../../engine/combat/bearForm';
 import { MonsterPortrait } from './MonsterPortrait';
 import { PlayerPortrait } from './PlayerPortrait';
-import { BeastPortrait } from './BeastPortrait';
-import { spriteSizeScale } from './spriteScale';
+import { BeastPortrait, beastSpriteId } from './BeastPortrait';
+import { castFrame, type CastPose } from './castSprites';
+import { PIXEL } from './battlefieldLayout';
 import { FloatingDamage, resolveSpriteFloat, attackAimedAt, isBatchedMultiattack, type FloatingDamageItem, type FloatSelf } from './FloatingDamage';
 import { MirrorImages } from './SpellEffect';
 import { IntentBadge } from './IntentBadge';
+import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { useT } from '../../i18n/useT';
 
 type CommonProps = {
+  /** Width available to the nameplate, in board units. */
+  plate: number;
+  /** Extra drop for creatures standing further back, so every plate sits on one line. */
+  plateDrop: number;
   isActiveTurn: boolean;
   facing: 'left' | 'right';
   /** Bumps when this sprite has just executed an attack. Triggers a lunge animation. */
@@ -35,6 +42,8 @@ type CommonProps = {
    * not just the anchor. Fresh array per emit — compared by reference in the memo.
    */
   spellEffectEvents?: SpellEffectEvent[];
+  /** Blows that a creature's weakness, resistance or immunity changed. */
+  damageTraitEvents?: DamageTraitEvent[];
 };
 
 type PlayerProps = CommonProps & {
@@ -55,9 +64,6 @@ type MonsterProps = CommonProps & {
   wardLabel?: string;
   /** boss-framework: the active phase name once this boss has shifted, else undefined. */
   phaseLabel?: string;
-  /** Display-side shrink factor (≤1) applied when the enemy row is crowded, so a
-   *  field full of summoned adds compresses instead of overlapping the hero. */
-  scale?: number;
   /** True when this monster is the ranger's marked quarry — floats a small
    *  amber reticle on the sprite so the mark reads on the battlefield, not
    *  only in the FOCUS row. */
@@ -65,131 +71,6 @@ type MonsterProps = CommonProps & {
 };
 
 export type BattlefieldSpriteProps = PlayerProps | MonsterProps;
-
-/**
- * Hand-tuned base footprint per sprite (px), independent of lore size — it
- * encodes how much of each SVG's viewBox the art fills (a wide spider vs. a
- * narrow humanoid). Size scaling rides on top of this. Sprites without an entry
- * (most of Chapter 5+, including the giants and dragons) use the medium
- * baseline and lean entirely on the size factor.
- */
-function monsterSpriteBaseWidth(defId: string): number {
-  switch (defId) {
-    case 'goblin-warden':
-    case 'duergar-ilyich':
-      return 80;
-    case 'bugbear':
-      return 92;
-    case 'animated-armor':
-      return 84;
-    case 'skeleton':
-      return 70;
-    case 'dust-mephit':
-      return 72;
-    case 'imp':
-      return 64;
-    case 'kobold':
-      return 50;
-    case 'goblin':
-      return 56;
-    case 'hobgoblin':
-      return 82;
-    case 'ghoul':
-      return 72;
-    case 'stirge':
-      return 60;
-    case 'cult-fanatic':
-      return 76;
-    case 'shadow':
-      return 78;
-    case 'cowled-enforcer':
-      return 80;
-    case 'slaver-cuirassier':
-      return 88;
-    case 'athkatla-magistrate':
-      return 92;
-    case 'bandit-captain':
-      return 84;
-    case 'dust-mephit-elder':
-      return 84;
-    case 'bone-stalker':
-      return 78;
-    case 'shadow-hound':
-      return 88;
-    case 'bonebound-test-subject':
-      return 78;
-    case 'hollow-sage':
-      return 78;
-    case 'mad-mage-prisoner':
-      return 76;
-    case 'drow-warrior':
-      return 80;
-    case 'drow-crossbowman':
-      return 78;
-    case 'drow-matron-mother':
-      return 92;
-    case 'drider':
-      return 110;
-    case 'driderling':
-      return 54;
-    case 'mind-flayer-fragment':
-      return 74;
-    case 'slayer-hound':
-      return 92;
-    case 'asylum-director':
-      return 96;
-    case 'wardens-apprentice':
-      return 80;
-    case 'plaguebound-cur':
-      return 84;
-    case 'cell-wight':
-      return 76;
-    case 'famished-ghast':
-      return 74;
-    case 'duergar-taskmaster':
-      return 82;
-    case 'cowled-conjurer':
-      return 80;
-    case 'lash-captain':
-      return 84;
-    case 'cowled-wardpriest':
-      return 80;
-    case 'gibbering-husk':
-      return 78;
-    case 'mind-leech':
-      return 54;
-    case 'sphere-aberration':
-      return 96;
-    case 'asylum-fleshwright':
-      return 82;
-    case 'spider-broodmother':
-      return 112;
-    case 'drow-war-priestess':
-      return 80;
-    case 'cavern-hunting-spider':
-      return 100;
-    default:
-      return 60;
-  }
-}
-
-/**
- * Widest a sprite may render. The broodmother already sits here (112px) and
- * composes in the 96px battlefield slot plus its inter-slot gap, so capping
- * here keeps a scaled-up huge creature from clipping the HP bar or its
- * neighbour. A floor keeps a shrunk tiny creature from collapsing to a sliver.
- */
-const SPRITE_MAX_WIDTH = 112;
-const SPRITE_MIN_WIDTH = 36;
-
-/** On-field sprite width: art base scaled by lore size, clamped to slot bounds.
- *  Because the sprite is bottom-anchored above its HP bar, the extra height of a
- *  scaled-up creature grows UPWARD from the same ground line — bigger reads as
- *  taller, not as a centred zoom. */
-function monsterSpriteWidth(instance: MonsterInstance): number {
-  const scaled = monsterSpriteBaseWidth(instance.defId) * spriteSizeScale(instance.size);
-  return Math.max(SPRITE_MIN_WIDTH, Math.min(SPRITE_MAX_WIDTH, scaled));
-}
 
 /** Spark colour for an impact burst, keyed off the blow's damage type. Physical
  *  and absent types use the default torch amber so a sword hit reads as steel. */
@@ -490,6 +371,21 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.spellEffectEvents]);
 
+  // Weak, half or immune: the word above a number that this creature changed.
+  const lastTraitId = useRef(props.damageTraitEvents?.at(-1)?.id ?? 0);
+  useEffect(() => {
+    const events = props.damageTraitEvents ?? [];
+    const myId = props.kind === 'player' ? 'player' : props.instance.id;
+    const mine = new Set(events.filter((e) => e.id > lastTraitId.current && e.targetId === myId).map((e) => e.trait));
+    lastTraitId.current = events.at(-1)?.id ?? 0;
+    for (const trait of mine) {
+      const id = Date.now() + Math.random();
+      setDamageFloats((d) => [...d, { id, amount: 0, kind: 'trait', trait }]);
+      setTimeout(() => setDamageFloats((d) => d.filter((x) => x.id !== id)), 1200);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.damageTraitEvents]);
+
   // Lunge only when this sprite has actually attacked (attackPulse bumps).
   useEffect(() => {
     if (props.attackPulse === lastAttackPulse.current) return;
@@ -507,15 +403,6 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
   const intent =
     props.kind === 'monster' && !dead && !props.isActiveTurn ? props.instance.intent : undefined;
 
-  const lungeClass = lunge
-    ? props.facing === 'right'
-      ? 'animate-lunge-right'
-      : 'animate-lunge-left'
-    : '';
-  // === animations-revamp === persistent condition states. The sprite's resting
-  // animation tells its state: a staggered foe slumps under its dizzy-star halo,
-  // a paralyzed one shivers against the bind, a frightened one rattles. One
-  // state class at a time (strongest read wins) so transforms never compound.
   const conditions =
     props.kind === 'player' ? props.character.conditions : props.instance.conditions;
   const staggered =
@@ -523,238 +410,100 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
   const held = !dead && !staggered && conditions.some((c) => c.name === 'paralyzed');
   const frightened =
     !dead && !staggered && !held && conditions.some((c) => c.name === 'frightened');
-  const idleClass = dead
+
+  const dragon = props.kind === 'player' && isDragonForm(props.character);
+  const bear =
+    props.kind === 'player' && !dragon
+      ? isBearForm(props.character)
+        ? 'great-bear'
+        : isWildShaped(props.character)
+          ? props.character.level >= 10
+            ? 'dire'
+            : 'young'
+          : null
+      : null;
+  const spriteId =
+    props.kind === 'monster'
+      ? props.instance.defId
+      : dragon
+        ? 'nizidramaniiyt'
+        : bear
+          ? beastSpriteId(bear)
+          : `hero-${props.character.classId}`;
+  const frame = castFrame(spriteId);
+  const width = frame.w * PIXEL;
+  const height = frame.h * PIXEL;
+  const lift = (frame.hover ?? 0) * PIXEL;
+  // The dragon sheet faces left like every creature; worn by the hero it turns.
+  const anchor = dragon ? frame.w - frame.ax : frame.ax;
+  const pose: CastPose = dead || hitFlash || knockback ? 'hurt' : lunge ? 'strike' : 'idle';
+
+  const motion = dead
     ? 'animate-die-fall'
-    : staggered
-      ? 'animate-stun-slump'
-      : held
-        ? 'animate-held-shiver'
-        : frightened
-          ? 'animate-fright-rattle'
-          : 'animate-idle-breath';
-  const knockbackClass =
+    : lunge
+      ? props.facing === 'right'
+        ? 'animate-lunge-right'
+        : 'animate-lunge-left'
+      : staggered
+        ? 'animate-stun-slump'
+        : held
+          ? 'animate-held-shiver'
+          : frightened
+            ? 'animate-fright-rattle'
+            : '';
+  const recoil =
     knockback === 'left'
       ? 'animate-knockback-left'
       : knockback === 'right'
         ? 'animate-knockback-right'
         : '';
+  const flash =
+    hitFlash === 'crit' ? 'cast-hit-crit' : hitFlash === 'normal' ? 'cast-hit' : healthRatio <= 0.3 && !dead ? 'cast-bloodied' : '';
+  const barColor =
+    props.kind === 'monster'
+      ? 'bg-[var(--color-accent-blood)]'
+      : healthRatio > 0.5
+        ? 'bg-[#6fa83a]'
+        : healthRatio > 0.25
+          ? 'bg-[var(--color-accent-amber)]'
+          : 'bg-[var(--color-accent-blood)]';
 
   return (
     <button
       type="button"
       disabled={!selectable}
       onClick={props.kind === 'monster' ? props.onSelect : undefined}
-      className={`
-        relative flex flex-col items-center gap-1 transition-opacity
-        ${selectable ? 'cursor-pointer' : 'cursor-default'}
-        ${dead ? 'opacity-40' : ''}
-        disabled:cursor-default
-      `}
+      className={`cast-slot ${selectable ? 'cast-selectable' : ''}`}
+      style={{ width: 0, height: 0 }}
     >
-      <div className="h-5 flex items-end justify-center mb-0.5">
-        {intent && (
-          <IntentBadge
-            intent={intent}
-            monsterId={props.kind === 'monster' ? props.instance.defId : undefined}
-          />
-        )}
-      </div>
-
-      <div className="text-[var(--color-text-secondary)] text-[10px] uppercase tracking-widest font-bold mb-0.5 font-display">
-        {name}
-      </div>
-
-      {/* boss-framework: persistent boss-state chips — the active condition gate
-          ("warded — destroy the heart") and the current phase. Static (no
-          animation) so reduced-motion is honoured automatically. */}
-      {props.kind === 'monster' && !dead && (props.wardLabel || props.phaseLabel) && (
-        <div className="flex flex-wrap items-center justify-center gap-1 mb-0.5 max-w-[128px]">
-          {props.wardLabel && (
-            <span
-              className="boss-state-chip boss-state-warded"
-              title={`Warded — ${props.wardLabel}. This enemy takes greatly reduced damage until then.`}
-              aria-label={`Warded — invulnerable until you ${props.wardLabel}.`}
-            >
-              <svg viewBox="0 0 12 12" className="boss-state-chip-icon" aria-hidden="true">
-                <path
-                  d="M6 1 L10 2.5 V6 C10 9 6 11 6 11 C6 11 2 9 2 6 V2.5 Z"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>{props.wardLabel}</span>
-            </span>
-          )}
-          {props.phaseLabel && (
-            <span
-              className="boss-state-chip boss-state-phase"
-              title={`${props.phaseLabel} — this enemy has entered a new phase.`}
-              aria-label={`Phase: ${props.phaseLabel}.`}
-            >
-              {props.phaseLabel}
-            </span>
-          )}
-        </div>
-      )}
-
-      <div
-        className={`
-          relative flex items-end justify-center isolate
-          ${selectable ? 'drop-shadow-[0_0_18px_rgba(244,167,66,0.55)] hover:scale-[1.06] transition-transform' : ''}
-          ${props.isActiveTurn && !dead ? 'drop-shadow-[0_0_18px_rgba(255,179,71,0.55)]' : ''}
-        `}
-        style={{
-          width:
-            props.kind === 'player'
-              ? '84px'
-              : `${monsterSpriteWidth(props.instance) * (props.scale ?? 1)}px`,
-        }}
-      >
+      <span
+        className="cast-shadow"
+        style={{ width: frame.body * PIXEL * 0.9, left: -frame.body * PIXEL * 0.45, opacity: dead ? 0 : lift > 0 ? 0.35 : 0.6 }}
+      />
+      <span className={`cast-body ${recoil}`} style={{ width, height, left: -anchor * PIXEL, bottom: lift }}>
         {props.kind === 'player' && !dead && (
-          <MirrorImages
-            classId={props.character.classId}
-            count={props.character.resources.mirrorImages ?? 0}
-          />
+          <MirrorImages classId={props.character.classId} count={props.character.resources.mirrorImages ?? 0} />
         )}
-        {selectable && (
-          <div className="absolute inset-0 border-2 border-[var(--color-accent-amber)] -m-1 pointer-events-none animate-pulse-glow" />
-        )}
-        {props.kind === 'monster' && props.marked && !dead && (
-          <div
-            className="absolute -top-1 -right-1 z-10 pointer-events-none"
-            title={t('combat.quarryMarked')}
-          >
-            <svg viewBox="0 0 12 12" className="w-4 h-4" aria-label={t('combat.quarryMarked')}>
-              <circle cx="6" cy="6" r="4.4" fill="none" stroke="var(--color-accent-amber)" strokeWidth="1.4" />
-              <line x1="6" y1="0.4" x2="6" y2="3" stroke="var(--color-accent-amber)" strokeWidth="1.4" />
-              <line x1="6" y1="9" x2="6" y2="11.6" stroke="var(--color-accent-amber)" strokeWidth="1.4" />
-              <line x1="0.4" y1="6" x2="3" y2="6" stroke="var(--color-accent-amber)" strokeWidth="1.4" />
-              <line x1="9" y1="6" x2="11.6" y2="6" stroke="var(--color-accent-amber)" strokeWidth="1.4" />
-              <circle cx="6" cy="6" r="1.1" fill="var(--color-accent-blood)" />
-            </svg>
-          </div>
-        )}
-        <div className={`relative w-full ${knockbackClass}`}>
-          <div
-            className={`
-              relative w-full ${lungeClass || idleClass} ${hitPause ? 'animate-hit-pause' : ''}
-              ${props.facing === 'left' ? '-scale-x-100' : ''}
-            `}
-          >
+        <span className={`cast-motion ${motion} ${hitPause ? 'animate-hit-pause' : ''}`}>
+          <span className={`cast-art ${flash} ${props.isActiveTurn && !dead ? 'cast-active' : ''} ${dragon ? '-scale-x-100' : ''}`}>
             {props.kind === 'monster' ? (
-              <MonsterPortrait
-                defId={props.instance.defId}
-                className="w-full h-auto"
-              />
-            ) : isDragonForm(props.character) ? (
-              // Shape Change: the caster IS a dragon for the duration — wear
-              // the dragon's battlefield body (the wyrm sprite), not the robe.
-              // Purely visual; reverts when the form's rounds run out.
-              <MonsterPortrait defId="nizidramaniiyt" className="w-full h-auto" />
-            ) : isBearForm(props.character) ? (
-              // Avatar of the Wilds: the druid IS the Great Bear — wear the apex
-              // beast body (bigger/darker than a routine shift), never the robe.
-              // Takes precedence over Wild Shape; reverts when bearForm rounds end.
-              <BeastPortrait variant="great-bear" className="w-full h-auto" />
-            ) : isWildShaped(props.character) ? (
-              // Wild Shape swaps the druid's battlefield form for a beast
-              // silhouette — purely visual; reverts when the form spends out
-              // (wildShapeRoundsRemaining → 0 on turn/createCombat reset). The
-              // form escalates with the druid: Greater Wild Shape (level 10+)
-              // wears the dire bear-beast; below that, the leaner young bear.
-              <BeastPortrait
-                variant={props.character.level >= 10 ? 'dire' : 'young'}
-                className="w-full h-auto"
-              />
+              <MonsterPortrait defId={props.instance.defId} pose={pose} className="w-full h-full" />
+            ) : dragon ? (
+              <MonsterPortrait defId="nizidramaniiyt" pose={pose} className="w-full h-full" />
+            ) : bear ? (
+              <BeastPortrait variant={bear} pose={pose} className="w-full h-full" />
             ) : (
-              <PlayerPortrait
-                classId={props.character.classId}
-                className="w-full h-auto"
-              />
+              <PlayerPortrait classId={props.character.classId} pose={pose} className="w-full h-full" />
             )}
-            {hitFlash === 'normal' && (
-              <div className="absolute inset-0 bg-[var(--color-accent-blood)] opacity-55 mix-blend-screen pointer-events-none" />
-            )}
-            {hitFlash === 'crit' && (
-              <div className="absolute inset-0 pointer-events-none animate-hit-flash-crit" />
-            )}
-            {/* Hurt tint — a bloodied sprite reads as wounded, slow throb so it
-                feels like labored breathing rather than a static recolour. */}
-            {!dead && healthRatio <= 0.3 && (
-              <div className="absolute inset-0 bg-[var(--color-accent-blood)] mix-blend-multiply pointer-events-none animate-hurt-tint" />
-            )}
-            {/* Bind shimmer — a paralyzed sprite carries a faint arcane ring at
-                the torso while the hold lasts (the shiver above is the motion). */}
-            {held && (
-              <div
-                className="absolute left-1/2 top-[46%] pointer-events-none"
-                aria-hidden="true"
-                style={{ width: 0, height: 0 }}
-              >
-                <svg
-                  width="72"
-                  height="30"
-                  viewBox="-36 -15 72 30"
-                  style={{ position: 'absolute', left: -36, top: -15, overflow: 'visible' }}
-                >
-                  <ellipse cx="0" cy="0" rx="30" ry="11" fill="none" stroke="#9b6fcf" strokeWidth="1.8" opacity="0.7" />
-                  <ellipse cx="0" cy="0" rx="24" ry="8" fill="none" stroke="#c9a8ff" strokeWidth="0.8" opacity="0.55" strokeDasharray="3 4" />
-                </svg>
-              </div>
-            )}
-          </div>
-        </div>
-        {/* Dizzy-star halo — a staggered foe wears orbiting stars until its lost
-            turn passes. Stars ride a translate-ellipse keyframe; under
-            prefers-reduced-motion they rest spread on the rim (index.css). */}
-        {staggered && (
-          <div
-            className="absolute left-1/2 -top-2 pointer-events-none z-10"
-            aria-hidden="true"
-            style={{ width: 0, height: 0 }}
-          >
-            <svg
-              width="72"
-              height="28"
-              viewBox="-36 -14 72 28"
-              style={{ position: 'absolute', left: -36, top: -14, overflow: 'visible' }}
-            >
-              <ellipse cx="0" cy="0" rx="27" ry="9" fill="none" stroke="#ffd166" strokeWidth="1.2" opacity="0.5" strokeDasharray="4 5" />
-            </svg>
-            <div className="absolute" style={{ left: 0, top: 0, width: 0, height: 0 }}>
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="absolute animate-stun-star-orbit"
-                  style={{
-                    left: -7,
-                    top: -7,
-                    width: 14,
-                    height: 14,
-                    animationDelay: `${-i * 600}ms`,
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="-7 -7 14 14" style={{ overflow: 'visible' }}>
-                    <polygon
-                      points="0,-6 1.6,-1.6 6,0 1.6,1.6 0,6 -1.6,1.6 -6,0 -1.6,-1.6"
-                      fill="#ffd166"
-                      stroke="#fff5d1"
-                      strokeWidth="0.5"
-                    />
-                  </svg>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {/* Impact sparks — element-tinted, sized by hit weight */}
+          </span>
+          {held && <BindRing left={anchor * PIXEL} />}
+        </span>
         {sparks.map((s) => (
-          <div
+          <span
             key={s.id}
-            className="absolute left-1/2 top-1/2 pointer-events-none animate-spark rounded-[1px]"
+            className="absolute top-1/2 pointer-events-none animate-spark"
             style={{
+              left: anchor * PIXEL,
               width: s.size,
               height: s.size,
               background: s.color,
@@ -763,62 +512,112 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
             }}
           />
         ))}
-        <FloatingDamage items={damageFloats} />
-        {dead && (
-          <div className="absolute inset-x-0 bottom-2 flex items-center justify-center text-[var(--color-accent-blood)] text-[10px] uppercase tracking-[0.3em] font-bold font-display">
-            {t('combat.slain')}
-          </div>
-        )}
-      </div>
+      </span>
 
-      <div className="w-20 flex flex-col gap-0.5 mt-1">
-        <div className="flex justify-between text-[10px] font-mono">
-          <span className="text-[var(--color-text-dim)] font-display text-[8px]">HP</span>
-          <span className="text-[var(--color-text-primary)]">
-            {hpCurrent}/{hpMax}
+      {!dead && (
+        <span className="cast-overhead" style={{ bottom: Math.min(height + lift, 262) + 4 }}>
+          {intent && (
+            <IntentBadge intent={intent} monsterId={props.kind === 'monster' ? props.instance.defId : undefined} />
+          )}
+          {staggered && <DizzyStars />}
+          {selectable && <span className="cast-pick" aria-hidden="true" />}
+        </span>
+      )}
+      <span className="absolute left-0 z-30 pointer-events-none" style={{ bottom: Math.min(height + lift, 190), width: 0 }}>
+        <span className="block relative" style={{ width: 120, height: 60, left: -60 }}>
+          <FloatingDamage items={damageFloats} />
+        </span>
+      </span>
+
+      {!dead && (
+        <span className="cast-plate" style={{ width: props.plate, left: -props.plate / 2, top: 9 + props.plateDrop }}>
+          <span className="cast-hp">
+            <span className={`h-full transition-[width] duration-500 ease-out ${barColor}`} style={{ width: `${hpPercent}%` }} />
             {hpTemp > 0 && (
-              <span
-                className="ml-0.5 text-[var(--color-accent-amber)]"
-                title={`+${hpTemp} temporary HP — absorbs damage first`}
-              >
-                +{hpTemp}
+              <span className="h-full bg-[var(--color-accent-gold)]" style={{ width: `${tempPercent}%` }} />
+            )}
+            <span className="cast-hp-text">
+              {hpCurrent}/{hpMax}
+              {hpTemp > 0 && ` +${hpTemp}`}
+            </span>
+          </span>
+          <span className="cast-name">
+            {props.kind === 'monster' && props.marked && (
+              <Tip className="cast-mark" content={t('combat.quarryMarked')} label={t('combat.quarryMarked')}>
+                <Icon name="hunters-mark" />
+              </Tip>
+            )}
+            {/* The letter that tells twins apart must survive when a phone cuts the name short. */}
+            <span className="cast-name-text">{name.replace(/ [A-Z]$/, '')}</span>
+            {/ [A-Z]$/.test(name) && name.slice(-2)}
+            {acVisible && (
+              <span className={`cast-ac ${props.plate < 104 ? 'block' : 'ml-1.5'}`}>
+                {t('combat.hud.ac')} {ac}
               </span>
             )}
           </span>
-        </div>
-        <div className="h-2 bg-[var(--color-bg-deep)] border border-[var(--color-border-dim)] overflow-hidden relative flex">
-          <div
-            className={`h-full transition-all duration-500 ease-out ${
-              props.kind === 'monster'
-                ? healthRatio > 0.5
-                  ? 'bg-gradient-to-r from-[var(--color-accent-blood)] to-[var(--color-accent-deep-blood)]'
-                  : 'bg-gradient-to-r from-[var(--color-accent-deep-blood)] to-[var(--color-accent-blood)] animate-pulse'
-                : healthRatio > 0.5
-                  ? 'bg-gradient-to-r from-[var(--color-status-poison)] to-[#5a8013]'
-                  : healthRatio > 0.25
-                    ? 'bg-gradient-to-r from-[var(--color-accent-amber)] to-[var(--color-accent-torch)]'
-                    : 'bg-gradient-to-r from-[var(--color-accent-blood)] to-[var(--color-accent-deep-blood)] animate-pulse'
-            }`}
-            style={{ width: `${hpPercent}%` }}
-          />
-          {hpTemp > 0 && (
-            <div
-              className="h-full bg-[var(--color-accent-amber)]/65 border-l border-[var(--color-bg-base)] transition-all duration-500 ease-out"
-              style={{ width: `${tempPercent}%` }}
-              title={`+${hpTemp} temporary HP`}
-            />
+          {props.kind === 'monster' && (props.wardLabel || props.phaseLabel) && (
+            <span className="flex flex-wrap items-center justify-center gap-1">
+              {props.wardLabel && (
+                <Tip className="boss-state-chip boss-state-warded" content={t('combat.phase.wardTitle', { label: props.wardLabel })}>
+                  {props.wardLabel}
+                </Tip>
+              )}
+              {props.phaseLabel && (
+                <Tip className="boss-state-chip boss-state-phase" content={t('combat.phase.phaseTitle', { label: props.phaseLabel })}>
+                  {props.phaseLabel}
+                </Tip>
+              )}
+            </span>
           )}
-          {/* Glossy shine on top half */}
-          <div
-            className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent pointer-events-none"
-          />
-        </div>
-        <div className="text-[10px] text-[var(--color-text-dim)] font-mono text-center">
-          <span className="font-display text-[8px] mr-1">AC</span>
-          {acVisible ? ac : '?'}
-        </div>
-      </div>
+        </span>
+      )}
     </button>
+  );
+}
+
+/** Every art pixel of the ring, front half lit, with a gap every few degrees. */
+const RING = [
+  ...new Map(
+    Array.from({ length: 360 }, (_, deg) => {
+      const a = (deg * Math.PI) / 180;
+      const [x, y] = [Math.round(Math.cos(a) * 21), Math.round(Math.sin(a) * 6)];
+      return [`${x},${y}`, { x, y, on: deg % 30 < 22, front: y >= 0 }] as const;
+    }),
+  ).values(),
+].filter((p) => p.on);
+
+/** A paralyzed creature wears an arcane ring at the waist while the hold lasts. */
+function BindRing({ left }: { left: number }) {
+  return (
+    <svg
+      width="96"
+      height="36"
+      viewBox="-24 -9 48 18"
+      shapeRendering="crispEdges"
+      className="absolute pointer-events-none"
+      style={{ left: left - 48, bottom: 48 }}
+      aria-hidden="true"
+    >
+      {RING.map(({ x, y, front }) => (
+        <rect key={`${x},${y}`} x={x} y={y} width="1" height="2" fill={front ? '#c79bff' : '#7a4fb0'} />
+      ))}
+    </svg>
+  );
+}
+
+/** A staggered creature sees stars until its lost turn passes. */
+function DizzyStars() {
+  return (
+    <span className="relative block h-3" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="absolute left-0 top-0 animate-stun-star-orbit"
+          style={{ width: 8, height: 8, marginLeft: -4, background: '#ffd166', boxShadow: '0 0 0 2px #6b4a12', animationDelay: `${-i * 600}ms` }}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -832,6 +631,7 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
   if (prev.kind !== next.kind) return false;
   if (prev.isActiveTurn !== next.isActiveTurn) return false;
   if (prev.facing !== next.facing) return false;
+  if (prev.plate !== next.plate || prev.plateDrop !== next.plateDrop) return false;
   if (prev.attackPulse !== next.attackPulse) return false;
   // lastAttack: only matters if it CHANGES — a new event id triggers a flash.
   // Sprite reads `lastAttack` to detect crits against itself, so id is enough.
@@ -844,6 +644,7 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
   // spellEffectEvents: a fresh AoE-control batch must re-render so each foe floats
   // its own verdict. New array identity per emit — compare by reference.
   if (prev.spellEffectEvents !== next.spellEffectEvents) return false;
+  if (prev.damageTraitEvents !== next.damageTraitEvents) return false;
   if (prev.kind === 'player' && next.kind === 'player') {
     return (
       prev.character.hp.current === next.character.hp.current &&
@@ -853,13 +654,10 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
     );
   }
   if (prev.kind === 'monster' && next.kind === 'monster') {
-    // onSelect intentionally NOT compared — Battlefield re-creates an
-    // arrow each render (`() => onSelectTarget(c.id)`). Including it here
-    // would defeat the memo. The closure captures the monster id, which
-    // doesn't change for a given combatant.
+    // onSelect intentionally NOT compared: Battlefield re-creates it each
+    // render, and any of them reaches the newest handler through a ref.
     return (
       prev.selectable === next.selectable &&
-      prev.scale === next.scale &&
       prev.marked === next.marked &&
       // boss-framework: ward/phase chips flip on field changes (add dies, boss
       // shifts) without the instance identity necessarily moving — compare them.

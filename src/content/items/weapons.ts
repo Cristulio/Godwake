@@ -94,8 +94,7 @@ export const MACE: Weapon = WeaponSchema.parse({
   properties: [],
   cost: 5,
   rarity: 'common',
-  description:
-    'A flanged head of cast iron on a short haft — no edge to dull, only weight to bring down. Strikes for 1d6 bludgeoning, and tells through a shield where a blade would skid.',
+  description: 'An iron head on a short handle.',
 });
 
 export const QUARTERSTAFF: Weapon = WeaponSchema.parse({
@@ -110,8 +109,7 @@ export const QUARTERSTAFF: Weapon = WeaponSchema.parse({
   versatileDamage: '1d8',
   cost: 3,
   rarity: 'common',
-  description:
-    'A length of seasoned ash, banded at both ends. Plain, balanced, quick — 1d6 bludgeoning one-handed, 1d8 gripped in both. The weapon of those who cannot be seen carrying one.',
+  description: 'An ash pole nobody looks at twice.',
 });
 
 export const BATTLEAXE: Weapon = WeaponSchema.parse({
@@ -126,8 +124,7 @@ export const BATTLEAXE: Weapon = WeaponSchema.parse({
   versatileDamage: '1d10',
   cost: 30,
   rarity: 'common',
-  description:
-    'A broad single-bitted axe with a bearded edge for hooking a shield aside. 1d8 slashing one-handed, 1d10 with both hands on the haft.',
+  description: 'It started out splitting firewood.',
 });
 
 export const FLAIL: Weapon = WeaponSchema.parse({
@@ -141,8 +138,7 @@ export const FLAIL: Weapon = WeaponSchema.parse({
   properties: [],
   cost: 25,
   rarity: 'common',
-  description:
-    'A spiked head chained to the haft — it whips around a raised guard and comes down where the parry is not. 1d8 bludgeoning, and difficult to turn aside.',
+  description: 'A spiked ball on a chain, hard on your own knees.',
 });
 
 export const GREATAXE: Weapon = WeaponSchema.parse({
@@ -156,8 +152,7 @@ export const GREATAXE: Weapon = WeaponSchema.parse({
   properties: ['heavy', 'two-handed'],
   cost: 30,
   rarity: 'common',
-  description:
-    'A single broad blade on a long haft, swung with the whole body behind it. 1d12 slashing — the heaviest single die a hand can carry, and it asks for both of them.',
+  description: 'You swing it with your whole back.',
 });
 
 export const JAVELIN: Weapon = WeaponSchema.parse({
@@ -171,8 +166,7 @@ export const JAVELIN: Weapon = WeaponSchema.parse({
   properties: [],
   cost: 5,
   rarity: 'common',
-  description:
-    'A light throwing spear, balanced for the cast. 1d6 piercing in the hand or on the wind — the brute keeps a bundle of them for the ones who run.',
+  description: 'A light spear with a worn grip.',
 });
 
 export const LONGBOW: Weapon = WeaponSchema.parse({
@@ -188,8 +182,7 @@ export const LONGBOW: Weapon = WeaponSchema.parse({
   range: [150, 600],
   cost: 50,
   rarity: 'common',
-  description:
-    'A tall stave of yew, drawn to the ear. 1d8 piercing and a reach that opens a room before the enemy can close it — the patient killer\'s weapon.',
+  description: 'Yew, and taller than you are.',
 });
 
 export const SHORTSWORD: Weapon = WeaponSchema.parse({
@@ -204,8 +197,7 @@ export const SHORTSWORD: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 10,
   rarity: 'common',
-  description:
-    'A short, broad blade for close work when the bow has no room. 1d6 piercing; finesse and light — quick to the hand of anyone caught at arm\'s length.',
+  description: 'Short enough to swing in a narrow hall.',
 });
 
 export const HAND_CROSSBOW: Weapon = WeaponSchema.parse({
@@ -222,8 +214,7 @@ export const HAND_CROSSBOW: Weapon = WeaponSchema.parse({
   range: [30, 120],
   cost: 40,
   rarity: 'common',
-  description:
-    'A compact crossbow built for one hand and close work — a bolt slipped in, a quick draw, a precise shot. 1d6+1 piercing; loading means one shot per action, but each shot counts.',
+  description: 'One attack per action, even with Extra Attack. Fits under a cloak.',
 });
 
 export const SICKLE: Weapon = WeaponSchema.parse({
@@ -237,8 +228,7 @@ export const SICKLE: Weapon = WeaponSchema.parse({
   properties: ['light'],
   cost: 4,
   rarity: 'common',
-  description:
-    'A short curved blade, as much a harvest tool as a weapon. 1d4 slashing — the druid keeps one to hand, though the real work is done with word and claw.',
+  description: 'Good for herbs and good for throats.',
 });
 
 // Wild Shape natural weapons — never sold or rolled (absent from the loot/shop
@@ -266,7 +256,7 @@ export const BEAST_CLAWS: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'Tooth and talon — the natural arms of the borrowed form.',
+  description: 'The claws of your beast shape.',
 });
 
 export const BEAST_CLAWS_ELDER: Weapon = WeaponSchema.parse({
@@ -283,7 +273,7 @@ export const BEAST_CLAWS_ELDER: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'The old forest answers a deeper call — heavier shapes, longer reach, a surer rend.',
+  description: 'Bigger claws for an older shape.',
 });
 
 export const BEAST_CLAWS_PRIMAL: Weapon = WeaponSchema.parse({
@@ -300,7 +290,7 @@ export const BEAST_CLAWS_PRIMAL: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'The first beasts, remembered in tooth and sinew — the wild as it was before names.',
+  description: 'Claws from before animals had names.',
 });
 
 export const DIRE_CLAWS: Weapon = WeaponSchema.parse({
@@ -317,7 +307,7 @@ export const DIRE_CLAWS: Weapon = WeaponSchema.parse({
   properties: ['finesse'],
   cost: 0,
   rarity: 'common',
-  description: 'The heavier predators a Circle of the Moon druid can wear — a deeper, surer rend.',
+  description: 'The claws of a Circle of the Moon shape.',
 });
 
 export const DIRE_CLAWS_SAVAGE: Weapon = WeaponSchema.parse({
@@ -334,7 +324,7 @@ export const DIRE_CLAWS_SAVAGE: Weapon = WeaponSchema.parse({
   properties: ['finesse'],
   cost: 0,
   rarity: 'common',
-  description: 'The moon-circle’s deeper shapes — apex hunters that take the throat, not the flank.',
+  description: 'These go for the throat.',
 });
 
 export const DIRE_CLAWS_APEX: Weapon = WeaponSchema.parse({
@@ -351,7 +341,7 @@ export const DIRE_CLAWS_APEX: Weapon = WeaponSchema.parse({
   properties: ['finesse'],
   cost: 0,
   rarity: 'common',
-  description: 'Nothing in the old forest hunted these — the last shape the moon shows a druid.',
+  description: 'Nothing in the forest ever hunted this shape.',
 });
 
 // Shape Change dragon claws — never sold or rolled (absent from the loot/shop
@@ -376,7 +366,7 @@ export const DRAGON_CLAWS: Weapon = WeaponSchema.parse({
   properties: [],
   cost: 0,
   rarity: 'common',
-  description: 'Talons the length of swords — the natural arms of the dragon you have become.',
+  description: 'Each one is as long as a sword.',
 });
 
 // Avatar of the Wilds bear claws — the druid counterpart to the dragon claws,
@@ -400,7 +390,7 @@ export const WORLDBEAR_CLAWS: Weapon = WeaponSchema.parse({
   properties: [],
   cost: 0,
   rarity: 'common',
-  description: 'Paws the size of shields, claws like reaping hooks — the arms of the Great Bear you have become.',
+  description: 'Paws the size of shields.',
 });
 
 // Monk Martial Arts fists — VIRTUAL attack profiles, never owned, sold, rolled,
@@ -421,7 +411,7 @@ export const MONK_FISTS: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'The empty hand — the monk’s only weapon, and the one that never leaves.',
+  description: 'Your bare hands.',
 });
 
 export const MONK_FISTS_ADEPT: Weapon = WeaponSchema.parse({
@@ -435,7 +425,7 @@ export const MONK_FISTS_ADEPT: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'Strikes honed past a novice’s — the form deepening into the body.',
+  description: 'Hard knuckles from years of practice.',
 });
 
 export const MONK_FISTS_MASTER: Weapon = WeaponSchema.parse({
@@ -449,7 +439,7 @@ export const MONK_FISTS_MASTER: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'A master’s hands — bone and discipline that crack a guard like kindling.',
+  description: 'They can crack a shield.',
 });
 
 export const MONK_FISTS_GRANDMASTER: Weapon = WeaponSchema.parse({
@@ -463,7 +453,7 @@ export const MONK_FISTS_GRANDMASTER: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 0,
   rarity: 'common',
-  description: 'The body perfected into a weapon — every strike a falling beam.',
+  description: 'Each punch lands like a falling beam.',
 });
 
 // Bespoke monk arms (monkWeapon) — the weapons drilled into the forms. Wielding
@@ -487,7 +477,7 @@ export const MONK_WAR_STAFF: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'versatile'],
   cost: 30,
   rarity: 'common',
-  description: 'A hardwood staff spun in the forms — an extension of the empty hand, not a crutch for it.',
+  description: 'Hardwood, polished by years of practice.',
 });
 
 export const MONK_PAIRED_KAMA: Weapon = WeaponSchema.parse({
@@ -502,7 +492,7 @@ export const MONK_PAIRED_KAMA: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'light'],
   cost: 30,
   rarity: 'common',
-  description: 'Twin short blades that flow with the flurry — they cut where a fist would only bruise.',
+  description: 'Two short blades, always sharpened together.',
 });
 
 export const MONK_TEMPLE_GLAIVE: Weapon = WeaponSchema.parse({
@@ -517,7 +507,7 @@ export const MONK_TEMPLE_GLAIVE: Weapon = WeaponSchema.parse({
   properties: ['finesse', 'reach'],
   cost: 35,
   rarity: 'common',
-  description: 'A reaching haft the gate-guardians drilled with — distance folded into the form.',
+  description: 'Temple gate guards trained with these.',
 });
 
 // The Bard's War Lute — a CHA caster-weapon. Its attack AND damage scale off the
@@ -537,8 +527,7 @@ export const WAR_LUTE: Weapon = WeaponSchema.parse({
   properties: [],
   cost: 40,
   rarity: 'common',
-  description:
-    'A heavy-strung lute braced like a weapon — every chord a struck blow. It rings with thunder shaped by the player’s own presence, scaling on Charisma the way a wand scales on a wizard’s wit. The caster-bard’s arm.',
+  description: 'Bards attack with Charisma. Swings like a club and still holds a tune.',
 });
 
 export const ALL_WEAPONS: Weapon[] = [

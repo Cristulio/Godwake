@@ -36,18 +36,23 @@ const MonsterAttackSchema = z.object({
    * psychic feeding (Shadow, Mind Leech).
    */
   lifeDrain: z.number().min(0).max(1).optional(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
+
+/** Some holds and debuffs also hurt: in full on a failed save, half on a passed one. */
+const saveDamage = {
+  damage: DiceExpressionStringSchema.optional(),
+  damageType: DamageTypeSchema.optional(),
+};
 
 const MonsterParalyzeSchema = z.object({
   kind: z.literal('paralyze'),
   name: z.string(),
+  ...saveDamage,
   saveDC: z.number().int().positive(),
   saveAbility: AbilitySchema,
   /** Max rounds the condition persists if no save succeeds. */
   durationRounds: z.number().int().positive(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -72,13 +77,13 @@ const MonsterDebuffSchema = z.object({
   kind: z.literal('debuff'),
   name: z.string(),
   condition: DebuffConditionSchema,
+  ...saveDamage,
   saveDC: z.number().int().positive(),
   saveAbility: AbilitySchema,
   /** Rounds the condition lasts on a failed save. */
   durationRounds: z.number().int().positive(),
   /** For 'weakened' only: flat damage the player loses per weapon hit. Default 3. */
   amount: z.number().int().positive().optional(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -98,7 +103,6 @@ const MonsterSummonSchema = z.object({
   minRound: z.number().int().positive().optional(),
   /** Minimum rounds between summons (the picker alternates with attacks). Default 2. */
   cooldownRounds: z.number().int().positive().optional(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -113,9 +117,8 @@ const MonsterSustainSchema = z.object({
   wardTempHp: z.number().int().positive().optional(),
   /** If true, fires at most once per encounter. */
   once: z.boolean().optional(),
-  /** Minimum rounds between casts. Default 2. */
-  cooldownRounds: z.number().int().positive().optional(),
-  description: z.string().optional(),
+  /** Minimum rounds between casts. Default 2, which alternates with attacks; never less. */
+  cooldownRounds: z.number().int().min(2).optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -124,7 +127,6 @@ const MonsterMultiattackSchema = z.object({
   name: z.string(),
   /** Resolve the monster's first attack action this many times in one turn. */
   attacks: z.number().int().min(2).max(4),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 

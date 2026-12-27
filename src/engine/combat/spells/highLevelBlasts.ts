@@ -55,7 +55,7 @@ function castAreaBlast(ctx: CastSpellContext, cfg: BlastConfig): CastResult {
       flavor: cfg.flavor,
       rolls: damageRoll.rolls.join('+'),
       dmg: fullDmg,
-      type: t(`combat.dmg.${cfg.damageType}`),
+      type: t(`combat.dmgOf.${cfg.damageType}`),
       dc,
     }),
   });
@@ -118,7 +118,7 @@ export function castGlacialCone(ctx: CastSpellContext): CastResult {
 export function castSunfireBurst(ctx: CastSpellContext): CastResult {
   return castAreaBlast(ctx, {
     slotLevel: 6,
-    dice: 11,
+    dice: 16,
     die: 6,
     damageType: 'fire',
     flavor: t('combat.log.blastFlavor.sunfire'),
@@ -128,7 +128,7 @@ export function castSunfireBurst(ctx: CastSpellContext): CastResult {
 export function castStormcrash(ctx: CastSpellContext): CastResult {
   return castAreaBlast(ctx, {
     slotLevel: 7,
-    dice: 13,
+    dice: 18,
     die: 6,
     damageType: 'lightning',
     flavor: t('combat.log.blastFlavor.storm'),
@@ -138,7 +138,7 @@ export function castStormcrash(ctx: CastSpellContext): CastResult {
 export function castCataclysm(ctx: CastSpellContext): CastResult {
   return castAreaBlast(ctx, {
     slotLevel: 8,
-    dice: 15,
+    dice: 22,
     die: 6,
     damageType: 'fire',
     flavor: t('combat.log.blastFlavor.cataclysm'),

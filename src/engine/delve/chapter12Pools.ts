@@ -28,33 +28,33 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'A Sentry on the Broken Wall',
+    title: 'Hole in the Wall',
     flavorText:
-      'The road comes up out of the smoke onto a breach in Karthen\'s outer wall, and a single Karthen marauder is posted in the gap — bored, fat on a season of plunder, picking through a dead man\'s pack. He sees you the way a man sees one more thing to be burned, and reaches for the looted greataxe without much hurrying about it.',
+      "Maevra sent you to save this city. The first thing you see is a marauder going through a dead man's pack.",
     monsters: [{ defId: 'saradush-marauder', count: 1 }],
     xpReward: 1490,
     goldReward: 116,
   },
   {
-    title: 'Something Still Burning',
+    title: 'Still on Fire',
     flavorText:
-      'A shape comes down the smoking street toward you, walking wrong, and the wrongness is that it is on fire and does not seem to mind. One of the burning dead — a townsman the siege caught and would not let lie — reaches for you with hands that are still alight, mouth fixed open around a scream it finished an age ago.',
+      "A baker walks down the street, burning. He died days ago and he's still reaching out for help.",
     monsters: [{ defId: 'burning-dead', count: 1 }],
     xpReward: 1490,
     goldReward: 120,
   },
   {
-    title: 'Two of the Ring',
+    title: 'Dice Game',
     flavorText:
-      'Two Karthen marauders share a doorway out of the ash-fall, dicing on a drumhead over the spoils of a house whose owners are smoke now. They rise together when they see you, unhurried, the way men rise who have not had to fight for anything in weeks and have forgotten it can cost them.',
-    monsters: [{ defId: 'saradush-marauder', count: 2, displayPrefix: 'Marauder' }],
+      "Two marauders are rolling dice for somebody's wedding silver. You just became the next prize.",
+    monsters: [{ defId: 'saradush-marauder', count: 2 }],
     xpReward: 1510,
     goldReward: 114,
   },
   {
-    title: 'The Sellsword and the Cinder',
+    title: "Somebody Else's Problem",
     flavorText:
-      'A Karthen marauder backs down the street ahead of a burning dead, herding it toward you the way you herd a fire you cannot put out — let it have the stranger, and keep clear of it yourself. The living thing wants your purse intact. The dead one only wants you alight.',
+      "A marauder is backing away from a burning corpse. He's found someone to hand it to: you.",
     monsters: [
       { defId: 'saradush-marauder', count: 1 },
       { defId: 'burning-dead', count: 1 },
@@ -63,18 +63,18 @@ export const WARMUP_POOL: EncounterEntry[] = [
     goldReward: 122,
   },
   {
-    title: 'A Pair From the Pyres',
+    title: 'The Neighbors',
     flavorText:
-      'Two of the burning dead come up the street together, out of step, each carrying its own fire like a thing it has been told to bring to the next house. They do not coordinate. They only converge, because you are the one cool thing left in a street that is all coal, and the fire in them knows it.',
-    monsters: [{ defId: 'burning-dead', count: 2, displayPrefix: 'Burning Dead' }],
+      'Two of the burning dead come out of the same house. They used to live there.',
+    monsters: [{ defId: 'burning-dead', count: 2 }],
     xpReward: 1510,
     goldReward: 118,
   },
   {
-    title: 'A Squad on the Cordon',
+    title: 'Nobody Leaves',
     flavorText:
-      'Three Karthen marauders hold a corner of the cordon where the road tries to thread out of the city, leaning on looted spears with the easy boredom of men whose only standing order is that nothing gets past them alive. You are the most interesting thing to come up this street in a week. They mean to keep you here.',
-    monsters: [{ defId: 'saradush-marauder', count: 3, displayPrefix: 'Marauder' }],
+      'Three marauders hold the corner. Their orders are simple: no one gets out of Karthen alive.',
+    monsters: [{ defId: 'saradush-marauder', count: 3 }],
     xpReward: 1530,
     goldReward: 112,
   },
@@ -82,25 +82,25 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Thing That Broke the Gate',
+    title: 'What Broke the Gate',
     flavorText:
-      'The road narrows where the inner gate used to stand, and the thing that broke it is still there — a half-giant siegebreaker, hung with a beam-sized ram-maul, idly knocking the last of the gate-timbers off their hinges for want of anything left to ruin. It turns the slow way a wrecking-thing turns, and decides you will do.',
+      'The gate is gone. The half-giant who knocked it down is still here, looking for something else to break.',
     monsters: [{ defId: 'half-giant-siegebreaker', count: 1 }],
     xpReward: 2030,
     goldReward: 146,
   },
   {
-    title: 'The Smoke Has a Keeper',
+    title: "The Shaman's Prayer",
     flavorText:
-      'A fire-giant shaman wades up the burning street ahead of its own smoke, a brazier of live coal held high where a banner ought to be. The murk reaches you first, stinging and orange; then a fistful of glowing ash thrown for your eyes; and somewhere behind the blur it is already breathing the rite that wakes the dead back up.',
+      "A fire-giant shaman is praying over the dead in the street. One by one, they're getting up.",
     monsters: [{ defId: 'fire-giant-shaman', count: 1 }],
     xpReward: 2040,
     goldReward: 150,
   },
   {
-    title: 'The Breaker and Its Cinder',
+    title: 'Hammer and Torch',
     flavorText:
-      'A half-giant siegebreaker holds the rubble with a single burning dead shambling at its flank — the wall you cannot move and the fire you cannot ignore. One swings a ram-maul on a slow certain arc; the other simply walks into you alight. Between them is exactly enough room left on the street for that problem.',
+      'A half-giant with a battering ram, and a dead woman on fire walking beside him. The street is narrow.',
     monsters: [
       { defId: 'half-giant-siegebreaker', count: 1 },
       { defId: 'burning-dead', count: 1 },
@@ -109,9 +109,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 152,
   },
   {
-    title: 'Blind in the Burning',
+    title: 'Blind in the Smoke',
     flavorText:
-      'A fire-giant shaman rolls its smoke over the street while it stokes the pyres, so the dead get back up faster than you can put them down and you are fighting them half-blind. You cannot see the next one coming. You only feel where it has been, by the burns, and by the shaman feeding the fire from the murk it hides in.',
+      "The shaman throws ash in your eyes. You can hear the burning corpse, but you can't see it coming.",
     monsters: [
       { defId: 'fire-giant-shaman', count: 1 },
       { defId: 'burning-dead', count: 1 },
@@ -120,20 +120,20 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 154,
   },
   {
-    title: 'The Shaman and the Cordon',
+    title: 'Paid by the Day',
     flavorText:
-      'A fire-giant shaman keeps its rite at the back while two Karthen marauders hold the line in front of it — the coin-men to keep you off the priest, the priest to make sure the dead never thin. Cut through the sellswords fast, or fight the whole smoking street eyes-streaming while it refills around you.',
+      "Two marauders stand between you and a fire-giant shaman. They're paid to keep you off him while he wakes the dead.",
     monsters: [
       { defId: 'fire-giant-shaman', count: 1 },
-      { defId: 'saradush-marauder', count: 2, displayPrefix: 'Marauder' },
+      { defId: 'saradush-marauder', count: 2 },
     ],
     xpReward: 2070,
     goldReward: 150,
   },
   {
-    title: 'The Breaker and the Pack',
+    title: 'The Blocked Street',
     flavorText:
-      'A half-giant siegebreaker anchors the street and a burning dead works around it, the immovable thing and the relentless thing pinning you between a maul you cannot dodge and a fire you cannot smother. The breaker does not coordinate with the corpse. It does not have to. It only has to stand in the one gap out.',
+      'A half-giant fills the only gap in the rubble. A burning corpse is coming up behind you.',
     monsters: [
       { defId: 'half-giant-siegebreaker', count: 1 },
       { defId: 'burning-dead', count: 1 },
@@ -142,10 +142,10 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 152,
   },
   {
-    title: 'Two That Break Walls',
+    title: 'Shoulder to Shoulder',
     flavorText:
-      'Two half-giant siegebreakers close the avenue shoulder to shoulder, a frontage of muscle and banded iron with no gap left to slip. There is no flanking it and no rushing it — only the slow, ugly work of bringing down two wall-breakers while their ram-mauls come down on the same patient, crushing arc.',
-    monsters: [{ defId: 'half-giant-siegebreaker', count: 2, displayPrefix: 'Siegebreaker' }],
+      'Two half-giants come down the avenue together, knocking in doors. There are families behind some of them.',
+    monsters: [{ defId: 'half-giant-siegebreaker', count: 2 }],
     xpReward: 2080,
     goldReward: 156,
   },
@@ -153,25 +153,25 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'Kin on the Barricade',
+    title: 'Your Own Blood',
     flavorText:
-      "A barricade of furniture and dead-cart blocks the inner street, and the thing that holds it is one of your own — a Brogmar's defender, Slainkin-blooded, notched longsword already out. There is a half-instant of awful recognition on both sides, the same dead god's ichor answering itself across the rubble, before it decides you are one more rival come for the murder in its veins and comes on fast.",
+      "One of Brogmar's soldiers holds the barricade. He's your father's child too, and he thinks you came to kill him.",
     monsters: [{ defId: 'gromnir-defender', count: 1 }],
     xpReward: 2580,
     goldReward: 182,
   },
   {
-    title: 'The Line Itself',
+    title: 'The Whole Street',
     flavorText:
-      'The smoke parts on a mountain of red iron — a fire giant of Hargan-Vor\'s host, scorched plate and a greatsword banked to a sullen orange, blocking the whole width of the street. It does not hurry. It tears a chunk of the broken wall loose, weighs it in one hand, and you understand that there is no distance from this thing that is safe.',
+      "A fire giant takes up the whole street. He's been at this siege for nine days and he's in a bad mood.",
     monsters: [{ defId: 'fire-giant', count: 1 }],
     xpReward: 2600,
     goldReward: 186,
   },
   {
-    title: 'The Giant and the Kindling',
+    title: 'The Furnace',
     flavorText:
-      'A fire giant holds the street while a burning dead shambles in its shadow — the unstoppable thing and the inextinguishable thing, the greatsword that cuts and cauterises and the corpse that simply will not stop being on fire. Spend too long on the giant and the dead has had its hands on you; turn to the dead and the greatsword arrives.',
+      'A fire giant has turned the street into a furnace. One of the neighbors walks out of it toward you, burning.',
     monsters: [
       { defId: 'fire-giant', count: 1 },
       { defId: 'burning-dead', count: 1 },
@@ -180,9 +180,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 184,
   },
   {
-    title: 'The Defender and the Smoke',
+    title: 'You Interrupted Them',
     flavorText:
-      "A Brogmar's defender fights inside a fire-giant shaman's murk — the kin to keep you swinging fast, the priest to blind you and wake the dead behind you. Between the longsword you can barely see and the bodies that keep getting back up, the street is meant to leave you nothing you can be sure of except that all of it wants you down.",
+      "One of Brogmar's soldiers was fighting a fire-giant shaman. They've both stopped to look at you.",
     monsters: [
       { defId: 'gromnir-defender', count: 1 },
       { defId: 'fire-giant-shaman', count: 1 },
@@ -191,9 +191,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 188,
   },
   {
-    title: 'The Giant and the Breaker',
+    title: 'Big and Bigger',
     flavorText:
-      'A fire giant anchors the avenue with a half-giant siegebreaker working beside it — the host and the rabble, the greatsword at reach and the ram-maul up close, two slow crushing arcs you have to be out of the way of at once. Neither needs to be quick. Between them there is no quick way through the street they hold.',
+      "A fire giant and a half-giant are emptying the avenue house by house. You're next.",
     monsters: [
       { defId: 'fire-giant', count: 1 },
       { defId: 'half-giant-siegebreaker', count: 1 },
@@ -202,9 +202,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 186,
   },
   {
-    title: 'The Giant and the Rite',
+    title: 'The Shaman Behind Him',
     flavorText:
-      'A fire giant holds the street from reach while a fire-giant shaman keeps station behind it, re-kindling the dead and breathing coal back into the giant\'s banked heat faster than you can grind it down. The mountain never wears thin and the smoke never lifts. Drop the shaman first, or fight the giant until the city finishes burning around you.',
+      'A fire giant holds the street. Behind him a shaman keeps waking the dead, so the street never empties.',
     monsters: [
       { defId: 'fire-giant', count: 1 },
       { defId: 'fire-giant-shaman', count: 1 },
@@ -213,10 +213,10 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 190,
   },
   {
-    title: 'Two of the Blood',
+    title: 'Brothers at the Gate',
     flavorText:
-      "Two Brogmar's defenders hold the gate to the citadel together, both Slainkin, both fighting the way things fight when the siege has burned the fear off and left only the rage — fast, vicious, with the economy gone. They are your kin twice over, and they will kill you twice as gladly for it, because if you live they do not.",
-    monsters: [{ defId: 'gromnir-defender', count: 2, displayPrefix: 'Defender' }],
+      "Two of Brogmar's soldiers guard the citadel. They're your kin, and he told them there isn't room for you.",
+    monsters: [{ defId: 'gromnir-defender', count: 2 }],
     xpReward: 2640,
     goldReward: 188,
   },
@@ -224,17 +224,17 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: 'A Captain of the Siege',
+    title: 'The Siege Captain',
     flavorText:
-      'The street opens onto a plaza and the thing that commands this wing of the ring is waiting in it — a fire-giant warlord, older and huger than the line, a forge-black greatblade longer than the giants below it carry. It hits from further than seems fair, and what you open on it, it breathes shut again, banking its own heat back into the wound. One of Hargan-Vor\'s fingers. The hand is further in.',
+      'This giant runs one whole side of the siege. His sword reaches farther than yours, and he can close his own wounds.',
     monsters: [{ defId: 'fire-giant-warlord', count: 1 }],
     xpReward: 3460,
     goldReward: 240,
   },
   {
-    title: 'The Warlord and Its Line',
+    title: "The Captain's Guard",
     flavorText:
-      'A fire-giant warlord holds the plaza with a single fire giant of the line dressed in beside it — the captain that mends itself and the soldier that simply does not stop, two greatswords at two reaches and a wall of red iron between you and the citadel. Fell the warlord and the line still stands; fell the line and the warlord has re-tempered itself behind it.',
+      'The siege captain keeps another fire giant beside him. Each of them swings twice before you can answer.',
     monsters: [
       { defId: 'fire-giant-warlord', count: 1 },
       { defId: 'fire-giant', count: 1 },
@@ -243,9 +243,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 246,
   },
   {
-    title: 'The Warlord in the Smoke',
+    title: 'Smoke in the Plaza',
     flavorText:
-      'A fire-giant warlord commands from the plaza while a fire-giant shaman fills it with murk and walking dead, so the great fire-blade falls at you out of a blur you cannot read and the wounds you do land seal shut behind the smoke. You will not see the long arc coming. You will only learn, once, where it ends.',
+      "The siege captain waits in the smoke. His shaman throws ash in your eyes so you won't see the sword.",
     monsters: [
       { defId: 'fire-giant-warlord', count: 1 },
       { defId: 'fire-giant-shaman', count: 1 },
@@ -254,9 +254,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 250,
   },
   {
-    title: 'The Warlord and the Blood',
+    title: 'A Better Prize',
     flavorText:
-      "A fire-giant warlord holds the plaza while a Brogmar's defender fights at its feet — the captain of the siege and one of the city's own desperate kin, the immovable and the relentless, fighting on opposite sides of the same war and both of them, for this minute, against you. Spend too long on the giant and the Slainkin has bled you; turn to the kin and the greatblade arrives at reach.",
+      "The siege captain and one of Brogmar's soldiers were killing each other. Then they both saw you.",
     monsters: [
       { defId: 'fire-giant-warlord', count: 1 },
       { defId: 'gromnir-defender', count: 1 },
@@ -265,9 +265,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 248,
   },
   {
-    title: 'The Wing Holds the Plaza',
+    title: 'All Three of Them',
     flavorText:
-      'A fire-giant warlord with a fire giant at one hand and a half-giant siegebreaker at the other — the whole wing of the ring stood across the citadel approach, the captain, the line, and the wall-breaker, mending and manning and absolutely immovable. It is a long, ugly fight: nothing here is fast, and nothing here stays down while the warlord still breathes.',
+      "The siege captain, a fire giant and a half-giant with a ram. They've already burned the rest of the street.",
     monsters: [
       { defId: 'fire-giant-warlord', count: 1 },
       { defId: 'fire-giant', count: 1 },
@@ -277,9 +277,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 244,
   },
   {
-    title: 'The Warlord and the Kindling',
+    title: 'The Dead Keep Coming',
     flavorText:
-      'A fire-giant warlord crushes the plaza from reach while a fire-giant shaman feeds the burning dead in around your flanks — the captain you cannot out-damage and the rite you cannot out-last, the great arc you cannot dodge and the fire that keeps getting back up. Find the shaman in the smoke and silence the rite, or fight the warlord forever in a plaza that never empties.',
+      'The siege captain comes at you from the front while his shaman wakes the dead behind you. Stop the shaman first.',
     monsters: [
       { defId: 'fire-giant-warlord', count: 1 },
       { defId: 'fire-giant-shaman', count: 1 },
@@ -312,38 +312,38 @@ export const CHAPTER12_FLAVOR = {
   title: 'The Siege of Karthen',
   shrines: [
     {
-      title: 'A Cistern the Fire Has Not Found',
+      title: 'The Cistern',
       flavorText:
-        "A stair down into a stone cistern under a burned house, the water in it black and still and cool — the one thing in Karthen the giants' fire has not yet drunk. Refugees sheltered here until the smoke came down the steps; their things are still set out, waiting for them. Kneel at the cold edge of the water a while. The heat cannot follow you down here, and for as long as you stay the siege seems very far above.",
+        'Refugees hid by this cistern and carved their prayers into the rim. Somebody is still answering them.',
     },
     {
-      title: 'A Shrine Under the Rubble',
+      title: 'The Last Candle',
       flavorText:
-        "A small streetside shrine to some kinder god, half-buried when the wall came down, its little flame guttering on in a pocket of unburned air. No priest tends it now; the priest is ash. But the prayers worn into the stone by a hundred frightened hands still hold a kind of quiet, and the dead god's pull in your blood goes briefly silent in front of it. Whatever was worshipped here did not ask for murder. Stand with it a moment.",
+        "The wall fell on this street shrine and its candle didn't go out. The priest is dead. The god is still in.",
     },
   ] as ChapterRoomFlavor[],
   rests: [
     {
-      title: 'The Lee of a Fallen Tower',
+      title: 'Behind the Tower',
       flavorText:
-        'A guard-tower came down across the street when the giants breached the wall, and where it fell it makes a windbreak the smoke streams around instead of through. In the hollow behind the rubble the air is almost clear and the roar of the burning is almost far away. It is not safe. It is only a place the fire has to go around.',
+        'A guard tower fell across the street and keeps the smoke out of this corner. You can breathe here for a while.',
     },
     {
-      title: 'A Cellar the Refugees Left',
+      title: 'An Empty Cellar',
       flavorText:
-        "A cellar under a merchant's house where some of the city's refugee Slainkin hid before Brogmar's men or the giants' fire moved them on — cold ashes of a small careful cook-fire, a child's blanket, a tally of days scratched on the wall that stops. The dead god's blood is quiet down here, among the leavings of people who only wanted to live. Sit a while in the place they kept. Nothing in it wants anything from you.",
+        "A family hid down here. They left a child's blanket and seven marks on the wall, one per day. It has been nine.",
     },
   ] as ChapterRoomFlavor[],
   shop: {
-    title: 'A Quartermaster Gone to Ground',
+    title: 'The Quartermaster',
     flavorText:
-      "Something that was once Karthen's garrison quartermaster keeps a barred cellar off the muster-yard, still sorting the city's last stores by a logic worn down to habit — the good steel the dead guard left, harness off the fallen of both sides, potions and charms looted from the refugee column before it scattered. It does not want coin to spend; there is nothing left in the city to spend it on. It wants coin because counting the stores is the last duty it has, and it would rather keep the ledger than think about who the ledger was for.",
+      "The city quartermaster still sells from a barred cellar. There's nowhere left to spend the gold, but rules are rules.",
   } as ChapterRoomFlavor,
   bossDefId: 'yaga-shura',
   boss: {
-    title: 'At the Heart of the Fire',
+    title: 'Your Brother, the Giant',
     flavorText:
-      "The last street ends at the breach in the inner keep, and the siege is all around you at once — the ring closing at your back, the smoke folding down, the whole burning weight of the army gathered behind the one thing it was built around. At the centre of the fire he made, a mountain of red-iron muscle turns to regard you, almost delighted. \"You came up out of the dark for THIS?\" says Hargan-Vor, one of the Five, the great fire-blade already rising. \"Maevra's little errand-godling, sent to break my siege. Break it, then. Cut me. You will find there is no heart in me to stop — they took it out and hid it where you will never reach, and a thing with no heart does not feel the wounds that kill a giant. So burn with the rest of them, little kin. I cannot even feel you.\"",
+      'Hargan-Vor turns around with his sword on fire, delighted to meet you. "Cut me if you like. They took my heart out years ago."',
     xpReward: 4800,
     goldReward: 660,
   },
@@ -359,14 +359,14 @@ export const CHAPTER12_FLAVOR = {
 export const CHAPTER12_BOSS_INTEL = {
   bossDefId: 'yaga-shura',
   chapter: 12 as const,
-  roomTitle: "A Captured Map of the Heart-Rite",
+  roomTitle: "The Giant's Heart",
   roomFlavor:
-    "An abandoned command-tent in the lee of the breach, where someone who got this far ahead of you stopped to think. On the camp-table a fire-giant shaman's map is still pinned — the siege-ring drawn in charcoal, and at its centre Hargan-Vor, and from the giant a single line running off the edge of the map to a mark no one here could read. Beside it, in a refugee's shaking hand, the thing they worked out before the smoke took them: HIS HEART IS NOT IN HIM. Below, smaller, pressed through the parchment: you cannot kill what cannot bleed — hurt him and he only burns hotter — last the fire, do not trade it.",
+    'The siege captains left their maps in this tent. One of them is a drawing of Hargan-Vor with a hole in his chest and an arrow pointing out.',
   weakSpotResolution:
-    "You read the map the way the one who left it meant you to. Hargan-Vor does not guard himself, because he cannot be killed — the heart-rite means the wounds land on a thing that is not there to feel them. But a giant still has to wind up the greatblade, and the first arc is always the widest. Knowing he will not flinch from anything you do, you set your opening strike for the gap before that first arc comes round.",
+    "He never guards himself, because he thinks nothing can hurt him. He'll let you get close before he lifts a finger.",
   battlePlanResolution:
-    "You read the whole shape of him off the captured map: the heart cut out and hidden, so the wounds only stoke him; the great fire-blade at reach, twice to the stroke; the hurled wall-stone for when you give ground; and the moment past half when the missing heart means the pain has nowhere to land and he comes on hotter for being hurt. You walk into the fire bracing not to be ended in the first exchange, your guard set for the long arc and your first cut already aimed at the gap before it.",
+    'His heart floats beside him as a red ember. While it burns he takes a tenth of the damage, so put it out first. He needs a whole turn to lift a block of wall, and throws it on the next. Below half health he hits for 2 more and loses 2 AC. Fire only does half to him.',
   walkPastResolution:
-    "You leave the command-tent unread and the warning un-heeded, and step past the map without slowing. Out at the centre of the fire a mountain of a giant marks your coming and laughs, glad of the company and certain of the ending. The bold take the heart of the siege on their own terms — and what Hargan-Vor sheds for you will weigh a touch heavier when the fire finally goes out of him.",
+    "You leave the tent as it was. Beat him with no help and he'll drop 10% more gold.",
   coinCost: 5 * 144 + 20 * 12,
 } as const;

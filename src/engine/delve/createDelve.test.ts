@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
   createGodwakeDelve,
-  chapterLabel,
   reachableRooms,
   roomById,
   REST_MAX_GAP,
   REST_MIN_SPACING,
   TOTAL_CHAPTERS,
   BASE_GAME_CHAPTERS,
+  FIRST_FIGHT_MULT,
 } from './createDelve';
 import { ASCENDANT_ELITE_POOL } from './ascensionElitePool';
 import { getMonster } from '../../content/monsters';
@@ -129,6 +129,19 @@ describe('createGodwakeDelve', () => {
     }
   });
 
+  it('meets both altars and both resting places of every chapter across seeds', () => {
+    const seen = new Map<string, Set<string>>();
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const r of createGodwakeDelve({ seed, fullChain: true }).rooms) {
+        if (r.kind !== 'shrine' && r.kind !== 'rest') continue;
+        const key = `${r.chapter} ${r.kind}`;
+        seen.set(key, (seen.get(key) ?? new Set()).add(r.title));
+      }
+    }
+    expect(seen.size).toBe(TOTAL_CHAPTERS * 2);
+    for (const [key, titles] of seen) expect(titles.size, key).toBe(2);
+  });
+
   it('has exactly one shrine per chapter span (lean, per the playtest)', () => {
     // Shrines were cut 2 -> 1 per chapter: the player kept being routed past
     // altars instead of fights. One per chapter, every chapter, every seed.
@@ -196,6 +209,21 @@ describe('createGodwakeDelve', () => {
       expect(campIndices[i]).toBeGreaterThan(bossIndices[i]);
       expect(campIndices[i]).toBeLessThan(bossIndices[i + 1]);
     }
+  });
+});
+
+describe('createGodwakeDelve — the very first descent', () => {
+  it('weakens room 1 and nothing else', () => {
+    const later = createGodwakeDelve({ seed: 7 });
+    const first = createGodwakeDelve({ seed: 7, firstLife: true });
+    expect(first.rooms[0].monsters!.every((m) => m.statMult === FIRST_FIGHT_MULT)).toBe(true);
+    expect(first.rooms[0].monsters!.map((m) => m.defId)).toEqual(later.rooms[0].monsters!.map((m) => m.defId));
+    expect(first.rooms.slice(1)).toEqual(later.rooms.slice(1));
+  });
+
+  it('is what the game builds when the intro ends, and never what a later life gets', () => {
+    expect(createGodwakeDelve().rooms[0].monsters!.every((m) => m.statMult === FIRST_FIGHT_MULT)).toBe(true);
+    expect(createGodwakeDelve({ elitesEnabled: true }).rooms[0].monsters!.every((m) => m.statMult === undefined)).toBe(true);
   });
 });
 
@@ -630,17 +658,5 @@ describe('createGodwakeDelve — base game vs New Game+ chain split', () => {
   it('names the dungeon Godwake for both base and NG+', () => {
     expect(createGodwakeDelve(1).dungeonName).toBe('Godwake');
     expect(createGodwakeDelve({ seed: 1, fullChain: true }).dungeonName).toBe('Godwake');
-  });
-});
-
-describe('chapterLabel', () => {
-  it('names a chapter by its number and boss-room title (no "toward" — stays true post-boss)', () => {
-    const d = createGodwakeDelve(1);
-    expect(chapterLabel(d, 1)).toBe("Chapter 1 — Karzok's Hall");
-  });
-
-  it('falls back to the bare number when the chapter has no boss node', () => {
-    const d = createGodwakeDelve(1);
-    expect(chapterLabel(d, 999)).toBe('Chapter 999');
   });
 });

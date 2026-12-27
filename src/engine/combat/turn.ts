@@ -1,5 +1,5 @@
-import type { Character } from '../../types/character';
-import type { CombatState, MonsterCombatant } from '../../types/combat';
+import type { Character, SpellSlotLevel } from '../../types/character';
+import type { CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
 import { getActiveRoller } from '../dice';
 import {
   combatResult,
@@ -20,8 +20,9 @@ import {
 import { tickPlayerConditions } from './playerConditions';
 import { refreshMonsterIntents } from './attack/monsterIntent';
 import type { ConditionName } from '../../types/conditions';
+import { getSpell } from '../../content/spells';
 import { characterAffixMods } from '../items/affixMods';
-import { applyDamage, evaluateCombatEnd } from './attack/damage';
+import { applyDamage, evaluateCombatEnd, logTraitNote } from './attack/damage';
 import {
   bardActiveSongs,
   bardReelActive,
@@ -29,12 +30,13 @@ import {
   bardWarSongTempHp,
 } from './bard';
 import { attachCombatVfx } from './vfx';
-import { ragedHealAmount } from '../character/derived';
+import { characterHasMechanic, ragedHealAmount } from '../character/derived';
+import { rageBrokenByArmor } from '../character/equip';
 import { isRageUnlimited } from '../character/actions';
 import { isMartialClass, martialFlavor, regenMartialPoolForRound } from './martialResource';
 import { regenCunningActionForRound } from './cunningAction';
 import { monkHasPendingTurnAction } from './monk';
-import { reconcileVow } from './paladin';
+import { isPaladin, layOnHandsLeft } from './paladin';
 import { applyDread } from './whispers';
 import { t } from '../../i18n';
 
@@ -74,6 +76,19 @@ function resetActionEconomyForCurrent(
       }),
     },
     character,
+  };
+}
+
+function patchMonster(
+  state: CombatState,
+  id: string,
+  patch: Partial<MonsterInstance>,
+): CombatState {
+  return {
+    ...state,
+    combatants: state.combatants.map((c) =>
+      c.kind === 'monster' && c.id === id ? { ...c, instance: { ...c.instance, ...patch } } : c,
+    ),
   };
 }
 
@@ -473,33 +488,18 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       const bleedDmg = mc.instance.bleedDamagePerTurn ?? 0;
       if (bleedDmg <= 0) continue;
 
-      const remainingTemp = Math.max(0, mc.instance.hp.temp - bleedDmg);
-      const overflow = Math.max(0, bleedDmg - mc.instance.hp.temp);
-      const newHp = Math.max(0, mc.instance.hp.current - overflow);
       const newTurns = mc.instance.bleedTurnsRemaining - 1;
-
-      nextState = {
-        ...nextState,
-        combatants: nextState.combatants.map((c) => {
-          if (c.kind !== 'monster' || c.id !== mc.id) return c;
-          return {
-            ...c,
-            instance: {
-              ...c.instance,
-              hp: { ...c.instance.hp, current: newHp, temp: remainingTemp },
-              bleedTurnsRemaining: newTurns,
-            },
-          };
-        }),
-      };
+      const bitten = applyDamage(nextState, mc.id, [{ amount: bleedDmg, type: 'slashing' }], nextCharacter);
+      nextState = patchMonster(bitten.state, mc.id, { bleedTurnsRemaining: newTurns });
+      nextCharacter = bitten.character;
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'damage',
         text: t('combat.log.bleed', {
           name: mc.instance.displayName,
-          dmg: bleedDmg,
+          dmg: bitten.landed,
           suffix: newTurns > 0 ? t('combat.f.turnsLeft', { n: newTurns }) : '',
-        }),
+        }) + bitten.note,
       });
     }
     // Evaluate if any monster died from bleed.
@@ -520,28 +520,15 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       ) continue;
       const burnDmg = mc.instance.burnDamagePerTurn ?? 0;
       if (burnDmg <= 0) continue;
-      const remainingTemp = Math.max(0, mc.instance.hp.temp - burnDmg);
-      const overflow = Math.max(0, burnDmg - mc.instance.hp.temp);
-      const newHp = Math.max(0, mc.instance.hp.current - overflow);
-      const newTurns = mc.instance.burnTurnsRemaining - 1;
-      nextState = {
-        ...nextState,
-        combatants: nextState.combatants.map((c) => {
-          if (c.kind !== 'monster' || c.id !== mc.id) return c;
-          return {
-            ...c,
-            instance: {
-              ...c.instance,
-              hp: { ...c.instance.hp, current: newHp, temp: remainingTemp },
-              burnTurnsRemaining: newTurns,
-            },
-          };
-        }),
-      };
+      const bitten = applyDamage(nextState, mc.id, [{ amount: burnDmg, type: 'fire' }], nextCharacter);
+      nextState = patchMonster(bitten.state, mc.id, {
+        burnTurnsRemaining: mc.instance.burnTurnsRemaining - 1,
+      });
+      nextCharacter = bitten.character;
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'damage',
-        text: t('combat.log.burn', { name: mc.instance.displayName, dmg: burnDmg }),
+        text: t('combat.log.burn', { name: mc.instance.displayName, dmg: bitten.landed }) + bitten.note,
       });
     }
     const burnEnded = evaluateCombatEnd(nextState, nextCharacter);
@@ -552,7 +539,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
   // Spirit Beast (Druid summon): the persistent companion mauls a foe at the
   // start of the player's turn for the ticks the cast banked. Re-targets the
   // lowest-HP living enemy each turn (focus-fire — finish the wounded), applies
-  // typeless auto-damage like the burn/bleed DOTs, then expires.
+  // the spell's force damage, then expires.
   if (
     order[nextIndex] === 'player' &&
     nextState.status === 'active' &&
@@ -564,41 +551,23 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       .filter((c): c is MonsterCombatant => c.kind === 'monster' && c.instance.hp.current > 0)
       .sort((a, b) => a.instance.hp.current - b.instance.hp.current)[0];
     if (dmg > 0 && prey) {
-      const remainingTemp = Math.max(0, prey.instance.hp.temp - dmg);
-      const overflow = Math.max(0, dmg - prey.instance.hp.temp);
-      const newHp = Math.max(0, prey.instance.hp.current - overflow);
-      nextState = {
-        ...nextState,
-        combatants: nextState.combatants.map((c) => {
-          if (c.kind !== 'monster' || c.id !== prey.id) return c;
-          return {
-            ...c,
-            instance: { ...c.instance, hp: { ...c.instance.hp, current: newHp, temp: remainingTemp } },
-          };
-        }),
-      };
+      const mauled = applyDamage(nextState, prey.id, [{ amount: dmg, type: 'force' }], nextCharacter);
+      nextState = mauled.state;
+      nextCharacter = mauled.character;
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'damage',
         text: t('combat.log.spiritBeastTick', {
           name: prey.instance.displayName,
-          dmg,
+          dmg: mauled.landed,
           suffix: remaining > 0 ? t('combat.f.turnsLeft', { n: remaining }) : '',
-        }),
+        }) + mauled.note,
       });
     }
     nextCharacter = patchResources(nextCharacter, { spiritBeastTurnsRemaining: remaining });
     const beastEnded = evaluateCombatEnd(nextState, nextCharacter);
     nextState = beastEnded.state;
     nextCharacter = beastEnded.character;
-  }
-
-  // Paladin Oath of Vengeance — Relentless Avenger (L10): a turn-start DOT
-  // (a Bloodletting affix bleed) can fell the sworn quarry between swings; the
-  // vow leaps here the same as it does on an attack kill (applyDamage). No-op
-  // for any build without the L10 mechanic or a living-quarry vow.
-  if (order[nextIndex] === 'player' && nextState.status === 'active') {
-    nextState = reconcileVow(nextState, nextCharacter);
   }
 
   // Bard: the playing Song pulses at the start of the player's turn — Spite
@@ -650,8 +619,8 @@ export function applyBardSongPulse(
     let bitten = 0;
     for (const combatant of nextState.combatants) {
       if (combatant.kind !== 'monster' || combatant.instance.hp.current <= 0) continue;
-      const damaged = applyDamage(nextState, combatant.id, spite, nextCharacter);
-      nextState = damaged.state;
+      const damaged = applyDamage(nextState, combatant.id, [{ amount: spite, type: 'psychic' }], nextCharacter);
+      nextState = logTraitNote(damaged.state, combatant.instance.displayName, 'psychic', damaged);
       nextCharacter = damaged.character;
       bitten += 1;
     }
@@ -828,7 +797,8 @@ export function isPlayerTurn(state: CombatState): boolean {
  * Does the player still have a turn play worth holding the turn open for — an
  * unused action, or a class bonus/resource they'd want to spend this turn
  * (Fighter Second Wind / Action Surge, Rogue Cunning Action, Barbarian Rage,
- * Ranger Hunter's Mark, a Monk's queued Flurry / usable Ki)? When this is false
+ * Ranger Hunter's Mark, a Monk's queued Flurry / usable Ki, a Druid's change of
+ * shape, a bonus-action heal while hurt)? When this is false
  * the player has nothing left to spend, so the turn should auto-end.
  *
  * Pure so every class's "nothing left → auto-end" path is unit-testable, the way
@@ -850,7 +820,8 @@ export function hasRemainingTurnPlay(
     character.hp.current < character.hp.max;
   const hasUsableActionSurge =
     character.classId === 'fighter' &&
-    (character.resources.actionSurgeRemaining ?? 0) > 0;
+    (character.resources.actionSurgeRemaining ?? 0) > 0 &&
+    !isPlayerParalyzed(character);
   const hasUsableCunningAction =
     character.classId === 'rogue' &&
     (character.resources.cunningActionUsesRemaining ?? 0) > 0 &&
@@ -858,6 +829,7 @@ export function hasRemainingTurnPlay(
   const hasUsableRage =
     character.classId === 'barbarian' &&
     (character.resources.rageRoundsRemaining ?? 0) <= 0 &&
+    !rageBrokenByArmor(character) &&
     (isRageUnlimited(character) || (character.resources.rageChargesRemaining ?? 0) > 0) &&
     !character.actionEconomy.bonusActionUsed;
   // Worth waiting on only if the mark isn't already riding a live quarry —
@@ -885,6 +857,32 @@ export function hasRemainingTurnPlay(
     (character.resources.knownSpells ?? []).includes('entangling-roots') &&
     (character.resources.spellSlots?.[2] ?? 0) > 0;
 
+  const hurt = character.hp.current < character.hp.max;
+  const hasUsableLayOnHands =
+    isPaladin(character) &&
+    characterHasMechanic(character, 'lay-on-hands') &&
+    hurt &&
+    layOnHandsLeft(character) > 0 &&
+    !character.actionEconomy.bonusActionUsed;
+  // The bard's Healing Word and the paladin's Cure Wounds: a heal on the bonus
+  // action, worth waiting for like Second Wind.
+  const hasUsableBonusHeal =
+    hurt &&
+    !character.actionEconomy.bonusActionUsed &&
+    (character.resources.knownSpells ?? []).some((id) => {
+      const spell = getSpell(id);
+      return (
+        spell.effectKey === 'regrowth' &&
+        spell.castTime === 'bonus' &&
+        (character.resources.spellSlots?.[spell.level as SpellSlotLevel] ?? 0) > 0
+      );
+    });
+  const hasUsableWildShape =
+    characterHasMechanic(character, 'wild-shape') &&
+    (character.resources.wildShapeUsesRemaining ?? 0) > 0 &&
+    (character.resources.wildShapeRoundsRemaining ?? 0) <= 0 &&
+    !character.actionEconomy.bonusActionUsed;
+
   // A queued follow-up swing the Attack action already spawned: the Rogue's
   // Quick-Strike (`bonusAttackAvailable`, set AFTER actionUsed) or a Monk's
   // half-thrown Flurry. The strike is free to fire but the action is gone — so
@@ -903,6 +901,9 @@ export function hasRemainingTurnPlay(
     hasUsableRage ||
     hasUsableHuntersMark ||
     hasUsableEntangle ||
+    hasUsableLayOnHands ||
+    hasUsableBonusHeal ||
+    hasUsableWildShape ||
     hasPendingFollowupAttack ||
     monkHasPendingTurnAction(character)
   );

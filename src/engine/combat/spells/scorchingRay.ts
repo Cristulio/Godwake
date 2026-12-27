@@ -1,6 +1,7 @@
 import type { Character } from '../../../types/character';
 import type { CombatState, CombatLogEntry } from '../../../types/combat';
 import { critRange } from '../../character/derived';
+import { enhancementOf } from '../../items/affixMods';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
 import {
@@ -15,6 +16,7 @@ import {
   nextLogId,
   spellAttackBonus,
   spellDamageBonus,
+  spellDamage,
   spellElement,
 } from './helpers';
 import { t } from '../../../i18n';
@@ -80,7 +82,9 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
     });
   }
 
-  const bonus = hits > 0 ? spellDamageBonus(nextCharacter) : 0;
+  // The rays grow by count, not by scaleSpellDamage, so the weapon's +N lands here.
+  const bonus =
+    hits > 0 ? spellDamageBonus(nextCharacter) + enhancementOf(nextCharacter.equipped.mainHand) : 0;
   const totalDamage = rayDamage + bonus;
 
   let nextState: CombatState = appendLog(
@@ -94,21 +98,21 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
     },
     ...logs,
   );
-  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, totalDamage);
 
   if (totalDamage > 0) {
-    const damaged = applyDamage(nextState, targetId, totalDamage, nextCharacter);
-    nextState = damaged.state;
+    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, totalDamage), nextCharacter);
+    nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
       text:
-        hits === 1
-          ? t('combat.log.scorchingRayHitOne', { hits, total: rayCount, dmg: totalDamage })
-          : t('combat.log.scorchingRayHitMany', { hits, total: rayCount, dmg: totalDamage }),
+        (hits === 1
+          ? t('combat.log.scorchingRayHitOne', { hits, total: rayCount, dmg: damaged.landed })
+          : t('combat.log.scorchingRayHitMany', { hits, total: rayCount, dmg: damaged.landed })) + damaged.note,
     });
   } else {
+    nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, 0);
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'system',

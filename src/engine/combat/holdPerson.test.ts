@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -182,7 +183,7 @@ describe('Hold Person — Magistrate boss mechanic', () => {
     expect(state.turnOrder[state.currentTurnIndex]).toBe('player');
     expect(hero.actionEconomy.actionUsed).toBe(true);
     expect(hero.actionEconomy.bonusActionUsed).toBe(true);
-    const lockoutLog = state.log.find((l) => l.text.includes('cannot move'));
+    const lockoutLog = state.log.find((l) => logLine('paralyzeCannotMove').test(l.text));
     expect(lockoutLog).toBeDefined();
   });
 });
@@ -304,7 +305,7 @@ describe('nextSaveAdvantage — save-advantage vector', () => {
     expect(rogue.actionEconomy.bonusActionUsed).toBe(true);
     expect(rogue.resources.cunningActionUsesRemaining).toBe(0);
     const log = state.log[state.log.length - 1];
-    expect(log.text.toLowerCase()).toContain('steel');
+    expect(log.text).toMatch(logLine('cunningSteel'));
   });
 
   it('Misty Step sets nextSaveAdvantage alongside mistyStepActive', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { boonsForCampTier, listCampBoons } from './campBoons';
+import { boonsForCampTier, campBoonTier, listCampBoons } from './campBoons';
 
 /** The offer split is LEAN-aware (combatLean — class + subclass), not the
  *  blunt full-caster list: a Radiant paladin draws the spell levers, a Valor
@@ -65,7 +65,7 @@ describe('boonsForCampTier — lean-based offer split', () => {
       { classId: 'bard', subclassId: 'valor' },
       { classId: 'fighter', subclassId: null },
     ] as const) {
-      for (const tier of [1, 2, 3] as const) {
+      for (const tier of [1, 2, 3, 4, 5, 6] as const) {
         const boons = boonsForCampTier(tier, c);
         expect(boons).toHaveLength(3);
         for (const b of boons) expect(b.tier).toBe(tier);
@@ -73,7 +73,16 @@ describe('boonsForCampTier — lean-based offer split', () => {
     }
   });
 
-  it('every boon id in the table resolves', () => {
-    expect(listCampBoons().length).toBeGreaterThan(0);
+  it('every camp of a full run has a tier, and the late ones take turns', () => {
+    expect(Array.from({ length: 13 }, (_, i) => campBoonTier(i + 1))).toEqual([1, 2, 3, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4]);
+  });
+
+  it('every boon in the table is offered to somebody', () => {
+    const offered = new Set(
+      ([1, 2, 3, 4, 5, 6] as const).flatMap((tier) =>
+        [...LEAN_CASTERS, ...LEAN_MARTIALS].flatMap((c) => boonsForCampTier(tier, c).map((b) => b.id)),
+      ),
+    );
+    expect(listCampBoons().map((b) => b.id).filter((id) => !offered.has(id))).toEqual([]);
   });
 });

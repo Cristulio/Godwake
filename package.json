@@ -10,11 +10,12 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "sim:viability": "SOULS_PER_CLASS=120 MAX_LIVES=120 node --max-old-space-size=10240 --import tsx scripts/sim-class-viability.ts",
-    "sim:reincarnation": "tsx scripts/sim-reincarnation-loop.ts"
+    "sim:viability": "SOULS_PER_CLASS=120 MAX_LIVES=120 node --max-old-space-size=10240 --import tsx scripts/sim-class-viability.ts"
   },
   "dependencies": {
-    "pixi.js": "^8.18.1",
+    "@fontsource/alegreya": "^6.0.0",
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/jersey-20": "^6.0.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "zod": "^4.4.3",

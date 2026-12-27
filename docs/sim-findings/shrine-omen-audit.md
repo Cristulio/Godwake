@@ -7,17 +7,17 @@ the knobs the tuning pass moves. No content is changed by this run._
 
 ## Principle 2 — shrine vs omen parity
 
-- Shrines (5): mean best-choice EV **150g** · mean best success-value **218g**
-- Omens (7): mean best-choice EV **139g** · mean best success-value **230g**
-- Shrine/Omen EV ratio: **1.08×** · reward-when-earned ratio: **0.95×** (target band 0.9–1.3; >1.3 = shrines dominate)
+- Shrines (5): mean best-choice EV **152g** · mean best success-value **216g**
+- Omens (7): mean best-choice EV **134g** · mean best success-value **208g**
+- Shrine/Omen EV ratio: **1.13×** · reward-when-earned ratio: **1.04×** (target band 0.9–1.3; >1.3 = shrines dominate)
 
 ## Principle 3 — risk pays (DC vs reward)
 
 | DC band | # gates | mean reward (success value) |
 |---|--:|--:|
-| easy ≤11 | 5 | 61g |
-| medium 12–14 | 28 | 66g |
-| hard ≥15 | 41 | 173g |
+| easy ≤11 | 5 | 62g |
+| medium 12–14 | 44 | 88g |
+| hard ≥15 | 25 | 198g |
 
 _If hard gates do not out-reward easy ones, risk is not paying (principle 3)._
 
@@ -29,11 +29,11 @@ better than the no-risk option:
 
 | event | type | minCh | best gated success | best safe EV |
 |---|---|--:|--:|--:|
-| cracked-mirror | omen | 1 | 130g | 152g |
+| cracked-mirror | omen | 1 | 130g | 148g |
 
 ## Principle 1 — chapter-relevance (gold + HP now scale; flat = qualitative)
 
-31 of 41 events draw ≥80% of their best-choice value from
+32 of 41 events draw ≥80% of their best-choice value from
 QUALITATIVE effects (blessings/buffs/items/rerolls) — chapter-invariant by
 design. Numeric value (gold + HP/temp-HP) now ramps with depth, so the genuine
 staleness — a flat heal/cost worth a quarter-bar in Ch1 and a rounding error by
@@ -42,74 +42,74 @@ for review, not flagged as broken:
 
 | event | type | minCh | best EV | qualitative-share |
 |---|---|--:|--:|--:|
-| breach-in-the-wall | ruin | 12 | 219g | 98% |
-| bhaalspawn-shrine | shrine | 13 | 208g | 100% |
-| elf-at-the-last-stair | stranger | 10 | 206g | 99% |
-| voice-in-the-pocket-plane | stranger | 14 | 200g | 96% |
-| altar-under-ash | shrine | 8 | 195g | 98% |
-| throne-that-waits | omen | 14 | 192g | 100% |
-| trial-of-pride | omen | 11 | 189g | 98% |
-| the-unwound-soul | ruin | 6 | 184g | 96% |
-| face-that-is-not-yours | omen | 9 | 182g | 97% |
-| bones-on-stake | ruin | 1 | 158g | 99% |
-| wine-merchant | bargain | 2 | 156g | 98% |
-| cracked-mirror | omen | 1 | 152g | 95% |
-| drow-priestess-test | shrine | 4 | 144g | 91% |
+| bhaalspawn-shrine | shrine | 13 | 224g | 100% |
+| breach-in-the-wall | ruin | 12 | 216g | 96% |
+| throne-that-waits | omen | 14 | 211g | 94% |
+| altar-under-ash | shrine | 8 | 200g | 96% |
+| elf-at-the-last-stair | stranger | 10 | 198g | 96% |
+| the-unwound-soul | ruin | 6 | 181g | 94% |
+| face-that-is-not-yours | omen | 9 | 179g | 95% |
+| cracked-mirror | omen | 1 | 148g | 93% |
+| bones-on-stake | ruin | 1 | 148g | 93% |
+| wine-merchant | bargain | 2 | 146g | 92% |
+| drow-priestess-test | shrine | 4 | 140g | 89% |
 | cowled-recruiter | stranger | 2 | 135g | 86% |
-| beggar-at-the-gate | stranger | 2 | 125g | 96% |
-| eilistraee-shrine | shrine | 4 | 110g | 87% |
-| forgotten-offering-table | ruin | 3 | 106g | 98% |
-| pilgrim-turned-back | stranger | 5 | 101g | 95% |
-| masked-hosts-invitation | bargain | 9 | 100g | 96% |
+| voice-in-the-pocket-plane | stranger | 14 | 130g | 93% |
+| trial-of-pride | omen | 11 | 117g | 96% |
+| beggar-at-the-gate | stranger | 2 | 115g | 90% |
+| dragons-hoard-toll | bargain | 13 | 111g | 93% |
+| forgotten-offering-table | ruin | 3 | 106g | 99% |
+| masked-hosts-invitation | bargain | 9 | 105g | 94% |
+| eilistraee-shrine | shrine | 4 | 100g | 81% |
+| pilgrim-turned-back | stranger | 5 | 98g | 94% |
+| loose-thread-on-the-loom | omen | 6 | 97g | 99% |
+| choir-of-first-light | omen | 5 | 96g | 93% |
 | pale-cleric-shrine | shrine | 1 | 95g | 96% |
+| burning-bough | ruin | 10 | 92g | 99% |
 | whispering-door | omen | 1 | 91g | 100% |
-| dropped-ledger | treasure | 2 | 90g | 98% |
-| loose-thread-on-the-loom | omen | 6 | 90g | 98% |
-| dragons-hoard-toll | bargain | 13 | 87g | 92% |
-| burning-bough | ruin | 10 | 85g | 100% |
 
 ## All events (best-choice EV)
 
 | event | type | minCh | best EV | best success | best choice | flat% | maxDC | maxDC reward |
 |---|---|--:|--:|--:|---|--:|--:|--:|
-| bones-on-stake | ruin | 1 | 158g | 158g | Pluck the jaw from the stake | 99% | 12 | 7 |
-| cracked-mirror | omen | 1 | 152g | 152g | Press your palm to the glass | 95% | 11 | 130 |
-| pale-cleric-shrine | shrine | 1 | 95g | 138g | [Persuasion] Speak gently with her | 96% | 12 | 138 |
-| whispering-door | omen | 1 | 91g | 160g | [Athletics] Put your shoulder to it | 100% | 12 | 130 |
-| dead-mans-steel | treasure | 1 | 74g | 74g | Pry the weapon from his grip | 93% | 12 | 18 |
-| wounded-captain | stranger | 1 | 30g | 50g | Loot him where he sits | 98% | 12 | 25 |
-| soldier-left-to-die | stranger | 1 | 18g | 28g | [Medicine] Bind the wound | 0% | 12 | 28 |
-| rats-in-the-grain | beast | 1 | 7g | 11g | [Perception] Scan the area for somet | 0% | 12 | 4 |
-| wine-merchant | bargain | 2 | 156g | 156g | Accept the free cup | 98% | 13 | 14 |
-| cowled-recruiter | stranger | 2 | 135g | 160g | Pay the Cowl their tax | 86% | 13 | 160 |
-| beggar-at-the-gate | stranger | 2 | 125g | 130g | Drop a silver in his hand | 96% | 13 | 15 |
-| dropped-ledger | treasure | 2 | 90g | 130g | [History] Name the merchant house | 98% | 12 | 28 |
-| pilgrim-road-smith | bargain | 2 | 36g | 59g | [Persuasion] Talk him round | 77% | 13 | 59 |
-| oghma-scribe | lore | 2 | 14g | 25g | [Deception] Sell him a better story | 0% | 13 | 25 |
-| street-orphan | stranger | 2 | 7g | 12g | [Medicine] Tend the cut on his hand | 0% | 13 | 2 |
-| forgotten-offering-table | ruin | 3 | 106g | 169g | [Arcana] Read the residual enchantme | 98% | 13 | 130 |
-| hollow-library | lore | 3 | 75g | 130g | [Arcana] Parse the script before you | 96% | 14 | 130 |
-| mad-prisoner-bargain | bargain | 3 | 67g | 145g | [Athletics] Pry the bars open | 95% | 14 | 58 |
-| warden-deal | treasure | 3 | 50g | 90g | Buy the hour | 0% | 14 | 90 |
-| drow-priestess-test | shrine | 4 | 144g | 145g | Cut yourself for the Spider | 91% | 15 | 145 |
-| eilistraee-shrine | shrine | 4 | 110g | 141g | Leave a coin for the keeper | 87% | 15 | 141 |
-| pilgrim-turned-back | stranger | 5 | 101g | 173g | [Insight] Read what the climb has le | 95% | 16 | 130 |
-| choir-of-first-light | omen | 5 | 79g | 160g | [Religion] Answer the hymn with a tr | 91% | 16 | 160 |
-| the-unwound-soul | ruin | 6 | 184g | 320g | [Arcana] Gather what spills off it | 96% | 16 | 130 |
-| loose-thread-on-the-loom | omen | 6 | 90g | 178g | [Investigation] Read where the patte | 98% | 16 | 178 |
-| page-that-will-not-drown | lore | 7 | 70g | 130g | [Arcana] Parse the script before you | 91% | 16 | 130 |
-| flooded-reliquary-dive | treasure | 7 | 65g | 110g | [Survival] Read the water before you | 0% | 16 | 110 |
-| altar-under-ash | shrine | 8 | 195g | 333g | [Religion] Clear the bowl and guess  | 98% | 16 | 333 |
-| soldier-in-the-ash | stranger | 8 | 104g | 220g | [Intimidation] Give it the order to  | 65% | 16 | 220 |
-| face-that-is-not-yours | omen | 9 | 182g | 290g | [Insight] Name which of you is the l | 97% | 17 | 98 |
-| masked-hosts-invitation | bargain | 9 | 100g | 160g | [Perception] Look under the silver b | 96% | 16 | 68 |
-| elf-at-the-last-stair | stranger | 10 | 206g | 320g | [Persuasion] Convince her you can fi | 99% | 16 | 320 |
-| burning-bough | ruin | 10 | 85g | 143g | [Medicine] Splint the broken limb | 100% | 16 | 143 |
-| trial-of-pride | omen | 11 | 189g | 333g | [Athletics] Carry your pride across  | 98% | 17 | 333 |
-| trial-of-greed | bargain | 11 | 71g | 120g | [Insight] Take only what you can tru | 0% | 16 | 120 |
-| breach-in-the-wall | ruin | 12 | 219g | 320g | [Investigation] Read the siege-lines | 98% | 17 | 230 |
-| marauders-bargain | stranger | 12 | 45g | 90g | [Insight] Read whether he means to d | 0% | 16 | 90 |
-| bhaalspawn-shrine | shrine | 13 | 208g | 335g | [Religion] Take the essence on your  | 100% | 17 | 335 |
-| dragons-hoard-toll | bargain | 13 | 87g | 171g | [Deception] Convince it you are alre | 92% | 17 | 171 |
-| voice-in-the-pocket-plane | stranger | 14 | 200g | 320g | [Arcana] Read what the solar truly i | 96% | 17 | 148 |
-| throne-that-waits | omen | 14 | 192g | 340g | [Insight] See the Throne for the tra | 100% | 18 | 340 |
+| cracked-mirror | omen | 1 | 148g | 148g | Press your hand to the glass | 93% | 11 | 130 |
+| bones-on-stake | ruin | 1 | 148g | 148g | Take his jaw for luck | 93% | 12 | 21 |
+| pale-cleric-shrine | shrine | 1 | 95g | 138g | Ask what she's sorry for | 96% | 12 | 138 |
+| whispering-door | omen | 1 | 91g | 160g | Break it down | 100% | 12 | 130 |
+| dead-mans-steel | treasure | 1 | 70g | 70g | Pry the weapon from his hand | 89% | 12 | 24 |
+| wounded-captain | stranger | 1 | 40g | 60g | Bind his wound | 78% | 12 | 60 |
+| soldier-left-to-die | stranger | 1 | 18g | 28g | Bind his wound | 0% | 12 | 28 |
+| rats-in-the-grain | beast | 1 | 8g | 12g | Look for what the guard hid | 0% | 12 | 12 |
+| wine-merchant | bargain | 2 | 146g | 146g | Drink the free cup | 92% | 13 | 12 |
+| cowled-recruiter | stranger | 2 | 135g | 160g | Buy the licence | 86% | 13 | 160 |
+| beggar-at-the-gate | stranger | 2 | 115g | 130g | Put gold on the scales | 90% | 13 | 18 |
+| dropped-ledger | treasure | 2 | 89g | 130g | Take it back to its owner | 97% | 12 | 28 |
+| street-orphan | stranger | 2 | 56g | 89g | Reach out and take the knife | 93% | 13 | 89 |
+| oghma-scribe | lore | 2 | 45g | 45g | Tell him how you died last time | 100% | 13 | 25 |
+| pilgrim-road-smith | bargain | 2 | 30g | 50g | Haggle for it | 71% | 13 | 50 |
+| forgotten-offering-table | ruin | 3 | 106g | 169g | Draw out the magic that's left | 99% | 13 | 130 |
+| hollow-library | lore | 3 | 88g | 141g | Read it quietly first | 96% | 13 | 141 |
+| mad-prisoner-bargain | bargain | 3 | 79g | 145g | Pull the bars off his cell | 92% | 13 | 58 |
+| warden-deal | treasure | 3 | 46g | 90g | Hold out your hand and wait | 0% | 13 | 90 |
+| drow-priestess-test | shrine | 4 | 140g | 145g | Pay in blood | 89% | 14 | 145 |
+| eilistraee-shrine | shrine | 4 | 100g | 141g | Leave gold for more candles | 81% | 14 | 141 |
+| pilgrim-turned-back | stranger | 5 | 98g | 160g | Ask him what goes wrong at the top | 94% | 14 | 160 |
+| choir-of-first-light | omen | 5 | 96g | 160g | Mouth the words | 93% | 14 | 160 |
+| the-unwound-soul | ruin | 6 | 181g | 320g | Catch what's falling off them | 94% | 15 | 320 |
+| loose-thread-on-the-loom | omen | 6 | 97g | 195g | Tie a better knot | 99% | 15 | 178 |
+| page-that-will-not-drown | lore | 7 | 84g | 130g | Read it without touching it | 93% | 14 | 130 |
+| flooded-reliquary-dive | treasure | 7 | 69g | 110g | Dive for it | 0% | 14 | 110 |
+| altar-under-ash | shrine | 8 | 200g | 320g | Guess the god's name | 96% | 15 | 320 |
+| soldier-in-the-ash | stranger | 8 | 119g | 220g | Order him to stand down | 67% | 15 | 220 |
+| face-that-is-not-yours | omen | 9 | 179g | 290g | Tell it which of you is real | 95% | 16 | 290 |
+| masked-hosts-invitation | bargain | 9 | 105g | 160g | Look behind the mask | 94% | 15 | 68 |
+| elf-at-the-last-stair | stranger | 10 | 198g | 320g | Promise her you'll finish it | 96% | 16 | 320 |
+| burning-bough | ruin | 10 | 92g | 143g | Splint the branch | 99% | 15 | 143 |
+| trial-of-pride | omen | 11 | 117g | 182g | Cross with your head up | 96% | 15 | 182 |
+| trial-of-greed | bargain | 11 | 83g | 120g | Work out how much is safe | 0% | 14 | 120 |
+| breach-in-the-wall | ruin | 12 | 216g | 320g | Study the giants through the hole | 96% | 16 | 320 |
+| marauders-bargain | stranger | 12 | 65g | 110g | Talk him into sharing | 18% | 15 | 110 |
+| bhaalspawn-shrine | shrine | 13 | 224g | 335g | Ask them for their strength | 100% | 16 | 335 |
+| dragons-hoard-toll | bargain | 13 | 111g | 171g | Say his master already charged you | 93% | 15 | 171 |
+| throne-that-waits | omen | 14 | 211g | 320g | Look at it and say no | 94% | 16 | 320 |
+| voice-in-the-pocket-plane | stranger | 14 | 130g | 182g | Look past the light | 93% | 15 | 148 |

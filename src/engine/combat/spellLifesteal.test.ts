@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -69,7 +70,7 @@ function firstMonsterId(state: CombatState): string {
 }
 
 function drinkLine(state: CombatState) {
-  return state.log.find((l) => l.text.includes('back through the working'));
+  return state.log.find((l) => logLine('spellLifesteal').test(l.text));
 }
 
 describe('Soulthirst — single-target cast', () => {
@@ -100,7 +101,7 @@ describe('Soulthirst — single-target cast', () => {
     expect(dealt).toBeLessThan(25); // a goblin's whole pool — 4% floors to 0, min-1 must fire
     expect(w.hp.current).toBe(1 + Math.max(1, Math.floor((dealt * 4) / 100)));
     expect(w.hp.current).toBe(2);
-    expect(drinkLine(result.state)?.text).toContain('Inara drinks 1 HP');
+    expect(drinkLine(result.state)?.text).toMatch(logLine('spellLifesteal', { name: 'Inara', amount: 1 }));
   });
 
   it('without the affix the same cast heals nothing and logs no drink', () => {
@@ -179,7 +180,7 @@ describe('Soulthirst — AOE cast sums every target', () => {
     const dealt = hpBefore - monsterHpTotal(result.state);
     expect(dealt).toBeGreaterThan(0);
     expect(result.character.hp.current).toBe(1 + dealt);
-    expect(drinkLine(result.state)?.text).toContain(`drinks ${dealt} HP`);
+    expect(drinkLine(result.state)?.text).toMatch(logLine('spellLifesteal', { amount: dealt }));
   });
 
   it('caps the drink at max HP', () => {
@@ -206,7 +207,7 @@ describe('Soulthirst — AOE cast sums every target', () => {
     expect(result.cast).toBe(true);
     expect(hpBefore - monsterHpTotal(result.state)).toBeGreaterThan(1);
     expect(result.character.hp.current).toBe(w.hp.max);
-    expect(drinkLine(result.state)?.text).toContain('drinks 1 HP');
+    expect(drinkLine(result.state)?.text).toMatch(logLine('spellLifesteal', { amount: 1 }));
   });
 });
 

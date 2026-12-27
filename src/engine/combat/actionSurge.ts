@@ -6,6 +6,7 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { isPlayerParalyzed } from './holdPerson';
 import { appendLog } from './log';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
@@ -27,6 +28,8 @@ export function useActionSurge(ctx: ActionSurgeContext): CombatActionResult {
   const { character, state } = ctx;
   if ((character.resources.actionSurgeRemaining ?? 0) <= 0) return combatResult(state, character);
   if (!character.actionEconomy.actionUsed) return combatResult(state, character);
+  // A hold spends the action to lock the turn; surging would hand it back.
+  if (isPlayerParalyzed(character)) return combatResult(state, character);
 
   let nextCharacter: Character = character;
   nextCharacter = patchResources(nextCharacter, {

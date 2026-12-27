@@ -1,3 +1,5 @@
+import { t } from '../../i18n';
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -89,7 +91,7 @@ describe('Wizard — Magic Missile', () => {
 
     expect(slotsAt(w, 1)).toBe(1);
     expect(w.actionEconomy.actionUsed).toBe(true);
-    const dmgLog = state.log.find((l) => l.text.includes('force, auto-hit'));
+    const dmgLog = state.log.find((l) => logLine('magicMissile').test(l.text));
     expect(dmgLog).toBeDefined();
     const newHp = findMonster(state).instance.hp.current;
     // Goblin should be alive or dead; if dead, hp clamps to 0 — either way damage applied.
@@ -197,10 +199,10 @@ describe('Wizard — Fire Bolt save-for-half', () => {
       if (!rollLine || !dmgLine) continue;
       const dealt = Number(dmgLine.text.match(/= (\d+) fire/)?.[1]);
       expect(dealt).toBeGreaterThan(0);
-      if (rollLine.text.includes('(failed)')) {
+      if (rollLine.text.includes(', failed')) {
         expect(dmgLine.text).not.toContain('halved');
         sawFailed = true;
-      } else if (rollLine.text.includes('(saved)')) {
+      } else if (rollLine.text.includes(', saved')) {
         expect(dmgLine.text).toContain('halved');
         sawSaved = true;
       }
@@ -217,18 +219,18 @@ describe('Wizard — Fire Bolt save-for-half', () => {
     const targetId = findMonster(init.state).id;
     const result = castSpell({ roller, character: init.character, state: init.state, spellId: 'fire-bolt', targetId });
     const rollLine = result.state.log.find((l) => l.text.includes('Fire Bolt'))!;
-    expect(rollLine.text).toMatch(/DEX save DC \d+: \d+ \((saved|failed)\)/);
+    expect(rollLine.text).toMatch(/DEX save DC \d+: \d+, (saved|failed)\./);
   });
 });
 
 describe('Wizard — Mage Armor', () => {
-  it('adds +3 AC as a class passive when no body armor is worn', () => {
+  it('adds +4 AC as a class passive when no body armor is worn', () => {
     const w = makeWizard();
-    // DEX 12 → +1. Passive baseline: 10 + 1 + 3 = 14.
-    expect(computeAC(w)).toBe(14);
+    // DEX 12 → +1. Passive baseline: 10 + 1 + 4 = 15.
+    expect(computeAC(w)).toBe(15);
     // The mageArmorActive flag no longer drives AC; clearing it has no effect.
     w.resources = { ...w.resources, mageArmorActive: false };
-    expect(computeAC(w)).toBe(14);
+    expect(computeAC(w)).toBe(15);
   });
 });
 
@@ -453,7 +455,7 @@ describe('Boss legendary resistance vs Hold Person', () => {
     const inst = findMonster(r.state).instance;
     expect(inst.conditions.some((c) => c.name === 'paralyzed')).toBe(true);
     expect(inst.legendaryResistances).toBe(3);
-    expect(r.state.log.some((l) => l.text.includes('resolute will — advantage'))).toBe(true);
+    expect(r.state.log.some((l) => l.text.includes(t('combat.f.resoluteAdv')))).toBe(true);
   });
 
   it('a boss whose advantaged save lands high resists the binding', () => {
@@ -488,7 +490,7 @@ describe('Boss legendary resistance vs Hold Person', () => {
     const inst = findMonster(r.state).instance;
     expect(inst.conditions.some((c) => c.name === 'paralyzed')).toBe(true);
     expect(inst.legendaryResistances).toBe(1);
-    expect(r.state.log.some((l) => l.text.includes('resolute will — advantage'))).toBe(true);
+    expect(r.state.log.some((l) => l.text.includes(t('combat.f.resoluteAdv')))).toBe(true);
   });
 
   it('a rank-and-file monster has no legendary resistance and is bound on the first failed save', () => {
@@ -724,7 +726,7 @@ describe('Wizard — Vampiric Touch life-drain (L5 has the slot)', () => {
     const expectedHeal = Math.min(w.hp.max - casterHpBefore, Math.floor(dealt / 2));
     expect(w.hp.current).toBe(casterHpBefore + expectedHeal);
     expect(w.hp.current).toBeGreaterThan(casterHpBefore);
-    expect(state.log.some((l) => l.text.includes('HP restored'))).toBe(true);
+    expect(state.log.some((l) => logLine('lifeDrainRestore').test(l.text))).toBe(true);
   });
 });
 
@@ -837,7 +839,7 @@ describe('Fireball — ignite rider on failed saves', () => {
       const burning = monsters.filter((m) => m.instance.hp.current > 0 && (m.instance.burnTurnsRemaining ?? 0) > 0);
       if (burning.length === 0) continue;
 
-      expect(state.log.some((l) => l.text.includes('ignite'))).toBe(true);
+      expect(state.log.some((l) => logLine('fireballIgniteOne').test(l.text))).toBe(true);
 
       // Advance to next player turn and confirm burn ticks.
       fw = { ...fw, actionEconomy: { ...fw.actionEconomy, actionUsed: true } };
@@ -899,7 +901,7 @@ describe('Lightning Bolt — pierce on successful saves', () => {
     const roller = createDiceRoller(50);
     const init = createCombat({ roller, character: w, monsters: [{ def: sage }] });
     const cast = castSpell({ roller, character: init.character, state: init.state, spellId: 'lightning-bolt' });
-    const roll = cast.state.log.find((l) => l.text.includes('spear of lightning'))!;
+    const roll = cast.state.log.find((l) => logLine('lightningBolt').test(l.text))!;
     const diceCount = roll.text.split(' = ')[0].split('+').length;
     expect(diceCount).toBe(10);
   });
@@ -929,14 +931,14 @@ describe('Lightning Bolt — pierce on successful saves', () => {
     expect(after[0]).toBeLessThan(before[0]);
     expect(after[1]).toBeLessThan(before[1]);
     expect(after[2]).toBe(before[2]);
-    expect(result.state.log.some((l) => l.text.includes('(fork)'))).toBe(true);
+    expect(result.state.log.some((l) => logLine('lightningForkDamage').test(l.text))).toBe(true);
   });
 });
 
 describe('Wizard — Sculpt Spells (Evocation L2)', () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it('L1 wizard rolls 3d6 Burning Hands (no subclass yet); L2+ evoker rolls 4d6', () => {
+  it('L1 wizard rolls 3d6 Burning Hands (no subclass yet); L2+ evoker rolls 5d6', () => {
     const goblin = getMonster('goblin');
     const seed = 21;
 
@@ -946,7 +948,7 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     w1 = createCombat({ roller: createDiceRoller(seed), character: w1, monsters: [{ def: goblin }] }).character;
     const cast1 = castSpell({ roller: createDiceRoller(seed), character: w1, state: s1, spellId: 'burning-hands' });
     s1 = cast1.state;
-    const roll1 = s1.log.find((l) => l.text.includes('cone of flame'))!;
+    const roll1 = s1.log.find((l) => logLine('burningHands').test(l.text))!;
     const diceCount1 = roll1.text.match(/=/) ? roll1.text.split(' = ')[0].split('+').length : 0;
     expect(diceCount1).toBe(3);
     expect(roll1.text).not.toContain('Sculpt Spells');
@@ -960,13 +962,13 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     w2 = createCombat({ roller: createDiceRoller(seed), character: w2, monsters: [{ def: goblin }] }).character;
     const cast2 = castSpell({ roller: createDiceRoller(seed), character: w2, state: s2, spellId: 'burning-hands' });
     s2 = cast2.state;
-    const roll2 = s2.log.find((l) => l.text.includes('cone of flame'))!;
+    const roll2 = s2.log.find((l) => logLine('burningHands').test(l.text))!;
     const diceCount2 = roll2.text.split(' = ')[0].split('+').length;
-    expect(diceCount2).toBe(4);
+    expect(diceCount2).toBe(5);
     expect(roll2.text).toContain('Sculpt Spells');
   });
 
-  it('L5 evoker rolls 9d6 Fireball (8d6 base + 1 from Sculpt Spells)', () => {
+  it('L5 evoker rolls 10d6 Fireball (8d6 base + 2 from Sculpt Spells)', () => {
     const goblin = getMonster('goblin');
     let w = makeWizard();
     for (let i = 0; i < 4; i++) w = simulateLevelUp(w); // L5
@@ -979,13 +981,13 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     const cast = castSpell({ roller, character: w, state, spellId: 'fireball' });
     expect(cast.cast).toBe(true);
     state = cast.state;
-    const roll = state.log.find((l) => l.text.includes('blooms into a roar of flame'))!;
+    const roll = state.log.find((l) => logLine('fireballCast').test(l.text))!;
     const diceCount = roll.text.split(' = ')[0].split('+').length;
-    expect(diceCount).toBe(9);
+    expect(diceCount).toBe(10);
     expect(roll.text).toContain('Sculpt Spells');
   });
 
-  it('L5 evoker rolls 11d6 Lightning Bolt (10d6 base + 1 from Sculpt Spells)', () => {
+  it('L5 evoker rolls 12d6 Lightning Bolt (10d6 base + 2 from Sculpt Spells)', () => {
     const goblin = getMonster('goblin');
     let w = makeWizard();
     for (let i = 0; i < 4; i++) w = simulateLevelUp(w); // L5
@@ -1005,9 +1007,9 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     const cast = castSpell({ roller, character: w, state, spellId: 'lightning-bolt' });
     expect(cast.cast).toBe(true);
     state = cast.state;
-    const roll = state.log.find((l) => l.text.includes('spear of lightning'))!;
+    const roll = state.log.find((l) => logLine('lightningBolt').test(l.text))!;
     const diceCount = roll.text.split(' = ')[0].split('+').length;
-    expect(diceCount).toBe(11);
+    expect(diceCount).toBe(12);
     expect(roll.text).toContain('Sculpt Spells');
   });
 });
@@ -1036,7 +1038,7 @@ describe('Wizard — Shield true reaction', () => {
       state = result.state;
       w = result.character;
 
-      const shieldLog = state.log.find((l) => l.text.includes('reacts with Shield'));
+      const shieldLog = state.log.find((l) => logLine('shieldReact').test(l.text));
       if (!shieldLog) continue;
 
       // Shield triggered: slot consumed, reaction marked, shieldActive set,
@@ -1046,8 +1048,8 @@ describe('Wizard — Shield true reaction', () => {
       expect(w.resources.shieldActive).toBe(true);
       expect(computeAC(w)).toBe(baseAc + 5);
       expect(state.lastAttack?.hit).toBe(false);
-      expect(shieldLog.text).toContain(`AC ${baseAc} → ${baseAc + 5}`);
-      expect(shieldLog.text).toContain('glances off');
+      expect(shieldLog.text).toMatch(logLine('shieldReact', { ac: baseAc, newAc: baseAc + 5 }));
+      expect(shieldLog.text).toMatch(logLine('shieldReact'));
       validated = true;
     }
     expect(validated).toBe(true);

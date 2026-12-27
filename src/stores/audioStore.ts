@@ -86,7 +86,7 @@ export function initAudio() {
   const state = useAudioStore.getState();
   if (!state.musicInitialized) {
     // One-time default-on: pre-music saves persisted musicVolume at 0 (drone
-    // era). Lift a silenced save to the chiptune default exactly once; from now
+    // era). Lift a silenced save to the default exactly once; from now
     // on musicInitialized is true, so an intentional mute via Settings sticks.
     useAudioStore.setState({
       musicVolume: state.musicVolume || 0.35,

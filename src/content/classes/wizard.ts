@@ -19,77 +19,70 @@ export const WIZARD: Class = ClassSchema.parse({
         id: 'spellcasting',
         name: 'Spellcasting',
         description:
-          'You channel arcane lore through prepared spells and a small pool of slots. Long rest refills the well.',
+          'Each spell costs a spell slot, and your slots come back when you rest. Mage Armor is always on: +4 AC while you wear no armor.',
         mechanicKey: 'spellcasting',
       },
       {
         id: 'arcane-cantrips',
-        name: 'Arcane Cantrips',
+        name: 'Fire Bolt',
         description:
-          'You wield Fire Bolt (1d10 fire, at-will) — a mote of flame flung from the fingertips, yours to throw as often as the fight demands. The bolt grows with you: 2d10 at level 5, 3d10 at level 7, 4d10 at level 8.',
+          '1d10 fire damage + Intelligence, as often as you like. It grows with every level.',
         mechanicKey: 'arcane-cantrips',
       },
     ],
     '3': [
       {
         id: 'second-level-slots',
-        name: 'Second-Level Slots',
-        description:
-          'Your spellbook deepens — you can now anchor 2nd-level workings such as Hold Person.',
+        name: 'Level 2 Spells',
+        description: '2 level 2 spell slots per rest. Hold Person is already in your book.',
         mechanicKey: 'second-level-slots',
       },
       {
         id: 'learn-second-level-spell',
-        name: 'Second-Level Working',
-        description:
-          'A new 2nd-level working enters your book — choose one: Misty Step (blink askew), Scorching Ray (three fire rays), Blur (attackers strike at disadvantage), or Mirror Image (duplicates soak the blows).',
+        name: 'New Spell',
+        description: 'Learn one level 2 spell.',
       },
     ],
     '4': [
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '5': [
       {
         id: 'third-level-slots',
-        name: 'Third-Level Slots',
-        description:
-          'You can now anchor 3rd-level workings. The threshold of named spells widens.',
+        name: 'Level 3 Spells',
+        description: '2 level 3 spell slots per rest, and one new spell to cast with them.',
         mechanicKey: 'third-level-slots',
       },
       {
         id: 'learn-fireball',
         name: 'Fireball',
-        description:
-          'A bead of ember blooms into a roar — 8d6 fire to every enemy. DEX save halves. Enemies that fail ignite: 1d6 fire at the start of your next turn.',
+        description: '8d6 fire damage to every enemy, half if they pass a Dexterity save.',
       },
       {
         id: 'learn-lightning-bolt',
         name: 'Lightning Bolt',
         description:
-          'A jagged arc sears the room — 6d6 lightning to every enemy. DEX save halves. Even on a successful save, targets take 1d6 lightning — the arc finds you.',
+          '10d6 lightning damage to one enemy and half of that to a second. A Dexterity save halves it.',
       },
     ],
     '6': [
       {
         id: 'asi-6',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '7': [
       {
         id: 'fourth-level-slots',
-        name: 'Fourth-Level Slots',
-        description:
-          'Your spellbook opens to 4th-level workings — Rime Blast, Force Lance, and the deeper craft to come.',
+        name: 'Level 4 Spells',
+        description: '1 level 4 spell slot per rest, and one new spell to cast with it.',
         mechanicKey: 'fourth-level-slots',
       },
     ],
@@ -97,26 +90,23 @@ export const WIZARD: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '9': [
       {
         id: 'fifth-level-slots',
-        name: 'Fifth-Level Slots',
-        description:
-          'You can now anchor 5th-level workings — the room-clearing cones and the ruinous single-target rays.',
+        name: 'Level 5 Spells',
+        description: '1 level 5 spell slot per rest, and one new spell to cast with it.',
         mechanicKey: 'fifth-level-slots',
       },
     ],
     '11': [
       {
         id: 'sixth-level-slots',
-        name: 'Sixth-Level Slots',
-        description:
-          'The threshold of greater magic opens — you can hold 6th-level workings.',
+        name: 'Level 6 Spells',
+        description: '1 level 6 spell slot per rest, and one new spell to cast with it.',
         mechanicKey: 'sixth-level-slots',
       },
     ],
@@ -124,26 +114,23 @@ export const WIZARD: Class = ClassSchema.parse({
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '13': [
       {
         id: 'seventh-level-slots',
-        name: 'Seventh-Level Slots',
-        description:
-          'You can now anchor 7th-level workings — the storms that fall indoors.',
+        name: 'Level 7 Spells',
+        description: '1 level 7 spell slot per rest, and one new spell to cast with it.',
         mechanicKey: 'seventh-level-slots',
       },
     ],
     '15': [
       {
         id: 'eighth-level-slots',
-        name: 'Eighth-Level Slots',
-        description:
-          'You can now anchor 8th-level workings — cataclysm and the unmaking of years.',
+        name: 'Level 8 Spells',
+        description: '1 level 8 spell slot per rest, and one new spell to cast with it.',
         mechanicKey: 'eighth-level-slots',
       },
     ],
@@ -151,17 +138,15 @@ export const WIZARD: Class = ClassSchema.parse({
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '17': [
       {
         id: 'ninth-level-slots',
-        name: 'Ninth-Level Workings',
-        description:
-          'The deepest threshold of all opens to you — reality-warping 9th-level magic. You can remake a foe, or remake yourself.',
+        name: 'Level 9 Spells',
+        description: '1 level 9 spell slot per rest, and one new spell to cast with it.',
         mechanicKey: 'ninth-level-slots',
       },
     ],
@@ -169,8 +154,7 @@ export const WIZARD: Class = ClassSchema.parse({
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -183,28 +167,26 @@ export const WIZARD: Class = ClassSchema.parse({
     // WIS 12, CHA 10, STR 8.
     abilityScores: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 8 },
     flavorBlurb:
-      'Scholar of the older pact. Reads grimoires the way most folk read warning signs — slowly, and then twice.',
+      'You throw fire from the back and can empty a room in one turn, as long as nothing gets close enough to touch you.',
   },
   subclasses: [
     {
       id: 'evocation',
       name: 'School of Evocation',
-      description:
-        'You bend raw arcane force into directed ruin. Best with spell-damage and spell-DC gear that sharpens every blast you throw.',
+      description: 'More fire, more dice, more damage.',
       bottomLine: {
         archetype: 'Blaster',
         levers: [
-          '+1 die on every evocation — Burning Hands roars 4d6 where others muster 3d6.',
-          'L10: every damaging spell adds half your level on top of its dice.',
+          '+2 damage dice on Burning Hands, Fireball and Lightning Bolt.',
+          'Level 10: your damaging spells do extra damage equal to your level.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'sculpt-spells',
-            name: 'Arcane Tradition: Evocation',
-            description:
-              'Every evocation you loose carries one extra die of harm — your Burning Hands roars for 4d6 where a lesser mage musters 3. The same bonus die rides every blast you learn after, Fireball and Lightning Bolt among them, and only bites deeper with spell-damage and spell-DC gear.',
+            name: 'Bigger Blasts',
+            description: '+2 damage dice on Burning Hands, Fireball and Lightning Bolt.',
             mechanicKey: 'sculpt-spells',
           },
         ],
@@ -212,8 +194,7 @@ export const WIZARD: Class = ClassSchema.parse({
           {
             id: 'empowered-evocation',
             name: 'Empowered Evocation',
-            description:
-              'You pour your own gathered force into the work — every damaging spell you cast lands for additional damage equal to half your level. Extra harm on every bolt, blast, and ray, added on top of each die it already rolls.',
+            description: 'Your damaging spells do extra damage equal to your level.',
             mechanicKey: 'empowered-evocation',
           },
         ],
@@ -222,31 +203,29 @@ export const WIZARD: Class = ClassSchema.parse({
     {
       id: 'abjuration',
       name: 'School of Abjuration',
-      description:
-        'You weave a ward that drinks the first blows of every fight. Best with survivability gear that buys the squishy caster more turns.',
+      description: 'A magic shield takes the first hits, so you live to cast another spell.',
       bottomLine: {
         archetype: 'Warden',
         levers: [
-          'Start every combat behind a ward of 2 + level temporary HP.',
-          'L10: the ward thickens to 5 + level.',
+          'Start every fight with 8 + 3 per level in temporary HP.',
+          'Level 10: 12 + 4 per level instead.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'abjurer',
-            name: 'Arcane Tradition: Abjuration',
-            description:
-              'An Arcane Ward forms at the start of each combat, granting temporary hit points equal to 2 + your level that soak damage before your own. Rewards survivability gear — every extra turn alive is another spell cast.',
+            name: 'Arcane Ward',
+            description: 'Start every fight with 8 + 3 per level in temporary HP.',
             mechanicKey: 'abjurer',
           },
         ],
         '10': [
           {
             id: 'arcane-ward',
-            name: 'Greater Arcane Ward',
+            name: 'Greater Ward',
             description:
-              'Years of warding have thickened the shell — the ward you raise at the start of each combat now holds firm, absorbing 5 + your level damage before your own. The squishy caster walks into every fight behind real glass.',
+              'Start every fight with 12 + 4 per level in temporary HP, up from 8 + 3 per level.',
             mechanicKey: 'arcane-ward',
           },
         ],
@@ -255,22 +234,21 @@ export const WIZARD: Class = ClassSchema.parse({
     {
       id: 'illusion',
       name: 'School of Illusion',
-      description:
-        'You step behind a veil of false images the moment steel is drawn. Best with an evasive build that turns near-misses into untouchability.',
+      description: "They can't hurt you if they can't tell which one is you.",
       bottomLine: {
         archetype: 'Mirage',
         levers: [
-          'Start every combat Blurred — attackers swing at disadvantage.',
-          'A mirror image soaks one incoming blow (L10: two images).',
+          'Attacks against you have disadvantage all fight.',
+          'Start with a mirror image that has a 60% chance to take a hit for you (level 10: 2 images).',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'illusionist',
-            name: 'Arcane Tradition: Illusion',
+            name: 'False Images',
             description:
-              'You begin every combat already blurred (attackers strike with disadvantage) and with one mirror image to soak a blow. Rewards an evasive build that leans on never being hit.',
+              'Attacks against you have disadvantage all fight. You also start with a mirror image that has a 60% chance to take a hit for you.',
             mechanicKey: 'illusionist',
           },
         ],
@@ -278,8 +256,7 @@ export const WIZARD: Class = ClassSchema.parse({
           {
             id: 'layered-veils',
             name: 'Layered Veils',
-            description:
-              'The veil doubles on itself — you now begin every combat with two mirror images woven against the Blur, not one. Two blows wasted on afterimages before the first can find the true you.',
+            description: 'Start every fight with 2 mirror images instead of 1.',
             mechanicKey: 'layered-veils',
           },
         ],
@@ -288,23 +265,20 @@ export const WIZARD: Class = ClassSchema.parse({
     {
       id: 'necromancy',
       name: 'School of Necromancy',
-      description:
-        'You drink the death you deal. Best with spell-damage gear and a willingness to trade blows: where Abjuration wards and Illusion evades, the Necromancer simply outlasts — every nuke knits a little of the room\'s ebbing life back into you. The attrition caster, and the squishy mage\'s real answer to its glass jaw.',
+      description: 'Your spells heal you while they kill.',
       bottomLine: {
         archetype: 'Reaper',
         levers: [
-          'Your damaging spells heal you for a fifth of the harm they deal — drain the room to outlast it.',
-          'No ward, no veil — you trade blows and come out ahead, every cast knitting you whole.',
-          'L10: the harvest runs deeper — a third of the damage dealt drains back.',
+          'Your damaging spells heal you for 20% of the damage they do.',
+          'Level 10: 35% instead.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
             id: 'grim-harvest',
-            name: 'Arcane Tradition: Necromancy',
-            description:
-              'You learn to reap what your magic kills. Whenever a spell of yours deals damage, a fifth of it floods back into you as healing — the life going out of the room comes into the Necromancer instead. The glass-jawed wizard learns to stand in the open and simply outlast.',
+            name: 'Grim Harvest',
+            description: 'Your damaging spells heal you for 20% of the damage they do.',
             mechanicKey: 'grim-harvest',
           },
         ],
@@ -312,8 +286,7 @@ export const WIZARD: Class = ClassSchema.parse({
           {
             id: 'undying-husk',
             name: 'Undying Husk',
-            description:
-              'The harvest runs deeper than flesh should allow — now a third of every spell\'s damage drains back into you, the room bleeding itself into your veins faster than any foe can empty them. You become the thing that does not fall while anything else still stands to be drained.',
+            description: 'Your damaging spells heal you for 35% of the damage they do.',
             mechanicKey: 'undying-husk',
           },
         ],

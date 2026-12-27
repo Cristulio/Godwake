@@ -5,9 +5,13 @@ import type { RaceId } from '../../schemas/ids';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { simulateLevelUp } from '../character/leveling';
 import { createDiceRoller } from '../dice';
-import { getMonster } from '../../content/monsters';
+import { getMonster, _setTestMonster } from '../../content/monsters';
+import { getSpell } from '../../content/spells';
+import { isWildShaped } from '../character/derived';
 import { createCombat } from './createCombat';
 import { chooseCombatAction, applyPlannedAction } from './actionPolicy';
+import { applyParalyze, lockOutActionEconomy } from './holdPerson';
+import { makeHero, openFight, patchFoe } from '../../test/fight';
 
 function rogue(): Character {
   const c = createCharacter({
@@ -244,7 +248,7 @@ describe('chooseCombatAction', () => {
       },
     };
     const boss = state.combatants.find((c) => c.kind === 'monster');
-    if (boss?.kind === 'monster') boss.instance.hp.current = 60; // beefy, below capstone bar
+    if (boss?.kind === 'monster') boss.instance = { ...boss.instance, rank: 'boss', hp: { ...boss.instance.hp, current: 60 } }; // beefy, below capstone bar
     const action = chooseCombatAction(state, ctrl);
     expect(action).toEqual(expect.objectContaining({ kind: 'cast', spellId: 'lightning-bolt' }));
     if (action.kind === 'cast') expect(action.targetId).toBe(boss?.id);
@@ -261,7 +265,7 @@ describe('chooseCombatAction', () => {
       },
     };
     const m = state.combatants.find((c) => c.kind === 'monster');
-    if (m?.kind === 'monster') m.instance.hp.current = 60; // elite, below capstone bar
+    if (m?.kind === 'monster') m.instance = { ...m.instance, rank: 'elite', hp: { ...m.instance.hp, current: 60 } }; // below capstone bar
     expect(chooseCombatAction(state, ctrl)).toEqual(
       expect.objectContaining({ spellId: 'lightning-bolt' }),
     );
@@ -578,5 +582,115 @@ describe('paladin bot — Compel obeys the single-foe gate (the Hold-Person dire
       st = r.state;
       ch = r.character;
     }
+  });
+});
+
+describe('auto-battle plays only what the rules allow', () => {
+  it('a held fighter ends the turn instead of surging', () => {
+    const { state, character } = openFight(makeHero('fighter', 5), ['fire-giant', 'goblin']);
+    const held = lockOutActionEconomy(applyParalyze(character, { rounds: 2, saveDC: 99, saveAbility: 'wis' }));
+    expect(chooseCombatAction(state, { ...held, hp: { ...held.hp, current: 5 } }).kind).toBe('end-turn');
+  });
+});
+
+describe('the auto-battle reads what a foe shrugs off', () => {
+  const boss = (id: string, patch: object) => {
+    _setTestMonster({ ...getMonster('fire-giant'), id, maxHp: 400, resistances: undefined, ...patch });
+    return id;
+  };
+  const SPELLS = {
+    wizard: ['fire-bolt', 'void-ray', 'force-lance'],
+    druid: ['produce-flame', 'call-lightning'],
+    bard: ['vicious-mockery', 'dissonant-whispers'],
+  };
+  const cast = (
+    classId: keyof typeof SPELLS,
+    level: number,
+    foe: string,
+    { knownSpells = SPELLS[classId], ordinary = false } = {},
+  ) => {
+    const fight = openFight(makeHero(classId, level, { resources: { knownSpells } }), [foe]);
+    const combatants = fight.state.combatants.map((c) =>
+      c.kind === 'monster' ? { ...c, instance: { ...c.instance, rank: ordinary ? undefined : ('boss' as const) } } : c,
+    );
+    const action = chooseCombatAction({ ...fight.state, combatants }, fight.character);
+    return action.kind === 'cast' ? action.spellId : action.kind;
+  };
+
+  it('picks the next best nuke against a foe that resists the biggest one', () => {
+    expect(cast('wizard', 10, boss('plain-boss', {}))).toBe('void-ray');
+    expect(cast('wizard', 10, boss('grave-boss', { resistances: ['necrotic'] }))).toBe('force-lance');
+    expect(cast('wizard', 10, boss('dull-boss', { resistances: ['necrotic', 'force', 'lightning'] }))).toBe('void-ray');
+  });
+
+  it('never throws lightning at a foe that takes none', () => {
+    expect(cast('druid', 5, boss('plain-boss', {}))).toBe('call-lightning');
+    expect(cast('druid', 5, boss('storm-boss', { immunities: ['lightning'] }))).not.toBe('call-lightning');
+  });
+
+  it('throws an area spell at a lone boss when that is the best slot it has', () => {
+    const knownSpells = ['fire-bolt', 'glacial-cone'];
+    expect(cast('wizard', 10, boss('plain-boss', {}), { knownSpells })).toBe('glacial-cone');
+    expect(cast('druid', 9, boss('plain-boss', {}), { knownSpells: ['produce-flame', 'ice-storm'] })).toBe('ice-storm');
+  });
+
+  it('saves its slots on an ordinary foe', () => {
+    expect(cast('wizard', 10, boss('plain-foe', {}), { ordinary: true })).toBe('fire-bolt');
+    expect(cast('druid', 5, boss('plain-foe', {}), { ordinary: true })).toBe('produce-flame');
+  });
+
+  it('a bard swings its weapon at a foe that shrugs off psychic', () => {
+    expect(['vicious-mockery', 'dissonant-whispers']).toContain(cast('bard', 5, boss('plain-boss', {})));
+    expect(cast('bard', 5, boss('deaf-boss', { immunities: ['psychic'] }))).toBe('attack');
+    expect(cast('bard', 5, boss('stubborn-boss', { resistances: ['psychic'] }))).toBe('attack');
+  });
+});
+
+describe('a hurt monk in Auto-Battle', () => {
+  const plan = (imminent: boolean) => {
+    const hero = makeHero('monk', 6);
+    const fight = openFight({ ...hero, hp: { ...hero.hp, current: Math.floor(hero.hp.max * 0.4) } }, ['fire-giant'], { seed: 2 });
+    const state = patchFoe(fight.state, 0, {
+      intent: imminent
+        ? { kind: 'windup', actionKind: 'attack', actionName: 'Greatsword', imminent: true }
+        : { kind: 'attack', actionKind: 'attack', actionName: 'Greatsword' },
+    });
+    const character = { ...fight.character, inventory: [] };
+    return chooseCombatAction(state, character).kind;
+  };
+
+  it('guards against a wound-up blow and keeps punching through the rest', () => {
+    expect(plan(true)).toBe('patient-defense');
+    expect(plan(false)).toBe('flurry-of-blows');
+  });
+});
+
+describe('casters in Auto-Battle against a boss', () => {
+  const pick = (hero: Character) => {
+    const fight = openFight(hero, ['melissan'], { isBoss: true });
+    const character = {
+      ...fight.character,
+      inventory: [],
+      resources: hero.resources,
+      actionEconomy: { ...fight.character.actionEconomy, bonusActionUsed: true },
+    };
+    return chooseCombatAction(fight.state, character);
+  };
+
+  it('a druid keeps casting in bear form, and claws once the slots are gone', () => {
+    const druid = makeHero('druid', 11, { subclassId: 'circle-of-the-moon' });
+    const shaped = { ...druid, resources: { ...druid.resources, wildShapeRoundsRemaining: 5 } };
+    expect(isWildShaped(shaped)).toBe(true);
+    const cast = pick(shaped);
+    expect(cast.kind === 'cast' && getSpell(cast.spellId).level).toBeGreaterThanOrEqual(3);
+    const spent = { ...shaped, resources: { ...shaped.resources, spellSlots: {} } };
+    expect(pick(spent).kind).toBe('attack');
+  });
+
+  it('a Valor bard spends its deep slots, and swings once they are gone', () => {
+    const bard = makeHero('bard', 11, { subclassId: 'valor' });
+    const cast = pick(bard);
+    expect(cast.kind).toBe('cast');
+    expect(pick({ ...bard, resources: { ...bard.resources, spellSlots: {} } }).kind).toBe('attack');
   });
 });

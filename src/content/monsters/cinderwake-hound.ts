@@ -1,12 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Cinderwake Hound — Chapter 8 warmup skirmisher. A war-hound burned down to a
- * thing of living cinder that still runs the picket-lines of a battle long lost.
- * Fast (`speed` 40) and single-minded: one lunging `attack` that arrives before
- * you have set your feet. Hunts in the open ash ahead of the slower dead, the
- * way a scout-pack runs ahead of a column.
- */
 export const CINDERWAKE_HOUND: Monster = MonsterSchema.parse({
   id: 'cinderwake-hound',
   name: 'Cinderwake Hound',
@@ -22,15 +15,13 @@ export const CINDERWAKE_HOUND: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Ash-Lunge',
-      attackBonus: 9,
-      damage: '2d8+5',
+      name: 'Burning Lunge',
+      attackBonus: 11,
+      damage: '2d10+7',
       damageType: 'fire',
       reach: 5,
-      description:
-        'It crosses the open ground in a streak of blown embers and is on you before the sound of it arrives — jaws of banked coal closing where your throat was a half-beat ago.',
     },
   ],
   flavorText:
-    "Whatever it was bred from is long burned out of it; what runs the ashfields now is only the shape of a hunting hound drawn in live cinder, trailing sparks where its paws break the crust. It still keeps the old picket — circling the dead column's flank, driving anything living back toward the spears. It does not eat. It only herds, and burns what will not be herded.",
+    "An army dog still circling a column that burned years ago. It herds stragglers back into line, and it thinks you're one.",
 });

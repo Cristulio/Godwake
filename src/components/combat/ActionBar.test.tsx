@@ -109,12 +109,12 @@ function attackLabel(character: Character): string {
 describe('ActionBar attack label', () => {
   // The denominator must track the real swing count (maxAttacksPerAction), not a
   // hardcoded /2 — an L11+ Fighter swings 3-4 times per Attack action.
-  it('uses maxAttacksPerAction as the denominator — 1 / 2 / 3 / 4 by mechanic', () => {
+  it('uses maxAttacksPerAction as the denominator — 1 / 2 / 3 by mechanic', () => {
     const cases = [
       { levelUps: 0, expected: 1 }, // L1  — no Extra Attack
       { levelUps: 4, expected: 2 }, // L5  — Extra Attack
-      { levelUps: 10, expected: 3 }, // L11 — Relentless Assault
-      { levelUps: 19, expected: 4 }, // L20 — Unstoppable
+      { levelUps: 18, expected: 2 }, // L19
+      { levelUps: 19, expected: 3 }, // L20 — Relentless Assault
     ];
     for (const { levelUps, expected } of cases) {
       const f = fighterAt(levelUps);
@@ -213,7 +213,7 @@ describe('ActionBar — Druid Wild Shape (dedicated bonus-action button)', () =>
     const btn =
       Array.from(container.querySelectorAll('button')).find((b) => {
         const t = b.textContent ?? '';
-        return t.includes('Wild Shape') || t.includes('Beast Form');
+        return t.includes('Wild Shape');
       }) ?? null;
     cleanup();
     return (btn as HTMLButtonElement) ?? null;
@@ -223,7 +223,7 @@ describe('ActionBar — Druid Wild Shape (dedicated bonus-action button)', () =>
     const btn = wildShapeButton(druidWildShape({ uses: 1 }));
     expect(btn).not.toBeNull();
     expect(btn?.disabled).toBe(false);
-    expect(btn?.textContent).toContain('Wild Shape (1)');
+    expect(btn?.textContent).toMatch(/Wild Shape.*1/);
   });
 
   it('is disabled with no changes left this combat', () => {
@@ -237,10 +237,10 @@ describe('ActionBar — Druid Wild Shape (dedicated bonus-action button)', () =>
     expect(btn?.disabled).toBe(true);
   });
 
-  it('reads "Beast Form ✓" and is disabled while already shaped', () => {
+  it('stays lit and disabled while already shaped', () => {
     const btn = wildShapeButton(druidWildShape({ uses: 1, shaped: true }));
     expect(btn).not.toBeNull();
-    expect(btn?.textContent).toContain('Beast Form');
+    expect(btn?.className).toContain('move-on');
     expect(btn?.disabled).toBe(true);
   });
 

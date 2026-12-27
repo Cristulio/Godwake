@@ -13,6 +13,7 @@ import {
   firstLiveMonsterId,
   markActionUsed,
   nextLogId,
+  spellDamage,
 } from './helpers';
 import { scaleSpellDamage } from './scaling';
 import { t } from '../../../i18n';
@@ -56,13 +57,15 @@ export function castSpiritBeast(ctx: CastSpellContext): CastResult {
   });
   nextState = attachSpellEffect(nextState, 'summon-beast', 'player', targetId);
 
-  const damaged = applyDamage(nextState, targetId, perTurn, nextCharacter);
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, perTurn), nextCharacter);
   nextState = damaged.state;
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
     kind: 'damage',
-    text: t('combat.log.spiritBeastHit', { target: target.instance.displayName, perTurn }),
+    text:
+      t('combat.log.spiritBeastHit', { target: target.instance.displayName, perTurn: damaged.landed }) +
+      damaged.note,
   });
 
   nextCharacter = markActionUsed(nextCharacter);

@@ -1,7 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
-import type { DelveState } from '../../types/delve';
+import { getMonster } from '../../content/monsters';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { foes, makeHero, openFight } from '../../test/fight';
+import { monsterAttack } from './attack';
 import { buildPostmortem } from './postmortem';
 
 function bareCharacter(overrides: Partial<Character> = {}): Character {
@@ -51,21 +54,21 @@ function bareState(overrides: Partial<CombatState> = {}): CombatState {
   };
 }
 
-function bareDelve(overrides: Partial<DelveState> = {}): DelveState {
-  return {
-    dungeonName: 'Iron Cells',
-    chapterId: 'godwake',
-    rooms: [],
-    currentRoomIdx: 8,
-    phase: 'failed',
-    roomsCleared: 8,
-    goldEarned: 0,
-    xpEarned: 0,
-    ...overrides,
-  };
-}
-
 describe('buildPostmortem', () => {
+  afterEach(() => useSettingsStore.setState({ locale: 'en' }));
+
+  it('counts a death in Spanish under the same attack name the bestiary looks up', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const fight = openFight(makeHero('wizard'), ['fire-giant']);
+    let { state, character } = { ...fight, character: { ...fight.character, hp: { current: 1, max: 9, temp: 0 } } };
+    for (let i = 0; i < 30 && character.hp.current > 0; i++) {
+      ({ state, character } = monsterAttack({ state, character, roller: fight.roller }, foes(state)[0].id));
+    }
+    const p = buildPostmortem(state, character);
+    expect(state.lastAttack?.weaponName).not.toBe(p.attackName);
+    expect(getMonster('fire-giant').actions.map((a) => a.name)).toContain(p.attackName);
+  });
+
   it('quotes the killing blow when lastAttack is set', () => {
     const ch = bareCharacter();
     const state = bareState({
@@ -76,7 +79,8 @@ describe('buildPostmortem', () => {
         attackerDefId: 'duergar-ilyich',
         targetName: 'Caelis',
         attackerKind: 'monster',
-        weaponName: 'Eldritch Burst',
+        weaponName: 'Estallido',
+        actionName: 'Eldritch Burst',
         attackBonus: 5,
         natural: 14,
         total: 19,
@@ -87,14 +91,12 @@ describe('buildPostmortem', () => {
         damageType: 'psychic',
       },
     });
-    const p = buildPostmortem(state, ch, bareDelve());
+    const p = buildPostmortem(state, ch);
     expect(p.killerName).toBe('Karzok');
     expect(p.killerDefId).toBe('duergar-ilyich');
     expect(p.attackName).toBe('Eldritch Burst');
     expect(p.damageDealt).toBe(18);
     expect(p.damageType).toBe('psychic');
-    expect(p.roomNumber).toBe(9);
-    expect(p.dungeonName).toBe('Iron Cells');
   });
 
   it('attributes the failed save when the player still bears the condition', () => {
@@ -122,12 +124,11 @@ describe('buildPostmortem', () => {
         advantage: false,
       },
     });
-    const p = buildPostmortem(state, ch, null);
+    const p = buildPostmortem(state, ch);
     expect(p.failedSave).toBeDefined();
     expect(p.failedSave?.sourceName).toBe('Hold Person');
     expect(p.failedSave?.rolled).toBe(7);
     expect(p.failedSave?.dc).toBe(13);
-    expect(p.activeConditions).toContain('paralyzed');
   });
 
   it('skips the failed-save attribution when the condition is no longer active', () => {
@@ -145,85 +146,28 @@ describe('buildPostmortem', () => {
         advantage: false,
       },
     });
-    const p = buildPostmortem(state, ch, null);
+    const p = buildPostmortem(state, ch);
     expect(p.failedSave).toBeUndefined();
   });
 
-  it('lists unspent resources that could have saved the player', () => {
+  it('lists only what the player still had and could have used', () => {
     const ch = bareCharacter({
-      classId: 'fighter',
-      resources: {
-        secondWindAvailable: true,
-        actionSurgeRemaining: 1,
-      },
-      actionEconomy: {
-        actionUsed: false,
-        bonusActionUsed: false,
-        reactionUsed: true,
-      },
+      resources: { secondWindAvailable: true, actionSurgeRemaining: 1, spellSlots: { 1: 2, 2: 1 } },
+      inventory: [{ itemId: 'potion-healing' }, { itemId: 'potion-healing' }, { itemId: 'longsword' }],
     });
-    const p = buildPostmortem(bareState(), ch, null);
-    expect(p.unspentResources).toContain('Action');
-    expect(p.unspentResources).toContain('Bonus Action');
-    expect(p.unspentResources).toContain('Second Wind');
-    expect(p.unspentResources.some((s) => s.startsWith('Action Surge'))).toBe(true);
-    expect(p.unspentResources).not.toContain('Reaction');
-  });
-
-  it('omits Bonus Action / Reaction when the soul never had one', () => {
-    // A wizard with no bonus-action option and no prepared reaction spell:
-    // even with both flags unspent, neither should be surfaced.
-    const ch = bareCharacter({
-      classId: 'wizard',
-      resources: { spellSlots: {}, knownSpells: ['fire-bolt'] },
-      actionEconomy: {
-        actionUsed: false,
-        bonusActionUsed: false,
-        reactionUsed: false,
-        },
-    });
-    const p = buildPostmortem(bareState(), ch, null);
-    expect(p.unspentResources).toContain('Action');
-    expect(p.unspentResources).not.toContain('Bonus Action');
-    expect(p.unspentResources).not.toContain('Reaction');
-  });
-
-  it('lists Reaction for a Rogue with Uncanny Dodge and Bonus Action for Cunning Action', () => {
-    const ch = bareCharacter({
-      classId: 'rogue',
-      level: 5,
-      resources: { cunningActionUsesRemaining: 1 },
-      actionEconomy: {
-        actionUsed: false,
-        bonusActionUsed: false,
-        reactionUsed: false,
-        },
-    });
-    const p = buildPostmortem(bareState(), ch, null);
-    expect(p.unspentResources).toContain('Bonus Action');
-    expect(p.unspentResources).toContain('Reaction');
-  });
-
-  it('lists Reaction for a wizard holding a prepared Shield with a slot', () => {
-    const ch = bareCharacter({
-      classId: 'wizard',
-      resources: { knownSpells: ['shield'], spellSlots: { 1: 2 } },
-      actionEconomy: {
-        actionUsed: false,
-        bonusActionUsed: false,
-        reactionUsed: false,
-        },
-    });
-    const p = buildPostmortem(bareState(), ch, null);
-    expect(p.unspentResources).toContain('Reaction');
-    // Shield is a reaction, not a bonus action — don't surface a phantom one.
-    expect(p.unspentResources).not.toContain('Bonus Action');
+    expect(buildPostmortem(bareState(), ch).unspent).toEqual([
+      { id: 'secondWind', n: 1 },
+      { id: 'actionSurge', n: 1 },
+      { id: 'spellSlots', n: 3 },
+      { id: 'potions', n: 2 },
+    ]);
+    expect(buildPostmortem(bareState(), bareCharacter()).unspent).toEqual([]);
   });
 
   it('produces a safe shape when nothing is known', () => {
-    const p = buildPostmortem(bareState(), bareCharacter(), null);
+    const p = buildPostmortem(bareState(), bareCharacter());
     expect(p.killerName).toBe('Unknown');
-    expect(p.attackName).toBe('an unseen blow');
+    expect(p.attackName).toBeUndefined();
     expect(p.damageDealt).toBeUndefined();
     expect(p.failedSave).toBeUndefined();
   });

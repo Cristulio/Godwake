@@ -53,11 +53,12 @@ export function rollPlayerSave(
   advantage: boolean;
   character: Character;
 } {
-  let mod = modifierFor(character, ability);
+  const boons = characterCampBoonMods(character);
+  let mod = modifierFor(character, ability) + (boons.saveBonus ?? 0);
   // Stillness of the Mind (camp boon) — +1 to WIS saves for the rest of the
   // delve. Stacks with the ability modifier.
   if (ability === 'wis') {
-    mod += characterCampBoonMods(character).wisSaveBonus ?? 0;
+    mod += boons.wisSaveBonus ?? 0;
   }
   // Paladin Aura of Protection — the oath girds every saving throw by the
   // Paladin's Charisma modifier (single-player: it girds the Paladin itself).

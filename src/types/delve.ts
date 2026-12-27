@@ -1,9 +1,10 @@
 import type { ItemRef } from '../schemas/item';
+import type { EventOutcomeResult } from '../engine/delve/applyEventOutcome';
+import type { SkillCheckResult } from '../engine/character/skillCheck';
 
 export type RoomKind =
   | 'combat'
   | 'rest'
-  | 'treasure'
   | 'event'
   | 'boss'
   | 'shrine'
@@ -80,9 +81,21 @@ export interface CampRiskResult {
   damage: number;
 }
 
+export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush'> {
+  roomId: string;
+  choiceId: string;
+  /** Undefined when nothing was rolled. */
+  succeeded?: boolean;
+  /** The outcome's English text; the event room reads the Spanish one from the overlay. */
+  resolution: string;
+  check?: SkillCheckResult;
+}
+
 export interface DelveState {
   dungeonName: string;
   chapterId: string;
+  /** What this descent was drawn from. Room ids repeat every run, so merchants mix it in. Absent on older saves. */
+  seed?: number;
   rooms: RoomSpec[];
   currentRoomIdx: number;
   /**
@@ -141,8 +154,8 @@ export interface DelveState {
   /**
    * Per-camp boon resolutions: one entry appended each time the player
    * picks a boon OR explicitly skips the picker at a camp. `boonId === null`
-   * means "skipped, do not offer again at this camp". Tier corresponds to
-   * the 1st/2nd/3rd camp encountered in the delve. Cleared on delve end.
+   * means "skipped, do not offer again at this camp". `tier` is the
+   * number of the camp in this delve (1st, 2nd, 3rd...). Cleared on delve end.
    */
   campBoons?: Array<{ tier: number; boonId: string | null }>;
   /**
@@ -153,6 +166,15 @@ export interface DelveState {
    * component state, keeps the gate alive across a trip to the backpack and back.
    */
   campRisk?: CampRiskResult;
+  /**
+   * The choice made at an event room and how it went. Stamped with its room, so
+   * entering the next one needs no reset. Lives here, not in component state, for
+   * the same reason as `restChoice`: a trip to the backpack must not offer the
+   * event again.
+   */
+  eventPick?: EventPick;
+  /** The blessings a shrine offered and the one taken, stamped with its room like `eventPick`. */
+  altar?: { roomId: string; options: string[]; chosen: string | null };
   /**
    * Items sold at the CURRENT shop this visit, most-recent last — the buyback
    * stack. A misclicked sale can be undone by rebuying at the same price it
@@ -179,9 +201,8 @@ export interface DelveState {
    * Set when a final-chapter WIN banks its renown at the win moment, before the
    * narrative ending screen. The ending's conclude re-enters `finishDelve` to run
    * the deferred settle (reincarnation, hub); this flag tells that re-entry the
-   * renown is already paid so it isn't banked twice. Session-only (the delve
-   * never persists), which is all the guard needs — the double-bank window is the
-   * in-session conclude re-entry while the delve is still held 'completed'.
+   * renown is already paid so it isn't banked twice. Saved with the run: a
+   * reload during the ending settles the rest on load, still without paying twice.
    */
   renownSettled?: boolean;
   /** The exact payout banked at settle time (death settles with the DYING

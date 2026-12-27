@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useCombatStore } from '../stores/combatStore';
-import { bumpMusicIntensity, playSfx, type SfxId } from '../engine/audio';
+import { bumpMusicIntensity, playImpactSfx, type SfxId } from '../engine/audio';
 import type { SpellEffectKind, SpellElement } from '../types/combat';
 
 /**
@@ -46,7 +46,7 @@ const SPELL_EFFECT_SFX: Partial<Record<SpellEffectKind, SfxId>> = {
   // Enemy abilities.
   'enemy-summon': 'enemy_cast',
   'enemy-frenzy': 'boss_phase',
-  'debuff-poison': 'spell_debuff',
+  'debuff-poison': 'spell_poison',
   'debuff-frighten': 'spell_ice',
   'debuff-blind': 'spell_debuff',
   'debuff-weaken': 'spell_debuff',
@@ -66,9 +66,9 @@ const ELEMENT_SFX: Record<SpellElement, SfxId> = {
   fire: 'spell_fire',
   cold: 'spell_ice',
   lightning: 'spell_lightning',
-  thunder: 'spell_lightning',
-  acid: 'spell_debuff',
-  poison: 'spell_debuff',
+  thunder: 'spell_thunder',
+  acid: 'spell_acid',
+  poison: 'spell_poison',
   necrotic: 'spell_necrotic',
   radiant: 'spell_holy',
   force: 'spell_arcane',
@@ -94,23 +94,29 @@ export function useCombatAudio(): void {
     let lastEventId = useCombatStore.getState().combat?.spellEffectEvent?.id ?? 0;
     let lastBatchId = useCombatStore.getState().combat?.spellEffectEvents?.[0]?.id ?? 0;
     const unsub = useCombatStore.subscribe((state) => {
-      const event = state.combat?.spellEffectEvent;
+      if (!state.combat) {
+        // Every fight numbers its events from one.
+        lastEventId = 0;
+        lastBatchId = 0;
+        return;
+      }
+      const event = state.combat.spellEffectEvent;
       if (event && event.id !== lastEventId) {
         lastEventId = event.id;
         const sfx = sfxForSpellEffect(event.kind, event.element);
-        if (sfx) playSfx(sfx);
+        if (sfx) playImpactSfx(sfx);
         // A boss refusing to fall raises the arrangement a layer.
         if (event.kind === 'enemy-frenzy') bumpMusicIntensity();
       }
       // AoE-control batch (Entangle): play the cast's cue ONCE per emit — N
       // overlapping identical roots-sounds would be a cacophony, and the visual
       // already shows every rooted foe its own web.
-      const batch = state.combat?.spellEffectEvents;
+      const batch = state.combat.spellEffectEvents;
       const head = batch?.[0];
       if (head && head.id !== lastBatchId) {
         lastBatchId = head.id;
         const sfx = sfxForSpellEffect(head.kind, head.element);
-        if (sfx) playSfx(sfx);
+        if (sfx) playImpactSfx(sfx);
       }
     });
     return unsub;

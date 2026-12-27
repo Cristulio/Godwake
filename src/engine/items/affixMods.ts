@@ -140,13 +140,16 @@ export function aggregateAffixMods(affixIds: string[]): AffixMods {
  * and the legendary/set payloads below — stay at face value.
  */
 export function characterAffixMods(character: Character): AffixMods {
+  return foldWornGear(character);
+}
+
+function foldWornGear(character: Character, restingHand?: 'mainHand' | 'offHand'): AffixMods {
   const acc = emptyAffixMods();
   for (const slot of EQUIP_SLOTS) {
+    if (slot === restingHand) continue;
     const ref = character.equipped[slot];
-    const ids = affixIdsForRef(ref);
-    if (ids.length === 0) continue;
     const scale = affixScaleForRef(ref);
-    for (const id of ids) {
+    for (const id of affixIdsForRef(ref)) {
       let affix;
       try {
         affix = getAffix(id);
@@ -162,7 +165,7 @@ export function characterAffixMods(character: Character): AffixMods {
   // Set-gear effect payloads (each worn piece's signature + every met set-bonus
   // tier), computed LIVE from the equipped slots. The pieces' base stats / +N
   // ride the normal equipment path; only these effects fold here.
-  for (const m of equippedSetMods(character)) {
+  for (const m of equippedSetMods(character, restingHand)) {
     applyAffixModifiers(acc, m);
   }
   return acc;
@@ -173,6 +176,8 @@ export function characterAffixMods(character: Character): AffixMods {
  * weapon resting in the other hand. While dual wielding, each weapon's
  * affixes ride its own swings only — a Cruel off-hand dagger must not deepen
  * main-hand hits (per-hit gear edge never multiplies across swing count).
+ * A resting SET weapon keeps its own effect to itself too, but it still counts
+ * toward the set's bonuses, which belong to the wearer.
  * For every other loadout (other hand empty / shield / orb) this is exactly
  * {@link characterAffixMods}, so non-dual-wield behaviour is untouched.
  */
@@ -185,17 +190,5 @@ export function swingAffixMods(
   if (!otherRef || getItem(otherRef.itemId).kind !== 'weapon') {
     return characterAffixMods(character);
   }
-  const ids: string[] = [];
-  for (const slot of EQUIP_SLOTS) {
-    if (slot === otherHand) continue;
-    ids.push(...affixIdsForRef(character.equipped[slot]));
-  }
-  const acc = aggregateAffixMods(ids);
-  for (const m of character.legendaryEffects ?? []) {
-    applyAffixModifiers(acc, m);
-  }
-  for (const m of equippedSetMods(character)) {
-    applyAffixModifiers(acc, m);
-  }
-  return acc;
+  return foldWornGear(character, otherHand);
 }

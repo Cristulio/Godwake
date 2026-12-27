@@ -3,6 +3,7 @@ import { createCharacter } from '../../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from '../createCombat';
 import { castSpell } from './';
 import { getMonster } from '../../../content/monsters';
+import { listSpells } from '../../../content/spells';
 import type { Character } from '../../../types/character';
 import type { DiceExpression, RollAdvantage, RollResult } from '../../../types/dice';
 import type { DiceRoller } from '../../dice';
@@ -233,16 +234,16 @@ describe('spell scaling — worked examples', () => {
   it('Fire Bolt is a relevant at-will at L20 again — dice-core climbs back near the old 4d10 cap', () => {
     // Cantrips use the steeper CANTRIP_LEVEL_K so the tiny 1d10 base still grows
     // meaningfully. dieFace 7 → the 1d10 shows 7; +3 is the flat INT mod the
-    // handler adds. Dice-core = round(7 × (1 + 0.12·(L−1))):
-    //   L8  core 13 → 16 dealt
-    //   L14 core 18 → 21 dealt
-    //   L20 core 23 → 26 dealt   (the flat-K curve had left L20 at only 14 → 17)
+    // handler adds. Dice-core = round(7 × (1 + 0.16·(L−1))):
+    //   L8  core 15 → 18 dealt
+    //   L14 core 22 → 25 dealt
+    //   L20 core 28 → 31 dealt
     const l8 = castDamage('fire-bolt', 8, 7);
     const l14 = castDamage('fire-bolt', 14, 7);
     const l20 = castDamage('fire-bolt', 20, 7);
-    expect(l8).toBe(16);
-    expect(l14).toBe(21);
-    expect(l20).toBe(26);
+    expect(l8).toBe(18);
+    expect(l14).toBe(25);
+    expect(l20).toBe(31);
     expect(l14).toBeGreaterThan(l8);
     expect(l20).toBeGreaterThan(l14);
   });
@@ -300,5 +301,51 @@ describe('spell scaling — weapon enhancement adds flat spell damage', () => {
     const normalHit = castDamage('void-ray', 9, 3, { roller: normalHitRoller(3) });
     expect(critArmed).toBe(critPlain + 3); // enhancement added once, even on a crit
     expect(critPlain - normalHit).toBe(30); // crit added a second 10d6 of 3s = +30
+  });
+
+  /** HP one cast takes off a goblin that is easy to hit and fails its save. */
+  function hpLost(spellId: string, weaponEnh: number, d20Roll = 10): number {
+    const roller = fixedRoller(3, d20Roll);
+    const base = caster(17, REF_CASTING_MOD);
+    const known = {
+      ...base,
+      resources: {
+        ...base.resources,
+        knownSpells: [spellId],
+        spellSlots: { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 5 },
+      },
+    };
+    const init = createCombat({ roller, character: equipWeapon(known, weaponEnh), monsters: [{ def: getMonster('goblin') }] });
+    const state = {
+      ...init.state,
+      combatants: init.state.combatants.map((m) =>
+        m.kind === 'monster'
+          ? { ...m, instance: { ...m.instance, ac: 5, hp: { current: 900, max: 900, temp: 0 } } }
+          : m,
+      ),
+    };
+    const targetId = state.combatants.find((m) => m.kind === 'monster')!.id;
+    const cast = castSpell({ roller, character: init.character, state, spellId, targetId });
+    const after = cast.state.combatants.find((m) => m.kind === 'monster');
+    return after?.kind === 'monster' ? 900 - after.instance.hp.current : 900;
+  }
+
+  it('every spell that deals damage counts the +N once', () => {
+    const wrong: string[] = [];
+    const checked: string[] = [];
+    for (const { id } of listSpells()) {
+      const plain = hpLost(id, 0);
+      // Buffs and binding spells deal nothing; Power Word Kill takes all of it.
+      if (plain === 0 || plain === 900) continue;
+      checked.push(id);
+      const extra = hpLost(id, 3) - plain;
+      if (extra !== 3) wrong.push(`${id} +${extra}`);
+    }
+    expect(checked).toEqual(expect.arrayContaining(['magic-missile', 'scorching-ray', 'thornlash', 'castigate', 'fireball']));
+    expect(wrong).toEqual([]);
+  });
+
+  it('a Scorching Ray that misses with every ray still deals nothing', () => {
+    expect(hpLost('scorching-ray', 3, 1)).toBe(0);
   });
 });

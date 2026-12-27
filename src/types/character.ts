@@ -98,7 +98,7 @@ export interface ClassResources {
   spellSlots?: SpellSlots;
   /** Wizard: spell ids the wizard has prepared/known and can cast. Cantrips included; cantrips don't consume a slot. */
   knownSpells?: string[];
-  /** Wizard: Mage Armor active this combat (+3 AC). Clears at combat end. */
+  /** Wizard: Mage Armor active this combat (+4 AC). Clears at combat end. */
   mageArmorActive?: boolean;
   /** Wizard: Shield reaction-buff active for the next monster turn (+5 AC). Cleared at start of player's next turn. */
   shieldActive?: boolean;
@@ -515,6 +515,8 @@ export interface Character {
    * with the Iron Stomach quirk's permanent immunity — either is enough.
    */
   poisonImmuneEncounter?: boolean;
+  /** Sealed Wards twist: no blessing counts for the rest of THIS combat. */
+  blessingsSealed?: boolean;
   /**
    * Flat incoming-damage reduction for the rest of THIS combat — Elixir of
    * Iron. Read in applyDamage beside the paladin aura / Song of Steel shaves

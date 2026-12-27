@@ -1,79 +1,78 @@
 import type { Weapon } from '../../schemas/item';
 import { audioEngine } from './AudioEngine';
-import type { SfxId, MusicId } from './sounds';
+import { BOSS_MUSIC, COMBAT_MUSIC, type MusicId, type SfxId } from './ids';
 
 export { audioEngine } from './AudioEngine';
-export type { SfxId, MusicId } from './sounds';
+export type { SfxId, MusicId } from './ids';
 
-// The synth SFX renderers + chiptune music data in `sounds.ts` are ~1300 lines
-// and never needed before the player interacts (Web Audio is gesture-gated).
-// Load that module lazily so it lands in its own async chunk instead of the
-// eager critical-path bundle. These wrappers keep the synchronous fire-and-
-// forget call signature callers already use; the first sound pays the import.
-let soundsModule: typeof import('./sounds') | null = null;
-let soundsLoader: Promise<typeof import('./sounds')> | null = null;
+/** Sounds of a blow connecting. They wait for the die; the swing doesn't. */
+const IMPACT_SFX: ReadonlySet<SfxId> = new Set<SfxId>(['monster_death', 'armor_clang', 'buff_surge', 'boss_phase']);
+let heldQueue: SfxId[] | null = null;
+let impactAt = 0;
 
-function loadSounds(): Promise<typeof import('./sounds')> {
-  if (!soundsLoader) {
-    soundsLoader = import('./sounds').then((m) => {
-      soundsModule = m;
-      return m;
-    });
+/**
+ * Resolve an attack while keeping its impact sounds back for `delayFor(result)`
+ * milliseconds, so nothing is heard before the player sees the die stop.
+ */
+export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number): T {
+  const queue: SfxId[] = [];
+  heldQueue = queue;
+  let result: T;
+  try {
+    result = act();
+  } finally {
+    heldQueue = null;
   }
-  return soundsLoader;
+  const delay = delayFor(result);
+  impactAt = delay > 0 ? Date.now() + delay : 0;
+  queue.forEach(playImpactSfx);
+  return result;
 }
 
+/** Play now, or with the impact of the attack still on the table. */
+export function playImpactSfx(id: SfxId): void {
+  const wait = impactAt - Date.now();
+  if (wait > 0) setTimeout(() => playSfx(id), wait);
+  else playSfx(id);
+}
+
+/** The wound each swing leaves. */
+const LANDS_AS: Partial<Record<SfxId, SfxId>> = {
+  swing_whoosh_blade: 'hit_blade',
+  swing_whoosh_dagger: 'hit_pierce',
+  swing_whoosh_bow: 'hit_pierce',
+  swing_whoosh_blunt: 'hit_blunt',
+  swing_claw_tear: 'hit_claw',
+  swing_claw_tear_heavy: 'hit_claw',
+};
+/** Longer than any die takes to stop. */
+const SWING_MS = 2500;
+let swing: { lands: SfxId; at: number } | null = null;
+
 export function playSfx(id: SfxId): void {
-  if (soundsModule) {
-    soundsModule.playSfx(id);
+  if (heldQueue && IMPACT_SFX.has(id)) {
+    heldQueue.push(id);
     return;
   }
-  void loadSounds().then((m) => m.playSfx(id));
+  const lands = LANDS_AS[id];
+  if (lands) swing = { lands, at: Date.now() };
+  // The die only knows that something landed; the swing before it knows what.
+  if (id === 'hit_thud' && swing && Date.now() - swing.at < SWING_MS) id = swing.lands;
+  audioEngine.playSfx(id);
 }
 
 export function playMusic(id: MusicId): void {
-  if (soundsModule) {
-    soundsModule.playMusic(id);
-    return;
-  }
-  void loadSounds().then((m) => m.playMusic(id));
+  audioEngine.playMusic(id);
 }
 
 export function stopMusic(): void {
-  // No need to pull in `sounds.ts` just to stop: if it never loaded, nothing
-  // is playing, and the stop logic lives entirely on the (eager) engine.
   audioEngine.stopMusic();
 }
 
-/**
- * Raise the current track's arrangement one layer (boss phase transitions).
- * Lives on the eager engine; flat themes ignore it.
- */
+/** Bring in the next layer of the arrangement: a boss has turned. Flat themes ignore it. */
 export function bumpMusicIntensity(): void {
   audioEngine.bumpMusicIntensity();
 }
-
-// Mob-aware combat-music selector. Kept in this eager module (not sounds.ts) so
-// importing it from CombatScreen doesn't drag the ~1300-line synth into the
-// boot bundle — the actual track build still pays the lazy import on first play.
-// These pools mirror the builder ids in sounds.ts; `sounds.test.ts` asserts they
-// stay a subset of the registry so the two lists can't silently drift apart.
-const COMBAT_MUSIC_POOL: MusicId[] = [
-  'combat_theme',
-  'combat_theme_tense',
-  'combat_march',
-  'combat_prowl',
-  'combat_grim',
-  'combat_frenzy',
-  'combat_rally',
-];
-const BOSS_MUSIC_POOL: MusicId[] = [
-  'boss_theme',
-  'boss_theme_dire',
-  'boss_theme_wrath',
-];
-
-export { COMBAT_MUSIC_POOL, BOSS_MUSIC_POOL };
 
 let lastCombatMusicId: MusicId | null = null;
 
@@ -84,33 +83,19 @@ function hashSignal(s: string): number {
 }
 
 /**
- * Pick a combat theme for an encounter. `signal` (the lead monster's defId)
- * deterministically maps a given foe to a given variant — so the same creature
- * feels consistent — while the last-played guard guarantees two fights in a row
- * never share a theme. Repeats across non-adjacent fights are fine.
- *
- * Elite rooms get the dedicated heavier theme; the Throne act (chapters 13-14)
- * overrides everything with the Slain God's court themes.
+ * The music for a fight. `signal` (the lead monster's defId) ties a foe to a
+ * theme, but two fights in a row never share one. Regular fights grow darker
+ * with the chapter; elites, bosses and the Throne act have music of their own.
  */
-export function pickCombatMusic(
-  signal: string,
-  opts?: { boss?: boolean; elite?: boolean; throne?: boolean },
-): MusicId {
-  if (opts?.throne) {
-    const id: MusicId = opts.boss ? 'boss_throne' : 'combat_throne';
-    lastCombatMusicId = id;
-    return id;
-  }
-  if (opts?.elite) {
-    lastCombatMusicId = 'combat_elite';
-    return 'combat_elite';
-  }
-  const pool = opts?.boss ? BOSS_MUSIC_POOL : COMBAT_MUSIC_POOL;
-  const base = hashSignal(signal) % pool.length;
-  let id = pool[base];
-  if (id === lastCombatMusicId && pool.length > 1) {
-    id = pool[(base + 1) % pool.length];
-  }
+export function pickCombatMusic(signal: string, opts: { chapter: number; boss?: boolean; elite?: boolean }): MusicId {
+  const { chapter, boss, elite } = opts;
+  let pool: readonly MusicId[];
+  if (chapter >= 13) pool = [boss ? 'boss_throne' : 'combat_throne'];
+  else if (boss) pool = BOSS_MUSIC;
+  else if (elite) pool = ['combat_elite'];
+  else pool = chapter <= 4 ? COMBAT_MUSIC.early : chapter <= 8 ? COMBAT_MUSIC.middle : COMBAT_MUSIC.late;
+  const at = hashSignal(signal) % pool.length;
+  const id = pool[at] === lastCombatMusicId ? pool[(at + 1) % pool.length] : pool[at];
   lastCombatMusicId = id;
   return id;
 }

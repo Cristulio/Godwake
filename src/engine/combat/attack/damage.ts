@@ -2,8 +2,11 @@ import type { Character } from '../../../types/character';
 import type {
   Combatant,
   CombatState,
+  DamageTrait,
   MonsterCombatant,
+  MonsterInstance,
 } from '../../../types/combat';
+import type { DamageType } from '../../../types/damage';
 import { characterBlessingMods } from '../../character/blessings';
 import { characterHasMechanic } from '../../character/derived';
 import { getMonster } from '../../../content/monsters';
@@ -14,7 +17,8 @@ import { useMetaStore } from '../../../stores/metaStore';
 import { wearsHeavierThanLight } from '../../character/equip';
 import { paladinAuraDamageReduction, reconcileVow } from '../paladin';
 import { bardSteelReduction, dreadTerrorBonus } from '../bard';
-import { t } from '../../../i18n';
+import { characterCampBoonMods } from '../../character/campBoons';
+import { getLocalized, t } from '../../../i18n';
 
 const UNCANNY_DODGE_LEVEL = 5;
 
@@ -22,61 +26,138 @@ export function nextLogId(state: CombatState): number {
   return state.log.length + 1;
 }
 
+const MAX_TRAIT_EVENTS = 20;
+
+export interface TypedDamage {
+  amount: number;
+  type: DamageType;
+}
+
 export interface DamageResult {
   state: CombatState;
   character: Character;
+  /** Damage left after traits, wards and guards, before temp HP and overkill. */
+  landed: number;
+  /** What the target's traits did, ready to follow the damage line. Empty when they did nothing. */
+  note: string;
+}
+
+/** What a paladin's aura and the padding camp boons take off every blow. */
+export function silentGuard(character: Readonly<Character>): number {
+  return paladinAuraDamageReduction(character) + (characterCampBoonMods(character).damageReduction ?? 0);
+}
+
+export function damageTrait(defId: string, type: DamageType): DamageTrait | undefined {
+  const def = getMonster(defId);
+  if (def.immunities?.includes(type)) return 'immune';
+  if (def.resistances?.includes(type)) return 'resisted';
+  if (def.vulnerabilities?.includes(type)) return 'weak';
+  return undefined;
+}
+
+export function damageAfterTrait(amount: number, trait: DamageTrait | undefined): number {
+  if (trait === 'immune') return 0;
+  if (trait === undefined || amount <= 0) return amount;
+  return Math.max(1, Math.floor(trait === 'weak' ? amount * 1.5 : amount / 2));
+}
+
+/** For blows whose damage line was written before they landed. */
+export function logTraitNote(
+  state: CombatState,
+  name: string,
+  type: DamageType,
+  damaged: DamageResult,
+): CombatState {
+  if (damaged.note === '') return state;
+  return appendLog(state, {
+    id: nextLogId(state),
+    kind: 'damage',
+    text:
+      t('combat.log.takesDamage', { name, dmg: damaged.landed, type: t(`combat.dmgOf.${type}`) }) +
+      damaged.note,
+  });
+}
+
+/** What keeps the monster warded right now, in the player's language; undefined once that add is dead. */
+export function wardLabel(state: CombatState, instance: MonsterInstance): string | undefined {
+  const gate = getMonster(instance.defId).gate;
+  const held =
+    gate &&
+    state.combatants.some(
+      (c) =>
+        c.kind === 'monster' &&
+        c.instance.hp.current > 0 &&
+        c.instance.defId === gate.whileAddAlive,
+    );
+  return held ? getLocalized('monsters', instance.defId, 'wardLabel', gate.wardLabel) : undefined;
 }
 
 export function applyDamage(
   state: CombatState,
   targetId: string,
-  amount: number,
+  /** A plain number is damage without a type: no trait changes it. */
+  damage: number | readonly TypedDamage[],
   character: Readonly<Character>,
 ): DamageResult {
+  const parts = typeof damage === 'number' ? [] : damage;
+  let amount = typeof damage === 'number' ? damage : damage.reduce((sum, p) => sum + p.amount, 0);
+  let note = '';
   let nextCharacter: Character = character;
   let next: CombatState = { ...state, combatants: state.combatants.map((c) => ({ ...c })) };
   const target = next.combatants.find((c) => c.id === targetId);
-  if (!target) return { state, character: nextCharacter };
+  if (!target) return { state, character: nextCharacter, landed: 0, note };
 
   if (target.kind === 'monster') {
     const mc = target as MonsterCombatant;
     const wasAlive = mc.instance.hp.current > 0;
+    for (const part of parts) {
+      const trait = damageTrait(mc.instance.defId, part.type);
+      if (trait === undefined || part.amount <= 0) continue;
+      const to = damageAfterTrait(part.amount, trait);
+      amount += to - part.amount;
+      note += ` ${t(`combat.log.trait.${trait}`, { type: t(`combat.dmg.${part.type}`), from: part.amount, to })}`;
+      const events = next.damageTraitEvents ?? [];
+      next.damageTraitEvents = [
+        ...events,
+        {
+          id: (events.at(-1)?.id ?? 0) + 1,
+          targetId,
+          trait,
+          damageType: part.type,
+          from: part.amount,
+          to,
+        },
+      ].slice(-MAX_TRAIT_EVENTS);
+    }
     // boss-framework: a condition gate negates / heavily reduces incoming damage
     // while its linked add (a hidden heart, a statue, a weak-point) still lives.
     // The ward line tells the player WHY the blow glanced off — kill the add to
     // drop the gate, then damage lands in full. Single chokepoint, so it covers
     // weapon hits, spell damage and splash alike.
     let effectiveAmount = amount;
-    const gate = getMonster(mc.instance.defId).gate;
-    if (gate && amount > 0) {
-      const addAlive = next.combatants.some(
-        (c) =>
-          c.kind === 'monster' &&
-          c.instance.hp.current > 0 &&
-          c.instance.defId === gate.whileAddAlive,
-      );
-      if (addAlive) {
-        effectiveAmount = Math.floor(amount * (gate.damageTakenPct ?? 0));
-        next = appendLog(next, {
-          id: next.log.length + 1,
-          kind: 'system',
-          text:
-            effectiveAmount <= 0
-              ? t('combat.log.wardHold', { name: mc.instance.displayName, label: gate.wardLabel })
-              : t('combat.log.wardPartial', {
-                  name: mc.instance.displayName,
-                  eff: effectiveAmount,
-                  amount,
-                  label: gate.wardLabel,
-                }),
-        });
-      }
+    const label = wardLabel(next, mc.instance);
+    if (label !== undefined && amount > 0) {
+      const taken = getMonster(mc.instance.defId).gate?.damageTakenPct ?? 0;
+      effectiveAmount = Math.floor(amount * taken);
+      next = appendLog(next, {
+        id: next.log.length + 1,
+        kind: 'system',
+        text:
+          effectiveAmount <= 0
+            ? t('combat.log.wardHold', { name: mc.instance.displayName, label })
+            : t('combat.log.wardPartial', {
+                name: mc.instance.displayName,
+                eff: effectiveAmount,
+                amount,
+                label,
+              }),
+      });
     }
-    // College of Whispers — Mantle of Dread (L10): the bard's blows + workings
+    // College of Whispers — Words of Terror (L3): the bard's blows + workings
     // bite a frightened foe deeper. At the single damage chokepoint, so it rides
     // spells, Vicious Mockery and the Spite pulse alike — only when damage is
     // already landing, so a full boss ward-hold stays held. No-op for any build
-    // without the L10 beat or against an unfrightened foe.
+    // without it or against an unfrightened foe.
     if (effectiveAmount > 0) {
       const terror = dreadTerrorBonus(nextCharacter);
       if (terror > 0 && mc.instance.conditions.some((c) => c.name === 'frightened')) {
@@ -110,7 +191,7 @@ export function applyDamage(
       // skips it; no-op for any build without the L10 mechanic.
       next = reconcileVow(next, nextCharacter);
     }
-    return { state: next, character: nextCharacter };
+    return { state: next, character: nextCharacter, landed: effectiveAmount, note };
   }
 
   // Player target.
@@ -128,10 +209,10 @@ export function applyDamage(
       text: t('combat.log.disengage', { name: nextCharacter.name, reduction }),
     });
   }
-  // Paladin Oath of the Bulwark — Unbreakable Aura: a flat cushion shaves every
-  // incoming hit (a persistent passive, so it stays silent to keep the log clean,
-  // unlike the one-shot braces above). Never below zero.
-  const auraReduction = paladinAuraDamageReduction(nextCharacter);
+  // Paladin Oath of the Bulwark — Unbreakable Aura, and the padding camp boons:
+  // a flat cushion shaves every incoming hit (a persistent passive, so it gets
+  // no line of its own, only a few words on the damage line). Never below zero.
+  const auraReduction = silentGuard(nextCharacter);
   if (auraReduction > 0 && workingAmount > 0) {
     workingAmount = Math.max(0, workingAmount - auraReduction);
   }
@@ -215,7 +296,7 @@ export function applyDamage(
         kind: 'system',
         text: t('combat.log.stabilise', { name: nextCharacter.name }),
       });
-      return { state: next, character: nextCharacter };
+      return { state: next, character: nextCharacter, landed: workingAmount, note };
     }
   }
   nextCharacter = patchHp(nextCharacter, {
@@ -248,7 +329,7 @@ export function applyDamage(
       text: t('combat.log.holdTheWall', { name: nextCharacter.name, n: grant }),
     });
   }
-  return { state: next, character: nextCharacter };
+  return { state: next, character: nextCharacter, landed: workingAmount, note };
 }
 
 /** Default auto-stabilise charges granted per delve before bonuses stack. */
@@ -285,8 +366,8 @@ export interface CombatEndResult {
 }
 
 /**
- * Strip every per-combat consumable effect (Antitoxin's immunity, Elixir of
- * Iron's hide, Oil of Sharpness's edge) — called from both resolution paths AND
+ * Strip every per-combat effect (Antitoxin's immunity, Elixir of Iron's hide,
+ * Oil of Sharpness's edge, the seal on blessings) — called from both resolution paths AND
  * at combat start so a drink never leaks into the next fight. No-op when nothing
  * is active. Does NOT touch conditions: combat START must faithfully honor a
  * pre-applied condition on the character (see {@link clearEncounterEffects},
@@ -295,6 +376,7 @@ export interface CombatEndResult {
 export function clearEncounterConsumables(character: Readonly<Character>): Character {
   if (
     !character.poisonImmuneEncounter &&
+    !character.blessingsSealed &&
     !character.damageReductionEncounter &&
     !character.attackBonusEncounter &&
     !character.damageBonusEncounter
@@ -304,6 +386,7 @@ export function clearEncounterConsumables(character: Readonly<Character>): Chara
   return {
     ...character,
     poisonImmuneEncounter: false,
+    blessingsSealed: false,
     damageReductionEncounter: 0,
     attackBonusEncounter: 0,
     damageBonusEncounter: 0,
@@ -326,6 +409,7 @@ export function evaluateCombatEnd(
   state: CombatState,
   character: Readonly<Character>,
 ): CombatEndResult {
+  if (state.status !== 'active') return { state, character };
   let nextCharacter: Character = character;
   const allMonstersDead = state.combatants
     .filter((c) => c.kind === 'monster')

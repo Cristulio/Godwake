@@ -30,33 +30,33 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'The First Step Into the Burning',
+    title: 'Where You Landed',
     flavorText:
-      'The Tree falls away above you and the ground that catches you is not ground — it is the floor of his pocket of Hell, red-lit, faintly warm, breathing. A single spined abishai uncoils from a vent of flame and comes at you sidelong, wings half-spread, more curious than hostile, the way vermin are curious about a thing that has not yet learned it is prey here.',
+      "You and Velnaris fell together. He's gone, and a Pitscale is walking around you to see if you're dead.",
     monsters: [{ defId: 'spined-abishai', count: 1 }],
     xpReward: 1420,
     goldReward: 110,
   },
   {
-    title: 'A Thread of You, Walking',
+    title: 'Your Shadow Gets Up',
     flavorText:
-      'The burning ground reaches up into you as you cross it and draws a thread loose, and the thread stands up grey and swift a half-step behind you, wearing the start of your own face. The pit has shown you the Slayer you carry by letting it walk. It comes for the warmth it is missing, which is to say, for the rest of you.',
+      'The hot ground pulls at your shadow until it stands. It has your face, and it wants the rest of you.',
     monsters: [{ defId: 'slayer-shade', count: 1 }],
     xpReward: 1430,
     goldReward: 112,
   },
   {
-    title: 'Two of the Pit\'s Vermin',
+    title: 'They Saw You First',
     flavorText:
-      'Two spined abishai drop from the smoke-vaults together, jostling each other for the angle on you, barbs already wet. They have no part in their master\'s great design except to be near the pain of it, and you are the nearest pain to hand.',
-    monsters: [{ defId: 'spined-abishai', count: 2, displayPrefix: 'Abishai' }],
+      "Two Pitscales drop out of the smoke and shove each other aside. They're arguing about who gets you.",
+    monsters: [{ defId: 'spined-abishai', count: 2 }],
     xpReward: 1440,
     goldReward: 108,
   },
   {
-    title: 'The Devil and the Echo',
+    title: 'One Ahead, One Behind',
     flavorText:
-      'A spined abishai stalks the gallery ahead while behind you the floor sheds another Slayer-shade off your own shadow — the pit\'s vermin in front and your own murder at your back, the burning ground working both ends of you at once.',
+      'A Pitscale blocks the tunnel. Behind you, your own shadow has just stood up.',
     monsters: [
       { defId: 'spined-abishai', count: 1 },
       { defId: 'slayer-shade', count: 1 },
@@ -65,18 +65,18 @@ export const WARMUP_POOL: EncounterEntry[] = [
     goldReward: 116,
   },
   {
-    title: 'A Pair Off Your Shadow',
+    title: 'Two More of You',
     flavorText:
-      'The ground gives up two Slayer-shades at once, both grey, both swift, both wearing the same first suggestion of your features — and they do not coordinate so much as agree, the way two halves of one appetite agree, that the thing in the middle wearing the original face has warmth they are owed.',
-    monsters: [{ defId: 'slayer-shade', count: 2, displayPrefix: 'Shade' }],
+      "Two shades climb out of your shadow. They both think they're the real one.",
+    monsters: [{ defId: 'slayer-shade', count: 2 }],
     xpReward: 1450,
     goldReward: 114,
   },
   {
-    title: 'A Welcome of Three',
+    title: 'The Welcome Party',
     flavorText:
-      'Three spined abishai hold the mouth of the first trial-gallery in a loose, hissing line, the way Hell receives anything that has business deeper in: not as guards, exactly, but as a toll, a first taste taken from everything the pit lets pass toward its master.',
-    monsters: [{ defId: 'spined-abishai', count: 3, displayPrefix: 'Abishai' }],
+      'Three Pitscales guard the way down. They take a bite out of everyone who passes.',
+    monsters: [{ defId: 'spined-abishai', count: 3 }],
     xpReward: 1470,
     goldReward: 106,
   },
@@ -86,7 +86,7 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
   {
     title: 'The Trial of Fear',
     flavorText:
-      'The first altar stands in a cold pocket of the burning, and the question is plain: there is a death you have fled through every life, and you may face it here or run. The dread rises to enforce the asking — a tall hooded absence that turns toward you and becomes, when you make yourself look, the very end you cannot look at squarely.',
+      'Velnaris rebuilt the room where you first died. A cold, hooded thing stands where your body fell.',
     monsters: [{ defId: 'wraith-of-fear', count: 1 }],
     xpReward: 1920,
     goldReward: 142,
@@ -94,15 +94,15 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
   {
     title: 'The Trial of Wrath',
     flavorText:
-      'The third altar offers the most and asks the cruelest: a helpless thing, and the strength you would gain by striking it down in anger and calling it just. The anger stands up out of the floor wearing your father\'s fire — broad, burning, joyful — and does not wait for your answer to begin.',
+      "The slaver from the cells kneels here, unarmed. Your anger wants him dead, and it isn't asking you.",
     monsters: [{ defId: 'avatar-of-wrath', count: 1 }],
     xpReward: 1930,
     goldReward: 144,
   },
   {
-    title: 'Fear, and the Vermin That Feed On It',
+    title: 'Fear and Poison',
     flavorText:
-      'The Wraith of Fear holds its cold altar with a spined abishai circling the edge of the dread, darting in for the bites the fear leaves open. The pit is efficient: one guardian to root you in the worst thing you carry, one piece of vermin to make you pay for every flinch.',
+      'The Wraith of Fear keeps you shaking. A Pitscale circles behind you with poison on its spines.',
     monsters: [
       { defId: 'wraith-of-fear', count: 1 },
       { defId: 'spined-abishai', count: 1 },
@@ -111,9 +111,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 148,
   },
   {
-    title: 'Wrath, and a Thread of the Slayer',
+    title: 'Bad Blood',
     flavorText:
-      'The Avatar of Wrath comes forward with a Slayer-shade loping at its flank — the rage and the murder, the two halves of your father\'s gift, working you together. One wants you angry; the other only wants you opened. Both get easier to give in to the longer you let them stand.',
+      'Your anger and your shadow walk in side by side. One hits hard, the other drinks what you bleed.',
     monsters: [
       { defId: 'avatar-of-wrath', count: 1 },
       { defId: 'slayer-shade', count: 1 },
@@ -122,9 +122,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 150,
   },
   {
-    title: 'The Dread and the Fury',
+    title: 'Your Two Worst Nights',
     flavorText:
-      'Two of the trial-guardians share the burning floor — the Wraith of Fear to root you with the end you flee, the Avatar of Wrath to fall on you the instant you cannot move. Be still for the one and you are meat for the other; the pit has set its two oldest hooks in you at once.',
+      'Fear and Wrath share this hall. One makes your hands shake, the other comes in swinging.',
     monsters: [
       { defId: 'wraith-of-fear', count: 1 },
       { defId: 'avatar-of-wrath', count: 1 },
@@ -133,23 +133,23 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 146,
   },
   {
-    title: 'The Fury and Two Echoes',
+    title: 'Outnumbered by Yourself',
     flavorText:
-      'The Avatar of Wrath holds the centre while two Slayer-shades peel off the floor to either side of it, your own murder doubled and set to keep you turning while the rage picks its moment. Cut the avatar down fast, or fight three versions of your worst inheritance at once.',
+      'The Avatar of Wrath has brought two of your shadows. All three fight the way you do when you lose your temper.',
     monsters: [
       { defId: 'avatar-of-wrath', count: 1 },
-      { defId: 'slayer-shade', count: 2, displayPrefix: 'Shade' },
+      { defId: 'slayer-shade', count: 2 },
     ],
     xpReward: 1990,
     goldReward: 148,
   },
   {
-    title: 'The Dread Among the Vermin',
+    title: 'Eyes on the Floor',
     flavorText:
-      'The Wraith of Fear works its dread from the back of a knot of two spined abishai, so the bites come out of a flinch you cannot help and the cold reaches you from a quarter you cannot make yourself face. Break the wraith, or spend the whole fight unable to look where you are being killed from.',
+      "You can't bring yourself to look at the Wraith of Fear. Its two Pitscales are counting on it.",
     monsters: [
       { defId: 'wraith-of-fear', count: 1 },
-      { defId: 'spined-abishai', count: 2, displayPrefix: 'Abishai' },
+      { defId: 'spined-abishai', count: 2 },
     ],
     xpReward: 1980,
     goldReward: 150,
@@ -160,7 +160,7 @@ export const MID_POOL: EncounterEntry[] = [
   {
     title: 'The Trial of Pride',
     flavorText:
-      'The second altar holds a trinket worth nothing except that keeping it tells you that you are exceptional, owed, above the climb. Your vanity rises as a standing sheet of black glass that has never once shown you a flaw, and it reaches into you for the part that wants to believe it — and hands that part back out, armed.',
+      'This mirror shows you winning every fight you ever lost. Then your reflection steps out to prove it.',
     monsters: [{ defId: 'mirror-of-pride', count: 1 }],
     xpReward: 2460,
     goldReward: 176,
@@ -168,15 +168,15 @@ export const MID_POOL: EncounterEntry[] = [
   {
     title: 'The Trial of Greed',
     flavorText:
-      'The fourth altar heaps the floor with more than any soul could carry and tells you to help yourself. The grasping rises as a bloated, gold-scabbed fiend that took the trove\'s offer to its limit and became the taking — and now stands between you and the only clean answer, which was always to take only your due and walk on.',
+      "Here's all the gold you dropped in every life you lost. The fiend sitting on it won't give back a coin.",
     monsters: [{ defId: 'hoarding-fiend-of-greed', count: 1 }],
     xpReward: 2470,
     goldReward: 178,
   },
   {
-    title: 'Pride, Wearing Your Face',
+    title: 'The Better You',
     flavorText:
-      'The Mirror of Pride opens the fight already feeding a Slayer-shade out of its surface — a taller, surer you, certain it is the better self — and presses from reach with a shard of flattering glass while the copy keeps you turning. Break the mirror, or fight the version of you that never doubts, forever.',
+      "The Mirror of Pride has already let one reflection out. It's taller than you and very sure of itself.",
     monsters: [
       { defId: 'mirror-of-pride', count: 1 },
       { defId: 'slayer-shade', count: 1 },
@@ -185,9 +185,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 182,
   },
   {
-    title: 'Greed and the Echo It Hoards',
+    title: 'It Kept Your Shadow',
     flavorText:
-      'The Hoarding Fiend of Greed clutches its trove with a Slayer-shade chained to its side like one more thing it has taken and will not give up. It stands on stolen reserves past all reason while the echo keeps you off it. Spend too long on the hoard and the shade has worn your warmth; spend too long on the shade and the fiend will not go down.',
+      'The Fiend of Greed has your shadow on a chain, next to the rest of its collection. Now it wants the original.',
     monsters: [
       { defId: 'hoarding-fiend-of-greed', count: 1 },
       { defId: 'slayer-shade', count: 1 },
@@ -196,9 +196,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 184,
   },
   {
-    title: 'The Vanity and the Hoard',
+    title: "The Collector's Mirror",
     flavorText:
-      'Two trial-guardians hold the burning gallery together — the Mirror of Pride to set your better self on you, the Hoarding Fiend of Greed to soak everything you have past the point it should fall. The vanity keeps making more of you to fight; the greed will not let you finish either of them. The pit\'s two patient sins, refusing in concert to end.',
+      'The Mirror of Pride keeps making copies of you. The Fiend of Greed wants every one.',
     monsters: [
       { defId: 'mirror-of-pride', count: 1 },
       { defId: 'hoarding-fiend-of-greed', count: 1 },
@@ -207,9 +207,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 180,
   },
   {
-    title: 'Pride and the Lingering Fury',
+    title: 'Break the Mirror',
     flavorText:
-      'The Mirror of Pride works its surface while an Avatar of Wrath rages in front of it — the cold sin and the hot one, the self that thinks too well of you and the self that cannot stop swinging. One makes copies of your worst light; the other only gets stronger the more you bleed it. Find the glass and shatter it, or drown in flattering reflections.',
+      'The Avatar of Wrath keeps you busy while the Mirror of Pride sends out one copy of you after another.',
     monsters: [
       { defId: 'mirror-of-pride', count: 1 },
       { defId: 'avatar-of-wrath', count: 1 },
@@ -218,9 +218,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 182,
   },
   {
-    title: 'Greed and the Dread Behind It',
+    title: 'What You Could Lose',
     flavorText:
-      'The Hoarding Fiend of Greed stands over its trove with a Wraith of Fear at its shoulder, the dread rooting you where the fiend can grasp you and the fiend clutching its reserves where the dread keeps you from reaching it. Be still and the hoard takes you; press in and the fear holds you for the fist of fused treasure.',
+      'The Wraith of Fear shows you Inara dead. The Fiend of Greed has already cleared a spot for her.',
     monsters: [
       { defId: 'hoarding-fiend-of-greed', count: 1 },
       { defId: 'wraith-of-fear', count: 1 },
@@ -234,15 +234,15 @@ export const ELITE_POOL: EncounterEntry[] = [
   {
     title: 'The Trial of Selfishness',
     flavorText:
-      'The fifth and last altar wears no flattering shape. A thing here will die without a piece of you — your strength, your blood, the warmth you were saving — and the only question is whether you give it. The part of you that would let it die rises vast and faceless, a hunger that exists only to keep itself whole, and folds its whole attention onto you like a hand closing over a coin.',
+      'Someone here is dying, and a little of your blood would save them. The part of you that says no has grown a mouth.',
     monsters: [{ defId: 'devourer-of-selfishness', count: 1 }],
     xpReward: 3340,
     goldReward: 236,
   },
   {
-    title: 'The Hunger and a Thread of the Slayer',
+    title: 'Two Mouths',
     flavorText:
-      'The Devourer of Selfishness folds the gallery around itself with a Slayer-shade darting at its edge — the great inward hunger that means to keep all of you, and the small swift one that means to wear your face. One holds you still to decide what of you to take; the other takes while you are held. Spend yourself, or be spent.',
+      'The Devourer of Selfishness can hold you in place, and your own shadow drinks from you while it does.',
     monsters: [
       { defId: 'devourer-of-selfishness', count: 1 },
       { defId: 'slayer-shade', count: 1 },
@@ -251,9 +251,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 240,
   },
   {
-    title: 'The Hunger and the Dread',
+    title: 'Nowhere to Run',
     flavorText:
-      'The Devourer of Selfishness shares the last burning hall with a Wraith of Fear, so the dread roots you where the hunger can fold over you and the hunger holds you where the dread can finish reaching in. To be still before either is to belong to it; the two worst trials, set to grind you between them.',
+      "The Wraith of Fear makes you want to run. The Devourer of Selfishness makes sure you can't.",
     monsters: [
       { defId: 'devourer-of-selfishness', count: 1 },
       { defId: 'wraith-of-fear', count: 1 },
@@ -262,9 +262,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 242,
   },
   {
-    title: 'The Hunger Behind the Glass',
+    title: 'You Deserve Everything',
     flavorText:
-      'A Devourer of Selfishness looms behind a Mirror of Pride, the hunger feeding on whatever the vanity makes of you — every flattering reflection the glass sets on you is one more thing the maw can take when it falls. Shatter the mirror to stop the copies, or the devourer never runs short of pieces of you to swallow.',
+      'The Mirror of Pride says you deserve everything. The Devourer of Selfishness agrees, and plans to start with you.',
     monsters: [
       { defId: 'devourer-of-selfishness', count: 1 },
       { defId: 'mirror-of-pride', count: 1 },
@@ -273,9 +273,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 244,
   },
   {
-    title: 'The Hunger and the Hoard',
+    title: 'Nothing to Spare',
     flavorText:
-      'The Devourer of Selfishness and the Hoarding Fiend of Greed hold the threshold of the Tear together — the two sins of keeping, the one that takes you into itself and the one that will not give itself up. Between the hunger\'s maw and the hoard\'s ward there is meant to be nothing of you left to carry to the last altar, and nothing left of them you can make fall.',
+      "The Devourer won't share and the Fiend of Greed won't let go. You're the only thing left in the room to fight over.",
     monsters: [
       { defId: 'devourer-of-selfishness', count: 1 },
       { defId: 'hoarding-fiend-of-greed', count: 1 },
@@ -284,9 +284,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 240,
   },
   {
-    title: 'The Hunger and the Fury at the Gate',
+    title: 'Teamwork',
     flavorText:
-      'The Devourer of Selfishness folds itself across the last gallery before the Tear with an Avatar of Wrath burning at its side — the cold hunger that holds you and the hot rage that falls on the held. The pit\'s final pairing before its master: be spent slow by the one, or fast by the other, and either way arrive at the Tear with less of yourself than you came in with.',
+      'The Devourer holds you down and the Avatar of Wrath does the hitting. They learned it from watching you.',
     monsters: [
       { defId: 'devourer-of-selfishness', count: 1 },
       { defId: 'avatar-of-wrath', count: 1 },
@@ -318,38 +318,38 @@ export const CHAPTER11_FLAVOR = {
   title: 'The Trials of the Pit',
   shrines: [
     {
-      title: 'A Trial-Altar, Passed',
+      title: 'A Trial Passed',
       flavorText:
-        "One of the five altars stands cooling, its question answered the hard right way — you faced the thing, set down the trinket, stayed your hand, spent yourself. There is no god in the stone to thank. But a soul that has just refused its own worst self stands a little straighter, and the burning ground does not press quite so close to a thing that has, for once, declined to be what the pit hoped. Stand at the answered altar a moment, and remember that the captor does not own all of you yet.",
+        'This altar has gone cold: you passed its trial. For once, something down here owes you a favor.',
     },
     {
-      title: 'The Tear of the Slain God',
+      title: "Your Father's Tear",
       flavorText:
-        "Where the five trials meet, a single drop of your father's essence hangs in the air, red-black and slow-turning, wept from a god as he died and kept here against this exact hour. It is the proof you came through the trials with something of yourself intact — and it is a weapon, the one thing in all of Hell the captor cannot have, because it answers only to the blood. Close your hand on the Tear. It is cold, and it is yours, and for the first time on the long climb down the Voice goes quiet.",
+        "Your father cried once, when he was dying. The tear is still here, and Velnaris can't touch it.",
     },
   ] as ChapterRoomFlavor[],
   rests: [
     {
-      title: 'A Still Pocket of the Pit',
+      title: 'A Cold Corner',
       flavorText:
-        "Even Hell has its dead corners — a fold of the burning where the flame has guttered to embers and nothing comes, because there is nothing here for the vermin to feed on and nothing for the trials to test. The heat is almost kind. The Voice is, for the length of this pocket, too far off to reach you. Sit in the ember-warmth and gather what the trials have left you; the captor is patient, and so, for a few breaths, can you afford to be.",
+        "The fire has gone out in this corner and nothing comes here. Even his Voice doesn't reach this far.",
     },
     {
-      title: 'In the Lee of the Tear',
+      title: 'Before the Bottom',
       flavorText:
-        "Close by the Tear of the Slain God the pit cannot quite hold its shape — the burning leans away from your father's essence as if it remembers being made by something this drop once belonged to. In that lee there is a coldness that passes, briefly, for peace. Whatever you are about to walk into wearing this calm, it is the last quiet there will be before the face at the end of the Voice. Take it. You have earned the breath, and you will need it.",
+        "The ground doesn't burn here. Sit down. Velnaris will wait: he wants you to see all of it.",
     },
   ] as ChapterRoomFlavor[],
   shop: {
-    title: 'A Cambion at the Crossing',
+    title: 'A Fiend With Prices',
     flavorText:
-      "A lesser fiend keeps a cold reach of the gallery where the trial-roads cross, and it has learned the one trade Hell respects: it deals. Spread on a slab of fused bone are the leavings of every soul that came this far and got no further — good steel gone unclaimed, charms pried off the damned, draughts the dead no longer need. It does not serve its master and it does not serve you; it serves the bargain, because a fiend that brokers is a fiend the great ones leave alone. It wants coin. In Hell, coin is just one more thing a soul can be made to give up.",
+      'A small fiend sells what the dead left behind. It works for nobody, which is why nobody has eaten it yet.',
   } as ChapterRoomFlavor,
   bossDefId: 'irenicus',
   boss: {
-    title: 'The Face at the End of the Voice',
+    title: 'A Face at Last',
     flavorText:
-      "The trials end and the burning opens into a vault at the heart of the pit, and the Voice that has walked you down the whole descent finally has a face. Velnaris stands at the centre of his stolen Hell with the Tree of Life's power lit under his skin and your divinity gripped in him like a swallowed coal, and he turns to you with the unhurried fondness of a man regarding good work. \"You came all this way down,\" he says, and the old Voice from the cage fits the face exactly. \"After everything I took — you climbed back up to me. I am almost moved. But you have always misunderstood what you are. You are not the one who survives this story. You are the soil, child of Murder, and I have such things to grow.\" The Tear of the Slain God is cold in your hand. It is the one thing here he cannot have. Make him answer for the Voice.",
+      'Velnaris stands in the middle of his hell with your soul lit up under his skin. "You came back to me," he says. "I\'m almost moved."',
     xpReward: 5400,
     goldReward: 750,
   },
@@ -365,14 +365,14 @@ export const CHAPTER11_FLAVOR = {
 export const CHAPTER11_BOSS_INTEL: Omit<BossIntelCard, 'chapter'> & { chapter: 11 } = {
   bossDefId: 'irenicus',
   chapter: 11,
-  roomTitle: 'The Antechamber Where the Voice Waits',
+  roomTitle: 'Scratched into the Wall',
   roomFlavor:
-    "A last fold of the pit before the vault, where the burning thins and the Voice is suddenly close — not speaking, only present, the way a held breath is present. Someone who climbed this far ahead of you stopped here to think, and left it scored into the slag wall in a shaking hand: it opens with the word — the still word, the slab word — DON'T BE STILL FOR HIM. Below, smaller, where the hand pressed through: he fights like the work. patient. twice to the stroke. and past the half he stops being patient — the taint takes him — that is when he is yours, and when you are most his.",
+    'Someone got this far before you and left a warning: "When he starts to talk, don\'t stand there. After half, it isn\'t him any more."',
   weakSpotResolution:
-    "You read the wall the way the one who left it meant you to. He does not strike first — he speaks first, the binding word he taught you on the slab, and the stillness is the snare. Knowing the word is the opener, you set your first cut for the half-beat before he can say it, while the Voice still expects you to obey.",
+    "He always opens with the same word, the one that paralyzes you, and he needs a whole turn to say it. You'll be ready before he finishes.",
   battlePlanResolution:
-    "You read the whole patient procedure off the slag: the binding word first, to still you with the lesson he drilled into you a hundred lifetimes deep — then the studied two-stroke of a man finishing work he long since perfected, no anger in it to read — and the moment past half when god-taint he tore out of you turns in his hands and he stops being a scholar and becomes the very thing he stole. You walk into the vault with your mind set against the word, the Tear cold in your hand, and your first strike already aimed past his guard.",
+    'He spends his first turn on a word that hurts and paralyzes (Wisdom save for half and no paralysis). Then he weakens your blows (Constitution save) and strikes twice at a time. Below half health he becomes the Slayer: three actions a turn, blows that heal him, and 2 less AC.',
   walkPastResolution:
-    "You leave the warning unread and the word un-warded, and step into the vault without slowing. The Voice, almost fond, marks the boldness of it — you were always his best work. The bold take the last room on their own terms, and what the captor sheds when he falls will weigh a touch heavier for a soul that walked in unafraid of the one who made it.",
+    "You walk past without reading it. Beat him with no help and he'll drop 10% more gold.",
   coinCost: 5 * 11 * 11 + 20 * 11,
 };

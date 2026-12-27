@@ -47,7 +47,7 @@ describe('integration — title screen + routing', () => {
 
   it('renders Godwake title + New Game button', () => {
     render(<App />);
-    expect(screen.getByText(/godwake/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /godwake/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /new game/i })).toBeInTheDocument();
   });
 
@@ -85,16 +85,13 @@ describe('integration — character creation → first delve via store', () => {
   it('renders the standalone CharacterCreationScreen (bypassing lazy)', () => {
     useGameStore.setState({ character: null });
     render(<CharacterCreationScreen />);
-    // Selection model: a single "CHOOSE A SOUL" screen with one card per
-    // playable class and a confirm that's gated until a soul is picked.
-    expect(screen.getByRole('heading', { name: /choose a soul/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sir brick/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /choose a soul/i })).toBeDisabled();
+    expect(screen.getByRole('heading', { name: /choose your hero/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /begin as sir brick/i })).toBeEnabled();
   });
 });
 
 describe('integration — error boundary', () => {
-  it('shows the wheel-slipped recovery screen when a child throws', () => {
+  it('shows the recovery screen when a child throws', () => {
     function Boom(): never {
       throw new Error('test-only crash');
     }
@@ -107,8 +104,8 @@ describe('integration — error boundary', () => {
           <Boom />
         </ErrorBoundary>,
       );
-      expect(screen.getByText(/the wheel slipped/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /wipe save/i })).toBeInTheDocument();
+      expect(screen.getByText(/something broke/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /delete the game in progress/i })).toBeInTheDocument();
       // Plain Reload + Wipe-Save-Reload both match /reload/i; ensure at least one.
       expect(screen.getAllByRole('button', { name: /reload/i }).length).toBeGreaterThanOrEqual(1);
     } finally {

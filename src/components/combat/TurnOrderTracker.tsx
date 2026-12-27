@@ -1,51 +1,41 @@
 import type { CombatState } from '../../types/combat';
 import type { Character } from '../../types/character';
 import { useT } from '../../i18n/useT';
+import { MonsterPortrait } from './MonsterPortrait';
+import { PlayerPortrait } from './PlayerPortrait';
 
 interface TurnOrderTrackerProps {
   state: CombatState;
   character: Character;
 }
 
+/** Faces in the order they act; the one acting now stands forward. */
 export function TurnOrderTracker({ state, character }: TurnOrderTrackerProps) {
   const { t } = useT();
   return (
-    <div className="flex items-center gap-2 flex-wrap text-[10px] uppercase">
-      <span className="font-display text-[var(--color-accent-gold)] text-[9px] tracking-[0.25em]">
-        {t('combat.order.label')}
-      </span>
+    <ol className="turn-order" aria-label={t('combat.order.label')}>
       {state.turnOrder.map((id, idx) => {
         const c = state.combatants.find((x) => x.id === id);
         if (!c) return null;
-        const name = c.kind === 'player' ? character.name : c.instance.displayName;
-        const dead =
-          c.kind === 'player'
-            ? character.hp.current <= 0
-            : c.instance.hp.current <= 0;
-        const active = idx === state.currentTurnIndex;
         const isPlayer = c.kind === 'player';
+        const hp = isPlayer ? character.hp : c.instance.hp;
+        if (hp.current <= 0) return null;
+        const active = idx === state.currentTurnIndex;
         return (
-          <span
+          <li
             key={id}
-            className={`
-              relative px-2.5 py-1 border-2 tracking-wider font-bold transition-all
-              ${active
-                ? 'bg-[var(--color-accent-amber)] text-[var(--color-bg-base)] border-[var(--color-accent-amber)] shadow-[0_0_12px_rgba(244,167,66,0.5)]'
-                : isPlayer
-                  ? 'bg-[var(--color-bg-panel)] text-[var(--color-text-primary)] border-[var(--color-accent-gold)]'
-                  : 'bg-[var(--color-bg-panel)] text-[var(--color-text-secondary)] border-[var(--color-border-dim)]'}
-              ${dead ? 'opacity-30 line-through' : ''}
-            `}
+            title={isPlayer ? character.name : c.instance.displayName}
+            aria-current={active ? 'step' : undefined}
+            className={`turn-face ${active ? 'turn-face-active' : ''} ${isPlayer ? 'turn-face-hero' : ''}`}
           >
-            {active && (
-              <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[8px] text-[var(--color-accent-amber)]">
-                ▼
-              </span>
+            {isPlayer ? (
+              <PlayerPortrait classId={character.classId} face className="w-full h-full" />
+            ) : (
+              <MonsterPortrait defId={c.instance.defId} face className="w-full h-full" />
             )}
-            {name}
-          </span>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }

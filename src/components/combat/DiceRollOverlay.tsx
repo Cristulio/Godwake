@@ -1,151 +1,92 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { AttackEvent } from '../../types/combat';
 import { useGameSpeed } from '../../hooks/useGameSpeed';
 import { playSfx } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { D20Die } from '../ui/D20Die';
+import { DIE_SETTLE_MS } from './useStagedCombat';
 
 interface DiceRollOverlayProps {
-  attackerName: string;
-  targetName: string;
-  attackerKind: 'player' | 'monster';
-  weaponName: string;
-  attackBonus: number;
-  rollNatural: number;
-  total: number;
-  targetAC: number;
-  hit: boolean;
-  crit: boolean;
-  /** Elite/boss near-miss that still chipped — verdict reads GRAZE, not MISS. */
-  graze?: boolean;
+  /** Every swing this turn landed together; one die each. */
+  rolls: AttackEvent[];
+  /** The dice have stopped: let the wounds show. */
+  onSettle: () => void;
   onDismiss: () => void;
 }
 
-/**
- * Side-panel dice display. Pinned to the top-right of the combat area so the
- * battlefield and sprite animations stay visible. Self-dismissing.
- */
-export function DiceRollOverlay({
-  attackerName,
-  targetName,
-  attackerKind,
-  weaponName,
-  attackBonus,
-  rollNatural,
-  total,
-  targetAC,
-  hit,
-  crit,
-  graze,
-  onDismiss,
-}: DiceRollOverlayProps) {
+export function DiceRollOverlay({ rolls, onSettle, onDismiss }: DiceRollOverlayProps) {
   const { t } = useT();
   const speed = useGameSpeed();
-  const [spinning, setSpinning] = useState(true);
-  const [shownNumber, setShownNumber] = useState(rollNatural);
-  const [revealedResult, setRevealedResult] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [tumble, setTumble] = useState(20);
+  const callbacks = useRef({ onSettle, onDismiss });
+  useEffect(() => {
+    callbacks.current = { onSettle, onDismiss };
+  });
+  const last = rolls[rolls.length - 1];
+  const byMonster = last.attackerKind === 'monster';
 
   useEffect(() => {
-    let mounted = true;
-    // Combat dice run at the full speed multiplier (incl. 4×) — only the
-    // out-of-combat event/camp rolls cap at 2×, where a slower tumble reads better.
-    const t = (ms: number) => Math.max(40, Math.round(ms / speed));
-
+    const ms = (n: number) => Math.max(40, Math.round(n / speed));
     playSfx('dice_clack');
-    // Player swings are emitted from `playerAttack` so the audio matches the
-    // equipped weapon's category. Monster swings come through here.
-    if (attackerKind === 'monster') playSfx('swing_whoosh');
-
-    const tickInterval = setInterval(() => {
-      if (!mounted) return;
-      setShownNumber(Math.floor(Math.random() * 20) + 1);
-    }, t(35));
-
-    const stopSpin = setTimeout(() => {
-      if (!mounted) return;
-      clearInterval(tickInterval);
-      setShownNumber(rollNatural);
-      setSpinning(false);
-    }, t(260));
-
-    const revealTimer = setTimeout(() => {
-      if (!mounted) return;
-      setRevealedResult(true);
-      // A blow landing ON the player reads differently from the player's hits:
-      // monster hits play the pained `player_hurt`, the player's land as `hit_thud`.
-      if (crit) playSfx('crit_hit');
-      else if (hit) playSfx(attackerKind === 'monster' ? 'player_hurt' : 'hit_thud');
-      // A graze connects for real damage — it sounds like a blow, not a whiff.
-      else if (graze) playSfx(attackerKind === 'monster' ? 'player_hurt' : 'hit_thud');
-      else playSfx('miss_whiff');
-    }, t(330));
-
-    const dismissTimer = setTimeout(() => {
-      if (!mounted) return;
-      onDismiss();
-    }, t(1200));
-
+    // The hero's swing sounds from the engine, matched to the weapon in hand.
+    if (byMonster) playSfx('swing_whoosh');
+    const spin = setInterval(() => setTumble(Math.floor(Math.random() * 20) + 1), ms(45));
+    const stop = setTimeout(() => {
+      clearInterval(spin);
+      setSettled(true);
+      const struck = rolls.some((r) => r.hit || r.graze);
+      if (rolls.some((r) => r.crit)) playSfx('crit_hit');
+      else if (struck) playSfx(byMonster ? 'player_hurt' : 'hit_thud');
+      // A miss that would have hit bare skin met a shield or a plate.
+      else playSfx(rolls.some((r) => r.total >= 10) ? 'block' : 'miss_whiff');
+      callbacks.current.onSettle();
+    }, ms(DIE_SETTLE_MS));
+    const done = setTimeout(() => callbacks.current.onDismiss(), ms(DIE_SETTLE_MS + 900));
     return () => {
-      mounted = false;
-      clearInterval(tickInterval);
-      clearTimeout(stopSpin);
-      clearTimeout(revealTimer);
-      clearTimeout(dismissTimer);
+      clearInterval(spin);
+      clearTimeout(stop);
+      clearTimeout(done);
     };
-  }, [rollNatural, onDismiss, speed, hit, crit, graze, attackerKind]);
+    // The overlay is keyed by attack id: one mount, one roll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const resultLabel = crit
-    ? t('combat.dice.crit')
-    : hit
-      ? t('combat.dice.hit')
-      : graze
-        ? t('combat.dice.graze')
-        : t('combat.dice.miss');
-  const resultClass = crit
-    ? 'text-[var(--color-dmg-crit)]'
-    : hit || graze
-      ? 'text-[var(--color-status-poison)]'
-      : 'text-[var(--color-text-muted)]';
+  const verdict = (r: AttackEvent) =>
+    r.crit
+      ? { text: t('combat.dice.crit'), tone: 'text-[var(--color-dmg-crit)]' }
+      : r.hit
+        ? { text: t('combat.dice.hit'), tone: 'text-[#b6e07a]' }
+        : r.graze
+          ? { text: t('combat.dice.graze'), tone: 'text-[var(--color-accent-gold)]' }
+          : { text: t('combat.dice.miss'), tone: 'text-[var(--color-text-secondary)]' };
 
   return (
-    <div className="w-full animate-fade-in" style={{ pointerEvents: 'none' }}>
-      <div className="flex flex-col items-center gap-1.5">
-        <div className="font-display text-[var(--color-accent-gold)] text-[8px] uppercase tracking-[0.3em] text-center truncate w-full">
-          {weaponName}
-        </div>
-        <D20Die natural={shownNumber} spinning={spinning} glow={crit && !spinning} />
-        {revealedResult ? (
-          <div className="flex flex-col items-center gap-0.5 animate-scale-in w-full">
-            <div className="text-[var(--color-text-primary)] text-[11px] font-mono">
-              <span className="text-[var(--color-text-dim)]">{rollNatural}</span>
-              <span className="text-[var(--color-text-secondary)]">
-                {' '}{attackBonus >= 0 ? '+' : ''}{attackBonus}{' '}=
-              </span>{' '}
-              <span className="text-[var(--color-accent-amber)] font-bold text-base">{total}</span>
+    <div className="dice-overlay animate-fade-in" aria-live="polite">
+      <div className="text-[var(--color-text-secondary)] text-sm text-center">
+        {last.attackerName}: <span className="text-[var(--color-text-primary)]">{last.weaponName}</span>
+      </div>
+      <div className="flex justify-center gap-4">
+        {rolls.map((r) => {
+          const v = verdict(r);
+          return (
+            <div key={r.id} className={`dice-roll ${rolls.length === 1 ? 'dice-roll-single' : ''}`}>
+              <D20Die natural={settled ? r.natural : tumble} spinning={!settled} glow={settled && r.crit} dim={settled && !r.hit && !r.graze} />
+              <div className="h-14 text-center">
+                {settled && (
+                  <div className="animate-scale-in">
+                    <div className={`font-display text-2xl leading-none ${v.tone}`}>{v.text}</div>
+                    <div className="text-sm text-[var(--color-text-primary)] mt-1 whitespace-nowrap">
+                      {r.natural} {r.attackBonus >= 0 ? '+' : '-'} {Math.abs(r.attackBonus)} = <b>{r.total}</b>{' '}
+                      <span className="text-[var(--color-text-secondary)]">{t('combat.dice.vsAc', { ac: r.targetAC })}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="text-[var(--color-text-dim)] text-[9px] font-mono">
-              {t('combat.dice.vsAc', { ac: targetAC })}
-            </div>
-            <div
-              className={`font-display text-base uppercase tracking-[0.3em] mt-1 ${resultClass}`}
-              style={{
-                textShadow: crit
-                  ? '0 0 12px rgba(255,71,48,0.8), 2px 2px 0 rgba(0,0,0,0.9)'
-                  : '2px 2px 0 rgba(0,0,0,0.7)',
-              }}
-            >
-              {resultLabel}
-            </div>
-          </div>
-        ) : (
-          <div className="text-[var(--color-text-dim)] text-[9px] font-mono uppercase tracking-widest h-9 flex items-center animate-pulse">
-            {t('combat.dice.rolling')}
-          </div>
-        )}
-        <div className="text-[var(--color-text-dim)] text-[8px] uppercase tracking-widest text-center truncate w-full mt-1">
-          {attackerName} <span className="opacity-50">→</span> {targetName}
-        </div>
+          );
+        })}
       </div>
     </div>
   );
 }
-

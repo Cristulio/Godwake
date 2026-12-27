@@ -4,7 +4,13 @@ import type { ClassId } from '../../schemas/ids';
 import type { Affix, GearRarity, ItemRef, Weapon, Armor, Accessory } from '../../schemas/item';
 import { getItem, getAffix, listAffixes } from '../../content/items';
 import { ORB_BASE_IDS } from '../../content/items/setBases';
-import { classWeaponProficient, classArmorProficient } from '../character/equip';
+import { getClass } from '../../content/classes';
+import { getRace } from '../../content/races';
+import {
+  classWeaponProficient,
+  classArmorProficient,
+  weaponStatRequirement,
+} from '../character/equip';
 import { affixScaleForRef, isTwoHandedPremiumBase } from './twoHandedPremium';
 
 export type BaseKind = 'weapon' | 'armor' | 'accessory';
@@ -217,7 +223,22 @@ function rollEnhancement(roller: DiceRoller, depth: number): number {
   return plus;
 }
 
-/** Bases of a kind the class is trained to use. Accessories have no gate. */
+/**
+ * Whether the class's hero meets the base's STR / DEX gate from the start.
+ * Heroes are always built from the class preset, so a paladin (DEX 10) would
+ * otherwise be sold rapiers and longbows it can't lift.
+ */
+function heroMeetsRequirement(classId: ClassId, base: Weapon | Armor): boolean {
+  const { preset } = getClass(classId);
+  if (!preset) return true;
+  const bonuses = getRace(preset.recommendedRaceId).abilityScoreBonuses;
+  const score = (a: 'str' | 'dex') => preset.abilityScores[a] + (bonuses[a] ?? 0);
+  if (base.kind === 'armor') return score('str') >= (base.strRequirement ?? 0);
+  const req = weaponStatRequirement(base);
+  return !req || score(req.ability) >= req.value;
+}
+
+/** Bases of a kind the class can put to use. Accessories have no gate. */
 function legalBases(kind: BaseKind, classId: ClassId): Array<Weapon | Armor | Accessory> {
   if (kind === 'weapon') {
     const ids =
@@ -228,7 +249,7 @@ function legalBases(kind: BaseKind, classId: ClassId): Array<Weapon | Armor | Ac
           : WEAPON_BASE_IDS;
     return ids
       .map((id) => getItem(id) as Weapon)
-      .filter((w) => classWeaponProficient(classId, w));
+      .filter((w) => classWeaponProficient(classId, w) && heroMeetsRequirement(classId, w));
   }
   if (kind === 'accessory') {
     return ACCESSORY_BASE_IDS.map((id) => getItem(id) as Accessory);
@@ -238,7 +259,7 @@ function legalBases(kind: BaseKind, classId: ClassId): Array<Weapon | Armor | Ac
   // rolls one and a caster gets a shot at an orb off-hand.
   return [...ARMOR_BASE_IDS, ...ORB_BASE_IDS]
     .map((id) => getItem(id) as Armor)
-    .filter((a) => classArmorProficient(classId, a));
+    .filter((a) => classArmorProficient(classId, a) && heroMeetsRequirement(classId, a));
 }
 
 /**
@@ -266,6 +287,7 @@ export function eligibleAffixes(
     (a) =>
       a.appliesTo.includes(kind) &&
       (!a.classGate || a.classGate.length === 0 || a.classGate.includes(classId)) &&
+      !a.notFor?.includes(classId) &&
       (!a.casterGearOnly || !base || isCasterGearBase(base)),
   );
 }

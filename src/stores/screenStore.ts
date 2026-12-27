@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { TauntContext, SoulVoiceSpeaker } from '../components/lore/IrenicusTaunt';
+import type { TauntContext, SoulVoiceSpeaker } from '../content/soulVoice';
 import type { Postmortem } from '../types/postmortem';
 
 export type Screen =

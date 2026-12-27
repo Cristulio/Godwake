@@ -13,6 +13,7 @@ import {
   ABILITY_SCORE_CAP,
 } from './leveling';
 import type { AbilityScores } from '../../types/abilities';
+import { longRest } from './actions';
 import { createCharacter, STANDARD_ARRAY } from './initialize';
 import {
   wizardSpellSlotsForLevel,
@@ -142,6 +143,18 @@ describe('applyLevelUp', () => {
     expect(SIR_BRICK.resources.actionSurgeRemaining).toBe(0);
     const next = applyLevelUp({ ...SIR_BRICK, xp: 300 });
     expect(next.resources.actionSurgeRemaining).toBe(1);
+  });
+
+  it('grants the second Action Surge at the level the class page says, on level-up and on rest', () => {
+    const at = Number(
+      Object.entries(getClass('fighter').featuresByLevel).find(([, fs]) =>
+        fs.some((f) => f.mechanicKey === 'improved-action-surge'),
+      )![0],
+    );
+    expect(applyLevelUp(charAt('fighter', at - 2)).resources.actionSurgeRemaining).toBe(1);
+    const improved = applyLevelUp(charAt('fighter', at - 1));
+    expect(improved.resources.actionSurgeRemaining).toBe(2);
+    expect(longRest(improved).resources.actionSurgeRemaining).toBe(2);
   });
 
   it('auto-picks Champion subclass at level 2', () => {
@@ -290,10 +303,9 @@ describe('druid nature book', () => {
 });
 
 describe('high-level martial feature grants', () => {
-  it('gives the Fighter a third attack at 11 and a fourth at 20', () => {
-    expect(maxAttacksPerAction(charAt('fighter', 8))).toBe(2);
-    expect(maxAttacksPerAction(charAt('fighter', 11))).toBe(3);
-    expect(maxAttacksPerAction(charAt('fighter', 20))).toBe(4);
+  it('gives the Fighter a third attack at 20', () => {
+    expect(maxAttacksPerAction(charAt('fighter', 19))).toBe(2);
+    expect(maxAttacksPerAction(charAt('fighter', 20))).toBe(3);
   });
 
   it('does not hand a third attack to non-fighters', () => {

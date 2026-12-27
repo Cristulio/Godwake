@@ -17,14 +17,12 @@ import { LEGENDARIES, RELIC_SLOTS } from '../content/legendaries';
 import { DUNGEON_TWISTS } from '../engine/delve';
 import { TUTORIALS, CLASS_TUTORIALS, STANDALONE_TUTORIALS } from '../content/tutorials';
 import type { TutorialContent } from '../content/tutorials';
-import type { EventChoiceOutcome } from '../schemas/event';
 import type { Monster, MonsterAction } from '../schemas/monster';
 
 import esMonsters from './locales/es/monsters.json';
 import esEvents from './locales/es/events.json';
 import esLore from './locales/es/lore.json';
 import esBossIntel from './locales/es/bossIntel.json';
-import esChapters from './locales/es/chapters.json';
 import enUpgrades from './locales/en/upgrades.json';
 import esUpgrades from './locales/es/upgrades.json';
 import esSetGear from './locales/es/setGear.json';
@@ -44,7 +42,6 @@ const monsters = esMonsters as unknown as Overlay;
 const events = esEvents as Overlay;
 const lore = esLore as Overlay;
 const bossIntel = esBossIntel as Overlay;
-const chapters = esChapters as Overlay;
 const setGear = esSetGear as Overlay;
 const items = esItems as Overlay;
 const legendaries = esLegendaries as Overlay;
@@ -60,21 +57,15 @@ function covered(row: Record<string, string> | undefined, field: string): boolea
   return typeof v === 'string' && v.trim().length > 0;
 }
 
-/** The `resolution` of a choice outcome, or undefined for random-outcome choices. */
-function resolutionOf(outcome: EventChoiceOutcome | undefined): string | undefined {
-  if (outcome && 'resolution' in outcome) return outcome.resolution;
-  return undefined;
-}
-
 type MonsterRow = {
-  actions?: Record<string, { name?: string; desc?: string; charge?: string }>;
+  actions?: Record<string, { name?: string; charge?: string }>;
   phases?: Record<string, { name?: string; enterText?: string }>;
 };
 
 /**
  * Every action the combat log can name — the base list PLUS the actions a phase
  * grants on entry (`addActions`). Phase-added actions are localized by the engine
- * the same way (getLocalizedMonsterActionName), so their names/descs/charges must
+ * the same way (getLocalizedMonsterActionName), so their names/charges must
  * be covered too. Deduped by the English action name, which is the overlay key.
  */
 function allMonsterActions(m: Monster): MonsterAction[] {
@@ -117,19 +108,23 @@ describe('es/monsters.json completeness', () => {
     expect(missing, `missing monster action-name overlays: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('every monster action with an English description has a Spanish desc overlay (Codex)', () => {
-    const missing: string[] = [];
+  it('every ward label has a Spanish overlay', () => {
+    const missing = listMonsters()
+      .filter((m) => m.gate && !covered(monsters[m.id], 'wardLabel'))
+      .map((m) => m.id);
+    expect(missing, `missing ward labels: ${missing.join(', ')}`).toEqual([]);
+  });
+
+  it('has no orphan actions (every es action is a real action of that monster)', () => {
+    const orphans: string[] = [];
     for (const m of listMonsters()) {
       const row = monsters[m.id] as unknown as MonsterRow | undefined;
-      for (const a of allMonsterActions(m)) {
-        if (typeof a.description !== 'string' || a.description.trim().length === 0) continue;
-        const esDesc = row?.actions?.[a.name]?.desc;
-        if (typeof esDesc !== 'string' || esDesc.trim().length === 0) {
-          missing.push(`${m.id}.${a.name}`);
-        }
+      const real = new Set(allMonsterActions(m).map((a) => a.name));
+      for (const name of Object.keys(row?.actions ?? {})) {
+        if (!real.has(name)) orphans.push(`${m.id}.${name}`);
       }
     }
-    expect(missing, `missing monster action-desc overlays: ${missing.join(', ')}`).toEqual([]);
+    expect(orphans, `orphan monster actions: ${orphans.join(', ')}`).toEqual([]);
   });
 
   it('every boss telegraph chargeText has a Spanish charge overlay (combat log + intent)', () => {
@@ -193,9 +188,9 @@ describe('es/events.json completeness', () => {
         const base = `${e.id}.choice.${c.id}`;
         if (!covered(row, `choice.${c.id}.label`)) missing.push(`${base}.label`);
         if (c.hint && !covered(row, `choice.${c.id}.hint`)) missing.push(`${base}.hint`);
-        if (resolutionOf(c.outcome) && !covered(row, `choice.${c.id}.resolution`))
+        if (!covered(row, `choice.${c.id}.resolution`))
           missing.push(`${base}.resolution`);
-        if (resolutionOf(c.failureOutcome) && !covered(row, `choice.${c.id}.failureResolution`))
+        if (c.failureOutcome && !covered(row, `choice.${c.id}.failureResolution`))
           missing.push(`${base}.failureResolution`);
       }
     }
@@ -243,7 +238,7 @@ describe('es/bossIntel.json completeness', () => {
   });
 
   it('has no orphan boss intel ids', () => {
-    const ids = new Set(BOSS_INTEL_CARDS.map((c) => c.bossDefId));
+    const ids = new Set([...BOSS_INTEL_CARDS.map((c) => c.bossDefId), 'weak-spot', 'battle-plan']);
     const orphans = Object.keys(bossIntel).filter((id) => !ids.has(id));
     expect(orphans, `orphan boss intel overlays: ${orphans.join(', ')}`).toEqual([]);
   });
@@ -296,11 +291,10 @@ describe('upgrades.json completeness (en effect templates + es overlay)', () => 
 });
 
 describe('es/setGear.json completeness', () => {
-  it('every set has a Spanish name + flavor + a label for each bonus tier', () => {
+  it('every set has a Spanish name + a label for each bonus tier', () => {
     const missing: string[] = [];
     for (const set of GEAR_SETS) {
       if (!covered(setGear[set.id], 'name')) missing.push(`${set.id}.name`);
-      if (!covered(setGear[set.id], 'flavor')) missing.push(`${set.id}.flavor`);
       for (const tier of set.bonuses) {
         if (!covered(setGear[`${set.id}.bonus`], String(tier.piecesRequired)))
           missing.push(`${set.id}.bonus.${tier.piecesRequired}`);
@@ -345,32 +339,20 @@ describe('es/items.json rolled-loot completeness', () => {
 });
 
 describe('es/legendaries.json + es/relicSlots.json completeness', () => {
-  // BG2-canonical proper nouns kept verbatim in both locales (no `name` overlay).
-  const PROPER_NOUN_RELICS = new Set([
-    'crom-faeyr',
-    'robe-of-vecna',
-    'ring-of-gaxx',
-    'carsomyr',
-    'blackrazor',
-    'staff-of-the-magi',
-  ]);
-
-  it('every relic has a Spanish flavor + effect (and a name unless a proper noun)', () => {
+  it('every relic has a Spanish name + flavor + effect', () => {
     const missing: string[] = [];
     for (const relic of LEGENDARIES) {
       if (!covered(legendaries[relic.id], 'flavor')) missing.push(`${relic.id}.flavor`);
       if (!covered(legendaries[relic.id], 'effect')) missing.push(`${relic.id}.effect`);
-      if (!PROPER_NOUN_RELICS.has(relic.id) && !covered(legendaries[relic.id], 'name'))
-        missing.push(`${relic.id}.name`);
+      if (!covered(legendaries[relic.id], 'name')) missing.push(`${relic.id}.name`);
     }
     expect(missing, `missing legendary overlays: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('every relic slot has a Spanish name + blurb', () => {
+  it('every relic slot has a Spanish name', () => {
     const missing: string[] = [];
     for (const slot of RELIC_SLOTS) {
       if (!covered(relicSlots[slot], 'name')) missing.push(`${slot}.name`);
-      if (!covered(relicSlots[slot], 'blurb')) missing.push(`${slot}.blurb`);
     }
     expect(missing, `missing relic-slot overlays: ${missing.join(', ')}`).toEqual([]);
   });
@@ -383,23 +365,13 @@ describe('es/tutorials.json completeness', () => {
     ...STANDALONE_TUTORIALS,
   };
 
-  it('every unlock card has Spanish unlocked/title/key + a line for each body paragraph', () => {
-    const missing: string[] = [];
-    for (const [id, content] of Object.entries(ALL)) {
-      const row = tutorials[id];
-      if (!covered(row, 'unlocked')) missing.push(`${id}.unlocked`);
-      if (!covered(row, 'title')) missing.push(`${id}.title`);
-      if (!covered(row, 'key')) missing.push(`${id}.key`);
-      content.body.forEach((_, i) => {
-        if (!covered(row, `body${i}`)) missing.push(`${id}.body${i}`);
-      });
-    }
-    expect(missing, `missing tutorial overlays: ${missing.join(', ')}`).toEqual([]);
+  it('every unlock card has a Spanish title and body', () => {
+    const missing = Object.keys(ALL).flatMap((id) => ['title', 'body'].filter((f) => !covered(tutorials[id], f)).map((f) => `${id}.${f}`));
+    expect(missing).toEqual([]);
   });
 });
 
 describe('es/twists.json completeness', () => {
-  // RoomHeader reads name + flavorText; DelveMap reads telegraph on the route map.
   const FIELDS = ['name', 'flavorText', 'telegraph'] as const;
 
   it('every dungeon twist has all three Spanish fields', () => {
@@ -457,27 +429,5 @@ describe('es/glossary.json completeness', () => {
     ]);
     const orphans = Object.keys(glossary).filter((id) => !ids.has(id));
     expect(orphans, `orphan glossary overlays: ${orphans.join(', ')}`).toEqual([]);
-  });
-});
-
-describe('es/chapters.json completeness', () => {
-  // chapterLabel() reads `name` for every chapter in the full 14-chapter chain;
-  // ChapterIntroScene reads `introTitle`/`introSubtitle` for the base arc (1-6).
-  const NAME_CHAPTERS = Array.from({ length: 14 }, (_, i) => String(i + 1));
-  const INTRO_CHAPTERS = ['1', '2', '3', '4', '5', '6'];
-
-  it('every chapter has a Spanish name (chapterLabel)', () => {
-    const missing = NAME_CHAPTERS.filter((id) => !covered(chapters[id], 'name'));
-    expect(missing, `missing chapter names: ${missing.join(', ')}`).toEqual([]);
-  });
-
-  it('every intro chapter has a Spanish introTitle + introSubtitle', () => {
-    const missing: string[] = [];
-    for (const id of INTRO_CHAPTERS) {
-      const row = chapters[id];
-      if (!covered(row, 'introTitle')) missing.push(`${id}.introTitle`);
-      if (!covered(row, 'introSubtitle')) missing.push(`${id}.introSubtitle`);
-    }
-    expect(missing, `missing chapter intro overlays: ${missing.join(', ')}`).toEqual([]);
   });
 });
