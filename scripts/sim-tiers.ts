@@ -4,7 +4,7 @@
  * Every class (its subclasses in turn) plays independent lives of the full 14-chapter
  * road at four stages of a soul:
  *   bare  no Grove, no relics
- *   mid   350 renown in the Grove, bought cheapest first
+ *   mid   350 renown in the Grove, bought cheapest first (casters skip weapon nodes)
  *   full  1200 renown and 3 relics
  *   max   every Grove node and 9 relics
  *
@@ -50,9 +50,9 @@ for (const classId of classes) {
   const subs = getClass(classId).subclasses;
   for (const tier of tiers) {
     const t = TIERS[tier];
-    const upgrades = buyCheapestFirst(classId, t.renown);
     for (let i = 0; i < LIVES; i++) {
       const subclassId = subs[i % subs.length].id;
+      const upgrades = buyCheapestFirst({ classId, subclassId }, t.renown);
       const spec: SoulSpec = { classId, subclassId, upgrades, relics: relicsForSlots(classId, t.relics, i), chaptersCleared: t.chapters };
       installSoul(spec);
       lives.push({ classId, subclassId, tier, rec: liveLife(spec, { seed: 90_000 + i, fullChain: true, ascension: ASCENSION }) });

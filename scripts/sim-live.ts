@@ -46,6 +46,7 @@ import {
 } from '../src/engine/combat/actionPolicy';
 import { isMonkWeaponId } from '../src/engine/combat/monk';
 import { withResetActionEconomy } from '../src/engine/character/actions';
+import { combatLean } from '../src/engine/character/combatLean';
 import { computeAC, effectiveAbilityScores } from '../src/engine/character/derived';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
 import { blessingsForCharacter, rollBlessingOptions } from '../src/engine/character/blessings';
@@ -117,7 +118,7 @@ export interface SoulSpec {
   chaptersCleared?: number;
 }
 
-export type CampPick = 'rest' | 'risk' | { boon: string };
+export type CampPick = 'rest' | 'risk' | 'nothing' | { boon: string };
 
 export interface LifeOptions {
   seed: number;
@@ -166,10 +167,14 @@ export function groveNodes(classId: ClassId): Upgrade[] {
   );
 }
 
-/** Spend a budget cheapest rank first: no opinion about which node is good. */
-export function buyCheapestFirst(classId: ClassId, budget: number): Record<string, number> {
+/** Shared nodes that only a weapon swing can use: money burnt in a casting hand. */
+const WEAPON_NODES = new Set(['first-cut', 'bleed-out', 'fellfast-strike', 'whetstone-resolve', 'heirloom-blade']);
+
+/** Spend a budget cheapest rank first: no opinion about which node is good, except that a caster skips weapon nodes. */
+export function buyCheapestFirst(c: Pick<SoulSpec, 'classId' | 'subclassId'>, budget: number): Record<string, number> {
   const ranks: Record<string, number> = {};
-  const nodes = groveNodes(classId);
+  const caster = combatLean({ classId: c.classId, subclassId: c.subclassId ?? null }) === 'caster';
+  const nodes = groveNodes(c.classId).filter((u) => !(caster && WEAPON_NODES.has(u.id)));
   let left = budget;
   for (;;) {
     const next = nodes
@@ -475,7 +480,7 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         const pick = (opts.camp ?? defaultCamp)(hero(), camps);
         if (pick === 'rest') store.pickCampChoice('rest');
         else if (pick === 'risk') store.resolveCampRisk(camps);
-        else store.pickCampBoon(camps, pick.boon);
+        else if (pick !== 'nothing') store.pickCampBoon(camps, pick.boon);
         advance();
         break;
       }

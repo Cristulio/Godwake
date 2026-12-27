@@ -26,6 +26,8 @@
     "scripts/sim-live.ts",
     "scripts/sim-first-rooms.ts",
     "scripts/sim-tiers.ts",
+    "scripts/sim-camp-boons.ts",
+    "scripts/sim-choices.ts",
     "scripts/sim-feel.ts",
     "scripts/sim-class-viability.ts",
     "scripts/sim-endgame-gear.ts",
