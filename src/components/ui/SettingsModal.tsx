@@ -156,6 +156,7 @@ function SaveSection() {
   const [question, setQuestion] = useState<Question | null>(null);
   const [pasteInto, setPasteInto] = useState<1 | 2 | null>(null);
   const [pasted, setPasted] = useState('');
+  const [refused, setRefused] = useState(false);
 
   async function copyOut(slot: SaveSlotId) {
     const json = exportSlot(slot);
@@ -178,10 +179,15 @@ function SaveSection() {
 
   function pasteIn() {
     if (pasteInto === null) return;
-    if (!importToSlot(pasteInto, pasted).ok) return setSaid(t('ui.settings.importFailed'));
+    if (!importToSlot(pasteInto, pasted).ok) return setRefused(true);
     setSaid(t('ui.settings.importedInto', { n: pasteInto }));
+    closePaste();
+  }
+
+  function closePaste() {
     setPasteInto(null);
     setPasted('');
+    setRefused(false);
   }
 
   return (
@@ -290,17 +296,18 @@ function SaveSection() {
       {pasteInto !== null && (
         <Modal
           title={t('ui.settings.importInto', { n: pasteInto })}
-          onClose={() => setPasteInto(null)}
+          onClose={closePaste}
           footer={
             <>
-              <Button onClick={() => setPasteInto(null)}>{t('ui.common.cancel')}</Button>
+              <Button onClick={closePaste}>{t('ui.common.cancel')}</Button>
               <Button variant="primary" onClick={pasteIn} disabled={!pasted.trim()}>
                 {t('ui.settings.saveHere')}
               </Button>
             </>
           }
         >
-          <textarea className="field" rows={6} autoFocus value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t('ui.settings.importPlaceholder')} />
+          <textarea className="field" rows={6} autoFocus value={pasted} onChange={(e) => { setPasted(e.target.value); setRefused(false); }} placeholder={t('ui.settings.importPlaceholder')} />
+          {refused && <p role="alert" className="text-[#ff9c86] font-bold">{t('ui.settings.importFailed')}</p>}
           {getSlotMetadata(pasteInto) && (
             <p className="card-note flex items-center gap-2">
               <Icon name="death" />

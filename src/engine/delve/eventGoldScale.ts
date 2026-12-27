@@ -108,8 +108,12 @@ export function eventHpScale(chapter: number, baseChapter: number = MIN_CHAPTER)
   return chapterHpRamp(chapter) / chapterHpRamp(baseChapter);
 }
 
-/** Apply a scale to an authored amount, rounded to whole units. Sign-preserving.
- *  Used for gold AND HP — both are flat authored magnitudes scaled by depth. */
+/**
+ * Apply a scale to an authored amount, rounded to whole units. Used for gold AND
+ * HP: both are flat authored magnitudes scaled by depth. Rounds the size and then
+ * restores the sign, because `Math.round` sends -7.5 to -7 but 7.5 to 8, and a
+ * price has to match its charge.
+ */
 export function scaleGold(amount: number, scale: number): number {
-  return Math.round(amount * scale);
+  return Math.sign(amount) * Math.round(Math.abs(amount) * scale);
 }

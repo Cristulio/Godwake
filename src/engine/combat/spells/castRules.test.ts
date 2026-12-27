@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { foes, makeHero, openFight, patchFoe } from '../../../test/fight';
-import type { Character, ItemRef } from '../../../types/character';
+import type { Character } from '../../../types/character';
+import type { ItemRef } from '../../../schemas/item';
 import { castSpell } from './dispatch';
 
 const knowing = (hero: Character, spellId: string, level: number): Character => ({

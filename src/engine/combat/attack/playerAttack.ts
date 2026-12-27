@@ -1,4 +1,5 @@
 import type { DiceRoller } from '../../dice';
+import { sneakAngle } from '../sneakAttack';
 import { kindleMending } from '../mending';
 import { parseDiceExpression } from '../../dice';
 import type { Character } from '../../../types/character';
@@ -927,39 +928,14 @@ function resolveSwing(
       damageNotes.push(t('combat.part.vowReroll', { n: bladeOfVowDelta }));
     }
 
-    // Rogue Sneak Attack: once per turn, when the strike has the angle —
-    // either rolled with advantage, or the target is already bloodied
-    // (HP at half or less). Engine substitute for 5e's "ally adjacent"
-    // clause: there are no allies here, but a wounded foe is leaning.
-    const sneakAlreadyUsed = state.sneakAttackUsedThisTurn === true;
-    const isRogue = nextCharacter.classId === 'rogue';
-    // Dagger synergy: a Rogue's quick blade always finds the gap — Sneak Attack
-    // can fire with a dagger even without advantage or a wounded mark.
-    const wieldsDagger = w.id === 'dagger';
-    // Roguish archetypes loosen the Sneak Attack trigger:
-    //  - Swashbuckler needs no setup at all — the gap is always there (rewards
-    //    steady, consistent flat-damage gear).
-    //  - Assassin finds it against any foe still at full health — the opener
-    //    (rewards burst / first-strike gear).
-    const swashbucklerSneak = characterHasMechanic(nextCharacter, 'swashbuckler');
-    const assassinSneak = characterHasMechanic(nextCharacter, 'assassin') && targetFullHp;
-    // Opening strike: the first attack of each combat always finds the gap —
-    // the rogue steps from shadow even without setting up Hide first. The
-    // dual-wield follow of the OPENING pair inherits the window: a whiffed
-    // main hand hands the gap to the second knife (the once-per-turn flag
-    // above still blocks a second payout when the main hand already landed it).
-    const openingStrike = isFirstAttack || offHand?.openerWindow === true;
-    // Feint guarantees the gap with no setup at all (Cunning Action above).
+    // Rogue Sneak Attack, once per turn. The off-hand follow of the opening pair
+    // inherits its window: a whiffed main hand hands the gap to the second knife.
     const sneakTriggers =
       advantage === 'advantage' ||
-      targetWounded ||
-      wieldsDagger ||
-      swashbucklerSneak ||
-      assassinSneak ||
-      rakishSoleFoe ||
-      openingStrike ||
-      forceSneak;
-    if (isRogue && !sneakAlreadyUsed && sneakTriggers) {
+      forceSneak ||
+      offHand?.openerWindow === true ||
+      (target.kind === 'monster' && sneakAngle(nextCharacter, state, target, w.id) !== null);
+    if (nextCharacter.classId === 'rogue' && !state.sneakAttackUsedThisTurn && sneakTriggers) {
       sneakDice =
         sneakAttackDiceForLevel(nextCharacter.level) +
         (nextCharacter.permanentBonuses?.sneakAttackDice ?? 0) +

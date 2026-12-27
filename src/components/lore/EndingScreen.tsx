@@ -24,6 +24,9 @@ const FINALES = {
   mortal: pages('end-mortal', 'mortal', 2),
 };
 
+/** The x between the throne and the angel, so a phone frames both. */
+const THRONE_AND_ANGEL = 268;
+
 export function EndingScreen() {
   const { t } = useT();
   const finishDelve = useGameStore((s) => s.finishDelve);
@@ -38,12 +41,14 @@ export function EndingScreen() {
   const last = idx === story.length - 1;
   const choosing = throne && !chosen && last;
 
+  // Walking away is the one place where the score's theme comes home. Taking the seat starts the wheel again.
+  const music = chosen === 'mortal' ? 'ending_theme' : chosen === 'ascend' ? 'title_theme' : 'victory_theme';
   useEffect(() => {
-    playMusic('victory_theme');
+    playMusic(music);
     return () => {
       stopMusic();
     };
-  }, []);
+  }, [music]);
 
   function choose(id: keyof typeof FINALES) {
     setChosen(id);
@@ -56,9 +61,9 @@ export function EndingScreen() {
   }
 
   return (
-    <div className="story select-none" onClick={advance}>
+    <div className="story story-ending select-none" onClick={advance}>
       <div key={page.scene} className="absolute inset-0 scene-enter">
-        <Scene id={page.scene} />
+        <Scene id={page.scene} look={page.scene === 'end-throne' ? THRONE_AND_ANGEL : undefined} />
       </div>
       <div className="story-words">
         {idx === 0 && !chosen && <p className="story-speaker">{t(throne ? 'scenes.ending.throneTitle' : 'scenes.ending.pitTitle')}</p>}

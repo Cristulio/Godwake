@@ -1,3 +1,4 @@
+import { sneakAngle } from '../../engine/combat/sneakAttack';
 import { type ReactNode } from 'react';
 import type { Character, SpellSlotLevel } from '../../types/character';
 import { formatModifier } from '../../types/abilities';
@@ -31,7 +32,6 @@ import { t } from '../../i18n';
 import { useT } from '../../i18n/useT';
 
 const UNCANNY_DODGE_LEVEL = 5;
-const BLOODIED_RATIO = 0.5;
 
 interface CombatHUDProps {
   character: Character;
@@ -184,10 +184,12 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
     isRogue && state.status === 'active' && (resources.cunningActionUsesRemaining ?? 0) < rogueCunningActionMax(character);
   const cunningIn = turnsUntilCunningRegen(state.round);
   const sneakUsed = state.sneakAttackUsedThisTurn === true;
-  const bloodied = state.combatants.some(
-    (c) => c.kind === 'monster' && c.instance.hp.current > 0 && c.instance.hp.current <= c.instance.hp.max * BLOODIED_RATIO,
-  );
-  const sneakReady = !sneakUsed && (character.nextAttackAdvantage === true || bloodied);
+  const weaponId = character.equipped.mainHand?.itemId;
+  const angle = sneakUsed
+    ? null
+    : (state.combatants
+        .flatMap((c) => (c.kind === 'monster' && c.instance.hp.current > 0 ? [sneakAngle(character, state, c, weaponId)] : []))
+        .find(Boolean) ?? null);
   const dodge = isRogue ? (character.level >= UNCANNY_DODGE_LEVEL ? 'ud' : 'nimble') : null;
   const dodgeReady = !character.actionEconomy.reactionUsed;
 
@@ -246,8 +248,8 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
       {bossEdge && (
         <Row
           icon="intel"
-          name={bossEdge.buff.label}
-          note={t('combat.hud.bossEdgeTitle', { desc: bossEdge.buff.description, boss: bossEdge.bossName })}
+          name={t(`combat.edge.${bossEdge.buff.tier}`)}
+          note={t('combat.hud.bossEdgeTitle', { desc: t(`combat.edge.${bossEdge.buff.tier === 'battle-plan' ? 'both' : bossEdge.buff.bracedSave ? 'save' : 'strike'}`), boss: bossEdge.bossName })}
           tone={bossEdge.live ? 'on' : 'off'}
         >
           <b>{bossEdge.live ? t('combat.hud.set') : t('combat.hud.spent')}</b>
@@ -302,18 +304,10 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         <Row
           icon="dagger"
           name={t('combat.hud.sneak')}
-          note={
-            sneakUsed
-              ? t('combat.hud.sneakUsedTitle')
-              : character.nextAttackAdvantage
-                ? t('combat.hud.sneakAdvTitle')
-                : bloodied
-                  ? t('combat.hud.sneakBloodiedTitle')
-                  : t('combat.hud.sneakNeedTitle')
-          }
-          tone={sneakReady ? 'on' : 'off'}
+          note={t(sneakUsed ? 'combat.hud.sneakUsedTitle' : angle ? `combat.hud.sneakWhy.${angle}` : 'combat.hud.sneakNeedTitle')}
+          tone={angle ? 'on' : 'off'}
         >
-          <b>{sneakReady ? t('combat.hud.sneakArmed') : sneakUsed ? t('combat.hud.sneakSpent') : t('combat.hud.sneakIdle')}</b>
+          <b>{t(angle ? 'combat.hud.sneakArmed' : sneakUsed ? 'combat.hud.sneakSpent' : 'combat.hud.sneakIdle')}</b>
         </Row>
       )}
       {dodge && (

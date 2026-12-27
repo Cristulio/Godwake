@@ -1,3 +1,4 @@
+import { makeHero, openFight, patchFoe } from '../../test/fight';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { CombatHUD } from './CombatHUD';
@@ -88,14 +89,22 @@ describe('CombatHUD', () => {
   });
 
 
-  it('Rogue Sneak Attack reads Not yet by default and Ready after Hide', () => {
-    const r = makeChar('rogue');
-    const { rerender } = render(<CombatHUD character={r} state={emptyState()} />);
-    expect(row('Sneak Attack')).toHaveTextContent('Not yet');
-
-    const hidden: Character = { ...r, nextAttackAdvantage: true };
-    rerender(<CombatHUD character={hidden} state={emptyState()} />);
-    expect(row('Sneak Attack')).toHaveTextContent('Ready');
+  it('says whether the next hit is a Sneak Attack', () => {
+    const { state: opening, character } = openFight(makeHero('rogue'), ['goblin']);
+    const rogue = { ...character, nextAttackAdvantage: false, equipped: { ...character.equipped, mainHand: { itemId: 'rapier' } } };
+    const later = { ...opening, playerHasAttacked: true };
+    const hurt = patchFoe(later, 0, { hp: { current: 3, max: 7, temp: 0 } });
+    const says = (c: Character, state: CombatState, word: string) => {
+      const { unmount } = render(<CombatHUD character={c} state={state} />);
+      expect(row('Sneak Attack')).toHaveTextContent(word);
+      unmount();
+    };
+    says(rogue, opening, 'Ready');
+    says(rogue, later, 'Not yet');
+    says({ ...rogue, nextAttackAdvantage: true }, later, 'Ready');
+    says({ ...rogue, equipped: { ...rogue.equipped, mainHand: { itemId: 'dagger' } } }, later, 'Ready');
+    says(rogue, hurt, 'Ready');
+    says(rogue, { ...hurt, sneakAttackUsedThisTurn: true }, 'Used');
   });
 
   it('Rogue L5+ surfaces Uncanny Dodge reaction', () => {
