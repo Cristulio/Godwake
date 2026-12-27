@@ -3,6 +3,7 @@ import type { RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { useGameStore } from '../../stores/gameStore';
+import { playSfx } from '../../engine/audio';
 import { characterQuirkMods, soulMarkMultiplier } from '../../engine/character/quirks';
 import { useT } from '../../i18n/useT';
 import { RoomStage } from './RoomStage';
@@ -24,7 +25,10 @@ export function TreasureRoom({ room, onContinue }: TreasureRoomProps) {
   });
 
   useEffect(() => {
-    if (room.goldReward) addDelveReward(room.goldReward, 0);
+    if (room.goldReward) {
+      addDelveReward(room.goldReward, 0);
+      playSfx('coin');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

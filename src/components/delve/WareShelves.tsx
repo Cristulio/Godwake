@@ -71,7 +71,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
     setProblem(r.ok ? null : (r.reason ?? t('ui.shop.cannotPurchase')));
     if (!r.ok) return;
     if (key) recordShopPurchase(room.id, key);
-    playSfx('ui_click');
+    playSfx('coin');
   }
   const buyGear = (ref: ItemRef, cost: number, key: string) => settle(purchaseRolledGear(ref, cost), key);
 
