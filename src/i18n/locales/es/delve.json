@@ -160,7 +160,6 @@
   },
   "screen": {
     "noDelve": "Ahora mismo no estás de viaje.",
-    "preparing": "Cargando",
     "bossPrefix": "Jefe, ",
     "elitePrefix": "Élite, ",
     "round": "ronda {n}"

@@ -384,17 +384,12 @@
   "screen": {
     "encounter": "Encuentro",
     "round": "Ronda {n}",
-    "slowDown": "Ralentizar",
     "speedLocked": "La Arboleda druídica del pueblo puede enseñarte esta velocidad.",
     "speedSet": "Jugar a {n}×",
-    "speedUp": "Acelerar",
     "autoOn": "Volver a jugar tú",
     "autoOff": "Dejar que el héroe pelee solo",
     "auto": "AUTO",
     "abandon": "Abandonar",
-    "dicePool": "Reserva de Dados",
-    "awaitingRoll": "esperando tirada",
-    "yourSwing": "Tu Golpe",
     "victory": "Victoria",
     "fallen": "Has caído",
     "continueDeeper": "Continuar",
@@ -403,10 +398,8 @@
     "selectTarget": "Elige un objetivo",
     "paralyzedBanner": "No puedes moverte. Los ataques en tu contra tienen ventaja.",
     "autoEndNotice": "No te queda nada por hacer. Termina tu turno.",
-    "abandonTitle": "¿Abandonar la incursión?",
     "abandonBody": "Vuelves con vida. El oro y el equipo de esta incursión se quedan aquí abajo.",
-    "stay": "Quedarse",
-    "abandonConfirm": "Abandonar"
+    "stay": "Quedarse"
   },
   "order": {
     "label": "Orden de turnos",
@@ -427,9 +420,7 @@
   },
   "itemPicker": {
     "title": "Usar un objeto",
-    "empty": "No tienes nada para usar en la mochila.",
-    "bonusAction": "Acción adicional",
-    "action": "Acción"
+    "empty": "No tienes nada para usar en la mochila."
   },
   "intent": {
     "attack": "Ataca por {dmg} de daño.",
@@ -453,14 +444,12 @@
       "default": "con una maldición"
     }
   },
-  "slain": "Abatido",
   "quarryMarked": "Marcado. Tus impactos le hacen daño extra.",
   "dice": {
     "crit": "¡CRÍTICO!",
     "hit": "IMPACTO",
     "miss": "FALLO",
     "graze": "ROCE",
-    "rolling": "tirando...",
     "vsAc": "vs CA {ac}"
   },
   "float": {

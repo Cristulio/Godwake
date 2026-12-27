@@ -12,7 +12,7 @@ import {
   type CharacterCreationInput,
 } from '../engine/character/defaultCharacter';
 import { type ClassId } from '../schemas/ids';
-import { getClass, listClasses } from '../content/classes';
+import { listClasses } from '../content/classes';
 import type { RelicSlot } from '../content/legendaries';
 import type { ItemRef } from '../schemas/item';
 import { type UnlockedUpgrades } from '../engine/character/upgrades';
@@ -53,7 +53,6 @@ export interface SaveSlotMetadata {
   savedAt: string;
   characterName: string;
   characterLevel: number;
-  characterClass: string;
   chapterCleared: number;
 }
 
@@ -383,20 +382,8 @@ function gatherSnapshot(screenOverride?: Screen): PersistedSnapshot {
     highestThroneAscension: meta.highestThroneAscension,
     __metadata: {
       savedAt: new Date().toISOString(),
-      characterName: ch.character?.name ?? '—',
+      characterName: ch.character?.name ?? '',
       characterLevel: ch.character?.level ?? 0,
-      // getClass THROWS on an unknown id; this label runs on EVERY persist write
-      // (partialize), so a corrupt/edited classId must not be able to kill the
-      // autosave. Fall back to the raw id rather than throw — the label is cosmetic.
-      characterClass: ch.character
-        ? (() => {
-            try {
-              return getClass(ch.character.classId).name;
-            } catch {
-              return ch.character.classId;
-            }
-          })()
-        : '—',
       chapterCleared: meta.chaptersCleared,
     },
   };

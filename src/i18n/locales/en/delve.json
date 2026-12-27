@@ -160,7 +160,6 @@
   },
   "screen": {
     "noDelve": "You aren't on the road right now.",
-    "preparing": "Loading",
     "bossPrefix": "Boss, ",
     "elitePrefix": "Elite, ",
     "round": "round {n}"

@@ -6,6 +6,7 @@ import { Scene } from '../ui/Scene';
 import { useGameStore, hasAnySave, hasAutosave, getSlotMetadata } from '../../stores/gameStore';
 import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
+import { saveLine } from './saveLine';
 
 export function TitleScreen() {
   const { t } = useT();
@@ -16,9 +17,7 @@ export function TitleScreen() {
   const [confirming, setConfirming] = useState(false);
   const canContinue = hasAutosave();
   const save = canContinue ? getSlotMetadata(0) : null;
-  const saveLine = save
-    ? t('ui.title.saveSummary', { name: save.characterName, level: save.characterLevel })
-    : t('ui.title.confirmNewSoulFallback');
+  const line = save ? saveLine(save, t) : t('ui.title.confirmNewSoulFallback');
 
   useEffect(() => {
     playMusic('title_theme');
@@ -45,7 +44,7 @@ export function TitleScreen() {
               <Button variant="primary" size="lg" onClick={() => loadFromSlot(0)}>
                 {t('ui.title.continue')}
               </Button>
-              <p className="title-save">{saveLine}</p>
+              <p className="title-save">{line}</p>
             </>
           )}
           {canContinue && gameCompleted && (
@@ -82,7 +81,7 @@ export function TitleScreen() {
           }
         >
           <p>{t('ui.title.confirmNewBody')}</p>
-          <p className="card-title">{saveLine}</p>
+          <p className="card-title">{line}</p>
         </Modal>
       )}
     </div>
