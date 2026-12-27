@@ -42,6 +42,11 @@ export interface DamageResult {
   note: string;
 }
 
+/** What a paladin's aura and the padding camp boons take off every blow. */
+export function silentGuard(character: Readonly<Character>): number {
+  return paladinAuraDamageReduction(character) + (characterCampBoonMods(character).damageReduction ?? 0);
+}
+
 export function damageTrait(defId: string, type: DamageType): DamageTrait | undefined {
   const def = getMonster(defId);
   if (def.immunities?.includes(type)) return 'immune';
@@ -205,10 +210,9 @@ export function applyDamage(
     });
   }
   // Paladin Oath of the Bulwark — Unbreakable Aura, and the padding camp boons:
-  // a flat cushion shaves every incoming hit (a persistent passive, so it stays
-  // silent to keep the log clean, unlike the one-shot braces above). Never below zero.
-  const auraReduction =
-    paladinAuraDamageReduction(nextCharacter) + (characterCampBoonMods(nextCharacter).damageReduction ?? 0);
+  // a flat cushion shaves every incoming hit (a persistent passive, so it gets
+  // no line of its own, only a few words on the damage line). Never below zero.
+  const auraReduction = silentGuard(nextCharacter);
   if (auraReduction > 0 && workingAmount > 0) {
     workingAmount = Math.max(0, workingAmount - auraReduction);
   }

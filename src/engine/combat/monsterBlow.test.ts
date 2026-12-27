@@ -57,6 +57,22 @@ describe('what a monster blow really deals', () => {
     expect(lines(after.state, 'damage').at(-1)).toMatch(/\b4\b/);
   });
 
+  it('prints parts that add up to the damage, however the foe is scaled', () => {
+    const id = beast([{ ...BITE, damage: '3d8+4' }]);
+    const fight = openFight(makeHero('fighter', 5), [id]);
+    for (const damageMult of [0.5, 1, 1.35]) {
+      for (const level of [0, 3]) {
+        const conditions = level ? [{ name: 'weakened' as const, duration: { kind: 'rounds' as const, value: 9 }, level }] : [];
+        const state = patchFoe(fight.state, 0, { damageMult, conditions });
+        const after = monsterAttack({ roller: fight.roller, state, character: fight.character }, foes(state)[0].id);
+        const line = lines(after.state, 'damage').at(-1)!;
+        const [, shown, parts] = /^Damage: (\d+) piercing \((.+)\)\.$/.exec(line)!;
+        const sum = [...` + ${parts}`.matchAll(/([+-]) (\d+)/g)].reduce((n, [, sign, x]) => n + (sign === '+' ? +x : -x), 0);
+        expect(sum, line).toBe(+shown);
+      }
+    }
+  });
+
   it('a critical hit wasted on a mirror image is not a critical hit', () => {
     const id = beast([BITE]);
     const fight = openFight(makeHero('wizard', 5), [id]);
