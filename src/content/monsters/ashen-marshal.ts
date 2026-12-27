@@ -7,7 +7,7 @@ export const ASHEN_MARSHAL: Monster = MonsterSchema.parse({
   size: 'medium',
   creatureType: 'undead (warlord)',
   ac: 21,
-  maxHp: 225,
+  maxHp: 215,
   speed: 30,
   abilityScores: { str: 20, dex: 14, con: 19, int: 13, wis: 16, cha: 18 },
   passivePerception: 16,
