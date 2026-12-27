@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { getMonster, listMonsters, _setTestMonster } from '../../content/monsters';
 import { getSpell } from '../../content/spells';
 import { foes, makeHero, openFight, patchFoe } from '../../test/fight';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { createDiceRoller } from '../dice';
 import type { Monster } from '../../schemas/monster';
 import type { CombatState } from '../../types/combat';
-import { applyDamage } from './attack/damage';
+import { applyDamage, wardLabel } from './attack/damage';
 import { playerAttack } from './attack/playerAttack';
 import { endTurn } from './turn';
 import { castSpell } from './spells/dispatch';
@@ -34,6 +35,8 @@ const lost = (state: CombatState, index = 0) => {
 const lastLines = (state: CombatState) => state.log.slice(-3).map((l) => l.text).join('\n');
 
 describe('damage traits', () => {
+  afterEach(() => useSettingsStore.setState({ locale: 'en' }));
+
   const hit = (id: string, amount: number, type: 'fire' | 'cold' = 'fire') => {
     const { state, character } = openFight(makeHero('fighter'), [id]);
     return applyDamage(state, foes(state)[0].id, [{ amount, type }], character);
@@ -106,6 +109,17 @@ describe('damage traits', () => {
     const missile = cast('forceproof', 'magic-missile');
     expect(lost(missile)).toBe(0);
     expect(lastLines(missile)).toMatch(/takes 0 force\. Immune to force: \d+ becomes 0\./);
+  });
+
+  it('says in Spanish what holds a ward up', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const { state, character } = openFight(makeHero('fighter', 20), ['yaga-shura', 'heart-ember']);
+    const id = foes(state)[0].id;
+    expect(wardLabel(state, foes(state)[0].instance)).toBe('Destruye primero la brasa del corazón');
+    expect(lastLines(applyDamage(state, id, 50, character).state)).toContain('Destruye primero la brasa del corazón');
+    expect(lastLines(applyDamage(state, id, 1, character).state)).toContain('Destruye primero la brasa del corazón');
+    const heartless = applyDamage(state, foes(state)[1].id, 9999, character).state;
+    expect(wardLabel(heartless, foes(heartless)[0].instance)).toBeUndefined();
   });
 
   it('counts for fire that keeps burning', () => {

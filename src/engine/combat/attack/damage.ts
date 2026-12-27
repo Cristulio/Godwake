@@ -4,6 +4,7 @@ import type {
   CombatState,
   DamageTrait,
   MonsterCombatant,
+  MonsterInstance,
 } from '../../../types/combat';
 import type { DamageType } from '../../../types/damage';
 import { characterBlessingMods } from '../../character/blessings';
@@ -16,7 +17,7 @@ import { useMetaStore } from '../../../stores/metaStore';
 import { wearsHeavierThanLight } from '../../character/equip';
 import { paladinAuraDamageReduction, reconcileVow } from '../paladin';
 import { bardSteelReduction, dreadTerrorBonus } from '../bard';
-import { t } from '../../../i18n';
+import { getLocalized, t } from '../../../i18n';
 
 const UNCANNY_DODGE_LEVEL = 5;
 
@@ -71,6 +72,20 @@ export function logTraitNote(
   });
 }
 
+/** What keeps the monster warded right now, in the player's language; undefined once that add is dead. */
+export function wardLabel(state: CombatState, instance: MonsterInstance): string | undefined {
+  const gate = getMonster(instance.defId).gate;
+  const held =
+    gate &&
+    state.combatants.some(
+      (c) =>
+        c.kind === 'monster' &&
+        c.instance.hp.current > 0 &&
+        c.instance.defId === gate.whileAddAlive,
+    );
+  return held ? getLocalized('monsters', instance.defId, 'wardLabel', gate.wardLabel) : undefined;
+}
+
 export function applyDamage(
   state: CombatState,
   targetId: string,
@@ -114,30 +129,23 @@ export function applyDamage(
     // drop the gate, then damage lands in full. Single chokepoint, so it covers
     // weapon hits, spell damage and splash alike.
     let effectiveAmount = amount;
-    const gate = getMonster(mc.instance.defId).gate;
-    if (gate && amount > 0) {
-      const addAlive = next.combatants.some(
-        (c) =>
-          c.kind === 'monster' &&
-          c.instance.hp.current > 0 &&
-          c.instance.defId === gate.whileAddAlive,
-      );
-      if (addAlive) {
-        effectiveAmount = Math.floor(amount * (gate.damageTakenPct ?? 0));
-        next = appendLog(next, {
-          id: next.log.length + 1,
-          kind: 'system',
-          text:
-            effectiveAmount <= 0
-              ? t('combat.log.wardHold', { name: mc.instance.displayName, label: gate.wardLabel })
-              : t('combat.log.wardPartial', {
-                  name: mc.instance.displayName,
-                  eff: effectiveAmount,
-                  amount,
-                  label: gate.wardLabel,
-                }),
-        });
-      }
+    const label = wardLabel(next, mc.instance);
+    if (label !== undefined && amount > 0) {
+      const taken = getMonster(mc.instance.defId).gate?.damageTakenPct ?? 0;
+      effectiveAmount = Math.floor(amount * taken);
+      next = appendLog(next, {
+        id: next.log.length + 1,
+        kind: 'system',
+        text:
+          effectiveAmount <= 0
+            ? t('combat.log.wardHold', { name: mc.instance.displayName, label })
+            : t('combat.log.wardPartial', {
+                name: mc.instance.displayName,
+                eff: effectiveAmount,
+                amount,
+                label,
+              }),
+      });
     }
     // College of Whispers — Mantle of Dread (L10): the bard's blows + workings
     // bite a frightened foe deeper. At the single damage chokepoint, so it rides

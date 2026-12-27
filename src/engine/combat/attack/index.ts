@@ -1,4 +1,4 @@
-export { applyDamage, evaluateCombatEnd, logTraitNote, type TypedDamage } from './damage';
+export { applyDamage, evaluateCombatEnd, logTraitNote, wardLabel, type TypedDamage } from './damage';
 export {
   playerAttack,
   attackWeaponId,
