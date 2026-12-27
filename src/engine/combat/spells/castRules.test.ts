@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { foes, makeHero, openFight, patchFoe } from '../../../test/fight';
-import type { Character } from '../../../types/character';
+import type { Character, ItemRef } from '../../../types/character';
 import { castSpell } from './dispatch';
 
 const knowing = (hero: Character, spellId: string, level: number): Character => ({
@@ -65,5 +65,24 @@ describe('Blur', () => {
     expect(fight.character.resources.blurRoundsRemaining).toBe(99);
     const cast = castSpell({ ...fight, spellId: 'blur' });
     expect(cast.character.resources.blurRoundsRemaining).toBe(99);
+  });
+});
+
+describe('gear that heals each turn', () => {
+  const mended = (spellId: string, slot: number, worn: boolean) => {
+    const hero = knowing(makeHero('wizard', 5), spellId, slot);
+    const itemId = hero.equipped.mainHand!.itemId;
+    const mainHand: ItemRef = { itemId, rolled: { baseId: itemId, rarity: 'green', affixes: worn ? ['mending'] : [], name: 'Staff' } };
+    const fight = openFight({ ...hero, equipped: { ...hero.equipped, mainHand } }, ['goblin']);
+    return castSpell({ ...fight, spellId, targetId: foes(fight.state)[0].id }).state.playerRegenStacks ?? 0;
+  };
+
+  it('starts when a spell hurts an enemy', () => {
+    expect(mended('magic-missile', 1, true)).toBe(3);
+  });
+
+  it('stays quiet without the gear, and on a spell that hurts nobody', () => {
+    expect(mended('magic-missile', 1, false)).toBe(0);
+    expect(mended('mirror-image', 2, true)).toBe(0);
   });
 });

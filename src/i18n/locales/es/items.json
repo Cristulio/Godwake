@@ -315,7 +315,7 @@
   },
   "mending": {
     "word": "de restauración",
-    "effect": "Te cura 4 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 4 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "vampiric": {
     "word": "vampírico",

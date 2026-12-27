@@ -116,7 +116,7 @@ export const SET_PIECES: SetPiece[] = [
   },
   {
     id: 'lanternkeeper-signet', setId: 'lanternkeeper', name: 'Lanternkeeper Signet', slot: 'ring1',
-    effects: { regenPerTurn: 1 }, effectLine: 'Heal 1 HP at the start of your next 3 turns after a weapon hit',
+    effects: { regenPerTurn: 1 }, effectLine: 'Heal 1 HP at the start of your next 3 turns after you hurt an enemy',
   },
   {
     id: 'lanternkeeper-cord', setId: 'lanternkeeper', name: 'Lanternkeeper Cord', slot: 'belt',
@@ -354,7 +354,7 @@ export const SET_PIECES: SetPiece[] = [
   },
   {
     id: 'greenmantle-charm', setId: 'greenmantle', name: 'Greenmantle Charm', slot: 'amulet',
-    effects: { regenPerTurn: 1 }, effectLine: 'Heal 1 HP at the start of your next 3 turns after a weapon hit',
+    effects: { regenPerTurn: 1 }, effectLine: 'Heal 1 HP at the start of your next 3 turns after you hurt an enemy',
     classGate: 'druid',
   },
   {
@@ -457,7 +457,7 @@ export const SET_PIECES: SetPiece[] = [
   },
   {
     id: 'bloodrage-boots', setId: 'bloodrage', name: 'Bloodrage Treads', slot: 'boots',
-    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after a weapon hit',
+    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after you hurt an enemy',
     classGate: 'barbarian', ascensionExclusive: true,
   },
 
@@ -522,14 +522,14 @@ export const SET_PIECES: SetPiece[] = [
   {
     id: 'archmagi-slippers', setId: 'archmagi', name: 'Slippers of the Archmagi', slot: 'boots',
     effects: { spellLifestealPct: 2, regenPerTurn: 2 },
-    effectLine: 'Heal 2% of your spell damage, heal 2 HP at the start of your next 3 turns after a weapon hit',
+    effectLine: 'Heal 2% of your spell damage, heal 2 HP at the start of your next 3 turns after you hurt an enemy',
     classGate: 'wizard', ascensionExclusive: true,
   },
 
   // --- Greenwarden's Mantle (Druid, NG+) -----------------------------------
   {
     id: 'greenwarden-mantle', setId: 'greenwarden', name: 'Greenwarden Mantle', slot: 'armor',
-    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after a weapon hit',
+    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after you hurt an enemy',
     enhancement: 2, classGate: 'druid', ascensionExclusive: true,
   },
   {
@@ -568,7 +568,7 @@ export const SET_PIECES: SetPiece[] = [
   },
   {
     id: 'revenant-shroud', setId: 'revenant', name: 'Revenant Shroud', slot: 'boots',
-    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after a weapon hit',
+    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after you hurt an enemy',
     ascensionExclusive: true,
   },
   {
@@ -620,7 +620,7 @@ export const GEAR_SETS: GearSet[] = [
     pieceIds: ['lanternkeeper-helm', 'lanternkeeper-charm', 'lanternkeeper-signet', 'lanternkeeper-cord'],
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: +6 temporary HP at the start of each fight', bonuses: { tempHpPerCombat: 6 } },
-      { piecesRequired: 4, label: '4 pieces: +2 AC, heal 2 HP at the start of your next 3 turns after a weapon hit', bonuses: { acBonus: 2, regenPerTurn: 2 } },
+      { piecesRequired: 4, label: '4 pieces: +2 AC, heal 2 HP at the start of your next 3 turns after you hurt an enemy', bonuses: { acBonus: 2, regenPerTurn: 2 } },
     ],
   },
   {
@@ -736,7 +736,7 @@ export const GEAR_SETS: GearSet[] = [
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: +5 temporary HP at the start of each fight', bonuses: { tempHpPerCombat: 5 } },
       { piecesRequired: 3, label: '3 pieces: +1 spell save DC', bonuses: { spellDcBonus: 1 } },
-      { piecesRequired: 5, label: '5 pieces: +3 spell damage, heal 2 HP at the start of your next 3 turns after a weapon hit', bonuses: { spellDamageBonus: 3, regenPerTurn: 2 } },
+      { piecesRequired: 5, label: '5 pieces: +3 spell damage, heal 2 HP at the start of your next 3 turns after you hurt an enemy', bonuses: { spellDamageBonus: 3, regenPerTurn: 2 } },
     ],
   },
   {
@@ -843,7 +843,7 @@ export const GEAR_SETS: GearSet[] = [
     ascensionExclusive: true,
     pieceIds: ['greenwarden-mantle', 'greenwarden-circlet', 'greenwarden-seed'],
     bonuses: [
-      { piecesRequired: 2, label: '2 pieces: heal 3 HP at the start of your next 3 turns after a weapon hit', bonuses: { regenPerTurn: 3 } },
+      { piecesRequired: 2, label: '2 pieces: heal 3 HP at the start of your next 3 turns after you hurt an enemy', bonuses: { regenPerTurn: 3 } },
       { piecesRequired: 3, label: '3 pieces: +4 spell damage, heal 5% of your weapon damage', bonuses: { spellDamageBonus: 4, lifestealPct: 5 } },
     ],
   },
@@ -865,7 +865,7 @@ export const GEAR_SETS: GearSet[] = [
     pieceIds: ['revenant-heart', 'revenant-shroud', 'revenant-chain'],
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: +8 temporary HP at the start of each fight', bonuses: { tempHpPerCombat: 8 } },
-      { piecesRequired: 3, label: '3 pieces: heal 5% of your weapon damage, heal 3 HP at the start of your next 3 turns after a weapon hit', bonuses: { regenPerTurn: 3, lifestealPct: 5 } },
+      { piecesRequired: 3, label: '3 pieces: heal 5% of your weapon damage, heal 3 HP at the start of your next 3 turns after you hurt an enemy', bonuses: { regenPerTurn: 3, lifestealPct: 5 } },
     ],
   },
   {

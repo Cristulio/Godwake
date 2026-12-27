@@ -50,6 +50,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
     attackEvents: state.attackEvents,
     spellEffectEvent: state.spellEffectEvent,
     spellEffectEvents: state.spellEffectEvents,
+    damageTraitEvents: state.damageTraitEvents,
   };
 
   return (

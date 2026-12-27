@@ -468,7 +468,12 @@
     "blocked": " bloqueado",
     "graze": " roce",
     "landed": "AFECTA",
-    "resisted": "RESISTE"
+    "resisted": "RESISTE",
+    "trait": {
+      "weak": "DÉBIL",
+      "resisted": "MITAD",
+      "immune": "INMUNE"
+    }
   },
   "coach": {
     "attack": "Pulsa Atacar.",

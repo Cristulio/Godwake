@@ -468,7 +468,12 @@
     "blocked": " blocked",
     "graze": " graze",
     "landed": "LANDED",
-    "resisted": "RESISTED"
+    "resisted": "RESISTED",
+    "trait": {
+      "weak": "WEAK",
+      "resisted": "HALF",
+      "immune": "IMMUNE"
+    }
   },
   "coach": {
     "attack": "Press Attack.",
