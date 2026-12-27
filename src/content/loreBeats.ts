@@ -108,7 +108,7 @@ export const LORE_BEATS: LoreBeat[] = [
     speaker: 'imoen',
     moment: 'first-win',
     minDelves: 8,
-    text: "Remember stealing books off the top shelf? You held the ladder, I climbed, and the old man pretended he couldn't hear us. He died on that road, standing between us and them. I thought you should have that one back.",
+    text: "Remember stealing books off the top shelf? You held the ladder, I climbed, and the old man pretended he couldn't hear us. He died on that road, standing between them and you. I thought you should have that one back.",
   },
   {
     id: 'lore-33-too-much-pepper',

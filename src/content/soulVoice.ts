@@ -155,7 +155,7 @@ export const SOUL_VOICE_LINES: Record<string, string[]> = {
   'irenicus.clear.10': [
     'The dragon was supposed to keep you for an hour. Come up, then. It is the same tree.',
     'They hid this city from me for three hundred years. You walked in with mud on your boots.',
-    'You have carried it all the way up here for me again. I wish you would stop looking surprised.',
+    'You have carried your soul all the way up here for me again. I wish you would stop looking surprised.',
   ],
   // His own death, at the bottom of the Pit.
   'irenicus.clear.11': [
