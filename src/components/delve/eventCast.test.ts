@@ -5,6 +5,6 @@ import { eventFigure } from './eventCast';
 
 it('every figure has a sheet to be drawn from', () => {
   const figures = listEvents().flatMap((e) => eventFigure(e.id, 'fighter') ?? []);
-  expect(figures.length).toBe(13);
+  expect(figures.length).toBe(20);
   for (const { id } of figures) expect(hasCastSprite(id), id).toBe(true);
 });

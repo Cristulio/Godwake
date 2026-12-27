@@ -12,6 +12,7 @@ import {
   choiceHpPrice,
   eventGoldScale,
   eventHpScale,
+  rememberOutcome,
   rollChoiceCheck,
   scaleGold,
   type AppliedEffect,
@@ -164,7 +165,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     };
     useDelveStore.setState((s) =>
       s.delve
-        ? { delve: { ...s.delve, eventPick: made, goldEarned: s.delve.goldEarned + made.goldGained } }
+        ? { delve: { ...rememberOutcome(s.delve, outcome.effects, room.chapter ?? 1), eventPick: made, goldEarned: s.delve.goldEarned + made.goldGained } }
         : s,
     );
     playSfx('ui_click');
@@ -375,6 +376,8 @@ const EFFECT_ICONS: Partial<Record<AppliedEffect['kind'], string>> = {
   spawn_ambush: 'combat',
   grant_boss_buff: 'intel',
   mark_bold_approach: 'gold',
+  bond: 'favour',
+  shop_prices: 'shop',
 };
 
 function iconForEffect(eff: AppliedEffect): string {
@@ -383,6 +386,7 @@ function iconForEffect(eff: AppliedEffect): string {
 
 function toneForEffect(eff: AppliedEffect): string {
   if (eff.kind === 'spawn_ambush') return '#ff8a74';
+  if (eff.kind === 'shop_prices') return eff.detail.includes('+') ? '#ff8a74' : '#ffd76a';
   if (eff.kind === 'hp_delta' || eff.kind === 'gold_delta') return eff.detail.startsWith('-') ? '#ff8a74' : eff.kind === 'hp_delta' ? '#b6e04a' : '#ffd76a';
   return '#ffd890';
 }

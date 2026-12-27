@@ -25,9 +25,13 @@ export const BRINE_ARCHIVIST: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Book Chain',
       attackBonus: 9,
-      damage: '2d6+5',
+      damage: '3d6+13',
       damageType: 'cold',
       reach: 10,
+      telegraph: {
+        chargeText:
+          'The archivist hooks his heaviest book onto the chain and starts to spin it. It lands next turn.',
+      },
     },
   ],
   flavorText:

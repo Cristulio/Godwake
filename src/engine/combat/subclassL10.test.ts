@@ -265,13 +265,13 @@ describe('Barbarian Totem (Bear) — Aspect of the Bear', () => {
     const init = createCombat({
       roller: createDiceRoller(1),
       character: { ...base, resources: { ...base.resources, rageChargesRemaining: 3 }, hp: { current: 200, max: 200, temp: 0 } },
-      monsters: [{ def: getMonster('cinderwake-hound') }],
+      monsters: [{ def: getMonster('fire-giant') }],
     });
     const raged = useRage({ character: init.character, state: init.state });
-    const houndId = monstersOf(raged.state)[0].id;
-    // Force the hound's fire swing to land (nat 20).
+    const giantId = monstersOf(raged.state)[0].id;
+    // Force the giant's fire swing to land (nat 20).
     const roller = scriptRoller([20]);
-    const swung = monsterAttack({ roller, character: raged.character, state: raged.state }, houndId);
+    const swung = monsterAttack({ roller, character: raged.character, state: raged.state }, giantId);
     expect(swung.state.log.some((e) => /resistance|reducido a la mitad|halved/i.test(e.text))).toBe(true);
   });
 });

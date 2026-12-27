@@ -26,6 +26,8 @@ import { skillBonus } from '../../engine/character/skillCheck';
 /** Effects that represent a cost or a risk the player pays. */
 function isCostEffect(e: EventEffect): boolean {
   if (e.kind === 'hp_delta' || e.kind === 'gold_delta') return e.amount < 0;
+  if (e.kind === 'bond') return e.as === 'foe';
+  if (e.kind === 'shop_prices') return e.percent > 0;
   return e.kind === 'spawn_ambush';
 }
 
@@ -35,6 +37,10 @@ function isRewardEffect(e: EventEffect): boolean {
     case 'hp_delta':
     case 'gold_delta':
       return e.amount > 0;
+    case 'bond':
+      return e.as === 'friend';
+    case 'shop_prices':
+      return e.percent < 0;
     case 'temp_hp':
     case 'cha_scaled_gold':
     case 'grant_blessing':
@@ -95,7 +101,7 @@ export function goldAtRisk(choice: EventChoice): number {
  * never traded against each other: whether 6 HP is a good price for a blessing
  * is the player's call, not the audit's.
  */
-type Worth = Record<'hp' | 'tempHp' | 'gold' | 'blessing' | 'item' | 'quirk' | 'attack' | 'peace', number>;
+type Worth = Record<'hp' | 'tempHp' | 'gold' | 'blessing' | 'item' | 'quirk' | 'attack' | 'peace' | 'favour' | 'prices', number>;
 
 function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
   for (const e of effects) {
@@ -125,12 +131,19 @@ function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
       case 'spawn_ambush':
         into.peace -= e.monsterDefIds.length * weight;
         break;
+      case 'bond':
+        if (e.as === 'friend') into.favour += weight;
+        else into.peace -= weight;
+        break;
+      case 'shop_prices':
+        into.prices -= e.percent * weight;
+        break;
     }
   }
 }
 
 function expectedWorth(choice: EventChoice, character: Character): Worth {
-  const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0 };
+  const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0, favour: 0, prices: 0 };
   const chance = successOdds(choice, character);
   worthOf(choice.outcome.effects, chance, worth);
   if (choice.failureOutcome) worthOf(choice.failureOutcome.effects, 1 - chance, worth);

@@ -77,6 +77,10 @@ describe('event hints say what the option does', () => {
     ['fight', /fight/i, /pelea/i, (e) => e.kind === 'spawn_ambush'],
     ['temporary HP', /temporary HP/i, /PG temporales/i, (e) => e.kind === 'temp_hp'],
     ['quirk', /quirk/i, /rareza/i, (e) => e.kind === 'grant_quirk_reroll'],
+    ['a favour', /favour/i, /un favor/i, (e) => e.kind === 'bond' && e.as === 'friend'],
+    ['a grudge', /grudge/i, /cuenta pendiente/i, (e) => e.kind === 'bond' && e.as === 'foe'],
+    ['cheaper merchants', /cheaper/i, /más baratos/i, (e) => e.kind === 'shop_prices' && e.percent < 0],
+    ['dearer merchants', /dearer/i, /más caros/i, (e) => e.kind === 'shop_prices' && e.percent > 0],
     ['+1 to hit', /\+1 to hit/i, /\+1 al ataque/i, (e) => e.kind === 'apply_attack_bonus_run' && e.amount === 1],
     ['+2 to hit', /\+2 to hit/i, /\+2 al ataque/i, (e) => e.kind === 'apply_attack_bonus_run' && e.amount === 2],
   ];

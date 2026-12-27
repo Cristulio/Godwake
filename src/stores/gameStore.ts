@@ -2,7 +2,7 @@ import { create, type StoreApi } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Character } from '../types/character';
 import type { CombatState } from '../types/combat';
-import type { CampRiskResult, DelveState, RoomSpec } from '../types/delve';
+import type { SurvivorChoice, CampRiskResult, DelveState, RoomSpec } from '../types/delve';
 import type { Postmortem } from '../types/postmortem';
 import { setActiveRoller, setActiveRollerFromState, getActiveRoller } from '../engine/dice';
 import {
@@ -190,6 +190,8 @@ interface GameState {
   pickCampChoice: (choice: 'rest') => string | null;
   pickRestChoice: (choice: 'rest' | 'hone', slot?: EquipSlot) => boolean;
   pickEliteChoice: (choice: 'fight' | 'gold') => void;
+  answerGrudge: (choice: 'fight' | 'pay') => void;
+  answerSurvivor: (choice: SurvivorChoice) => void;
   pickCampBoon: (tier: number, boonId: string | null) => void;
   resolveCampRisk: (riskTier: number) => CampRiskResult | null;
   purchaseFromMerchant: (itemId: string) => { ok: boolean; reason?: string };
@@ -909,6 +911,8 @@ export const useGameStore = create<GameState>()(
           useDelveStore.getState().pickRestChoice(choice, slot),
         pickEliteChoice: (choice) =>
           useDelveStore.getState().pickEliteChoice(choice),
+        answerGrudge: (choice) => useDelveStore.getState().answerGrudge(choice),
+        answerSurvivor: (choice) => useDelveStore.getState().answerSurvivor(choice),
         pickCampBoon: (tier, boonId) =>
           useDelveStore.getState().pickCampBoon(tier, boonId),
         resolveCampRisk: (riskTier) =>

@@ -207,6 +207,7 @@
     "dreadGrips": "{name}'s song frightens {targets}.",
     "flurry": "{name} spends Ki on {strikes} extra strikes.",
     "patientDefense": "{name} goes on guard. Attacks against them have disadvantage.",
+    "guard": "{name} raises their guard. Every blow does half damage until their next turn.",
     "stunningStrike": "{name} gathers Ki for a stunning blow.",
     "elementalBurst": "{name} sets the whole field on fire.",
     "elementalBurstHit": "{target} burns for {dealt}{halved}.",
@@ -224,6 +225,7 @@
     "disengage": "{name} turns with the blow and avoids {reduction}.",
     "evasion": "{name} rolls clear. Evasion halves it ({from} to {to}).",
     "uncannyDodge": "{name} uses Uncanny Dodge: half damage ({from} to {to}).",
+    "guardHalf": "The guard holds: half damage ({from} to {to}).",
     "stabilise": "Atlas won't let {name} fall: 1 HP left.",
     "victory": "Victory. The room goes quiet.",
     "defeat": "You have fallen.",
@@ -249,6 +251,8 @@
     "telegraphCharge": "{name} starts charging {action}. It lands next turn.",
     "chargedUnleash": "{name} unleashes {action}!",
     "chargeCollapse": "{name} loses focus and {action} fizzles out.",
+    "offBalance": "{name} is off balance and takes double damage until your next turn ends.",
+    "offBalanceHit": "Off balance: {from} becomes {to}.",
     "theEnemy": "The enemy",
     "knockedDown": "{name} is on the ground and loses the turn.",
     "shakeOffBinding": "{name} shakes off the binding.",
@@ -398,7 +402,11 @@
       "weak": "Weak to {type}: {from} becomes {to}.",
       "resisted": "Resists {type}: {from} becomes {to}.",
       "immune": "Immune to {type}: {from} becomes {to}."
-    }
+    },
+    "favourHit": "{name} loses {dmg} HP.",
+    "favourCover": "You have {n} temporary HP.",
+    "favourMend": "You recover {n} HP.",
+    "favourStop": "{name} will lose its next turn."
   },
   "screen": {
     "encounter": "Encounter",
@@ -451,7 +459,7 @@
     "summon": "Calls for help. More enemies will join.",
     "sustainHeal": "Heals itself or a wounded ally.",
     "ward": "Gives itself or an ally temporary HP.",
-    "windupImminent": "{action} lands on its next turn. Kill it, stun it or get your guard up.",
+    "windupImminent": "{action} lands on its next turn. Kill it, stun it or guard.",
     "windupCharging": "Charging {action}. It lands next turn.",
     "windupDamage": "{dmg} damage.",
     "unknown": "?",
@@ -481,14 +489,20 @@
     "trait": {
       "weak": "WEAK",
       "resisted": "HALF",
-      "immune": "IMMUNE"
+      "immune": "IMMUNE",
+      "offBalance": "OFF BALANCE"
     }
+  },
+  "offBalance": {
+    "chip": "Off balance",
+    "tip": "Takes double damage from you until your turn ends."
   },
   "coach": {
     "attack": "Press Attack.",
     "castFirst": "Open your spells and cast Burning Hands. It hits both of them.",
     "target": "Now pick who gets it.",
     "abilities": "Your class has moves of its own, and they live here. Point at one to see what it does. On a phone, hold it.",
+    "guard": "That blow lands before your next turn. Guard halves it, and whoever hits your guard takes double damage on your next turn.",
     "gotIt": "Got it",
     "skip": "Skip the tutorial",
     "tutorialLabel": "Combat tutorial"
@@ -604,6 +618,7 @@
     "layOnHands": "Heal yourself from a pool of {n} HP. It refills every fight.",
     "divineSmite": "Your next hit adds radiant damage and spends your lowest spell slot.",
     "attack": "{weapon}, {dice} {type}. Pick an enemy.",
+    "guard": "Every blow does half damage until your next turn. Guard a charged blow and that enemy takes double damage from you on your next turn.",
     "bareHands": "Your fists. Pick an enemy."
   },
   "songs": {
@@ -645,6 +660,7 @@
   },
   "move": {
     "attack": "Attack",
+    "guard": "Guard",
     "quickStrike": "Second strike",
     "flurryStrike": "Flurry strike",
     "swing": "{n}/{max}",
@@ -665,7 +681,8 @@
     "item": "Item",
     "endTurn": "End turn",
     "slot": "1 spell slot",
-    "inspiration": "1 inspiration"
+    "inspiration": "1 inspiration",
+    "favour": "Favour"
   },
   "spellBlocked": {
     "unknown": "You don't know this spell.",
@@ -680,5 +697,9 @@
     "strike": "Advantage on your first attack.",
     "save": "Advantage on your first save.",
     "both": "Advantage on your first attack and your first save."
+  },
+  "favour": {
+    "title": "Call in a favour",
+    "cost": "Free, one a turn"
   }
 }

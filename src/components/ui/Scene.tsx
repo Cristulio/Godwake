@@ -83,18 +83,23 @@ interface SceneActorProps {
   flip?: boolean;
   pose?: CastPose;
   still?: boolean;
+  /** Flat on their back. A quarter turn keeps every pixel square. */
+  down?: boolean;
   className?: string;
 }
 
+const ax = (f: ReturnType<typeof castFrame>, flip?: boolean) => (flip ? f.w - f.ax : f.ax);
+
 /** Somebody standing in a painting, drawn on the painting's own pixel grid. */
-export function SceneActor({ id, label, x, y = 184, flip, pose, still, className = '' }: SceneActorProps) {
+export function SceneActor({ id, label, x, y = 184, flip, pose, still, down, className = '' }: SceneActorProps) {
   const f = castFrame(id);
-  const ax = flip ? f.w - f.ax : f.ax;
+  const turned = down ? `translateY(${((f.h / 2 - (f.ax + f.body / 2 - f.w / 2)) / f.h) * 100}%) rotate(${flip ? -90 : 90}deg) ` : '';
+  const shade = down ? { from: (f.w - f.h) / 2, wide: f.h } : { from: ax(f, flip) - f.body * 0.6, wide: f.body * 1.2 };
   return (
     <div
       className={`scene-actor ${className}`}
       style={{
-        left: `${((x - ax) / SCENE_W) * 100}%`,
+        left: `${((x - ax(f, flip)) / SCENE_W) * 100}%`,
         top: `${((y - f.h - (f.hover ?? 0)) / SCENE_H) * 100}%`,
         width: `${(f.w / SCENE_W) * 100}%`,
       }}
@@ -102,12 +107,12 @@ export function SceneActor({ id, label, x, y = 184, flip, pose, still, className
       <i
         className="scene-actor-shadow"
         style={{
-          left: `${((ax - f.body * 0.6) / f.w) * 100}%`,
-          width: `${((f.body * 1.2) / f.w) * 100}%`,
+          left: `${(shade.from / f.w) * 100}%`,
+          width: `${(shade.wide / f.w) * 100}%`,
           bottom: `${(-(f.hover ?? 0) / f.h) * 100}%`,
         }}
       />
-      <CastSprite id={id} label={label} pose={pose} still={still} style={{ width: '100%', height: 'auto', display: 'block', transform: flip ? 'scaleX(-1)' : undefined }} />
+      <CastSprite id={id} label={label} pose={pose} still={still} style={{ width: '100%', height: 'auto', display: 'block', transform: turned + (flip ? 'scaleX(-1)' : '') || undefined }} />
     </div>
   );
 }

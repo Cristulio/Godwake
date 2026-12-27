@@ -206,7 +206,19 @@
     "openPack": "Open pack",
     "setUnlocked": "The rest of {set} can now turn up at merchants.",
     "gold": "gold",
-    "wearing": "You're wearing {name}:"
+    "wearing": "You're wearing {name}:",
+    "survivor": {
+      "title": "Still breathing: {name}",
+      "spare": "Let it go",
+      "spareText": "It'll owe you a favour for a later fight.",
+      "spareDone": "Owes you a favour",
+      "rob": "Take everything it has",
+      "robText": "+{gold} gold. It'll be waiting for you further on.",
+      "robDone": "Won't forget this",
+      "finish": "Finish it",
+      "finishText": "+{xp} XP.",
+      "finishDone": "No loose ends"
+    }
   },
   "unlockTutorial": {
     "gotIt": "Got it"

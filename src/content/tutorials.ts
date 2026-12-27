@@ -103,6 +103,9 @@ export const COMBAT_INTRO_TUTORIAL_ID = 'combat-intro';
  */
 export const ELITE_INTRO_TUTORIAL_ID = 'elite-intro';
 
+/** The seen-once gate of the hint that lights Guard the first time a charged blow is about to land. */
+export const GUARD_INTRO_TUTORIAL_ID = 'guard-intro';
+
 /**
  * One-off reveals not tied to the feature ladder or a soul unlock, keyed by a
  * bare seenTutorials id. Shares the same queue + seen-once machinery as the

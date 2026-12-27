@@ -16,9 +16,12 @@ export const ANIMATED_ARMOR: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Iron Slam',
       attackBonus: 6,
-      damage: '1d10+3',
+      damage: '2d8+8',
       damageType: 'bludgeoning',
       reach: 5,
+      telegraph: {
+        chargeText: 'The armor lifts both fists above its helmet. They come down next turn.',
+      },
     },
   ],
   immunities: ['poison', 'psychic'],

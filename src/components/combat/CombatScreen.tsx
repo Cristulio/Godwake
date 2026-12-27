@@ -11,6 +11,9 @@ import {
   isPlayerTurn,
   monsterAttack,
   playerAttack,
+  canGuard,
+  guard,
+  liveMonstersOf,
   useSecondWind,
   useActionSurge,
   useMartialOffense,
@@ -33,10 +36,12 @@ import {
   castSpell,
   chooseCombatAction,
   applyPlannedAction,
+  callFavour,
 } from '../../engine/combat';
 import { buildPostmortem } from '../../engine/combat/postmortem';
 import { useElementalBurst } from '../../engine/combat/fourElements';
 import { getSpell } from '../../content/spells';
+import { FavourPicker } from './FavourPicker';
 import { ItemPicker } from './ItemPicker';
 import { CombatLog } from './CombatLog';
 import { ActionBar } from './ActionBar';
@@ -63,9 +68,10 @@ import {
   type MusicId,
 } from '../../engine/audio';
 import { useBlockingModalOpen } from '../ui/useInputBlock';
+import { CoachMark } from '../ui/CoachMark';
 import { CombatCoach, combatIntroEligible, type CoachStep } from './CombatCoach';
 import { useMetaStore } from '../../stores/metaStore';
-import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
+import { COMBAT_INTRO_TUTORIAL_ID, GUARD_INTRO_TUTORIAL_ID } from '../../content/tutorials';
 import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
 
@@ -87,6 +93,11 @@ interface CombatScreenProps {
 
 /** Height kept for the controls under the stage on a desktop window. */
 const DECK_HEIGHT = 236;
+/** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */
+const ENEMY_LEAD_MS = 250;
+const ENEMY_READ_MS = 1150;
+const CROWD_PACE = 1.3;
+const HURRY = 3;
 const DESKTOP = '(min-width: 1024px)';
 
 /** The stage grows with the window in quarter steps, so art pixels stay even. */
@@ -115,7 +126,14 @@ export function CombatScreen({
   const twist = getTwist(twistId);
   const setCombat = useGameStore((s) => s.setCombat);
   const setCharacter = useGameStore((s) => s.setCharacter);
-  const speed = useGameSpeed();
+  const baseSpeed = useGameSpeed();
+  const [hurriedRound, setHurriedRound] = useState<number | null>(null);
+  const speed = hurriedRound === state.round && !isPlayerTurn(state) ? baseSpeed * HURRY : baseSpeed;
+  const paceRef = useRef(speed);
+  const finishEnemyStep = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    paceRef.current = speed;
+  }, [speed]);
   const setSpeed = useSettingsStore((s) => s.setSpeed);
   // Grove speed gates: ×2/×4 are renown unlocks. The control shows all three
   // tiers; locked ones render greyed (useGameSpeed clamps any stale setting).
@@ -134,6 +152,7 @@ export function CombatScreen({
   const [confirmAbandon, setConfirmAbandon] = useState(false);
   const [autoEndNotice, setAutoEndNotice] = useState(false);
   const [pickingItem, setPickingItem] = useState(false);
+  const [pickingFavour, setPickingFavour] = useState(false);
   const [pickingCunning, setPickingCunning] = useState(false);
   const [markingTarget, setMarkingTarget] = useState(false);
   const [pickingSpell, setPickingSpell] = useState(false);
@@ -161,6 +180,23 @@ export function CombatScreen({
     setCoachStep('done');
     useMetaStore.getState().markTutorialSeen(COMBAT_INTRO_TUTORIAL_ID);
   }
+
+  // The Guard hint waits for the first charged blow that is about to land, and stays for that round.
+  const [guardUnknown] = useState(() => !useMetaStore.getState().seenTutorials.includes(GUARD_INTRO_TUTORIAL_ID));
+  const [guardRound, setGuardRound] = useState<number | null>(null);
+  const [guardTold, setGuardTold] = useState(false);
+  const blowComing =
+    guardUnknown &&
+    !autoBattle &&
+    !(coachActive && coachStep !== 'done') &&
+    isPlayerTurn(state) &&
+    canGuard(state, character) &&
+    liveMonstersOf(state).some((m) => m.instance.intent?.imminent && m.instance.intent.damageMax !== undefined);
+  useEffect(() => {
+    if (!blowComing) return;
+    setGuardRound((round) => round ?? state.round);
+    useMetaStore.getState().markTutorialSeen(GUARD_INTRO_TUTORIAL_ID);
+  }, [blowComing, state.round]);
 
   // The coach teaches the core loop ONCE per soul. Write the seen-flag the
   // moment it's active for this first fight — NOT only on explicit Skip/Dismiss
@@ -290,14 +326,17 @@ export function CombatScreen({
     );
   }
 
-  // Monster turns auto-advance with timing that respects speed multiplier
+  // Enemy turns play by themselves: a beat, the swing, time to read it. `finishEnemyStep`
+  // holds what is still to come this turn, so hurrying can never make a foe act twice.
   useEffect(() => {
     if (state.status !== 'active') return;
     if (blockingModalOpen) return;
     if (isPlayerTurn(state)) return;
     const currentId = state.turnOrder[state.currentTurnIndex];
+    const crowd = state.combatants.filter((c) => c.kind === 'monster' && c.instance.hp.current > 0).length > 2 ? CROWD_PACE : 1;
+    let timer = 0;
 
-    const attackTimer = setTimeout(() => {
+    const strike = () => {
       const roller = getActiveRoller();
       // Read latest character from the store — the closure-captured `character`
       // is from when the effect last fired (currentTurnIndex change), which is
@@ -308,27 +347,43 @@ export function CombatScreen({
       const result = struck(latestState, () => monsterAttack({ roller, character: latestChar, state: latestState }, currentId));
       setCharacter(result.character);
       setCombat(result.state);
-    }, 700 / speed);
-
-    const advanceTimer = setTimeout(() => {
+      schedule(advance, ENEMY_READ_MS / crowd);
+    };
+    const advance = () => {
+      finishEnemyStep.current = null;
       const latest = useGameStore.getState().combat;
       if (!latest || latest.status !== 'active') return;
-      // Same stale-closure trap as attackTimer — the attack we just fired
-      // updated character.hp, so we must read fresh here or we'll overwrite
-      // the damaged character with the pre-damage closure copy.
       const latestChar = useGameStore.getState().character;
       if (!latestChar) return;
       const result = endTurn(latest, latestChar);
       setCharacter(result.character);
       setCombat(result.state);
-    }, (700 + 1500) / speed);
+    };
+    const schedule = (step: () => void, ms: number) => {
+      window.clearTimeout(timer);
+      const run = () => {
+        window.clearTimeout(timer);
+        step();
+      };
+      timer = window.setTimeout(run, ms / paceRef.current);
+      finishEnemyStep.current = run;
+    };
+    schedule(strike, ENEMY_LEAD_MS / crowd);
 
     return () => {
-      clearTimeout(attackTimer);
-      clearTimeout(advanceTimer);
+      window.clearTimeout(timer);
+      finishEnemyStep.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.currentTurnIndex, state.status, blockingModalOpen]);
+
+  /** Click the field while the enemies act: this step ends now and the rest of the round runs fast. */
+  function hurryEnemies() {
+    if (state.status !== 'active' || isPlayerTurn(state)) return;
+    setHurriedRound(state.round);
+    paceRef.current = speed * HURRY;
+    finishEnemyStep.current?.();
+  }
 
   // Auto-end the player's turn when their action and any usable bonus are spent.
   // Disabled while Auto-Battle drives the turn — that loop ends the turn itself.
@@ -422,6 +477,7 @@ export function CombatScreen({
       selectingTarget ||
       markingTarget ||
       pickingItem ||
+      pickingFavour ||
       pickingCunning ||
       pickingSpell ||
       castingSpellId ||
@@ -474,6 +530,7 @@ export function CombatScreen({
     selectingTarget,
     markingTarget,
     pickingItem,
+    pickingFavour,
     pickingCunning,
     pickingSpell,
     castingSpellId,
@@ -588,6 +645,13 @@ export function CombatScreen({
     setMarkingTarget(false);
     setCastingSpellId(null);
     if (coachStep === 'target') setCoachStep('attack');
+  }
+
+  function handleGuard() {
+    cancelTargeting();
+    const result = guard({ character, state });
+    setCharacter(result.character);
+    setCombat(result.state);
   }
 
   function handleSecondWind() {
@@ -722,6 +786,14 @@ export function CombatScreen({
     setCombat(result.state);
   }
 
+  function handleFavour(who: string) {
+    const result = struck(state, () => callFavour({ character, state }, who));
+    playSfx('buff_surge');
+    setPickingFavour(false);
+    setCharacter(result.character);
+    setCombat(result.state);
+  }
+
   function handleToggleShieldAutoFire() {
     const current = character.resources.shieldAutoFire !== false;
     setCharacter({ ...character, resources: { ...character.resources, shieldAutoFire: !current } });
@@ -757,6 +829,7 @@ export function CombatScreen({
       )}
       <div ref={frameRef} className="w-full flex justify-center">
         <div
+          onClick={hurryEnemies}
           className={`combat-stage ${shake === 'hard' ? 'animate-shake' : shake === 'soft' ? 'animate-shake-soft' : ''}`}
           style={{ width: field * bfScale, height: FIELD_HEIGHT * bfScale, ['--bf-scale' as string]: bfScale }}
         >
@@ -822,7 +895,7 @@ export function CombatScreen({
           </header>
 
           {overlayActive && lastAttack && (
-            <DiceRollOverlay key={lastAttack.id} rolls={rolls} onSettle={settle} onDismiss={() => setOverlayActive(false)} />
+            <DiceRollOverlay key={lastAttack.id} rolls={rolls} speed={speed} onSettle={settle} onDismiss={() => setOverlayActive(false)} />
           )}
           {prompt && !isResolved && !overlayActive && <div className="combat-prompt">{prompt}</div>}
 
@@ -845,6 +918,7 @@ export function CombatScreen({
           <ActionBar
             character={character}
             state={state}
+            onGuard={handleGuard}
             onAttack={handleAttackClick}
             onSecondWind={handleSecondWind}
             onActionSurge={handleActionSurge}
@@ -864,11 +938,14 @@ export function CombatScreen({
             onWildShape={handleWildShape}
             onSpells={() => setPickingSpell(true)}
             onUseItem={() => setPickingItem(true)}
+            onFavour={() => setPickingFavour(true)}
             onEndTurn={handleEndTurn}
           />
         </fieldset>
         <CombatLog entries={shown.state.log} caption={caption} />
       </div>
+
+      {pickingFavour && <FavourPicker favours={state.favours ?? []} onPick={handleFavour} onCancel={() => setPickingFavour(false)} />}
 
       {pickingItem && (
         <ItemPicker
@@ -942,6 +1019,13 @@ export function CombatScreen({
             onDismiss={finishCoach}
           />
         )}
+      {blowComing && guardRound === state.round && !guardTold && !blockingModalOpen && !pickingSpell && !overlayActive && (
+        <CoachMark selector='[data-tutorial="guard"]' text={t('combat.coach.guard')} label={t('combat.coach.tutorialLabel')}>
+          <Button variant="primary" onClick={() => setGuardTold(true)}>
+            {t('combat.coach.gotIt')}
+          </Button>
+        </CoachMark>
+      )}
     </div>
   );
 }

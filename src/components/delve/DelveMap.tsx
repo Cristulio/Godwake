@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character } from '../../types/character';
 import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
-import { chapterMapNodes, getTwist } from '../../engine/delve';
+import { chapterMapNodes, getTwist, grudgeIn } from '../../engine/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
@@ -13,6 +13,7 @@ import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
 import { RunBar } from './RunBar';
 import { roomScene, sceneSpot } from './roomScene';
 import { roomTitle } from './roomTitle';
+import { bondName } from '../../i18n/bonds';
 import { useT } from '../../i18n/useT';
 
 const NODE_ICON: Record<RoomKind, string> = {
@@ -93,6 +94,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   const scene = looking ? roomScene(looking) : `ch${chapter}-vista`;
   const spot = sceneSpot(scene);
   const twist = looking ? getTwist(looking.twistId) : undefined;
+  const grudge = looking ? grudgeIn(delve, looking)?.bond : undefined;
   const boss = looking?.kind === 'boss' ? looking.monsters?.[0]?.defId : undefined;
 
   return (
@@ -110,6 +112,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       <p className="split-caption">
         {shown && looking ? t(`ui.map.blurb.${isIntel(looking) ? 'intel' : looking.kind}`) : t(`scenes.arrival.${chapter}`)}
         {looking?.locked && <span className="block text-[#ffb09a]">{t('ui.map.sealedHint')}</span>}
+        {grudge && <span className="block text-[#ffb09a]">{t('ui.map.grudge', { name: bondName(grudge.id) })}</span>}
         {twist && (
           <span className="block text-[#ffb09a]">
             {tc('twists', twist.id, 'name', twist.name)}: {tc('twists', twist.id, 'telegraph', twist.telegraph)}
@@ -155,6 +158,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
                 >
                   {isCurrent ? <span className="map-here" /> : null}
                   <Icon name={isIntel(room) ? 'intel' : NODE_ICON[room.kind]} size={48} />
+                  {grudgeIn(delve, room) && <Icon name="grudge" className="bm-node-mark bm-node-foe" label={t('ui.map.grudgeMark')} />}
                   {room.locked && <Icon name="locked" className="bm-node-mark" />}
                   {room.twistId && !room.locked && getTwist(room.twistId) && <Icon name="death" className="bm-node-mark" label={t('ui.map.twisted')} />}
                 </button>

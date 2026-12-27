@@ -137,11 +137,11 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-blow',
         label: 'Sell him some of your blood',
-        hint: 'Gold.',
+        hint: 'A little gold and a favour.',
         outcome: {
           resolution:
             'He cuts you, neat as a barber, and smears it all over his coat. "Beautiful," he says. "I look terrible."',
-          effects: [{ kind: 'hp_delta', amount: -5 }, { kind: 'gold_delta', amount: 30 }],
+          effects: [{ kind: 'hp_delta', amount: -5 }, { kind: 'gold_delta', amount: 15 }, { kind: 'bond', who: 'captain', as: 'friend' }],
         },
       },
       {
@@ -173,12 +173,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'loot-him',
         label: 'Take his purse',
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold and a grudge. Fail and you lose HP.',
         successChance: 0.65,
         outcome: {
           resolution:
             "He's too weak to stop you. He tells you what he thinks of your mother instead.",
-          effects: [{ kind: 'gold_delta', amount: 18 }],
+          effects: [{ kind: 'gold_delta', amount: 26 }, { kind: 'bond', who: 'captain', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -499,12 +499,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'bind-the-wound',
         label: 'Bind his wound',
-        hint: 'Gold and healing. Fail and you lose HP.',
+        hint: 'Healing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 12 },
         outcome: {
           resolution:
-            'He stops bleeding and starts talking. You leave with half his brandy in you and some coins for the road.',
-          effects: [{ kind: 'hp_delta', amount: 8 }, { kind: 'gold_delta', amount: 12 }],
+            'He stops bleeding and starts talking. You leave with half his brandy in you. "I owe you one," he says.',
+          effects: [{ kind: 'hp_delta', amount: 8 }, { kind: 'bond', who: 'soldier', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -515,11 +515,11 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-his-kit',
         label: 'Take his things',
-        hint: 'Gold.',
+        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             '"Take the boots as well," he says. There\'s a nail in the left one.',
-          effects: [{ kind: 'gold_delta', amount: 12 }, { kind: 'hp_delta', amount: -3 }],
+          effects: [{ kind: 'gold_delta', amount: 24 }, { kind: 'hp_delta', amount: -3 }, { kind: 'bond', who: 'soldier', as: 'foe' }],
         },
       },
     ],
@@ -573,12 +573,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'palm-the-takings',
         label: 'Steal from his bowl',
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold, and dearer merchants. Fail and you lose HP.',
         skillCheck: { skill: 'sleight-of-hand', dc: 13 },
         outcome: {
           resolution:
             'You drop nothing in and take a handful out. He blesses you for your kindness.',
-          effects: [{ kind: 'gold_delta', amount: 18 }],
+          effects: [{ kind: 'gold_delta', amount: 24 }, { kind: 'shop_prices', percent: 25 }],
         },
         failureOutcome: {
           resolution:
@@ -637,11 +637,11 @@ const POOL: EventTemplate[] = [
       {
         id: 'draw-on-them',
         label: 'Rob her',
-        hint: 'Gold.',
+        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             'She snaps her fingers and everything flies backwards, you included. Her purse lands on your side.',
-          effects: [{ kind: 'hp_delta', amount: -6 }, { kind: 'gold_delta', amount: 24 }],
+          effects: [{ kind: 'hp_delta', amount: -6 }, { kind: 'gold_delta', amount: 40 }, { kind: 'bond', who: 'licence', as: 'foe' }],
         },
       },
     ],
@@ -717,12 +717,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay',
         label: 'Buy him a hot pie',
-        hint: 'Healing.',
+        hint: 'Healing and cheaper merchants.',
         requiresGold: 5,
         outcome: {
           resolution:
-            'He splits it down the middle and gives you the bigger half.',
-          effects: [{ kind: 'gold_delta', amount: -5 }, { kind: 'hp_delta', amount: 6 }],
+            'He splits it down the middle and gives you the bigger half. His aunt runs half the market, and she hears about it.',
+          effects: [{ kind: 'gold_delta', amount: -5 }, { kind: 'hp_delta', amount: 6 }, { kind: 'shop_prices', percent: -20 }],
         },
       },
       {
@@ -760,12 +760,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'intimidate',
         label: 'Growl at him',
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold, and dearer merchants. Fail and you lose HP.',
         skillCheck: { skill: 'intimidation', dc: 13 },
         outcome: {
           resolution:
             "He runs so fast that his pocket tears. It rains other people's coins, and you pick them up.",
-          effects: [{ kind: 'gold_delta', amount: 16 }],
+          effects: [{ kind: 'gold_delta', amount: 26 }, { kind: 'shop_prices', percent: 25 }],
         },
         failureOutcome: {
           resolution:
@@ -981,11 +981,11 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-purse',
         label: 'Take the purse',
-        hint: 'Gold.',
+        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             "It's full of gold, and something with teeth. At night it asks for him.",
-          effects: [{ kind: 'gold_delta', amount: 40 }, { kind: 'hp_delta', amount: -5 }],
+          effects: [{ kind: 'gold_delta', amount: 58 }, { kind: 'hp_delta', amount: -5 }, { kind: 'bond', who: 'prisoner', as: 'foe' }],
         },
       },
       {
@@ -1017,12 +1017,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'pry-the-bars',
         label: 'Pull the bars off his cell',
-        hint: 'A blessing and gold. Fail and you lose HP, then fight 1 enemy.',
+        hint: 'A blessing and a favour. Fail and you lose HP and have to fight him.',
         skillCheck: { skill: 'athletics', dc: 13 },
         outcome: {
           resolution:
             'The bars come off. He hugs you, blesses you and walks the wrong way down the corridor, very happy.',
-          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'gold_delta', amount: 15 }],
+          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'bond', who: 'prisoner', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -1126,22 +1126,22 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse',
         label: 'Say no',
-        hint: 'A little temporary HP.',
+        hint: 'A favour.',
         outcome: {
           resolution:
-            '"Honest," she says. "That\'ll kill you."',
-          effects: [{ kind: 'temp_hp', amount: 4 }],
+            '"Honest," she says. "That\'ll kill you. Shout if it starts to."',
+          effects: [{ kind: 'bond', who: 'warden', as: 'friend' }],
         },
       },
       {
         id: 'slip-past-warden',
         label: 'Sneak past her to the box',
-        hint: 'Gold. Fail and you fight 2 enemies.',
+        hint: 'Gold and a grudge. Fail and you have to fight 2 enemies.',
         skillCheck: { skill: 'stealth', dc: 13 },
         outcome: {
           resolution:
             "She's so busy looking casual that she never sees you. You open the box with a spoon.",
-          effects: [{ kind: 'gold_delta', amount: 90 }],
+          effects: [{ kind: 'gold_delta', amount: 90 }, { kind: 'bond', who: 'warden', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -1152,12 +1152,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'lean-on-him',
         label: 'Hold out your hand and wait',
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'intimidation', dc: 13 },
         outcome: {
           resolution:
             'She holds out longer than most. Then she drops the key in your palm and goes to look at a wall.',
-          effects: [{ kind: 'gold_delta', amount: 80 }],
+          effects: [{ kind: 'gold_delta', amount: 90 }, { kind: 'bond', who: 'warden', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -1269,12 +1269,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'flatter-the-spider',
         label: 'Praise the Spider Queen',
-        hint: 'A blessing and temporary HP. Fail and you fight 1 enemy.',
+        hint: 'A blessing and a favour. Fail and you have to fight.',
         skillCheck: { skill: 'deception', dc: 14 },
         outcome: {
           resolution:
             'You say she has lovely eyes. All of them. The priestess writes it down.',
-          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'temp_hp', amount: 14 }],
+          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'bond', who: 'priestess', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -1373,12 +1373,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'hear-the-climb',
         label: 'Ask him what goes wrong at the top',
-        hint: '+1 to hit for this run. Fail and you lose HP.',
+        hint: 'Healing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 14 },
         outcome: {
           resolution:
-            'Nobody ever asked him that. He draws the stair in the dust and marks where the guards look up.',
-          effects: [{ kind: 'apply_attack_bonus_run', amount: 1 }],
+            'Nobody ever asked him that. He talks, and shares his bread. "I\'ll be passing again tomorrow," he says. "I always am."',
+          effects: [{ kind: 'hp_delta', amount: 8 }, { kind: 'bond', who: 'pilgrim', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -1558,12 +1558,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'speak-to-it',
         label: 'Make up a nice life for them',
-        hint: 'A blessing. Fail and you lose HP.',
+        hint: 'Temporary HP and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 14 },
         outcome: {
           resolution:
-            'You give them a bakery and a bad-tempered cat. They smile, and bless you the way a baker would.',
-          effects: [{ kind: 'grant_blessing', random: true }],
+            'You give them a bakery and a bad-tempered cat. They smile. "Come by," they say. "I\'ll save you a loaf."',
+          effects: [{ kind: 'temp_hp', amount: 12 }, { kind: 'bond', who: 'unwound', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -1574,12 +1574,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'gather-the-drift',
         label: "Catch what's falling off them",
-        hint: '+2 to hit for this run. Fail and you lose HP.',
+        hint: '+2 to hit for this run, and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 15 },
         outcome: {
           resolution:
             "You catch a lifetime of sword lessons in both hands. They don't seem to miss it.",
-          effects: [{ kind: 'apply_attack_bonus_run', amount: 2 }],
+          effects: [{ kind: 'apply_attack_bonus_run', amount: 2 }, { kind: 'bond', who: 'unwound', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -1627,12 +1627,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'name-the-author',
         label: "Work out who's writing it",
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 14 },
         outcome: {
           resolution:
             "It's the archivist, and she's still worried about the wages. She writes down where she hid them, and you promise to pay everyone.",
-          effects: [{ kind: 'gold_delta', amount: 90 }],
+          effects: [{ kind: 'gold_delta', amount: 45 }, { kind: 'bond', who: 'archivist', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -1746,12 +1746,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-the-burns',
         label: 'Treat his burns',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
+        hint: 'Gold and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 14 },
         outcome: {
           resolution:
             "He can't feel them anymore, but he likes the company. He shows you where the unit buried its supplies.",
-          effects: [{ kind: 'temp_hp', amount: 14 }, { kind: 'gold_delta', amount: 45 }],
+          effects: [{ kind: 'gold_delta', amount: 30 }, { kind: 'bond', who: 'sentry', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -1762,11 +1762,11 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-kit',
         label: 'Take his pack',
-        hint: 'Gold.',
+        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             "He lets you take it. Then he remembers he's a guard.",
-          effects: [{ kind: 'gold_delta', amount: 45 }, { kind: 'hp_delta', amount: -9 }],
+          effects: [{ kind: 'gold_delta', amount: 75 }, { kind: 'hp_delta', amount: -9 }, { kind: 'bond', who: 'sentry', as: 'foe' }],
         },
       },
       {
@@ -1915,26 +1915,22 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay-a-memory',
         label: 'Give him one of your deaths',
-        hint: 'Gold and a new quirk in place of a bane.',
+        hint: 'Gold and a favour.',
         outcome: {
           resolution:
             'You give him the one with the goblins, and it hurts as much as the first time. He eats it with a small fork and leaves you a tip.',
-          effects: [
-            { kind: 'hp_delta', amount: -8 },
-            { kind: 'grant_quirk_reroll' },
-            { kind: 'gold_delta', amount: 45 },
-          ],
+          effects: [{ kind: 'hp_delta', amount: -8 }, { kind: 'gold_delta', amount: 45 }, { kind: 'bond', who: 'host', as: 'friend' }],
         },
       },
       {
         id: 'unmask-it',
         label: 'Look behind the mask',
-        hint: '+1 to hit for this run. Fail and you lose HP.',
+        hint: '+1 to hit for this run, gold and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 15 },
         outcome: {
           resolution:
             "There's nobody in there. After that the whole court looks slow and full of holes.",
-          effects: [{ kind: 'apply_attack_bonus_run', amount: 1 }],
+          effects: [{ kind: 'apply_attack_bonus_run', amount: 1 }, { kind: 'gold_delta', amount: 30 }, { kind: 'bond', who: 'host', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -2035,12 +2031,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-her-wounds',
         label: 'Look at her wound',
-        hint: 'A blessing and temporary HP. Fail and you lose HP.',
+        hint: 'A blessing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 15 },
         outcome: {
           resolution:
             '"It\'s nothing," she says. It\'s most of her side. When you finish she gives you her charm, because you didn\'t argue.',
-          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'temp_hp', amount: 10 }],
+          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'bond', who: 'elf', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -2238,12 +2234,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'haggle-the-sack',
         label: 'Talk him into sharing',
-        hint: 'Gold. Fail and you fight 2 enemies.',
+        hint: 'Gold and a grudge. Fail and you have to fight 2 enemies.',
         skillCheck: { skill: 'persuasion', dc: 15 },
         outcome: {
           resolution:
             '"You can\'t run with all that," you say. He looks at the sack, then at the giants, and gives you the heavy half.',
-          effects: [{ kind: 'gold_delta', amount: 110 }],
+          effects: [{ kind: 'gold_delta', amount: 130 }, { kind: 'bond', who: 'deserter', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -2256,12 +2252,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-deserter',
         label: "Check that it isn't a trap",
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 14 },
         outcome: {
           resolution:
             'His hands are shaking. He only wants to go home. He lets you have the candlesticks for the price of a bowl of soup.',
-          effects: [{ kind: 'gold_delta', amount: 70 }],
+          effects: [{ kind: 'gold_delta', amount: 40 }, { kind: 'bond', who: 'deserter', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -2373,12 +2369,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'spot-the-hoard',
         label: 'Look for a sack he forgot',
-        hint: 'Gold. Fail and you lose HP.',
+        hint: 'Gold and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 15 },
         outcome: {
           resolution:
             'One has a hole in it, and the hole is on your side of the desk. You talk about the weather until your boots are full.',
-          effects: [{ kind: 'gold_delta', amount: 100 }],
+          effects: [{ kind: 'gold_delta', amount: 120 }, { kind: 'bond', who: 'toll', as: 'foe' }],
         },
         failureOutcome: {
           resolution:
@@ -2453,12 +2449,12 @@ const POOL: EventTemplate[] = [
       {
         id: 'answer-true',
         label: 'Tell her the truth',
-        hint: 'A blessing and temporary HP. Fail and you lose HP.',
+        hint: 'A blessing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 15 },
         outcome: {
           resolution:
             '"I don\'t know," you say. "But I know who\'s behind that door, and she goes first." She laughs, badly, and blesses you.',
-          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'temp_hp', amount: 16 }],
+          effects: [{ kind: 'grant_blessing', random: true }, { kind: 'bond', who: 'angel', as: 'friend' }],
         },
         failureOutcome: {
           resolution:
@@ -2494,6 +2490,416 @@ const POOL: EventTemplate[] = [
       },
     ],
   }),
+  EventTemplateSchema.parse({
+    id: 'captains-new-crew',
+    eventType: 'stranger',
+    title: 'The Captain\'s New Crew',
+    flavor:
+      'The bandit captain has a new crew: two cousins and a goat. "This is the one who bled for me," he tells them. The goat nods.',
+    minChapter: 2,
+    maxChapter: 4,
+    sequelTo: { who: 'captain', as: 'friend' },
+    choices: [
+      {
+        id: 'rob-a-cart',
+        label: 'Rob a cart with them',
+        hint: 'Gold, and dearer merchants.',
+        outcome: {
+          resolution:
+            'The cart is full of merchants. You didn\'t check. They empty their pockets and learn your face by heart.',
+          effects: [{ kind: 'gold_delta', amount: 50 }, { kind: 'shop_prices', percent: 25 }],
+        },
+      },
+      {
+        id: 'hire-him-again',
+        label: 'Pay him for another round',
+        hint: 'A favour.',
+        requiresGold: 20,
+        outcome: {
+          resolution:
+            '"For you, half price," he says. You didn\'t know there was a price.',
+          effects: [{ kind: 'gold_delta', amount: -20 }, { kind: 'bond', who: 'captain', as: 'friend' }],
+        },
+      },
+      {
+        id: 'drill-the-cousins',
+        label: 'Teach the cousins to hold a sword',
+        hint: '+1 to hit for this run. Fail and you lose HP.',
+        skillCheck: { skill: 'athletics', dc: 13 },
+        outcome: {
+          resolution:
+            'You explain it six times. By the sixth you finally understand it yourself.',
+          effects: [{ kind: 'apply_attack_bonus_run', amount: 1 }],
+        },
+        failureOutcome: {
+          resolution:
+            'The cousins drop their swords. The goat doesn\'t need one.',
+          effects: [{ kind: 'hp_delta', amount: -6 }],
+        },
+      },
+      {
+        id: 'share-the-stew',
+        label: 'Sit down and eat',
+        hint: 'Healing.',
+        outcome: {
+          resolution:
+            'It\'s a very good stew. You count the goats again, just in case. Still one.',
+          effects: [{ kind: 'hp_delta', amount: 9 }],
+        },
+      },
+    ],
+  }),
+  EventTemplateSchema.parse({
+    id: 'wanted-poster',
+    eventType: 'omen',
+    title: 'Wanted: You',
+    flavor:
+      'There\'s a poster with your face on it. The nose is wrong and the reward is insulting. Two people are looking at the poster, and then at you.',
+    minChapter: 2,
+    maxChapter: 9,
+    sequelTo: { as: 'foe' },
+    choices: [
+      {
+        id: 'sign-it',
+        label: 'Sign it',
+        hint: '+1 to hit for this run.',
+        outcome: {
+          resolution:
+            'A crowd gathers. Somebody asks for a drawing, and somebody throws a brick. You\'ve never felt so sharp.',
+          effects: [{ kind: 'hp_delta', amount: -7 }, { kind: 'apply_attack_bonus_run', amount: 1 }],
+        },
+      },
+      {
+        id: 'split-the-reward',
+        label: 'Turn yourself in and split the reward',
+        hint: 'Gold. Fail and you lose HP.',
+        skillCheck: { skill: 'deception', dc: 13 },
+        outcome: {
+          resolution:
+            'Your new friend collects the money, and you leave by the window. It works twice before lunch.',
+          effects: [{ kind: 'gold_delta', amount: 45 }],
+        },
+        failureOutcome: {
+          resolution:
+            'He collects the money. The window has bars.',
+          effects: [{ kind: 'hp_delta', amount: -7 }],
+        },
+      },
+      {
+        id: 'change-the-name',
+        label: 'Pay the painter to change the name',
+        hint: 'Cheaper merchants.',
+        requiresGold: 15,
+        outcome: {
+          resolution:
+            'Now it says you\'re a visiting prince. The nose stays wrong, but the merchants start to bow.',
+          effects: [{ kind: 'gold_delta', amount: -15 }, { kind: 'shop_prices', percent: -20 }],
+        },
+      },
+      {
+        id: 'tear-it-down',
+        label: 'Tear it down',
+        hint: 'Temporary HP.',
+        outcome: {
+          resolution:
+            'There\'s another one underneath. In that one the nose is right.',
+          effects: [{ kind: 'temp_hp', amount: 8 }],
+        },
+      },
+    ],
+  }),
+  EventTemplateSchema.parse({
+    id: 'prisoner-at-large',
+    eventType: 'stranger',
+    title: 'The Man Without a Cell',
+    flavor:
+      'The prisoner you let out is sitting in the road with a new purse. "This one sings," he says. "I\'d like you to have it. I\'d like anybody to have it."',
+    minChapter: 4,
+    maxChapter: 6,
+    sequelTo: { who: 'prisoner', as: 'friend' },
+    choices: [
+      {
+        id: 'take-the-singer',
+        label: 'Take the purse that sings',
+        hint: 'Gold.',
+        outcome: {
+          resolution:
+            'It\'s full of gold and it knows one song. You don\'t sleep, but you can pay for the inn.',
+          effects: [{ kind: 'gold_delta', amount: 55 }, { kind: 'hp_delta', amount: -8 }],
+        },
+      },
+      {
+        id: 'sing-along',
+        label: 'Sing with it',
+        hint: 'A blessing. Fail and you lose HP.',
+        skillCheck: { skill: 'persuasion', dc: 14 },
+        outcome: {
+          resolution:
+            'You take the low part. He cries, the purse cries, and something above you decides to be kind.',
+          effects: [{ kind: 'grant_blessing', random: true }],
+        },
+        failureOutcome: {
+          resolution:
+            'You come in late. The purse has perfect pitch, and teeth.',
+          effects: [{ kind: 'hp_delta', amount: -9 }],
+        },
+      },
+      {
+        id: 'walk-him-home',
+        label: 'Walk him home',
+        hint: 'An item.',
+        outcome: {
+          resolution:
+            'It\'s a long way and it rains arrows. His mother gives you his father\'s things and doesn\'t ask about the cell.',
+          effects: [{ kind: 'hp_delta', amount: -10 }, { kind: 'grant_item', item: { rarity: 'blue' } }],
+        },
+      },
+      {
+        id: 'leave-him-singing',
+        label: 'Tell him to keep it',
+        hint: 'Temporary HP.',
+        outcome: {
+          resolution:
+            '"It said you\'d say that," he says. You hear them both for the next hour, and it isn\'t bad.',
+          effects: [{ kind: 'temp_hp', amount: 10 }],
+        },
+      },
+    ],
+  }),
+  EventTemplateSchema.parse({
+    id: 'bakery-at-the-end',
+    eventType: 'stranger',
+    title: 'A Bakery Down Here',
+    flavor:
+      'There\'s a bakery in the corridor. The soul you met behind the loom is wearing an apron. "You made it up, didn\'t you?" they ask. "I don\'t mind. What will it be?"',
+    minChapter: 8,
+    maxChapter: 10,
+    sequelTo: { who: 'unwound', as: 'friend' },
+    choices: [
+      {
+        id: 'bread',
+        label: 'Bread',
+        hint: 'Healing.',
+        outcome: {
+          resolution:
+            'It\'s warm and it\'s real. You eat it standing up, very slowly.',
+          effects: [{ kind: 'hp_delta', amount: 12 }],
+        },
+      },
+      {
+        id: 'the-odd-cake',
+        label: 'The cake that\'s looking at you',
+        hint: 'A new quirk in place of a bane.',
+        outcome: {
+          resolution:
+            'You eat it before it can say anything. You feel like somebody else, and somebody else is feeling well.',
+          effects: [{ kind: 'grant_quirk_reroll' }],
+        },
+      },
+      {
+        id: 'tell-the-truth',
+        label: 'Tell them who they really were',
+        hint: '+2 to hit for this run. Fail and you lose HP.',
+        skillCheck: { skill: 'history', dc: 15 },
+        outcome: {
+          resolution:
+            'A sword teacher, and a great one. They show you everything between two trays of rolls, and go back to the rolls.',
+          effects: [{ kind: 'apply_attack_bonus_run', amount: 2 }],
+        },
+        failureOutcome: {
+          resolution:
+            'You guess wrong. They go very still, and the oven door swings open.',
+          effects: [{ kind: 'hp_delta', amount: -13 }],
+        },
+      },
+      {
+        id: 'buy-the-shelf',
+        label: 'Buy everything on the shelf',
+        hint: 'A blessing.',
+        requiresGold: 35,
+        outcome: {
+          resolution:
+            'You\'re the first customer who ever paid. They write your name on the wall, and the wall glows a little.',
+          effects: [{ kind: 'gold_delta', amount: -35 }, { kind: 'grant_blessing', random: true }],
+        },
+      },
+    ],
+  }),
+  EventTemplateSchema.parse({
+    id: 'guard-on-leave',
+    eventType: 'stranger',
+    title: 'The Guard on Leave',
+    flavor:
+      'The burnt soldier is sitting on a wall with his boots off. "First day off in forty years," he says. "What do people do?"',
+    minChapter: 9,
+    maxChapter: 11,
+    sequelTo: { who: 'sentry', as: 'friend' },
+    choices: [
+      {
+        id: 'buy-him-a-drink',
+        label: 'They drink',
+        hint: 'Healing.',
+        requiresGold: 25,
+        outcome: {
+          resolution:
+            'It runs straight through him and puts out a small fire. He asks for another. You both feel a lot better.',
+          effects: [{ kind: 'gold_delta', amount: -25 }, { kind: 'hp_delta', amount: 18 }],
+        },
+      },
+      {
+        id: 'spar-for-fun',
+        label: 'They fight for fun',
+        hint: '+1 to hit for this run. Fail and you lose HP.',
+        skillCheck: { skill: 'athletics', dc: 15 },
+        outcome: {
+          resolution:
+            'He laughs for the first time since the war. It\'s a terrible sound. You learn his whole left side.',
+          effects: [{ kind: 'apply_attack_bonus_run', amount: 1 }],
+        },
+        failureOutcome: {
+          resolution:
+            'He forgets the fun part.',
+          effects: [{ kind: 'hp_delta', amount: -12 }],
+        },
+      },
+      {
+        id: 'give-him-a-post',
+        label: 'They look after their friends',
+        hint: 'A favour.',
+        outcome: {
+          resolution:
+            'He puts his boots back on so fast that he treads on your hand. "Name and position," he says. "Yours, I mean."',
+          effects: [{ kind: 'hp_delta', amount: -6 }, { kind: 'bond', who: 'sentry', as: 'friend' }],
+        },
+      },
+      {
+        id: 'let-him-sleep',
+        label: 'They sleep in',
+        hint: 'Temporary HP.',
+        outcome: {
+          resolution:
+            'He\'s asleep before you finish saying it. You sit there for a while and guard the guard.',
+          effects: [{ kind: 'temp_hp', amount: 12 }],
+        },
+      },
+    ],
+  }),
+  EventTemplateSchema.parse({
+    id: 'dessert-is-served',
+    eventType: 'bargain',
+    title: 'Dessert Is Served',
+    flavor:
+      'The man in the gold mask is waiting by the road with a small table and two spoons. "Your death was delicious," he says. "Everybody wants seconds."',
+    minChapter: 10,
+    maxChapter: 12,
+    sequelTo: { who: 'host', as: 'friend' },
+    choices: [
+      {
+        id: 'serve-a-better-one',
+        label: 'Give him a better one',
+        hint: 'Gold and a favour.',
+        outcome: {
+          resolution:
+            'You give him the one with the stairs. He has to sit down. "The whole court will hear of this," he says.',
+          effects: [{ kind: 'hp_delta', amount: -14 }, { kind: 'gold_delta', amount: 55 }, { kind: 'bond', who: 'host', as: 'friend' }],
+        },
+      },
+      {
+        id: 'tell-a-funny-one',
+        label: 'Act out a funny one',
+        hint: 'A blessing. Fail and you lose HP.',
+        skillCheck: { skill: 'deception', dc: 15 },
+        outcome: {
+          resolution:
+            'You do all the voices, even the bucket\'s. The mask cracks. Whatever is under it blesses you.',
+          effects: [{ kind: 'grant_blessing', random: true }],
+        },
+        failureOutcome: {
+          resolution:
+            'He doesn\'t laugh. The spoons do.',
+          effects: [{ kind: 'hp_delta', amount: -14 }],
+        },
+      },
+      {
+        id: 'eat-the-dessert',
+        label: 'Just eat the dessert',
+        hint: 'Healing.',
+        outcome: {
+          resolution:
+            'It tastes like the wedding of someone you\'ve never met. It was a lovely wedding.',
+          effects: [{ kind: 'hp_delta', amount: 14 }],
+        },
+      },
+      {
+        id: 'steal-the-spoons',
+        label: 'Steal the spoons',
+        hint: 'Gold and a grudge.',
+        outcome: {
+          resolution:
+            'They\'re solid gold, and they scream all the way to the next room.',
+          effects: [{ kind: 'gold_delta', amount: 95 }, { kind: 'bond', who: 'host', as: 'foe' }],
+        },
+      },
+    ],
+  }),
+  EventTemplateSchema.parse({
+    id: 'elf-with-the-seeds',
+    eventType: 'stranger',
+    title: 'The Elf with the Seeds',
+    flavor:
+      'The elf from the stair has followed you with a bag of seeds. "The dragon\'s dead," she says. "I told everybody it was me. I hope that\'s all right."',
+    minChapter: 11,
+    maxChapter: 13,
+    sequelTo: { who: 'elf', as: 'friend' },
+    choices: [
+      {
+        id: 'let-her-have-it',
+        label: 'Tell her it was her',
+        hint: 'A favour.',
+        outcome: {
+          resolution:
+            'She looks at you for a long time. "Then I still owe you one dragon," she says.',
+          effects: [{ kind: 'bond', who: 'elf', as: 'friend' }],
+        },
+      },
+      {
+        id: 'half-the-reward',
+        label: 'Ask for half of the reward',
+        hint: 'Gold, and dearer merchants.',
+        outcome: {
+          resolution:
+            'She pays you in coins from a city that burned down. Then she tells people what you\'re like.',
+          effects: [{ kind: 'gold_delta', amount: 95 }, { kind: 'shop_prices', percent: 25 }],
+        },
+      },
+      {
+        id: 'plant-one-here',
+        label: 'Help her plant one here',
+        hint: 'A blessing. Fail and you lose HP.',
+        skillCheck: { skill: 'survival', dc: 15 },
+        outcome: {
+          resolution:
+            'It comes up while you\'re still kneeling. It\'s the only green thing for a mile, and it likes you.',
+          effects: [{ kind: 'grant_blessing', random: true }],
+        },
+        failureOutcome: {
+          resolution:
+            'It comes up very fast, and hungry.',
+          effects: [{ kind: 'hp_delta', amount: -14 }],
+        },
+      },
+      {
+        id: 'ask-for-a-lesson',
+        label: 'Ask for a lesson',
+        hint: '+1 to hit for this run.',
+        outcome: {
+          resolution:
+            'She corrects your feet with the flat of her sword. All of your feet, as many times as it takes.',
+          effects: [{ kind: 'hp_delta', amount: -12 }, { kind: 'apply_attack_bonus_run', amount: 1 }],
+        },
+      },
+    ],
+  }),
 ];
 
 // Boss-intel templates are looked up by id (the pre-boss slot picks them
@@ -2514,6 +2920,11 @@ export function listEvents(): EventTemplate[] {
   return POOL;
 }
 
+/** Events that only a certain past can bring about. Never drawn at random. */
+export function listSequels(): EventTemplate[] {
+  return POOL.filter((e) => e.sequelTo);
+}
+
 export function eventsForChapter(chapter: number): EventTemplate[] {
-  return POOL.filter((e) => (e.minChapter ?? 1) <= chapter && chapter <= (e.maxChapter ?? chapter));
+  return POOL.filter((e) => !e.sequelTo && (e.minChapter ?? 1) <= chapter && chapter <= (e.maxChapter ?? chapter));
 }

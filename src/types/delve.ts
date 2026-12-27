@@ -91,6 +91,21 @@ export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | '
   check?: SkillCheckResult;
 }
 
+/** Somebody this run has helped or crossed. `content/bonds` says who they are and what they do about it. */
+export interface BondTie {
+  who: string;
+  as: 'friend' | 'foe';
+  /** Where it happened. */
+  chapter: number;
+  /** Where a foe waits. Moves ahead when the hero walks around it. */
+  roomId?: string;
+  /** The favour was called in, or the grudge was paid or fought out. */
+  settled?: boolean;
+}
+
+/** Let it go for a favour, take what it has and make an enemy, or finish it for the experience. */
+export type SurvivorChoice = 'spare' | 'rob' | 'finish';
+
 export interface DelveState {
   dungeonName: string;
   chapterId: string;
@@ -175,6 +190,14 @@ export interface DelveState {
   eventPick?: EventPick;
   /** The blessings a shrine offered and the one taken, stamped with its room like `eventPick`. */
   altar?: { roomId: string; options: string[]; chosen: string | null };
+  bonds?: BondTie[];
+  /** The last enemy of a fight, still breathing, and what the hero did about it. */
+  survivor?: { roomId: string; defId: string; choice?: SurvivorChoice };
+  /** The room whose grudge the hero has agreed to fight. */
+  grudgeFaced?: string;
+  /** What merchants have heard: every price changes by `percent` in the next `shops` of them. */
+  rumour?: { percent: number; shops: number };
+  rumourHere?: { roomId: string; percent: number };
   /**
    * Items sold at the CURRENT shop this visit, most-recent last — the buyback
    * stack. A misclicked sale can be undone by rebuying at the same price it

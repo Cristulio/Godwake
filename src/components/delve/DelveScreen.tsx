@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGameStore } from '../../stores/gameStore';
-import { currentRoom } from '../../engine/delve';
+import { currentRoom, grudgeIn, readyFavours, roomFoes } from '../../engine/delve';
 import { createCombat } from '../../engine/combat';
 import { getActiveRoller } from '../../engine/dice';
 import { withResetActionEconomy } from '../../engine/character/actions';
@@ -16,6 +16,7 @@ import { CampRoom } from './CampRoom';
 import { EventRoom } from './EventRoom';
 import { ShopRoom } from './ShopRoom';
 import { EliteRoom } from './EliteRoom';
+import { GrudgeRoom } from './GrudgeRoom';
 import { DelveMap } from './DelveMap';
 import { DelveSummary } from './DelveSummary';
 import { DeathScreen } from './DeathScreen';
@@ -71,7 +72,7 @@ export function DelveScreen() {
         roomKind: room.kind,
         hasMonsters: room.monsters !== undefined,
         eliteEngaged: delve.eliteEngaged === true,
-        dialogueActive: taunt !== null,
+        dialogueActive: taunt !== null || (grudgeIn(delve, room) !== undefined && delve.grudgeFaced !== room.id),
       })
     ) {
       return;
@@ -79,7 +80,7 @@ export function DelveScreen() {
     const roller = getActiveRoller();
     // combatShouldSpawn already guaranteed monsters; the fallback is only here to
     // narrow the optional for TypeScript.
-    const roomMonsters = room.monsters ?? [];
+    const roomMonsters = roomFoes(delve, room);
     const monsters = roomMonsters.flatMap((m) =>
       Array.from({ length: m.count }, (_, idx) => {
         const def = getMonster(m.defId);
@@ -101,6 +102,7 @@ export function DelveScreen() {
       isBoss: room.kind === 'boss',
       isElite: room.kind === 'elite',
       twistId: room.twistId,
+      favours: readyFavours(delve),
     });
     setCharacter(newCombat.character);
     setCombat(newCombat.state);
@@ -111,7 +113,7 @@ export function DelveScreen() {
     }
     // taunt is a dep so the held fight builds the moment the dialogue clears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, taunt]);
+  }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, delve?.bonds, delve?.grudgeFaced, taunt]);
 
   if (!character || !delve) {
     return (
@@ -211,6 +213,10 @@ export function DelveScreen() {
     );
   }
 
+  if (delve.grudgeFaced !== room.id && grudgeIn(delve, room)) {
+    return <GrudgeRoom key={room.id} room={room} />;
+  }
+
   // The fight isn't built yet, usually because someone is still speaking:
   // show the place it's about to happen in.
   if (room.kind === 'combat' || room.kind === 'boss' || room.kind === 'elite') {
@@ -265,6 +271,7 @@ export function DelveScreen() {
               monsters,
               ascension: delve.ascensionLevel ?? 0,
               chapter: room.chapter ?? 0,
+              favours: readyFavours(delve),
             });
             setCharacter(newCombat.character);
             setCombat(newCombat.state);

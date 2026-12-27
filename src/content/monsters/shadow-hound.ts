@@ -16,9 +16,13 @@ export const SHADOW_HOUND: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Lunging Bite',
       attackBonus: 6,
-      damage: '2d6+4',
+      damage: '3d6+11',
       damageType: 'piercing',
       reach: 5,
+      telegraph: {
+        chargeText:
+          'The hound goes flat on the floor with all four legs bent. It lunges next turn.',
+      },
     },
   ],
   resistances: ['cold', 'necrotic'],

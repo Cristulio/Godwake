@@ -1,6 +1,7 @@
 export * from './createCombat';
 export * from './attack';
 export * from './turn';
+export * from './guard';
 export * from './secondWind';
 export * from './actionSurge';
 export * from './martialResource';
@@ -14,4 +15,5 @@ export * from './huntersMark';
 export * from './vfx';
 export * from './spells';
 export * from './useItem';
+export * from './favour';
 export * from './actionPolicy';

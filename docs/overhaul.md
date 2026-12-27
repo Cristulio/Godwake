@@ -96,3 +96,12 @@ Feel
 47. **Fun and active play come before D&D rules, lore and class parity.** Choices have to matter: `scripts/sim-agency.ts` replays the same fights with a player who only attacks, with Auto, and with one who thinks.
 48. **Classes can be uneven.** Some are stronger, some harder, some peak late. Each one has to be interesting.
 49. **Players are expected to know the genre.** Tutorials are short and never repeat.
+50. **Enemy turns are short.** About 1.4 s each, a little faster in a crowd. Clicking the field hurries the rest of the round. A spent turn ends by itself after half a second.
+51. **Guard is everybody's answer to a charged blow.** It costs the action and halves every hit until your next turn. A foe that spends a charged blow on it takes double damage on your next turn. Guard is the best move about half the times a blow is coming, and never the best move all the time.
+52. **Some ordinary enemies charge their blows from chapter 1 on.** Same average damage as before. The badge says how much is coming.
+53. **Auto guards only against a blow that could kill it.** When a foe is off balance it attacks. If it kept guarding it would never beat a boss with several actions.
+54. **A run remembers what you did.** People you help owe you a favour you can call in once, for free. People you wrong wait for you in a fight further on, shown on the map. Merchants hear about it and change their prices.
+55. **Sometimes the last enemy is still breathing.** Let it go, rob it or finish it. About one fight in five where somebody can talk, and always on the third room if possible. This carries most of the memory of a run, because event rooms stay rare on purpose.
+56. **A grudge pays.** The gold they carry and a rare item. Paying them off is the safe way out.
+57. **Seven events only happen because of something you did earlier in the same run.**
+58. **The road gets darker the further down it goes.** `DEPTH` in `tools/art/paint.py` sinks the shadows and leaves the flames alone. Chapter 5 is the breather.

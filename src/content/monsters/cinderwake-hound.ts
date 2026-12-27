@@ -17,9 +17,12 @@ export const CINDERWAKE_HOUND: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Burning Lunge',
       attackBonus: 11,
-      damage: '2d10+7',
+      damage: '3d10+19',
       damageType: 'fire',
       reach: 5,
+      telegraph: {
+        chargeText: 'The hound circles behind you, and its coals flare up. It lunges next turn.',
+      },
     },
   ],
   flavorText:

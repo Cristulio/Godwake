@@ -8,9 +8,16 @@ import { wizardSpellSlotsForLevel } from '../character/actions';
 import { createDiceRoller, parseDiceExpression } from '../dice';
 import type { DiceRoller } from '../dice';
 import type { RollResult } from '../../types/dice';
-import { getMonster as getDef } from '../../content/monsters';
+import { _setTestMonster, getMonster as getDef } from '../../content/monsters';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
+
+// A Blood-Fiend that hits without winding up first.
+_setTestMonster({
+  ...getDef('blood-fiend'),
+  id: 'quick-fiend',
+  actions: getDef('blood-fiend').actions.map((a) => (a.kind === 'attack' ? { ...a, damage: '2d12+9', telegraph: undefined } : a)),
+});
 
 /**
  * Scripted d20-face queue (damage dice fall back to per-die averages, which
@@ -92,7 +99,7 @@ function spawnFiendFight(
   const init = createCombat({
     roller: createDiceRoller(1),
     character,
-    monsters: [{ def: getDef('blood-fiend') }],
+    monsters: [{ def: getDef('quick-fiend') }],
     isElite: rank === 'elite',
     isBoss: rank === 'boss',
   });
@@ -205,11 +212,11 @@ describe('graze — elite/boss near-misses chip for half weapon damage', () => {
     const init = createCombat({
       roller: createDiceRoller(1),
       character: hero,
-      monsters: [{ def: getDef('goblin') }, { def: getDef('blood-fiend') }],
+      monsters: [{ def: getDef('goblin') }, { def: getDef('quick-fiend') }],
       isBoss: true,
     });
     const fiend = init.state.combatants.find(
-      (c): c is MonsterCombatant => c.kind === 'monster' && c.instance.defId === 'blood-fiend',
+      (c): c is MonsterCombatant => c.kind === 'monster' && c.instance.defId === 'quick-fiend',
     )!;
     expect(fiend.instance.rank).toBeUndefined();
     const r = monsterAttack(

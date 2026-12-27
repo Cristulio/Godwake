@@ -206,7 +206,19 @@
     "openPack": "Abrir mochila",
     "setUnlocked": "El resto de {set} ya puede aparecer en los mercaderes.",
     "gold": "de oro",
-    "wearing": "Llevas {name}:"
+    "wearing": "Llevas {name}:",
+    "survivor": {
+      "title": "Todavía respira: {name}",
+      "spare": "Dejar que se vaya",
+      "spareText": "Te deberá un favor para otra pelea.",
+      "spareDone": "Te debe un favor",
+      "rob": "Quitarle todo lo que tiene",
+      "robText": "+{gold} de oro. Te esperará más adelante.",
+      "robDone": "No va a olvidar esto",
+      "finish": "Rematar",
+      "finishText": "+{xp} XP.",
+      "finishDone": "Sin cabos sueltos"
+    }
   },
   "unlockTutorial": {
     "gotIt": "Entendido"

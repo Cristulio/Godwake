@@ -4,7 +4,7 @@ import { playSfx } from '../../engine/audio';
 import { attackWeaponId, weaponDamageDice } from '../../engine/combat/attack/playerAttack';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
-import { isPlayerTurn } from '../../engine/combat';
+import { canCallFavour, isPlayerTurn } from '../../engine/combat';
 import { maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { characterHasMechanic, isFullCaster, isWildShaped } from '../../engine/character/derived';
 import { isRageUnlimited, rageRoundsFor } from '../../engine/character/actions';
@@ -20,6 +20,7 @@ import {
   MARTIAL_DEFENSE_COST,
 } from '../../engine/combat/martialResource';
 import { getItem } from '../../content/items';
+import { canGuard } from '../../engine/combat/guard';
 import { stunningStrikeKiCost, monkKitActive, ELEMENTAL_BURST_KI_COST } from '../../engine/combat/monk';
 import { bardActiveSongs, bardInspirationLeft, bardKnownSongs } from '../../engine/combat/bard';
 import { isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from '../../engine/combat/paladin';
@@ -49,6 +50,7 @@ interface ActionBarProps {
   character: Character;
   state: CombatState;
   onAttack: () => void;
+  onGuard: () => void;
   onSecondWind: () => void;
   onActionSurge: () => void;
   onMartialOffense: () => void;
@@ -67,6 +69,7 @@ interface ActionBarProps {
   onWildShape: () => void;
   onSpells: () => void;
   onUseItem: () => void;
+  onFavour: () => void;
   onEndTurn: () => void;
 }
 
@@ -74,6 +77,7 @@ export function ActionBar({
   character,
   state,
   onAttack,
+  onGuard,
   onSecondWind,
   onActionSurge,
   onMartialOffense,
@@ -92,6 +96,7 @@ export function ActionBar({
   onWildShape,
   onSpells,
   onUseItem,
+  onFavour,
   onEndTurn,
 }: ActionBarProps) {
   const { t, tc } = useT();
@@ -414,6 +419,7 @@ export function ActionBar({
       : t('combat.move.swing', { n: Math.min(attacksThisTurn + 1, maxAttacks), max: maxAttacks });
   const pool = martial?.pool ?? '';
 
+  const favours = state.favours?.length ?? 0;
   const moves: Move[] = [];
   if (isFighter && characterHasMechanic(character, 'second-wind')) {
     moves.push({
@@ -536,13 +542,33 @@ export function ActionBar({
 
   return (
     <div className="actions">
-      <Tip mode="wrap" content={<MoveNote label={attackLabel} cost="action" text={weaponLine(character, t, tc)} />}>
-        <button type="button" data-tutorial="attack" className="move move-attack" disabled={!canAttack} onClick={() => press(onAttack)}>
-          <Icon name="attack" size={48} />
-          <span>{attackLabel}</span>
-          {swingsLeft !== undefined && <b className="move-left">{swingsLeft}</b>}
-        </button>
-      </Tip>
+      <div className="move-lead">
+        <Tip mode="wrap" content={<MoveNote label={attackLabel} cost="action" text={weaponLine(character, t, tc)} />}>
+          <button type="button" data-tutorial="attack" className="move move-attack" disabled={!canAttack} onClick={() => press(onAttack)}>
+            <Icon name="attack" size={48} />
+            <span>{attackLabel}</span>
+            {swingsLeft !== undefined && <b className="move-left">{swingsLeft}</b>}
+          </button>
+        </Tip>
+        <Tip
+          mode="wrap"
+          content={
+            <MoveNote label={t('combat.move.guard')} cost="action" text={t('combat.bar.guard')} />
+          }
+        >
+          <button
+            type="button"
+            data-tutorial="guard"
+            className={`move ${character.guarding ? 'move-on' : ''}`}
+            disabled={!playersTurn || !canGuard(state, character)}
+            aria-pressed={character.guarding === true}
+            onClick={() => press(onGuard)}
+          >
+            <Icon name="shield" />
+            <span>{t('combat.move.guard')}</span>
+          </button>
+        </Tip>
+      </div>
       <div className="move-grid">
         {moves.map((m) => (
           <Tip key={m.id} mode="wrap" content={<MoveNote label={m.label} cost={m.cost} price={m.price} text={m.tip} />}>
@@ -564,7 +590,14 @@ export function ActionBar({
           </Tip>
         ))}
       </div>
-      <div className="move-foot">
+      <div className={`move-foot ${favours > 0 ? 'move-foot-3' : ''}`}>
+        {favours > 0 && (
+          <button type="button" className="move" disabled={!canCallFavour(state, character)} onClick={() => press(onFavour)}>
+            <Icon name="favour" />
+            <span>{t('combat.move.favour')}</span>
+            <b className="move-left">{favours}</b>
+          </button>
+        )}
         <button type="button" className="move" disabled={!canUseItem} onClick={() => press(onUseItem)}>
           <Icon name="use-item" />
           <span>{t('combat.move.item')}</span>

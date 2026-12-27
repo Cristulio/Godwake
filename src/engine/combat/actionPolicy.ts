@@ -1,3 +1,4 @@
+import { callFavour, favourWorthCalling } from './favour';
 import type { DiceRoller } from '../dice';
 import { parseDiceExpression } from '../dice';
 import type { BardSongId, Character, SpellSlotLevel } from '../../types/character';
@@ -24,6 +25,7 @@ import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
 import { useConsumable } from './useItem';
+import { canGuard, guard } from './guard';
 import { useSecondWind } from './secondWind';
 import { useActionSurge } from './actionSurge';
 import {
@@ -74,6 +76,7 @@ import { useLayOnHands, useDivineSmite, isPaladin, layOnHandsLeft, paladinHasSmi
  */
 export type PlannedAction =
   | { kind: 'attack'; targetId: string }
+  | { kind: 'guard' }
   | { kind: 'cast'; spellId: string; targetId?: string }
   | { kind: 'item'; inventoryIndex: number }
   | { kind: 'second-wind' }
@@ -92,6 +95,7 @@ export type PlannedAction =
   | { kind: 'bard-song'; songId: BardSongId }
   | { kind: 'lay-on-hands' }
   | { kind: 'divine-smite' }
+  | { kind: 'favour'; who: string }
   | { kind: 'end-turn' };
 
 // ---- Tunables --------------------------------------------------------------
@@ -529,6 +533,17 @@ function telegraphsControl(m: MonsterCombatant): boolean {
   return kind === 'paralyze' || kind === 'summon' || kind === 'debuff';
 }
 
+/** Is a charged blow about to land that would likely kill the hero, from a foe too healthy to finish first? */
+function chargeWorthGuarding(character: Character, live: MonsterCombatant[]): boolean {
+  const chargers = live.filter((m) => m.instance.intent?.imminent);
+  // A foe already off balance is the moment to strike, not to guard again.
+  if (chargers.length === 0 || live.some((m) => m.instance.offBalance)) return false;
+  const oneTurn = 5 + 3 * character.level;
+  if (chargers.length === 1 && chargers[0].instance.hp.current <= oneTurn) return false;
+  const incoming = live.reduce((sum, m) => sum + telegraphedDamage(m), 0);
+  return incoming >= character.hp.current;
+}
+
 /** A telegraphed hit of at least this much is "big" — worth spending a martial
  *  DEFENSE (or denying with DISRUPT) over taking it on the chin. */
 const MARTIAL_THREAT_MIN = 12;
@@ -567,6 +582,8 @@ export function chooseCombatAction(
   if (state.status !== 'active') return { kind: 'end-turn' };
   const live = liveMonstersOf(state);
   if (live.length === 0) return { kind: 'end-turn' };
+  const who = favourWorthCalling(state, character);
+  if (who) return { kind: 'favour', who };
 
   const actionFree = !character.actionEconomy.actionUsed;
   const bonusFree = !character.actionEconomy.bonusActionUsed;
@@ -587,8 +604,13 @@ export function chooseCombatAction(
 
   // Gate-aware focus: a boss warded by a live add shrugs off blows until the add
   // dies, so prioritize the warding add as the focus target (drop the ward, then
-  // burst the boss). Falls back to ordinary lowest-HP focus-fire when ungated.
-  const primary = wardingAddTarget(live) ?? supportSourceTarget(live) ?? lowestHpTarget(live);
+  // burst the boss). A foe off balance comes next, while the opening lasts. Falls
+  // back to ordinary lowest-HP focus-fire when ungated.
+  const primary =
+    wardingAddTarget(live) ??
+    lowestHpTarget(live.filter((m) => m.instance.offBalance)) ??
+    supportSourceTarget(live) ??
+    lowestHpTarget(live);
   const threat = highestThreatTarget(live);
 
   // === Bonus action: survival + rogue setup ===============================
@@ -809,6 +831,13 @@ export function chooseCombatAction(
     (isRogue && character.bonusAttackAvailable === true) ||
     (isMonk && (character.flurryStrikesRemaining ?? 0) > 0);
   if (canAct) {
+    if (canGuard(state, character) && chargeWorthGuarding(character, live)) {
+      const martial = chooseMartialAction(character, live, primary, threat, profile, archetype);
+      if (martial?.kind === 'martial-disrupt') return martial;
+      if (character.martialDisruptActive !== true) {
+        return martial?.kind === 'martial-defense' ? martial : { kind: 'guard' };
+      }
+    }
     if (isWizard) {
       const wizardAction = chooseWizardAction(state, character, live, primary, threat, profile);
       if (wizardAction) return wizardAction;
@@ -1639,6 +1668,10 @@ export function applyPlannedAction(
       const r = useConsumable({ roller, character, state }, action.inventoryIndex);
       return { state: r.state, character: r.character };
     }
+    case 'guard': {
+      const r = guard({ character, state });
+      return { state: r.state, character: r.character };
+    }
     case 'second-wind': {
       const r = useSecondWind({ roller, character, state });
       return { state: r.state, character: r.character };
@@ -1703,6 +1736,8 @@ export function applyPlannedAction(
       const r = useDivineSmite({ character, state });
       return { state: r.state, character: r.character };
     }
+    case 'favour':
+      return callFavour({ character, state }, action.who);
     case 'end-turn':
       return { state, character };
   }

@@ -17,9 +17,13 @@ export const PETRIFIED_AMBUSHER: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Stone Sword',
       attackBonus: 13,
-      damage: '2d10+7',
+      damage: '3d10+19',
       damageType: 'bludgeoning',
       reach: 5,
+      telegraph: {
+        chargeText:
+          'The ambusher goes back to being a statue, with its sword raised. It moves next turn.',
+      },
     },
     {
       kind: 'debuff',

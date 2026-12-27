@@ -3,9 +3,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { SpoilsScreen } from './SpoilsScreen';
 import { useGameStore } from '../../stores/gameStore';
 import { useCharacterStore } from '../../stores/characterStore';
+import { createGodwakeDelve } from '../../engine/delve';
+import { readyFavours, survivorPay } from '../../engine/delve/bonds';
 import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initialize';
 import type { Character } from '../../types/character';
-import type { LootSummary } from '../../stores/delveStore';
+import { useDelveStore, type LootSummary } from '../../stores/delveStore';
 
 function makeFighter(extra: Partial<Character> = {}): Character {
   return {
@@ -82,5 +84,45 @@ describe('SpoilsScreen — level-up is forced before the pack', () => {
 
     expect(useCharacterStore.getState().character!.equipped.mainHand).toBe(drop);
     expect(screen.getByRole('button', { name: /^equipped$/i })).toBeDisabled();
+  });
+});
+
+describe('SpoilsScreen: somebody is still breathing', () => {
+  function fall() {
+    const delve = createGodwakeDelve({ seed: 5 });
+    const room = delve.rooms.find((r) => r.kind === 'combat')!;
+    useGameStore.setState({ combat: null, character: makeFighter({ xp: 0, goldInPocket: 0 }) });
+    useDelveStore.setState({
+      pendingSpoilsRoom: room,
+      lastLoot: { ...lootWithItem, gold: 0, xp: 0, items: [] },
+      delve: { ...delve, currentRoomId: room.id, currentRoomIdx: delve.rooms.indexOf(room), survivor: { roomId: room.id, defId: 'goblin' } },
+    });
+    render(<SpoilsScreen />);
+    return room;
+  }
+  const carryOn = () => screen.queryByRole('button', { name: /continue/i });
+
+  it('waits for a decision, and a spared enemy owes a favour', () => {
+    fall();
+    expect(carryOn()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /let it go/i }));
+    expect(carryOn()).toBeInTheDocument();
+    expect(readyFavours(useGameStore.getState().delve!)).toEqual(['mob:goblin']);
+  });
+
+  it('a robbed enemy pays now and becomes a grudge', () => {
+    const room = fall();
+    fireEvent.click(screen.getByRole('button', { name: /take everything/i }));
+    const { character, delve } = useGameStore.getState();
+    expect(character!.goldInPocket).toBeGreaterThanOrEqual(survivorPay(room).gold);
+    expect(delve!.bonds).toMatchObject([{ who: 'mob:goblin', as: 'foe' }]);
+    expect(screen.queryByRole('button', { name: /let it go/i })).toBeNull();
+  });
+
+  it('a finished enemy is only experience', () => {
+    fall();
+    fireEvent.click(screen.getByRole('button', { name: /finish it/i }));
+    expect(useGameStore.getState().character!.xp).toBeGreaterThan(0);
+    expect(useGameStore.getState().delve!.bonds ?? []).toEqual([]);
   });
 });

@@ -207,6 +207,7 @@
     "dreadGrips": "La canción de {name} asusta a {targets}.",
     "flurry": "{name} gasta Ki en {strikes} golpes más.",
     "patientDefense": "{name} se pone en guardia. Los ataques en su contra tienen desventaja.",
+    "guard": "{name} levanta la guardia. Cada golpe hace la mitad de daño hasta su próximo turno.",
     "stunningStrike": "{name} junta Ki para un golpe aturdidor.",
     "elementalBurst": "{name} prende fuego todo el campo.",
     "elementalBurstHit": "{target} se quema: {dealt}{halved}.",
@@ -224,6 +225,7 @@
     "disengage": "{name} gira con el golpe y evita {reduction}.",
     "evasion": "{name} rueda a un lado. Evasión lo deja en la mitad ({from} a {to}).",
     "uncannyDodge": "{name} usa Esquiva asombrosa: la mitad del daño ({from} a {to}).",
+    "guardHalf": "La guardia aguanta: la mitad del daño ({from} a {to}).",
     "stabilise": "Atlas no deja caer a {name}: queda con 1 PG.",
     "victory": "Victoria. La sala queda en silencio.",
     "defeat": "Has caído.",
@@ -249,6 +251,8 @@
     "telegraphCharge": "{name} empieza a cargar {action}. Cae el próximo turno.",
     "chargedUnleash": "¡{name} suelta {action}!",
     "chargeCollapse": "{name} pierde la concentración y {action} se deshace.",
+    "offBalance": "{name} pierde el equilibrio y recibe el doble de daño hasta que acabe tu próximo turno.",
+    "offBalanceHit": "Sin equilibrio: {from} pasa a {to}.",
     "theEnemy": "El enemigo",
     "knockedDown": "{name} está en el suelo y pierde el turno.",
     "shakeOffBinding": "{name} se suelta de la atadura.",
@@ -398,7 +402,11 @@
       "weak": "Débil a {type}: {from} pasa a {to}.",
       "resisted": "Resiste {type}: {from} pasa a {to}.",
       "immune": "Inmune a {type}: {from} pasa a {to}."
-    }
+    },
+    "favourHit": "{name} pierde {dmg} PG.",
+    "favourCover": "Tienes {n} PG temporales.",
+    "favourMend": "Recuperas {n} PG.",
+    "favourStop": "{name} perderá su próximo turno."
   },
   "screen": {
     "encounter": "Encuentro",
@@ -481,14 +489,20 @@
     "trait": {
       "weak": "DÉBIL",
       "resisted": "MITAD",
-      "immune": "INMUNE"
+      "immune": "INMUNE",
+      "offBalance": "SIN EQUILIBRIO"
     }
+  },
+  "offBalance": {
+    "chip": "Sin equilibrio",
+    "tip": "Recibe el doble de daño hasta que acabe tu turno."
   },
   "coach": {
     "attack": "Pulsa Atacar.",
     "castFirst": "Abre tus conjuros y lanza Manos ardientes. Les da a los dos.",
     "target": "Ahora elige a quién.",
     "abilities": "Tu clase tiene movimientos propios, y están aquí. Apunta a uno para ver qué hace. En el teléfono, mantenlo pulsado.",
+    "guard": "Ese golpe llega antes de tu próximo turno. La Guardia lo deja en la mitad, y quien golpea tu guardia recibe el doble de daño en tu próximo turno.",
     "gotIt": "Entendido",
     "skip": "Saltar el tutorial",
     "tutorialLabel": "Tutorial de combate"
@@ -604,6 +618,7 @@
     "layOnHands": "Te curas de una reserva de {n} PG. Se rellena en cada pelea.",
     "divineSmite": "Tu próximo impacto suma daño radiante y gasta tu espacio de conjuro más bajo.",
     "attack": "{weapon}, {dice} de daño {type}. Elige un enemigo.",
+    "guard": "Cada golpe hace la mitad de daño hasta tu próximo turno. Si paras un golpe cargado, ese enemigo recibe el doble de daño en tu próximo turno.",
     "bareHands": "Tus puños. Elige un enemigo."
   },
   "songs": {
@@ -645,6 +660,7 @@
   },
   "move": {
     "attack": "Atacar",
+    "guard": "Guardia",
     "quickStrike": "Segundo golpe",
     "flurryStrike": "Golpe de ráfaga",
     "swing": "{n}/{max}",
@@ -665,7 +681,8 @@
     "item": "Objeto",
     "endTurn": "Terminar turno",
     "slot": "1 espacio",
-    "inspiration": "1 inspiración"
+    "inspiration": "1 inspiración",
+    "favour": "Favor"
   },
   "spellBlocked": {
     "unknown": "No conoces este conjuro.",
@@ -680,5 +697,9 @@
     "strike": "Ventaja en tu primer ataque.",
     "save": "Ventaja en tu primera salvación.",
     "both": "Ventaja en tu primer ataque y tu primera salvación."
+  },
+  "favour": {
+    "title": "Cobrar un favor",
+    "cost": "Gratis, uno por turno"
   }
 }

@@ -82,7 +82,7 @@ describe('Ranged payoff — kept at range', () => {
     const init = createCombat({
       roller,
       character: makeArcher('longbow'),
-      monsters: [{ def: getMonster('bugbear') }],
+      monsters: [{ def: getMonster('goblin') }],
     });
     expect(init.state.rangedEvasionRemaining).toBe(1);
     const gid = onlyMonster(init.state).id;
@@ -115,7 +115,7 @@ describe('Ranged payoff — kept at range', () => {
     const init = createCombat({
       roller,
       character: makeArcher('shortsword'),
-      monsters: [{ def: getMonster('bugbear') }],
+      monsters: [{ def: getMonster('goblin') }],
     });
     expect(init.state.rangedEvasionRemaining ?? 0).toBe(0);
     const gid = onlyMonster(init.state).id;

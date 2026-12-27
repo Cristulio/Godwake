@@ -12,6 +12,13 @@ const FIGURES: Record<string, string> = {
   'marauders-bargain': 'saradush-marauder',
   'dragons-hoard-toll': 'half-dragon-reaver',
   'voice-in-the-pocket-plane': 'hollow-seraph',
+  'soldier-left-to-die': 'hobgoblin',
+  'captains-new-crew': 'bandit-captain',
+  'prisoner-at-large': 'mad-mage-prisoner',
+  'bakery-at-the-end': 'the-unwound',
+  'guard-on-leave': 'ember-conscript',
+  'dessert-is-served': 'mask-chamberlain',
+  'elf-with-the-seeds': 'suldanessellar-bladesinger',
 };
 
 export function eventFigure(eventId: string, classId: string): { id: string; facesLeft: boolean } | null {

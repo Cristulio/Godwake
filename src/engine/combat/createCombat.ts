@@ -113,6 +113,8 @@ export interface CreateCombatInput {
    * strike disadvantage, +enemy damage, sealed blessings, enemy-first initiative).
    */
   twistId?: string;
+  /** Who can be called in to help, from `readyFavours`. */
+  favours?: string[];
 }
 
 /** Legendary-resistance pools (auto-succeeded player control saves per fight). */
@@ -159,6 +161,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     nextAttackAdvantage: false,
     nextAttackBonus: 0,
     incomingDamageReduction: 0,
+    guarding: false,
   };
   nextCharacter = patchResources(nextCharacter, {
     vitalityRegenTurnsRemaining: 0,
@@ -533,6 +536,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
 
   const boonMods = characterCampBoonMods(nextCharacter);
   let state: CombatState = {
+    ...(input.favours?.length ? { favours: input.favours } : {}),
     combatants,
     turnOrder,
     currentTurnIndex: 0,

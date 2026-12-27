@@ -17,9 +17,13 @@ export const MAD_MAGE_PRISONER: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Magic Missile',
       attackBonus: 8,
-      damage: '3d4+4',
+      damage: '6d4+8',
       damageType: 'force',
       range: [120, 120],
+      telegraph: {
+        chargeText:
+          'The mage counts the missiles floating around his head. He lets them go next turn.',
+      },
     },
   ],
   flavorText:

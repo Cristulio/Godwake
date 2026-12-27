@@ -1,4 +1,4 @@
-import type { AttackEvent, DamageTrait } from '../../types/combat';
+import type { AttackEvent, DamageTraitEvent } from '../../types/combat';
 import { useT } from '../../i18n/useT';
 
 export interface FloatingDamageItem {
@@ -6,7 +6,7 @@ export interface FloatingDamageItem {
   amount: number;
   kind: 'damage' | 'heal' | 'miss' | 'crit' | 'block' | 'landed' | 'resisted' | 'graze' | 'trait';
   /** For 'trait': what the creature's nature did to the blow. */
-  trait?: DamageTrait;
+  trait?: DamageTraitEvent['trait'];
   /** Element of the blow (fire/cold/...) — tints the number. Physical/absent = default. */
   damageType?: string;
 }
@@ -197,7 +197,12 @@ const KIND_STYLE: Record<
   },
 };
 
-const TRAIT_COLOR: Record<DamageTrait, string> = { weak: '#ffd34d', resisted: '#a9b4c8', immune: '#c9d2e0' };
+const TRAIT_COLOR: Record<DamageTraitEvent['trait'], string> = {
+  weak: '#ffd34d',
+  resisted: '#a9b4c8',
+  immune: '#c9d2e0',
+  offBalance: '#ffa14d',
+};
 
 /**
  * Per-element tint for the floating number, keyed off `lastAttack.damageType`.

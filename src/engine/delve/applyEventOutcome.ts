@@ -9,6 +9,7 @@ import { combatLean } from '../character/combatLean';
 import { listQuirks, getQuirk } from '../../content/quirks';
 import { modifierFor } from '../character/derived';
 import { t, getLocalized } from '../../i18n';
+import { bondName } from '../../i18n/bonds';
 import { localizedItemName } from '../../components/inventory/itemDisplay';
 import { skillCheck, type SkillCheckResult } from '../character/skillCheck';
 import { bossIntelBuffFor, type BossIntelBuff } from '../../content/bossIntel';
@@ -379,6 +380,14 @@ export function applyEventOutcome(
           };
         }
         report(effect.kind, t('delve.outcome.bossGold'));
+        break;
+      }
+      case 'bond': {
+        report(effect.kind, t(`delve.outcome.${effect.as}`, { name: bondName(effect.who) }));
+        break;
+      }
+      case 'shop_prices': {
+        report(effect.kind, t('delve.outcome.shopPrices', { n: signed(effect.percent) }));
         break;
       }
     }

@@ -1,0 +1,90 @@
+{
+  "captain": {
+    "name": "El capitán de los bandidos",
+    "friendLine": "\"Sangraste por mí. ¿A cuál quieres muerto?\"",
+    "foeLine": "\"Todavía sé cuánto había en esa bolsa\", dice el capitán. \"¿Y tú?\""
+  },
+  "soldier": {
+    "name": "El soldado abandonado",
+    "friendLine": "\"Por mí no volvieron. Yo sí vuelvo por ti.\"",
+    "foeLine": "\"Esas botas son mías\", dice el soldado. Ha venido andando hasta aquí sin ellas."
+  },
+  "licence": {
+    "name": "La maga de las licencias",
+    "foeLine": "\"Pelear sin licencia. Robar a una funcionaria\", lee. \"Y ni siquiera rellenaste el formulario.\""
+  },
+  "prisoner": {
+    "name": "El hombre de la bolsa",
+    "friendLine": "\"¡La bolsa dice que te agaches!\"",
+    "foeLine": "\"Llora cuando no estoy\", dice el preso. Quiere que le devuelvas su bolsa."
+  },
+  "warden": {
+    "name": "La carcelera de la llave",
+    "friendLine": "\"¿Sigues siendo honrado? Pues a este te lo encierro yo.\"",
+    "foeLine": "\"Me pusieron de noche por tu culpa\", dice la carcelera. Está muy cansada y muy enfadada."
+  },
+  "priestess": {
+    "name": "La sacerdotisa de Aracne",
+    "friendLine": "\"El que le dijo que tenía bonitos ojos\", dice, y cae una telaraña del techo."
+  },
+  "pilgrim": {
+    "name": "El peregrino de la escalera",
+    "friendLine": "\"Ya van doce veces\", dice. \"Toma, traje vendas.\""
+  },
+  "unwound": {
+    "name": "El alma deshilachada",
+    "friendLine": "\"Me acordé de la receta\", dice, y te da un pan caliente.",
+    "foeLine": "\"Perdona que te moleste otra vez\", dice. \"Creo que tienes mis manos.\""
+  },
+  "archivist": {
+    "name": "La archivera ahogada",
+    "friendLine": "\"Silencio, por favor\", dice. Y se hace el silencio."
+  },
+  "sentry": {
+    "name": "El guardia que no quería irse",
+    "friendLine": "\"Llegó el relevo\", dice, y se pone delante de ti.",
+    "foeLine": "\"Contraseña\", dice el guardia. No lleva mochila, y ya se ha acordado de por qué."
+  },
+  "host": {
+    "name": "El anfitrión de la máscara de oro",
+    "friendLine": "\"El postre\", dice el anfitrión, y toda la sala lanza sus cuchillos.",
+    "foeLine": "\"Miraste debajo de la máscara\", dice un cortesano. \"Ahora todos quieren ver debajo de la tuya.\""
+  },
+  "elf": {
+    "name": "La elfa del último escalón",
+    "friendLine": "\"Tú tienes mi amuleto\", dice. \"Yo te cubro la espalda.\""
+  },
+  "deserter": {
+    "name": "El desertor",
+    "friendLine": "\"Llegué a medio camino de casa\", dice. \"Y me sentí mal.\"",
+    "foeLine": "\"Ese candelabro es mío\", dice el dueño del hacha."
+  },
+  "toll": {
+    "name": "El medio dragón del escritorio",
+    "foeLine": "\"Falta un saco\", dice, y te enseña la página. \"Y además cobro intereses.\""
+  },
+  "angel": {
+    "name": "El ángel de la última puerta",
+    "friendLine": "\"Dije que ella iba primero\", dice el ángel. \"Y lo decía en serio.\""
+  },
+  "survivors": {
+    "beg0": "\"Tengo familia. No me soportan, pero la tengo.\"",
+    "beg1": "\"¿Al mejor de tres?\"",
+    "beg2": "No se mueve. Tiene los ojos cerrados y aguanta la respiración.",
+    "beg3": "\"Yo solo vine por el dinero. Y no había.\"",
+    "beg4": "\"Puedo cambiar. O por lo menos, irme.\"",
+    "beg5": "\"Espera. ¿De qué lado estoy? Del tuyo. Del tuyo, seguro.\"",
+    "beg6": "\"Era mi primer día.\"",
+    "beg7": "\"Si vas a hacerlo, no des un discurso.\"",
+    "beg8": "\"Tú otra vez. Ya me has matado antes. ¿Podemos saltárnoslo por hoy?\"",
+    "beg9": "\"Nos dijeron que no podías morir. Nos dijeron muchas cosas.\"",
+    "friend0": "\"Me dejaste ir. Ahora estamos en paz.\"",
+    "friend1": "\"Pasaba por aquí.\"",
+    "friend2": "\"Mi familia te manda saludos.\"",
+    "friend3": "\"Te dije que podía cambiar.\"",
+    "foe0": "\"Tendrías que haber acabado conmigo. Ahora dame mi dinero.\"",
+    "foe1": "\"Ensayé lo que te iba a decir y se me ha olvidado. ¡Al ataque!\"",
+    "foe2": "\"¿Te acuerdas de mí? También me quitaste la comida.\"",
+    "foe3": "\"Eso era para el alquiler.\""
+  }
+}

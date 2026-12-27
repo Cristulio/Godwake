@@ -145,7 +145,10 @@
     "bossPlan": "Ventaja en tu primer ataque y tu primera salvación contra el jefe, y {n} PG temporales",
     "bossGold": "+10% de oro del jefe",
     "needGold": "Cuesta {cost} de oro. Tienes {have}.",
-    "needHp": "Cuesta {cost} PG. Solo tienes {have}."
+    "needHp": "Cuesta {cost} PG. Solo tienes {have}.",
+    "friend": "{name} te debe un favor",
+    "foe": "{name} no va a olvidar esto",
+    "shopPrices": "{n}% en los precios de los dos próximos mercaderes"
   },
   "wares": {
     "restores": "Cura {dice} PG.",
@@ -183,5 +186,29 @@
     "12": "Una fogata donde el camino se abre hacia dos puertas oscuras",
     "13": "Un fuego sobre una roca a la deriva en la nada, con una sola puerta detrás",
     "14": "Un trono vacío y un fuego bajo al pie de sus escalones"
+  },
+  "grudge": {
+    "title": "Te estaban esperando",
+    "fightHead": "Pelear",
+    "fightBody": "{count} enemigos en total. Si ganas, te llevas {gold} de oro y un objeto raro.",
+    "payHead": "Pagar {gold} de oro",
+    "payBody": {
+      "one": "Se van, y peleas contra el enemigo que ya estaba aquí.",
+      "other": "Se van, y peleas contra los {count} enemigos que ya estaban aquí."
+    }
+  },
+  "bonds": {
+    "favours": "Favores",
+    "grudges": "Cuentas pendientes",
+    "grudgeTip": "Te esperan en una sala marcada del mapa. Puedes pelear, pagar o dar un rodeo.",
+    "dearer": "Se ha corrido la voz. Los mercaderes te cobran un {n}% más.",
+    "cheaper": "Se ha corrido la voz. Los mercaderes te cobran un {n}% menos.",
+    "does": {
+      "strike": "Quita el 45% de la vida al enemigo más duro. Solo el 15% si es de élite o jefe.",
+      "volley": "Quita el 25% de la vida a todos los enemigos. Solo el 8% a los de élite y a los jefes.",
+      "cover": "PG temporales equivalentes al 40% de tu vida.",
+      "mend": "Cura el 40% de tu vida.",
+      "stop": "Un enemigo pierde su próximo turno, y el ataque que estuviera cargando."
+    }
   }
 }

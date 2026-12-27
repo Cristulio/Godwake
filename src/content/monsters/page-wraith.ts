@@ -17,10 +17,13 @@ export const PAGE_WRAITH: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Paper Swarm',
       attackBonus: 9,
-      damage: '2d6+5',
+      damage: '3d6+13',
       damageType: 'slashing',
       reach: 5,
       lifeDrain: 0.5,
+      telegraph: {
+        chargeText: 'The pages turn their edges toward you, every one of them. They fly next turn.',
+      },
     },
   ],
   flavorText:

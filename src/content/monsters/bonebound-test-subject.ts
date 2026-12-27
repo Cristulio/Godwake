@@ -16,9 +16,12 @@ export const BONEBOUND_TEST_SUBJECT: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Stitched Claw',
       attackBonus: 7,
-      damage: '2d8+5',
+      damage: '3d8+13',
       damageType: 'slashing',
       reach: 5,
+      telegraph: {
+        chargeText: 'The dead man winds his arm back until the stitches pop. He swings next turn.',
+      },
     },
   ],
   resistances: ['necrotic'],

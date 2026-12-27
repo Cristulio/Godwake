@@ -17,10 +17,13 @@ export const GRAVESMOKE_REVENANT: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Smother',
       attackBonus: 11,
-      damage: '2d10+7',
+      damage: '3d10+19',
       damageType: 'necrotic',
       reach: 5,
       lifeDrain: 0.5,
+      telegraph: {
+        chargeText: "The smoke spreads out until it's all around you. It closes in next turn.",
+      },
     },
   ],
   flavorText:

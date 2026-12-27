@@ -41,7 +41,7 @@ function moves({ state, character }: Moment): PlannedAction[] {
   for (const spellId of character.resources.knownSpells ?? []) {
     if (canCastSpell(character, spellId).ok) for (const targetId of ids) list.push({ kind: 'cast', spellId, targetId });
   }
-  for (const kind of ['second-wind', 'action-surge', 'rage', 'martial-offense', 'martial-defense', 'martial-disrupt', 'wild-shape', 'flurry-of-blows', 'elemental-burst', 'patient-defense', 'stunning-strike', 'lay-on-hands', 'divine-smite'] as const) list.push({ kind });
+  for (const kind of ['guard', 'second-wind', 'action-surge', 'rage', 'martial-offense', 'martial-defense', 'martial-disrupt', 'wild-shape', 'flurry-of-blows', 'elemental-burst', 'patient-defense', 'stunning-strike', 'lay-on-hands', 'divine-smite'] as const) list.push({ kind });
   for (const choice of ['quick-strike', 'hide', 'feint', 'steel'] as const) list.push({ kind: 'cunning-action', choice });
   for (const targetId of ids) list.push({ kind: 'hunters-mark', targetId });
   if (character.classId === 'bard') for (const songId of SONGS) list.push({ kind: 'bard-song', songId });
@@ -81,8 +81,10 @@ interface Decision {
   gap: number;
   sameAsAuto: boolean;
   level: number;
-  /** A wound-up blow lands next enemy turn. */
+  /** A foe is winding up a charged blow, or about to land it. */
   threat: boolean;
+  /** The charged blow lands before the next turn. */
+  lands: boolean;
   kind: string;
 }
 const decisions: Decision[] = [];
@@ -121,7 +123,7 @@ const thinker: Player = (state, character) => {
     const pick = scored[0].value > base + 0.03 ? scored[0] : scored.find((s) => s.action === auto)!;
     if (scored.length > 1) {
       const other = scored.find((s) => s.action.kind !== pick.action.kind || JSON.stringify(s.action) !== JSON.stringify(pick.action))!;
-      decisions.push({ options: scored.length, gap: pick.value - other.value, sameAsAuto: pick.action === auto, level: now.character.level, threat: liveMonstersOf(now.state).some((m) => m.instance.intent?.kind === 'windup'), kind: pick.action.kind });
+      decisions.push({ options: scored.length, gap: pick.value - other.value, sameAsAuto: pick.action === auto, level: now.character.level, threat: liveMonstersOf(now.state).some((m) => m.instance.intent?.kind === 'windup'), lands: liveMonstersOf(now.state).some((m) => m.instance.intent?.imminent), kind: pick.action.kind });
     }
     if (pick.action.kind === 'end-turn') break;
     const next = applyPlannedAction({ roller: getActiveRoller(), ...now }, pick.action);
@@ -168,8 +170,10 @@ for (const classId of classes) {
     const won = (rs: typeof auto) => Math.round(100 * avg(rs.map((r) => +r.won)));
     const hp = (rs: typeof auto) => Math.round(avg(rs.map((r) => 100 * Math.max(0, r.hpOut) - 100 * r.hpIn)));
     const spent = (rs: typeof auto) => `${avg(rs.map((r) => r.items)).toFixed(1)}/${avg(rs.map((r) => r.slots)).toFixed(1)}`;
-    const pct = (f: (d: Decision) => boolean) => `${Math.round((100 * ds.filter(f).length) / ds.length)}%`;
-    rows.push([classId, band, t.length / 2, `${won(a)}/${won(b)}/${won(t)}`, `${hp(a)}/${hp(b)}/${hp(t)}`, spent(b), spent(t), avg(t.map((r) => r.rounds)).toFixed(1), avg(ds.map((d) => d.options)).toFixed(1), pct((d) => !d.sameAsAuto), pct((d) => d.kind === 'attack'), pct((d) => d.threat)]);
+    const pct = (f: (d: Decision) => boolean, of = ds) => (of.length === 0 ? '-' : `${Math.round((100 * of.filter(f).length) / of.length)}%`);
+    // Guard costs the action, so only the choices that spend it count.
+    const main = ds.filter((d) => ['attack', 'cast', 'guard'].includes(d.kind));
+    rows.push([classId, band, t.length / 2, `${won(a)}/${won(b)}/${won(t)}`, `${hp(a)}/${hp(b)}/${hp(t)}`, spent(b), spent(t), avg(t.map((r) => r.rounds)).toFixed(1), avg(ds.map((d) => d.options)).toFixed(1), pct((d) => !d.sameAsAuto), pct((d) => d.kind === 'attack'), pct((d) => d.threat), pct((d) => d.lands), pct((d) => d.kind === 'guard', main.filter((d) => d.lands)), pct((d) => d.kind === 'guard', main.filter((d) => !d.lands))]);
   }
 }
-console.log(table(['class', 'level', 'fights', 'wins % attack/auto/thinker', 'HP change %', 'auto items/slots', 'thinker items/slots', 'rounds', 'moves', 'differs from auto', 'attack is best', 'under a wind-up'], rows));
+console.log(table(['class', 'level', 'fights', 'wins % attack/auto/thinker', 'HP change %', 'auto items/slots', 'thinker items/slots', 'rounds', 'moves', 'differs from auto', 'attack is best', 'under a wind-up', 'blow lands next', 'guards it', 'guards nothing'], rows));

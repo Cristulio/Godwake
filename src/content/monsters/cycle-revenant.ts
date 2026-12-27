@@ -17,10 +17,14 @@ export const CYCLE_REVENANT: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Cold Grasp',
       attackBonus: 8,
-      damage: '2d6+4',
+      damage: '3d6+11',
       damageType: 'necrotic',
       reach: 5,
       lifeDrain: 0.5,
+      telegraph: {
+        chargeText:
+          'The revenant holds out its hand, and your breath turns to frost. It grabs you next turn.',
+      },
     },
   ],
   flavorText:

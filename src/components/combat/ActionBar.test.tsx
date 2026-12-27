@@ -9,6 +9,7 @@ import type { CombatState } from '../../types/combat';
 
 const handlers = {
   onAttack: () => {},
+  onGuard: () => {},
   onSecondWind: () => {},
   onActionSurge: () => {},
   onMartialOffense: () => {},
@@ -27,6 +28,7 @@ const handlers = {
   onWildShape: () => {},
   onSpells: () => {},
   onUseItem: () => {},
+  onFavour: () => {},
   onEndTurn: () => {},
 };
 

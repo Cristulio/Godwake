@@ -18,9 +18,13 @@ export const DEATHLESS_PENITENT: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: "Penitent's Flail",
       attackBonus: 8,
-      damage: '2d8+5',
+      damage: '3d8+13',
       damageType: 'necrotic',
       reach: 5,
+      telegraph: {
+        chargeText:
+          'The penitent whirls the flail faster and faster, and thanks you in advance. It lands next turn.',
+      },
     },
     {
       kind: 'sustain',

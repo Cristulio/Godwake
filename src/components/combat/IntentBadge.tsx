@@ -105,7 +105,7 @@ const DEBUFF_COLORS: Partial<Record<ConditionName, string>> = {
 };
 
 function valueText(intent: MonsterIntent): string | null {
-  if (intent.kind === 'windup') return intent.imminent ? '!' : null;
+  if (intent.kind === 'windup') return intent.imminent ? rangeText(intent) : null;
   const range = rangeText(intent);
   if (intent.kind === 'multiattack') return `${intent.hits ?? 2}× ${range ?? '?'}`;
   return range;
@@ -136,7 +136,6 @@ function IntentBadgeImpl({ intent, monsterId }: IntentBadgeProps) {
         : intent.actionName
       : null;
   const charging = intent.kind === 'windup' && !intent.imminent;
-  const label = windupName ?? value;
 
   return (
     <Tip mode="wrap" content={describe}>
@@ -147,9 +146,10 @@ function IntentBadgeImpl({ intent, monsterId }: IntentBadgeProps) {
         aria-label={describe}
       >
         <Icon name={intent.kind} />
-        {label && (
-          <span className={`enemy-intent-value ${windupName ? 'enemy-intent-label' : ''}`}>{label}</span>
-        )}
+        <span className="flex flex-col items-start">
+          {windupName && <span className="enemy-intent-value enemy-intent-label">{windupName}</span>}
+          {value && <span className="enemy-intent-value">{value}</span>}
+        </span>
       </span>
     </Tip>
   );

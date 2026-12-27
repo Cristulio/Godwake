@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Character } from '../types/character';
-import type { CampRiskResult, DelveState, RoomSpec } from '../types/delve';
+import type { CampRiskResult, DelveState, RoomSpec, SurvivorChoice } from '../types/delve';
 import type { ItemRef, GearRarity } from '../schemas/item';
 import { getActiveRoller } from '../engine/dice';
 import { rollRoomGoldDrops } from '../engine/combat/goldDrop';
@@ -32,6 +32,8 @@ import {
 } from '../engine/delve/ascension';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { normalFightReward } from '../engine/delve/createDelve';
+import { arrive, grudgeIn, lastOneBreathing, priceFactor, rememberOutcome, roomFoes, settleGrudge, spendFavours, survivorPay } from '../engine/delve/bonds';
+import { survivorBond } from '../content/bonds';
 import { getItem } from '../content/items';
 import { getCampBoon } from '../content/campBoons';
 import { chapterBeats, nextLoreBeat, type LoreBeat } from '../content/loreBeats';
@@ -231,7 +233,7 @@ function enterRoom(
   const idx = delve.rooms.findIndex((r) => r.id === nextId);
   if (idx < 0) return delve;
   const visited = delve.visitedRoomIds ?? [];
-  return {
+  return arrive({
     ...delve,
     currentRoomIdx: idx,
     currentRoomId: nextId,
@@ -251,7 +253,7 @@ function enterRoom(
     // The buyback stack is per-shop: leaving the room ends the buyback window.
     recentlySold: undefined,
     ...(roomsCleared !== undefined ? { roomsCleared } : {}),
-  };
+  });
 }
 
 function applyDelveStartQuirks(character: Character): Character {
@@ -456,6 +458,10 @@ interface DelveStoreState {
    * and no relic.
    */
   pickEliteChoice: (choice: 'fight' | 'gold') => void;
+  /** Whoever is waiting in this room: fight them, or give them what you owe. */
+  answerGrudge: (choice: 'fight' | 'pay') => void;
+  /** Decide about the enemy that's still breathing on the spoils screen. */
+  answerSurvivor: (choice: SurvivorChoice) => void;
   /**
    * Resolve the current camp's boon picker. `boonId === null` means the player
    * explicitly skipped the panel. The same camp tier cannot be resolved twice.
@@ -767,7 +773,10 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           ...normalFightReward(room.chapter ?? 1),
           monsters: pick.ambush.monsterDefIds.map((defId) => ({ defId, count: 1 })),
         }
-      : room;
+      : { ...room, monsters: roomFoes(s.delve, room) };
+    const purse = grudgeIn(s.delve, room)?.debt ?? 0;
+    const breathing = lastOneBreathing(s.delve, fight);
+    set({ delve: spendFavours(settleGrudge(s.delve, room.id), useCombatStore.getState().combat?.favoursCalled ?? []) });
     const isBossRoom = fight.kind === 'boss';
     const isRegularCombat = fight.kind === 'combat' || fight.kind === 'elite' || isBossRoom;
 
@@ -785,7 +794,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
         Array.from({ length: m.count }, () => m.defId),
       );
       const mobGold = rollRoomGoldDrops(getActiveRoller(), monsterDefIds);
-      let goldDrop = roomGold + mobGold;
+      let goldDrop = roomGold + mobGold + purse;
       // Boss intel "walk past" reward: +10% gold from that specific boss.
       if (isBossRoom) {
         const bossDefId = fight.monsters?.[0]?.defId;
@@ -818,6 +827,14 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           queueFirstGearTutorial();
           if (ref.rolled) droppedItems.push(ref);
         }
+      }
+      // Whoever came back for the hero came well armed.
+      const armed = useCharacterStore.getState().character;
+      if (purse > 0 && armed) {
+        const ref = rollItem(getActiveRoller(), { rarity: 'blue', classId: armed.classId, depth: fight.chapter ?? 1 });
+        useCharacterStore.getState().setCharacter({ ...armed, inventory: [...armed.inventory, ref] });
+        queueFirstGearTutorial();
+        droppedItems.push(ref);
       }
       // Healing-draught drop: a rarer side channel beside the gear roll. The
       // rung pool tiers with the run's chapter (the same CONSUMABLE_CHAPTER_GATE
@@ -896,7 +913,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       },
       pendingSpoilsRoom: room,
       delve: cur.delve
-        ? { ...cur.delve, mobsKilled: (cur.delve.mobsKilled ?? 0) + mobsThisRoom }
+        ? { ...cur.delve, mobsKilled: (cur.delve.mobsKilled ?? 0) + mobsThisRoom, survivor: breathing ? { roomId: room.id, defId: breathing } : undefined }
         : cur.delve,
     }));
     useScreenStore.getState().setScreen('spoils');
@@ -1325,6 +1342,46 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     get().advanceRoom();
   },
 
+  answerGrudge: (choice) => {
+    const delve = get().delve;
+    const { character, setCharacter } = useCharacterStore.getState();
+    const room = delve?.rooms[delve.currentRoomIdx];
+    const grudge = delve && room && grudgeIn(delve, room);
+    if (!character || !grudge) return;
+    if (choice === 'fight') {
+      set({ delve: { ...delve, grudgeFaced: room.id } });
+      return;
+    }
+    if (character.goldInPocket < grudge.debt) return;
+    setCharacter({ ...character, goldInPocket: character.goldInPocket - grudge.debt });
+    set({ delve: settleGrudge(delve, room.id) });
+  },
+
+  answerSurvivor: (choice) => {
+    const { delve, pendingSpoilsRoom, lastLoot } = get();
+    if (!delve?.survivor || delve.survivor.choice || !pendingSpoilsRoom || !lastLoot) return;
+    const { defId } = delve.survivor;
+    const chapter = pendingSpoilsRoom.chapter ?? 1;
+    const { character } = useCharacterStore.getState();
+    set({ delve: { ...delve, survivor: { ...delve.survivor, choice } } });
+    if (choice !== 'finish') {
+      const effect = { kind: 'bond' as const, who: survivorBond(defId), as: choice === 'spare' ? ('friend' as const) : ('foe' as const) };
+      set((s) => ({ delve: s.delve && rememberOutcome(s.delve, [effect], chapter) }));
+    }
+    const { gold, xp } = survivorPay(pendingSpoilsRoom);
+    if (choice === 'rob') get().addDelveReward(gold, 0, true);
+    if (choice === 'finish') get().addDelveReward(0, xp, true);
+    const after = useCharacterStore.getState().character;
+    if (!character || !after) return;
+    set({
+      lastLoot: {
+        ...lastLoot,
+        gold: lastLoot.gold + after.goldInPocket - character.goldInPocket,
+        xp: lastLoot.xp + (after.xp ?? 0) - (character.xp ?? 0),
+      },
+    });
+  },
+
   purchaseFromMerchant: (itemId) => {
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
@@ -1335,12 +1392,14 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     } catch {
       return { ok: false, reason: 'Unknown item.' };
     }
-    if (character.goldInPocket < item.cost) {
+    const delve = get().delve;
+    const cost = Math.round(item.cost * priceFactor(delve, delve?.rooms[delve.currentRoomIdx]?.id ?? ''));
+    if (character.goldInPocket < cost) {
       return { ok: false, reason: 'Not enough gold.' };
     }
     charSlice.setCharacter({
       ...character,
-      goldInPocket: character.goldInPocket - item.cost,
+      goldInPocket: character.goldInPocket - cost,
       inventory: [...character.inventory, { itemId }],
     });
     queueFirstGearTutorial();

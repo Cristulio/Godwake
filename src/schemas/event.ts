@@ -46,6 +46,10 @@ export const EventEffectSchema = z.discriminatedUnion('kind', [
     tier: z.union([z.literal('weak-spot'), z.literal('battle-plan')]),
   }),
   z.object({ kind: z.literal('mark_bold_approach'), bossDefId: z.string() }),
+  /** Somebody will remember this: a favour to call in, or a grudge that waits further on. See `content/bonds`. */
+  z.object({ kind: z.literal('bond'), who: z.string(), as: z.enum(['friend', 'foe']) }),
+  /** Word gets around: the next merchants charge `percent` more, or less when it's negative. */
+  z.object({ kind: z.literal('shop_prices'), percent: z.number().int() }),
 ]);
 export type EventEffect = z.infer<typeof EventEffectSchema>;
 
@@ -110,6 +114,8 @@ export const EventTemplateSchema = z.object({
   /** Last chapter this can turn up in, for events tied to a place. Unset = anywhere from `minChapter` on. */
   maxChapter: z.number().int().positive().optional(),
   eventType: EventTypeSchema.default('omen'),
+  /** Only happens to a run that made this friend or enemy, in place of the event a room would have had. */
+  sequelTo: z.object({ who: z.string().optional(), as: z.enum(['friend', 'foe']) }).optional(),
   choices: z.array(EventChoiceSchema).min(2).max(4),
 });
 export type EventTemplate = z.infer<typeof EventTemplateSchema>;

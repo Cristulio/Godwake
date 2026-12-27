@@ -12,6 +12,7 @@ import { PIXEL } from './battlefieldLayout';
 import { FloatingDamage, resolveSpriteFloat, attackAimedAt, isBatchedMultiattack, type FloatingDamageItem, type FloatSelf } from './FloatingDamage';
 import { MirrorImages } from './SpellEffect';
 import { IntentBadge } from './IntentBadge';
+import { OFF_BALANCE_MULT } from '../../engine/combat/guard';
 import { Icon } from '../ui/Icon';
 import { Tip } from '../ui/Tip';
 import { useT } from '../../i18n/useT';
@@ -516,6 +517,11 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
 
       {!dead && (
         <span className="cast-overhead" style={{ bottom: Math.min(height + lift, 262) + 4 }}>
+          {props.kind === 'monster' && props.instance.offBalance && (
+            <Tip className="cast-open" content={t('combat.offBalance.tip')}>
+              {t('combat.offBalance.chip')} ×{OFF_BALANCE_MULT}
+            </Tip>
+          )}
           {intent && (
             <IntentBadge intent={intent} monsterId={props.kind === 'monster' ? props.instance.defId : undefined} />
           )}

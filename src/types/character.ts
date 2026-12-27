@@ -472,6 +472,11 @@ export interface Character {
    */
   patientDefenseActive?: boolean;
   /**
+   * Guard, the move every class has: blows do half damage until the hero's next
+   * turn. Set by guard(), cleared when that turn starts and on combat start.
+   */
+  guarding?: boolean;
+  /**
    * Monk Stunning Strike stance. Set when the monk arms a staggering blow with
    * Ki: the next unarmed hit forces a CON save or the target is staggered (loses
    * its next turn) — resolved and cleared on the connecting hit in playerAttack.
