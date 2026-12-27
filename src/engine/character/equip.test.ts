@@ -8,6 +8,7 @@ import {
   canEquipToSlot,
   canEquip,
   equipDenialReason,
+  equippedInventoryIndices,
   isWeaponProficient,
   weaponStatRequirement,
 } from './equip';
@@ -434,5 +435,54 @@ describe('two ring slots', () => {
     expect(computeAC(c)).toBe(baseAc + 1);
     c = equipItem(c, 1);
     expect(computeAC(c)).toBe(baseAc + 2);
+  });
+});
+
+describe('one item, one slot', () => {
+  const withBag = (inventory: Character['inventory'], patch: Partial<Character> = {}): Character => ({
+    ...baseChar(),
+    inventory,
+    equipped: { mainHand: null, offHand: null, armor: null },
+    ...patch,
+  });
+  const reloaded = (c: Character): Character => JSON.parse(JSON.stringify(c));
+
+  it('moves a worn ring to the other band instead of wearing it twice', () => {
+    for (const load of [(c: Character) => c, reloaded]) {
+      const worn = load(equipItem(withBag([{ itemId: 'iron-ring' }]), 0));
+      const moved = equipItemToSlot(worn, 0, 'ring2');
+      expect(moved.equipped.ring1 ?? null).toBeNull();
+      expect(moved.equipped.ring2?.itemId).toBe('iron-ring');
+      const again = equipItem(worn, 0);
+      expect([again.equipped.ring1, again.equipped.ring2].filter(Boolean)).toHaveLength(1);
+    }
+  });
+
+  it('never holds one blade in both hands', () => {
+    const ranger = createCharacter({
+      id: 'r', name: 'R', raceId: 'human', classId: 'ranger',
+      baseAbilityScores: { str: 14, dex: 15, con: 13, int: 8, wis: 12, cha: 10 },
+    });
+    const dual = { ...ranger, level: 3, subclassId: 'blade-dancer', inventory: [{ itemId: 'shortsword' }], equipped: { mainHand: null, offHand: null, armor: null } };
+    const armed = equipItem(dual, 0);
+    expect(armed.equipped.mainHand?.itemId).toBe('shortsword');
+    for (const next of [equipItem(armed, 0), equipItemToSlot(armed, 0, 'offHand')]) {
+      expect([next.equipped.mainHand, next.equipped.offHand].filter(Boolean)).toHaveLength(1);
+    }
+  });
+
+  it('after a reload still knows which of two swords is the worn one', () => {
+    const fine = { itemId: 'longsword', rolled: { baseId: 'longsword', rarity: 'blue' as const, affixes: [], enhancement: 2, name: 'Fine' } };
+    const c = reloaded(equipItem(withBag([{ itemId: 'longsword' }, fine]), 1));
+    expect([...equippedInventoryIndices(c)]).toEqual([1]);
+  });
+
+  it('counts two rings of a kind as two', () => {
+    const bag = [{ itemId: 'iron-ring' }, { itemId: 'iron-ring' }, { itemId: 'iron-ring' }];
+    const c = equipItem(equipItem(withBag(bag), 1), 0);
+    expect([...equippedInventoryIndices(c)].sort()).toEqual([0, 1]);
+    expect(equippedInventoryIndices(reloaded(c)).size).toBe(2);
+    const mixed = { ...c, equipped: { ...c.equipped, ring1: { itemId: 'iron-ring' }, ring2: bag[0] } };
+    expect(equippedInventoryIndices(mixed).size).toBe(2);
   });
 });

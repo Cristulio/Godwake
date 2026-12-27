@@ -16,7 +16,7 @@ import { getClass, listClasses } from '../content/classes';
 import type { RelicSlot } from '../content/legendaries';
 import type { ItemRef } from '../schemas/item';
 import { type UnlockedUpgrades } from '../engine/character/upgrades';
-import { type EquipSlot } from '../engine/character/equip';
+import { wornBagEntries, type EquipSlot } from '../engine/character/equip';
 import { useCharacterStore } from './characterStore';
 import { NOTHING_CARRIED, useDelveStore, type LootSummary } from './delveStore';
 import { useCombatStore } from './combatStore';
@@ -437,12 +437,22 @@ function isLoadableState(state: unknown): boolean {
   );
 }
 
+/** JSON splits a worn item from its bag entry: make them one object again. */
+function wearFromBag(character: Character): Character {
+  const equipped = { ...character.equipped };
+  for (const [slot, idx] of wornBagEntries(character)) {
+    const entry = character.inventory[idx];
+    if (JSON.stringify(entry) === JSON.stringify(equipped[slot])) equipped[slot] = entry;
+  }
+  return { ...character, equipped };
+}
+
 /** Apply a (post-migration) snapshot to the focused stores. */
 function scatterSnapshot(s: PersistedSnapshot) {
   // Settings/audio stores have their own persistence and are not touched by
   // slot loads.
   useCharacterStore.setState({
-    character: s.character ?? null,
+    character: s.character ? wearFromBag(s.character) : null,
     saveSeed: s.saveSeed ?? null,
   });
   // High-water chapter mark, deriving from the legacy chapter1Cleared boolean
@@ -1045,12 +1055,10 @@ export const useGameStore = create<GameState>()(
         loadFromSlot: (slot) => {
           const wrapper = readSlotWrapper(slot);
           if (!wrapper) return { ok: false, reason: 'Empty slot.' };
-          // Migrate older slot wrappers in flight so a slot saved on a prior
-          // build loads cleanly on the new build.
-          const migrated =
-            (wrapper.version ?? 1) < SAVE_VERSION
-              ? (migrateV1ToV2({ ...wrapper.state } as unknown as Record<string, unknown>) as unknown as PersistedSnapshot)
-              : wrapper.state;
+          // Always migrate: a build can drop content without raising the version.
+          const migrated = migrateV1ToV2({
+            ...wrapper.state,
+          } as unknown as Record<string, unknown>) as unknown as PersistedSnapshot;
           scatterSnapshot(migrated);
           // A save quit-to-title persists screen='title' — restoring it verbatim
           // makes Continue a visible no-op (owner-hit, 2026-06-12). A loaded soul

@@ -443,7 +443,7 @@ export function equipItem(character: Character, inventoryIdx: number): Character
   const slot = slotForItem(ref.itemId);
   if (!slot) return character;
 
-  const equipped: EquipmentSlots = { ...character.equipped };
+  const equipped = withoutWorn(character, inventoryIdx);
 
   // Dual-wielder tap routing: a qualifying off-hand weapon fills an EMPTY
   // off-hand when the main hand already holds a weapon — the natural second
@@ -537,7 +537,7 @@ export function equipItemToSlot(
     if (req && (effectiveAbilityScores(character)[req.ability] ?? 0) < req.value) {
       return character;
     }
-    const equipped: EquipmentSlots = { ...character.equipped };
+    const equipped = withoutWorn(character, inventoryIdx);
     // A two-handed main-hand normally yields the second hand to the off-hand
     // weapon — except a barbarian Twin Fury seating a two-handed off-hand keeps
     // its two-handed main (two great weapons, one per fist).
@@ -550,33 +550,48 @@ export function equipItemToSlot(
     return { ...character, equipped };
   }
 
-  const equipped: EquipmentSlots = { ...character.equipped, [targetSlot]: ref };
+  const equipped = { ...withoutWorn(character, inventoryIdx), [targetSlot]: ref };
   return { ...character, equipped };
 }
 
 /**
- * The set of inventory indices that are currently equipped. Object identity
- * between an equipped slot and its inventory entry breaks across a JSON
- * persist/rehydrate (a reload) AND for the starting kit (slots are separate
- * literals from the bag), so resolution falls back to matching `itemId` —
- * each slot claims a distinct unclaimed entry. This is the authoritative
- * "is this bag item worn" check for the inventory UI and the sell guard;
- * an identity-only test would let a worn item be sold after a reload.
+ * Which bag entry each worn slot holds. A slot and its entry are one object after
+ * equipping, but two after a reload and in the starting kit, so what is left is
+ * matched by equal roll, then by item id. Each slot claims an entry of its own.
  */
-export function equippedInventoryIndices(character: Character): Set<number> {
-  const indices = new Set<number>();
-  for (const slot of EQUIP_SLOTS) {
-    const ref = character.equipped[slot];
-    if (!ref) continue;
-    let idx = character.inventory.indexOf(ref);
-    if (idx === -1) {
-      idx = character.inventory.findIndex(
-        (inv, i) => !indices.has(i) && inv.itemId === ref.itemId,
-      );
+export function wornBagEntries(character: Character): Map<EquipSlot, number> {
+  const entries = new Map<EquipSlot, number>();
+  const claimed = new Set<number>();
+  const sameEntry: ((a: ItemRef, b: ItemRef) => boolean)[] = [
+    (a, b) => a === b,
+    (a, b) => a.itemId === b.itemId && JSON.stringify(a) === JSON.stringify(b),
+    (a, b) => a.itemId === b.itemId,
+  ];
+  for (const same of sameEntry) {
+    for (const slot of EQUIP_SLOTS) {
+      const ref = character.equipped[slot];
+      if (!ref || entries.has(slot)) continue;
+      const idx = character.inventory.findIndex((entry, i) => !claimed.has(i) && same(entry, ref));
+      if (idx === -1) continue;
+      entries.set(slot, idx);
+      claimed.add(idx);
     }
-    if (idx !== -1) indices.add(idx);
   }
-  return indices;
+  return entries;
+}
+
+/** The bag entries that are worn. The inventory screen and the sell guard ask this. */
+export function equippedInventoryIndices(character: Character): Set<number> {
+  return new Set(wornBagEntries(character).values());
+}
+
+/** The hero with one bag entry taken off, so that wearing it again moves it. */
+function withoutWorn(character: Character, inventoryIdx: number): EquipmentSlots {
+  const equipped: EquipmentSlots = { ...character.equipped };
+  for (const [slot, idx] of wornBagEntries(character)) {
+    if (idx === inventoryIdx) equipped[slot] = null;
+  }
+  return equipped;
 }
 
 /** Clear a single equipment slot. The item stays in inventory. */

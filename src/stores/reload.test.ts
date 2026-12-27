@@ -113,6 +113,33 @@ describe('closing the page in the middle of a run', () => {
   });
 });
 
+describe('a save that names things the game no longer has', () => {
+  it('loads without them, in the bag as on the body', () => {
+    const lost = { itemId: 'longsword', rolled: { baseId: 'longsword', rarity: 'green' as const, affixes: ['gone-affix'], enhancement: 0, name: 'Old' } };
+    useCharacterStore.setState({
+      character: {
+        ...hero(),
+        inventory: [...hero().inventory, lost, { itemId: 'gone-item' }],
+        equipped: { ...hero().equipped, mainHand: lost, helm: { itemId: 'gone-item' } },
+        campBoons: ['gone-boon'],
+      },
+    });
+    reload();
+    expect(hero().inventory.at(-1)?.rolled?.affixes).toEqual([]);
+    expect(hero().inventory.some((r) => r.itemId === 'gone-item')).toBe(false);
+    expect(hero().equipped.mainHand?.rolled?.affixes).toEqual([]);
+    expect(hero().equipped.helm).toBeNull();
+    expect(hero().campBoons).toEqual([]);
+  });
+
+  it('wears the very entry of the bag it wore before', () => {
+    reload();
+    const { inventory, equipped } = hero();
+    expect(inventory).toContain(equipped.mainHand);
+    expect(inventory).toContain(equipped.armor);
+  });
+});
+
 describe('a button pressed twice', () => {
   it('takes the spoils of one room, not two', () => {
     winRoom('combat');
@@ -128,6 +155,24 @@ describe('a button pressed twice', () => {
     run().resolveRoomVictory(delve.rooms[delve.currentRoomIdx]);
     expect(hero().goldInPocket).toBe(goldInPocket);
     expect(hero().xp).toBe(xp);
+  });
+
+  it('pays the toll of an elite once, and only at an elite', () => {
+    const delve = createGodwakeDelve(1);
+    const at = (kind: string) => {
+      const idx = delve.rooms.findIndex((r) => r.kind === kind);
+      useDelveStore.setState({ delve: { ...delve, currentRoomIdx: idx, currentRoomId: delve.rooms[idx].id, phase: 'in-room' } });
+      useCharacterStore.setState({ character: { ...hero(), xp: 0, goldInPocket: 0 } });
+    };
+    at('combat');
+    run().pickEliteChoice('gold');
+    expect(hero().goldInPocket).toBe(0);
+    at('elite');
+    run().pickEliteChoice('gold');
+    const { goldInPocket, hp } = hero();
+    expect(goldInPocket).toBeGreaterThan(0);
+    run().pickEliteChoice('gold');
+    expect(hero()).toMatchObject({ goldInPocket, hp });
   });
 
   it('pays a death once', () => {

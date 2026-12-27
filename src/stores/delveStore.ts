@@ -638,7 +638,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
 
   advanceRoom: () =>
     set((s) => {
-      if (!s.delve) return s;
+      if (s.delve?.phase !== 'in-room') return s;
       const d = s.delve;
       const cur = d.rooms[d.currentRoomIdx];
       useCombatStore.getState().setCombat(null);
@@ -1284,7 +1284,9 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
 
   pickEliteChoice: (choice) => {
     const s = get();
-    if (!s.delve || s.delve.eliteEngaged) return;
+    if (s.delve?.phase !== 'in-room' || s.delve.eliteEngaged) return;
+    const room = s.delve.rooms[s.delve.currentRoomIdx];
+    if (room.kind !== 'elite') return;
     if (choice === 'fight') {
       // Engage: the DelveScreen spawn-on-enter effect builds the encounter once
       // this flips. A win rolls the elite-only legendary drop in resolveRoomVictory.
@@ -1295,8 +1297,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // shouldn't pay like winning), then a parting blow (30% of max HP, cannot
     // kill). No fight, no XP, no loot, no relic. Keep the fraction + blow in sync
     // with EliteRoom's displayed numbers.
-    const room = s.delve.rooms[s.delve.currentRoomIdx];
-    const bounty = Math.round((room?.goldReward ?? 0) * 0.5);
+    const bounty = Math.round((room.goldReward ?? 0) * 0.5);
     if (bounty > 0) get().addDelveReward(bounty, 0);
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
