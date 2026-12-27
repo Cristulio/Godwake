@@ -41,12 +41,14 @@ export function EndingScreen() {
   const last = idx === story.length - 1;
   const choosing = throne && !chosen && last;
 
+  // Walking away is the one place where the score's theme comes home. Taking the seat starts the wheel again.
+  const music = chosen === 'mortal' ? 'ending_theme' : chosen === 'ascend' ? 'title_theme' : 'victory_theme';
   useEffect(() => {
-    playMusic('victory_theme');
+    playMusic(music);
     return () => {
       stopMusic();
     };
-  }, []);
+  }, [music]);
 
   function choose(id: keyof typeof FINALES) {
     setChosen(id);

@@ -7,6 +7,7 @@ import { FeedbackModal } from './components/ui/FeedbackModal';
 import { FirstRunModal } from './components/ui/FirstRunModal';
 import { useSettingsStore } from './stores/settingsStore';
 import { useCombatAudio } from './hooks/useCombatAudio';
+import { useScreenMusic } from './hooks/useScreenMusic';
 import { useT } from './i18n/useT';
 
 // Lazy-load screens that aren't on the critical path. Cuts the initial bundle
@@ -102,6 +103,11 @@ function ScreenFallback() {
       <p className="section-title animate-pulse">{t('ui.loading')}</p>
     </div>
   );
+}
+
+function ScreenMusic() {
+  useScreenMusic();
+  return null;
 }
 
 function App() {
@@ -209,6 +215,8 @@ function App() {
         <div key={screen} className="animate-scene-in">
           {content}
         </div>
+        {/* In here with the screens: while the next one loads, the last one is still up and hasn't stopped its music yet. */}
+        <ScreenMusic />
       </Suspense>
       {taunt && (
         <Suspense fallback={null}>
