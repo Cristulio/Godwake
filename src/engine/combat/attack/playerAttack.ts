@@ -517,7 +517,7 @@ function resolveSwing(
   // brake on Twin Fury. Every other swing crits on its range as usual.
   let crit =
     !offHandIsTwoHanded &&
-    (mortalStrikeOpener || critRange(nextCharacter).includes(toHit.rolls[0]));
+    (mortalStrikeOpener || critRange(nextCharacter, affixMods).includes(toHit.rolls[0]));
   let hit = crit || (toHit.total >= ac && !toHit.natural1);
 
   const logEntries: CombatLogEntry[] = [];
@@ -563,7 +563,7 @@ function resolveSwing(
       if (source === 'encounter') usedEncounterReroll = 1;
       else usedDelveReroll = 1;
       toHit = roller.d20(advantage, attackBonus);
-      crit = !offHandIsTwoHanded && critRange(nextCharacter).includes(toHit.rolls[0]);
+      crit = !offHandIsTwoHanded && critRange(nextCharacter, affixMods).includes(toHit.rolls[0]);
       hit = crit || (toHit.total >= ac && !toHit.natural1);
       const sourceLabel = source === 'encounter' ? "Tyche's Coin" : "Tyche's Eye";
       logEntries.push({

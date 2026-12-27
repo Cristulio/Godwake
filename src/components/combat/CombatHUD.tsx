@@ -7,6 +7,7 @@ import type { CombatState } from '../../types/combat';
 import type { ConditionName } from '../../types/conditions';
 import { computeAC, critRange, characterHasMechanic } from '../../engine/character/derived';
 import { effectiveAC, AC_SOFTCAP } from '../../engine/character/effectiveAC';
+import { swingAffixMods } from '../../engine/items/affixMods';
 import { casterSpellSlots, rogueCunningActionMax } from '../../engine/character/actions';
 import {
   martialFlavor,
@@ -158,7 +159,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
   const { tc } = useT();
   const { classId, resources } = character;
   const ac = computeAC(character);
-  const critBand = critRange(character);
+  const critBand = critRange(character, swingAffixMods(character, 'mainHand'));
   const isRogue = classId === 'rogue';
 
   const martial = martialFlavor(character);
