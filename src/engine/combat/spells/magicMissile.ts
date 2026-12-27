@@ -1,7 +1,7 @@
 import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
-import { getSpell } from '../../../content/spells';
 import { enhancementOf } from '../../items/affixMods';
+import { getSpell } from '../../../content/spells';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
 import {
