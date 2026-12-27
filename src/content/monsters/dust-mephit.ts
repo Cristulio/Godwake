@@ -14,11 +14,14 @@ export const DUST_MEPHIT: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Claws',
+      name: 'Dive',
       attackBonus: 4,
-      damage: '1d6',
+      damage: '2d4+3',
       damageType: 'slashing',
       reach: 5,
+      telegraph: {
+        chargeText: 'The mephit flaps up to the ceiling and aims at you. It dives next turn.',
+      },
     },
   ],
   immunities: ['poison'],

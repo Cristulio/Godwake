@@ -6,8 +6,8 @@ import { appendLog } from './log';
 import { combatResult, patchActionEconomy, type CombatActionResult } from './types';
 import { attachCombatVfx } from './vfx';
 
-/** What a foe off balance takes on top of every hit. */
-export const OFF_BALANCE_BONUS = 0.5;
+/** What a foe off balance takes from every hit, next to the usual. */
+export const OFF_BALANCE_MULT = 2;
 
 export function canGuard(state: CombatState, character: Readonly<Character>): boolean {
   return (

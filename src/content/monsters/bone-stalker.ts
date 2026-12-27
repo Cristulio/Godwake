@@ -14,11 +14,14 @@ export const BONE_STALKER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Crushing Jaws',
+      name: 'Pounce',
       attackBonus: 5,
-      damage: '1d10+3',
+      damage: '2d6+7',
       damageType: 'bludgeoning',
       reach: 5,
+      telegraph: {
+        chargeText: 'The bone stalker crouches, and its wires creak. It jumps next turn.',
+      },
     },
   ],
   vulnerabilities: ['bludgeoning'],

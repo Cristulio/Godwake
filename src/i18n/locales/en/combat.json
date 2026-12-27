@@ -251,7 +251,7 @@
     "telegraphCharge": "{name} starts charging {action}. It lands next turn.",
     "chargedUnleash": "{name} unleashes {action}!",
     "chargeCollapse": "{name} loses focus and {action} fizzles out.",
-    "offBalance": "{name} is off balance and takes {pct}% more damage until your next turn ends.",
+    "offBalance": "{name} is off balance and takes double damage until your next turn ends.",
     "offBalanceHit": "Off balance: {from} becomes {to}.",
     "theEnemy": "The enemy",
     "knockedDown": "{name} is on the ground and loses the turn.",
@@ -491,7 +491,7 @@
   },
   "offBalance": {
     "chip": "Off balance",
-    "tip": "Takes {pct}% more damage from you until your turn ends."
+    "tip": "Takes double damage from you until your turn ends."
   },
   "coach": {
     "attack": "Press Attack.",
@@ -613,7 +613,7 @@
     "layOnHands": "Heal yourself from a pool of {n} HP. It refills every fight.",
     "divineSmite": "Your next hit adds radiant damage and spends your lowest spell slot.",
     "attack": "{weapon}, {dice} {type}. Pick an enemy.",
-    "guard": "Every blow does half damage until your next turn. Guard a charged blow and that enemy takes {pct}% more damage from you on your next turn.",
+    "guard": "Every blow does half damage until your next turn. Guard a charged blow and that enemy takes double damage from you on your next turn.",
     "bareHands": "Your fists. Pick an enemy."
   },
   "songs": {

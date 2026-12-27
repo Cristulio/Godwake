@@ -12,7 +12,7 @@ import { characterBlessingMods } from '../../character/blessings';
 import { characterHasMechanic } from '../../character/derived';
 import { getMonster } from '../../../content/monsters';
 import { playSfx } from '../../audio';
-import { OFF_BALANCE_BONUS } from '../guard';
+import { OFF_BALANCE_MULT } from '../guard';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchDelveBudgets, patchHp } from '../types';
 import { useMetaStore } from '../../../stores/metaStore';
@@ -163,7 +163,7 @@ export function applyDamage(
       }
     }
     // Its charged blow met the hero's guard: this is the opening that buys.
-    const opening = mc.instance.offBalance ? Math.floor(effectiveAmount * OFF_BALANCE_BONUS) : 0;
+    const opening = mc.instance.offBalance ? effectiveAmount * (OFF_BALANCE_MULT - 1) : 0;
     if (opening > 0) {
       const from = effectiveAmount;
       effectiveAmount += opening;

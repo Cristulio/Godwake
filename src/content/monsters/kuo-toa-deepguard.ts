@@ -17,9 +17,13 @@ export const KUO_TOA_DEEPGUARD: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Harpoon',
       attackBonus: 12,
-      damage: '2d8+7',
+      damage: '3d8+18',
       damageType: 'piercing',
       reach: 10,
+      telegraph: {
+        chargeText:
+          'The deepguard plants its feet and pulls the harpoon back. It throws next turn.',
+      },
     },
     {
       kind: 'debuff',

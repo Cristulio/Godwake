@@ -62,7 +62,6 @@ import {
   patchResources,
   type CombatActionResult,
 } from '../types';
-import { OFF_BALANCE_BONUS } from '../guard';
 import { appendLog } from '../log';
 import { applyDamage, evaluateCombatEnd, nextLogId, silentGuard } from './damage';
 import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
@@ -302,7 +301,7 @@ function loseBalance(state: CombatState, attackerId: string): CombatState {
     {
       id: nextLogId(state),
       kind: 'system',
-      text: t('combat.log.offBalance', { name: inst.displayName, pct: OFF_BALANCE_BONUS * 100 }),
+      text: t('combat.log.offBalance', { name: inst.displayName }),
     },
   );
 }

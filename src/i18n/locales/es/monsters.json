@@ -61,8 +61,9 @@
     "name": "Mefit de polvo",
     "flavorText": "Una plaga con alas, hecha de polvo. El laboratorio del mago está lleno, y barrer nunca sirvió de nada.",
     "actions": {
-      "Claws": {
-        "name": "Garras"
+      "Dive": {
+        "name": "Picado",
+        "charge": "El mefit sube hasta el techo y te apunta. Baja en picado en el próximo turno."
       }
     }
   },
@@ -71,7 +72,8 @@
     "flavorText": "Una armadura sin nadie adentro. El mago tiene docenas cuidando sus bóvedas, porque una armadura vacía no roba.",
     "actions": {
       "Iron Slam": {
-        "name": "Golpe de hierro"
+        "name": "Golpe de hierro",
+        "charge": "La armadura levanta los dos puños por encima del yelmo. Caen en el próximo turno."
       }
     }
   },
@@ -79,8 +81,9 @@
     "name": "Bruto osgo",
     "flavorText": "Una pared de pelo con un garrote de púas. Los duergar le dieron las celdas porque nunca pregunta qué hay adentro.",
     "actions": {
-      "Spiked Club": {
-        "name": "Garrote de púas"
+      "Big Swing": {
+        "name": "Garrotazo",
+        "charge": "El osgo echa el garrote todo lo atrás que puede. Cae en el próximo turno."
       }
     }
   },
@@ -191,8 +194,9 @@
     "name": "Capitán bandido",
     "flavorText": "Roba en los caminos y deja buena propina en la taberna. Cuida más el estoque que a su gente.",
     "actions": {
-      "Rapier": {
-        "name": "Estoque"
+      "Long Lunge": {
+        "name": "Estocada a fondo",
+        "charge": "El capitán te saluda y echa el brazo atrás. La estocada llega en el próximo turno."
       }
     }
   },
@@ -212,8 +216,9 @@
     "name": "Acechador de hueso",
     "flavorText": "El esqueleto de un perro que alguien ató con alambre y mandó a cazar. Ya no tiene olfato: te busca por los latidos.",
     "actions": {
-      "Crushing Jaws": {
-        "name": "Mandíbula trituradora"
+      "Pounce": {
+        "name": "Salto",
+        "charge": "El acechador se agacha y le crujen los alambres. Salta en el próximo turno."
       }
     }
   },
@@ -222,7 +227,8 @@
     "flavorText": "Un sabueso negro que no respira. La Corte Velada los cría, y nadie dura un año limpiando las perreras.",
     "actions": {
       "Lunging Bite": {
-        "name": "Mordida al salto"
+        "name": "Mordida al salto",
+        "charge": "El sabueso se pega al suelo con las cuatro patas dobladas. Se lanza en el próximo turno."
       }
     }
   },
@@ -231,7 +237,8 @@
     "flavorText": "La celda le quitó todo menos un hechizo. Le lanza proyectiles mágicos a las paredes, a las ratas y a ti, y casi nunca falla.",
     "actions": {
       "Magic Missile": {
-        "name": "Proyectil mágico"
+        "name": "Proyectil mágico",
+        "charge": "El mago cuenta los proyectiles que le flotan alrededor de la cabeza. Los suelta en el próximo turno."
       }
     }
   },
@@ -240,7 +247,8 @@
     "flavorText": "La Corte Velada le cosió huesos de más a un muerto para ver qué pasaba. Tiene la boca cosida, así que no pudo quejarse.",
     "actions": {
       "Stitched Claw": {
-        "name": "Garra cosida"
+        "name": "Garra cosida",
+        "charge": "El muerto echa el brazo atrás hasta que se le saltan las costuras. Golpea en el próximo turno."
       }
     }
   },
@@ -313,7 +321,8 @@
     "flavorText": "Moja cada virote en veneno, lo deja secar y lo vuelve a mojar. Si le preguntas, te lo explica mientras te ahogas.",
     "actions": {
       "Venomed Bolt": {
-        "name": "Virote envenenado"
+        "name": "Virote envenenado",
+        "charge": "El ballestero se arrodilla y apunta con calma. Dispara en el próximo turno."
       }
     }
   },
@@ -333,8 +342,9 @@
       "Binding Web": {
         "name": "Telaraña"
       },
-      "Long Spear": {
-        "name": "Lanza larga"
+      "Spear Drop": {
+        "name": "Caída con lanza",
+        "charge": "La drider trepa hacia lo oscuro con la lanza hacia abajo. Te cae encima en el próximo turno."
       }
     }
   },
@@ -605,7 +615,8 @@
         "name": "Himno del despertar"
       },
       "Hymn Fire": {
-        "name": "Fuego del himno"
+        "name": "Fuego del himno",
+        "charge": "El ángel toma aire para la última estrofa y se le enciende la garganta. Canta en el próximo turno."
       }
     }
   },
@@ -638,7 +649,8 @@
     "flavorText": "Los peregrinos lo mataron cientos de veces, y siempre les da las gracias. Con menos de media vida, sus heridas empiezan a cerrarse.",
     "actions": {
       "Penitent's Flail": {
-        "name": "Mayal"
+        "name": "Mayal",
+        "charge": "El penitente gira el mayal cada vez más rápido y te da las gracias por adelantado. Cae en el próximo turno."
       },
       "Reknit": {
         "name": "Recoserse"
@@ -850,7 +862,8 @@
     "flavorText": "Una de tus vidas pasadas, enviada por el Telar para llevarte de vuelta. Se cura con el calor que te quita.",
     "actions": {
       "Cold Grasp": {
-        "name": "Agarre frío"
+        "name": "Agarre frío",
+        "charge": "El aparecido estira la mano y tu aliento se vuelve escarcha. Te agarra en el próximo turno."
       }
     }
   },
@@ -886,7 +899,8 @@
         "name": "Peso de tus vidas"
       },
       "Echoing Blow": {
-        "name": "Golpe con eco"
+        "name": "Golpe con eco",
+        "charge": "El fantasma repite tu último golpe, despacio, hasta que le sale. Te lo da en el próximo turno."
       }
     }
   },
@@ -957,7 +971,8 @@
     "flavorText": "Hojas sueltas que aprendieron a volar en la oscuridad. Cortan como cualquier papel, y se beben lo que sale.",
     "actions": {
       "Paper Swarm": {
-        "name": "Enjambre de papel"
+        "name": "Enjambre de papel",
+        "charge": "Las hojas se ponen de canto y todas te apuntan. Vuelan en el próximo turno."
       }
     }
   },
@@ -981,7 +996,8 @@
         "name": "Devolver al estante"
       },
       "Book Chain": {
-        "name": "Cadena de libros"
+        "name": "Cadena de libros",
+        "charge": "El archivista engancha su libro más pesado en la cadena y empieza a girarla. Cae en el próximo turno."
       }
     }
   },
@@ -1063,7 +1079,8 @@
     "flavorText": "Un perro del ejército que sigue rondando una columna quemada hace años. Devuelve a los rezagados a la fila, y cree que eres uno.",
     "actions": {
       "Burning Lunge": {
-        "name": "Embestida ardiente"
+        "name": "Embestida ardiente",
+        "charge": "El sabueso da la vuelta por detrás y se le avivan las brasas. Se lanza en el próximo turno."
       }
     }
   },
@@ -1096,7 +1113,8 @@
     "flavorText": "Un soldado que se ahogó con el humo y se volvió humo. Se te mete por la garganta y se cura con el aire que te roba.",
     "actions": {
       "Smother": {
-        "name": "Asfixiar"
+        "name": "Asfixiar",
+        "charge": "El humo se abre hasta rodearte. Se cierra en el próximo turno."
       }
     }
   },
@@ -1169,7 +1187,8 @@
     "flavorText": "Tu reflejo, con tu postura y tu arma. Conoce tus trucos porque los practicaste frente a él.",
     "actions": {
       "Your Own Strike": {
-        "name": "Tu propio golpe"
+        "name": "Tu propio golpe",
+        "charge": "Tu reflejo se pone en tu postura y espera a que parpadees. Golpea en el próximo turno."
       }
     }
   },
@@ -1202,7 +1221,8 @@
     "flavorText": "Fue la cara más admirada de la corte. Abraza a todo el que entra, y después solo uno de los dos se siente mejor.",
     "actions": {
       "Draining Hug": {
-        "name": "Abrazo que drena"
+        "name": "Abrazo que drena",
+        "charge": "El favorito abre los brazos y camina hacia ti con una sonrisa. El abrazo llega en el próximo turno."
       }
     }
   },
@@ -1279,8 +1299,9 @@
     "name": "Arquera hechizada",
     "flavorText": "La mejor arquera de Tor Maladin, bajo un hechizo. Le quitó la voluntad y le dejó la puntería.",
     "actions": {
-      "Longbow": {
-        "name": "Arco largo"
+      "Aimed Shot": {
+        "name": "Tiro apuntado",
+        "charge": "La arquera tensa el arco del todo y espera. Dispara en el próximo turno."
       }
     }
   },
@@ -1331,7 +1352,8 @@
         "name": "Raíces que atrapan"
       },
       "Crushing Branch": {
-        "name": "Ramazo"
+        "name": "Ramazo",
+        "charge": "El árbol se echa atrás y levanta la rama más gruesa. Cae en el próximo turno."
       }
     }
   },
@@ -1422,7 +1444,8 @@
         "name": "Abrazar el oro"
       },
       "Golden Fist": {
-        "name": "Puño de oro"
+        "name": "Puño de oro",
+        "charge": "El demonio cierra el puño con todas las monedas que le caben. Golpea en el próximo turno."
       }
     }
   },
@@ -1455,7 +1478,8 @@
     "flavorText": "El asesino que llevas en la sangre, suelto por un rato. Cada corte que te hace lo cura.",
     "actions": {
       "Slayer's Claw": {
-        "name": "Garra del Verdugo"
+        "name": "Garra del Verdugo",
+        "charge": "La sombra se mete en la tuya y espera. Sale en el próximo turno."
       }
     }
   },
@@ -1506,8 +1530,9 @@
     "name": "Saqueador de Karthen",
     "flavorText": "Hargan-Vor les prometió a sus mercenarios el saqueo de la ciudad. Este ya eligió tus botas.",
     "actions": {
-      "Greataxe": {
-        "name": "Hacha grande"
+      "Two-Handed Chop": {
+        "name": "Hachazo a dos manos",
+        "charge": "El saqueador se escupe las manos y levanta el hacha. Cae en el próximo turno."
       }
     }
   },
@@ -1540,7 +1565,8 @@
     "flavorText": "Mantiene a los muertos de Karthen encendidos y de pie. Si lo ignoras, pronto habrá dos más en la sala.",
     "actions": {
       "Thrown Coal": {
-        "name": "Brasa arrojada"
+        "name": "Brasa arrojada",
+        "charge": "El chamán mete la mano en el fuego y busca una brasa más grande. La lanza en el próximo turno."
       },
       "Light a Corpse": {
         "name": "Encender un muerto"
@@ -1641,7 +1667,8 @@
     "flavorText": "Los ahogados le pidieron un dios al agua oscura y les tocó Korvazel. Este te tira una red pegajosa y después el arpón.",
     "actions": {
       "Harpoon": {
-        "name": "Arpón"
+        "name": "Arpón",
+        "charge": "El guardia afirma los pies y echa el arpón atrás. Lo lanza en el próximo turno."
       },
       "Sticky Net": {
         "name": "Red pegajosa"
@@ -1653,7 +1680,8 @@
     "flavorText": "Gente de la propia Szendra, convertida en piedra y puesta de estatua. Espera a que pases, te agarra y se endurece.",
     "actions": {
       "Stone Sword": {
-        "name": "Espada de piedra"
+        "name": "Espada de piedra",
+        "charge": "El emboscador vuelve a ser una estatua, con la espada en alto. Se mueve en el próximo turno."
       },
       "Stone Grip": {
         "name": "Agarre de piedra"
@@ -1756,7 +1784,8 @@
     "flavorText": "En esto se convierte un coágulo si nadie limpia las charcas. Bebe de cada herida que te hace.",
     "actions": {
       "Blood Claws": {
-        "name": "Garras de sangre"
+        "name": "Garras de sangre",
+        "charge": "El demonio se pone a cuatro patas y la sangre del suelo corre hacia él. Embiste en el próximo turno."
       }
     }
   },
@@ -1825,7 +1854,8 @@
         "name": "Pavor del foso"
       },
       "Barbed Spear": {
-        "name": "Lanza de púas"
+        "name": "Lanza de púas",
+        "charge": "El diablo estira las alas por primera vez en siglos y despega. Baja en picado en el próximo turno."
       }
     }
   },

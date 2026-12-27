@@ -129,7 +129,11 @@
   },
   "telegraph": {
     "term": "Ataques cargados",
-    "desc": "Algunos enemigos pasan un turno preparando un golpe mucho más fuerte, y lo ves venir. Mátalos antes, quítales el turno o cúbrete."
+    "desc": "Algunos enemigos pasan un turno preparando un golpe mucho más fuerte, y lo ves venir. Mátalos antes, quítales el turno o ponte en guardia."
+  },
+  "guard": {
+    "term": "Guardia",
+    "desc": "Gasta tu acción. Cada golpe hace la mitad de daño hasta tu próximo turno, y el enemigo que descarga un ataque cargado contra tu guardia pierde el equilibrio: recibe el doble de daño en tu próximo turno."
   },
   "elites": {
     "term": "Élites y jefes",

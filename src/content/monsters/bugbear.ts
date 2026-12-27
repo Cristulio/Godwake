@@ -14,11 +14,14 @@ export const BUGBEAR: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Spiked Club',
+      name: 'Big Swing',
       attackBonus: 5,
-      damage: '2d6+3',
+      damage: '3d6+9',
       damageType: 'piercing',
       reach: 5,
+      telegraph: {
+        chargeText: 'The bugbear pulls the club back as far as it goes. It lands next turn.',
+      },
     },
   ],
   flavorText:

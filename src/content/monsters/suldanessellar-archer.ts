@@ -14,11 +14,15 @@ export const SULDANESSELLAR_ARCHER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Longbow',
+      name: 'Aimed Shot',
       attackBonus: 12,
-      damage: '2d8+7',
+      damage: '3d8+18',
       damageType: 'piercing',
       range: [80, 320],
+      telegraph: {
+        chargeText:
+          'The archer draws the bow all the way back and holds it there. She shoots next turn.',
+      },
     },
   ],
   flavorText:

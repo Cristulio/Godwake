@@ -24,9 +24,13 @@ export const HOARDING_FIEND_OF_GREED: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Golden Fist',
       attackBonus: 14,
-      damage: '2d12+8',
+      damage: '3d12+22',
       damageType: 'bludgeoning',
       reach: 10,
+      telegraph: {
+        chargeText:
+          'The fiend closes its fist around all the coins it can hold. It swings next turn.',
+      },
     },
   ],
   flavorText:

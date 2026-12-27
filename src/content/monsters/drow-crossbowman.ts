@@ -16,9 +16,12 @@ export const DROW_CROSSBOWMAN: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Venomed Bolt',
       attackBonus: 8,
-      damage: '2d8+5',
+      damage: '3d8+13',
       damageType: 'poison',
       range: [80, 320],
+      telegraph: {
+        chargeText: 'The crossbowman kneels and takes his time aiming. He shoots next turn.',
+      },
     },
   ],
   resistances: ['poison'],

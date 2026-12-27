@@ -20,7 +20,7 @@ import {
   MARTIAL_DEFENSE_COST,
 } from '../../engine/combat/martialResource';
 import { getItem } from '../../content/items';
-import { canGuard, OFF_BALANCE_BONUS } from '../../engine/combat/guard';
+import { canGuard } from '../../engine/combat/guard';
 import { stunningStrikeKiCost, monkKitActive, ELEMENTAL_BURST_KI_COST } from '../../engine/combat/monk';
 import { bardActiveSongs, bardInspirationLeft, bardKnownSongs } from '../../engine/combat/bard';
 import { isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from '../../engine/combat/paladin';
@@ -550,7 +550,7 @@ export function ActionBar({
         <Tip
           mode="wrap"
           content={
-            <MoveNote label={t('combat.move.guard')} cost="action" text={t('combat.bar.guard', { pct: OFF_BALANCE_BONUS * 100 })} />
+            <MoveNote label={t('combat.move.guard')} cost="action" text={t('combat.bar.guard')} />
           }
         >
           <button

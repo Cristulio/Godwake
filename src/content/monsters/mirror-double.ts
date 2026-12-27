@@ -17,9 +17,13 @@ export const MIRROR_DOUBLE: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Your Own Strike',
       attackBonus: 12,
-      damage: '2d10+7',
+      damage: '3d10+19',
       damageType: 'slashing',
       reach: 5,
+      telegraph: {
+        chargeText:
+          'Your reflection takes your stance and waits for you to blink. It strikes next turn.',
+      },
     },
   ],
   flavorText:

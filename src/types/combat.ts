@@ -133,7 +133,7 @@ export interface MonsterInstance {
    * that haven't been knocked down.
    */
   staggeredTurns?: number;
-  /** Its charged blow met the hero's guard: every hit on it does half again as much until the hero's next turn ends. */
+  /** Its charged blow met the hero's guard: every hit on it does double damage until the hero's next turn ends. */
   offBalance?: boolean;
   /**
    * boss-framework: actions this monster resolves per turn. Seeded from the

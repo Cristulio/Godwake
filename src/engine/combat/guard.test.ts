@@ -87,13 +87,13 @@ describe('Guard', () => {
     expect(foes(after.state)[0].instance.offBalance).toBeUndefined();
   });
 
-  it('a foe off balance takes half again as much for one hero turn', () => {
+  it('a foe off balance takes double for one hero turn', () => {
     const { id, state, character } = chop(1, true);
     const mine = endTurn(state, character);
     const hit = applyDamage(mine.state, id, [{ amount: 9, type: 'slashing' }], mine.character);
-    expect(hit.landed).toBe(13);
-    expect(hit.note).toContain('9 becomes 13');
-    expect(hit.state.damageTraitEvents?.at(-1)).toMatchObject({ trait: 'offBalance', from: 9, to: 13 });
+    expect(hit.landed).toBe(18);
+    expect(hit.note).toContain('9 becomes 18');
+    expect(hit.state.damageTraitEvents?.at(-1)).toMatchObject({ trait: 'offBalance', from: 9, to: 18 });
 
     const later = endTurn(mine.state, mine.character);
     expect(foes(later.state)[0].instance.offBalance).toBeUndefined();
@@ -107,7 +107,7 @@ describe('Guard', () => {
     const b = endTurn(saved.state, saved.character);
     const hit = (m: typeof a) => applyDamage(m.state, live.id, [{ amount: 20, type: 'slashing' }], m.character).landed;
     expect(hit(b)).toBe(hit(a));
-    expect(hit(a)).toBe(30);
+    expect(hit(a)).toBe(40);
     expect(b.character.guarding).toBe(false);
   });
 });

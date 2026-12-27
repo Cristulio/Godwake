@@ -26,9 +26,12 @@ export const DEFILED_TREANT: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Crushing Branch',
       attackBonus: 13,
-      damage: '2d10+7',
+      damage: '3d10+19',
       damageType: 'bludgeoning',
       reach: 10,
+      telegraph: {
+        chargeText: 'The tree leans back and lifts its biggest branch. It comes down next turn.',
+      },
     },
   ],
   flavorText:

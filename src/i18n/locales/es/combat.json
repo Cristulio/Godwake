@@ -251,7 +251,7 @@
     "telegraphCharge": "{name} empieza a cargar {action}. Cae el próximo turno.",
     "chargedUnleash": "¡{name} suelta {action}!",
     "chargeCollapse": "{name} pierde la concentración y {action} se deshace.",
-    "offBalance": "{name} pierde el equilibrio y recibe un {pct}% más de daño hasta que acabe tu próximo turno.",
+    "offBalance": "{name} pierde el equilibrio y recibe el doble de daño hasta que acabe tu próximo turno.",
     "offBalanceHit": "Sin equilibrio: {from} pasa a {to}.",
     "theEnemy": "El enemigo",
     "knockedDown": "{name} está en el suelo y pierde el turno.",
@@ -491,7 +491,7 @@
   },
   "offBalance": {
     "chip": "Sin equilibrio",
-    "tip": "Recibe un {pct}% más de daño tuyo hasta que acabe tu turno."
+    "tip": "Recibe el doble de daño hasta que acabe tu turno."
   },
   "coach": {
     "attack": "Pulsa Atacar.",
@@ -613,7 +613,7 @@
     "layOnHands": "Te curas de una reserva de {n} PG. Se rellena en cada pelea.",
     "divineSmite": "Tu próximo impacto suma daño radiante y gasta tu espacio de conjuro más bajo.",
     "attack": "{weapon}, {dice} de daño {type}. Elige un enemigo.",
-    "guard": "Cada golpe hace la mitad de daño hasta tu próximo turno. Si paras un golpe cargado, ese enemigo recibe un {pct}% más de daño tuyo en tu próximo turno.",
+    "guard": "Cada golpe hace la mitad de daño hasta tu próximo turno. Si paras un golpe cargado, ese enemigo recibe el doble de daño en tu próximo turno.",
     "bareHands": "Tus puños. Elige un enemigo."
   },
   "songs": {

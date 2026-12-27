@@ -4,7 +4,6 @@ import type { MonsterInstance, AttackEvent, SpellEffectEvent, DamageTraitEvent }
 import { computeAC, isWildShaped } from '../../engine/character/derived';
 import { isDragonForm } from '../../engine/combat/shapeChange';
 import { isBearForm } from '../../engine/combat/bearForm';
-import { OFF_BALANCE_BONUS } from '../../engine/combat/guard';
 import { MonsterPortrait } from './MonsterPortrait';
 import { PlayerPortrait } from './PlayerPortrait';
 import { BeastPortrait, beastSpriteId } from './BeastPortrait';
@@ -567,7 +566,7 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
               {props.instance.offBalance && (
                 <Tip
                   className="boss-state-chip boss-state-open"
-                  content={t('combat.offBalance.tip', { pct: OFF_BALANCE_BONUS * 100 })}
+                  content={t('combat.offBalance.tip')}
                 >
                   {t('combat.offBalance.chip')}
                 </Tip>

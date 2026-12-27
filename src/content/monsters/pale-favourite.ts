@@ -17,10 +17,14 @@ export const PALE_FAVOURITE: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Draining Hug',
       attackBonus: 12,
-      damage: '2d12+7',
+      damage: '3d12+20',
       damageType: 'psychic',
       reach: 5,
       lifeDrain: 0.5,
+      telegraph: {
+        chargeText:
+          'The favourite opens its arms and walks toward you, smiling. The hug comes next turn.',
+      },
     },
   ],
   flavorText:
