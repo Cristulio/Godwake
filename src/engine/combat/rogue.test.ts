@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -352,7 +353,7 @@ describe('Rogue — Uncanny Dodge', () => {
     expect(rogue.hp.current).toBe(hpBefore - 3);
     expect(rogue.actionEconomy.reactionUsed).toBe(true);
     const log = state.log.find((l) => l.text.includes('Uncanny Dodge'));
-    expect(log?.text).toContain('damage halved (7 → 3)');
+    expect(log?.text).toMatch(logLine('uncannyDodge', { from: 7, to: 3 }));
   });
 
   it('second hit in the same round takes full damage', () => {
@@ -498,13 +499,13 @@ describe('Rogue — Nimble Dodge', () => {
   }
 
   function nimbleNote(state: CombatState) {
-    return state.log.find((l) => l.text.includes('disadvantage — nimble dodge'));
+    return state.log.find((l) => logLine('disNimble').test(l.text));
   }
 
   it('imposes disadvantage and spends the reaction at L1', () => {
     const res = goblinAttacks(makeRogue({ level: 1 }));
     expect(nimbleNote(res.state)).toBeDefined();
-    expect(res.state.log.find((l) => l.text.includes('twists low'))).toBeDefined();
+    expect(res.state.log.find((l) => logLine('nimbleTwist').test(l.text))).toBeDefined();
     expect(res.character.actionEconomy.reactionUsed).toBe(true);
   });
 
@@ -562,7 +563,7 @@ describe('Rogue — Nimble Dodge', () => {
       goblinId,
     );
     const newLines = second.state.log.slice(before);
-    expect(newLines.find((l) => l.text.includes('disadvantage — nimble dodge'))).toBeUndefined();
+    expect(newLines.find((l) => logLine('disNimble').test(l.text))).toBeUndefined();
   });
 });
 
@@ -586,7 +587,7 @@ describe('Rogue — Cunning Action', () => {
     expect(rogue.actionEconomy.bonusActionUsed).toBe(true);
     expect(rogue.resources.cunningActionUsesRemaining).toBe(0);
     const log = state.log[state.log.length - 1];
-    expect(log.text).toContain('shadow');
+    expect(log.text).toMatch(logLine('cunningHide'));
   });
 
   it('Feint arms a guaranteed Sneak Attack and consumes it on the next strike', () => {
@@ -871,7 +872,7 @@ describe('Rogue — Envenom (L8 bleed on Sneak)', () => {
         const goblin = findMonster(state);
         expect(goblin.instance.bleedDamagePerTurn ?? 0).toBeGreaterThanOrEqual(2);
         expect(goblin.instance.bleedTurnsRemaining ?? 0).toBeGreaterThanOrEqual(2);
-        expect(state.log.find((l) => l.text.includes('envenomed'))).toBeDefined();
+        expect(state.log.find((l) => logLine('envenom').test(l.text))).toBeDefined();
       }
     }
     expect(observed).toBe(true);
@@ -971,8 +972,8 @@ describe('Rogue — Opportunist (L12 reaction riposte)', () => {
     let fired = false;
     for (let seed = 1; seed <= 80 && !fired; seed++) {
       const res = goblinSwing(makeRogue({ level: 12 }), seed);
-      const missed = res.state.log.find((l) => l.text.includes('— miss'));
-      const riposte = res.state.log.find((l) => l.text.includes('ripostes for'));
+      const missed = res.state.log.find((l) => l.text.includes(', miss'));
+      const riposte = res.state.log.find((l) => logLine('opportunistRiposte').test(l.text));
       if (missed && riposte) {
         fired = true;
         expect(res.character.opportunistUsedThisRound).toBe(true);
@@ -985,9 +986,9 @@ describe('Rogue — Opportunist (L12 reaction riposte)', () => {
     let sawMiss = false;
     for (let seed = 1; seed <= 80; seed++) {
       const res = goblinSwing(makeRogue({ level: 11 }), seed);
-      if (res.state.log.find((l) => l.text.includes('— miss'))) {
+      if (res.state.log.find((l) => l.text.includes(', miss'))) {
         sawMiss = true;
-        expect(res.state.log.find((l) => l.text.includes('ripostes for'))).toBeUndefined();
+        expect(res.state.log.find((l) => logLine('opportunistRiposte').test(l.text))).toBeUndefined();
       }
     }
     expect(sawMiss).toBe(true);
@@ -1056,7 +1057,7 @@ describe('Rogue — Cunning Action regen', () => {
     }
     expect(state.round).toBe(3);
     expect(rogue.resources.cunningActionUsesRemaining).toBe(1);
-    expect(state.log.some((l) => l.text.includes('Cunning Action returns'))).toBe(true);
+    expect(state.log.some((l) => logLine('cunningRegen').test(l.text))).toBe(true);
   });
 
   it('does not regen past the per-combat max while idling at full', () => {

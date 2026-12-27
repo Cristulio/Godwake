@@ -1,11 +1,38 @@
 {
-  "vampire": { "name": "Vampiro", "blurb": "Bebe la vida de cada herida que infliges." },
-  "aegis": { "name": "Égida", "blurb": "Una guarda de vida prestada al primer aliento de cada combate." },
-  "precision": { "name": "Precisión", "blurb": "Encuentra el corte mortal más a menudo." },
-  "rend": { "name": "Desgarro", "blurb": "Deja heridas que siguen sangrando." },
-  "spellfocus": { "name": "Foco Arcano", "blurb": "Vuelve tu magia más difícil de rechazar." },
-  "cascade": { "name": "Cascada", "blurb": "Cada golpe de seguimiento cae con más fuerza." },
-  "spellpower": { "name": "Poder Arcano", "blurb": "Presta a tus conjuros un filo más cruel." },
-  "signature": { "name": "Sello", "blurb": "Afila lo que solo tu clase sabe hacer." },
-  "renewal": { "name": "Renovación", "blurb": "Cierra tus heridas, turno a turno." }
+  "vampire": {
+    "name": "Vampiro",
+    "blurb": "Tus golpes con arma te curan."
+  },
+  "aegis": {
+    "name": "Égida",
+    "blurb": "PG temporales al inicio de cada pelea."
+  },
+  "precision": {
+    "name": "Precisión",
+    "blurb": "Un rango de crítico más amplio."
+  },
+  "rend": {
+    "name": "Desgarro",
+    "blurb": "Tus golpes con arma dejan sangrando al enemigo."
+  },
+  "spellfocus": {
+    "name": "Foco arcano",
+    "blurb": "Una CD más alta para tus conjuros."
+  },
+  "cascade": {
+    "name": "Cascada",
+    "blurb": "Más daño después de tu primer ataque de cada turno."
+  },
+  "spellpower": {
+    "name": "Poder arcano",
+    "blurb": "Más daño con conjuros."
+  },
+  "signature": {
+    "name": "Sello",
+    "blurb": "Más daño con Furia, Marca del cazador y Ataque furtivo."
+  },
+  "renewal": {
+    "name": "Renovación",
+    "blurb": "Tus golpes con arma te curan durante tus 3 turnos siguientes."
+  }
 }

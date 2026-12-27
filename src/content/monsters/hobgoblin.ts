@@ -1,9 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Hobgoblin Soldier — Ch2 seed. Disciplined goblinoid in scale armor;
- * the polar opposite of the rabble-goblin. Trained, deliberate, formal.
- */
 export const HOBGOBLIN: Monster = MonsterSchema.parse({
   id: 'hobgoblin',
   name: 'Hobgoblin Soldier',
@@ -23,10 +19,8 @@ export const HOBGOBLIN: Monster = MonsterSchema.parse({
       damage: '1d10+3',
       damageType: 'slashing',
       reach: 5,
-      description:
-        'The hobgoblin steps in with parade-ground precision and lays the blade in a clean diagonal. No flourish. No wasted breath.',
     },
   ],
   flavorText:
-    'Burnt-orange skin, black-iron half-plate kept to a soldierly shine, and a longsword carried like the regulation it is. Hobgoblins do not raid — they march. Where one stands, three more are forming up.',
+    "A goblin's bigger, tidier cousin, trained to fight behind a shield. He'll wait all day for you to make the first mistake.",
 });

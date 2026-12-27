@@ -591,14 +591,14 @@ describe('Monk — unarmed/kit gating (die + edge vs Ki kit)', () => {
     // Strike 1 — the Attack action: full Grove edge.
     let r = playerAttack({ roller, character: flurried.character, state: flurried.state }, targetId, weaponId);
     const afterFirst = r.state.log.filter((e) => e.kind === 'damage');
-    expect(afterFirst[afterFirst.length - 1].text).toMatch(/\+ 6 Whetstone/);
+    expect(afterFirst[afterFirst.length - 1].text).toMatch(/\+ 6 whetstone/);
     expect(afterFirst[afterFirst.length - 1].text).toMatch(/martial arts/);
 
     // Strike 2 — a bonus Flurry strike: half the Grove edge (6 → 3).
     r = playerAttack({ roller, character: r.character, state: r.state }, targetId, weaponId);
     expect(r.character.flurryStrikesRemaining).toBe(1);
     const afterSecond = r.state.log.filter((e) => e.kind === 'damage');
-    expect(afterSecond[afterSecond.length - 1].text).toMatch(/\+ 3 Whetstone/);
+    expect(afterSecond[afterSecond.length - 1].text).toMatch(/\+ 3 whetstone/);
     expect(afterSecond[afterSecond.length - 1].text).toMatch(/martial arts/);
   });
 });

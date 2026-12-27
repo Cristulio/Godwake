@@ -222,11 +222,8 @@
     "boon": "boon",
     "bane": "bane",
     "odd": "odd",
-    "noQuirks": "No quirks",
-    "soulMarkRate": "Soul-mark: +{pct}% gold, XP, and renown earned per bane.",
-    "soulMarkResolved": "Soul-mark: your {n} {markWord} +{pct}% gold, XP, and renown.",
-    "markEarns": "mark earns",
-    "marksEarn": "marks earn"
+    "noQuirks": "No quirks yet",
+    "soulMarkRate": "Pays {pct}% more gold, XP and renown."
   },
   "rarity": {
     "gear": {

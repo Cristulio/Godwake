@@ -76,13 +76,13 @@ describe('feedback pill in the settings cluster', () => {
   it('is absent when the feature is disabled', () => {
     vi.stubEnv('VITE_FEEDBACK_URL', '');
     render(<SettingsButton />);
-    expect(screen.queryByRole('button', { name: /send word/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /tell me/i })).toBeNull();
   });
 
   it('renders and opens the modal when enabled', () => {
     vi.stubEnv('VITE_FEEDBACK_URL', URL);
     render(<SettingsButton />);
-    const btn = screen.getByRole('button', { name: /send word/i });
+    const btn = screen.getByRole('button', { name: /tell me/i });
     fireEvent.click(btn);
     expect(useFeedbackUi.getState().open).toBe(true);
   });

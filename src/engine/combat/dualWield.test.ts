@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { presetCreationInput } from '../character/defaultCharacter';
@@ -73,7 +74,7 @@ function rollLines(state: CombatState): CombatLogEntry[] {
 }
 
 function offhandLine(state: CombatState): CombatLogEntry | undefined {
-  return state.log.find((l) => l.text.includes('off-hand follows'));
+  return state.log.find((l) => logLine('offhandRoll').test(l.text));
 }
 
 /** The first damage-kind entry after the given log entry (its own hit's line). */
@@ -268,7 +269,7 @@ describe('dual wield — the off-hand swing', () => {
       { toughenTo: 200 },
     );
     expect(pair.mainLine.text).toContain('with Longsword');
-    expect(pair.offLine.text).toContain('off-hand follows — Shortsword');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { weapon: 'Shortsword' }));
     // The pair commits as one state: both events batched so the UI floats each.
     expect(pair.state.attackEvents?.length).toBe(2);
     // One Attack-action swing spent — the follow costs nothing.
@@ -299,7 +300,7 @@ describe('dual wield — the off-hand swing', () => {
     );
     expect(pair.mainLine.text).toContain('with Greataxe');
     // The off-hand follow is the second great weapon, not a light blade.
-    expect(pair.offLine.text).toContain('off-hand follows — Greatsword');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { weapon: 'Greatsword' }));
     const strOf = (entry: CombatLogEntry): number => {
       const m = entry.text.match(/\+ (\d+) STR/);
       return m ? Number(m[1]) : 0;
@@ -332,7 +333,7 @@ describe('dual wield — the off-hand swing', () => {
       const targetId = monsterByName(state, 'Goblin A').id;
       const r = playerAttack({ roller, character: init.character, state }, targetId, 'greataxe');
       for (const l of rollLines(r.state)) {
-        if (/off-hand follows/.test(l.text)) {
+        if (logLine('offhandRoll').test(l.text)) {
           offLines++;
           if (/CRITICAL HIT\.$/.test(l.text)) offCrits++;
         } else if (/CRITICAL HIT\.$/.test(l.text)) {
@@ -408,7 +409,7 @@ describe('dual wield — the off-hand swing', () => {
       },
     );
     expect(monsterByName(pair.state, 'Goblin A').instance.hp.current).toBe(0);
-    expect(pair.offLine.text).toContain('at Goblin B');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { target: 'Goblin B' }));
   });
 
   it('once per Attack action — Extra Attack does not multiply the follow', () => {
@@ -430,7 +431,7 @@ describe('dual wield — the off-hand swing', () => {
       expect(c.actionEconomy.actionUsed).toBe(false); // swing 1 of 2
       ({ state, character: c } = playerAttack({ roller, character: c, state }, targetId, 'longsword'));
       expect(c.actionEconomy.actionUsed).toBe(true);
-      const follows = state.log.filter((l) => l.text.includes('off-hand follows'));
+      const follows = state.log.filter((l) => logLine('offhandRoll').test(l.text));
       expect(follows.length).toBe(1);
       expect(state.playerAttacksThisTurn).toBe(2);
       return;
@@ -526,7 +527,7 @@ describe('ranger Blade Dancer — the two-blade conclave', () => {
       { toughenTo: 200 },
     );
     expect(pair.mainLine.text).toContain('with Shortsword');
-    expect(pair.offLine.text).toContain('off-hand follows — Dagger');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { weapon: 'Dagger' }));
     expect(pair.state.attackEvents?.length).toBe(2);
   });
 

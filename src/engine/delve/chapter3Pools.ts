@@ -21,55 +21,55 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'A Cell Door Left Ajar',
+    title: 'Visiting Hours',
     flavorText:
-      "The door of your cell hangs open on one hinge — and so does the next. A prisoner in a soiled robe stands in the corridor reciting the same three sigils to no one. A stirge has been feeding on him long enough that he no longer notices it. He sees you and the recitation does not stop.",
+      "A mage in a patient's gown is casting spells at the wall. A stirge is feeding on his neck, and he hasn't noticed.",
     monsters: [{ defId: 'mad-mage-prisoner', count: 1 }, { defId: 'stirge', count: 1 }],
     xpReward: 258,
     goldReward: 18,
   },
   {
-    title: 'The Stitched Subject',
+    title: 'The Stitched Man',
     flavorText:
-      "A body in a stained smock is propped against the corridor wall, the seams along its arms healed too straight to be natural. The mouth is sewn shut, and a stirge clings to its collar, fattening on whatever passes for warmth in the thing. It pushes off the stone when it sees you and walks.",
+      'They took this man apart and sewed him back up, mouth included. He walks toward you with a stirge on his shoulder.',
     monsters: [{ defId: 'bonebound-test-subject', count: 1 }, { defId: 'stirge', count: 1 }],
     xpReward: 268,
   },
   {
-    title: 'The Kennel-Corridor',
+    title: 'The Front Door',
     flavorText:
-      "A long grey hound steps out of a kennel-cage that the wardens forgot to chain. It does not bark. It only watches you, lowers its head, and starts walking.",
+      'The front door of the asylum is open. A big gray hound is lying across it, and it gets up when it smells you.',
     monsters: [{ defId: 'slayer-hound', count: 1 }],
     xpReward: 230,
     goldReward: 14,
   },
   {
-    title: 'The Reciting Inmate',
+    title: 'Cell Twelve',
     flavorText:
-      "Three cells down, a man in a Veiled apprentice's stained robe is reciting a memorised cantrip in perfect cadence. He has been reciting it for a long time. He has not stopped to eat.",
+      'A patient has been repeating the same spell for three days. He finishes it just as you walk past his door.',
     monsters: [{ defId: 'mad-mage-prisoner', count: 1 }],
     xpReward: 200,
   },
   {
-    title: 'A Hound at the Cell-Block End',
+    title: 'Lights Out',
     flavorText:
-      "A slayer hound lies at the corridor's end, head on its paws, eyes catching the corridor-light. It does not rise when you turn the corner. It only stands, slowly, the way a dog stands when the rest of the work is its.",
+      "The lamps go out at the far end of the ward. One of the wardens' hounds is coming toward you, in no hurry at all.",
     monsters: [{ defId: 'slayer-hound', count: 1 }],
     xpReward: 220,
     goldReward: 12,
   },
   {
-    title: "An Apprentice's First Patrol",
+    title: 'First Day',
     flavorText:
-      "A young Veiled apprentice in a uniform two sizes too crisp steps into the corridor with the wand-grip her mistress drilled into her wrong-side-up. She is going to die here, but she does not know it yet.",
+      "A young apprentice has been told to stop intruders. It's her first day, and she's holding the wand upside down.",
     monsters: [{ defId: 'wardens-apprentice', count: 1 }],
     xpReward: 250,
     goldReward: 16,
   },
   {
-    title: 'The Thing on the Slab',
+    title: 'The Operating Table',
     flavorText:
-      'A knot of grey muscle the size of a heart detaches from a restraining-table and drops to the floor with a wet slap. It comes for the back of your neck — and you can see it is hungry for the part of you that decides to run.',
+      "There's a gray lump on the operating table. It's a leech that feeds on minds, and it has just felt yours.",
     monsters: [{ defId: 'mind-leech', count: 1 }],
     xpReward: 230,
     goldReward: 16,
@@ -78,17 +78,17 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'Two Inmates of the Same Cell',
+    title: 'Next-Door Cells',
     flavorText:
-      "Two prisoners come down the corridor in lockstep, fingers already tracing sigils in parallel. The wardens kept them in adjacent cells. They learned the same incantation in the same year.",
+      'Two patients learned to cast in time by knocking on the wall between them. Today somebody left their doors open.',
     monsters: [{ defId: 'mad-mage-prisoner', count: 2, displayPrefix: 'Inmate' }],
     xpReward: 420,
     goldReward: 22,
   },
   {
-    title: 'The Vivisection Ward',
+    title: 'Roommates',
     flavorText:
-      "A stitched-undead subject and the prisoner who used to be its mage — they were experimented on together; they exit the ward together. The prisoner does not look at the corpse beside him.",
+      "These two were operated on the same morning. One can't stop talking. The other has his mouth sewn shut.",
     monsters: [
       { defId: 'bonebound-test-subject', count: 1 },
       { defId: 'mad-mage-prisoner', count: 1 },
@@ -97,16 +97,16 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 24,
   },
   {
-    title: 'The Bone Drift',
+    title: 'The Sewing Room',
     flavorText:
-      "A pair of stitched test-subjects shamble in from a side-corridor. Their seams are different hands' work — the wardens didn't even bother to pair them properly.",
+      "Two stitched patients are waiting here to be finished. They've waited a long time, and they think you're the surgeon.",
     monsters: [{ defId: 'bonebound-test-subject', count: 2, displayPrefix: 'Subject' }],
     xpReward: 430,
   },
   {
-    title: 'A Hound on a Long Leash',
+    title: 'The Daily Walk',
     flavorText:
-      "A slayer hound rounds the corner with a Mad Mage Prisoner three paces behind it, still chanting. The hound is leashed. The prisoner is not.",
+      "A warden's hound takes this patient for a walk every day. He throws spells at anything that moves, and today that's you.",
     monsters: [
       { defId: 'slayer-hound', count: 1 },
       { defId: 'mad-mage-prisoner', count: 1 },
@@ -115,9 +115,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 20,
   },
   {
-    title: "The Apprentice's Subject",
+    title: 'Walking Lessons',
     flavorText:
-      "A Warden's Apprentice walks the gallery beside a stitched test-subject she is grading on its gait. She glances at you the way a clerk glances at an extra line of work.",
+      "An apprentice is grading how well her stitched patient walks. She'd like to see how he fights, too.",
     monsters: [
       { defId: 'wardens-apprentice', count: 1 },
       { defId: 'bonebound-test-subject', count: 1 },
@@ -126,25 +126,25 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 26,
   },
   {
-    title: 'The Kennel-Pair',
+    title: 'The Kennels',
     flavorText:
-      "Two slayer hounds in matched livery come up the corridor abreast. They have been raised in adjacent kennels and they have already agreed which of them takes the throat.",
+      'Two hounds live in this kennel and eat whatever falls in. The wardens left the gate open on purpose.',
     monsters: [{ defId: 'slayer-hound', count: 2, displayPrefix: 'Hound' }],
     xpReward: 480,
     goldReward: 18,
   },
   {
-    title: 'The Babbling Cell',
+    title: 'The Padded Cell',
     flavorText:
-      "An inmate stands in the middle of an open cell pouring out a torrent of voices — yours among them, saying things you have not said yet. The Sphere is speaking through the hole where its mind used to be.",
+      "A patient is talking in a hundred voices at once. One of them is yours, and it's telling the others where you are.",
     monsters: [{ defId: 'gibbering-husk', count: 1 }],
     xpReward: 440,
     goldReward: 22,
   },
   {
-    title: 'The Leech and Its Keeper',
+    title: 'The Headache',
     flavorText:
-      "A mind leech rides the shoulder of a Mad Mage Prisoner who has stopped noticing it is there. The prisoner chants; the leech feeds; neither is troubled by the other.",
+      "This patient says his head hurts. There's a leech on the back of his neck, and it's the leech that lifts his hands to cast.",
     monsters: [
       { defId: 'mind-leech', count: 1 },
       { defId: 'mad-mage-prisoner', count: 1 },
@@ -155,40 +155,40 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Sage in the Reading Room',
+    title: 'The Reading Room',
     flavorText:
-      "A robed figure stands at a lectern with his back to you. When you cross the threshold he turns — and where the eyes should be, there is only very still bright air.",
+      'A scholar stands at the lectern with his back to you. When he turns around, there are no eyes in his face.',
     monsters: [{ defId: 'hollow-sage', count: 1 }],
     xpReward: 540,
     goldReward: 32,
   },
   {
-    title: 'The Warden\'s Apprentice',
+    title: 'The Night Shift',
     flavorText:
-      "A young Veiled apprentice in silver-trim livery steps into the corridor with a wand half-raised. She is not surprised to see you. She is annoyed that you made it this far.",
+      'An apprentice is writing the night report. She adds a line about you and picks up her wand.',
     monsters: [{ defId: 'wardens-apprentice', count: 1 }],
     xpReward: 560,
     goldReward: 36,
   },
   {
-    title: 'The Pair of Hollows',
+    title: 'The Professors',
     flavorText:
-      "Two emptied-out sages stand at the head of the gallery, facing the same direction. They turn together when they see you, and the still air between them widens.",
+      'Two old scholars are staring at the same wall. The Veiled Court emptied their heads and left the spells in.',
     monsters: [{ defId: 'hollow-sage', count: 2, displayPrefix: 'Sage' }],
     xpReward: 580,
     goldReward: 30,
   },
   {
-    title: 'The Hound-Pack',
+    title: 'The Hunt',
     flavorText:
-      "Two slayer hounds come up the corridor shoulder to shoulder. They have been hunting together for a while. They split as they reach you, hoping you cannot watch both.",
+      'The wardens have set two hounds on you. You can only see one of them, so the other must be behind you.',
     monsters: [{ defId: 'slayer-hound', count: 2, displayPrefix: 'Hound' }],
     xpReward: 560,
   },
   {
-    title: 'The Reading-Room Ambush',
+    title: 'The Library Trap',
     flavorText:
-      "A Hollow Sage at the lectern, a Mad Mage Prisoner crouched between two shelves. The shelves were chosen for the angle of attack. The sage was chosen for being already empty.",
+      'The eyeless scholar at the lectern is there to draw you in. A patient is hiding between the shelves with a spell ready.',
     monsters: [
       { defId: 'hollow-sage', count: 1 },
       { defId: 'mad-mage-prisoner', count: 1 },
@@ -197,9 +197,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 28,
   },
   {
-    title: "The Apprentice's Final",
+    title: 'The Final Exam',
     flavorText:
-      "A Warden's Apprentice stands at the end of the gallery with a stitched test-subject at her hand. This is her practical examination. The wardens grade in blood.",
+      "This apprentice has to stop an intruder to graduate. She's brought her best stitched patient. You're the intruder.",
     monsters: [
       { defId: 'wardens-apprentice', count: 1 },
       { defId: 'bonebound-test-subject', count: 1 },
@@ -208,17 +208,17 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 28,
   },
   {
-    title: 'The Reknitting Ward',
+    title: 'The Gray Ward',
     flavorText:
-      "A slow grey hill of fused flesh drags itself toward you and forgets, between one moment and the next, that it has ever been hurt. The wounds you open close with a sound like wet cloth tearing in reverse. There is a brazier of cold coals in the corner — make use of it.",
+      "A hill of gray flesh drags itself between the beds, closing its own wounds. Fire is the one thing it's afraid of.",
     monsters: [{ defId: 'sphere-aberration', count: 1 }],
     xpReward: 580,
     goldReward: 30,
   },
   {
-    title: 'The Babble and the Stitch',
+    title: 'Too Many Voices',
     flavorText:
-      "A gibbering husk floods the ward with overlapping voices while a stitched test-subject lurches in under cover of the noise. You cannot see straight, and the thing with the seams is counting on it.",
+      "One patient screams in a hundred voices. The other has his mouth sewn shut, so you don't hear him coming.",
     monsters: [
       { defId: 'gibbering-husk', count: 1 },
       { defId: 'bonebound-test-subject', count: 1 },
@@ -227,17 +227,17 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 24,
   },
   {
-    title: 'The Drifting Witnesses',
+    title: 'The Little Eyes',
     flavorText:
-      "Two small eyes drift out of a side-cell at head height, blinking open as they come, fixing on you without urgency. Behind them the corridor goes dark in the exact shape of whatever has sent them ahead to look.",
+      'Two eyes the size of fists float down the corridor after you. Something bigger sent them to find out where you are.',
     monsters: [{ defId: 'witness-mote', count: 2, displayPrefix: 'Witness' }],
     xpReward: 540,
     goldReward: 22,
   },
   {
-    title: 'The Eye in the Stairwell',
+    title: 'The Stairwell Eye',
     flavorText:
-      "A single eye the size of a head hangs in the stairwell where the lamps have failed, its fringe of grey tendrils stirring in no wind. It does not bar your way. It only makes the dark below seem, somehow, the lesser horror.",
+      'An eye as big as your head hangs over the stairs, with a smaller one beside it. They want you to go down.',
     monsters: [
       { defId: 'gloaming-eye', count: 1 },
       { defId: 'witness-mote', count: 1 },
@@ -249,9 +249,9 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: "The Warden's Patrol",
+    title: 'The Lictor',
     flavorText:
-      "A Warden Lictor has been waiting at the gallery turn with a slayer hound at her hip. The hound is on no leash. Her wand is already drawn — and the first thing it does is set a thumb of grey light to your chest and stamp the strength out of your arm, so the hound meets a swordhand that has gone soft.",
+      'The lictor breaks patients for the Veiled Court. She takes your strength with one touch of her wand, then whistles for the hound.',
     monsters: [
       { defId: 'warden-lictor', count: 1 },
       { defId: 'slayer-hound', count: 1 },
@@ -260,9 +260,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 46,
   },
   {
-    title: 'The Sage-Lock',
+    title: 'The Lecture',
     flavorText:
-      "A Hollow Sage and a Warden's Apprentice stand on opposite sides of the gallery, framing the way ahead. The Sage's empty face turns first. The apprentice's wand follows.",
+      'An eyeless scholar is teaching an apprentice how to hold a patient still. All they need is a patient.',
     monsters: [
       { defId: 'hollow-sage', count: 1 },
       { defId: 'wardens-apprentice', count: 1 },
@@ -271,9 +271,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 40,
   },
   {
-    title: 'The Test-Pit',
+    title: 'The Test Pit',
     flavorText:
-      "The Veiled Court have built a pit at the end of the gallery and the pit is currently in use — a Hollow Sage circles a stitched subject like he's grading its gait.",
+      'The wardens make patients fight down here and write down who wins. An eyeless scholar and a stitched man won yesterday.',
     monsters: [
       { defId: 'hollow-sage', count: 1 },
       { defId: 'bonebound-test-subject', count: 1 },
@@ -282,9 +282,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 30,
   },
   {
-    title: 'The Lictor and Her Subject',
+    title: 'One Good Spell',
     flavorText:
-      "A Warden Lictor walks the corridor with a Mad Mage Prisoner three paces behind her, reciting the same syllable her wand-grip is shaped for. She has been grading him for weeks; when you interrupt the lesson she brands the strength out of you with the same bored authority and lets the subject keep reciting into the gap.",
+      "The lictor has taught this patient a single spell. He casts it at whatever she points to, and she's pointing at you.",
     monsters: [
       { defId: 'warden-lictor', count: 1 },
       { defId: 'mad-mage-prisoner', count: 1 },
@@ -293,9 +293,8 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 34,
   },
   {
-    title: "The Sages' Conference",
-    flavorText:
-      "Two Hollow Sages stand at the head of the gallery, facing the same direction. They turn together when they see you, and the still air between them widens until you can feel it on your teeth.",
+    title: 'The Glass Tanks',
+    flavorText: 'Two old scholars are floating in glass tanks. When you walk past, the lids open.',
     monsters: [
       { defId: 'hollow-sage', count: 2, displayPrefix: 'Sage' },
     ],
@@ -303,9 +302,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 42,
   },
   {
-    title: 'The Examiner and His Subject',
+    title: 'The List',
     flavorText:
-      "A Hollow Sage stands at a lectern with a stitched test-subject at his hip — the subject's seams catch the corridor-light. The lectern is open to a page someone has been crossing names off.",
+      'A scholar crosses names off a list while a stitched patient holds the book for him. Yours is next.',
     monsters: [
       { defId: 'hollow-sage', count: 1 },
       { defId: 'bonebound-test-subject', count: 1 },
@@ -314,17 +313,17 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 36,
   },
   {
-    title: 'The Fleshwright at Work',
+    title: 'The Surgeon',
     flavorText:
-      "The Veiled surgeon does not stop working when you enter. Aprons stiff with old work, saw already moving — and every time you think you have him, he claps the dust off his gloves and the thing on the slab behind him sits up.",
+      '"I\'ll be right with you," says the surgeon, still sawing. He claps his hands, and something on the next table sits up.',
     monsters: [{ defId: 'asylum-fleshwright', count: 1 }],
     xpReward: 760,
     goldReward: 46,
   },
   {
-    title: 'The Horror and the Leech',
+    title: 'The Gray Horror',
     flavorText:
-      "A reknitting horror fills the doorway and a mind leech rides its grey shoulder — the horror to soak you, the leech to drink what the horror spills. Both of them get harder to kill the longer you let them feed.",
+      'A mass of gray flesh fills the doorway and heals while you watch. The leech on its back heals by drinking from you.',
     monsters: [
       { defId: 'sphere-aberration', count: 1 },
       { defId: 'mind-leech', count: 1 },
@@ -333,17 +332,17 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 36,
   },
   {
-    title: 'The Hollow Gaze',
+    title: 'The Blind Eye',
     flavorText:
-      "The corridor opens into a vaulted dark, and the dark is occupied. A blind orb the size of a millstone hangs at its centre, the great eye down its middle sewn and scarred shut — and a crown of lesser stalks lifts toward you, each one blinking awake, each one finding you at once. The cult that starved at its feet were not wrong to put out their eyes. It sees you better than you have ever been seen.",
+      "A huge eye hangs in the dark with its lid sewn shut. Small eyes are opening all around it, and they've all found you.",
     monsters: [{ defId: 'hollow-gaze', count: 1 }],
     xpReward: 840,
     goldReward: 50,
   },
   {
-    title: 'The Gaze and Its Witnesses',
+    title: 'The Seeing Eye',
     flavorText:
-      "The Hollow Gaze does not hang alone. A grown eye drifts at either shoulder of it, herding the room, and the millstone orb between them turns its sewn-shut face toward you the way a judge turns toward a verdict already written.",
+      'The great blind eye has brought a smaller one to see for it. The smaller one is looking at you.',
     monsters: [
       { defId: 'hollow-gaze', count: 1 },
       { defId: 'gloaming-eye', count: 1 },

@@ -14,16 +14,15 @@ export const SKELETON: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Rusted Shortsword',
+      name: 'Rusty Shortsword',
       attackBonus: 5,
       damage: '1d8+2',
       damageType: 'piercing',
       reach: 5,
-      description: 'A pitted blade still wedged in the bones of one of the master\'s old subjects.',
     },
   ],
   vulnerabilities: ['bludgeoning'],
   immunities: ['poison'],
   flavorText:
-    'A husk reanimated by the mage\'s work. The empty sockets fix on you and the jaw clicks open, as if testing a vowel it almost remembers.',
+    "The mage digs up his guards because the dead don't ask for wages. This one brought its own sword, rust and all.",
 });
