@@ -225,7 +225,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-xl text-[var(--color-text-primary)] truncate">{character.name}</span>
+            <span className={`hud-name ${character.name.length > 14 ? 'hud-name-long' : ''}`}>{character.name}</span>
             <Tip className="whitespace-nowrap" content={ac > AC_SOFTCAP ? t('combat.hud.acTitleSeam', { eff: effectiveAC(ac) }) : t('combat.hud.acTitle')}>
               <span className="text-[var(--color-text-secondary)]">{t('combat.hud.ac')} </span>
               <b className="text-xl">{ac}</b>

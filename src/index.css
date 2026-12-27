@@ -1557,6 +1557,8 @@ img, svg.pixel {
 .hud-face { width: 54px; height: 54px; flex-shrink: 0; border: 2px solid var(--color-accent-gold); background: #1b1210; }
 .hud-hp { position: relative; height: 20px; background: var(--color-bg-deep); border: 2px solid #000; box-shadow: 0 0 0 1px var(--color-border-warm); overflow: hidden; }
 .hud-hp-text { position: absolute; inset: 0; text-align: center; font-weight: 700; font-size: 16px; line-height: 20px; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.hud-name { min-width: 0; font-family: var(--font-display); font-size: 20px; line-height: 28px; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-name-long { font-size: 15px; line-height: 14px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .hud-row { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 28px; font-size: 16px; }
 .hud-row > .icon { flex-shrink: 0; }
 .hud-row b { white-space: nowrap; color: #ffe2a8; }
