@@ -502,6 +502,7 @@
     "castFirst": "Open your spells and cast Burning Hands. It hits both of them.",
     "target": "Now pick who gets it.",
     "abilities": "Your class has moves of its own, and they live here. Point at one to see what it does. On a phone, hold it.",
+    "guard": "That blow lands before your next turn. Guard halves it, and whoever hits your guard takes double damage on your next turn.",
     "gotIt": "Got it",
     "skip": "Skip the tutorial",
     "tutorialLabel": "Combat tutorial"

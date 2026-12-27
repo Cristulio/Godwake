@@ -558,6 +558,7 @@ export function ActionBar({
         >
           <button
             type="button"
+            data-tutorial="guard"
             className={`move ${character.guarding ? 'move-on' : ''}`}
             disabled={!playersTurn || !canGuard(state, character)}
             aria-pressed={character.guarding === true}

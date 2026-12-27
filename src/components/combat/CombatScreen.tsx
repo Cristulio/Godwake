@@ -11,7 +11,9 @@ import {
   isPlayerTurn,
   monsterAttack,
   playerAttack,
+  canGuard,
   guard,
+  liveMonstersOf,
   useSecondWind,
   useActionSurge,
   useMartialOffense,
@@ -66,9 +68,10 @@ import {
   type MusicId,
 } from '../../engine/audio';
 import { useBlockingModalOpen } from '../ui/useInputBlock';
+import { CoachMark } from '../ui/CoachMark';
 import { CombatCoach, combatIntroEligible, type CoachStep } from './CombatCoach';
 import { useMetaStore } from '../../stores/metaStore';
-import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
+import { COMBAT_INTRO_TUTORIAL_ID, GUARD_INTRO_TUTORIAL_ID } from '../../content/tutorials';
 import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
 
@@ -177,6 +180,23 @@ export function CombatScreen({
     setCoachStep('done');
     useMetaStore.getState().markTutorialSeen(COMBAT_INTRO_TUTORIAL_ID);
   }
+
+  // The Guard hint waits for the first charged blow that is about to land, and stays for that round.
+  const [guardUnknown] = useState(() => !useMetaStore.getState().seenTutorials.includes(GUARD_INTRO_TUTORIAL_ID));
+  const [guardRound, setGuardRound] = useState<number | null>(null);
+  const [guardTold, setGuardTold] = useState(false);
+  const blowComing =
+    guardUnknown &&
+    !autoBattle &&
+    !(coachActive && coachStep !== 'done') &&
+    isPlayerTurn(state) &&
+    canGuard(state, character) &&
+    liveMonstersOf(state).some((m) => m.instance.intent?.imminent && m.instance.intent.damageMax !== undefined);
+  useEffect(() => {
+    if (!blowComing) return;
+    setGuardRound((round) => round ?? state.round);
+    useMetaStore.getState().markTutorialSeen(GUARD_INTRO_TUTORIAL_ID);
+  }, [blowComing, state.round]);
 
   // The coach teaches the core loop ONCE per soul. Write the seen-flag the
   // moment it's active for this first fight — NOT only on explicit Skip/Dismiss
@@ -999,6 +1019,13 @@ export function CombatScreen({
             onDismiss={finishCoach}
           />
         )}
+      {blowComing && guardRound === state.round && !guardTold && !blockingModalOpen && !pickingSpell && !overlayActive && (
+        <CoachMark selector='[data-tutorial="guard"]' text={t('combat.coach.guard')} label={t('combat.coach.tutorialLabel')}>
+          <Button variant="primary" onClick={() => setGuardTold(true)}>
+            {t('combat.coach.gotIt')}
+          </Button>
+        </CoachMark>
+      )}
     </div>
   );
 }

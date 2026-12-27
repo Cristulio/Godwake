@@ -7,7 +7,7 @@ import { buildPlayerCharacter, presetCreationInput } from '../../engine/characte
 import { createCombat } from '../../engine/combat';
 import { createDiceRoller } from '../../engine/dice';
 import { getMonster } from '../../content/monsters';
-import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
+import { COMBAT_INTRO_TUTORIAL_ID, GUARD_INTRO_TUTORIAL_ID } from '../../content/tutorials';
 import type { ClassId } from '../../schemas/ids';
 import type { Character } from '../../types/character';
 
@@ -111,6 +111,29 @@ describe('CombatScreen: the coach reaches every lesson', () => {
     });
   });
   afterEach(() => vi.restoreAllMocks());
+
+  it('lights Guard once, the first time a charged blow is about to land', () => {
+    useMetaStore.setState({ hasReincarnated: true, seenTutorials: [] });
+    const { character, state } = createCombat({ roller: createDiceRoller(1), character: make('fighter'), monsters: [{ def: getMonster('bugbear') }] });
+    const winding = (imminent: boolean) => ({
+      ...state,
+      currentTurnIndex: state.turnOrder.indexOf('player'),
+      combatants: state.combatants.map((c) =>
+        c.kind === 'monster' ? { ...c, instance: { ...c.instance, intent: { kind: 'windup' as const, actionKind: 'attack' as const, actionName: 'Big Swing', damageMin: 12, damageMax: 27, imminent } } } : c,
+      ),
+    });
+    const show = (imminent: boolean) => <CombatScreen character={character} state={winding(imminent)} onCombatResolved={() => {}} scene="combat" />;
+    const { rerender, unmount } = render(show(false));
+    expect(screen.queryByText(/that blow lands/i)).toBeNull();
+    rerender(show(true));
+    expect(screen.getByText(/that blow lands/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /got it/i }));
+    expect(screen.queryByText(/that blow lands/i)).toBeNull();
+    expect(useMetaStore.getState().seenTutorials).toContain(GUARD_INTRO_TUTORIAL_ID);
+    unmount();
+    render(show(true));
+    expect(screen.queryByText(/that blow lands/i)).toBeNull();
+  });
 
   it('lights the enemies to pick from, and keeps the class moves for a turn that can use them', () => {
     const hero = make('fighter');

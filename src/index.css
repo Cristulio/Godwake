@@ -1091,10 +1091,6 @@ img, svg.pixel {
   color: var(--color-accent-blood, #c8332e);
   border-color: var(--color-accent-blood, #c8332e);
 }
-.boss-state-open {
-  color: var(--color-accent-torch);
-  border-color: var(--color-accent-torch);
-}
 /* === route map === roads and stops placed in percent over a frame that takes
    whatever height the window has, so the whole climb is always in view. */
 .map-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px 0; }
@@ -1518,6 +1514,8 @@ img, svg.pixel {
 }
 .cast-overhead { left: 0; width: 160px; margin-left: -80px; display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 20; pointer-events: none; }
 
+.cast-open { padding: 1px 8px 2px; font-size: 16px; font-weight: 700; line-height: 1.1; white-space: nowrap; color: #1a0d05; background: var(--color-accent-torch); border: 2px solid #ffdc8a; box-shadow: 0 0 14px rgba(255, 161, 77, 0.7); pointer-events: auto; animation: open-pulse 0.9s steps(4) infinite alternate; }
+@keyframes open-pulse { from { box-shadow: 0 0 4px rgba(255, 161, 77, 0.4); } to { box-shadow: 0 0 18px rgba(255, 161, 77, 0.9); } }
 .cast-plate { display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 10; pointer-events: none; }
 .cast-plate [title] { pointer-events: auto; }
 .cast-hp { position: relative; display: flex; width: 100%; max-width: 132px; height: 15px; background: #160c0a; border: 2px solid #050302; box-shadow: 0 0 0 1px var(--color-border-warm); }

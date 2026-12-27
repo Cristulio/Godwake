@@ -502,6 +502,7 @@
     "castFirst": "Abre tus conjuros y lanza Manos ardientes. Les da a los dos.",
     "target": "Ahora elige a quién.",
     "abilities": "Tu clase tiene movimientos propios, y están aquí. Apunta a uno para ver qué hace. En el teléfono, mantenlo pulsado.",
+    "guard": "Ese golpe llega antes de tu próximo turno. La Guardia lo deja en la mitad, y quien golpea tu guardia recibe el doble de daño en tu próximo turno.",
     "gotIt": "Entendido",
     "skip": "Saltar el tutorial",
     "tutorialLabel": "Tutorial de combate"
