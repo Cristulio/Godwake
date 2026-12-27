@@ -577,6 +577,11 @@ describe('caster blessing pool — variety expansion', () => {
     expect(ids).not.toContain('selunes-veil');
   });
 
+  it('a caster is never offered a reroll, which only works on weapon attacks', () => {
+    const pool = blessingsForCharacter({ classId: 'wizard', subclassId: null });
+    expect(pool.filter((b) => b.modifiers.rerollMissesPerEncounter !== undefined)).toEqual([]);
+  });
+
   it('martials never see a caster blessing on their offer pool', async () => {
     const { getBlessing } = await import('../../content/blessings');
     for (const classId of ['fighter', 'rogue', 'barbarian', 'ranger'] as const) {

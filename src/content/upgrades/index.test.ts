@@ -8,6 +8,7 @@ import {
 } from './index';
 import { MAX_ASCENSION } from '../../engine/delve/ascension';
 import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initialize';
+import type { Character } from '../../types/character';
 
 const BASE_CHAR = createCharacter({
   id: 'test-economy',
@@ -58,6 +59,22 @@ describe('upgrade catalog — economy tuning', () => {
     const txt = getUpgrade('coin-in-pocket').effectAtRank(3);
     expect(txt).toContain('75'); // 25 * 3 starting gold
     expect(txt).toContain('15'); // 5 * 3 per chapter cleared
+  });
+
+  it('every flat damage upgrade shows the damage it gives', () => {
+    const FIELDS = ['permanentFirstAttackDamage', 'permanentWoundedTargetDamage', 'permanentCritDamageBonus'] as const;
+    let checked = 0;
+    for (const up of listUpgrades()) {
+      let c: Character = { ...BASE_CHAR, classId: up.classId ?? 'fighter' };
+      for (let rank = 1; rank <= up.maxRank; rank++) {
+        c = up.apply(c, rank);
+        const total = FIELDS.reduce((sum, f) => sum + (c[f] ?? 0), 0);
+        if (total === 0) continue;
+        expect(up.effectAtRank(rank), `${up.id} rank ${rank}`).toContain(`+${total} damage`);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
   });
 
   it('arcane-focus rank 1 cost is 100 (was 140)', () => {

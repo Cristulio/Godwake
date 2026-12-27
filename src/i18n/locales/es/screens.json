@@ -16,18 +16,18 @@
       "paladin": "espada larga, escudo, cota de malla, 2 pociones de curación, 25 de oro"
     },
     "how": {
-      "fighter": "Difícil de matar y fácil de llevar. Segundo Aliento cura, Oleada de Acción da un segundo ataque, y los críticos salen con 19 y 20.",
-      "wizard": "Proyectil Mágico nunca falla, y Bola de Fuego, en el nivel 5, vacía una sala. Casi todo lo que te alcance te va a doler.",
-      "ranger": "Dispara desde atrás y falla poco. Marca del Cazador suma daño a cada disparo contra un objetivo.",
-      "barbarian": "La Furia reduce a la mitad el daño que recibes. Más adelante, sus ataques temerarios aciertan más y te dejan expuesto.",
-      "rogue": "Ataque Furtivo da un golpe enorme por turno cuando llevas ventaja. Escóndete con Acción Astuta para conseguirla.",
-      "druid": "Lanza fuego de lejos y se convierte en bestia cuando se acercan. La bestia tiene sus propios PG.",
-      "monk": "Puños, y muchos. Gasta ki en Ráfaga de Golpes para pegar más, o en Golpe Aturdidor para quitarle el turno a un enemigo.",
-      "bard": "Mantén una canción y todo lo que hagas saldrá mejor. Cámbiala cuando cambie el combate.",
-      "paladin": "Armadura pesada, manos que curan y Castigo Divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más."
+      "fighter": "Segundo aliento te cura, y Acción súbita te da una acción más en el mismo turno.",
+      "wizard": "Proyectil mágico nunca falla, y Bola de fuego, en el nivel 5, vacía una sala. Casi todo lo que te alcance te va a doler.",
+      "ranger": "Dispara desde atrás y falla poco. La Marca del cazador suma daño a cada disparo contra un objetivo.",
+      "barbarian": "La Furia reduce a la mitad el daño de los golpes que recibes y hace más fuertes los tuyos. Más adelante, los ataques temerarios aciertan más y te dejan al descubierto.",
+      "rogue": "Ataque furtivo da un golpe enorme por turno cuando encuentras un hueco. Escóndete con Acción astuta para abrirlo.",
+      "druid": "Lanza fuego de lejos y se convierte en oso cuando se acercan. El oso tiene sus propios PG.",
+      "monk": "Puños, y muchos. Gasta Ki en Ráfaga de golpes para pegar más, o en Golpe aturdidor para quitarle el turno a un enemigo.",
+      "bard": "Siempre suena una canción. Una hiere a tus enemigos, otra te protege, y la cambias cuando cambia la pelea.",
+      "paladin": "Armadura pesada, manos que curan y Castigo divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más."
     },
     "heading": "Elige tu héroe",
-    "who": "{race} {cls}",
+    "who": "{cls} {race}",
     "kitLine": "Empieza con {kit}.",
     "nextFirst": "{name} se une tras tu primera compra en la Arboleda.",
     "nextAt": "{name} se une cuando gastes {n} más de renombre en la Arboleda."
