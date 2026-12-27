@@ -26,7 +26,7 @@ const SAYS: Record<keyof AffixModifiers, [en: RegExp, es: RegExp]> = {
   bleedDamage: [/bleed damage a turn for 3 turns on each weapon hit/, /sangrado por turno durante 3 turnos con cada golpe de arma/],
   lifestealPct: [/% of your weapon damage/, /% de tu daño con armas/],
   spellLifestealPct: [/% of your spell damage/, /% de tu daño con conjuros/],
-  regenPerTurn: [/HP at the start of your next 3 turns after a weapon hit/, /PG al inicio de tus 3 turnos siguientes tras golpear con un arma/],
+  regenPerTurn: [/HP at the start of your next 3 turns after you hurt an enemy/, /PG al inicio de tus 3 turnos siguientes tras herir a un enemigo/],
   tempHpPerCombat: [/temporary HP at the start of each fight/, /PG temporales al inicio de cada pelea/],
   spellDcBonus: [/spell save DC/, /CD de tus conjuros/],
   spellDamageBonus: [/spell damage/, /daño con conjuros/],

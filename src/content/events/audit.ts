@@ -1,9 +1,11 @@
 import type {
   EventTemplate,
   EventChoice,
-  EventChoiceOutcome,
   EventEffect,
+  EventOutcome,
 } from '../../schemas/event';
+import type { Character } from '../../types/character';
+import { skillBonus } from '../../engine/character/skillCheck';
 
 /**
  * The events-overhaul gate (events-overhaul-spec). An event should read like a
@@ -47,11 +49,6 @@ function isRewardEffect(e: EventEffect): boolean {
   }
 }
 
-function outcomeEffects(o: EventChoiceOutcome): EventEffect[] {
-  if ('random' in o) return o.random.flatMap((r) => r.outcome.effects ?? []);
-  return o.effects ?? [];
-}
-
 /** A reward with no cost/risk in the same bundle. */
 function isPositiveOnly(effects: EventEffect[]): boolean {
   return effects.some(isRewardEffect) && !effects.some(isCostEffect);
@@ -63,7 +60,7 @@ export function isRiskFreeGamble(choice: EventChoice): boolean {
   const gated = choice.skillCheck != null || choice.successChance != null;
   if (!gated) return false;
   // An absent failureOutcome means "nothing happens on failure" — the no-risk case.
-  const fail = choice.failureOutcome ? outcomeEffects(choice.failureOutcome) : [];
+  const fail = choice.failureOutcome ? choice.failureOutcome.effects : [];
   if (fail.length === 0) return true;
   return !fail.some(isCostEffect);
 }
@@ -77,5 +74,89 @@ export function riskFreeGambles(ev: EventTemplate): EventChoice[] {
  *  hand-curated loot/theft-vs-decline judgment, not an automatable gate). */
 export function isPositiveOnlyDeterministic(choice: EventChoice): boolean {
   const gated = choice.skillCheck != null || choice.successChance != null;
-  return !gated && isPositiveOnly(outcomeEffects(choice.outcome));
+  return !gated && isPositiveOnly(choice.outcome.effects);
+}
+
+/** Some way this option can go leaves the character exactly as it was. */
+export function canDoNothing(choice: EventChoice): boolean {
+  const outcomes = [choice.outcome, ...(choice.failureOutcome ? [choice.failureOutcome] : [])];
+  return outcomes.some((o) => o.effects.length === 0);
+}
+
+/** Most gold this option can take, on any branch. */
+export function goldAtRisk(choice: EventChoice): number {
+  const lost = (o: EventOutcome) =>
+    o.effects.reduce((sum, e) => (e.kind === 'gold_delta' && e.amount < 0 ? sum - e.amount : sum), 0);
+  return Math.max(lost(choice.outcome), choice.failureOutcome ? lost(choice.failureOutcome) : 0);
+}
+
+/**
+ * What an option is worth on average, one number per currency. Currencies are
+ * never traded against each other: whether 6 HP is a good price for a blessing
+ * is the player's call, not the audit's.
+ */
+type Worth = Record<'hp' | 'tempHp' | 'gold' | 'blessing' | 'item' | 'quirk' | 'attack' | 'peace', number>;
+
+function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
+  for (const e of effects) {
+    switch (e.kind) {
+      case 'hp_delta':
+        into.hp += e.amount * weight;
+        break;
+      case 'temp_hp':
+        into.tempHp += e.amount * weight;
+        break;
+      case 'gold_delta':
+        into.gold += e.amount * weight;
+        break;
+      case 'grant_blessing':
+      case 'grant_blessing_id':
+        into.blessing += weight;
+        break;
+      case 'grant_item':
+        into.item += weight;
+        break;
+      case 'grant_quirk_reroll':
+        into.quirk += weight;
+        break;
+      case 'apply_attack_bonus_run':
+        into.attack += e.amount * weight;
+        break;
+      case 'spawn_ambush':
+        into.peace -= e.monsterDefIds.length * weight;
+        break;
+    }
+  }
+}
+
+function expectedWorth(choice: EventChoice, character: Character): Worth {
+  const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0 };
+  const chance = successOdds(choice, character);
+  worthOf(choice.outcome.effects, chance, worth);
+  if (choice.failureOutcome) worthOf(choice.failureOutcome.effects, 1 - chance, worth);
+  return worth;
+}
+
+/** Odds this character pulls the option off. A natural 1 always fails and a natural 20 always works. */
+export function successOdds(choice: EventChoice, character: Character): number {
+  if (!choice.skillCheck) return choice.successChance ?? 1;
+  const { skill, dc } = choice.skillCheck;
+  return Math.min(19, Math.max(1, 21 - dc + skillBonus(character, skill))) / 20;
+}
+
+/**
+ * Options that every one of `characters` should skip: some other option of the
+ * event is at least as good in every currency and better in one.
+ */
+export function dominatedChoices(ev: EventTemplate, characters: Character[]): EventChoice[] {
+  return ev.choices.filter((choice) =>
+    characters.every((c) => {
+      const mine = Object.entries(expectedWorth(choice, c)) as [keyof Worth, number][];
+      return ev.choices.some((other) => {
+        if (other === choice) return false;
+        const theirs = expectedWorth(other, c);
+        return mine.every(([k, v]) => theirs[k] >= v) && mine.some(([k, v]) => theirs[k] > v);
+      });
+    }),
+  );
 }

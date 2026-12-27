@@ -1,4 +1,6 @@
 import type { ItemRef } from '../schemas/item';
+import type { EventOutcomeResult } from '../engine/delve/applyEventOutcome';
+import type { SkillCheckResult } from '../engine/character/skillCheck';
 
 export type RoomKind =
   | 'combat'
@@ -80,6 +82,16 @@ export interface CampRiskResult {
   damage: number;
 }
 
+export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush'> {
+  roomId: string;
+  choiceId: string;
+  /** Undefined when nothing was rolled. */
+  succeeded?: boolean;
+  /** The outcome's English text; the event room reads the Spanish one from the overlay. */
+  resolution: string;
+  check?: SkillCheckResult;
+}
+
 export interface DelveState {
   dungeonName: string;
   chapterId: string;
@@ -153,6 +165,13 @@ export interface DelveState {
    * component state, keeps the gate alive across a trip to the backpack and back.
    */
   campRisk?: CampRiskResult;
+  /**
+   * The choice made at an event room and how it went. Stamped with its room, so
+   * entering the next one needs no reset. Lives here, not in component state, for
+   * the same reason as `restChoice`: a trip to the backpack must not offer the
+   * event again.
+   */
+  eventPick?: EventPick;
   /**
    * Items sold at the CURRENT shop this visit, most-recent last — the buyback
    * stack. A misclicked sale can be undone by rebuying at the same price it

@@ -75,7 +75,7 @@ describe('localizedAffixEffect', () => {
 
   it('swaps the bonus, never the turn count', () => {
     expect(localizedAffixEffect('mending', TWO_HANDED_AFFIX_SCALE)).toBe(
-      'Heal 6 HP at the start of your next 3 turns after a weapon hit',
+      'Heal 6 HP at the start of your next 3 turns after you hurt an enemy',
     );
   });
 });

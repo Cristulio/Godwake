@@ -511,7 +511,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
       log.push({
         id: log.length + 1,
         kind: 'system' as const,
-        text: t('combat.log.readyBuff', { name: nextCharacter.name, label: buff.label, gird: girdNote }),
+        text: t('combat.log.readyBuff', { name: nextCharacter.name, label: t(`combat.edge.${buff.tier}`), gird: girdNote }),
       });
     }
   }

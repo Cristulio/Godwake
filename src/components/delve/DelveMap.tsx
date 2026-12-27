@@ -12,6 +12,7 @@ import { Scene, SceneActor } from '../ui/Scene';
 import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
 import { RunBar } from './RunBar';
 import { roomScene, sceneSpot } from './roomScene';
+import { roomTitle } from './roomTitle';
 import { useT } from '../../i18n/useT';
 
 const NODE_ICON: Record<RoomKind, string> = {
@@ -32,7 +33,7 @@ const NODE_ICON: Record<RoomKind, string> = {
  * road is looking at somewhere and going there.
  */
 export function DelveMap({ delve, character }: { delve: DelveState; character: Character }) {
-  const { t, tc, lr } = useT();
+  const { t, tc } = useT();
   const chooseRoom = useGameStore((s) => s.chooseRoom);
   const abandonDelve = useGameStore((s) => s.abandonDelve);
   const [looking, setLooking] = useState<RoomSpec | null>(null);
@@ -103,7 +104,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
           {looking ? null : <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', character.classId)} x={spot.x} y={spot.y} />}
         </Scene>
         <div className="split-title">
-          <h1>{looking ? lr(looking.chapter, looking.title) : t(`scenes.place.${chapter}`)}</h1>
+          <h1>{looking ? roomTitle(looking) : t(`scenes.place.${chapter}`)}</h1>
           <p className="split-kicker">{looking ? t(`ui.map.tag.${isIntel(looking) ? 'intel' : looking.kind}`) : t('scenes.chapterBare', { n: chapter })}</p>
         </div>
       </div>
@@ -151,7 +152,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
                     chooseRoom(room.id);
                   }}
                   className={`bm-node bm-node-${state} ${room.kind === 'boss' ? 'bm-node-boss' : ''}`}
-                  aria-label={`${tag}: ${lr(room.chapter, room.title)}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}
+                  aria-label={`${tag}: ${roomTitle(room)}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}
                 >
                   {isCurrent ? <span className="map-here" /> : null}
                   <Icon name={isIntel(room) ? 'intel' : NODE_ICON[room.kind]} size={48} />

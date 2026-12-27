@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DelveMap } from './DelveMap';
 import { useGameStore } from '../../stores/gameStore';
 import { useDelveStore } from '../../stores/delveStore';
 import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initialize';
 import { createGodwakeDelve } from '../../engine/delve';
+import { useSettingsStore } from '../../stores/settingsStore';
 
 function makeFighter() {
   return createCharacter({
@@ -29,6 +30,17 @@ describe('DelveMap — route choice UI', () => {
     const delve = { ...createGodwakeDelve(1), phase: 'between-rooms' as const };
     useGameStore.setState({ character: makeFighter(), combat: null });
     useDelveStore.setState({ delve });
+  });
+  afterEach(() => useSettingsStore.setState({ locale: 'en' }));
+
+  it('names event and boss-preparation nodes in Spanish', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const delve = useDelveStore.getState().delve!;
+    const events = delve.rooms.filter((r) => r.chapter === 1 && r.kind === 'event');
+    expect(events.length).toBeGreaterThan(1);
+    render(<DelveMap delve={delve} character={useGameStore.getState().character!} />);
+    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? '');
+    for (const { title } of events) expect(names.filter((n) => n.endsWith(title))).toEqual([]);
   });
 
   it('renders a clickable node for each reachable next room', () => {

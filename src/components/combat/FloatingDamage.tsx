@@ -1,10 +1,12 @@
-import type { AttackEvent } from '../../types/combat';
+import type { AttackEvent, DamageTrait } from '../../types/combat';
 import { useT } from '../../i18n/useT';
 
 export interface FloatingDamageItem {
   id: number;
   amount: number;
-  kind: 'damage' | 'heal' | 'miss' | 'crit' | 'block' | 'landed' | 'resisted' | 'graze';
+  kind: 'damage' | 'heal' | 'miss' | 'crit' | 'block' | 'landed' | 'resisted' | 'graze' | 'trait';
+  /** For 'trait': what the creature's nature did to the blow. */
+  trait?: DamageTrait;
   /** Element of the blow (fire/cold/...) — tints the number. Physical/absent = default. */
   damageType?: string;
 }
@@ -184,7 +186,18 @@ const KIND_STYLE: Record<
     size: 'text-[30px]',
     glow: 'rgba(217,169,107,0.35)',
   },
+  // The word that rides above the number.
+  trait: {
+    color: 'text-[var(--color-text-primary)]',
+    prefix: '',
+    suffix: '',
+    animation: 'animate-damage-float',
+    size: 'text-[24px]',
+    glow: 'rgba(0,0,0,0)',
+  },
 };
+
+const TRAIT_COLOR: Record<DamageTrait, string> = { weak: '#ffd34d', resisted: '#a9b4c8', immune: '#c9d2e0' };
 
 /**
  * Per-element tint for the floating number, keyed off `lastAttack.damageType`.
@@ -213,7 +226,9 @@ function DamageNumber({ item }: { item: FloatingDamageItem }) {
       ? ELEMENT_TINT[item.damageType]
       : undefined;
   const label =
-    item.kind === 'miss'
+    item.kind === 'trait'
+      ? t(`combat.float.trait.${item.trait}`)
+      : item.kind === 'miss'
       ? t('combat.float.miss')
       : item.kind === 'landed'
         ? t('combat.float.landed')
@@ -243,7 +258,12 @@ function DamageNumber({ item }: { item: FloatingDamageItem }) {
     <div className="absolute top-1/3 left-1/2 pointer-events-none" style={{ transform: `translateX(calc(-50% + ${offsetX}px))` }}>
       <div
         className={`font-display font-extrabold whitespace-nowrap ${tint ? '' : style.color} ${style.size} ${style.animation}`}
-        style={{ textShadow, letterSpacing: '0.02em', ...(tint ? { color: tint.color } : null) }}
+        style={{
+          textShadow,
+          letterSpacing: '0.02em',
+          ...(tint ? { color: tint.color } : null),
+          ...(item.trait ? { color: TRAIT_COLOR[item.trait], marginTop: -30 } : null),
+        }}
       >
         {label}
       </div>

@@ -1,3 +1,4 @@
+import { kindleMending } from '../mending';
 import { getSpell } from '../../../content/spells';
 import { appendLog, markPlayerLog } from '../log';
 import { characterAffixMods } from '../../items/affixMods';
@@ -55,11 +56,15 @@ import { castViciousMockery } from './viciousMockery';
 export function castSpell(ctx: CastSpellContext): CastResult {
   const beforeLog = new Set(ctx.state.log);
   const hpBefore = monsterHpById(ctx.state);
-  const result = runCast(ctx);
+  let result = runCast(ctx);
   // A handler may give up after spending the slot; a spell that did not happen
   // must hand back exactly what came in.
   if (!result.cast) return { state: ctx.state, character: ctx.character, cast: false };
-  const drunk = applySpellLifesteal(result, hpBefore);
+  const dealt = damageDealt(result.state, hpBefore);
+  if (dealt > 0 && characterAffixMods(result.character).regenPerTurn > 0) {
+    result = { ...result, state: kindleMending(result.state, result.character) };
+  }
+  const drunk = applySpellLifesteal(result, dealt);
   return { ...drunk, state: markPlayerLog(drunk.state, beforeLog) };
 }
 
@@ -76,6 +81,14 @@ function monsterHpById(state: CombatState): Map<string, number> {
   return hp;
 }
 
+/** HP the foes who were there before the cast have lost to it. */
+function damageDealt(state: CombatState, hpBefore: Map<string, number>): number {
+  const after = monsterHpById(state);
+  let dealt = 0;
+  for (const [id, before] of hpBefore) dealt += Math.max(0, before - (after.get(id) ?? 0));
+  return dealt;
+}
+
 /**
  * Soulthirst (spellLifestealPct gear): heal the caster for a fraction of the
  * damage the cast dealt, min 1 whenever any landed, capped at max HP — the
@@ -85,7 +98,7 @@ function monsterHpById(state: CombatState): Map<string, number> {
  * pollute the sum). Life Drain's inherent half-damage heal raises the CASTER's
  * HP, not a monster's, so it stacks on top untouched.
  */
-function applySpellLifesteal(result: CastResult, hpBefore: Map<string, number>): CastResult {
+function applySpellLifesteal(result: CastResult, dealt: number): CastResult {
   // Soulthirst gear + the Necromancy school's Grim Harvest sum into one drink.
   const pct =
     characterAffixMods(result.character).spellLifestealPct +
@@ -94,11 +107,6 @@ function applySpellLifesteal(result: CastResult, hpBefore: Map<string, number>):
   const { character } = result;
   if (character.hp.current >= character.hp.max) return result;
 
-  let dealt = 0;
-  const after = monsterHpById(result.state);
-  for (const [id, before] of hpBefore) {
-    dealt += Math.max(0, before - (after.get(id) ?? 0));
-  }
   if (dealt <= 0) return result;
 
   const healed = Math.max(1, Math.floor((dealt * pct) / 100));

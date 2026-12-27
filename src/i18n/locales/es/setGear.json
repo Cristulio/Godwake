@@ -42,7 +42,7 @@
   },
   "lanternkeeper.bonus": {
     "2": "2 piezas: +6 PG temporales al inicio de cada pelea",
-    "4": "4 piezas: +2 a la CA, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "4": "4 piezas: +2 a la CA, te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "lanternkeeper-helm": {
     "name": "Yelmo del farolero",
@@ -54,7 +54,7 @@
   },
   "lanternkeeper-signet": {
     "name": "Sello del farolero",
-    "effect": "Te cura 1 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 1 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "lanternkeeper-cord": {
     "name": "Cordón del farolero",
@@ -304,7 +304,7 @@
   "greenmantle.bonus": {
     "2": "2 piezas: +5 PG temporales al inicio de cada pelea",
     "3": "3 piezas: +1 a la CD de tus conjuros",
-    "5": "5 piezas: +3 de daño con conjuros, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "5": "5 piezas: +3 de daño con conjuros, te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "greenmantle-crown": {
     "name": "Corona del manto verde",
@@ -312,7 +312,7 @@
   },
   "greenmantle-charm": {
     "name": "Talismán del manto verde",
-    "effect": "Te cura 1 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 1 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "greenmantle-ring": {
     "name": "Anillo del manto verde",
@@ -417,7 +417,7 @@
   },
   "bloodrage-boots": {
     "name": "Botas de furia",
-    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "wildstalker": {
     "name": "Atavío del acechador salvaje"
@@ -481,18 +481,18 @@
   },
   "archmagi-slippers": {
     "name": "Zapatillas del archimago",
-    "effect": "Te cura el 2% de tu daño con conjuros, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura el 2% de tu daño con conjuros, te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "greenwarden": {
     "name": "Manto del guardaverde"
   },
   "greenwarden.bonus": {
-    "2": "2 piezas: te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma",
+    "2": "2 piezas: te cura 3 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo",
     "3": "3 piezas: +4 de daño con conjuros, te cura el 5% de tu daño con armas"
   },
   "greenwarden-mantle": {
     "name": "Manto del guardaverde",
-    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "greenwarden-circlet": {
     "name": "Diadema del guardaverde",
@@ -526,7 +526,7 @@
   },
   "revenant.bonus": {
     "2": "2 piezas: +8 PG temporales al inicio de cada pelea",
-    "3": "3 piezas: te cura el 5% de tu daño con armas, te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "3": "3 piezas: te cura el 5% de tu daño con armas, te cura 3 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "revenant-heart": {
     "name": "Corazón del renacido",
@@ -534,7 +534,7 @@
   },
   "revenant-shroud": {
     "name": "Sudario del renacido",
-    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras herir a un enemigo"
   },
   "revenant-chain": {
     "name": "Cadena del renacido",

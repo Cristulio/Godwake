@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { Character } from '../../types/character';
-import type { MonsterInstance, AttackEvent, SpellEffectEvent } from '../../types/combat';
+import type { MonsterInstance, AttackEvent, SpellEffectEvent, DamageTraitEvent } from '../../types/combat';
 import { computeAC, isWildShaped } from '../../engine/character/derived';
 import { isDragonForm } from '../../engine/combat/shapeChange';
 import { isBearForm } from '../../engine/combat/bearForm';
@@ -42,6 +42,8 @@ type CommonProps = {
    * not just the anchor. Fresh array per emit — compared by reference in the memo.
    */
   spellEffectEvents?: SpellEffectEvent[];
+  /** Blows that a creature's weakness, resistance or immunity changed. */
+  damageTraitEvents?: DamageTraitEvent[];
 };
 
 type PlayerProps = CommonProps & {
@@ -369,6 +371,21 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.spellEffectEvents]);
 
+  // Weak, half or immune: the word above a number that this creature changed.
+  const lastTraitId = useRef(props.damageTraitEvents?.at(-1)?.id ?? 0);
+  useEffect(() => {
+    const events = props.damageTraitEvents ?? [];
+    const myId = props.kind === 'player' ? 'player' : props.instance.id;
+    const mine = new Set(events.filter((e) => e.id > lastTraitId.current && e.targetId === myId).map((e) => e.trait));
+    lastTraitId.current = events.at(-1)?.id ?? 0;
+    for (const trait of mine) {
+      const id = Date.now() + Math.random();
+      setDamageFloats((d) => [...d, { id, amount: 0, kind: 'trait', trait }]);
+      setTimeout(() => setDamageFloats((d) => d.filter((x) => x.id !== id)), 1200);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.damageTraitEvents]);
+
   // Lunge only when this sprite has actually attacked (attackPulse bumps).
   useEffect(() => {
     if (props.attackPulse === lastAttackPulse.current) return;
@@ -606,6 +623,7 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
   // spellEffectEvents: a fresh AoE-control batch must re-render so each foe floats
   // its own verdict. New array identity per emit — compare by reference.
   if (prev.spellEffectEvents !== next.spellEffectEvents) return false;
+  if (prev.damageTraitEvents !== next.damageTraitEvents) return false;
   if (prev.kind === 'player' && next.kind === 'player') {
     return (
       prev.character.hp.current === next.character.hp.current &&
