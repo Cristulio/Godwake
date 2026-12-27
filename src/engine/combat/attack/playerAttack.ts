@@ -75,7 +75,7 @@ import {
 } from '../types';
 import { appendLog, markPlayerLog } from '../log';
 import { attachCombatVfx, weaponVfxKind } from '../vfx';
-import { applyDamage, evaluateCombatEnd, nextLogId } from './damage';
+import { applyDamage, evaluateCombatEnd, nextLogId, type TypedDamage } from './damage';
 import { t, getLocalized } from '../../../i18n';
 
 export interface AttackContext {
@@ -686,7 +686,7 @@ function resolveSwing(
     // parenthetical math adds up. Off-type bonuses (radiant) get their own
     // headline segment — never folded into / mislabeled as the weapon type.
     const onTypeParts: { amount: number; label: string }[] = [];
-    const offTypeParts: { amount: number; type: string }[] = [];
+    const offTypeParts: TypedDamage[] = [];
     const damageNotes: string[] = [];
 
     // Extra-strike compounding guard. A Flurry strike fires AFTER the Attack
@@ -1118,12 +1118,16 @@ function resolveSwing(
       offTypeDamage > 0 ? 0 : 1,
       damageRoll.total + damageAbilMod + damageExpr.modifier + bonusDamage - offTypeDamage,
     );
-    const totalDamage = weaponTypeDamage + offTypeDamage;
 
     const targetBeforeHit = nextState.combatants.find((c) => c.id === targetId);
     const hpBeforeHit =
       targetBeforeHit?.kind === 'monster' ? targetBeforeHit.instance.hp.current : 0;
-    const damaged = applyDamage(nextState, targetId, totalDamage, nextCharacter);
+    const damaged = applyDamage(
+      nextState,
+      targetId,
+      [{ amount: weaponTypeDamage, type: w.damageType }, ...offTypeParts],
+      nextCharacter,
+    );
     nextState = damaged.state;
     nextCharacter = damaged.character;
     // Actual HP this swing removed — POST boss-ward-gate and POST overkill. Lifesteal
@@ -1171,7 +1175,7 @@ function resolveSwing(
       offTypeParts.length > 0
         ? `${weaponTypeDamage} ${t(`combat.dmg.${weapon.damageType}`)}` +
           offTypeParts.map((p) => ` + ${p.amount} ${t(`combat.dmg.${p.type}`)}`).join('')
-        : `${totalDamage} ${t(`combat.dmg.${weapon.damageType}`)}`;
+        : `${weaponTypeDamage} ${t(`combat.dmg.${weapon.damageType}`)}`;
     const noteSuffix = damageNotes.length > 0 ? ` [${damageNotes.join(', ')}]` : '';
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
@@ -1180,7 +1184,7 @@ function resolveSwing(
         headline,
         breakdown: breakdown.join(' '),
         note: noteSuffix,
-      }),
+      }) + damaged.note,
     });
 
     // Weapon-swing VFX on a connecting hit. Colossus Slayer is a once-per-turn
@@ -1355,7 +1359,7 @@ function resolveSwing(
           modifier: 0,
         });
         const splashDamage = Math.max(1, splashRoll.total + (affixMods.damageBonus ?? 0));
-        const splashed = applyDamage(nextState, other.id, splashDamage, nextCharacter);
+        const splashed = applyDamage(nextState, other.id, [{ amount: splashDamage, type: w.damageType }], nextCharacter);
         nextState = splashed.state;
         nextCharacter = splashed.character;
         nextState = appendLog(nextState, {
@@ -1364,9 +1368,9 @@ function resolveSwing(
           text: t('combat.log.shotCarries', {
             name: nextCharacter.name,
             target: other.instance.displayName,
-            dmg: splashDamage,
+            dmg: splashed.landed,
             type: t(`combat.dmg.${weapon.damageType}`),
-          }),
+          }) + splashed.note,
         });
         nextState = attachCombatVfx(nextState, weaponVfxKind(w), 'player', other.id);
       }
@@ -1393,7 +1397,7 @@ function resolveSwing(
           modifier: 0,
         });
         const cleaveDamage = Math.max(1, cleaveRoll.total + (affixMods.damageBonus ?? 0));
-        const cleaved = applyDamage(nextState, second.id, cleaveDamage, nextCharacter);
+        const cleaved = applyDamage(nextState, second.id, [{ amount: cleaveDamage, type: w.damageType }], nextCharacter);
         nextState = cleaved.state;
         nextCharacter = cleaved.character;
         nextState = appendLog(nextState, {
@@ -1402,9 +1406,9 @@ function resolveSwing(
           text: t('combat.log.cleave', {
             name: nextCharacter.name,
             target: second.instance.displayName,
-            dmg: cleaveDamage,
+            dmg: cleaved.landed,
             type: t(`combat.dmg.${weapon.damageType}`),
-          }),
+          }) + cleaved.note,
         });
         nextState = attachCombatVfx(nextState, weaponVfxKind(w), 'player', second.id);
       }

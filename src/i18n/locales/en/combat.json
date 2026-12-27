@@ -374,7 +374,12 @@
     "songSteelDull": "♪ The Song of Steel dulls the blow (−{n}).",
     "elixirIronDull": "Iron-tempered skin blunts the blow (−{n}).",
     "songWarTempHp": "♪ The war-song girds {name} — {n} temporary HP.",
-    "dirgeDrag": ", dragged by the Dirge (−{n})"
+    "dirgeDrag": ", dragged by the Dirge (−{n})",
+    "trait": {
+      "weak": "Weak to {type}: {from} becomes {to}.",
+      "resisted": "Resists {type}: {from} becomes {to}.",
+      "immune": "Immune to {type}: {from} becomes {to}."
+    }
   },
   "screen": {
     "encounter": "Encounter",

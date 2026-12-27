@@ -3,7 +3,7 @@ import type { CombatState } from '../../../types/combat';
 import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
 import { spellcastingMod } from '../../character/derived';
-import { applyDamage } from '../attack';
+import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
 import { patchResources } from '../types';
 import {
@@ -29,6 +29,7 @@ import {
   markActionUsed,
   nextLogId,
   spellDamageBonus,
+  spellDamage,
   spellElement,
   spellSaveDC,
 } from './helpers';
@@ -197,8 +198,9 @@ export function castUnmake(ctx: CastSpellContext): CastResult {
   // The unmaking — a heavy necrotic strike — is the headline; the binding it
   // also lays is narrated below. Show the necrotic bolt, not the control viz.
   nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId));
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const typed = spellDamage(ctx.spellId, dealt);
+  const damaged = applyDamage(nextState, targetId, typed, nextCharacter);
+  nextState = logTraitNote(damaged.state, target.instance.displayName, typed[0].type, damaged);
   nextCharacter = damaged.character;
 
   const survivor = findMonster(nextState, targetId);

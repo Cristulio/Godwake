@@ -15,6 +15,7 @@ import {
   nextLogId,
   spellAttackBonus,
   spellDamageBonus,
+  spellDamage,
   spellElement,
 } from './helpers';
 import { t } from '../../../i18n';
@@ -94,21 +95,21 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
     },
     ...logs,
   );
-  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, totalDamage);
 
   if (totalDamage > 0) {
-    const damaged = applyDamage(nextState, targetId, totalDamage, nextCharacter);
-    nextState = damaged.state;
+    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, totalDamage), nextCharacter);
+    nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
       text:
-        hits === 1
-          ? t('combat.log.scorchingRayHitOne', { hits, total: rayCount, dmg: totalDamage })
-          : t('combat.log.scorchingRayHitMany', { hits, total: rayCount, dmg: totalDamage }),
+        (hits === 1
+          ? t('combat.log.scorchingRayHitOne', { hits, total: rayCount, dmg: damaged.landed })
+          : t('combat.log.scorchingRayHitMany', { hits, total: rayCount, dmg: damaged.landed })) + damaged.note,
     });
   } else {
+    nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, 0);
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'system',

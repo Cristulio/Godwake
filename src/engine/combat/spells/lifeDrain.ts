@@ -1,7 +1,7 @@
 import type { Character, SpellSlotLevel } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { spellcastingMod } from '../../character/derived';
-import { applyDamage } from '../attack';
+import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
 import {
   type CastResult,
@@ -14,6 +14,7 @@ import {
   markActionUsed,
   nextLogId,
   spellDamageBonus,
+  spellDamage,
   spellElement,
 } from './helpers';
 import { scaleSpellDamage } from './scaling';
@@ -45,12 +46,13 @@ function castDrain(
     kind: 'roll',
     text: opts.strikeLine(nextCharacter.name, target.instance.displayName, dealt),
   });
-  nextState = attachSpellEffect(nextState, 'spell-drain', 'player', targetId, spellElement(ctx.spellId), undefined, dealt);
   // Heal off the life ACTUALLY torn out (post-resistance, post-overkill), not the
   // rolled number — you can't drain more warmth than the wound held.
   const targetHpBefore = findMonster(nextState, targetId)?.instance.hp.current ?? 0;
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const typed = spellDamage(ctx.spellId, dealt);
+  const damaged = applyDamage(nextState, targetId, typed, nextCharacter);
+  nextState = logTraitNote(damaged.state, target.instance.displayName, typed[0].type, damaged);
+  nextState = attachSpellEffect(nextState, 'spell-drain', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
   nextCharacter = damaged.character;
   const targetHpAfter = findMonster(nextState, targetId)?.instance.hp.current ?? 0;
   const lifeTorn = Math.max(0, targetHpBefore - targetHpAfter);

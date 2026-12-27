@@ -2,6 +2,7 @@ import type { ActiveCondition, ConditionName } from './conditions';
 import type { ActionEconomy, HitPoints } from './character';
 import type { MonsterAction } from '../schemas/monster';
 import type { Size } from '../schemas/ids';
+import type { DamageType } from './damage';
 
 // === enemy-telegraph === Slay-the-Spire-style enemy intent. Each live monster
 // carries the action it will take on its NEXT turn, selected ahead of the
@@ -386,6 +387,19 @@ export interface SpellEffectEvent {
   outcome?: 'landed' | 'resisted';
 }
 
+export type DamageTrait = 'weak' | 'resisted' | 'immune';
+
+/** A blow that a creature's weakness, resistance or immunity changed. */
+export interface DamageTraitEvent {
+  /** Goes up by one per event in a fight, so the screen can show only the new ones. */
+  id: number;
+  targetId: string;
+  trait: DamageTrait;
+  damageType: DamageType;
+  from: number;
+  to: number;
+}
+
 export interface CombatState {
   combatants: Combatant[];
   /**
@@ -407,6 +421,8 @@ export interface CombatState {
    */
   logSeq?: number;
   status: CombatStatus;
+  /** The latest blows changed by a weakness, resistance or immunity, oldest first. */
+  damageTraitEvents?: DamageTraitEvent[];
   /** Latest attack roll — populated for dice-roll overlay animation. */
   lastAttack?: AttackEvent;
   /**

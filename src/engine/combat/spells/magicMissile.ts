@@ -1,7 +1,7 @@
 import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { getSpell } from '../../../content/spells';
-import { applyDamage } from '../attack';
+import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
 import {
   type CastResult,
@@ -13,6 +13,7 @@ import {
   firstLiveMonsterId,
   markActionUsed,
   nextLogId,
+  spellDamage,
   spellDamageBonus,
 } from './helpers';
 import { t, getLocalized } from '../../../i18n';
@@ -81,10 +82,11 @@ export function castMagicMissile(ctx: CastSpellContext): CastResult {
     },
   );
 
-  const damaged = applyDamage(nextState, targetId, total, nextCharacter);
-  nextState = damaged.state;
+  const typed = spellDamage(spellId, total);
+  const damaged = applyDamage(nextState, targetId, typed, nextCharacter);
+  nextState = logTraitNote(damaged.state, target.instance.displayName, typed[0].type, damaged);
   nextCharacter = damaged.character;
-  nextState = attachSpellEffect(nextState, isDruid ? 'thorn-lash' : 'magic-missile', 'player', targetId, undefined, undefined, total);
+  nextState = attachSpellEffect(nextState, isDruid ? 'thorn-lash' : 'magic-missile', 'player', targetId, undefined, undefined, damaged.landed);
   nextCharacter = markActionUsed(nextCharacter);
   const ended = evaluateCombatEndFull(nextState, nextCharacter);
   return { state: ended.state, character: ended.character, cast: true };

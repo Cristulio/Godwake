@@ -16,6 +16,7 @@ import {
   markActionUsed,
   nextLogId,
   spellDamageBonus,
+  spellDamage,
   spellElement,
   spellSaveDC,
 } from './helpers';
@@ -89,7 +90,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
         result: success ? t('combat.f.successHalf') : t('combat.f.failFull'),
       }),
     });
-    const damaged = applyDamage(nextState, primaryId, dmg, nextCharacter);
+    const damaged = applyDamage(nextState, primaryId, spellDamage(ctx.spellId, dmg), nextCharacter);
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -97,9 +98,9 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
       kind: 'damage',
       text: t('combat.log.takesDamage', {
         name: primary.instance.displayName,
-        dmg,
+        dmg: damaged.landed,
         type: t('combat.dmg.lightning'),
-      }),
+      }) + damaged.note,
     });
   }
 
@@ -123,13 +124,15 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
         result: success ? t('combat.f.success') : t('combat.f.fail'),
       }),
     });
-    const damaged = applyDamage(nextState, secondary.id, dmg, nextCharacter);
+    const damaged = applyDamage(nextState, secondary.id, spellDamage(ctx.spellId, dmg), nextCharacter);
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
-      text: t('combat.log.lightningForkDamage', { name: secondary.instance.displayName, dmg }),
+      text:
+        t('combat.log.lightningForkDamage', { name: secondary.instance.displayName, dmg: damaged.landed }) +
+        damaged.note,
     });
   }
 

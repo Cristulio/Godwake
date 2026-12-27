@@ -24,6 +24,7 @@ import { computeAC, isRaging, characterHasMechanic } from '../../character/deriv
 import { effectiveAC } from '../../character/effectiveAC';
 import { wearsHeavierThanLight, rageBrokenByArmor } from '../../character/equip';
 import { characterAffixMods } from '../../items/affixMods';
+import { getItem } from '../../../content/items';
 import { getMonster } from '../../../content/monsters';
 import { getRace } from '../../../content/races';
 import {
@@ -62,7 +63,7 @@ import {
 } from '../types';
 import { appendLog } from '../log';
 import { applyDamage, evaluateCombatEnd, nextLogId } from './damage';
-import { sneakAttackDiceForLevel } from './playerAttack';
+import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
 import {
   t,
   getLocalized,
@@ -1115,7 +1116,14 @@ function resolveSingleAttack(
       const diceN = opportunistRiposteDice(nextCharacter.level);
       const riposte = roller.roll({ count: diceN, die: 6, modifier: 0 });
       nextCharacter = { ...nextCharacter, opportunistUsedThisRound: true };
-      const dealt = applyDamage(nextState, attackerId, riposte.total, nextCharacter);
+      const weaponId = attackWeaponId(nextCharacter);
+      const weapon = weaponId ? getItem(weaponId) : undefined;
+      const dealt = applyDamage(
+        nextState,
+        attackerId,
+        weapon?.kind === 'weapon' ? [{ amount: riposte.total, type: weapon.damageType }] : riposte.total,
+        nextCharacter,
+      );
       nextState = dealt.state;
       nextCharacter = dealt.character;
       nextState = appendLog(nextState, {
@@ -1124,9 +1132,9 @@ function resolveSingleAttack(
         text: t('combat.log.opportunistRiposte', {
           name: attacker.instance.displayName,
           player: nextCharacter.name,
-          dmg: riposte.total,
+          dmg: dealt.landed,
           n: diceN,
-        }),
+        }) + dealt.note,
       });
     }
   }

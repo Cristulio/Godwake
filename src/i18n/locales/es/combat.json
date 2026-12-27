@@ -374,7 +374,12 @@
     "songSteelDull": "♪ La Canción del Acero amortigua el golpe (−{n}).",
     "elixirIronDull": "La piel templada en hierro embota el golpe (−{n}).",
     "songWarTempHp": "♪ El canto de guerra protege a {name} — {n} PG temporales.",
-    "dirgeDrag": ", arrastrado por la Endecha (−{n})"
+    "dirgeDrag": ", arrastrado por la Endecha (−{n})",
+    "trait": {
+      "weak": "Débil a {type}: {from} pasa a {to}.",
+      "resisted": "Resiste {type}: {from} pasa a {to}.",
+      "immune": "Inmune a {type}: {from} pasa a {to}."
+    }
   },
   "screen": {
     "encounter": "Encuentro",

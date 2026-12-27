@@ -17,6 +17,7 @@ import {
   markActionUsed,
   nextLogId,
   spellDamageBonus,
+  spellDamage,
   spellElement,
   spellSaveDC,
 } from './helpers';
@@ -86,12 +87,11 @@ export function castFireBolt(ctx: CastSpellContext): CastResult {
     },
     ...logs,
   );
-  nextState = isDruid
-    ? attachSpellEffect(nextState, 'nature-flame', 'player', targetId, undefined, undefined, dealt)
-    : attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, dealt);
 
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  nextState = isDruid
+    ? attachSpellEffect(damaged.state, 'nature-flame', 'player', targetId, undefined, undefined, damaged.landed)
+    : attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
@@ -100,7 +100,7 @@ export function castFireBolt(ctx: CastSpellContext): CastResult {
       breakdown: damageBreakdown,
       halved: saved ? t('combat.log.halvedSuffix') : '',
       dealt,
-    }),
+    }) + damaged.note,
   });
 
   nextCharacter = markActionUsed(nextCharacter);

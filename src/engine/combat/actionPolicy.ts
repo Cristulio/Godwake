@@ -20,6 +20,7 @@ import { getItem } from '../../content/items';
 import { getBlessing } from '../../content/blessings';
 import type { Blessing, BlessingModifiers } from '../../schemas/blessing';
 import { playerAttack, attackWeaponId } from './attack';
+import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
 import { useConsumable } from './useItem';
@@ -306,13 +307,21 @@ function bestPowerWordKillTarget(live: MonsterCombatant[]): MonsterCombatant | u
   })[0];
 }
 
-/** True only when every living enemy resists OR is immune to this damage type —
- *  i.e. the AoE would be wasted. */
-function aoeWasted(live: MonsterCombatant[], type: 'fire' | 'lightning'): boolean {
-  return live.every((m) => {
-    const def = getMonster(m.instance.defId);
-    return (def.immunities ?? []).includes(type) || (def.resistances ?? []).includes(type);
+/** True when no target takes full damage from the spell. */
+function isBlunted(targets: readonly MonsterCombatant[], spellId: string): boolean {
+  const type = getSpell(spellId).damageType;
+  if (!type) return false;
+  return targets.every((m) => {
+    const trait = damageTrait(m.instance.defId, type);
+    return trait === 'resisted' || trait === 'immune';
   });
+}
+
+/** True when the spell would do nothing at all to any target. */
+function isShutOut(targets: readonly MonsterCombatant[], spellId: string): boolean {
+  const type = getSpell(spellId).damageType;
+  if (!type) return false;
+  return targets.every((m) => damageTrait(m.instance.defId, type) === 'immune');
 }
 
 function knows(character: Character, spellId: string): boolean {
@@ -323,15 +332,20 @@ function knows(character: Character, spellId: string): boolean {
  * First spell in the ranked list the wizard both knows and can pay for right now
  * (a free slot at its tier). Used to reach for the biggest affordable working —
  * the highest AoE for a crowd, the heaviest nuke for a boss — before falling
- * back to the cap-8 kit.
+ * back to the cap-8 kit. A working the targets resist waits behind one they
+ * don't; one they are all immune to is never picked.
  */
-function bestAffordable(character: Character, ids: readonly string[]): string | null {
-  for (const id of ids) {
-    if (!knows(character, id)) continue;
+function bestAffordable(
+  character: Character,
+  ids: readonly string[],
+  targets: readonly MonsterCombatant[],
+): string | null {
+  const affordable = ids.filter((id) => {
+    if (!knows(character, id) || isShutOut(targets, id)) return false;
     const lvl = getSpell(id).level;
-    if (lvl === 0 || slotsAt(character, lvl as SpellSlotLevel) > 0) return id;
-  }
-  return null;
+    return lvl === 0 || slotsAt(character, lvl as SpellSlotLevel) > 0;
+  });
+  return affordable.find((id) => !isBlunted(targets, id)) ?? affordable[0] ?? null;
 }
 
 /** AoE blasts that hit EVERY enemy, biggest dice first — the crowd-clear pool.
@@ -983,8 +997,8 @@ function chooseWizardAction(
   // CHEAPEST affordable drain, banking deeper slots. A real pack is better
   // thinned by AoE, so only drain when not facing a crowd.
   if (actionFree && hpPct <= profile.wizardDrainHp && enemyCount <= 2) {
-    const drain = bestAffordable(character, DRAIN_PRIORITY);
-    if (drain && beefy) return { kind: 'cast', spellId: drain, targetId: beefy.id };
+    const drain = beefy && bestAffordable(character, DRAIN_PRIORITY, [beefy]);
+    if (drain) return { kind: 'cast', spellId: drain, targetId: beefy.id };
   }
 
   // Defensive smear when genuinely hurt: Blur (sustained) or Mirror Image, once,
@@ -1055,7 +1069,7 @@ function chooseWizardAction(
       if (knows(character, 'unmake') && slotsAt(character, 9) > 0) {
         return { kind: 'cast', spellId: 'unmake', targetId: beefy.id };
       }
-      const capstone = bestAffordable(character, CAPSTONE_NUKE_PRIORITY);
+      const capstone = bestAffordable(character, CAPSTONE_NUKE_PRIORITY, [beefy]);
       if (capstone) return { kind: 'cast', spellId: capstone, targetId: beefy.id };
       // Power Word: Kill as a boss nuke — only here, when nothing better
       // remains at the deep tiers. A boss never dies to the word, so the
@@ -1065,17 +1079,17 @@ function chooseWizardAction(
         return { kind: 'cast', spellId: 'power-word-kill', targetId: beefy.id };
       }
     }
-    const nuke = bestAffordable(character, MID_NUKE_PRIORITY);
+    const nuke = bestAffordable(character, MID_NUKE_PRIORITY, [beefy]);
     if (nuke) return { kind: 'cast', spellId: nuke, targetId: beefy.id };
   }
 
   // AoE when the room is crowded — Fireball, then a higher-tier blast once the
   // 3rd-level slots are spent. Every spell here hits the whole pack.
   if (enemyCount >= 3) {
-    if (knows(character, 'fireball') && slotsAt(character, 3) > 0 && !aoeWasted(live, 'fire')) {
+    if (knows(character, 'fireball') && slotsAt(character, 3) > 0 && !isBlunted(live, 'fireball')) {
       return { kind: 'cast', spellId: 'fireball', targetId: anchor };
     }
-    const aoe = bestAffordable(character, HIGH_AOE_PRIORITY);
+    const aoe = bestAffordable(character, HIGH_AOE_PRIORITY, live);
     if (aoe) return { kind: 'cast', spellId: aoe, targetId: anchor };
   }
 
@@ -1086,7 +1100,7 @@ function chooseWizardAction(
     enemyCount === 2 &&
     knows(character, 'lightning-bolt') &&
     slotsAt(character, 3) > 0 &&
-    !aoeWasted(live, 'lightning') &&
+    !isBlunted(live, 'lightning-bolt') &&
     beefy &&
     beefy.instance.hp.current >= SCORCHING_RAY_WORTH_HP
   ) {
@@ -1097,7 +1111,7 @@ function chooseWizardAction(
     enemyCount >= 2 &&
     knows(character, 'burning-hands') &&
     slotsAt(character, 1) > 0 &&
-    !aoeWasted(live, 'fire')
+    !isBlunted(live, 'burning-hands')
   ) {
     return { kind: 'cast', spellId: 'burning-hands', targetId: anchor };
   }
@@ -1262,10 +1276,8 @@ function chooseDruidAction(
 
   // AoE when the room is crowded — biggest affordable blast that hits the pack.
   if (enemyCount >= 3) {
-    const aoe = bestAffordable(character, DRUID_AOE_PRIORITY);
-    if (aoe && !aoeWastedAny(live, aoe)) {
-      return { kind: 'cast', spellId: aoe, targetId: anchor };
-    }
+    const aoe = bestAffordable(character, DRUID_AOE_PRIORITY, live);
+    if (aoe) return { kind: 'cast', spellId: aoe, targetId: anchor };
   }
 
   // A beefy pair / single boss: Call Lightning strikes one in full and forks to a
@@ -1275,7 +1287,8 @@ function chooseDruidAction(
     beefy.instance.hp.current >= BOSS_NUKE_HP &&
     enemyCount <= 2 &&
     knows(character, 'call-lightning') &&
-    slotsAt(character, 3) > 0
+    slotsAt(character, 3) > 0 &&
+    !isShutOut([beefy], 'call-lightning')
   ) {
     return { kind: 'cast', spellId: 'call-lightning', targetId: beefy.id };
   }
@@ -1310,15 +1323,6 @@ function chooseDruidAction(
   }
 
   return null;
-}
-
-/** AoE-waste guard for the druid pool: only fire/lightning/cold blasts can be
- *  fully resisted by the whole room. Reads the spell's damage type and reuses
- *  the shared resist check for the two types {@link aoeWasted} knows. */
-function aoeWastedAny(live: MonsterCombatant[], spellId: string): boolean {
-  const type = getSpell(spellId).damageType;
-  if (type === 'fire' || type === 'lightning') return aoeWasted(live, type);
-  return false;
 }
 
 function viciousMockeryFullAvg(character: Character): number {
@@ -1436,7 +1440,7 @@ function chooseBardAction(
 
   // Beefy single threat: drop the deepest focused nuke that matches it.
   if (beefy && beefy.instance.hp.current >= BOSS_NUKE_HP) {
-    const nuke = bestAffordable(character, BARD_NUKE_PRIORITY);
+    const nuke = bestAffordable(character, BARD_NUKE_PRIORITY, [beefy]);
     if (nuke) return { kind: 'cast', spellId: nuke, targetId: beefy.id };
   }
 

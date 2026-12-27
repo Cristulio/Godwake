@@ -22,7 +22,7 @@ import { refreshMonsterIntents } from './attack/monsterIntent';
 import type { ConditionName } from '../../types/conditions';
 import { getSpell } from '../../content/spells';
 import { characterAffixMods } from '../items/affixMods';
-import { applyDamage, evaluateCombatEnd } from './attack/damage';
+import { applyDamage, evaluateCombatEnd, logTraitNote } from './attack/damage';
 import {
   bardActiveSongs,
   bardReelActive,
@@ -489,7 +489,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       if (bleedDmg <= 0) continue;
 
       const newTurns = mc.instance.bleedTurnsRemaining - 1;
-      const bitten = applyDamage(nextState, mc.id, bleedDmg, nextCharacter);
+      const bitten = applyDamage(nextState, mc.id, [{ amount: bleedDmg, type: 'slashing' }], nextCharacter);
       nextState = patchMonster(bitten.state, mc.id, { bleedTurnsRemaining: newTurns });
       nextCharacter = bitten.character;
       nextState = appendLog(nextState, {
@@ -499,7 +499,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
           name: mc.instance.displayName,
           dmg: bitten.landed,
           suffix: newTurns > 0 ? t('combat.f.turnsLeft', { n: newTurns }) : '',
-        }),
+        }) + bitten.note,
       });
     }
     // Evaluate if any monster died from bleed.
@@ -520,7 +520,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       ) continue;
       const burnDmg = mc.instance.burnDamagePerTurn ?? 0;
       if (burnDmg <= 0) continue;
-      const bitten = applyDamage(nextState, mc.id, burnDmg, nextCharacter);
+      const bitten = applyDamage(nextState, mc.id, [{ amount: burnDmg, type: 'fire' }], nextCharacter);
       nextState = patchMonster(bitten.state, mc.id, {
         burnTurnsRemaining: mc.instance.burnTurnsRemaining - 1,
       });
@@ -528,7 +528,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'damage',
-        text: t('combat.log.burn', { name: mc.instance.displayName, dmg: bitten.landed }),
+        text: t('combat.log.burn', { name: mc.instance.displayName, dmg: bitten.landed }) + bitten.note,
       });
     }
     const burnEnded = evaluateCombatEnd(nextState, nextCharacter);
@@ -539,7 +539,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
   // Spirit Beast (Druid summon): the persistent companion mauls a foe at the
   // start of the player's turn for the ticks the cast banked. Re-targets the
   // lowest-HP living enemy each turn (focus-fire — finish the wounded), applies
-  // typeless auto-damage like the burn/bleed DOTs, then expires.
+  // the spell's force damage, then expires.
   if (
     order[nextIndex] === 'player' &&
     nextState.status === 'active' &&
@@ -551,7 +551,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       .filter((c): c is MonsterCombatant => c.kind === 'monster' && c.instance.hp.current > 0)
       .sort((a, b) => a.instance.hp.current - b.instance.hp.current)[0];
     if (dmg > 0 && prey) {
-      const mauled = applyDamage(nextState, prey.id, dmg, nextCharacter);
+      const mauled = applyDamage(nextState, prey.id, [{ amount: dmg, type: 'force' }], nextCharacter);
       nextState = mauled.state;
       nextCharacter = mauled.character;
       nextState = appendLog(nextState, {
@@ -561,7 +561,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
           name: prey.instance.displayName,
           dmg: mauled.landed,
           suffix: remaining > 0 ? t('combat.f.turnsLeft', { n: remaining }) : '',
-        }),
+        }) + mauled.note,
       });
     }
     nextCharacter = patchResources(nextCharacter, { spiritBeastTurnsRemaining: remaining });
@@ -619,8 +619,8 @@ export function applyBardSongPulse(
     let bitten = 0;
     for (const combatant of nextState.combatants) {
       if (combatant.kind !== 'monster' || combatant.instance.hp.current <= 0) continue;
-      const damaged = applyDamage(nextState, combatant.id, spite, nextCharacter);
-      nextState = damaged.state;
+      const damaged = applyDamage(nextState, combatant.id, [{ amount: spite, type: 'psychic' }], nextCharacter);
+      nextState = logTraitNote(damaged.state, combatant.instance.displayName, 'psychic', damaged);
       nextCharacter = damaged.character;
       bitten += 1;
     }

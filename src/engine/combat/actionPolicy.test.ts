@@ -5,7 +5,7 @@ import type { RaceId } from '../../schemas/ids';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { simulateLevelUp } from '../character/leveling';
 import { createDiceRoller } from '../dice';
-import { getMonster } from '../../content/monsters';
+import { getMonster, _setTestMonster } from '../../content/monsters';
 import { createCombat } from './createCombat';
 import { chooseCombatAction, applyPlannedAction } from './actionPolicy';
 import { applyParalyze, lockOutActionEconomy } from './holdPerson';
@@ -588,5 +588,32 @@ describe('auto-battle plays only what the rules allow', () => {
     const { state, character } = openFight(makeHero('fighter', 5), ['fire-giant', 'goblin']);
     const held = lockOutActionEconomy(applyParalyze(character, { rounds: 2, saveDC: 99, saveAbility: 'wis' }));
     expect(chooseCombatAction(state, { ...held, hp: { ...held.hp, current: 5 } }).kind).toBe('end-turn');
+  });
+});
+
+describe('the auto-battle reads what a foe shrugs off', () => {
+  const boss = (id: string, patch: object) => {
+    _setTestMonster({ ...getMonster('fire-giant'), id, maxHp: 400, resistances: undefined, ...patch });
+    return id;
+  };
+  const cast = (classId: 'wizard' | 'druid', level: number, foe: string) => {
+    const knownSpells = {
+      wizard: ['fire-bolt', 'void-ray', 'force-lance'],
+      druid: ['produce-flame', 'call-lightning'],
+    }[classId];
+    const fight = openFight(makeHero(classId, level, { resources: { knownSpells } }), [foe]);
+    const action = chooseCombatAction(fight.state, fight.character);
+    return action.kind === 'cast' ? action.spellId : action.kind;
+  };
+
+  it('picks the next best nuke against a foe that resists the biggest one', () => {
+    expect(cast('wizard', 10, boss('plain-boss', {}))).toBe('void-ray');
+    expect(cast('wizard', 10, boss('grave-boss', { resistances: ['necrotic'] }))).toBe('force-lance');
+    expect(cast('wizard', 10, boss('dull-boss', { resistances: ['necrotic', 'force', 'lightning'] }))).toBe('void-ray');
+  });
+
+  it('never throws lightning at a foe that takes none', () => {
+    expect(cast('druid', 5, boss('plain-boss', {}))).toBe('call-lightning');
+    expect(cast('druid', 5, boss('storm-boss', { immunities: ['lightning'] }))).not.toBe('call-lightning');
   });
 });

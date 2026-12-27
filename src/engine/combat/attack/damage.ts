@@ -2,8 +2,10 @@ import type { Character } from '../../../types/character';
 import type {
   Combatant,
   CombatState,
+  DamageTrait,
   MonsterCombatant,
 } from '../../../types/combat';
+import type { DamageType } from '../../../types/damage';
 import { characterBlessingMods } from '../../character/blessings';
 import { characterHasMechanic } from '../../character/derived';
 import { getMonster } from '../../../content/monsters';
@@ -22,27 +24,90 @@ export function nextLogId(state: CombatState): number {
   return state.log.length + 1;
 }
 
+const MAX_TRAIT_EVENTS = 20;
+
+export interface TypedDamage {
+  amount: number;
+  type: DamageType;
+}
+
 export interface DamageResult {
   state: CombatState;
   character: Character;
-  /** Damage left after wards and guards, before temp HP and overkill. */
+  /** Damage left after traits, wards and guards, before temp HP and overkill. */
   landed: number;
+  /** What the target's traits did, ready to follow the damage line. Empty when they did nothing. */
+  note: string;
+}
+
+export function damageTrait(defId: string, type: DamageType): DamageTrait | undefined {
+  const def = getMonster(defId);
+  if (def.immunities?.includes(type)) return 'immune';
+  if (def.resistances?.includes(type)) return 'resisted';
+  if (def.vulnerabilities?.includes(type)) return 'weak';
+  return undefined;
+}
+
+export function damageAfterTrait(amount: number, trait: DamageTrait | undefined): number {
+  if (trait === 'immune') return 0;
+  if (trait === undefined || amount <= 0) return amount;
+  return Math.max(1, Math.floor(trait === 'weak' ? amount * 1.5 : amount / 2));
+}
+
+/** For blows whose damage line was written before they landed. */
+export function logTraitNote(
+  state: CombatState,
+  name: string,
+  type: DamageType,
+  damaged: DamageResult,
+): CombatState {
+  if (damaged.note === '') return state;
+  return appendLog(state, {
+    id: nextLogId(state),
+    kind: 'damage',
+    text:
+      t('combat.log.takesDamage', { name, dmg: damaged.landed, type: t(`combat.dmg.${type}`) }) +
+      damaged.note,
+  });
 }
 
 export function applyDamage(
   state: CombatState,
   targetId: string,
-  amount: number,
+  /** A plain number is damage without a type: no trait changes it. */
+  damage: number | readonly TypedDamage[],
   character: Readonly<Character>,
 ): DamageResult {
+  const parts = typeof damage === 'number' ? [] : damage;
+  let amount = typeof damage === 'number' ? damage : damage.reduce((sum, p) => sum + p.amount, 0);
+  let note = '';
   let nextCharacter: Character = character;
   let next: CombatState = { ...state, combatants: state.combatants.map((c) => ({ ...c })) };
   const target = next.combatants.find((c) => c.id === targetId);
-  if (!target) return { state, character: nextCharacter, landed: 0 };
+  if (!target) return { state, character: nextCharacter, landed: 0, note };
 
   if (target.kind === 'monster') {
     const mc = target as MonsterCombatant;
     const wasAlive = mc.instance.hp.current > 0;
+    for (const part of parts) {
+      const trait = damageTrait(mc.instance.defId, part.type);
+      if (trait === undefined || part.amount <= 0) continue;
+      const to = damageAfterTrait(part.amount, trait);
+      amount += to - part.amount;
+      note += ` ${t(`combat.log.trait.${trait}`, { type: t(`combat.dmg.${part.type}`), from: part.amount, to })}`;
+      const events = next.damageTraitEvents ?? [];
+      next.damageTraitEvents = [
+        ...events,
+        {
+          id: (events.at(-1)?.id ?? 0) + 1,
+          targetId,
+          trait,
+          damageType: part.type,
+          from: part.amount,
+          to,
+        },
+      ].slice(-MAX_TRAIT_EVENTS);
+    }
     // boss-framework: a condition gate negates / heavily reduces incoming damage
     // while its linked add (a hidden heart, a statue, a weak-point) still lives.
     // The ward line tells the player WHY the blow glanced off — kill the add to
@@ -112,7 +177,7 @@ export function applyDamage(
       // skips it; no-op for any build without the L10 mechanic.
       next = reconcileVow(next, nextCharacter);
     }
-    return { state: next, character: nextCharacter, landed: effectiveAmount };
+    return { state: next, character: nextCharacter, landed: effectiveAmount, note };
   }
 
   // Player target.
@@ -217,7 +282,7 @@ export function applyDamage(
         kind: 'system',
         text: t('combat.log.stabilise', { name: nextCharacter.name }),
       });
-      return { state: next, character: nextCharacter, landed: workingAmount };
+      return { state: next, character: nextCharacter, landed: workingAmount, note };
     }
   }
   nextCharacter = patchHp(nextCharacter, {
@@ -250,7 +315,7 @@ export function applyDamage(
       text: t('combat.log.holdTheWall', { name: nextCharacter.name, n: grant }),
     });
   }
-  return { state: next, character: nextCharacter, landed: workingAmount };
+  return { state: next, character: nextCharacter, landed: workingAmount, note };
 }
 
 /** Default auto-stabilise charges granted per delve before bonuses stack. */

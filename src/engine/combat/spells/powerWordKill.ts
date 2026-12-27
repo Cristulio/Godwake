@@ -16,6 +16,7 @@ import {
   markActionUsed,
   nextLogId,
   spellDamageBonus,
+  spellDamage,
   spellElement,
   spellSaveDC,
 } from './helpers';
@@ -122,17 +123,16 @@ export function castPowerWordKill(ctx: CastSpellContext): CastResult {
       scaleSpellDamage(roll.total, nextCharacter, 9) +
       spellcastingMod(nextCharacter) +
       spellDamageBonus(nextCharacter);
+    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
     nextState = attachSpellEffect(
-      nextState,
+      damaged.state,
       'spell-bolt',
       'player',
       targetId,
       spellElement(ctx.spellId),
       undefined,
-      dealt,
+      damaged.landed,
     );
-    const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-    nextState = damaged.state;
     nextCharacter = damaged.character;
     const lineKey = isBoss
       ? resisted
@@ -142,7 +142,7 @@ export function castPowerWordKill(ctx: CastSpellContext): CastResult {
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
-      text: t(lineKey, { name: target.instance.displayName, dealt }),
+      text: t(lineKey, { name: target.instance.displayName, dealt: damaged.landed }) + damaged.note,
     });
   }
 

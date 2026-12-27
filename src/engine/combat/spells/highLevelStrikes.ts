@@ -3,7 +3,7 @@ import type { CombatState } from '../../../types/combat';
 import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
 import { critRange, spellcastingMod } from '../../character/derived';
-import { applyDamage } from '../attack';
+import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
 import {
   type CastResult,
@@ -17,6 +17,7 @@ import {
   nextLogId,
   spellAttackBonus,
   spellDamageBonus,
+  spellDamage,
   spellElement,
   spellSaveDC,
 } from './helpers';
@@ -45,9 +46,10 @@ export function castForceLance(ctx: CastSpellContext): CastResult {
     kind: 'roll',
     text: t('combat.log.forceLance', { name: nextCharacter.name, target: target.instance.displayName, dealt }),
   });
-  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, dealt);
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const typed = spellDamage(ctx.spellId, dealt);
+  const damaged = applyDamage(nextState, targetId, typed, nextCharacter);
+  nextState = logTraitNote(damaged.state, target.instance.displayName, typed[0].type, damaged);
+  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
   nextCharacter = damaged.character;
 
   nextCharacter = markActionUsed(nextCharacter);
@@ -106,15 +108,16 @@ export function castVoidRay(ctx: CastSpellContext): CastResult {
   const scaled = scaleSpellDamage(roll.total, nextCharacter, 5);
   const full = scaled + spellcastingMod(nextCharacter) + spellDamageBonus(nextCharacter);
   const dealt = hit ? full : Math.floor(full / 2);
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
   nextState = damaged.state;
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
     kind: 'damage',
-    text: hit
-      ? t('combat.log.voidRayHit', { dealt })
-      : t('combat.log.voidRayMiss', { target: target.instance.displayName, dealt }),
+    text:
+      (hit
+        ? t('combat.log.voidRayHit', { dealt: damaged.landed })
+        : t('combat.log.voidRayMiss', { target: target.instance.displayName, dealt: damaged.landed })) + damaged.note,
   });
 
   nextCharacter = markActionUsed(nextCharacter);
@@ -167,14 +170,15 @@ export function castDissolution(ctx: CastSpellContext): CastResult {
       }),
     },
   );
-  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, dealt);
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
     kind: 'damage',
-    text: t('combat.log.halfApartDamage', { target: target.instance.displayName, dealt }),
+    text:
+      t('combat.log.halfApartDamage', { target: target.instance.displayName, dealt: damaged.landed }) +
+      damaged.note,
   });
 
   nextCharacter = markActionUsed(nextCharacter);
@@ -205,9 +209,10 @@ export function castWither(ctx: CastSpellContext): CastResult {
     kind: 'roll',
     text: t('combat.log.wither', { name: nextCharacter.name, target: target.instance.displayName, dealt }),
   });
-  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, dealt);
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const typed = spellDamage(ctx.spellId, dealt);
+  const damaged = applyDamage(nextState, targetId, typed, nextCharacter);
+  nextState = logTraitNote(damaged.state, target.instance.displayName, typed[0].type, damaged);
+  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
   nextCharacter = damaged.character;
 
   // Apply 'weakened' to the survivor — read by monsterAttack as a flat cut to
