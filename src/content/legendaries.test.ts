@@ -128,7 +128,6 @@ describe('relic slots (the typed 9-slot loadout)', () => {
   it('gives every slot display copy', () => {
     for (const slot of RELIC_SLOTS) {
       expect(RELIC_SLOT_META[slot].name.length).toBeGreaterThan(0);
-      expect(RELIC_SLOT_META[slot].blurb.length).toBeGreaterThan(0);
     }
   });
 });

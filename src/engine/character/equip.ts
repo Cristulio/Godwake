@@ -416,11 +416,11 @@ export function canEquip(character: Character, itemId: string): boolean {
  * blocked — UI uses identity to detect failure.
  *
  * Equipped slots reference items that remain in inventory — nothing is added
- * or removed from `inventory` here.
+ * or removed from `inventory` here. An item already worn stays where it is.
  */
 export function equipItem(character: Character, inventoryIdx: number): Character {
   const ref = character.inventory[inventoryIdx];
-  if (!ref) return character;
+  if (!ref || equippedInventoryIndices(character).has(inventoryIdx)) return character;
   const item = getItem(ref.itemId);
   const setPiece = getSetPiece(ref.itemId);
   if (setPiece?.classGate && setPiece.classGate !== character.classId) return character;
@@ -443,7 +443,7 @@ export function equipItem(character: Character, inventoryIdx: number): Character
   const slot = slotForItem(ref.itemId);
   if (!slot) return character;
 
-  const equipped = withoutWorn(character, inventoryIdx);
+  const equipped: EquipmentSlots = { ...character.equipped };
 
   // Dual-wielder tap routing: a qualifying off-hand weapon fills an EMPTY
   // off-hand when the main hand already holds a weapon — the natural second
@@ -518,7 +518,7 @@ export function equipItemToSlot(
   targetSlot: EquipSlot,
 ): Character {
   const ref = character.inventory[inventoryIdx];
-  if (!ref) return character;
+  if (!ref || equippedInventoryIndices(character).has(inventoryIdx)) return character;
   const item = getItem(ref.itemId);
   const ringToBand =
     item.kind === 'accessory' &&
@@ -537,7 +537,7 @@ export function equipItemToSlot(
     if (req && (effectiveAbilityScores(character)[req.ability] ?? 0) < req.value) {
       return character;
     }
-    const equipped = withoutWorn(character, inventoryIdx);
+    const equipped: EquipmentSlots = { ...character.equipped };
     // A two-handed main-hand normally yields the second hand to the off-hand
     // weapon — except a barbarian Twin Fury seating a two-handed off-hand keeps
     // its two-handed main (two great weapons, one per fist).
@@ -550,48 +550,41 @@ export function equipItemToSlot(
     return { ...character, equipped };
   }
 
-  const equipped = { ...withoutWorn(character, inventoryIdx), [targetSlot]: ref };
+  const equipped: EquipmentSlots = { ...character.equipped, [targetSlot]: ref };
   return { ...character, equipped };
 }
 
 /**
- * Which bag entry each worn slot holds. A slot and its entry are one object after
- * equipping, but two after a reload and in the starting kit, so what is left is
- * matched by equal roll, then by item id. Each slot claims an entry of its own.
+ * The bag entry behind each worn slot. A slot and its bag entry stop being the
+ * same object after a JSON reload and in the starting kit, so what identity
+ * can't settle goes by equal contents, and only then by `itemId`. Every slot is
+ * tried at one level before any drops to the next: two rings of one base must
+ * not swap places. Each entry backs one slot at most.
  */
-export function wornBagEntries(character: Character): Map<EquipSlot, number> {
-  const entries = new Map<EquipSlot, number>();
+export function wornInventoryIndices(character: Character): Map<EquipSlot, number> {
+  const worn = new Map<EquipSlot, number>();
   const claimed = new Set<number>();
-  const sameEntry: ((a: ItemRef, b: ItemRef) => boolean)[] = [
-    (a, b) => a === b,
-    (a, b) => a.itemId === b.itemId && JSON.stringify(a) === JSON.stringify(b),
-    (a, b) => a.itemId === b.itemId,
+  const levels: Array<(entry: ItemRef, ref: ItemRef) => boolean> = [
+    (entry, ref) => entry === ref,
+    (entry, ref) => JSON.stringify(entry) === JSON.stringify(ref),
+    (entry, ref) => entry.itemId === ref.itemId,
   ];
-  for (const same of sameEntry) {
+  for (const matches of levels) {
     for (const slot of EQUIP_SLOTS) {
       const ref = character.equipped[slot];
-      if (!ref || entries.has(slot)) continue;
-      const idx = character.inventory.findIndex((entry, i) => !claimed.has(i) && same(entry, ref));
+      if (!ref || worn.has(slot)) continue;
+      const idx = character.inventory.findIndex((entry, i) => !claimed.has(i) && matches(entry, ref));
       if (idx === -1) continue;
-      entries.set(slot, idx);
+      worn.set(slot, idx);
       claimed.add(idx);
     }
   }
-  return entries;
+  return worn;
 }
 
-/** The bag entries that are worn. The inventory screen and the sell guard ask this. */
+/** The bag entries currently worn: what the pack hides and the merchant won't buy. */
 export function equippedInventoryIndices(character: Character): Set<number> {
-  return new Set(wornBagEntries(character).values());
-}
-
-/** The hero with one bag entry taken off, so that wearing it again moves it. */
-function withoutWorn(character: Character, inventoryIdx: number): EquipmentSlots {
-  const equipped: EquipmentSlots = { ...character.equipped };
-  for (const [slot, idx] of wornBagEntries(character)) {
-    if (idx === inventoryIdx) equipped[slot] = null;
-  }
-  return equipped;
+  return new Set(wornInventoryIndices(character).values());
 }
 
 /** Clear a single equipment slot. The item stays in inventory. */

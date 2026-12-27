@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { Scene } from './Scene';
 
 interface StageProps {
@@ -23,6 +23,11 @@ interface StageProps {
 
 /** The split every quiet screen shares: a painted place, and what can be done there beside it. */
 export function Stage({ scene, sceneLabel, focus, look, title, kicker, caption, wide, cast, bar, actions, children }: StageProps) {
+  // On a phone the page itself scrolls, and the next room must open at its top.
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, []);
+
   return (
     <div className={`split ${wide ? 'split-wide' : ''}`}>
       <div className="split-view scene-enter">

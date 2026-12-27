@@ -237,8 +237,10 @@ export function characterHasMechanic(character: Character, mechanicKey: string):
  * Ares's Edge (blessing) widens the band by N on the low end. Conditional
  * blessings widen it further while at full HP (Selene's Clarity) or while
  * bloodied (Ares's Bloodfury) — read live, so the band tracks current HP.
+ * A weapon swing passes its own `gear` view (swingAffixMods), so a Keen blade
+ * widens only its own crits.
  */
-export function critRange(character: Character): number[] {
+export function critRange(character: Character, gear = characterAffixMods(character)): number[] {
   // Champion: Improved Critical (L2) opens the window to 19-20; Superior Critical
   // (L10) widens it again to 18-20.
   const base = characterHasMechanic(character, 'superior-critical')
@@ -252,7 +254,7 @@ export function critRange(character: Character): number[] {
   if (isBloodied(character)) blessingBonus += mods.critRangeBonusWhileBloodied ?? 0;
   const upgradeBonus = character.permanentBonuses?.critRange ?? 0;
   // affixBonus folds in hub legendary crit effects via characterAffixMods.
-  const affixBonus = characterAffixMods(character).critRangeBonus;
+  const affixBonus = gear.critRangeBonus;
   const boonBonus = characterCampBoonMods(character).critRangeBonus ?? 0;
   // Rogue Deadly Finesse (L13): the finisher's eye widens the crit window.
   const classBonus = characterHasMechanic(character, 'deadly-finesse') ? 1 : 0;

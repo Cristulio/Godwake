@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character } from '../../types/character';
 import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
 import { chapterMapNodes, getTwist } from '../../engine/delve';
@@ -37,6 +37,13 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   const abandonDelve = useGameStore((s) => s.abandonDelve);
   const [looking, setLooking] = useState<RoomSpec | null>(null);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const here = useRef<HTMLSpanElement>(null);
+
+  // The climb is taller than a phone: open it where you stand, not at the boss.
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
+    here.current?.scrollIntoView?.({ block: 'nearest' });
+  }, []);
 
   const current = delve.rooms[delve.currentRoomIdx];
   const chapter = current?.chapter ?? 1;
@@ -132,7 +139,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
             const state = room.locked ? 'blocked' : open ? 'reachable' : isCurrent ? 'current' : visited.has(room.id) ? 'visited' : 'locked';
             const tag = t(`ui.map.tag.${isIntel(room) ? 'intel' : room.kind}`);
             return (
-              <span key={room.id} className="bm-node-anchor" style={{ left: `${x}%`, top: `${y}%` } as CSSProperties} onMouseEnter={() => setLooking(isCurrent ? null : room)} onMouseLeave={() => setLooking(null)}>
+              <span key={room.id} ref={isCurrent ? here : undefined} className="bm-node-anchor" style={{ left: `${x}%`, top: `${y}%` } as CSSProperties} onMouseEnter={() => setLooking(isCurrent ? null : room)} onMouseLeave={() => setLooking(null)}>
                 <button
                   type="button"
                   disabled={!open}

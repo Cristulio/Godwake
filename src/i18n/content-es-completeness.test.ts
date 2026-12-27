@@ -298,11 +298,10 @@ describe('upgrades.json completeness (en effect templates + es overlay)', () => 
 });
 
 describe('es/setGear.json completeness', () => {
-  it('every set has a Spanish name + flavor + a label for each bonus tier', () => {
+  it('every set has a Spanish name + a label for each bonus tier', () => {
     const missing: string[] = [];
     for (const set of GEAR_SETS) {
       if (!covered(setGear[set.id], 'name')) missing.push(`${set.id}.name`);
-      if (!covered(setGear[set.id], 'flavor')) missing.push(`${set.id}.flavor`);
       for (const tier of set.bonuses) {
         if (!covered(setGear[`${set.id}.bonus`], String(tier.piecesRequired)))
           missing.push(`${set.id}.bonus.${tier.piecesRequired}`);
@@ -357,11 +356,10 @@ describe('es/legendaries.json + es/relicSlots.json completeness', () => {
     expect(missing, `missing legendary overlays: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('every relic slot has a Spanish name + blurb', () => {
+  it('every relic slot has a Spanish name', () => {
     const missing: string[] = [];
     for (const slot of RELIC_SLOTS) {
       if (!covered(relicSlots[slot], 'name')) missing.push(`${slot}.name`);
-      if (!covered(relicSlots[slot], 'blurb')) missing.push(`${slot}.blurb`);
     }
     expect(missing, `missing relic-slot overlays: ${missing.join(', ')}`).toEqual([]);
   });

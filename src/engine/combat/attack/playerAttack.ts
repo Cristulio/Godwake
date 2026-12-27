@@ -63,7 +63,7 @@ import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
 import { characterQuirkMods } from '../../character/quirks';
 import { characterBlessingMods } from '../../character/blessings';
 import { characterCampBoonMods } from '../../character/campBoons';
-import { enhancementOf, swingAffixMods } from '../../items/affixMods';
+import { characterAffixMods, enhancementOf, swingAffixMods } from '../../items/affixMods';
 import { getItem } from '../../../content/items';
 import { playerConditionMods } from '../playerConditions';
 import { playSfx, swingSfxForWeapon } from '../../audio';
@@ -530,7 +530,7 @@ function resolveSwing(
   // brake on Twin Fury. Every other swing crits on its range as usual.
   let crit =
     !offHandIsTwoHanded &&
-    (mortalStrikeOpener || critRange(nextCharacter).includes(toHit.rolls[0]));
+    (mortalStrikeOpener || critRange(nextCharacter, affixMods).includes(toHit.rolls[0]));
   let hit = crit || (toHit.total >= ac && !toHit.natural1);
 
   const logEntries: CombatLogEntry[] = [];
@@ -576,7 +576,7 @@ function resolveSwing(
       if (source === 'encounter') usedEncounterReroll = 1;
       else usedDelveReroll = 1;
       toHit = roller.d20(advantage, attackBonus);
-      crit = !offHandIsTwoHanded && critRange(nextCharacter).includes(toHit.rolls[0]);
+      crit = !offHandIsTwoHanded && critRange(nextCharacter, affixMods).includes(toHit.rolls[0]);
       hit = crit || (toHit.total >= ac && !toHit.natural1);
       const sourceLabel = source === 'encounter' ? "Tyche's Coin" : "Tyche's Eye";
       logEntries.push({
@@ -1237,7 +1237,11 @@ function resolveSwing(
       nextState = appendLog(nextState, {
         id: nextLogId(nextState),
         kind: 'system',
-        text: t('combat.log.mendKindled', { name: nextCharacter.name, n: affixMods.regenPerTurn }),
+        // turn.ts heals from everything worn, whichever weapon started the clock.
+        text: t('combat.log.mendKindled', {
+          name: nextCharacter.name,
+          n: ragedHealAmount(nextCharacter, characterAffixMods(nextCharacter).regenPerTurn),
+        }),
       });
     }
 

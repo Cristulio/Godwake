@@ -4,7 +4,9 @@ import { equipItem } from '../character/equip';
 import { setPieceRef } from './setGear';
 import { getSetPiece } from '../../content/sets';
 import { characterAffixMods } from './affixMods';
+import { createCharacter } from '../character/initialize';
 import { createCombat } from '../combat/createCombat';
+import { castSpell } from '../combat/spells/dispatch';
 import { chooseCombatAction, applyPlannedAction } from '../combat/actionPolicy';
 import { getMonster } from '../../content/monsters';
 import { createDiceRoller } from '../dice';
@@ -59,6 +61,20 @@ describe('caster set gear — #491 regression', () => {
     // Orb of the Archmagi grants +1 spell save DC — proof the set effect rides
     // the affix pipeline from a worn caster off-hand.
     expect(mods.spellDcBonus).toBeGreaterThanOrEqual(1);
+  });
+
+  it('the Slippers of the Archmagi heal a wizard who casts', () => {
+    const wizard = createCharacter({ id: 'w', ...presetCreationInput('wizard') });
+    const heal = (boots: ItemRef | null) => {
+      const roller = createDiceRoller('slippers');
+      const hurt = { ...wizard, hp: { ...wizard.hp, current: 1 }, equipped: { ...wizard.equipped, boots } };
+      const fight = createCombat({ roller, character: hurt, monsters: [{ def: getMonster('fire-giant') }] });
+      const targetId = fight.state.combatants.find((c) => c.kind === 'monster')!.id;
+      const cast = castSpell({ roller, character: fight.character, state: fight.state, spellId: 'magic-missile', targetId });
+      return cast.character.hp.current - fight.character.hp.current;
+    };
+    expect(heal(null)).toBe(0);
+    expect(heal(setPieceRef(getSetPiece('archmagi-slippers')!))).toBe(1);
   });
 
   it('casts for real spell damage through a live combat turn', () => {

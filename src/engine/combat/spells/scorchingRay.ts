@@ -1,6 +1,7 @@
 import type { Character } from '../../../types/character';
 import type { CombatState, CombatLogEntry } from '../../../types/combat';
 import { critRange } from '../../character/derived';
+import { enhancementOf } from '../../items/affixMods';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
 import {
@@ -81,7 +82,9 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
     });
   }
 
-  const bonus = hits > 0 ? spellDamageBonus(nextCharacter) : 0;
+  // The rays grow by count, not by scaleSpellDamage, so the weapon's +N lands here.
+  const bonus =
+    hits > 0 ? spellDamageBonus(nextCharacter) + enhancementOf(nextCharacter.equipped.mainHand) : 0;
   const totalDamage = rayDamage + bonus;
 
   let nextState: CombatState = appendLog(

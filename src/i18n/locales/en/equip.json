@@ -11,7 +11,7 @@
   "monkWeaponStillsKit": "No Ki, Flurry or stances while you hold this. Bare hands hit for {die}+{edge}.",
   "fistsNotAnItem": "Your fists aren't an item.",
   "enhanceWeapon": "+{n} to weapon attack rolls and weapon damage",
-  "enhanceWeaponCaster": "+{n} to weapon attack rolls, weapon damage and most spell damage",
+  "enhanceWeaponCaster": "+{n} to weapon attack rolls, weapon damage and spell damage",
   "enhanceArmor": "+{n} AC",
   "affinity": "+1 damage in the hands of a {class}",
   "toHit": "+{n} to hit",

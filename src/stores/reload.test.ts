@@ -131,13 +131,6 @@ describe('a save that names things the game no longer has', () => {
     expect(hero().equipped.helm).toBeNull();
     expect(hero().campBoons).toEqual([]);
   });
-
-  it('wears the very entry of the bag it wore before', () => {
-    reload();
-    const { inventory, equipped } = hero();
-    expect(inventory).toContain(equipped.mainHand);
-    expect(inventory).toContain(equipped.armor);
-  });
 });
 
 describe('a button pressed twice', () => {

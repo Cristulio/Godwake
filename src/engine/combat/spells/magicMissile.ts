@@ -1,5 +1,6 @@
 import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
+import { enhancementOf } from '../../items/affixMods';
 import { getSpell } from '../../../content/spells';
 import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
@@ -54,7 +55,8 @@ export function castMagicMissile(ctx: CastSpellContext): CastResult {
     rolls.push(r.total);
     total += r.total;
   }
-  const bonus = spellDamageBonus(nextCharacter);
+  // The darts grow by count, not by scaleSpellDamage, so the weapon's +N lands here.
+  const bonus = spellDamageBonus(nextCharacter) + enhancementOf(nextCharacter.equipped.mainHand);
   total += bonus;
 
   let nextState: CombatState = appendLog(

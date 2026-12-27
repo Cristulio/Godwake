@@ -42,7 +42,11 @@
     "label": "Ascensión {n}",
     "noModifiers": "Los enemigos de siempre.",
     "renownReward": "{pct}% más de renombre",
-    "chooseSoul": "Elegir héroe"
+    "chooseSoul": "Elegir héroe",
+    "grovePrices": "Las mejoras de la Arboleda cuestan {pct}% más de renombre",
+    "loot": "Hay conjuntos y legendarios nuevos por encontrar",
+    "elites": "Élites que todavía no conoces",
+    "twists": "Algunas salas cambian las reglas de la pelea"
   },
   "intro": {
     "voiceSpeaker": "El hombre que no parpadea",
@@ -124,7 +128,6 @@
     "twoH": "2m",
     "oneHanded": "A una mano",
     "twoHanded": "A dos manos",
-    "twoHandedPremium": "Empuñadura a dos manos — el valor tras → es lo que cada encantamiento golpea de verdad, un {pct}% más que con una mano.",
     "versatileHands": "Versátil ({dice} a dos manos)",
     "acShield": "escudo +{n} CA",
     "robeNoAc": "túnica · sin CA",
@@ -141,12 +144,6 @@
     "armorKind": "armadura {cat}",
     "consumableKind": "consumible de {effect}",
     "accessoryKind": "{slot} · accesorio",
-    "enhanceWeapon": "+{n} a las tiradas de ataque y daño",
-    "enhanceArmor": "+{n} a la Clase de Armadura",
-    "relevance": {
-      "weaponOnly": "Tus conjuros no usan los bonos atenuados.",
-      "spellOnly": "Los bonos atenuados solo sirven para conjuros."
-    },
     "category": {
       "light": "ligera",
       "medium": "media",

@@ -5,6 +5,7 @@ import { listClasses } from '../../content/classes';
 import { createCharacter } from '../character/initialize';
 import { presetCreationInput } from '../character/defaultCharacter';
 import { equipDenialReason } from '../character/equip';
+import { dimReason } from '../../components/inventory/affixRelevance';
 import type { Armor, Weapon } from '../../schemas/item';
 import {
   rollItem,
@@ -104,7 +105,7 @@ describe('eligibleAffixes — class gating', () => {
   });
 
   it('gates caster affixes to the casters', () => {
-    // Utility pair (DC / slots) stays wizard-wide, accessories included; the
+    // The utility pair (DC / slots) rides any slot, accessories included; the
     // spell-offense trio is caster-gear-only, so accessories never carry it.
     const wizardAccessory = eligibleAffixes('accessory', 'wizard').map((a) => a.id);
     expect(wizardAccessory).toEqual(expect.arrayContaining(['arcane', 'runic']));
@@ -116,6 +117,24 @@ describe('eligibleAffixes — class gating', () => {
       const ids = eligibleAffixes('accessory', classId).map((a) => a.id);
       expect(ids).not.toContain('arcane');
       expect(ids).not.toContain('runic');
+    }
+  });
+
+  it('offers spell DC and slots to every class that gets something from them', () => {
+    const offered = (id: string) =>
+      listClasses().map((c) => c.id).filter((c) => eligibleAffixes('accessory', c).some((a) => a.id === id)).sort();
+    expect(offered('arcane')).toEqual(['bard', 'druid', 'wizard']);
+    expect(offered('runic')).toEqual(['bard', 'druid', 'paladin', 'wizard']);
+  });
+
+  it('never offers a wizard an accessory bonus that only helps weapon attacks', () => {
+    const wizard = createCharacter({ id: 'w', ...presetCreationInput('wizard') });
+    const dimmed = eligibleAffixes('accessory', 'wizard').filter((a) => dimReason(a.modifiers, wizard));
+    expect(dimmed.map((a) => a.id)).toEqual([]);
+    for (const id of ['savage', 'unerring', 'leeching']) {
+      for (const classId of ['fighter', 'druid', 'bard', 'paladin'] as const) {
+        expect(eligibleAffixes('accessory', classId).map((a) => a.id)).toContain(id);
+      }
     }
   });
 

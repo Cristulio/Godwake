@@ -8,16 +8,17 @@ import {
   canEquipToSlot,
   canEquip,
   equipDenialReason,
-  equippedInventoryIndices,
   isWeaponProficient,
   weaponStatRequirement,
+  equippedInventoryIndices,
+  wornInventoryIndices,
 } from './equip';
 import { computeAC } from './derived';
 import { createCharacter, STANDARD_ARRAY } from './initialize';
 import { getItem } from '../../content/items';
 import type { Character } from '../../types/character';
 import type { ClassId } from '../../schemas/ids';
-import type { Weapon } from '../../schemas/item';
+import type { ItemRef, Weapon } from '../../schemas/item';
 
 function baseChar(): Character {
   return {
@@ -438,51 +439,48 @@ describe('two ring slots', () => {
   });
 });
 
-describe('one item, one slot', () => {
-  const withBag = (inventory: Character['inventory'], patch: Partial<Character> = {}): Character => ({
+describe('which bag entry is worn', () => {
+  const band = (affix: string): ItemRef => ({
+    itemId: 'iron-ring',
+    rolled: { baseId: 'iron-ring', rarity: 'green', affixes: [affix], name: affix },
+  });
+  const bare = (inventory: ItemRef[]): Character => ({
     ...baseChar(),
     inventory,
     equipped: { mainHand: null, offHand: null, armor: null },
-    ...patch,
   });
-  const reloaded = (c: Character): Character => JSON.parse(JSON.stringify(c));
+  const reload = (c: Character): Character => JSON.parse(JSON.stringify(c)) as Character;
 
-  it('moves a worn ring to the other band instead of wearing it twice', () => {
-    for (const load of [(c: Character) => c, reloaded]) {
-      const worn = load(equipItem(withBag([{ itemId: 'iron-ring' }]), 0));
-      const moved = equipItemToSlot(worn, 0, 'ring2');
-      expect(moved.equipped.ring1 ?? null).toBeNull();
-      expect(moved.equipped.ring2?.itemId).toBe('iron-ring');
-      const again = equipItem(worn, 0);
-      expect([again.equipped.ring1, again.equipped.ring2].filter(Boolean)).toHaveLength(1);
-    }
-  });
-
-  it('never holds one blade in both hands', () => {
-    const ranger = createCharacter({
-      id: 'r', name: 'R', raceId: 'human', classId: 'ranger',
-      baseAbilityScores: { str: 14, dex: 15, con: 13, int: 8, wis: 12, cha: 10 },
-    });
-    const dual = { ...ranger, level: 3, subclassId: 'blade-dancer', inventory: [{ itemId: 'shortsword' }], equipped: { mainHand: null, offHand: null, armor: null } };
-    const armed = equipItem(dual, 0);
-    expect(armed.equipped.mainHand?.itemId).toBe('shortsword');
-    for (const next of [equipItem(armed, 0), equipItemToSlot(armed, 0, 'offHand')]) {
-      expect([next.equipped.mainHand, next.equipped.offHand].filter(Boolean)).toHaveLength(1);
-    }
-  });
-
-  it('after a reload still knows which of two swords is the worn one', () => {
-    const fine = { itemId: 'longsword', rolled: { baseId: 'longsword', rarity: 'blue' as const, affixes: [], enhancement: 2, name: 'Fine' } };
-    const c = reloaded(equipItem(withBag([{ itemId: 'longsword' }, fine]), 1));
+  it('tells two rings of one base apart after a reload', () => {
+    const c = reload(equipItem(bare([band('warding'), band('savage')]), 1));
     expect([...equippedInventoryIndices(c)]).toEqual([1]);
   });
 
-  it('counts two rings of a kind as two', () => {
-    const bag = [{ itemId: 'iron-ring' }, { itemId: 'iron-ring' }, { itemId: 'iron-ring' }];
-    const c = equipItem(equipItem(withBag(bag), 1), 0);
-    expect([...equippedInventoryIndices(c)].sort()).toEqual([0, 1]);
-    expect(equippedInventoryIndices(reloaded(c)).size).toBe(2);
-    const mixed = { ...c, equipped: { ...c.equipped, ring1: { itemId: 'iron-ring' }, ring2: bag[0] } };
-    expect(equippedInventoryIndices(mixed).size).toBe(2);
+  it('gives each hand its own weapon even when the first slot has drifted from the bag', () => {
+    const sword = (affix: string): ItemRef => ({
+      itemId: 'shortsword',
+      rolled: { baseId: 'shortsword', rarity: 'green', affixes: [affix], name: affix },
+    });
+    const c: Character = {
+      ...bare([sword('keen'), sword('cruel')]),
+      equipped: { mainHand: { itemId: 'shortsword' }, offHand: sword('keen'), armor: null },
+    };
+    expect(wornInventoryIndices(c)).toEqual(new Map([['offHand', 0], ['mainHand', 1]]));
+  });
+
+  it('never puts on a ring that is already worn, before or after a reload', () => {
+    const live = equipItem(bare([band('warding'), band('savage')]), 1);
+    for (const c of [live, reload(live)]) {
+      expect(equipItem(c, 1)).toBe(c);
+      expect(equipItemToSlot(c, 1, 'ring2')).toBe(c);
+      expect(equipItem(c, 0).equipped.ring2?.rolled?.affixes).toEqual(['warding']);
+    }
+  });
+
+  it('lets two identical rings be worn together', () => {
+    const c = reload(equipItem(bare([band('warding'), band('warding')]), 0));
+    const both = equipItem(c, 1);
+    expect(both.equipped.ring2).toEqual(band('warding'));
+    expect([...equippedInventoryIndices(both)].sort()).toEqual([0, 1]);
   });
 });

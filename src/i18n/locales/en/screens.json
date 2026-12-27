@@ -42,7 +42,11 @@
     "label": "Ascension {n}",
     "noModifiers": "Enemies as you knew them.",
     "renownReward": "{pct}% more renown",
-    "chooseSoul": "Choose a hero"
+    "chooseSoul": "Choose a hero",
+    "grovePrices": "Grove upgrades cost {pct}% more renown",
+    "loot": "New sets and legendaries to find",
+    "elites": "Elites you haven't met",
+    "twists": "Some rooms change the rules of the fight"
   },
   "intro": {
     "voiceSpeaker": "The man with the unblinking eyes",
@@ -124,7 +128,6 @@
     "twoH": "2h",
     "oneHanded": "One-handed",
     "twoHanded": "Two-handed",
-    "twoHandedPremium": "Two-handed grip — the → value is what each enchantment actually strikes for, {pct}% over a one-hand roll.",
     "versatileHands": "Versatile ({dice} two-handed)",
     "acShield": "+{n} AC shield",
     "robeNoAc": "robe · no AC",
@@ -141,12 +144,6 @@
     "armorKind": "{cat} armor",
     "consumableKind": "{effect} consumable",
     "accessoryKind": "{slot} · accessory",
-    "enhanceWeapon": "+{n} to attack and damage rolls",
-    "enhanceArmor": "+{n} Armor Class",
-    "relevance": {
-      "weaponOnly": "Your spells don't use the dimmed bonuses.",
-      "spellOnly": "The dimmed bonuses only help spells."
-    },
     "category": {
       "light": "Light",
       "medium": "Medium",

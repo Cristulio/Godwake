@@ -83,6 +83,7 @@ describe('localizedAffixEffect', () => {
 describe('enhancementLine', () => {
   it('tells a caster that the weapon also feeds spells', () => {
     expect(enhancementLine(getItem('quarterstaff'), 2, 'wizard')).toMatch(/\+2 .*spell/);
+    expect(enhancementLine(getItem('longsword'), 2, 'paladin')).toMatch(/spell damage/);
     expect(enhancementLine(getItem('quarterstaff'), 2, 'fighter')).not.toMatch(/spell/);
     expect(enhancementLine(getItem('chain-mail'), 1)).toBe('+1 AC');
     expect(enhancementLine(getItem('silk-robe'), 1)).toBeNull();
