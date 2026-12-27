@@ -200,7 +200,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'lift-latch',
         label: 'Open it',
-        hint: 'A blessing. Fail and you fight 2.',
+        hint: 'A blessing. Fail and you fight 2 enemies.',
         successChance: 0.5,
         outcome: {
           resolution:
@@ -216,7 +216,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'listen-first',
         label: 'Listen first',
-        hint: 'A blessing. Fail and you fight 2.',
+        hint: 'A blessing. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'perception', dc: 12 },
         outcome: {
           resolution:
@@ -232,7 +232,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'shoulder-the-door',
         label: 'Break it down',
-        hint: '+1 to hit for this run. Fail and you fight 2.',
+        hint: '+1 to hit for this run. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'athletics', dc: 12 },
         outcome: {
           resolution:
@@ -1017,7 +1017,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'pry-the-bars',
         label: 'Pull the bars off his cell',
-        hint: 'A blessing and gold. Fail and you lose HP, then fight 1.',
+        hint: 'A blessing and gold. Fail and you lose HP, then fight 1 enemy.',
         skillCheck: { skill: 'athletics', dc: 13 },
         outcome: {
           resolution:
@@ -1136,7 +1136,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'slip-past-warden',
         label: 'Sneak past her to the box',
-        hint: 'Gold. Fail and you fight 2.',
+        hint: 'Gold. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'stealth', dc: 13 },
         outcome: {
           resolution:
@@ -1211,7 +1211,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'pocket-the-trinkets',
         label: 'Take it all without a sound',
-        hint: 'Gold. Fail and you fight 1.',
+        hint: 'Gold. Fail and you fight 1 enemy.',
         skillCheck: { skill: 'stealth', dc: 13 },
         outcome: {
           resolution:
@@ -1269,7 +1269,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'flatter-the-spider',
         label: 'Praise the Spider Queen',
-        hint: 'A blessing and temporary HP. Fail and you fight 1.',
+        hint: 'A blessing and temporary HP. Fail and you fight 1 enemy.',
         skillCheck: { skill: 'deception', dc: 14 },
         outcome: {
           resolution:
@@ -1285,7 +1285,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse-spider',
         label: 'Refuse to pay',
-        hint: 'Gold and a fight against 2.',
+        hint: 'Gold and a fight against 2 enemies.',
         outcome: {
           resolution:
             '"Good, I was bored," she says, and throws you a purse. "That\'s for their funeral." Two guards draw their weapons.',
@@ -1399,7 +1399,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'name-the-god',
         label: 'Curse the god who sends him back',
-        hint: 'A blessing. Fail and you fight 1.',
+        hint: 'A blessing. Fail and you fight 1 enemy.',
         skillCheck: { skill: 'religion', dc: 14 },
         outcome: {
           resolution:
@@ -1505,7 +1505,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'pull-the-thread',
         label: 'Pull on it',
-        hint: 'A blessing and gold. Fail and you fight 2.',
+        hint: 'A blessing and gold. Fail and you fight 2 enemies.',
         successChance: 0.5,
         outcome: {
           resolution:
@@ -1643,7 +1643,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'snatch-it',
         label: 'Grab it and run',
-        hint: 'Gold and a fight against 2.',
+        hint: 'Gold and a fight against 2 enemies.',
         outcome: {
           resolution:
             "It's worth a fortune upstairs. Two drowned librarians get up to discuss the late fee.",
@@ -1730,7 +1730,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'give-the-order',
         label: 'Order him to stand down',
-        hint: '+1 to hit for this run and gold. Fail and you fight 2.',
+        hint: '+1 to hit for this run and gold. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'intimidation', dc: 15 },
         outcome: {
           resolution:
@@ -1862,7 +1862,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'lie-better',
         label: 'Say you came as somebody grander',
-        hint: 'Gold and temporary HP. Fail and you fight 2.',
+        hint: 'Gold and temporary HP. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'deception', dc: 15 },
         outcome: {
           resolution:
@@ -2151,7 +2151,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'grab-everything',
         label: 'Take all you can carry',
-        hint: 'Gold and a fight against 2.',
+        hint: 'Gold and a fight against 2 enemies.',
         outcome: {
           resolution:
             'You make it three steps. Then two of the piles of gold stand up.',
@@ -2238,7 +2238,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'haggle-the-sack',
         label: 'Talk him into sharing',
-        hint: 'Gold. Fail and you fight 2.',
+        hint: 'Gold. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'persuasion', dc: 15 },
         outcome: {
           resolution:
@@ -2346,7 +2346,7 @@ const POOL: EventTemplate[] = [
       {
         id: 'riddle-the-dragon',
         label: 'Say his master already charged you',
-        hint: '+1 to hit for this run and temporary HP. Fail and you fight 2.',
+        hint: '+1 to hit for this run and temporary HP. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'deception', dc: 15 },
         outcome: {
           resolution:
