@@ -125,7 +125,7 @@
     "title": "Nivel {n}",
     "pathTitle": "Elige tu senda",
     "pathHint": "Te dura hasta que mueras.",
-    "pathMixed": "Una pelea con armas y la otra con conjuros. Te dura hasta que mueras.",
+    "pathMixed": "Unas pelean con armas y otras con conjuros. Te dura hasta que mueras.",
     "pickPath": "Elige una senda",
     "raise": "Subir {name}",
     "lower": "Bajar {name}",

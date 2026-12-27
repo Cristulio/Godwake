@@ -63,7 +63,7 @@ describe('LevelUpScreen — school chooser bottom lines', () => {
     // (the leading "3" sits in its own highlight span, so match the plain tail)
     expect(screen.getByText(/\+ your level in temporary HP/)).toBeInTheDocument();
     // All schools share the martial lean — no contrast header.
-    expect(screen.queryByText(/fights with weapons, the other with spells/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/fight with weapons and others with spells/)).not.toBeInTheDocument();
   });
 
   it('bard chooser shows both schools’ levers and the cross-lean contrast header', () => {
@@ -74,13 +74,13 @@ describe('LevelUpScreen — school chooser bottom lines', () => {
     expect(screen.getByText('Striker')).toBeInTheDocument();
     expect(screen.getByText(/Cutting Words: spend an Inspiration die/)).toBeInTheDocument();
     expect(screen.getByText(/strike twice each time you Attack/)).toBeInTheDocument();
-    expect(screen.getByText(/fights with weapons, the other with spells/)).toBeInTheDocument();
+    expect(screen.getByText(/fight with weapons and others with spells/)).toBeInTheDocument();
   });
 
   it('paladin chooser shows the cross-lean contrast header', () => {
     useGameStore.setState({ character: unchosenAt('paladin', 2) });
     render(<LevelUpScreen />);
-    expect(screen.getByText(/fights with weapons, the other with spells/)).toBeInTheDocument();
+    expect(screen.getByText(/fight with weapons and others with spells/)).toBeInTheDocument();
   });
 });
 

@@ -125,7 +125,7 @@
     "title": "Level {n}",
     "pathTitle": "Choose your path",
     "pathHint": "It lasts until you die.",
-    "pathMixed": "One of these fights with weapons, the other with spells. It lasts until you die.",
+    "pathMixed": "Some of these fight with weapons and others with spells. It lasts until you die.",
     "pickPath": "Choose a path",
     "raise": "Raise {name}",
     "lower": "Lower {name}",

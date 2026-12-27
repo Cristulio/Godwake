@@ -7,7 +7,7 @@ import type { CombatState } from '../../types/combat';
 import { isPlayerTurn } from '../../engine/combat';
 import { maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { characterHasMechanic, isFullCaster, isWildShaped } from '../../engine/character/derived';
-import { RAGE_ROUNDS, isRageUnlimited } from '../../engine/character/actions';
+import { isRageUnlimited, rageRoundsFor } from '../../engine/character/actions';
 import { rageBrokenByArmor } from '../../engine/character/equip';
 import {
   martialFlavor,
@@ -469,7 +469,7 @@ export function ActionBar({
         ? t('combat.bar.rageArmor')
         : !raging && !hasRageCharge
           ? t('combat.bar.rageEmpty')
-          : t('combat.bar.rage', { rounds: RAGE_ROUNDS }),
+          : t('combat.bar.rage', { rounds: rageRoundsFor(character) }),
     });
   }
   if (isRanger && characterHasMechanic(character, 'hunters-mark')) {
