@@ -647,5 +647,12 @@
     "bonus": "Your bonus action is spent.",
     "reaction": "Your reaction is spent.",
     "slot": "No spell slots left at this level. Rest to get them back."
+  },
+  "edge": {
+    "weak-spot": "Weak Spot",
+    "battle-plan": "Battle Plan",
+    "strike": "Advantage on your first attack.",
+    "save": "Advantage on your first save.",
+    "both": "Advantage on your first attack and your first save."
   }
 }

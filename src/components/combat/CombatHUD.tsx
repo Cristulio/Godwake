@@ -246,8 +246,8 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
       {bossEdge && (
         <Row
           icon="intel"
-          name={bossEdge.buff.label}
-          note={t('combat.hud.bossEdgeTitle', { desc: bossEdge.buff.description, boss: bossEdge.bossName })}
+          name={t(`combat.edge.${bossEdge.buff.tier}`)}
+          note={t('combat.hud.bossEdgeTitle', { desc: t(`combat.edge.${bossEdge.buff.tier === 'battle-plan' ? 'both' : bossEdge.buff.bracedSave ? 'save' : 'strike'}`), boss: bossEdge.bossName })}
           tone={bossEdge.live ? 'on' : 'off'}
         >
           <b>{bossEdge.live ? t('combat.hud.set') : t('combat.hud.spent')}</b>

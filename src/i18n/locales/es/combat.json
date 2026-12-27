@@ -647,5 +647,12 @@
     "bonus": "Ya gastaste tu acción adicional.",
     "reaction": "Ya gastaste tu reacción.",
     "slot": "No te quedan espacios de este nivel. Descansa para recuperarlos."
+  },
+  "edge": {
+    "weak-spot": "Punto débil",
+    "battle-plan": "Plan de pelea",
+    "strike": "Ventaja en tu primer ataque.",
+    "save": "Ventaja en tu primera salvación.",
+    "both": "Ventaja en tu primer ataque y tu primera salvación."
   }
 }
