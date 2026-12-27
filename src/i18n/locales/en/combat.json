@@ -398,7 +398,11 @@
       "weak": "Weak to {type}: {from} becomes {to}.",
       "resisted": "Resists {type}: {from} becomes {to}.",
       "immune": "Immune to {type}: {from} becomes {to}."
-    }
+    },
+    "favourHit": "{name} loses {dmg} HP.",
+    "favourCover": "You have {n} temporary HP.",
+    "favourMend": "You recover {n} HP.",
+    "favourStop": "{name} will lose its next turn."
   },
   "screen": {
     "encounter": "Encounter",
@@ -665,7 +669,8 @@
     "item": "Item",
     "endTurn": "End turn",
     "slot": "1 spell slot",
-    "inspiration": "1 inspiration"
+    "inspiration": "1 inspiration",
+    "favour": "Favour"
   },
   "spellBlocked": {
     "unknown": "You don't know this spell.",
@@ -680,5 +685,9 @@
     "strike": "Advantage on your first attack.",
     "save": "Advantage on your first save.",
     "both": "Advantage on your first attack and your first save."
+  },
+  "favour": {
+    "title": "Call in a favour",
+    "cost": "Free, one a turn"
   }
 }

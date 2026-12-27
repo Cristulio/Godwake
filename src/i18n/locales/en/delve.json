@@ -145,7 +145,10 @@
     "bossPlan": "Advantage on your first attack and first save against the boss, and {n} temporary HP",
     "bossGold": "+10% gold from the boss",
     "needGold": "Costs {cost} gold. You have {have}.",
-    "needHp": "Costs {cost} HP. You only have {have}."
+    "needHp": "Costs {cost} HP. You only have {have}.",
+    "friend": "{name} owes you a favour",
+    "foe": "{name} won't forget this",
+    "shopPrices": "{n}% on the prices of the next two merchants"
   },
   "wares": {
     "restores": "Heals {dice} HP.",
@@ -183,5 +186,29 @@
     "12": "A watch fire where the road splits towards two dark doors",
     "13": "A fire on a rock adrift in nothing, a single door behind it",
     "14": "An empty throne, a low fire at the foot of its steps"
+  },
+  "grudge": {
+    "title": "They've been waiting for you",
+    "fightHead": "Fight",
+    "fightBody": "{count} enemies in all. Win and you get the {gold} gold they carry, and a rare item.",
+    "payHead": "Pay {gold} gold",
+    "payBody": {
+      "one": "They leave, and you fight the enemy that was already here.",
+      "other": "They leave, and you fight the {count} enemies that were already here."
+    }
+  },
+  "bonds": {
+    "favours": "Favours",
+    "grudges": "Grudges",
+    "grudgeTip": "They wait in a marked room on the map. Fight them, pay them, or go around.",
+    "dearer": "Word got around. Merchants charge you {n}% more.",
+    "cheaper": "Word got around. Merchants charge you {n}% less.",
+    "does": {
+      "strike": "Takes 45% of the toughest enemy's health. Only 15% from an elite or a boss.",
+      "volley": "Takes 25% of every enemy's health. Only 8% from elites and bosses.",
+      "cover": "Temporary HP worth 40% of your health.",
+      "mend": "Heals 40% of your health.",
+      "stop": "One enemy loses its next turn, along with any attack it was charging."
+    }
   }
 }

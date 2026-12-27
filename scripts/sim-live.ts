@@ -28,7 +28,11 @@ import {
   canTakeChoice,
   eventGoldScale,
   eventHpScale,
+  grudgeIn,
+  readyFavours,
+  rememberOutcome,
   rollChoiceCheck,
+  roomFoes,
 } from '../src/engine/delve';
 import { canHoneSlot } from '../src/engine/delve/hone';
 import { createCombat, _resetMonsterInstanceCounter } from '../src/engine/combat/createCombat';
@@ -68,10 +72,12 @@ import { characterAffixMods } from '../src/engine/items/affixMods';
 import { rollGearStock, rollLegendaryOffer, rollSetPieceStock } from '../src/components/delve/shopStock';
 import { isFeatureUnlocked } from '../src/engine/progression/unlocks';
 import { useCharacterStore } from '../src/stores/characterStore';
+import { useCombatStore } from '../src/stores/combatStore';
 import { useDelveStore } from '../src/stores/delveStore';
 import { useMetaStore } from '../src/stores/metaStore';
 import { useScreenStore } from '../src/stores/screenStore';
 import type { Character } from '../src/types/character';
+import type { EventChoice } from '../src/schemas/event';
 import type { AbilityName } from '../src/types/abilities';
 import type { CombatState, MonsterCombatant } from '../src/types/combat';
 import type { DelveState, RoomSpec } from '../src/types/delve';
@@ -120,6 +126,8 @@ export interface SoulSpec {
 export type CampPick = 'rest' | 'risk' | 'nothing' | { boon: string };
 
 export interface LifeOptions {
+  /** What the soul is like at events. Unset picks at random. */
+  manners?: 'kind' | 'greedy';
   seed: number;
   player?: Player;
   archetype?: Archetype;
@@ -355,6 +363,7 @@ export function fight(
     isBoss: at.kind === 'boss',
     isElite: at.kind === 'elite',
     twistId: at.twistId as never,
+    favours: readyFavours(useDelveStore.getState().delve),
   });
   let { state, character } = init;
   while (state.status === 'active' && state.round <= MAX_ROUNDS) {
@@ -374,6 +383,7 @@ export function fight(
     ({ state, character } = endTurn(state, character));
   }
   setHero(character);
+  useCombatStore.setState({ combat: state });
   return {
     chapter: at.chapter,
     kind: at.kind,
@@ -487,9 +497,12 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
       case 'elite':
       case 'boss': {
         if (room.kind === 'elite') store.pickEliteChoice('fight');
-        if (!battle(room.monsters ?? [], room, room.kind)) break;
+        const grudge = grudgeIn(live(), room);
+        if (grudge) store.answerGrudge(player === 'bot' && hpPct(hero()) < 0.5 && hero().goldInPocket >= grudge.debt ? 'pay' : 'fight');
+        if (!battle(roomFoes(live(), room), room, room.kind)) break;
         if (room.kind === 'boss') bosses += 1;
         store.resolveRoomVictory(room);
+        store.answerSurvivor(opts.manners === 'kind' ? 'spare' : opts.manners === 'greedy' ? 'rob' : (['spare', 'rob', 'finish'] as const)[Math.floor(Math.random() * 3)]);
         store.acceptSpoils();
         levelUp(spec);
         if (player === 'bot') wearBest();
@@ -529,7 +542,7 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         advance();
         break;
       case 'event':
-        if (event(room, player, battle)) {
+        if (event(room, player, battle, opts.manners)) {
           if (dead) break;
           store.resolveRoomVictory(room);
           store.acceptSpoils();
@@ -561,6 +574,7 @@ function event(
   room: RoomSpec,
   player: Player,
   battle: (m: { defId: string; count: number }[], room: RoomSpec, kind: FightRecord['kind']) => boolean,
+  manners?: LifeOptions['manners'],
 ): boolean {
   if (!room.eventTemplateId) return false;
   const intel = room.eventTemplateId.startsWith('boss-intel-');
@@ -573,7 +587,10 @@ function event(
   const open = template.choices.filter((ch) => canTakeChoice(c, ch, goldScale, hpScale).ok);
   if (open.length === 0) return false;
   const study = open.find((ch) => ch.id === 'study-the-approach');
-  const choice = intel && player === 'bot' && study ? study : open[Math.floor(Math.random() * open.length)];
+  const makes = (ch: EventChoice, good: boolean) =>
+    ch.outcome.effects.some((e) => (e.kind === 'bond' && (e.as === 'friend') === good) || (e.kind === 'shop_prices' && e.percent < 0 === good));
+  const mannered = manners && open.find((ch) => makes(ch, manners === 'kind'));
+  const choice = intel && player === 'bot' && study ? study : (mannered ?? open[Math.floor(Math.random() * open.length)]);
   const roller = getActiveRoller();
   const checked = rollChoiceCheck(choice, roller, c);
   const result = applyEventOutcome(c, checked.outcome, roller, goldScale, hpScale, room.chapter ?? 1);
@@ -581,7 +598,7 @@ function event(
   if (player === 'bot') wearBest();
   useDelveStore.setState((s) => ({
     delve: {
-      ...s.delve!,
+      ...rememberOutcome(s.delve!, checked.outcome.effects, room.chapter ?? 1),
       eventPick: {
         roomId: room.id,
         choiceId: choice.id,

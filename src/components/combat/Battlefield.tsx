@@ -4,10 +4,14 @@ import type { CombatState, MonsterCombatant, MonsterInstance } from '../../types
 import { getMonster } from '../../content/monsters';
 import { wardLabel } from '../../engine/combat/attack';
 import { t, getLocalizedMonsterPhaseName } from '../../i18n';
+import { bondName } from '../../i18n/bonds';
+import { getBond } from '../../content/bonds';
 import { chapterScene } from '../../assets/scenes';
 import { Scene } from '../ui/Scene';
 import { BattlefieldSprite } from './BattlefieldSprite';
-import { FIELD_HEIGHT, GROUND_Y, heroX, layoutMonsterSprites } from './battlefieldLayout';
+import { FIELD_HEIGHT, GROUND_Y, PIXEL, heroX, layoutMonsterSprites } from './battlefieldLayout';
+import { CastSprite } from './CastSprite';
+import { castFrame } from './castSprites';
 import { PixelFilter } from './PixelFilter';
 import { SpellEffectLayer } from './SpellEffect';
 
@@ -19,6 +23,18 @@ function phaseLabel(instance: MonsterInstance): string | undefined {
   const last = getMonster(instance.defId).phases?.[idx];
   if (last?.name) return getLocalizedMonsterPhaseName(instance.defId, idx, last.name);
   return instance.transformed ? t('combat.phase.transformed') : t('combat.phase.enraged');
+}
+
+/** Whoever came to help stands beside the hero until the round is over. */
+function Ally({ who, x }: { who: string; x: number }) {
+  const { figure } = getBond(who);
+  const f = castFrame(figure);
+  const ground = GROUND_Y - 18;
+  return (
+    <span className="absolute z-[2] combat-ally" style={{ left: x - (f.w - f.ax) * PIXEL, top: ground - (f.h + (f.hover ?? 0)) * PIXEL, width: f.w * PIXEL }}>
+      <CastSprite id={figure} label={bondName(who)} pose="strike" className="w-full -scale-x-100" />
+    </span>
+  );
 }
 
 interface BattlefieldProps {
@@ -76,6 +92,8 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
           {...shared}
         />
       </div>
+
+      {state.ally && state.ally.round === state.round && <Ally key={`${state.ally.who}-${state.ally.round}`} who={state.ally.who} x={heroX(width) + 78} />}
 
       {slots.map(({ combatant: c, x, ground, plate, depth }) => (
         <div

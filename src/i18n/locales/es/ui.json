@@ -171,7 +171,9 @@
       "camp": "Una noche entera de descanso.",
       "intel": "Averigua algo del jefe antes de enfrentarlo."
     },
-    "twisted": "maldito"
+    "twisted": "maldito",
+    "grudge": "{name} te espera aquí.",
+    "grudgeMark": "Alguien te espera"
   },
   "feedback": {
     "button": "Comentarios",

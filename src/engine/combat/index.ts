@@ -14,4 +14,5 @@ export * from './huntersMark';
 export * from './vfx';
 export * from './spells';
 export * from './useItem';
+export * from './favour';
 export * from './actionPolicy';

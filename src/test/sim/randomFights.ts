@@ -6,6 +6,7 @@
  * Used by randomFights.sim.test.ts (a few seconds) and scripts/fuzz-fights.ts
  * (as long as you like). Everything is a function of the seed.
  */
+import { listBonds } from '../../content/bonds';
 import type { BardSongId, Character } from '../../types/character';
 import type { ActiveCondition } from '../../types/conditions';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
@@ -58,6 +59,7 @@ export interface FightResult {
 /** A fight this long is one nobody can finish. */
 export const MAX_ROUNDS = 200;
 const MAX_ACTIONS_PER_TURN = 60;
+const FRIENDS = listBonds().flatMap((b) => (b.friend ? [b.id] : []));
 const TWISTS = [undefined, 'cursed-ground', 'gloom', 'bloodscent', 'sealed-wards', 'quickening'];
 const PLAYABLE = listClasses().filter((c) => c.preset).map((c) => c.id);
 const SONGS: BardSongId[] = ['song-of-spite', 'song-of-steel', 'leaden-dirge', 'quickstep-reel'];
@@ -234,6 +236,7 @@ function randomAction(rng: DiceRoller, state: CombatState, hero: Character): Pla
     { kind: 'bard-song', songId: pick(rng, SONGS) },
     { kind: 'lay-on-hands' },
     { kind: 'divine-smite' },
+    ...(state.favours ?? []).map((who): PlannedAction => ({ kind: 'favour', who })),
   ];
   const potion = hero.inventory.findIndex((ref) => listItems().find((i) => i.id === ref.itemId)?.kind === 'consumable');
   if (potion >= 0) buttons.push({ kind: 'item', inventoryIndex: potion });
@@ -295,6 +298,7 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
     ascension: chance(setup, 40) ? upTo(setup, 6) : 0,
     chapter: Math.min(14, 1 + Math.floor(cr)),
     twistId: chance(setup, 30) ? pick(setup, TWISTS) : undefined,
+    favours: chance(setup, 40) ? [pick(setup, FRIENDS), pick(setup, FRIENDS)] : undefined,
   });
   state = opened.state;
   settle(opened);

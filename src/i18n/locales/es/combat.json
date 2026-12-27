@@ -398,7 +398,11 @@
       "weak": "Débil a {type}: {from} pasa a {to}.",
       "resisted": "Resiste {type}: {from} pasa a {to}.",
       "immune": "Inmune a {type}: {from} pasa a {to}."
-    }
+    },
+    "favourHit": "{name} pierde {dmg} PG.",
+    "favourCover": "Tienes {n} PG temporales.",
+    "favourMend": "Recuperas {n} PG.",
+    "favourStop": "{name} perderá su próximo turno."
   },
   "screen": {
     "encounter": "Encuentro",
@@ -665,7 +669,8 @@
     "item": "Objeto",
     "endTurn": "Terminar turno",
     "slot": "1 espacio",
-    "inspiration": "1 inspiración"
+    "inspiration": "1 inspiración",
+    "favour": "Favor"
   },
   "spellBlocked": {
     "unknown": "No conoces este conjuro.",
@@ -680,5 +685,9 @@
     "strike": "Ventaja en tu primer ataque.",
     "save": "Ventaja en tu primera salvación.",
     "both": "Ventaja en tu primer ataque y tu primera salvación."
+  },
+  "favour": {
+    "title": "Cobrar un favor",
+    "cost": "Gratis, uno por turno"
   }
 }

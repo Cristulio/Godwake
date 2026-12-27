@@ -415,6 +415,11 @@ export interface CombatState {
   currentTurnIndex: number;
   round: number;
   log: CombatLogEntry[];
+  /** Who owes the hero a favour (ids in `content/bonds`), and who has already paid it in this fight. */
+  favours?: string[];
+  favoursCalled?: string[];
+  /** Whoever came to help, and the round they came in. */
+  ally?: { who: string; round: number };
   /**
    * Monotonic counter for the next log-entry id, advanced by appendLog. Survives
    * the MAX_COMBAT_LOG clip so ids stay unique even after the log saturates —

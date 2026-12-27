@@ -171,7 +171,9 @@
       "camp": "A full night of rest.",
       "intel": "Learn something about the boss before you meet it."
     },
-    "twisted": "cursed"
+    "twisted": "cursed",
+    "grudge": "{name} is waiting for you here.",
+    "grudgeMark": "Somebody is waiting"
   },
   "feedback": {
     "button": "Feedback",

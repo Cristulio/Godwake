@@ -2,6 +2,7 @@ import { Icon } from '../ui/Icon';
 import { Tip } from '../ui/Tip';
 import { useGameStore } from '../../stores/gameStore';
 import { useT } from '../../i18n/useT';
+import { BondChips } from './BondChips';
 import { SoulLedger } from './SoulLedger';
 
 /** What you carry through every room: health, gold, the pack and the ledger. */
@@ -27,6 +28,7 @@ export function RunBar({ children }: { children?: React.ReactNode }) {
         {t('ui.map.pack')}
       </button>
       <SoulLedger />
+      <BondChips />
       {children}
     </>
   );

@@ -5,6 +5,7 @@ import { useGameStore } from '../../stores/gameStore';
 import { getItem } from '../../content/items';
 import { playSfx } from '../../engine/audio';
 import { equippedInventoryIndices } from '../../engine/character/equip';
+import { priceFactor } from '../../engine/delve';
 import { isSetPieceRef } from '../../engine/items';
 import { consumableStockForChapter, rollGearStock, rollSetPieceStock, rollLegendaryOffer, sellValue } from './shopStock';
 import { GearWareRow, SetPieceWareRow, ConsumableWareRow, LegendaryWareRow, SellWareRow } from './MerchantWares';
@@ -43,6 +44,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
   const recordShopPurchase = useGameStore((s) => s.recordShopPurchase);
   const purchasedKeys = useGameStore((s) => s.purchasedShopKeys[room.id]);
   const stockKey = useGameStore((s) => `${s.delve?.seed ?? ''}${room.id}`);
+  const factor = useGameStore((s) => priceFactor(s.delve, room.id));
   const [problem, setProblem] = useState<string | null>(null);
 
   const classId = character?.classId;
@@ -58,6 +60,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
   const setStock = useMemo(() => (full && classId ? rollSetPieceStock(stockKey, chapter, classId, unlockedSets) : []), [full, stockKey, chapter, classId, unlockedSets]);
 
   if (!character) return null;
+  const priced = <T extends { cost: number }>(ware: T): T => (factor === 1 ? ware : { ...ware, cost: Math.round(ware.cost * factor) });
   const gold = character.goldInPocket;
   const isBought = (key: string) => purchasedKeys?.includes(key) ?? false;
   const equipped = equippedInventoryIndices(character);
@@ -81,26 +84,26 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
       {problem && <p className="card-text text-[#ff8a74]">{problem}</p>}
       {gear.length > 0 && (
         <Shelf title={t('ui.shop.arms')}>
-          {gear.map((stock, i) => (
+          {gear.map(priced).map((stock, i) => (
             <GearWareRow key={i} stock={stock} bought={isBought(`gear-${i}`)} gold={gold} character={character} onBuy={() => buyGear(stock.ref, stock.cost, `gear-${i}`)} />
           ))}
         </Shelf>
       )}
       {setPieces.length > 0 && (
         <Shelf title={t('ui.shop.setGear')}>
-          {setPieces.map((stock) => (
+          {setPieces.map(priced).map((stock) => (
             <SetPieceWareRow key={stock.pieceId} stock={stock} bought={false} gold={gold} character={character} onBuy={() => buyGear(stock.ref, stock.cost, `set-${stock.pieceId}`)} />
           ))}
         </Shelf>
       )}
       {showLegendary && legendary && (
         <Shelf title={t('ui.shop.reliquary')}>
-          <LegendaryWareRow offer={legendary} bought={false} gold={gold} onBuy={() => settle(purchaseLegendary(legendary.legendaryId, legendary.cost), 'legendary')} />
+          <LegendaryWareRow offer={priced(legendary)} bought={false} gold={gold} onBuy={() => settle(purchaseLegendary(legendary.legendaryId, priced(legendary).cost), 'legendary')} />
         </Shelf>
       )}
       {consumables.length > 0 && (
         <Shelf title={t('ui.shop.draughts')}>
-          {consumables.map((item) => (
+          {consumables.map(priced).map((item) => (
             <ConsumableWareRow key={item.id} item={item} bought={isBought(item.id)} gold={gold} onBuy={() => settle(purchaseFromMerchant(item.id), item.id)} />
           ))}
         </Shelf>

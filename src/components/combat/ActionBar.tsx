@@ -4,7 +4,7 @@ import { playSfx } from '../../engine/audio';
 import { attackWeaponId, weaponDamageDice } from '../../engine/combat/attack/playerAttack';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
-import { isPlayerTurn } from '../../engine/combat';
+import { canCallFavour, isPlayerTurn } from '../../engine/combat';
 import { maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { characterHasMechanic, isFullCaster, isWildShaped } from '../../engine/character/derived';
 import { isRageUnlimited, rageRoundsFor } from '../../engine/character/actions';
@@ -67,6 +67,7 @@ interface ActionBarProps {
   onWildShape: () => void;
   onSpells: () => void;
   onUseItem: () => void;
+  onFavour: () => void;
   onEndTurn: () => void;
 }
 
@@ -92,6 +93,7 @@ export function ActionBar({
   onWildShape,
   onSpells,
   onUseItem,
+  onFavour,
   onEndTurn,
 }: ActionBarProps) {
   const { t, tc } = useT();
@@ -414,6 +416,7 @@ export function ActionBar({
       : t('combat.move.swing', { n: Math.min(attacksThisTurn + 1, maxAttacks), max: maxAttacks });
   const pool = martial?.pool ?? '';
 
+  const favours = state.favours?.length ?? 0;
   const moves: Move[] = [];
   if (isFighter && characterHasMechanic(character, 'second-wind')) {
     moves.push({
@@ -564,7 +567,14 @@ export function ActionBar({
           </Tip>
         ))}
       </div>
-      <div className="move-foot">
+      <div className={`move-foot ${favours > 0 ? 'move-foot-3' : ''}`}>
+        {favours > 0 && (
+          <button type="button" className="move" disabled={!canCallFavour(state, character)} onClick={() => press(onFavour)}>
+            <Icon name="favour" />
+            <span>{t('combat.move.favour')}</span>
+            <b className="move-left">{favours}</b>
+          </button>
+        )}
         <button type="button" className="move" disabled={!canUseItem} onClick={() => press(onUseItem)}>
           <Icon name="use-item" />
           <span>{t('combat.move.item')}</span>

@@ -33,10 +33,12 @@ import {
   castSpell,
   chooseCombatAction,
   applyPlannedAction,
+  callFavour,
 } from '../../engine/combat';
 import { buildPostmortem } from '../../engine/combat/postmortem';
 import { useElementalBurst } from '../../engine/combat/fourElements';
 import { getSpell } from '../../content/spells';
+import { FavourPicker } from './FavourPicker';
 import { ItemPicker } from './ItemPicker';
 import { CombatLog } from './CombatLog';
 import { ActionBar } from './ActionBar';
@@ -146,6 +148,7 @@ export function CombatScreen({
   const [confirmAbandon, setConfirmAbandon] = useState(false);
   const [autoEndNotice, setAutoEndNotice] = useState(false);
   const [pickingItem, setPickingItem] = useState(false);
+  const [pickingFavour, setPickingFavour] = useState(false);
   const [pickingCunning, setPickingCunning] = useState(false);
   const [markingTarget, setMarkingTarget] = useState(false);
   const [pickingSpell, setPickingSpell] = useState(false);
@@ -453,6 +456,7 @@ export function CombatScreen({
       selectingTarget ||
       markingTarget ||
       pickingItem ||
+      pickingFavour ||
       pickingCunning ||
       pickingSpell ||
       castingSpellId ||
@@ -505,6 +509,7 @@ export function CombatScreen({
     selectingTarget,
     markingTarget,
     pickingItem,
+    pickingFavour,
     pickingCunning,
     pickingSpell,
     castingSpellId,
@@ -753,6 +758,14 @@ export function CombatScreen({
     setCombat(result.state);
   }
 
+  function handleFavour(who: string) {
+    const result = struck(state, () => callFavour({ character, state }, who));
+    playSfx('buff_surge');
+    setPickingFavour(false);
+    setCharacter(result.character);
+    setCombat(result.state);
+  }
+
   function handleToggleShieldAutoFire() {
     const current = character.resources.shieldAutoFire !== false;
     setCharacter({ ...character, resources: { ...character.resources, shieldAutoFire: !current } });
@@ -896,11 +909,14 @@ export function CombatScreen({
             onWildShape={handleWildShape}
             onSpells={() => setPickingSpell(true)}
             onUseItem={() => setPickingItem(true)}
+            onFavour={() => setPickingFavour(true)}
             onEndTurn={handleEndTurn}
           />
         </fieldset>
         <CombatLog entries={shown.state.log} caption={caption} />
       </div>
+
+      {pickingFavour && <FavourPicker favours={state.favours ?? []} onPick={handleFavour} onCancel={() => setPickingFavour(false)} />}
 
       {pickingItem && (
         <ItemPicker

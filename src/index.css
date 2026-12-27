@@ -1115,6 +1115,7 @@ img, svg.pixel {
 @keyframes bm-node-beckon { 0%, 100% { box-shadow: 0 0 0 3px #000, 0 5px 0 3px #000; } 50% { box-shadow: 0 0 0 3px #000, 0 5px 0 3px #000, 0 0 20px 6px rgba(255, 180, 80, 0.45); } }
 .bm-node-tag { position: absolute; left: calc(100% + 11px); top: 50%; transform: translateY(-50%); font-family: var(--font-display); font-size: 19px; line-height: 1; color: #ffe2a8; white-space: nowrap; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 6px #000; pointer-events: none; }
 .bm-node-mark { position: absolute; right: -12px; bottom: -10px; }
+.bm-node-foe { right: auto; left: -12px; }
 .map-here { position: absolute; top: -20px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top: 12px solid #ffe2a8; border-bottom: 0; animation: cast-pick 700ms steps(4) infinite; }
 @media (max-width: 1023px) {
   .map-head { padding: 12px 12px 0; }
@@ -1582,6 +1583,11 @@ img, svg.pixel {
 .move-grid { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(50px, 1fr); gap: 7px; }
 .move-grid > :only-child { grid-column: 1 / -1; }
 .move-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.move-foot-3 { grid-template-columns: 1fr 1fr 1fr; }
+.combat-ally { animation: ally-arrives 420ms steps(6) both; }
+@keyframes ally-arrives { from { transform: translateX(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
+.favour-face { width: 64px; height: 64px; flex: none; }
+.chip-foe { color: #ffb09a; border-color: #7a3226; }
 .move { --edge: var(--color-border-warm); position: relative; flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 7px; padding: 3px 6px; text-align: left; font-size: 17px; font-weight: 700; line-height: 1.08; color: var(--color-text-primary); background: linear-gradient(180deg, #33241a, #241913); border: 2px solid var(--edge); box-shadow: inset 0 2px 0 rgba(255, 220, 160, 0.09), 0 3px 0 #0b0705; transition: transform 0.08s, background 0.12s; }
 .move small { display: block; margin-top: 1px; font-size: 14px; font-weight: 400; color: var(--color-text-secondary); }
 .move:hover:not(:disabled), .move:focus-visible { background: linear-gradient(180deg, #4a3423, #33241a); border-color: var(--color-accent-amber); outline: none; }

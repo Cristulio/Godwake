@@ -27,6 +27,7 @@ const handlers = {
   onWildShape: () => {},
   onSpells: () => {},
   onUseItem: () => {},
+  onFavour: () => {},
   onEndTurn: () => {},
 };
 

@@ -1,3 +1,4 @@
+import { callFavour, favourWorthCalling } from './favour';
 import type { DiceRoller } from '../dice';
 import { parseDiceExpression } from '../dice';
 import type { BardSongId, Character, SpellSlotLevel } from '../../types/character';
@@ -92,6 +93,7 @@ export type PlannedAction =
   | { kind: 'bard-song'; songId: BardSongId }
   | { kind: 'lay-on-hands' }
   | { kind: 'divine-smite' }
+  | { kind: 'favour'; who: string }
   | { kind: 'end-turn' };
 
 // ---- Tunables --------------------------------------------------------------
@@ -567,6 +569,8 @@ export function chooseCombatAction(
   if (state.status !== 'active') return { kind: 'end-turn' };
   const live = liveMonstersOf(state);
   if (live.length === 0) return { kind: 'end-turn' };
+  const who = favourWorthCalling(state, character);
+  if (who) return { kind: 'favour', who };
 
   const actionFree = !character.actionEconomy.actionUsed;
   const bonusFree = !character.actionEconomy.bonusActionUsed;
@@ -1703,6 +1707,8 @@ export function applyPlannedAction(
       const r = useDivineSmite({ character, state });
       return { state: r.state, character: r.character };
     }
+    case 'favour':
+      return callFavour({ character, state }, action.who);
     case 'end-turn':
       return { state, character };
   }
