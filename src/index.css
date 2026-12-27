@@ -1753,6 +1753,7 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 .card.choice { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
 .choice > .card-text, .choice > .card-note { grid-column: 1 / -1; }
 .card-done { border-color: var(--color-status-poison); }
+.card-bad { border-color: #a8442f; }
 .card-off { opacity: 0.45; }
 
 /* Windows */

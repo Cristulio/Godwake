@@ -698,7 +698,7 @@
   },
   "captains-new-crew": {
     "title": "La nueva banda del capitán",
-    "flavor": "El capitán de los bandidos tiene banda nueva: dos primos y una cabra. \"Este es el que sangró por mí\", les dice. La cabra asiente.",
+    "flavor": "El capitán de los bandidos tiene banda nueva: dos primos y una cabra. \"Sangró por mí\", les dice, y te señala. La cabra asiente.",
     "choice.rob-a-cart.label": "Asaltar un carro con ellos",
     "choice.rob-a-cart.hint": "Oro, y mercaderes más caros.",
     "choice.rob-a-cart.resolution": "El carro va lleno de mercaderes. No lo miraste antes. Vacían los bolsillos y se aprenden tu cara de memoria.",

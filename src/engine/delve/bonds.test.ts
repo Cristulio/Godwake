@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getBond, listBonds, SURVIVOR_LINES, SURVIVORS } from '../../content/bonds';
+import { getBond, listBonds, survivorBond, SURVIVOR_LINES, SURVIVORS } from '../../content/bonds';
 import { listEvents, listSequels, eventsForChapter } from '../../content/events';
 import { getMonster } from '../../content/monsters';
 import { hasCastSprite } from '../../components/combat/castSprites';
 import esBonds from '../../i18n/locales/es/bonds.json';
 import type { DelveState } from '../../types/delve';
 import { createGodwakeDelve } from './createDelve';
-import { arrive, grudgeIn, placeGrudges, priceFactor, readyFavours, rememberOutcome, roomFoes, settleGrudge, spendFavours } from './bonds';
+import { arrive, grudgeIn, lastOneBreathing, placeGrudges, priceFactor, readyFavours, rememberOutcome, roomFoes, settleGrudge, spendFavours } from './bonds';
 
 const start = (seed = 7): DelveState => createGodwakeDelve({ seed });
 const stand = (delve: DelveState, id: string): DelveState => ({ ...delve, currentRoomId: id, currentRoomIdx: delve.rooms.findIndex((r) => r.id === id) });
@@ -116,5 +116,42 @@ describe('favours and rumours', () => {
     expect(delve.rooms.find((r) => r.id === later[0].id)!.eventTemplateId).toBe('captains-new-crew');
     delve = arrive(stand(delve, later[1].id));
     expect(delve.rooms.find((r) => r.id === later[1].id)!.eventTemplateId).not.toBe('captains-new-crew');
+  });
+});
+
+describe('the last one breathing', () => {
+  const fights = (delve: DelveState) => delve.rooms.filter((r) => r.kind === 'combat');
+
+  it('is somebody from that fight who can talk, and the same one after a reload', () => {
+    const found = [1, 2, 3, 4, 5].flatMap((seed) => {
+      const delve = start(seed);
+      return fights(delve).map((room) => {
+        const who = lastOneBreathing(delve, room);
+        expect(lastOneBreathing(JSON.parse(JSON.stringify(delve)), room)).toBe(who);
+        if (who) {
+          expect(SURVIVORS[who]).toBeDefined();
+          expect(room.monsters!.map((m) => m.defId)).toContain(who);
+        }
+        return who;
+      });
+    });
+    const share = found.filter(Boolean).length / found.length;
+    expect(share).toBeGreaterThan(0.08);
+    expect(share).toBeLessThan(0.3);
+  });
+
+  it('always turns up on the third room if anybody there can talk', () => {
+    const delve = { ...start(3), roomsCleared: 2 };
+    for (const room of fights(delve)) {
+      const talkers = room.monsters!.some((m) => SURVIVORS[m.defId]);
+      expect(lastOneBreathing(delve, room) !== undefined).toBe(talkers);
+    }
+  });
+
+  it('comes back as itself, for you or against you', () => {
+    const bond = getBond(survivorBond('kobold'));
+    expect(bond).toMatchObject({ figure: 'kobold', friend: { does: SURVIVORS.kobold }, foe: { monster: 'kobold' } });
+    const delve = placeGrudges(rememberOutcome(start(), [{ kind: 'bond', who: bond.id, as: 'foe' }], 1));
+    expect(roomFoes(delve, waiting(delve)!).at(-1)?.defId).toBe('kobold');
   });
 });

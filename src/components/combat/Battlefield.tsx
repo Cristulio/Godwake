@@ -31,8 +31,8 @@ function Ally({ who, x }: { who: string; x: number }) {
   const f = castFrame(figure);
   const ground = GROUND_Y - 18;
   return (
-    <span className="absolute z-[2] combat-ally" style={{ left: x - (f.w - f.ax) * PIXEL, top: ground - (f.h + (f.hover ?? 0)) * PIXEL, width: f.w * PIXEL }}>
-      <CastSprite id={figure} label={bondName(who)} pose="strike" className="w-full -scale-x-100" />
+    <span className="absolute z-[2] combat-ally" style={{ left: x - (f.w - f.ax) * PIXEL, top: ground - (f.h + (f.hover ?? 0)) * PIXEL, width: f.w * PIXEL, height: f.h * PIXEL }}>
+      <CastSprite id={figure} label={bondName(who)} pose="strike" className="block w-full h-full -scale-x-100" />
     </span>
   );
 }

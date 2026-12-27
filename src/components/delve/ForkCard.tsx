@@ -29,7 +29,7 @@ export function ForkCard({ icon, title, text, state, onPick, result, bad, blocke
       </span>
     </>
   );
-  if (state === 'taken') return <div className="card card-done">{inner}</div>;
+  if (state === 'taken') return <div className={`card card-done ${bad ? 'card-bad' : ''}`}>{inner}</div>;
   if (state === 'closed') return <div className="card card-off">{inner}</div>;
   return (
     <div className={state === 'active' ? 'fork-open' : undefined}>

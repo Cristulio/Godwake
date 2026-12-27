@@ -56,7 +56,7 @@ export function SpoilsScreen() {
       focus={spot.focus}
       cast={
         <>
-          {undecided && <SceneActor id={survivor.defId} label={bondName(survivorBond(survivor.defId))} x={spot.x + (spot.flip ? -58 : 58)} y={spot.y} flip={spot.flip} pose="hurt" still />}
+          {undecided && <SceneActor id={survivor.defId} label={bondName(survivorBond(survivor.defId))} x={spot.x + (spot.flip ? -58 : 58)} y={spot.y} flip={spot.flip} pose="hurt" still down />}
           <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={spot.x} y={spot.y} flip={spot.flip} />
         </>
       }
@@ -69,23 +69,25 @@ export function SpoilsScreen() {
         </span>
       }
       actions={
-        <>
-          {/* A level that's owed comes first, so the pack isn't offered as a way around it. */}
-          {found && !levelUp && !undecided && (
-            <Button
-              icon="pack"
-              onClick={() => {
-                acceptSpoils();
-                goToInventory();
-              }}
-            >
-              {t('screens.spoils.openPack')}
+        !undecided && (
+          <>
+            {/* A level that's owed comes first, so the pack isn't offered as a way around it. */}
+            {found && !levelUp && (
+              <Button
+                icon="pack"
+                onClick={() => {
+                  acceptSpoils();
+                  goToInventory();
+                }}
+              >
+                {t('screens.spoils.openPack')}
+              </Button>
+            )}
+            <Button variant="primary" size="lg" onClick={acceptSpoils}>
+              {t(levelUp ? 'screens.spoils.acceptLevelUp' : 'ui.common.continue')}
             </Button>
-          )}
-          <Button variant="primary" size="lg" onClick={acceptSpoils} disabled={undecided}>
-            {t(levelUp ? 'screens.spoils.acceptLevelUp' : 'ui.common.continue')}
-          </Button>
-        </>
+          </>
+        )
       }
     >
       <div className="spoils">
