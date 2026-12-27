@@ -43,7 +43,7 @@ export function combatIntroEligible(gate: CombatIntroGate): boolean {
 
 const SELECTOR: Record<CoachStep, string> = {
   attack: '[data-tutorial="attack"]',
-  target: '[data-tutorial="targets"]',
+  target: '[data-tutorial="targets"] .cast-body',
   abilities: '[data-tutorial="abilities"]',
 };
 

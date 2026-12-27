@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent, screen } from '@testing-library/react';
 import { CombatScreen } from './CombatScreen';
 import { combatIntroEligible } from './CombatCoach';
 import { useMetaStore } from '../../stores/metaStore';
@@ -99,5 +99,40 @@ describe('CombatScreen — first-combat coach is strictly one-time', () => {
     useMetaStore.setState({ hasReincarnated: true, seenTutorials: [] });
     renderCombat(make('wizard'));
     expect(useMetaStore.getState().seenTutorials).not.toContain(COMBAT_INTRO_TUTORIAL_ID);
+  });
+});
+
+describe('CombatScreen: the coach reaches every lesson', () => {
+  const box = (size: number) => ({ top: 0, left: 0, right: size, bottom: size, width: size, height: size, x: 0, y: 0, toJSON: () => '' });
+
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return box(this.matches('.move, .cast-body') ? 40 : 0);
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lights the enemies to pick from, and keeps the class moves for a turn that can use them', () => {
+    const hero = make('fighter');
+    const { character, state } = createCombat({
+      roller: createDiceRoller(1),
+      character: hero,
+      monsters: [{ def: getMonster('goblin') }, { def: getMonster('goblin') }],
+    });
+    const mine = { ...state, currentTurnIndex: state.turnOrder.indexOf('player') };
+    const spent = { ...character, actionEconomy: { ...character.actionEconomy, actionUsed: true, bonusActionUsed: true } };
+    const show = (c: Character) => <CombatScreen character={c} state={mine} onCombatResolved={() => {}} scene="combat" />;
+    const { rerender, container } = render(show(character));
+    expect(screen.getByText('Press Attack.')).toBeInTheDocument();
+
+    fireEvent.click(container.querySelector('.move-attack')!);
+    expect(screen.getByText('Now pick who gets it.')).toBeInTheDocument();
+
+    fireEvent.click(container.querySelector('.cast-selectable')!);
+    rerender(show(spent));
+    expect(screen.queryByText(/moves of its own/)).toBeNull();
+
+    rerender(show(character));
+    expect(screen.getByText(/moves of its own/)).toBeInTheDocument();
   });
 });
