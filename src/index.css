@@ -1091,6 +1091,10 @@ img, svg.pixel {
   color: var(--color-accent-blood, #c8332e);
   border-color: var(--color-accent-blood, #c8332e);
 }
+.boss-state-open {
+  color: var(--color-accent-torch);
+  border-color: var(--color-accent-torch);
+}
 /* === route map === roads and stops placed in percent over a frame that takes
    whatever height the window has, so the whole climb is always in view. */
 .map-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px 0; }
@@ -1579,7 +1583,7 @@ img, svg.pixel {
 .hud-pip-on { background: var(--color-accent-amber); border-color: #ffd38a; box-shadow: 0 0 5px rgba(244, 167, 66, 0.6); }
 .actions { height: 100%; display: flex; flex-direction: column; gap: 7px; }
 .actions .tip-wrap { display: flex; }
-.actions > .tip-wrap { flex: 1 0 50px; }
+.move-lead { flex: 1 0 50px; display: grid; grid-template-columns: 2fr 1fr; gap: 7px; }
 .move-grid { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(50px, 1fr); gap: 7px; }
 .move-grid > :only-child { grid-column: 1 / -1; }
 .move-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }

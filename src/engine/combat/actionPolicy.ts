@@ -25,6 +25,7 @@ import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
 import { useConsumable } from './useItem';
+import { canGuard, guard } from './guard';
 import { useSecondWind } from './secondWind';
 import { useActionSurge } from './actionSurge';
 import {
@@ -75,6 +76,7 @@ import { useLayOnHands, useDivineSmite, isPaladin, layOnHandsLeft, paladinHasSmi
  */
 export type PlannedAction =
   | { kind: 'attack'; targetId: string }
+  | { kind: 'guard' }
   | { kind: 'cast'; spellId: string; targetId?: string }
   | { kind: 'item'; inventoryIndex: number }
   | { kind: 'second-wind' }
@@ -531,6 +533,19 @@ function telegraphsControl(m: MonsterCombatant): boolean {
   return kind === 'paralyze' || kind === 'summon' || kind === 'debuff';
 }
 
+/** Auto guards against a charged round that would take at least this much of the life it has left. */
+const GUARD_AT = 0.5;
+
+/** Is a charged blow about to land that is worth the action, and out of reach of a quick kill? */
+function chargeWorthGuarding(character: Character, live: MonsterCombatant[]): boolean {
+  const chargers = live.filter((m) => m.instance.intent?.imminent);
+  if (chargers.length === 0) return false;
+  const oneTurn = 5 + 3 * character.level;
+  if (chargers.length === 1 && chargers[0].instance.hp.current <= oneTurn) return false;
+  const incoming = live.reduce((sum, m) => sum + telegraphedDamage(m), 0);
+  return incoming >= GUARD_AT * character.hp.current;
+}
+
 /** A telegraphed hit of at least this much is "big" — worth spending a martial
  *  DEFENSE (or denying with DISRUPT) over taking it on the chin. */
 const MARTIAL_THREAT_MIN = 12;
@@ -591,8 +606,13 @@ export function chooseCombatAction(
 
   // Gate-aware focus: a boss warded by a live add shrugs off blows until the add
   // dies, so prioritize the warding add as the focus target (drop the ward, then
-  // burst the boss). Falls back to ordinary lowest-HP focus-fire when ungated.
-  const primary = wardingAddTarget(live) ?? supportSourceTarget(live) ?? lowestHpTarget(live);
+  // burst the boss). A foe off balance comes next, while the opening lasts. Falls
+  // back to ordinary lowest-HP focus-fire when ungated.
+  const primary =
+    wardingAddTarget(live) ??
+    lowestHpTarget(live.filter((m) => m.instance.offBalance)) ??
+    supportSourceTarget(live) ??
+    lowestHpTarget(live);
   const threat = highestThreatTarget(live);
 
   // === Bonus action: survival + rogue setup ===============================
@@ -813,6 +833,13 @@ export function chooseCombatAction(
     (isRogue && character.bonusAttackAvailable === true) ||
     (isMonk && (character.flurryStrikesRemaining ?? 0) > 0);
   if (canAct) {
+    if (canGuard(state, character) && chargeWorthGuarding(character, live)) {
+      const martial = chooseMartialAction(character, live, primary, threat, profile, archetype);
+      if (martial?.kind === 'martial-disrupt') return martial;
+      if (character.martialDisruptActive !== true) {
+        return martial?.kind === 'martial-defense' ? martial : { kind: 'guard' };
+      }
+    }
     if (isWizard) {
       const wizardAction = chooseWizardAction(state, character, live, primary, threat, profile);
       if (wizardAction) return wizardAction;
@@ -1641,6 +1668,10 @@ export function applyPlannedAction(
     }
     case 'item': {
       const r = useConsumable({ roller, character, state }, action.inventoryIndex);
+      return { state: r.state, character: r.character };
+    }
+    case 'guard': {
+      const r = guard({ character, state });
       return { state: r.state, character: r.character };
     }
     case 'second-wind': {

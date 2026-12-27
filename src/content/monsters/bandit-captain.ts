@@ -14,11 +14,14 @@ export const BANDIT_CAPTAIN: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Rapier',
+      name: 'Long Lunge',
       attackBonus: 6,
-      damage: '2d8+4',
+      damage: '3d8+12',
       damageType: 'piercing',
       reach: 5,
+      telegraph: {
+        chargeText: 'The captain salutes you and draws his arm back. He lunges next turn.',
+      },
     },
   ],
   flavorText:

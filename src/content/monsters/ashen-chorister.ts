@@ -25,9 +25,13 @@ export const ASHEN_CHORISTER: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Hymn Fire',
       attackBonus: 8,
-      damage: '2d8+3',
+      damage: '3d8+10',
       damageType: 'radiant',
       range: [40, 80],
+      telegraph: {
+        chargeText:
+          'The angel breathes in for the last verse, and its throat glows. It sings next turn.',
+      },
     },
   ],
   flavorText:

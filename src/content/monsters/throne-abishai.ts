@@ -25,9 +25,13 @@ export const THRONE_ABISHAI: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Barbed Spear',
       attackBonus: 13,
-      damage: '2d10+8',
+      damage: '3d10+21',
       damageType: 'piercing',
       reach: 10,
+      telegraph: {
+        chargeText:
+          'The devil stretches its wings for the first time in centuries and takes off. It dives next turn.',
+      },
     },
   ],
   flavorText:

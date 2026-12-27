@@ -1,6 +1,7 @@
 export * from './createCombat';
 export * from './attack';
 export * from './turn';
+export * from './guard';
 export * from './secondWind';
 export * from './actionSurge';
 export * from './martialResource';

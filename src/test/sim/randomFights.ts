@@ -220,6 +220,7 @@ function randomAction(rng: DiceRoller, state: CombatState, hero: Character): Pla
     { kind: 'attack', targetId },
     { kind: 'attack', targetId },
     { kind: 'attack', targetId },
+    { kind: 'guard' },
     { kind: 'second-wind' },
     { kind: 'action-surge' },
     { kind: 'cunning-action', choice: pick(rng, ['quick-strike', 'hide', 'feint', 'steel'] as const) },

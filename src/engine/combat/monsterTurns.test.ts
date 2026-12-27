@@ -46,11 +46,14 @@ describe('what a creature does with its turn', () => {
     expect(steady.some((t) => t.includes(big))).toBe(true);
   });
 
-  it.each(['sphere-aberration', 'deathless-penitent'])('%s heals one turn and attacks the next', (id) => {
+  it.each([
+    ['sphere-aberration', ['heal', 'swing', 'heal', 'swing', 'heal', 'swing']],
+    ['deathless-penitent', ['swing', 'heal', 'charge', 'swing', 'heal', 'charge']],
+  ])('%s never heals twice without attacking in between', (id, expected) => {
     const swing = getMonster(id).actions.find((a) => a.kind === 'attack')!.name;
     // Its first intent dates from before the wounds.
     const [, ...turns] = watch([id], 7, (s) => patchFoe(s, 0, { hp: { current: 5, max: 900, temp: 0 } }));
-    expect(turns).toEqual([['heal'], [swing], ['heal'], [swing], ['heal'], [swing]]);
+    expect(turns).toEqual(expected.map((what) => [what === 'swing' ? swing : what]));
   });
 
   it('no creature may heal or ward two turns in a row', () => {

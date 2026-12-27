@@ -211,7 +211,13 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'telegraph',
         term: 'Charged Attacks',
         desc:
-          'Some enemies spend a turn preparing a much harder hit, and you can see it coming. Kill them first, make them lose the turn or get your guard up.',
+          'Some enemies spend a turn preparing a much harder hit, and you can see it coming. Kill them first, make them lose the turn or guard.',
+      },
+      {
+        id: 'guard',
+        term: 'Guard',
+        desc:
+          'Takes your action. Every blow does half damage until your next turn, and an enemy that lands a charged attack on your guard is off balance: it takes double damage from you on your next turn.',
       },
       {
         id: 'elites',

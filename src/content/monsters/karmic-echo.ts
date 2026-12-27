@@ -24,9 +24,13 @@ export const KARMIC_ECHO: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Echoing Blow',
       attackBonus: 9,
-      damage: '2d10+5',
+      damage: '3d10+15',
       damageType: 'psychic',
       reach: 5,
+      telegraph: {
+        chargeText:
+          'The ghost repeats your last swing, slowly, until it gets it right. It hits you with it next turn.',
+      },
     },
   ],
   flavorText:

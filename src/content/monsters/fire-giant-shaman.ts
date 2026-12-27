@@ -17,9 +17,13 @@ export const FIRE_GIANT_SHAMAN: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Thrown Coal',
       attackBonus: 11,
-      damage: '2d8+6',
+      damage: '3d8+16',
       damageType: 'fire',
       range: [40, 120],
+      telegraph: {
+        chargeText:
+          'The shaman reaches into the fire and feels around for a bigger coal. He throws it next turn.',
+      },
     },
     {
       kind: 'summon',

@@ -1,5 +1,5 @@
 import type { Character, SpellSlotLevel } from '../../types/character';
-import type { CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
+import type { Combatant, CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
 import { getActiveRoller } from '../dice';
 import {
   combatResult,
@@ -172,6 +172,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
 
   const { nextIndex, round } = advanceTurn(state, nextCharacter);
   const order = state.turnOrder;
+  const combatants = isPlayerTurn(state) ? state.combatants.map(regainBalance) : state.combatants;
 
   // Cunning Action: Dash is "burst" — burn it or lose it. If the rogue
   // queued a bonus swing and didn't fire it before End Turn, drop the flag
@@ -190,6 +191,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
   let nextState: CombatState = appendLog(
     {
       ...state,
+      combatants,
       currentTurnIndex: nextIndex,
       round,
       playerAttacksThisTurn: 0,
@@ -244,6 +246,9 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
   // point is spent on declaration but the stagger lands on the hit — see
   // playerAttack). The one-spend-per-turn gate also resets here.
   if (order[nextIndex] === 'player') {
+    if (nextCharacter.guarding) {
+      nextCharacter = { ...nextCharacter, guarding: false };
+    }
     if (nextCharacter.martialOffenseActive) {
       nextCharacter = { ...nextCharacter, martialOffenseActive: false };
     }
@@ -776,6 +781,13 @@ export function resolvePlayerParalyzedTurn(
     text: t('combat.log.paralyzeCannotMove', { name: nextCharacter.name }),
   });
   return { state: appendLog(state, ...logEntries), character: nextCharacter };
+}
+
+/** The opening a guarded charge leaves lasts one hero turn. */
+function regainBalance(c: Combatant): Combatant {
+  return c.kind === 'monster' && c.instance.offBalance
+    ? { ...c, instance: { ...c.instance, offBalance: undefined } }
+    : c;
 }
 
 function combatantDisplayName(state: CombatState, id: string): string {

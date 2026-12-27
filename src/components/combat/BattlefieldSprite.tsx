@@ -556,11 +556,19 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
               </span>
             )}
           </span>
-          {props.kind === 'monster' && (props.wardLabel || props.phaseLabel) && (
+          {props.kind === 'monster' && (props.wardLabel || props.phaseLabel || props.instance.offBalance) && (
             <span className="flex flex-wrap items-center justify-center gap-1">
               {props.wardLabel && (
                 <Tip className="boss-state-chip boss-state-warded" content={t('combat.phase.wardTitle', { label: props.wardLabel })}>
                   {props.wardLabel}
+                </Tip>
+              )}
+              {props.instance.offBalance && (
+                <Tip
+                  className="boss-state-chip boss-state-open"
+                  content={t('combat.offBalance.tip')}
+                >
+                  {t('combat.offBalance.chip')}
                 </Tip>
               )}
               {props.phaseLabel && (

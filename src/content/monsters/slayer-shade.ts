@@ -17,10 +17,13 @@ export const SLAYER_SHADE: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: "Slayer's Claw",
       attackBonus: 12,
-      damage: '2d10+7',
+      damage: '3d10+19',
       damageType: 'necrotic',
       reach: 5,
       lifeDrain: 0.5,
+      telegraph: {
+        chargeText: 'The shade slips into your own shadow and waits. It comes out next turn.',
+      },
     },
   ],
   flavorText:

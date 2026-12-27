@@ -17,10 +17,14 @@ export const BLOOD_FIEND: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Blood Claws',
       attackBonus: 14,
-      damage: '2d12+9',
+      damage: '3d12+24',
       damageType: 'necrotic',
       reach: 5,
       lifeDrain: 0.5,
+      telegraph: {
+        chargeText:
+          'The fiend drops on all fours, and the blood on the floor runs toward it. It charges next turn.',
+      },
     },
   ],
   flavorText:

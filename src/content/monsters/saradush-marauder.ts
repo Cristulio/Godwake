@@ -14,11 +14,14 @@ export const SARADUSH_MARAUDER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Greataxe',
+      name: 'Two-Handed Chop',
       attackBonus: 12,
-      damage: '2d12+6',
+      damage: '3d12+18',
       damageType: 'slashing',
       reach: 5,
+      telegraph: {
+        chargeText: 'The marauder spits on his hands and lifts the axe. It comes down next turn.',
+      },
     },
   ],
   flavorText:

@@ -21,11 +21,15 @@ export const DRIDER: Monster = MonsterSchema.parse({
     },
     {
       kind: 'attack',
-      name: 'Long Spear',
+      name: 'Spear Drop',
       attackBonus: 8,
-      damage: '2d8+5',
+      damage: '3d8+13',
       damageType: 'piercing',
       reach: 5,
+      telegraph: {
+        chargeText:
+          'The drider climbs into the dark with her spear pointing down. She drops on you next turn.',
+      },
     },
   ],
   resistances: ['poison'],
