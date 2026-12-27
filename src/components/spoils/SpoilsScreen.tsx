@@ -14,6 +14,7 @@ import { currentRoom } from '../../engine/delve';
 import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { roomScene, sceneSpot } from '../delve/roomScene';
+import { roomTitle } from '../delve/roomTitle';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { ItemLines } from '../inventory/ItemLines';
 import { GEAR_RARITY_COLOR, refRarity } from '../inventory/rarity';
@@ -21,7 +22,7 @@ import { baseStatLine, gearRarityLabel, localizedItemName } from '../inventory/i
 import { useT } from '../../i18n/useT';
 
 export function SpoilsScreen() {
-  const { t, tc, lr } = useT();
+  const { t, tc } = useT();
   const loot = useGameStore((s) => s.lastLoot);
   const character = useGameStore((s) => s.character);
   const delve = useGameStore((s) => s.delve);
@@ -45,7 +46,7 @@ export function SpoilsScreen() {
       focus={spot.focus}
       cast={<SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={spot.x} y={spot.y} flip={spot.flip} />}
       title={t('screens.spoils.victory')}
-      kicker={room ? lr(room.chapter, room.title) : undefined}
+      kicker={room ? roomTitle(room) : undefined}
       bar={
         <span className="chip" title={t('ui.map.hpTitle')}>
           <Icon name="hp" />

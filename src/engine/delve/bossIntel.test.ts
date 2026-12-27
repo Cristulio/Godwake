@@ -190,7 +190,7 @@ describe('boss intel rooms — choices', () => {
       roller(),
     );
     const detail = after.effectsApplied.find((e) => e.kind === 'mark_bold_approach')?.detail;
-    expect(detail).toBe('+10% gold on the boss');
+    expect(detail).toBe('+10% gold from the boss');
   });
 });
 

@@ -53,7 +53,7 @@ function normalFightGold(): Map<number, number> {
 
 // ── 2. Authored gold amounts per event (the single best positive gold_delta in
 //       the template) + the event's minChapter. Deep-walks every outcome branch.
-interface EventGold { id: string; minCh: number; reward: number; cost: number }
+interface EventGold { id: string; minCh: number; maxCh: number; reward: number; cost: number }
 function collectGold(node: unknown, onGold: (amount: number) => void, onCost: (amount: number) => void): void {
   if (!node || typeof node !== 'object') return;
   const obj = node as Record<string, unknown>;
@@ -71,7 +71,7 @@ function eventGoldEntries(): EventGold[] {
     let reward = 0;
     let cost = 0;
     collectGold(ev, (a) => { if (a > reward) reward = a; }, (a) => { if (a > cost) cost = a; });
-    out.push({ id: ev.id, minCh, reward, cost });
+    out.push({ id: ev.id, minCh, maxCh: ev.maxChapter ?? 14, reward, cost });
   }
   return out;
 }
@@ -114,11 +114,11 @@ function main(): void {
   L.push('');
 
   // ── B. Realized event reward distribution per chapter vs normal-fight gold.
-  //      At chapter C, every event with minCh<=C is eligible; its realized reward
+  //      At chapter C, every event with minCh<=C<=maxCh is eligible; its realized reward
   //      is authored×scale(C, minCh). We summarise the eligible pool.
   L.push('## B. Realized event reward (all eligible events) vs normal-fight gold\n');
   L.push(
-    'At chapter C the eligible pool is every event with `minChapter ≤ C`, each realized at ' +
+    'At chapter C the eligible pool is every event with `minChapter ≤ C ≤ maxChapter`, each realized at ' +
       '`authored × eventGoldScale(C, minChapter)`. The jackpot test rides the **MEDIAN** (the ' +
       'typical event) ÷ normal-fight gold — `max` is the single richest reachable event (usually ' +
       'a high-stakes trade/gamble, not free money) and is informational. Verdict: ✓ <0.7×, ~ rich ' +
@@ -128,7 +128,7 @@ function main(): void {
   L.push('|---|---|---|---|---|---|---|---|');
   for (const ch of CHAPTERS) {
     const realized = rewardEntries
-      .filter((e) => e.minCh <= ch)
+      .filter((e) => e.minCh <= ch && ch <= e.maxCh)
       .map((e) => scaleGold(e.reward, eventGoldScale(ch, e.minCh)));
     const nf = normal.get(ch) ?? 0;
     const med = median(realized);
