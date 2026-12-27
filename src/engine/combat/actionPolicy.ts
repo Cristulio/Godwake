@@ -1455,8 +1455,12 @@ function chooseBardAction(
     return { kind: 'cast', spellId: 'shatter', targetId: beefy.id };
   }
 
+  // Whispers and mockery are both psychic: a foe that shrugs them off takes more from the weapon.
+  const heard = !!primary && !isBlunted([primary], 'vicious-mockery');
+
   // Guaranteed finish: Dissonant Whispers auto-hits, so a low target dies for sure.
   if (
+    heard &&
     knows(character, 'dissonant-whispers') &&
     slotsAt(character, 1) > 0 &&
     primary &&
@@ -1467,6 +1471,7 @@ function chooseBardAction(
 
   // Spend a level-1 slot (Dissonant Whispers) when the cantrip is too weak to matter.
   if (
+    heard &&
     knows(character, 'dissonant-whispers') &&
     slotsAt(character, 1) > 0 &&
     primary &&
@@ -1477,7 +1482,7 @@ function chooseBardAction(
 
   // Cantrip — Vicious Mockery (chip + a rattling debuff), or out of slots → fall
   // through to a War Lute swing.
-  if (knows(character, 'vicious-mockery') && primary) {
+  if (heard && knows(character, 'vicious-mockery') && primary) {
     return { kind: 'cast', spellId: 'vicious-mockery', targetId: primary.id };
   }
 

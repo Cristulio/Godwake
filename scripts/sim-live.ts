@@ -74,7 +74,7 @@ import { useMetaStore } from '../src/stores/metaStore';
 import { useScreenStore } from '../src/stores/screenStore';
 import type { Character } from '../src/types/character';
 import type { AbilityName } from '../src/types/abilities';
-import type { CombatState } from '../src/types/combat';
+import type { CombatState, MonsterCombatant } from '../src/types/combat';
 import type { DelveState, RoomSpec } from '../src/types/delve';
 import type { ItemRef } from '../src/schemas/item';
 import type { ClassId } from '../src/schemas/ids';
@@ -136,6 +136,15 @@ export interface LifeOptions {
   blessing?: (offer: string[], character: Character) => string | undefined;
   /** Runs once, right after the descent. */
   onStart?: () => void;
+  /** Sees every monster turn: who acts, before and after. */
+  onMonsterTurn?: (turn: MonsterTurn) => void;
+}
+
+export interface MonsterTurn {
+  actor: MonsterCombatant;
+  chapter: number;
+  before: { state: CombatState; character: Character };
+  after: { state: CombatState; character: Character };
 }
 
 const PRIMARY: Partial<Record<ClassId, AbilityName>> = {
@@ -236,7 +245,8 @@ function avgDice(expr: string): number {
 
 /** Orders loadouts, nothing more: the weights only need to rank before against after. */
 function loadoutScore(c: Character): number {
-  let score = 0;
+  // A shield takes the bow out of the archer's hands: never trade the only weapon away.
+  let score = c.equipped.mainHand || c.classId === 'monk' ? 0 : -1000;
   const mh = c.equipped.mainHand && getItem(c.equipped.mainHand.itemId);
   if (mh?.kind === 'weapon') {
     const enh = c.equipped.mainHand?.rolled?.enhancement ?? 0;
@@ -324,7 +334,7 @@ function carelessTurn(state: CombatState, character: Character) {
 export function fight(
   monsters: { defId: string; count: number; statMult?: number }[],
   at: { chapter: number; kind: FightRecord['kind']; room: number; ascension?: number; twistId?: string },
-  opts: Pick<LifeOptions, 'player' | 'archetype'> = {},
+  opts: Pick<LifeOptions, 'player' | 'archetype' | 'onMonsterTurn'> = {},
 ): FightRecord {
   _resetMonsterInstanceCounter();
   const roller = getActiveRoller();
@@ -346,6 +356,10 @@ export function fight(
         ? carelessTurn(state, character)
         : runAutoTurn(roller, state, character, opts.archetype)
       : monsterAttack({ roller, character, state }, state.turnOrder[state.currentTurnIndex]);
+    if (opts.onMonsterTurn && !isPlayerTurn(state)) {
+      const actor = state.combatants.find((c): c is MonsterCombatant => c.id === state.turnOrder[state.currentTurnIndex] && c.kind === 'monster');
+      if (actor && actor.instance.hp.current > 0) opts.onMonsterTurn({ actor, chapter: at.chapter, before: { state, character }, after: r });
+    }
     ({ state, character } = r);
     if (state.status !== 'active') break;
     ({ state, character } = endTurn(state, character));
@@ -442,7 +456,7 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   const live = (): DelveState => useDelveStore.getState().delve!;
   const advance = () => store.advanceRoom();
   const battle = (monsters: { defId: string; count: number; statMult?: number }[], room: RoomSpec, kind: FightRecord['kind']) => {
-    const rec = fight(monsters, { chapter: room.chapter ?? 1, kind, room: rooms, ascension, twistId: room.twistId }, { player, archetype: opts.archetype });
+    const rec = fight(monsters, { chapter: room.chapter ?? 1, kind, room: rooms, ascension, twistId: room.twistId }, { player, archetype: opts.archetype, onMonsterTurn: opts.onMonsterTurn });
     fights.push(rec);
     if (!rec.won) dead = true;
     return rec.won;

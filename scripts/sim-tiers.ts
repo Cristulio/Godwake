@@ -14,8 +14,9 @@
  *   npx tsx scripts/sim-tiers.ts
  *   LIVES=600 CLASSES=fighter TIERS=bare,mid npx tsx scripts/sim-tiers.ts
  *   DUMP=lives.json npx tsx scripts/sim-tiers.ts   (every life and fight, for closer reading)
+ *   FROM=a.json,b.json npx tsx scripts/sim-tiers.ts   (tables from earlier dumps, so classes can run side by side)
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { getClass } from '../src/content/classes';
 import {
   CLASSES,
@@ -45,8 +46,14 @@ const TIERS = {
 type Tier = keyof typeof TIERS;
 const tiers = (process.env.TIERS?.split(',') ?? Object.keys(TIERS)) as Tier[];
 
-const lives: { classId: ClassId; subclassId: string; tier: Tier; rec: LifeRecord }[] = [];
-for (const classId of classes) {
+interface Life {
+  classId: ClassId;
+  subclassId: string;
+  tier: Tier;
+  rec: LifeRecord;
+}
+const lives: Life[] = (process.env.FROM?.split(',') ?? []).flatMap((f) => JSON.parse(readFileSync(f, 'utf-8')) as Life[]);
+for (const classId of process.env.FROM ? [] : classes) {
   const subs = getClass(classId).subclasses;
   for (const tier of tiers) {
     const t = TIERS[tier];
@@ -74,7 +81,7 @@ const summary = (recs: LifeRecord[]) => [
 ];
 const HEAD = ['lives', 'chapter of death', 'rooms', 'beats Velnaris %', 'reaches Ch14 %', 'clears Ch14 %', 'level', 'renown'];
 
-console.log(`Ascension ${ASCENSION}, ${LIVES} lives per class and tier, 14-chapter road, ±95% margin\n`);
+console.log(`Ascension ${ASCENSION}, 14-chapter road, ±95% margin\n`);
 console.log(table(['tier', 'class', ...HEAD], tiers.flatMap((tier) => classes.map((c) => [tier, c, ...summary(lives.filter((l) => l.tier === tier && l.classId === c).map((l) => l.rec))]))));
 console.log('\nBy subclass\n');
 console.log(

@@ -596,10 +596,11 @@ describe('the auto-battle reads what a foe shrugs off', () => {
     _setTestMonster({ ...getMonster('fire-giant'), id, maxHp: 400, resistances: undefined, ...patch });
     return id;
   };
-  const cast = (classId: 'wizard' | 'druid', level: number, foe: string) => {
+  const cast = (classId: 'wizard' | 'druid' | 'bard', level: number, foe: string) => {
     const knownSpells = {
       wizard: ['fire-bolt', 'void-ray', 'force-lance'],
       druid: ['produce-flame', 'call-lightning'],
+      bard: ['vicious-mockery', 'dissonant-whispers'],
     }[classId];
     const fight = openFight(makeHero(classId, level, { resources: { knownSpells } }), [foe]);
     const action = chooseCombatAction(fight.state, fight.character);
@@ -615,5 +616,11 @@ describe('the auto-battle reads what a foe shrugs off', () => {
   it('never throws lightning at a foe that takes none', () => {
     expect(cast('druid', 5, boss('plain-boss', {}))).toBe('call-lightning');
     expect(cast('druid', 5, boss('storm-boss', { immunities: ['lightning'] }))).not.toBe('call-lightning');
+  });
+
+  it('a bard swings its weapon at a foe that shrugs off psychic', () => {
+    expect(['vicious-mockery', 'dissonant-whispers']).toContain(cast('bard', 5, boss('plain-boss', {})));
+    expect(cast('bard', 5, boss('deaf-boss', { immunities: ['psychic'] }))).toBe('attack');
+    expect(cast('bard', 5, boss('stubborn-boss', { resistances: ['psychic'] }))).toBe('attack');
   });
 });
