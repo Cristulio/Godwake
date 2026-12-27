@@ -18,9 +18,8 @@ export const TIEFLING: Race = RaceSchema.parse({
   features: [
     {
       id: 'tiefling-hellish-resistance',
-      name: 'Infernal Constitution',
-      description:
-        'Bloodlines marked by a pact older than memory. Horns, smoke, and a hellbound liver — you take half damage from fire and poison, and the infernal blood thickens the soul: +1 HP at every level.',
+      name: 'Infernal Blood',
+      description: 'Fire and poison do half damage to you. +1 max HP per level.',
     },
   ],
 });

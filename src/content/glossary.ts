@@ -1,14 +1,11 @@
 /**
- * The Glossary — a spoiler-free reference the player can open from the hub. It
- * explains the six attributes, the vital + casting stats, and the core
- * mechanics (the d20, advantage, saves, conditions, the action economy, rest).
- * Nothing here touches story, chapters, bosses, or anything the player hasn't
- * met — only how the game's numbers and rolls work.
+ * The Glossary: the rules of the game for someone who has never played D&D.
+ * It explains rolls and numbers only, never story, chapters or bosses.
  *
- * English is the source of truth; the Spanish overlay lives in
- * `i18n/locales/es/glossary.json`, keyed by section id and entry id, and is
- * gate-checked by the content-completeness test. Section ids are prefixed
- * `sec-` so they never collide with an entry id in the flat overlay map.
+ * English is the source of truth. The Spanish overlay lives in
+ * `i18n/locales/es/glossary.json`, keyed by section id and entry id, and the
+ * content-completeness test checks it. Section ids are prefixed `sec-` so they
+ * never collide with an entry id in the flat overlay map.
  */
 export interface GlossaryEntry {
   id: string;
@@ -24,147 +21,237 @@ export interface GlossarySection {
 
 export const GLOSSARY: GlossarySection[] = [
   {
-    id: 'sec-attributes',
-    title: 'The Six Attributes',
+    id: 'sec-rolls',
+    title: 'The Dice',
     entries: [
       {
-        id: 'str',
-        term: 'Strength (STR)',
-        desc: 'Raw physical force. Drives your accuracy and damage with heavy melee weapons, and the Athletics you use to shove, climb, and break a hold.',
+        id: 'd20',
+        term: 'The d20',
+        desc:
+          'A die with 20 sides. When something might go wrong, you roll it, add your bonus and try to reach a number.',
       },
       {
-        id: 'dex',
-        term: 'Dexterity (DEX)',
-        desc: 'Speed and precision. Sharpens finesse and ranged weapons, lifts your Armour Class in lighter armour, and powers Stealth and Acrobatics.',
+        id: 'dice',
+        term: 'Reading Dice (2d6+3)',
+        desc: 'Two dice with six sides, plus 3. 1d8 is one die with eight sides.',
       },
       {
-        id: 'con',
-        term: 'Constitution (CON)',
-        desc: 'Toughness and stamina. Sets the hit points you gain as you level, and steadies you against poison, disease, and sheer exhaustion.',
+        id: 'to-hit',
+        term: 'To Hit',
+        desc:
+          'To attack, you roll a d20 and add your bonus. You hit if you reach the enemy\'s AC, so "+2 to hit" adds 2 to every attack roll.',
       },
       {
-        id: 'int',
-        term: 'Intelligence (INT)',
-        desc: "Learned reason. The wizard's casting score — it sets the save DC, attack, and damage of arcane spells — and fuels Arcana and Investigation.",
+        id: 'crit',
+        term: 'Critical Hit',
+        desc:
+          'A 20 on the die always hits and rolls the damage dice twice. Some heroes also crit on a 19.',
       },
       {
-        id: 'wis',
-        term: 'Wisdom (WIS)',
-        desc: "Perception and instinct. The druid's casting score, and the sense behind Perception, Insight, and Survival.",
+        id: 'advantage',
+        term: 'Advantage and Disadvantage',
+        desc:
+          'With advantage you roll two d20 and keep the higher one. With disadvantage you keep the lower one, and if you have both, they cancel out.',
       },
       {
-        id: 'cha',
-        term: 'Charisma (CHA)',
-        desc: 'Force of presence. Sways people through Persuasion, Deception, and Intimidation — and tips many of the choices the road sets before you.',
+        id: 'dc',
+        term: 'DC (Difficulty)',
+        desc:
+          'The number a roll has to reach. Against DC 12, a 9 on the die with a +3 bonus is just enough.',
+      },
+      {
+        id: 'save',
+        term: 'Saving Throw (Save)',
+        desc:
+          'A d20 roll to resist something bad, like poison, fear or a spell. Each one uses an ability: you dodge a Fireball with Dexterity.',
+      },
+      {
+        id: 'skill-check',
+        term: 'Checks',
+        desc:
+          'Outside fights, some choices need a roll: a d20 plus what your hero is good at. Reach the DC and it works.',
       },
     ],
   },
   {
     id: 'sec-vitals',
-    title: 'Vital Stats',
+    title: 'Your Hero',
     entries: [
       {
         id: 'hp',
         term: 'Hit Points (HP)',
-        desc: 'Your life. Damage subtracts from it; reach 0 and the soul leaves the body — and the wheel turns. Healing and rest restore it.',
+        desc: 'Your life. At 0 you die and wake up in Wakeford to start again.',
       },
       {
-        id: 'ac',
-        term: 'Armour Class (AC)',
-        desc: 'How hard you are to hit. An attacker must roll a d20, add their bonuses, and meet or beat your AC to land a blow. Armour, shields, and Dexterity all raise it.',
-      },
-      {
-        id: 'proficiency',
-        term: 'Proficiency',
-        desc: "The mark of training — a flat bonus added to the attacks, saves, and skills you're schooled in. It deepens as you level.",
+        id: 'last-breath',
+        term: 'Saved at 1 HP',
+        desc:
+          'Twice per run, a blow that would kill you leaves you at 1 HP instead. Some gifts give you more of these.',
       },
       {
         id: 'temp-hp',
         term: 'Temporary HP',
-        desc: 'A buffer some blessings and gear lay over your health. It soaks damage before your own does, and does not stack — the largest source stands.',
+        desc:
+          "Extra HP that damage takes first. It doesn't add up: if you get it twice, you keep the bigger amount.",
+      },
+      {
+        id: 'ac',
+        term: 'Armor Class (AC)',
+        desc: 'How hard you are to hit. If your AC is 16, an attack needs 16 or more to reach you.',
+      },
+      {
+        id: 'level',
+        term: 'Level and XP',
+        desc:
+          'Fights give you XP, and enough XP gives you a level: more HP and often a new power. Every life starts at level 1.',
+      },
+      {
+        id: 'proficiency',
+        term: 'Proficiency',
+        desc:
+          'A bonus to everything your hero has trained for, like attacks and spells. It starts at +2 and reaches +6 at level 17.',
       },
     ],
   },
   {
-    id: 'sec-casting',
-    title: 'Casting',
+    id: 'sec-attributes',
+    title: 'The Six Abilities',
     entries: [
       {
-        id: 'spell-dc',
-        term: 'Spell Save DC',
-        desc: 'The number a foe must beat on its saving throw to resist your spell. The higher it climbs, the harder your magic is to shrug off.',
+        id: 'ability-bonus',
+        term: 'Ability Bonus',
+        desc:
+          'Every 2 points above 10 give +1, so Strength 16 is +3. When a text says "+ Strength", it means that +3.',
       },
       {
-        id: 'spell-attack',
-        term: 'Spell Attack',
-        desc: "The bonus you add when a spell must strike a target directly — an attack roll against the target's Armour Class.",
+        id: 'str',
+        term: 'Strength (STR)',
+        desc: 'For heavy weapons, and for breaking whatever is in the way.',
       },
       {
-        id: 'spell-damage',
-        term: 'Spell Damage',
-        desc: 'A flat bonus added to the damage your spells deal — once per cast, on top of the dice.',
+        id: 'dex',
+        term: 'Dexterity (DEX)',
+        desc:
+          'For bows and light blades, and for sneaking and dodging. In light armor or none, it also raises your AC.',
       },
       {
-        id: 'spell-slots',
-        term: 'Spell Slots',
-        desc: 'The fuel for your spells. Each cast spends a slot of its level; cantrips are free. Slots come back when you camp.',
-      },
-    ],
-  },
-  {
-    id: 'sec-rolls',
-    title: 'How Rolls Work',
-    entries: [
-      {
-        id: 'd20',
-        term: 'The d20',
-        desc: "Most actions hinge on a twenty-sided die. Roll it, add your bonuses, and compare to a target number — a foe's Armour Class, or a difficulty (DC).",
+        id: 'con',
+        term: 'Constitution (CON)',
+        desc: 'How tough you are. It gives you more HP at every level and helps you resist poison.',
       },
       {
-        id: 'advantage',
-        term: 'Advantage & Disadvantage',
-        desc: 'Advantage rolls two d20 and keeps the higher; disadvantage keeps the lower. They never stack, and one of each cancels out.',
+        id: 'int',
+        term: 'Intelligence (INT)',
+        desc: 'Wizards cast with it. It also helps with old books and odd clues.',
       },
       {
-        id: 'crit',
-        term: 'Critical Hit',
-        desc: 'A natural 20 on an attack always lands and rolls its damage dice twice. A few gifts widen the range that counts as a crit.',
+        id: 'wis',
+        term: 'Wisdom (WIS)',
+        desc:
+          'Druids cast with it, and it raises the AC of monks. It also helps you notice a trap or a lie.',
       },
       {
-        id: 'save',
-        term: 'Saving Throws',
-        desc: 'When something dangerous reaches you — poison, fear, a spell — you roll a d20 plus an ability against its DC to resist or soften it.',
-      },
-      {
-        id: 'skill-check',
-        term: 'Skill Checks',
-        desc: 'Out on the road, a choice tests a skill: roll a d20, add the skill, and meet the DC to succeed. Training and talent tilt the odds.',
+        id: 'cha',
+        term: 'Charisma (CHA)',
+        desc: 'Bards and paladins cast with it. It also helps you talk people into things.',
       },
     ],
   },
   {
     id: 'sec-combat',
-    title: 'In Combat',
+    title: 'In a Fight',
     entries: [
       {
-        id: 'action-economy',
-        term: 'Action · Bonus Action · Reaction',
-        desc: 'Each turn you take one Action (attack, cast, use an item), sometimes a Bonus Action for a quick extra move, and a Reaction you can spend on another creature\'s turn.',
+        id: 'action',
+        term: 'Action',
+        desc: 'The main thing you do on your turn: attack or cast a spell.',
+      },
+      {
+        id: 'bonus-action',
+        term: 'Bonus Action',
+        desc: 'A quick extra, once per turn, like drinking a potion or starting a Rage.',
+      },
+      {
+        id: 'reaction',
+        term: 'Reaction',
+        desc:
+          "Something you do on an enemy's turn, once per round. It happens by itself, like a wizard's Shield going up just before a blow.",
+      },
+      {
+        id: 'points',
+        term: 'Resolve, Fury, Focus and Ki',
+        desc:
+          'Points that some heroes spend on special moves, like Power Attack. They come back at the start of every fight.',
+      },
+      {
+        id: 'favored-weapon',
+        term: 'Favored Weapon',
+        desc:
+          'Some weapons suit your hero, like a rapier for a rogue. Every hit with one does 1 more damage.',
       },
       {
         id: 'damage-types',
         term: 'Damage Types',
-        desc: 'Blows arrive as slashing, fire, poison, and more. A foe may resist a type (half damage) or be immune to it (none) — and a few have weaknesses.',
+        desc:
+          'Every hit has a type, like slashing, fire or poison. If you resist a type, it does half damage to you: a tiefling resists fire and poison.',
       },
       {
         id: 'conditions',
-        term: 'Conditions',
-        desc: 'Effects that bend a fight: poisoned saps accuracy, paralysed costs whole turns, restrained pins you in place. Most fade with time or a save.',
+        term: 'Paralyzed, Poisoned and Others',
+        desc:
+          'Paralyzed: you lose your turn and are easier to hit. Blinded or restrained: you attack with disadvantage and are easier to hit. Poisoned or frightened: you attack with disadvantage.',
+      },
+      {
+        id: 'bleed',
+        term: 'Bleeding and Burning',
+        desc:
+          'Damage that comes back every turn for a few turns. Bleeding adds up with each cut, to 20 a turn at most.',
       },
       {
         id: 'telegraph',
-        term: 'Telegraphs',
-        desc: 'A foe winding up a heavy blow shows its intent a turn before it lands. Race its health down, brace, or stun it to cancel the charge.',
+        term: 'Charged Attacks',
+        desc:
+          'Some enemies spend a turn preparing a much harder hit, and you can see it coming. Kill them first, make them lose the turn or get your guard up.',
+      },
+      {
+        id: 'elites',
+        term: 'Elites and Bosses',
+        desc:
+          "Elites are the hardest fights on the map, and you choose whether to take them. Every chapter ends with a boss, and that one you can't skip.",
+      },
+    ],
+  },
+  {
+    id: 'sec-casting',
+    title: 'Spells',
+    entries: [
+      {
+        id: 'spell-slots',
+        term: 'Spell Slots',
+        desc:
+          'What you pay to cast. A level 2 spell costs a level 2 slot, and your slots come back when you rest.',
+      },
+      {
+        id: 'cantrip',
+        term: 'Free Spells',
+        desc: 'Spells that need no slot, like Fire Bolt. You can cast them every turn.',
+      },
+      {
+        id: 'spell-dc',
+        term: 'Spell Save DC',
+        desc:
+          'The number an enemy has to reach to resist your spell. The higher yours is, the more of them fail.',
+      },
+      {
+        id: 'spell-attack',
+        term: 'Spell Attack',
+        desc:
+          "Some spells have to hit, just like an arrow. You roll a d20, add this bonus and try to reach the enemy's AC.",
+      },
+      {
+        id: 'spell-damage',
+        term: 'Spell Damage',
+        desc: 'Added once to the damage of each spell you cast.',
       },
     ],
   },
@@ -173,19 +260,45 @@ export const GLOSSARY: GlossarySection[] = [
     title: 'Between Fights',
     entries: [
       {
+        id: 'run',
+        term: 'Run',
+        desc:
+          'One trip down from Wakeford, until you die or finish the road. Your gold and your levels end with it.',
+      },
+      {
         id: 'rest',
-        term: 'Rest & Camp',
-        desc: 'A short rest between rooms knits some health and refreshes a few resources; a full camp at a chapter\'s edge restores everything before the deeper dark.',
+        term: 'Rest and Camp',
+        desc:
+          'A rest gives back some HP, your powers and your spell slots, or improves one piece of gear instead. At a camp you heal completely, or give that up for a boon that lasts the whole run.',
+      },
+      {
+        id: 'blessing',
+        term: 'Blessings',
+        desc: 'Gifts from the gods, found at shrines. They last until the end of the run.',
       },
       {
         id: 'quirks-blessings',
-        term: 'Quirks & Blessings',
-        desc: 'Quirks are the scars and gifts the soul carries from death to death — they survive the wheel. Blessings are won within a single run and end when it does.',
+        term: 'Quirks',
+        desc:
+          'What your soul is born with. Boons help you, banes hurt you, and every new life brings different ones.',
+      },
+      {
+        id: 'soul-mark',
+        term: 'Soul Mark',
+        desc:
+          'Every bane you carry gives you about 20% more gold, XP and renown. A hard life pays better.',
       },
       {
         id: 'renown',
         term: 'Renown',
-        desc: 'The one thing the road returns. Carry it back to spend on lasting growth, while gold and experience stay behind in the dark.',
+        desc:
+          'What people say about you after you die. You keep it, and the druids of the Grove trade it for upgrades that last forever.',
+      },
+      {
+        id: 'relic',
+        term: 'Relics',
+        desc:
+          'Rare gear that elites drop. You keep it when you die, and choose what to wear at the Reliquary in Wakeford.',
       },
     ],
   },

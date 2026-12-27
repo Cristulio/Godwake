@@ -18,8 +18,7 @@ export const HILL_DWARF: Race = RaceSchema.parse({
     {
       id: 'hill-dwarf-toughness',
       name: 'Dwarven Toughness',
-      description:
-        'Stone-blooded, axe-handed, suspicious of magic and salt-water alike. Your hit point maximum increases by 1 for every character level.',
+      description: '+1 max HP per level.',
     },
   ],
 });

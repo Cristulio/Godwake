@@ -27,7 +27,7 @@
       "paladin": "Armadura pesada, manos que curan y Castigo Divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más."
     },
     "heading": "Elige tu héroe",
-    "who": "{race} {cls}",
+    "who": "{cls} {race}",
     "kitLine": "Empieza con {kit}.",
     "nextFirst": "{name} se une tras tu primera compra en la Arboleda.",
     "nextAt": "{name} se une cuando gastes {n} más de renombre en la Arboleda."

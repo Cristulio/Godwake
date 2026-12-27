@@ -44,7 +44,7 @@
   "ascensionUp": "Subir la ascensión",
   "backWakeford": "Volver a Wakeford",
   "livesLived": "Vida {n}",
-  "who": "{race} {cls}, nivel {n}",
+  "who": "{cls} {race}, nivel {n}",
   "place": {
     "cells": "Las Celdas",
     "cellsNote": "Bajar",

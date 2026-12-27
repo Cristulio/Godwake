@@ -1,27 +1,27 @@
 {
   "human": {
-    "name": "Humano",
+    "name": "humano",
     "human-versatility.name": "Versatilidad",
-    "human-versatility.description": "Los humanos son los errantes y aventureros de la Costa Larga. Obtienes +1 a todas las características."
+    "human-versatility.description": "+1 a las seis características."
   },
   "wood-elf": {
-    "name": "Elfo silvano",
+    "name": "elfo silvano",
     "wood-elf-fey-vigor.name": "Vigor feérico",
-    "wood-elf-fey-vigor.description": "Arqueros longevos de los bosques altos: prontos a sanar, lentos a caer. Tu máximo de puntos de golpe aumenta en 1 por cada nivel de personaje."
+    "wood-elf-fey-vigor.description": "+1 PG máximo por nivel."
   },
   "hill-dwarf": {
-    "name": "Enano de las colinas",
-    "hill-dwarf-toughness.name": "Resistencia enana",
-    "hill-dwarf-toughness.description": "De sangre de piedra y mano de hacha, receloso de la magia y del agua salada por igual. Tu máximo de puntos de golpe aumenta en 1 por cada nivel de personaje."
+    "name": "enano de las colinas",
+    "hill-dwarf-toughness.name": "Aguante enano",
+    "hill-dwarf-toughness.description": "+1 PG máximo por nivel."
   },
   "half-elf": {
-    "name": "Semielfo",
-    "half-elf-versatility.name": "Caminante de dos mundos",
-    "half-elf-versatility.description": "+2 Carisma (siempre). Al crear el personaje, +1 a la característica principal de tu clase y +1 a una secundaria (Destreza para marciales, Constitución para lanzadores): el mestizo se adapta a la vocación que lo reclame."
+    "name": "semielfo",
+    "half-elf-versatility.name": "Dos mundos",
+    "half-elf-versatility.description": "+2 a Carisma, +1 a la característica principal de tu clase y +1 a otra."
   },
   "tiefling": {
-    "name": "Tiefling",
-    "tiefling-hellish-resistance.name": "Constitución infernal",
-    "tiefling-hellish-resistance.description": "Linajes marcados por un pacto más antiguo que la memoria. Cuernos, humo y un hígado condenado: recibes la mitad de daño por fuego y veneno, y la sangre infernal espesa el alma: +1 PG en cada nivel."
+    "name": "tiefling",
+    "tiefling-hellish-resistance.name": "Sangre infernal",
+    "tiefling-hellish-resistance.description": "El fuego y el veneno te hacen la mitad de daño. +1 PG máximo por nivel."
   }
 }

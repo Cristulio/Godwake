@@ -1,112 +1,192 @@
 {
-  "sec-attributes": { "title": "Los Seis Atributos" },
-  "str": {
-    "term": "Fuerza (FUE)",
-    "desc": "Potencia física pura. Rige tu precisión y daño con armas pesadas de cuerpo a cuerpo, y el Atletismo con que empujas, trepas y te zafas de una presa."
+  "sec-rolls": {
+    "title": "Los dados"
   },
-  "dex": {
-    "term": "Destreza (DES)",
-    "desc": "Velocidad y precisión. Afina las armas sutiles y a distancia, eleva tu Clase de Armadura con armadura ligera, e impulsa el Sigilo y la Acrobacia."
+  "d20": {
+    "term": "El d20",
+    "desc": "Un dado de 20 caras. Cuando algo puede salir mal, lo tiras, sumas tu bono y tratas de llegar a un número."
   },
-  "con": {
-    "term": "Constitución (CON)",
-    "desc": "Dureza y aguante. Fija los puntos de golpe que ganas al subir de nivel, y te sostiene frente al veneno, la enfermedad y el puro agotamiento."
+  "dice": {
+    "term": "Leer dados (2d6+3)",
+    "desc": "Dos dados de seis caras, más 3. 1d8 es un dado de ocho caras."
   },
-  "int": {
-    "term": "Inteligencia (INT)",
-    "desc": "Razón cultivada. La aptitud mágica del mago —fija la CD de salvación, el ataque y el daño de los conjuros arcanos— y nutre Arcanos e Investigación."
+  "to-hit": {
+    "term": "Acertar",
+    "desc": "Para atacar, tiras un d20 y sumas tu bono. Aciertas si llegas a la CA del enemigo, así que \"+2 para acertar\" suma 2 a cada tirada de ataque."
   },
-  "wis": {
-    "term": "Sabiduría (SAB)",
-    "desc": "Percepción e instinto. La aptitud mágica del druida, y el sentido tras Percepción, Perspicacia y Supervivencia."
+  "crit": {
+    "term": "Crítico",
+    "desc": "Un 20 en el dado siempre acierta y tira los dados de daño dos veces. Algunos héroes también hacen críticos con 19."
   },
-  "cha": {
-    "term": "Carisma (CAR)",
-    "desc": "Fuerza de presencia. Convence a la gente con Persuasión, Engaño e Intimidación —e inclina muchas de las decisiones que el camino te plantea."
+  "advantage": {
+    "term": "Ventaja y desventaja",
+    "desc": "Con ventaja tiras dos d20 y te quedas con el más alto. Con desventaja, con el más bajo, y si tienes las dos se anulan."
   },
-  "sec-vitals": { "title": "Estadísticas Vitales" },
+  "dc": {
+    "term": "CD (dificultad)",
+    "desc": "El número al que tiene que llegar una tirada. Contra CD 12, un 9 en el dado con un bono de +3 alcanza justo."
+  },
+  "save": {
+    "term": "Salvación",
+    "desc": "Una tirada de d20 para resistir algo malo, como veneno, miedo o un conjuro. Cada una usa una característica: una Bola de fuego se esquiva con Destreza."
+  },
+  "skill-check": {
+    "term": "Pruebas",
+    "desc": "Fuera de las peleas, algunas decisiones piden una tirada: un d20 más lo que tu héroe sabe hacer. Si llegas a la CD, sale bien."
+  },
+  "sec-vitals": {
+    "title": "Tu héroe"
+  },
   "hp": {
-    "term": "Puntos de Golpe (PG)",
-    "desc": "Tu vida. El daño los resta; llega a 0 y el alma deja el cuerpo —y la rueda gira. La cura y el descanso los restauran."
+    "term": "Puntos de golpe (PG)",
+    "desc": "Tu vida. Si llega a 0 mueres, y despiertas en Wakeford para empezar de nuevo."
+  },
+  "last-breath": {
+    "term": "A salvo con 1 PG",
+    "desc": "Dos veces por incursión, un golpe que te mataría te deja con 1 PG. Algunos regalos te dan más."
+  },
+  "temp-hp": {
+    "term": "PG temporales",
+    "desc": "PG extra que el daño gasta primero. No se suman: si te los dan dos veces, te quedas con la cantidad mayor."
   },
   "ac": {
-    "term": "Clase de Armadura (CA)",
-    "desc": "Lo difícil que eres de impactar. Un atacante debe tirar un d20, sumar sus bonificadores e igualar o superar tu CA para acertar. Armadura, escudos y Destreza la elevan."
+    "term": "Clase de armadura (CA)",
+    "desc": "Lo difícil que es acertarte. Si tu CA es 16, un ataque necesita 16 o más para darte."
+  },
+  "level": {
+    "term": "Nivel y PX",
+    "desc": "Las peleas dan PX, y con suficientes PX subes de nivel: más PG y muchas veces un poder nuevo. Cada vida empieza en el nivel 1."
   },
   "proficiency": {
     "term": "Competencia",
-    "desc": "La marca del adiestramiento: un bonificador fijo que se suma a los ataques, salvaciones y habilidades en que estás instruido. Se ahonda al subir de nivel."
+    "desc": "Un bono a todo lo que tu héroe entrenó, como los ataques y los conjuros. Empieza en +2 y llega a +6 en el nivel 17."
   },
-  "temp-hp": {
-    "term": "PG Temporales",
-    "desc": "Un colchón que algunas bendiciones y equipo extienden sobre tu salud. Absorbe el daño antes que la tuya, y no se acumula —prevalece la mayor fuente."
+  "sec-attributes": {
+    "title": "Las seis características"
   },
-  "sec-casting": { "title": "Lanzamiento" },
-  "spell-dc": {
-    "term": "CD de Salvación de Conjuro",
-    "desc": "El número que un enemigo debe superar en su salvación para resistir tu conjuro. Cuanto más alto, más difícil es sacudirse tu magia."
+  "ability-bonus": {
+    "term": "Bono de característica",
+    "desc": "Cada 2 puntos por encima de 10 dan +1, así que Fuerza 16 es +3. Cuando un texto dice \"+ Fuerza\", se refiere a ese +3."
   },
-  "spell-attack": {
-    "term": "Ataque de Conjuro",
-    "desc": "El bonificador que sumas cuando un conjuro debe impactar directo a un objetivo —una tirada de ataque contra su Clase de Armadura."
+  "str": {
+    "term": "Fuerza (FUE)",
+    "desc": "Para las armas pesadas, y para romper lo que haya en el camino."
   },
-  "spell-damage": {
-    "term": "Daño de Conjuro",
-    "desc": "Un bonificador fijo que se suma al daño de tus conjuros —una vez por lanzamiento, encima de los dados."
+  "dex": {
+    "term": "Destreza (DES)",
+    "desc": "Para arcos y hojas ligeras, y para esconderse y esquivar. Con armadura ligera o sin ella, también sube tu CA."
   },
-  "spell-slots": {
-    "term": "Espacios de Conjuro",
-    "desc": "El combustible de tus conjuros. Cada lanzamiento gasta un espacio de su nivel; los trucos son gratis. Los espacios vuelven al acampar."
+  "con": {
+    "term": "Constitución (CON)",
+    "desc": "Lo que aguantas. Te da más PG en cada nivel y te ayuda a resistir venenos."
   },
-  "sec-rolls": { "title": "Cómo Funcionan las Tiradas" },
-  "d20": {
-    "term": "El d20",
-    "desc": "Casi todo pende de un dado de veinte caras. Tíralo, suma tus bonificadores y compara con un número objetivo —la Clase de Armadura de un enemigo, o una dificultad (CD)."
+  "int": {
+    "term": "Inteligencia (INT)",
+    "desc": "Los magos lanzan conjuros con ella. También ayuda con libros viejos y pistas raras."
   },
-  "advantage": {
-    "term": "Ventaja y Desventaja",
-    "desc": "Con ventaja tiras dos d20 y te quedas con el mayor; con desventaja, con el menor. Nunca se acumulan, y una de cada una se anula."
+  "wis": {
+    "term": "Sabiduría (SAB)",
+    "desc": "Los druidas lanzan conjuros con ella, y a los monjes les sube la CA. También ayuda a notar una trampa o una mentira."
   },
-  "crit": {
-    "term": "Golpe Crítico",
-    "desc": "Un 20 natural en un ataque siempre acierta y tira sus dados de daño dos veces. Algunos dones amplían el margen que cuenta como crítico."
+  "cha": {
+    "term": "Carisma (CAR)",
+    "desc": "Los bardos y paladines lanzan conjuros con él. También ayuda a convencer a la gente."
   },
-  "save": {
-    "term": "Tiradas de Salvación",
-    "desc": "Cuando algo peligroso te alcanza —veneno, miedo, un conjuro— tiras un d20 más un atributo contra su CD para resistirlo o atenuarlo."
+  "sec-combat": {
+    "title": "En una pelea"
   },
-  "skill-check": {
-    "term": "Pruebas de Habilidad",
-    "desc": "En el camino, una decisión pone a prueba una habilidad: tira un d20, suma la habilidad y alcanza la CD para tener éxito. El adiestramiento y el talento inclinan la balanza."
+  "action": {
+    "term": "Acción",
+    "desc": "Lo principal que haces en tu turno: atacar o lanzar un conjuro."
   },
-  "sec-combat": { "title": "En Combate" },
-  "action-economy": {
-    "term": "Acción · Acción Adicional · Reacción",
-    "desc": "Cada turno realizas una Acción (atacar, lanzar, usar un objeto), a veces una Acción Adicional para un movimiento rápido, y una Reacción que puedes gastar en el turno de otra criatura."
+  "bonus-action": {
+    "term": "Acción adicional",
+    "desc": "Algo rápido, una vez por turno, como beber una poción o entrar en Furia."
+  },
+  "reaction": {
+    "term": "Reacción",
+    "desc": "Algo que haces en el turno de un enemigo, una vez por ronda. Pasa solo, como el Escudo de un mago que aparece justo antes del golpe."
+  },
+  "points": {
+    "term": "Temple, Furor, Concentración y Ki",
+    "desc": "Puntos que algunos héroes gastan en golpes especiales, como el Golpe potente. Vuelven al empezar cada pelea."
+  },
+  "favored-weapon": {
+    "term": "Arma preferida",
+    "desc": "Algunas armas le van mejor a tu héroe, como el estoque a un pícaro. Cada golpe con una de ellas hace 1 más de daño."
   },
   "damage-types": {
-    "term": "Tipos de Daño",
-    "desc": "Los golpes llegan como cortante, fuego, veneno y más. Un enemigo puede resistir un tipo (daño a la mitad) o ser inmune (ninguno) —y unos pocos tienen debilidades."
+    "term": "Tipos de daño",
+    "desc": "Cada golpe tiene un tipo, como cortante, fuego o veneno. Si resistes un tipo, te hace la mitad de daño: un tiefling resiste el fuego y el veneno."
   },
   "conditions": {
-    "term": "Estados",
-    "desc": "Efectos que tuercen un combate: envenenado merma la precisión, paralizado cuesta turnos enteros, apresado te clava en el sitio. La mayoría se disipa con el tiempo o una salvación."
+    "term": "Parálisis, veneno y otros",
+    "desc": "Parálisis: pierdes el turno y es más fácil acertarte. Ceguera o ataduras: atacas con desventaja y es más fácil acertarte. Veneno o miedo: atacas con desventaja."
+  },
+  "bleed": {
+    "term": "Sangrado y fuego",
+    "desc": "Daño que vuelve cada turno durante unos turnos. El sangrado se suma con cada corte, hasta 20 por turno."
   },
   "telegraph": {
-    "term": "Telegrafías",
-    "desc": "Un enemigo que carga un golpe pesado muestra su intención un turno antes de que aterrice. Baja su vida a la carrera, afiánzate, o atúrdelo para cancelar la carga."
+    "term": "Ataques cargados",
+    "desc": "Algunos enemigos pasan un turno preparando un golpe mucho más fuerte, y lo ves venir. Mátalos antes, quítales el turno o cúbrete."
   },
-  "sec-between": { "title": "Entre Combates" },
+  "elites": {
+    "term": "Élites y jefes",
+    "desc": "Las élites son las peleas más duras del mapa, y tú eliges si las aceptas. Cada capítulo termina con un jefe, y ese no te lo puedes saltar."
+  },
+  "sec-casting": {
+    "title": "Conjuros"
+  },
+  "spell-slots": {
+    "term": "Espacios de conjuro",
+    "desc": "Lo que gastas para lanzar conjuros. Uno de nivel 2 cuesta un espacio de nivel 2, y los espacios vuelven al descansar."
+  },
+  "cantrip": {
+    "term": "Conjuros gratis",
+    "desc": "Conjuros que no gastan espacio, como Rayo de fuego. Puedes lanzarlos todos los turnos."
+  },
+  "spell-dc": {
+    "term": "CD de tus conjuros",
+    "desc": "El número al que un enemigo tiene que llegar para resistir tu conjuro. Cuanto más alto, más fallan."
+  },
+  "spell-attack": {
+    "term": "Ataque de conjuro",
+    "desc": "Algunos conjuros tienen que acertar, igual que una flecha. Tiras un d20, sumas este bono y tratas de llegar a la CA del enemigo."
+  },
+  "spell-damage": {
+    "term": "Daño de conjuro",
+    "desc": "Se suma una vez al daño de cada conjuro que lanzas."
+  },
+  "sec-between": {
+    "title": "Entre peleas"
+  },
+  "run": {
+    "term": "Incursión",
+    "desc": "Un viaje desde Wakeford, hasta que mueres o terminas el camino. Tu oro y tus niveles se acaban con él."
+  },
   "rest": {
-    "term": "Descanso y Campamento",
-    "desc": "Un descanso breve entre salas cierra algo de salud y recupera algunos recursos; un campamento completo al borde del capítulo lo restaura todo antes de la oscuridad más honda."
+    "term": "Descanso y campamento",
+    "desc": "Un descanso te devuelve algunos PG, tus poderes y tus espacios de conjuro, o mejora una pieza de tu equipo. En un campamento te curas del todo, o renuncias a eso por un don que dura toda la incursión."
+  },
+  "blessing": {
+    "term": "Bendiciones",
+    "desc": "Regalos de los dioses, que se encuentran en los altares. Duran hasta el final de la incursión."
   },
   "quirks-blessings": {
-    "term": "Rarezas y Bendiciones",
-    "desc": "Las rarezas son las cicatrices y dones que el alma carga de muerte en muerte —sobreviven a la rueda. Las bendiciones se ganan dentro de una sola incursión y terminan con ella."
+    "term": "Rarezas",
+    "desc": "Lo que trae tu alma al nacer. Los dones te ayudan, las maldiciones te perjudican, y cada vida nueva trae otras."
+  },
+  "soul-mark": {
+    "term": "Marca del alma",
+    "desc": "Cada maldición que llevas te da cerca de un 20% más de oro, PX y renombre. Una vida difícil paga mejor."
   },
   "renown": {
     "term": "Renombre",
-    "desc": "Lo único que el camino devuelve. Llévalo de vuelta para gastarlo en crecimiento duradero, mientras el oro y la experiencia quedan atrás en la oscuridad."
+    "desc": "Lo que se cuenta de ti cuando mueres. Lo conservas, y los druidas de la Arboleda lo cambian por mejoras que duran para siempre."
+  },
+  "relic": {
+    "term": "Reliquias",
+    "desc": "Equipo raro que sueltan las élites. Lo conservas al morir, y eliges cuál llevar en el Relicario de Wakeford."
   }
 }
