@@ -310,8 +310,8 @@ describe('Bard — Song of Spite (the pulse gnaws every foe)', () => {
   it('the pulse scales with the song die tier', () => {
     expect(bardSongPower(makeBard(1))).toBe(2); // d6
     expect(bardSongPower(makeBard(5))).toBe(3); // d8
-    expect(bardSongPower(makeBard(10))).toBe(4); // d10
-    expect(bardSongPower(makeBard(15))).toBe(5); // d12
+    expect(bardSongPower(makeBard(10))).toBe(5); // d10
+    expect(bardSongPower(makeBard(15))).toBe(8); // d12
   });
 });
 
@@ -435,7 +435,7 @@ describe('Bard — the college is a build-defining fork', () => {
   it('the Valor war-song pulses temp HP each round (the front-line staying power)', () => {
     const valor = makeBard(3, 'valor');
     const { character } = createCombat({ character: valor, monsters: [{ def: getMonster('goblin') }] });
-    expect(character.hp.temp).toBe(3 * bardSongPower(valor));
+    expect(character.hp.temp).toBe(2 * bardSongPower(valor));
     // A Lore bard's pulse girds nothing.
     _resetMonsterInstanceCounter();
     const lore = createCombat({ character: makeBard(3, 'lore'), monsters: [{ def: getMonster('goblin') }] });
@@ -773,10 +773,10 @@ describe('Bard — College of Whispers (the dread that rides the song)', () => {
     };
   }
 
-  it('L10 Mantle of Dread bites a FRIGHTENED foe for the song-tier bonus; unfrightened foes + pre-L10 bards take base', () => {
+  it('a whispers bard bites a FRIGHTENED foe for the song-tier bonus; unfrightened foes + other colleges take base', () => {
     const l10 = createCombat({ character: makeBard(10, 'whispers'), monsters: [{ def: getMonster('ghoul') }] });
     const id = monsterOf(l10.state).id;
-    const power = bardSongPower(l10.character); // the +4→+5 song-tier ladder
+    const power = bardSongPower(l10.character); // the +2→+8 song-tier ladder
 
     // Frightened: 10 lands as 10 + power.
     const fr = frighten(clearFright(l10.state), id);
@@ -790,12 +790,15 @@ describe('Bard — College of Whispers (the dread that rides the song)', () => {
     const hitCl = applyDamage(clean, id, 10, l10.character);
     expect(hpCl - monstersOf(hitCl.state)[0].instance.hp.current).toBe(10);
 
-    // A pre-L10 whispers bard (no Mantle): a frightened foe still takes only base.
+    // From L3 on, at the smaller early power.
     const l3 = createCombat({ character: makeBard(3, 'whispers'), monsters: [{ def: getMonster('ghoul') }] });
     const id3 = monsterOf(l3.state).id;
     const fr3 = frighten(clearFright(l3.state), id3);
     const hp3 = monstersOf(fr3)[0].instance.hp.current;
     const hit3 = applyDamage(fr3, id3, 10, l3.character);
-    expect(hp3 - monstersOf(hit3.state)[0].instance.hp.current).toBe(10);
+    expect(hp3 - monstersOf(hit3.state)[0].instance.hp.current).toBe(10 + bardSongPower(l3.character));
+
+    const lore = applyDamage(fr3, id3, 10, makeBard(3, 'lore'));
+    expect(hp3 - monstersOf(lore.state)[0].instance.hp.current).toBe(10);
   });
 });

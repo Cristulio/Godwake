@@ -81,7 +81,7 @@ export function bardInspirationLeft(character: Readonly<Character>): number {
  * reduction, the Valor war-song's temp-HP pulse, and Lore's spell-damage amp
  * all read this one knob. PROVISIONAL.
  */
-const SONG_POWER_BY_DIE: Record<number, number> = { 6: 2, 8: 3, 10: 4, 12: 5 };
+const SONG_POWER_BY_DIE: Record<number, number> = { 6: 2, 8: 3, 10: 5, 12: 8 };
 
 /** The Leaden Dirge's drag on enemy attack rolls, by die tier. PROVISIONAL. */
 const DIRGE_PENALTY_BY_DIE: Record<number, number> = { 6: 2, 8: 2, 10: 3, 12: 3 };
@@ -159,11 +159,11 @@ export function bardWarSongDie(character: Readonly<Character>): DieSize | 0 {
 }
 
 /** College of Valor — the war-song's temp-HP pulse (the front-line staying
- *  power): three times the song's power, granted at each pulse while music
+ *  power): twice the song's power, granted at each pulse while music
  *  plays; temp HP takes the larger pool, never stacks. */
 export function bardWarSongTempHp(character: Readonly<Character>): number {
   if (!characterHasMechanic(character as Character, 'war-song')) return 0;
-  return bardSongPlaying(character) ? 3 * bardSongPower(character) : 0;
+  return bardSongPlaying(character) ? 2 * bardSongPower(character) : 0;
 }
 
 /** College of Lore — Resonant Lore (L3): flat spell-damage amp while the music
@@ -208,13 +208,13 @@ export function hasMantleOfDread(character: Readonly<Character>): boolean {
   return isBard(character) && characterHasMechanic(character as Character, 'mantle-of-dread');
 }
 
-/** Mantle of Dread (L10): flat bonus damage the bard's every blow and working
+/** Words of Terror (L3): flat bonus damage the bard's every blow and working
  *  deals to a FRIGHTENED foe — the lever that turns the controller's fear into
  *  kills, the offense its siblings get from spell/weapon amps. Scales on the song
- *  tier (the shared +2→+5 ladder) like Lore's amp, so it grows with the soul.
- *  Read at the single damage chokepoint (applyDamage). Zero without the L10 beat. */
+ *  tier (the shared +2→+8 ladder) like Lore's amp, so it grows with the soul.
+ *  Read at the single damage chokepoint (applyDamage). Zero for the other colleges. */
 export function dreadTerrorBonus(character: Readonly<Character>): number {
-  return hasMantleOfDread(character) ? bardSongPower(character) : 0;
+  return hasWordsOfTerror(character) ? bardSongPower(character) : 0;
 }
 
 /**

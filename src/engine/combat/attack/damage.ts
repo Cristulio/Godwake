@@ -148,11 +148,11 @@ export function applyDamage(
               }),
       });
     }
-    // College of Whispers — Mantle of Dread (L10): the bard's blows + workings
+    // College of Whispers — Words of Terror (L3): the bard's blows + workings
     // bite a frightened foe deeper. At the single damage chokepoint, so it rides
     // spells, Vicious Mockery and the Spite pulse alike — only when damage is
     // already landing, so a full boss ward-hold stays held. No-op for any build
-    // without the L10 beat or against an unfrightened foe.
+    // without it or against an unfrightened foe.
     if (effectiveAmount > 0) {
       const terror = dreadTerrorBonus(nextCharacter);
       if (terror > 0 && mc.instance.conditions.some((c) => c.name === 'frightened')) {

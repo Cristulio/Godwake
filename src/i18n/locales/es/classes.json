@@ -72,10 +72,6 @@
     "name": "Mejora de característica",
     "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
-  "fighter.extra-attack-3": {
-    "name": "Imparable",
-    "description": "Das cuatro golpes cada vez que atacas."
-  },
   "fighter.champion": {
     "name": "Campeón",
     "description": "Sin trucos: solo más críticos. Con un arma grande se notan más.",
@@ -923,7 +919,7 @@
   },
   "bard.magical-secrets": {
     "name": "Canciones potentes",
-    "description": "Tus canciones son más fuertes: 4 en vez de 3. Tu dado de canción ya es un d10."
+    "description": "Tus canciones son más fuertes: 5 en vez de 3. Tu dado de canción ya es un d10."
   },
   "bard.asi-12": {
     "name": "Mejora de característica",
@@ -935,7 +931,7 @@
   },
   "bard.superior-inspiration": {
     "name": "Inspiración superior",
-    "description": "Tus canciones son más fuertes: 5 en vez de 4. Tu dado de canción ya es un d12."
+    "description": "Tus canciones son más fuertes: 8 en vez de 5. Tu dado de canción ya es un d12."
   },
   "bard.asi-16": {
     "name": "Mejora de característica",
@@ -953,7 +949,7 @@
     "name": "Colegio del Saber",
     "description": "Para lanzar conjuros: tus canciones los hacen más fuertes.",
     "archetype": "Lanzador",
-    "lever0": "+1 a la CD de tus conjuros y +2 de daño con ellos (hasta +5).",
+    "lever0": "+1 a la CD de tus conjuros y +2 de daño con ellos (hasta +8).",
     "lever1": "Palabras cortantes: gastas un dado de Inspiración para que un golpe contra ti falle.",
     "lever2": "Nivel 10: dos canciones a la vez y +1 dado de Inspiración."
   },
@@ -963,7 +959,7 @@
   },
   "bard.lore.resonant-lore": {
     "name": "Saber resonante",
-    "description": "+1 a la CD de tus conjuros y +2 de daño con ellos. El daño crece con tus canciones, hasta +5."
+    "description": "+1 a la CD de tus conjuros y +2 de daño con ellos. El daño crece con tus canciones, hasta +8."
   },
   "bard.lore.the-duet": {
     "name": "El dueto",
@@ -983,7 +979,7 @@
   },
   "bard.valor.war-song": {
     "name": "Canto de guerra",
-    "description": "+1 dado de canción de daño en cada golpe con arma, y 6 PG temporales cada ronda. Los dos crecen con tus canciones."
+    "description": "+1 dado de canción de daño en cada golpe con arma, y 4 PG temporales cada ronda. Los dos crecen con tus canciones."
   },
   "bard.valor.extra-attack": {
     "name": "Ataque adicional",
@@ -997,16 +993,16 @@
     "name": "Colegio de los Susurros",
     "description": "Asusta a los enemigos hasta que no aciertan ni una.",
     "archetype": "Controlador",
-    "lever0": "Cada ronda, el enemigo con más PG debe superar una salvación de Sabiduría o ataca con desventaja.",
-    "lever1": "Nivel 10: funciona con todos los enemigos, y los asustados reciben +4 de daño de ti."
+    "lever0": "Cada ronda, el enemigo con más PG debe superar una salvación de Sabiduría o ataca con desventaja y recibe +2 de daño de ti (hasta +8).",
+    "lever1": "Nivel 10: funciona con todos los enemigos."
   },
   "bard.whispers.words-of-terror": {
     "name": "Palabras de terror",
-    "description": "Cada ronda, el enemigo con más PG debe superar una salvación de Sabiduría o se asusta: ataca con desventaja."
+    "description": "Cada ronda, el enemigo con más PG debe superar una salvación de Sabiduría o se asusta: ataca con desventaja y recibe +2 de daño de ti. El daño crece con tus canciones, hasta +8."
   },
   "bard.whispers.mantle-of-dread": {
     "name": "Manto de pavor",
-    "description": "Tu canción puede asustar a todos los enemigos y no solo a uno. Los asustados reciben +4 de daño de ti (+5 desde el nivel 15)."
+    "description": "Tu canción puede asustar a todos los enemigos y no solo a uno."
   },
   "paladin": {
     "name": "Paladín",
