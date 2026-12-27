@@ -27,6 +27,13 @@ describe('instruments', () => {
     }
   });
 
+  it.each(['harp:36:0', 'guitar:41:0', 'pizz:37:0'] as const)('%s has no tick where the string comes round', (key) => {
+    const { channels: [ch], sampleRate } = renderZone(key);
+    const from = Math.floor(0.02 * sampleRate);
+    const bends = Array.from({ length: 1000 }, (_, i) => Math.abs(ch[from + i + 1] - 2 * ch[from + i] + ch[from + i - 1]));
+    expect(Math.max(...bends)).toBeLessThan((bends.reduce((a, b) => a + b, 0) / bends.length) * 8);
+  });
+
   it('gives the same sample for the same name', () => {
     expect(renderZone('box:76:0')).toEqual(renderZone('box:76:0'));
   });

@@ -167,7 +167,7 @@ export function march(): Track {
 
 /** Seven beats, so the floor is never where the foot expects it. E minor with the flat second leaning in. */
 export function tense(): Track {
-  const s = new Song({ bpm: 232, meter: 7, space: 'crypt', trim: -0.8, cues: [0, 20, 36] });
+  const s = new Song({ bpm: 232, meter: 7, space: 'crypt', trim: -1.1, cues: [0, 20, 36] });
   const intro = s.harmony('Em | % | % | %');
   const a = s.harmony('Em | Em | F^7/E | Em | Em/G | Am | F^7 | B7');
   const b = s.harmony('C^7 | C^7 | Am7 | Am7 | F^7 | F^7 | B7sus4 | B7');
@@ -196,9 +196,9 @@ export function tense(): Track {
   const low = s.part('basses', { db: -11.5, wet: 0.12 });
   low.bass(12, a, 'r:7', { lo: 'E1', vel: 0.5 }).bass(20, b, 'r:7', { lo: 'E1', vel: 0.58 }).bass(28, c, 'r:7', { lo: 'E1', vel: 0.48 }).bass(36, a, 'r:7', { lo: 'E1', vel: 0.6 });
 
-  s.part('tom', { db: -9, pan: -0.12, wet: 0.26 }).hits(4, 24, 'x...o..|x...o.,').hits(36, 8, 'X.,.x.o|X.,.xoo');
-  s.part('taiko', { db: -10, wet: 0.24 }).hits(12, 16, 'x......').hits(36, 8, 'X......');
-  s.part('gran', { db: -11, wet: 0.3 }).hits(0, 4, 'o......').hits(28, 8, 'o......');
+  s.part('tom', { db: -11.5, pan: -0.12, wet: 0.26 }).hits(4, 24, 'x...o..|x...o.,').hits(36, 8, 'X.,.x.o|X.,.xoo');
+  s.part('taiko', { db: -12.5, wet: 0.24 }).hits(12, 16, 'x......').hits(36, 8, 'X......');
+  s.part('gran', { db: -13.5, wet: 0.3 }).hits(0, 4, 'o......').hits(28, 8, 'o......');
   s.part('stick', { db: -20, pan: 0.34, wet: 0.36 }).hits(0, 28, 'o.,.o.,').hits(36, 8, 'o.,.o.,');
   return s.compile('combat_theme_tense', 44);
 }
@@ -229,10 +229,10 @@ export function grim(): Track {
   const piano = s.part('piano', { db: -7, pan: 0.12, wet: 0.5 });
   piano.figure(0, a, '2 . . 1 . . . .', { unit: 0.5, lo: 'F#4', hi: 'F#5', voices: 3, ring: 5, vel: 0.44 });
 
-  const taiko = s.part('taiko', { db: -7, wet: 0.3 });
+  const taiko = s.part('taiko', { db: -7.7, wet: 0.3 });
   const doom = 'X.........o.x...|X.........o.....|X.........o.x...|X.......x...o.x.';
   taiko.hits(0, 16, doom).hits(24, 16, doom);
-  s.part('gran', { db: -7, wet: 0.36 }).hits(0, 40, 'x...............');
+  s.part('gran', { db: -8.5, wet: 0.36 }).hits(0, 40, 'x...............');
   s.part('timpani', { db: -9, wet: 0.36 }).bass(16, b, '-:3 r:.5 r:.5', { lo: 'F#2', vel: 0.5 }).bass(32, a, '-:3 r:.5 r:.5', { lo: 'F#2', vel: 0.6 });
   s.part('snare', { db: -17, pan: 0.14, wet: 0.46 }).hits(8, 8, '........o......,').hits(24, 16, '....,...o......,');
   return s.compile('combat_grim', 40);

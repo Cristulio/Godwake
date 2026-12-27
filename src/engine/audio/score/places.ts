@@ -19,11 +19,11 @@ export function title(): Track {
 
   const hand = s.part('piano', { db: -7, pan: -0.05, fan: 0.22, wet: 0.34 });
   const left = { unit: 0.5, bass: 'E2', lo: 'E3', hi: 'E4', voices: 3, ring: true } as const;
-  hand.figure(0, intro, '0 2 3 1 3 2', { ...left, vel: 0.4 });
-  hand.figure(4, a, '0 1 2 3 2 1', { ...left, vel: 0.4 });
+  hand.figure(0, intro, '0 2 3 1 3 2', { ...left, vel: 0.54 });
+  hand.figure(4, a, '0 1 2 3 2 1', { ...left, vel: 0.46 });
   hand.figure(20, b, '0 1 3 2 3 1', { ...left, vel: 0.44 });
   hand.figure(36, a2, '0 1 2 3 2 1', { ...left, vel: 0.5 });
-  hand.figure(52, out, '0 2 3 . . .', { ...left, vel: 0.34 });
+  hand.figure(52, out, '0 2 3 . . .', { ...left, vel: 0.44 });
 
   const lead = s.part('piano', { db: 0, pan: 0.08, wet: 0.42 });
   lead.line(4, theme, { vel: 0.62 });
@@ -43,7 +43,7 @@ export function title(): Track {
   const bed = { lo: 'F3', hi: 'C5', voices: 3 } as const;
   strings.pad(12, s.harmony('Am | E/G# | Em7/G | F#m7b5 | Dm9/F | E7sus4:2 E7:1 | Am | Am/G'), { ...bed, vel: 0.4 });
   strings.pad(20, b, { ...bed, vel: 0.5 });
-  strings.pad(36, a2, { ...bed, voices: 4, hi: 'E5', vel: 0.62 });
+  strings.pad(36, a2, { ...bed, voices: 4, hi: 'E5', vel: 0.58 });
   strings.pad(52, s.harmony('Amadd9 | E/G# | Em7/G | F#m7b5'), { ...bed, vel: 0.3 });
 
   const low = s.part('basses', { db: -9, wet: 0.15 });

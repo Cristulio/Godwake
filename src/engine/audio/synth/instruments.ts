@@ -189,9 +189,10 @@ function pluck(out: Float32Array, sr: number, rng: Rng, f: number, o: { t60: num
   const mean = line.reduce((a, b) => a + b, 0) / n;
   for (let i = 0; i < n; i++) line[i] -= mean;
   const loss = 0.001 ** (1 / (f * o.t60));
-  let prev = 0;
-  let apX = 0;
-  let apY = 0;
+  // The loop starts as if the string had been turning already: from zero, every period would carry a tick.
+  let prev = line[n - 1];
+  let apX = prev;
+  let apY = prev;
   let j = 0;
   for (let i = 0; i < out.length; i++) {
     const x = line[j];
