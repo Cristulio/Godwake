@@ -105,3 +105,4 @@ Feel
 56. **A grudge pays.** The gold they carry and a rare item. Paying them off is the safe way out.
 57. **Seven events only happen because of something you did earlier in the same run.**
 58. **The road gets darker the further down it goes.** `DEPTH` in `tools/art/paint.py` sinks the shadows and leaves the flames alone. Chapter 5 is the breather.
+59. **Fights sound like the rest of the game.** The owner liked the slow tracks (title, town, deep map, death) and heard the battle ones as a synth. The computed short bows that drove them are gone. A low felt piano, choir, one voice and a bell carry the fights now, with more echo and a tempo that breathes. No track is driven by short computed strings again.

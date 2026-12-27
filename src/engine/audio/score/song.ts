@@ -53,6 +53,8 @@ interface PartOptions {
   layer?: 0 | 1 | 2;
   /** Seconds of loose timing. */
   loose?: number;
+  /** Share of loudness that comes and goes over every four bars, so a repeating figure is never a loop. */
+  sway?: number;
   /** Long notes swell. On for bows, voices and horns. */
   swell?: boolean;
   attack?: number;
@@ -294,7 +296,7 @@ export class Song {
         const pitch = zonePitch(part.inst, n.midi);
         const take = takes.get(pitch) ?? 0;
         takes.set(pitch, (take + 1) % inst.takes);
-        const vel = Math.min(1, Math.max(0.05, n.vel * (1 + spread(rng) * 0.06)));
+        const vel = Math.min(1, Math.max(0.05, n.vel * (1 + spread(rng) * 0.06) * (1 - (o.sway ?? 0) * Math.cos((Math.PI * n.at) / (2 * this.o.meter)))));
         const tune = inst.step === 0 ? cents(spread(rng) * 18) : 2 ** ((n.midi - pitch) / 12) * cents(spread(rng) * 2);
         const len = clock(n.at + n.len) - from;
         const f = 440 * 2 ** ((n.midi - 69) / 12);
