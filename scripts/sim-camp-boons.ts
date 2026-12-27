@@ -1,6 +1,6 @@
 /**
  * What is each campfire choice worth? One soul, the same seeds, a different answer at
- * the camps under test (every other camp plays the default). A boon that never wins on
+ * the camps under test (the first three camps play the default, later ones sleep). A boon that never wins on
  * any class is a dead card; one that always wins is not a choice.
  *
  *   CAMPS=1 npx tsx scripts/sim-camp-boons.ts          (one camp)
@@ -45,7 +45,7 @@ for (const classId of classes) {
         seed: 300_000 + i,
         fullChain: true,
         camp: (c, camp): CampPick => {
-          if (!CAMPS.includes(camp)) return defaultCamp(c, camp);
+          if (!CAMPS.includes(camp)) return camp > 3 ? 'rest' : defaultCamp(c, camp);
           reached = true;
           if (!option.startsWith('boon')) return option as CampPick;
           const boon = campOffer(camp, c)[Number(option.slice(5)) - 1];

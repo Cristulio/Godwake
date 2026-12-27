@@ -3,6 +3,7 @@
  * thing. MODE picks the thing:
  *   blessings  one blessing already on the soul when the descent begins
  *   upgrades   one Grove node at full rank, alone on a bare soul
+ *   drop       one Grove node taken away from a soul of this tier: what it was carrying
  *   relics     one relic worn, alone
  *
  *   MODE=blessings TIER=mid LIVES=150 npx tsx scripts/sim-choices.ts
@@ -12,7 +13,7 @@ import { getClass } from '../src/content/classes';
 import { LEGENDARIES, canEquipLegendary } from '../src/content/legendaries';
 import { blessingsForCharacter } from '../src/engine/character/blessings';
 import { useCharacterStore } from '../src/stores/characterStore';
-import { CLASSES, avg, buyCheapestFirst, groveNodes, installSoul, liveLife, table, type SoulSpec } from './sim-live';
+import { CLASSES, avg, buyCheapestFirst, groveNodes, installSoul, liveLife, relicsForSlots, table, type SoulSpec } from './sim-live';
 import type { ClassId } from '../src/schemas/ids';
 
 const LIVES = Number(process.env.LIVES ?? 150);
@@ -33,6 +34,13 @@ function subjects(classId: ClassId, subclassId: string): Subject[] {
       id: u.id,
       cost: Array.from({ length: u.maxRank }, (_, i) => u.costForRank(i + 1)).reduce((a, b) => a + b, 0),
       change: (s) => ({ ...s, upgrades: { ...s.upgrades, [u.id]: u.maxRank } }),
+    }));
+  }
+  if (MODE === 'drop') {
+    return Object.keys(buyCheapestFirst({ classId, subclassId }, RENOWN)).map((id) => ({
+      id,
+      cost: 0,
+      change: (s) => ({ ...s, upgrades: Object.fromEntries(Object.entries(s.upgrades ?? {}).filter(([k]) => k !== id)) }),
     }));
   }
   if (MODE === 'relics') {
@@ -57,7 +65,12 @@ for (const classId of classes) {
   const subs = getClass(classId).subclasses;
   for (let i = 0; i < LIVES; i++) {
     const subclassId = subs[i % subs.length].id;
-    const base: SoulSpec = { classId, subclassId, upgrades: buyCheapestFirst({ classId, subclassId }, RENOWN) };
+    const base: SoulSpec = {
+      classId,
+      subclassId,
+      upgrades: buyCheapestFirst({ classId, subclassId }, RENOWN),
+      relics: relicsForSlots(classId, RENOWN >= 1200 ? 3 : 0, i),
+    };
     const play = (spec: SoulSpec, onStart?: () => void) => {
       installSoul(spec);
       return liveLife(spec, { seed: 700_000 + i, fullChain: true, onStart }).rooms;

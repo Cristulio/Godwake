@@ -21,14 +21,13 @@ import { getEvent } from '../src/content/events';
 import { listUpgrades, type Upgrade } from '../src/content/upgrades';
 import { LEGENDARIES, RELIC_SLOTS, canEquipLegendary } from '../src/content/legendaries';
 import { getClass } from '../src/content/classes';
-import { boonsForCampTier, type CampBoonTier } from '../src/content/campBoons';
+import { boonsForCampTier, campBoonTier } from '../src/content/campBoons';
 import { createGodwakeDelve } from '../src/engine/delve/createDelve';
 import {
   applyEventOutcome,
   canTakeChoice,
   eventGoldScale,
   eventHpScale,
-  resolveChoiceOutcome,
   rollChoiceCheck,
 } from '../src/engine/delve';
 import { canHoneSlot } from '../src/engine/delve/hone';
@@ -388,7 +387,8 @@ function withAsi(c: Character): Character {
   if (!gained.some((f) => f.mechanicKey === 'asi')) return c;
   const gains = { ...c.runAsiGains };
   let left = ASI_POINT_BUDGET;
-  for (const ab of [PRIMARY[c.classId] ?? 'str', 'con', 'dex'] as AbilityName[]) {
+  const main = c.subclassId === 'valor' ? 'dex' : (PRIMARY[c.classId] ?? 'str');
+  for (const ab of [main, 'con', 'dex'] as AbilityName[]) {
     for (;;) {
       const score = effectiveAbilityScores({ ...c, runAsiGains: gains })[ab];
       const cost = asiBumpCost(score, 1);
@@ -409,15 +409,16 @@ export function levelUp(spec: SoulSpec) {
   setHero(c);
 }
 
+/** Sleep when hurt, else train: the middle boon at the first three camps, any of the three later on. */
 export function defaultCamp(c: Character, camp: number): CampPick {
   if (hpPct(c) < 0.6) return 'rest';
   const offer = campOffer(camp, c);
-  return offer.length > 0 ? { boon: offer[1].id } : 'rest';
+  return { boon: offer[camp <= 3 ? 1 : Math.floor(Math.random() * offer.length)].id };
 }
 
-/** Boons on offer at the nth camp of a run; empty when that camp has none. */
+/** Boons on offer at the nth camp of a run. */
 export function campOffer(camp: number, c: Character) {
-  return camp <= 3 ? boonsForCampTier(camp as CampBoonTier, c) : [];
+  return boonsForCampTier(campBoonTier(camp), c);
 }
 
 function pickRoad(next: RoomSpec[], player: Player): RoomSpec {
@@ -516,11 +517,15 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         advance();
         break;
       case 'event':
-        event(room, player, battle);
-        if (!dead) {
-          levelUp(spec);
+        if (event(room, player, battle)) {
+          if (dead) break;
+          store.resolveRoomVictory(room);
+          store.acceptSpoils();
+          if (player === 'bot') wearBest();
+        } else {
           advance();
         }
+        levelUp(spec);
         break;
       default:
         advance();
@@ -539,29 +544,47 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   return { fights, cleared, rooms, chapter: last.chapter ?? 1, bosses, level, renown: hero().renown - before, goldEarned };
 }
 
+/** Plays the event. True when it ended in a fight. */
 function event(
   room: RoomSpec,
   player: Player,
   battle: (m: { defId: string; count: number }[], room: RoomSpec, kind: FightRecord['kind']) => boolean,
-) {
-  if (!room.eventTemplateId) return;
+): boolean {
+  if (!room.eventTemplateId) return false;
   const intel = room.eventTemplateId.startsWith('boss-intel-');
   const meta = useMetaStore.getState();
-  if (intel && !isFeatureUnlocked('boss-intel', meta)) return;
+  if (intel && !isFeatureUnlocked('boss-intel', meta)) return false;
   const template = getEvent(room.eventTemplateId);
   const c = hero();
   const goldScale = intel ? 1 : eventGoldScale(room.chapter ?? 1, template.minChapter ?? 1);
   const hpScale = intel ? 1 : eventHpScale(room.chapter ?? 1, template.minChapter ?? 1);
-  const open = template.choices.filter((ch) => canTakeChoice(c, ch, goldScale).ok);
-  if (open.length === 0) return;
+  const open = template.choices.filter((ch) => canTakeChoice(c, ch, goldScale, hpScale).ok);
+  if (open.length === 0) return false;
   const study = open.find((ch) => ch.id === 'study-the-approach');
   const choice = intel && player === 'bot' && study ? study : open[Math.floor(Math.random() * open.length)];
   const roller = getActiveRoller();
   const checked = rollChoiceCheck(choice, roller, c);
-  const result = applyEventOutcome(c, resolveChoiceOutcome(checked.outcome, roller), roller, goldScale, hpScale);
+  const result = applyEventOutcome(c, checked.outcome, roller, goldScale, hpScale, room.chapter ?? 1);
   setHero(result.character);
   if (player === 'bot') wearBest();
-  if (result.ambush) battle(result.ambush.monsterDefIds.map((defId) => ({ defId, count: 1 })), room, 'ambush');
+  useDelveStore.setState((s) => ({
+    delve: {
+      ...s.delve!,
+      eventPick: {
+        roomId: room.id,
+        choiceId: choice.id,
+        succeeded: checked.succeeded,
+        resolution: checked.outcome.resolution,
+        effectsApplied: result.effectsApplied,
+        goldGained: result.goldGained,
+        ambush: result.ambush,
+      },
+      goldEarned: s.delve!.goldEarned + result.goldGained,
+    },
+  }));
+  if (!result.ambush) return false;
+  battle(result.ambush.monsterDefIds.map((defId) => ({ defId, count: 1 })), room, 'ambush');
+  return true;
 }
 
 // ─── Numbers ─────────────────────────────────────────────────────────────────
