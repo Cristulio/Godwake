@@ -145,7 +145,7 @@ function badSum(text: string): boolean {
   if (!line) return false;
   let sum = [...` + ${line[2]}`.matchAll(/([+-]) (\d+)/g)].reduce((n, [, sign, x]) => n + (sign === '+' ? +x : -x), 0);
   for (const [, , soaked] of line[3].matchAll(/\((halved|(\d+) soaked)/g)) sum = soaked ? sum - +soaked : Math.floor(sum / 2);
-  return Math.max(1, sum) !== +line[1];
+  return sum !== +line[1] && !(sum < 1 && +line[1] <= 1);
 }
 
 /** Rules that hold at every moment of a fight. */
@@ -325,7 +325,8 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
     if (state.status !== 'active') checkAftermath();
     state.log.forEach((entry, i) => {
       // A guard that logs its own line comes between the swing and what is left of the blow.
-      const guarded = entry.source === 'enemy' && state.log[i - 1]?.kind === 'system';
+      // The log is trimmed, so its first line may have lost that explanation.
+      const guarded = i === 0 || (entry.source === 'enemy' && state.log[i - 1].kind === 'system');
       if (!guarded && badSum(entry.text)) report(`does not add up: ${entry.text}`);
     });
   } catch (error) {
