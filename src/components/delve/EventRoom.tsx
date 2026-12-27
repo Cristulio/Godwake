@@ -28,6 +28,7 @@ import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { useT } from '../../i18n/useT';
 import { EventDiceRoll } from './EventDiceRoll';
 import { RoomStage } from './RoomStage';
+import { bossDefIdForRoom } from './roomTitle';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
 
@@ -55,12 +56,6 @@ const BOSS_INTEL_RESOLUTION_FIELD: Record<string, string> = {
   'study-the-approach': 'battlePlanResolution',
   'walk-past': 'walkPastResolution',
 };
-
-/** Boss def id when this room is a boss-intel beat, else null. */
-function bossDefIdForRoom(room: RoomSpec): string | null {
-  const id = room.eventTemplateId;
-  return id && id.startsWith('boss-intel-') ? id.slice('boss-intel-'.length) : null;
-}
 
 export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
   useEffect(() => {

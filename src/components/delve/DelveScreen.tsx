@@ -9,6 +9,7 @@ import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
 import { combatShouldSpawn } from './combatSpawn';
 import { roomScene } from './roomScene';
+import { roomTitle } from './roomTitle';
 import { RestRoom } from './RestRoom';
 import { TreasureRoom } from './TreasureRoom';
 import { ShrineRoom } from './ShrineRoom';
@@ -197,7 +198,7 @@ export function DelveScreen() {
           scene={isBossRoom ? 'boss' : isEliteRoom ? 'elite' : 'combat'}
           chapter={room.chapter ?? 0}
           twistId={room.twistId}
-          roomTitle={lr(room.chapter, room.title)}
+          roomTitle={roomTitle(room)}
           caption={room.kind === 'event' ? undefined : lr(room.chapter, room.flavorText)}
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
           onAbandon={() => useGameStore.getState().abandonDelve()}
