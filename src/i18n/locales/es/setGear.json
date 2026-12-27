@@ -1,7 +1,6 @@
 {
   "vigil": {
-    "name": "Égida de la vigilia",
-    "flavor": "De los guardias que nunca dejaron la muralla."
+    "name": "Égida de la vigilia"
   },
   "vigil.bonus": {
     "2": "2 piezas: +4 PG temporales al inicio de cada pelea",
@@ -20,8 +19,7 @@
     "effect": "Te cura el 5% de tu daño con armas"
   },
   "wayfarer": {
-    "name": "Equipo del caminante",
-    "flavor": "Equipo de camino, más remendado que lavado."
+    "name": "Equipo del caminante"
   },
   "wayfarer.bonus": {
     "2": "2 piezas: +1 a las tiradas de ataque con armas",
@@ -40,8 +38,7 @@
     "effect": "+1 a las tiradas de ataque con armas"
   },
   "lanternkeeper": {
-    "name": "Guardia del farolero",
-    "flavor": "El equipo de la guardia nocturna todavía huele a aceite de lámpara."
+    "name": "Guardia del farolero"
   },
   "lanternkeeper.bonus": {
     "2": "2 piezas: +6 PG temporales al inicio de cada pelea",
@@ -64,8 +61,7 @@
     "effect": "+2 a la CA con la mitad de los PG o menos"
   },
   "gravewright": {
-    "name": "Tributo del sepulturero",
-    "flavor": "Las herramientas de un sepulturero, muy usadas."
+    "name": "Tributo del sepulturero"
   },
   "gravewright.bonus": {
     "2": "2 piezas: te cura el 4% de tu daño con armas",
@@ -88,8 +84,7 @@
     "effect": "+2 de daño con armas"
   },
   "pilgrim": {
-    "name": "Relicario del peregrino",
-    "flavor": "Un recuerdo de cada santuario del camino."
+    "name": "Relicario del peregrino"
   },
   "pilgrim.bonus": {
     "2": "2 piezas: +1 a la CA",
@@ -121,8 +116,7 @@
     "effect": "+1 a la CA"
   },
   "warlord": {
-    "name": "Panoplia del caudillo",
-    "flavor": "El equipo completo de un comandante, lustrado por otro."
+    "name": "Panoplia del caudillo"
   },
   "warlord.bonus": {
     "3": "3 piezas: +2 de daño con armas",
@@ -166,8 +160,7 @@
     "effect": "+1 a la CA"
   },
   "ruinhide": {
-    "name": "Arnés del despojo",
-    "flavor": "Cuero y hueso de bestias que mordieron primero."
+    "name": "Arnés del despojo"
   },
   "ruinhide.bonus": {
     "2": "2 piezas: +3 de daño cuerpo a cuerpo en Furia",
@@ -190,8 +183,7 @@
     "effect": "+5 PG temporales al inicio de cada pelea"
   },
   "nightveil": {
-    "name": "Atuendo del velo nocturno",
-    "flavor": "Tela negra y suelas blandas."
+    "name": "Atuendo del velo nocturno"
   },
   "nightveil.bonus": {
     "2": "2 piezas: +1 a las tiradas de ataque con armas",
@@ -214,8 +206,7 @@
     "effect": "+2 de daño con Ataque furtivo"
   },
   "wolfpack": {
-    "name": "Equipo de la jauría",
-    "flavor": "Lo usan cazadores que siguen la sangre."
+    "name": "Equipo de la jauría"
   },
   "wolfpack.bonus": {
     "2": "2 piezas: +1 a las tiradas de ataque con armas",
@@ -238,8 +229,7 @@
     "effect": "+2 de daño al objetivo de tu Marca del cazador"
   },
   "cloudstep": {
-    "name": "Regalía del paso de nube",
-    "flavor": "Jade y vendas ligeras para un puño rápido."
+    "name": "Regalía del paso de nube"
   },
   "cloudstep.bonus": {
     "2": "2 piezas: +1 a la CA",
@@ -258,8 +248,7 @@
     "effect": "+4 PG temporales al inicio de cada pelea"
   },
   "oathbound": {
-    "name": "Regalía del juramentado",
-    "flavor": "Equipo de guerra bendito para quien cumple lo que promete."
+    "name": "Regalía del juramentado"
   },
   "oathbound.bonus": {
     "2": "2 piezas: +6 PG temporales al inicio de cada pelea",
@@ -287,8 +276,7 @@
     "effect": "+1 a la CA"
   },
   "arcanist": {
-    "name": "Estudio del arcanista",
-    "flavor": "Lo que se pone un erudito para ir a pelear."
+    "name": "Estudio del arcanista"
   },
   "arcanist.bonus": {
     "2": "2 piezas: +1 a la CD de tus conjuros",
@@ -311,8 +299,7 @@
     "effect": "+4 PG temporales al inicio de cada pelea"
   },
   "greenmantle": {
-    "name": "Vestiduras del manto verde",
-    "flavor": "Zarza y raíz que todavía crecen un poco."
+    "name": "Vestiduras del manto verde"
   },
   "greenmantle.bonus": {
     "2": "2 piezas: +5 PG temporales al inicio de cada pelea",
@@ -340,8 +327,7 @@
     "effect": "Te cura el 3% de tu daño con armas"
   },
   "troubadour": {
-    "name": "Atuendo del trovador",
-    "flavor": "Ropa de escenario con algunos tajos."
+    "name": "Atuendo del trovador"
   },
   "troubadour.bonus": {
     "2": "2 piezas: +1 a la CD de tus conjuros",
@@ -360,8 +346,7 @@
     "effect": "Te cura el 4% de tu daño con conjuros"
   },
   "warsong": {
-    "name": "Panoplia del canto de guerra",
-    "flavor": "Lo lleva quien carga primero."
+    "name": "Panoplia del canto de guerra"
   },
   "warsong.bonus": {
     "2": "2 piezas: +1 al rango de crítico (19-20), +2 de daño en cada ataque después del primero del turno"
@@ -375,8 +360,7 @@
     "effect": "+3 de sangrado por turno durante 3 turnos con cada golpe de arma"
   },
   "ironclad": {
-    "name": "Voto acorazado",
-    "flavor": "La armadura de un capitán, abollada solo por delante."
+    "name": "Voto acorazado"
   },
   "ironclad.bonus": {
     "2": "2 piezas: +4 de daño en cada ataque después del primero del turno",
@@ -395,8 +379,7 @@
     "effect": "+1 al rango de crítico (19-20)"
   },
   "bloodrage": {
-    "name": "Furia sangrienta",
-    "flavor": "Trofeos de todo lo que no pudo matarte."
+    "name": "Furia sangrienta"
   },
   "bloodrage.bonus": {
     "2": "2 piezas: +4 de daño cuerpo a cuerpo en Furia",
@@ -437,8 +420,7 @@
     "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "wildstalker": {
-    "name": "Atavío del acechador salvaje",
-    "flavor": "Equipo de caza que huele a monte."
+    "name": "Atavío del acechador salvaje"
   },
   "wildstalker.bonus": {
     "2": "2 piezas: +5 de daño al objetivo de tu Marca del cazador",
@@ -457,8 +439,7 @@
     "effect": "+1 al rango de crítico (19-20)"
   },
   "archmagi": {
-    "name": "Vestiduras del archimago",
-    "flavor": "La ropa de un mago que murió de viejo."
+    "name": "Vestiduras del archimago"
   },
   "archmagi.bonus": {
     "2": "2 piezas: +4 de daño con conjuros, +1 a las tiradas de ataque con conjuros",
@@ -503,8 +484,7 @@
     "effect": "Te cura el 2% de tu daño con conjuros, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "greenwarden": {
-    "name": "Manto del guardaverde",
-    "flavor": "Musgo y corteza que crecieron a tu medida."
+    "name": "Manto del guardaverde"
   },
   "greenwarden.bonus": {
     "2": "2 piezas: te cura 3 PG al inicio de tus 3 turnos siguientes tras golpear con un arma",
@@ -523,8 +503,7 @@
     "effect": "Te cura el 5% de tu daño con armas"
   },
   "shadowdancer": {
-    "name": "Conjunto del danzasombras",
-    "flavor": "Tela oscura de la que se te resbala la mirada."
+    "name": "Conjunto del danzasombras"
   },
   "shadowdancer.bonus": {
     "2": "2 piezas: +5 de daño con Ataque furtivo",
@@ -543,8 +522,7 @@
     "effect": "+3 de daño con Ataque furtivo"
   },
   "revenant": {
-    "name": "Resolución del renacido",
-    "flavor": "Ropa de entierro, casi sin uso."
+    "name": "Resolución del renacido"
   },
   "revenant.bonus": {
     "2": "2 piezas: +8 PG temporales al inicio de cada pelea",
@@ -563,8 +541,7 @@
     "effect": "Te cura el 5% de tu daño con armas"
   },
   "conqueror": {
-    "name": "Estela del conquistador",
-    "flavor": "Hecho con las coronas y espadas de reyes vencidos."
+    "name": "Estela del conquistador"
   },
   "conqueror.bonus": {
     "2": "2 piezas: +5 de sangrado por turno durante 3 turnos con cada golpe de arma",

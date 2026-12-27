@@ -61,7 +61,6 @@ export interface SetBonusTier {
 export interface GearSet {
   id: string;
   name: string;
-  flavor: string;
   /** A class-bound set only drops for / equips on this class. */
   classGate?: ClassId;
   /** True for every piece of an Ascension-exclusive (New Game+) set. */
@@ -73,7 +72,7 @@ export interface GearSet {
 }
 
 // ---------------------------------------------------------------------------
-// The set pieces. Effects + flavour carry over from the relic-sets they were
+// The set pieces. Their effects carry over from the relic-sets they were
 // CONVERTED from; each now equips into a real slot instead of a typed relic slot.
 // ---------------------------------------------------------------------------
 
@@ -600,7 +599,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'vigil',
     name: 'Aegis of the Vigil',
-    flavor: 'From wardens who never left the wall.',
     pieceIds: ['vigil-helm', 'vigil-mantle', 'vigil-heart'],
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: +4 temporary HP at the start of each fight', bonuses: { tempHpPerCombat: 4 } },
@@ -610,7 +608,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'wayfarer',
     name: "Wayfarer's Kit",
-    flavor: 'Road gear, patched more often than washed.',
     pieceIds: ['wayfarer-charm', 'wayfarer-belt', 'wayfarer-treads'],
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: +1 to weapon attack rolls', bonuses: { attackBonus: 1 } },
@@ -620,7 +617,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'lanternkeeper',
     name: "Lanternkeeper's Watch",
-    flavor: "The night watch's kit still smells of lamp oil.",
     pieceIds: ['lanternkeeper-helm', 'lanternkeeper-charm', 'lanternkeeper-signet', 'lanternkeeper-cord'],
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: +6 temporary HP at the start of each fight', bonuses: { tempHpPerCombat: 6 } },
@@ -630,7 +626,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'gravewright',
     name: "Gravewright's Due",
-    flavor: "A gravedigger's tools, well used.",
     pieceIds: ['gravewright-locket', 'gravewright-band', 'gravewright-seal', 'gravewright-girdle'],
     bonuses: [
       { piecesRequired: 2, label: '2 pieces: heal 4% of your weapon damage', bonuses: { lifestealPct: 4 } },
@@ -640,7 +635,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'pilgrim',
     name: "Pilgrim's Reliquary",
-    flavor: 'One keepsake from each shrine on the road.',
     pieceIds: [
       'pilgrim-circlet', 'pilgrim-reliquary', 'pilgrim-ring-road',
       'pilgrim-ring-vow', 'pilgrim-cincture', 'pilgrim-sandals',
@@ -658,7 +652,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'warlord',
     name: "Warlord's Panoply",
-    flavor: "A commander's full war kit, polished by someone else.",
     classGate: 'fighter',
     pieceIds: [
       'warlord-blade', 'warlord-bulwark', 'warlord-plate', 'warlord-greathelm', 'warlord-torc',
@@ -677,7 +670,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'ruinhide',
     name: 'Ruinhide Harness',
-    flavor: 'Hide and bone from beasts that bit first.',
     classGate: 'barbarian',
     pieceIds: ['ruinhide-fang', 'ruinhide-band', 'ruinhide-girdle', 'ruinhide-treads'],
     bonuses: [
@@ -688,7 +680,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'nightveil',
     name: 'Nightveil Garb',
-    flavor: 'Black cloth and soft soles.',
     classGate: 'rogue',
     pieceIds: ['nightveil-cowl', 'nightveil-pendant', 'nightveil-ring', 'nightveil-treads'],
     bonuses: [
@@ -699,7 +690,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'wolfpack',
     name: 'Wolfpack Kit',
-    flavor: 'Worn by hunters who follow the blood.',
     classGate: 'ranger',
     pieceIds: ['wolfpack-hood', 'wolfpack-fang', 'wolfpack-band', 'wolfpack-quiver'],
     bonuses: [
@@ -710,7 +700,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'cloudstep',
     name: 'Cloudstep Regalia',
-    flavor: 'Jade and light wraps for a fast fist.',
     classGate: 'monk',
     pieceIds: ['cloudstep-band', 'cloudstep-wraps', 'cloudstep-sash'],
     bonuses: [
@@ -721,7 +710,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'oathbound',
     name: 'Oathbound Regalia',
-    flavor: 'Blessed war gear for someone who keeps promises.',
     classGate: 'paladin',
     pieceIds: ['oathbound-helm', 'oathbound-amulet', 'oathbound-ring', 'oathbound-belt', 'oathbound-sabatons'],
     bonuses: [
@@ -733,7 +721,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'arcanist',
     name: "Arcanist's Study",
-    flavor: 'What a scholar wears to a fight.',
     classGate: 'wizard',
     pieceIds: ['arcanist-circlet', 'arcanist-pendant', 'arcanist-ring', 'arcanist-sash'],
     bonuses: [
@@ -744,7 +731,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'greenmantle',
     name: 'Greenmantle Vestments',
-    flavor: 'Briar and root that still grow a little.',
     classGate: 'druid',
     pieceIds: ['greenmantle-crown', 'greenmantle-charm', 'greenmantle-ring', 'greenmantle-cord', 'greenmantle-boots'],
     bonuses: [
@@ -756,7 +742,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'troubadour',
     name: "Troubadour's Motley",
-    flavor: 'Stage clothes with a few knife holes.',
     classGate: 'bard',
     pieceIds: ['troubadour-cap', 'troubadour-medallion', 'troubadour-ring'],
     bonuses: [
@@ -767,7 +752,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'warsong',
     name: 'Warsong Panoply',
-    flavor: 'Worn by whoever charges first.',
     classGate: 'fighter',
     pieceIds: ['warsong-gauntlet', 'warsong-crest'],
     bonuses: [
@@ -781,7 +765,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'ironclad',
     name: 'Ironclad Vow',
-    flavor: "A captain's armor, dented only on the front.",
     classGate: 'fighter',
     ascensionExclusive: true,
     pieceIds: ['ironclad-banner', 'ironclad-greaves', 'ironclad-helm'],
@@ -797,7 +780,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'bloodrage',
     name: 'Bloodrage Wrath',
-    flavor: 'Trophies from everything that failed to kill you.',
     classGate: 'barbarian',
     ascensionExclusive: true,
     pieceIds: [
@@ -826,7 +808,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'wildstalker',
     name: "Wildstalker's Garb",
-    flavor: 'Hunting gear that smells like the woods.',
     classGate: 'ranger',
     ascensionExclusive: true,
     pieceIds: ['wildstalker-pelt', 'wildstalker-cowl', 'wildstalker-quiver'],
@@ -838,7 +819,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'archmagi',
     name: 'Vestments of the Archmagi',
-    flavor: 'The clothes of a mage who died of old age.',
     classGate: 'wizard',
     ascensionExclusive: true,
     pieceIds: [
@@ -859,7 +839,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'greenwarden',
     name: "Greenwarden's Mantle",
-    flavor: 'Moss and bark that grew to fit you.',
     classGate: 'druid',
     ascensionExclusive: true,
     pieceIds: ['greenwarden-mantle', 'greenwarden-circlet', 'greenwarden-seed'],
@@ -871,7 +850,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'shadowdancer',
     name: "Shadowdancer's Suite",
-    flavor: 'Dark cloth your eye keeps sliding off.',
     classGate: 'rogue',
     ascensionExclusive: true,
     pieceIds: ['shadowdancer-blade', 'shadowdancer-cloak', 'shadowdancer-cowl'],
@@ -883,7 +861,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'revenant',
     name: "Revenant's Resolve",
-    flavor: 'Burial clothes, hardly worn.',
     ascensionExclusive: true,
     pieceIds: ['revenant-heart', 'revenant-shroud', 'revenant-chain'],
     bonuses: [
@@ -894,7 +871,6 @@ export const GEAR_SETS: GearSet[] = [
   {
     id: 'conqueror',
     name: "Conqueror's Wake",
-    flavor: 'Made from the crowns and swords of beaten kings.',
     ascensionExclusive: true,
     pieceIds: ['conqueror-crown', 'conqueror-gauntlet', 'conqueror-sigil'],
     bonuses: [

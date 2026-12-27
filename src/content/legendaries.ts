@@ -32,21 +32,19 @@ export interface RelicSlotMeta {
   id: RelicSlot;
   /** Slot label shown on the loadout (in-world, terse). */
   name: string;
-  /** One-line description of the gift this slot's relics share. */
-  blurb: string;
 }
 
 /** Display copy for each typed slot. */
 export const RELIC_SLOT_META: Record<RelicSlot, RelicSlotMeta> = {
-  vampire: { id: 'vampire', name: 'Vampire', blurb: 'Weapon hits heal you.' },
-  aegis: { id: 'aegis', name: 'Aegis', blurb: 'Temporary HP at the start of each fight.' },
-  precision: { id: 'precision', name: 'Precision', blurb: 'A wider crit range.' },
-  rend: { id: 'rend', name: 'Rend', blurb: 'Weapon hits leave the enemy bleeding.' },
-  spellfocus: { id: 'spellfocus', name: 'Spellfocus', blurb: 'A higher spell save DC.' },
-  cascade: { id: 'cascade', name: 'Cascade', blurb: 'More damage after your first attack each turn.' },
-  spellpower: { id: 'spellpower', name: 'Spellpower', blurb: 'More spell damage.' },
-  signature: { id: 'signature', name: 'Signature', blurb: "More damage with Rage, Hunter's Mark and Sneak Attack." },
-  renewal: { id: 'renewal', name: 'Renewal', blurb: 'Weapon hits heal you over your next 3 turns.' },
+  vampire: { id: 'vampire', name: 'Vampire' },
+  aegis: { id: 'aegis', name: 'Aegis' },
+  precision: { id: 'precision', name: 'Precision' },
+  rend: { id: 'rend', name: 'Rend' },
+  spellfocus: { id: 'spellfocus', name: 'Spellfocus' },
+  cascade: { id: 'cascade', name: 'Cascade' },
+  spellpower: { id: 'spellpower', name: 'Spellpower' },
+  signature: { id: 'signature', name: 'Signature' },
+  renewal: { id: 'renewal', name: 'Renewal' },
 };
 
 /**
