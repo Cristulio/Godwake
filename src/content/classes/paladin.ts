@@ -78,7 +78,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'improved-divine-smite',
         name: 'Improved Smite',
-        description: '+1d8 damage on every Divine Smite.',
+        description: 'Every weapon hit does +2d8 radiant damage, with no spell slot spent.',
         mechanicKey: 'improved-divine-smite',
       },
     ],
@@ -134,8 +134,8 @@ export const PALADIN: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Caster',
         levers: [
-          '+1d8 damage on every Divine Smite.',
-          'Level 10: +2d8 instead.',
+          '+2d8 damage on every Divine Smite.',
+          'Level 10: +4d8 instead.',
         ],
       },
       featuresByLevel: {
@@ -143,7 +143,7 @@ export const PALADIN: Class = ClassSchema.parse({
           {
             id: 'radiant-smite',
             name: 'Radiant Smite',
-            description: '+1d8 damage on every Divine Smite.',
+            description: '+2d8 damage on every Divine Smite.',
             mechanicKey: 'radiant-smite',
           },
         ],
@@ -151,7 +151,7 @@ export const PALADIN: Class = ClassSchema.parse({
           {
             id: 'sears-the-wicked',
             name: 'Searing Judgment',
-            description: '+2d8 damage on every Divine Smite, instead of +1d8.',
+            description: '+4d8 damage on every Divine Smite, instead of +2d8.',
             mechanicKey: 'sears-the-wicked',
           },
         ],

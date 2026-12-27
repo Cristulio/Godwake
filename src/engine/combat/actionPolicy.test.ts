@@ -9,7 +9,7 @@ import { getMonster, _setTestMonster } from '../../content/monsters';
 import { createCombat } from './createCombat';
 import { chooseCombatAction, applyPlannedAction } from './actionPolicy';
 import { applyParalyze, lockOutActionEconomy } from './holdPerson';
-import { makeHero, openFight } from '../../test/fight';
+import { makeHero, openFight, patchFoe } from '../../test/fight';
 
 function rogue(): Character {
   const c = createCharacter({
@@ -641,5 +641,24 @@ describe('the auto-battle reads what a foe shrugs off', () => {
     expect(['vicious-mockery', 'dissonant-whispers']).toContain(cast('bard', 5, boss('plain-boss', {})));
     expect(cast('bard', 5, boss('deaf-boss', { immunities: ['psychic'] }))).toBe('attack');
     expect(cast('bard', 5, boss('stubborn-boss', { resistances: ['psychic'] }))).toBe('attack');
+  });
+});
+
+describe('a hurt monk in Auto-Battle', () => {
+  const plan = (imminent: boolean) => {
+    const hero = makeHero('monk', 6);
+    const fight = openFight({ ...hero, hp: { ...hero.hp, current: Math.floor(hero.hp.max * 0.4) } }, ['fire-giant'], { seed: 2 });
+    const state = patchFoe(fight.state, 0, {
+      intent: imminent
+        ? { kind: 'windup', actionKind: 'attack', actionName: 'Greatsword', imminent: true }
+        : { kind: 'attack', actionKind: 'attack', actionName: 'Greatsword' },
+    });
+    const character = { ...fight.character, inventory: [] };
+    return chooseCombatAction(state, character).kind;
+  };
+
+  it('guards against a wound-up blow and keeps punching through the rest', () => {
+    expect(plan(true)).toBe('patient-defense');
+    expect(plan(false)).toBe('flurry-of-blows');
   });
 });

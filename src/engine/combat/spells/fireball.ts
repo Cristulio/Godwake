@@ -30,7 +30,7 @@ export function castFireball(ctx: CastSpellContext): CastResult {
   ) as MonsterCombatant[];
 
   const evoker = characterHasMechanic(nextCharacter, 'sculpt-spells');
-  const dice = evoker ? 9 : 8;
+  const dice = evoker ? 10 : 8;
   const damageRoll = roller.roll({ count: dice, die: 6, modifier: 0 });
   // The whole blast scales with the caster's spell-damage investment — gear
   // affixes, blessings, camp boons, Apotheosis, and the level-scaling riders

@@ -211,26 +211,26 @@ export const DRUID: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Stormcaller',
         levers: [
-          '+1 to your spell save DC: your spells are harder to resist.',
-          'Level 6: your damaging spells do extra damage equal to half your level.',
+          'Your damaging spells do extra damage equal to your level.',
+          'Level 6: +1 to your spell save DC, so your spells are harder to resist.',
           'Level 10: +1 more to your spell save DC.',
         ],
       },
       featuresByLevel: {
         '2': [
           {
-            id: 'circle-of-the-tempest',
-            name: 'Tempest Voice',
-            description: '+1 to your spell save DC: your spells are harder to resist.',
-            mechanicKey: 'circle-of-the-tempest',
+            id: 'gathering-storm',
+            name: 'Gathering Storm',
+            description: 'Your damaging spells do extra damage equal to your level.',
+            mechanicKey: 'gathering-storm',
           },
         ],
         '6': [
           {
-            id: 'gathering-storm',
-            name: 'Gathering Storm',
-            description: 'Your damaging spells do extra damage equal to half your level.',
-            mechanicKey: 'gathering-storm',
+            id: 'circle-of-the-tempest',
+            name: 'Tempest Voice',
+            description: '+1 to your spell save DC: your spells are harder to resist.',
+            mechanicKey: 'circle-of-the-tempest',
           },
         ],
         '10': [

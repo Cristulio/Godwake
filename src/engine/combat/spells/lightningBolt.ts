@@ -45,7 +45,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
   ) ?? null) as MonsterCombatant | null;
 
   const evoker = characterHasMechanic(nextCharacter, 'sculpt-spells');
-  const dice = evoker ? 11 : 10;
+  const dice = evoker ? 12 : 10;
   const damageRoll = roller.roll({ count: dice, die: 6, modifier: 0 });
   // The bolt scales with the caster's spell-damage investment — gear affixes,
   // blessings, camp boons, Apotheosis, and the level-scaling riders all ride it,

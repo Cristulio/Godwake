@@ -688,14 +688,15 @@ export function chooseCombatAction(
       return { kind: 'cast', spellId: 'entangling-roots', targetId: threat.id };
     }
 
-    // Monk: spend the bonus action and a Ki point on tempo. Patient Defense when
-    // hurt enough to want the flowing guard (a turn to be weathered); otherwise
-    // pour a Flurry of Blows into the strikes to come — the signature deluge.
+    // Monk: spend the bonus action and a Ki point on tempo. Patient Defense only
+    // when hurt AND a wound-up blow is about to land; otherwise pour a Flurry of
+    // Blows into the strikes to come — ending the fight sooner saves more blood.
     if (monkKit && (character.resources.kiPointsRemaining ?? 0) > 0) {
       if (
         characterHasMechanic(character, 'patient-defense') &&
         character.patientDefenseActive !== true &&
-        hpPct <= profile.wizardDefensiveHp
+        hpPct <= profile.wizardDefensiveHp &&
+        live.some((m) => m.instance.intent?.kind === 'windup' && m.instance.intent.imminent)
       ) {
         return { kind: 'patient-defense' };
       }
@@ -1193,7 +1194,7 @@ function chooseWizardAction(
     return { kind: 'cast', spellId: 'scorching-ray', targetId: threat.id };
   }
 
-  // Mage Armor opener: a squishy (unarmored) wizard pre-buffs +3 AC for the rest
+  // Mage Armor opener: a squishy (unarmored) wizard pre-buffs +4 AC for the rest
   // of the fight — but only on the opening turn of a sustained fight (a real
   // boss present) and only when nothing more urgent fired above. At low levels,
   // with no big nuke yet, this durable AC is exactly what carries the early-game

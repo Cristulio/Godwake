@@ -224,13 +224,13 @@ describe('Wizard — Fire Bolt save-for-half', () => {
 });
 
 describe('Wizard — Mage Armor', () => {
-  it('adds +3 AC as a class passive when no body armor is worn', () => {
+  it('adds +4 AC as a class passive when no body armor is worn', () => {
     const w = makeWizard();
-    // DEX 12 → +1. Passive baseline: 10 + 1 + 3 = 14.
-    expect(computeAC(w)).toBe(14);
+    // DEX 12 → +1. Passive baseline: 10 + 1 + 4 = 15.
+    expect(computeAC(w)).toBe(15);
     // The mageArmorActive flag no longer drives AC; clearing it has no effect.
     w.resources = { ...w.resources, mageArmorActive: false };
-    expect(computeAC(w)).toBe(14);
+    expect(computeAC(w)).toBe(15);
   });
 });
 
@@ -938,7 +938,7 @@ describe('Lightning Bolt — pierce on successful saves', () => {
 describe('Wizard — Sculpt Spells (Evocation L2)', () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it('L1 wizard rolls 3d6 Burning Hands (no subclass yet); L2+ evoker rolls 4d6', () => {
+  it('L1 wizard rolls 3d6 Burning Hands (no subclass yet); L2+ evoker rolls 5d6', () => {
     const goblin = getMonster('goblin');
     const seed = 21;
 
@@ -964,11 +964,11 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     s2 = cast2.state;
     const roll2 = s2.log.find((l) => logLine('burningHands').test(l.text))!;
     const diceCount2 = roll2.text.split(' = ')[0].split('+').length;
-    expect(diceCount2).toBe(4);
+    expect(diceCount2).toBe(5);
     expect(roll2.text).toContain('Sculpt Spells');
   });
 
-  it('L5 evoker rolls 9d6 Fireball (8d6 base + 1 from Sculpt Spells)', () => {
+  it('L5 evoker rolls 10d6 Fireball (8d6 base + 2 from Sculpt Spells)', () => {
     const goblin = getMonster('goblin');
     let w = makeWizard();
     for (let i = 0; i < 4; i++) w = simulateLevelUp(w); // L5
@@ -983,11 +983,11 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     state = cast.state;
     const roll = state.log.find((l) => logLine('fireballCast').test(l.text))!;
     const diceCount = roll.text.split(' = ')[0].split('+').length;
-    expect(diceCount).toBe(9);
+    expect(diceCount).toBe(10);
     expect(roll.text).toContain('Sculpt Spells');
   });
 
-  it('L5 evoker rolls 11d6 Lightning Bolt (10d6 base + 1 from Sculpt Spells)', () => {
+  it('L5 evoker rolls 12d6 Lightning Bolt (10d6 base + 2 from Sculpt Spells)', () => {
     const goblin = getMonster('goblin');
     let w = makeWizard();
     for (let i = 0; i < 4; i++) w = simulateLevelUp(w); // L5
@@ -1009,7 +1009,7 @@ describe('Wizard — Sculpt Spells (Evocation L2)', () => {
     state = cast.state;
     const roll = state.log.find((l) => logLine('lightningBolt').test(l.text))!;
     const diceCount = roll.text.split(' = ')[0].split('+').length;
-    expect(diceCount).toBe(11);
+    expect(diceCount).toBe(12);
     expect(roll.text).toContain('Sculpt Spells');
   });
 });

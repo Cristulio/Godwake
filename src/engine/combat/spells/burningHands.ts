@@ -22,7 +22,7 @@ export function castBurningHands(ctx: CastSpellContext): CastResult {
   let nextCharacter: Character = consumeSlot(character, 1);
   // Evocation subclass: Sculpt Spells reflavor — Burning Hands burns one die hotter.
   const evoker = characterHasMechanic(nextCharacter, 'sculpt-spells');
-  const dice = evoker ? 4 : 3;
+  const dice = evoker ? 5 : 3;
 
   const aliveMonsters = state.combatants.filter(
     (c) => c.kind === 'monster' && c.instance.hp.current > 0,

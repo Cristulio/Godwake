@@ -113,7 +113,7 @@ describe('ActionBar attack label', () => {
     const cases = [
       { levelUps: 0, expected: 1 }, // L1  — no Extra Attack
       { levelUps: 4, expected: 2 }, // L5  — Extra Attack
-      { levelUps: 10, expected: 3 }, // L11 — Relentless Assault
+      { levelUps: 16, expected: 3 }, // L17 — Relentless Assault
       { levelUps: 19, expected: 4 }, // L20 — Unstoppable
     ];
     for (const { levelUps, expected } of cases) {

@@ -855,6 +855,13 @@ function resolveSwing(
         offTypeParts.push({ amount: smite.total, type: 'radiant' });
       }
     }
+    // Improved Divine Smite (L11): every weapon hit burns, slot or no slot.
+    if (characterHasMechanic(nextCharacter, 'improved-divine-smite')) {
+      const burn = roller.roll({ count: crit ? 4 : 2, die: 8, modifier: 0 }).total;
+      bonusDamage += burn;
+      offTypeDamage += burn;
+      offTypeParts.push({ amount: burn, type: 'radiant' });
+    }
     if (isFirstAttack && (nextCharacter.permanentFirstAttackDamage ?? 0) > 0) {
       const fc = nextCharacter.permanentFirstAttackDamage ?? 0;
       bonusDamage += fc;
@@ -870,7 +877,7 @@ function resolveSwing(
       bonusDamage += cd;
       onTypeParts.push({ amount: cd, label: 'Fellfast' });
     }
-    // Might of the Mountain (camp boon): +1 flat damage on every weapon hit.
+    // Camp boons (Mountain's Might and the later ones): flat damage on every weapon hit.
     const mountainBonus = boonMods.damageBonus ?? 0;
     if (mountainBonus) {
       bonusDamage += mountainBonus;

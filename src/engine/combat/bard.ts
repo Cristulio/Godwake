@@ -159,11 +159,11 @@ export function bardWarSongDie(character: Readonly<Character>): DieSize | 0 {
 }
 
 /** College of Valor — the war-song's temp-HP pulse (the front-line staying
- *  power). Granted at each pulse while music plays; temp HP takes the larger
- *  pool, never stacks. */
+ *  power): three times the song's power, granted at each pulse while music
+ *  plays; temp HP takes the larger pool, never stacks. */
 export function bardWarSongTempHp(character: Readonly<Character>): number {
   if (!characterHasMechanic(character as Character, 'war-song')) return 0;
-  return bardSongPlaying(character) ? bardSongPower(character) : 0;
+  return bardSongPlaying(character) ? 3 * bardSongPower(character) : 0;
 }
 
 /** College of Lore — Resonant Lore (L3): flat spell-damage amp while the music

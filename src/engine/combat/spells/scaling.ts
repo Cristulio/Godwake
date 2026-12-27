@@ -17,7 +17,7 @@ import { enhancementOf } from '../../items/affixMods';
  * climb and the at-will falls off a cliff by endgame. The steeper
  * {@link CANTRIP_LEVEL_K} keeps it a relevant endgame at-will (~22 dice-core at
  * L20, the old 4d10 cap) and still well BELOW the cheapest leveled spell sharing
- * its L1 anchor (Burning Hands 3d6 ≈ 34, Thornlash): a slot always beats it.
+ * its L1 anchor (Burning Hands 3d6 ≈ 40, Thornlash): a slot always beats it.
  *
  * weaponEnhancement is the +N on the equipped main-hand (the same flat axis
  * playerAttack adds to a weapon swing) — a caster's +N staff/dagger now adds
@@ -35,14 +35,15 @@ import { enhancementOf } from '../../items/affixMods';
  * on top of the scaled base, unchanged.
  *
  * Both constants come from the sweep in docs/sim-findings/overhaul-2026-12.md:
- * measure again before moving them.
+ * measure again before moving them. Past 0.15 an old level 3 slot starts to
+ * out-damage a fresh level 9 one.
  */
-export const LEVEL_K = 0.12;
+export const LEVEL_K = 0.15;
 
 /**
  * Cantrip level factor — steeper than {@link LEVEL_K} so an at-will with a tiny
- * base stays a relevant (if never a closing) damage option at endgame. At 0.17 and
- * above Produce Flame comes within a fifth of a level 1 slot (druid.test.ts).
+ * base stays a relevant (if never a closing) damage option at endgame. It has to
+ * stay at least a fifth under a level 1 slot (druid.test.ts).
  */
 export const CANTRIP_LEVEL_K = 0.16;
 
