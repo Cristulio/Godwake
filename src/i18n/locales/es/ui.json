@@ -210,7 +210,11 @@
     "reload": "Recargar",
     "copy": "Copiar el error y mi partida",
     "copied": "Copiado",
-    "deleteOffer": "¿Recargar no sirve? Borra la partida en curso",
-    "deleteAsk": "Esto borra la partida en curso. Las copias 1 y 2 se quedan."
+    "deleteOffer": "Borrar la partida en curso",
+    "deleteAsk": "Esto borra la partida en curso. Las copias 1 y 2 se quedan.",
+    "leaveOffer": "¿Recargar no sirve? Abandona esta incursión",
+    "leaveAsk": "La incursión termina aquí. Tu alma, tu renombre y todo lo que desbloqueaste se quedan.",
+    "leave": "Abandonar",
+    "delete": "Borrar"
   }
 }

@@ -1,5 +1,6 @@
 import { Component, useState, type ReactNode, type ErrorInfo } from 'react';
 import { t } from '../../i18n';
+import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 
 interface Props {
@@ -73,7 +74,8 @@ function clearReloadFlag(): void {
  *    by a sessionStorage flag so it can never loop — a second failure after the
  *    reload falls through to the manual screen.
  *  - Anything else gets the crash screen: reload, copy the details and the save,
- *    or, after a warning, delete the game in progress.
+ *    or, after a warning, leave the run (it is saved mid-room, so what broke
+ *    can break again on reload) or delete the game in progress.
  */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, componentStack: null, reloading: false };
@@ -127,7 +129,8 @@ const CURRENT_GAME_KEYS = ['godwake-save', 'godwake-save-slot-0'];
 
 function CrashScreen({ error, componentStack }: { error: Error; componentStack: string | null }) {
   const [copied, setCopied] = useState(false);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<'leave' | 'delete' | null>(null);
+  const ways = useGameStore.getState().delve ? (['leave', 'delete'] as const) : (['delete'] as const);
   const details = [`${error.name}: ${error.message}`, ...(componentStack ?? '').split('\n').slice(0, 8)].join('\n').trim();
 
   async function copyAll() {
@@ -140,9 +143,10 @@ function CrashScreen({ error, componentStack }: { error: Error; componentStack: 
     }
   }
 
-  function startOver() {
+  function giveUp(what: 'leave' | 'delete') {
     try {
-      CURRENT_GAME_KEYS.forEach((key) => localStorage.removeItem(key));
+      if (what === 'leave') useGameStore.getState().abandonDelve();
+      else CURRENT_GAME_KEYS.forEach((key) => localStorage.removeItem(key));
     } catch {
       // The reload below still gives them another try.
     }
@@ -164,20 +168,22 @@ function CrashScreen({ error, componentStack }: { error: Error; componentStack: 
       </div>
       {asking ? (
         <div className="flex flex-col items-center gap-3">
-          <p>{t('ui.crash.deleteAsk')}</p>
+          <p>{t(`ui.crash.${asking}Ask`)}</p>
           <div className="flex gap-3">
-            <Button clickSound={false} onClick={() => setAsking(false)}>
+            <Button clickSound={false} onClick={() => setAsking(null)}>
               {t('ui.common.cancel')}
             </Button>
-            <Button variant="danger" clickSound={false} onClick={startOver}>
-              {t('ui.common.delete')}
+            <Button variant="danger" clickSound={false} onClick={() => giveUp(asking)}>
+              {t(`ui.crash.${asking}`)}
             </Button>
           </div>
         </div>
       ) : (
-        <button type="button" className="crash-last" onClick={() => setAsking(true)}>
-          {t('ui.crash.deleteOffer')}
-        </button>
+        ways.map((way) => (
+          <button key={way} type="button" className="crash-last" onClick={() => setAsking(way)}>
+            {t(`ui.crash.${way}Offer`)}
+          </button>
+        ))
       )}
     </div>
   );

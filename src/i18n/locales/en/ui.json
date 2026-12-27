@@ -210,7 +210,11 @@
     "reload": "Reload",
     "copy": "Copy the error and my save",
     "copied": "Copied",
-    "deleteOffer": "Reloading doesn't help? Delete the game in progress",
-    "deleteAsk": "This deletes the game in progress. Copies 1 and 2 stay."
+    "deleteOffer": "Delete the game in progress",
+    "deleteAsk": "This deletes the game in progress. Copies 1 and 2 stay.",
+    "leaveOffer": "Reloading doesn't help? Leave this run",
+    "leaveAsk": "This run ends here. Your soul, your renown and everything you unlocked stay.",
+    "leave": "Leave the run",
+    "delete": "Delete"
   }
 }
