@@ -506,7 +506,7 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           {selectable && <span className="cast-pick" aria-hidden="true" />}
         </span>
       )}
-      <span className="absolute left-0 z-30" style={{ bottom: Math.min(height + lift, 190), width: 0 }}>
+      <span className="absolute left-0 z-30 pointer-events-none" style={{ bottom: Math.min(height + lift, 190), width: 0 }}>
         <span className="block relative" style={{ width: 120, height: 60, left: -60 }}>
           <FloatingDamage items={damageFloats} />
         </span>
