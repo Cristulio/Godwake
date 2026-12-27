@@ -130,7 +130,7 @@ const POOL: EventTemplate[] = [
     eventType: 'stranger',
     title: 'The Captain Who Needs Blood',
     flavor:
-      'A bandit captain sits against the wall, holding his side. "My crew wants to see blood before they let me go," he says. "I\'m nearly out. How much for some of yours?"',
+      'A bandit captain leans against the wall, holding his side. "My crew wants to see blood before they let me go," he says. "I\'m nearly out. How much for some of yours?"',
     minChapter: 1,
     maxChapter: 3,
     choices: [
@@ -1241,7 +1241,7 @@ const POOL: EventTemplate[] = [
     eventType: 'shrine',
     title: "The Priestess's Toll",
     flavor:
-      'A drow priestess in red lace blocks the corridor. "Arachne takes blood or gold from everyone who passes," she says. There\'s a box for each behind her, neatly labelled.',
+      'A drow priestess in purple silk blocks the corridor. "Arachne takes blood or gold from everyone who passes," she says. There\'s a box for each behind her, neatly labelled.',
     minChapter: 4,
     maxChapter: 4,
     choices: [
@@ -1551,7 +1551,7 @@ const POOL: EventTemplate[] = [
     eventType: 'ruin',
     title: 'Someone Coming Undone',
     flavor:
-      'Somebody is floating in the corridor, coming apart into threads. They look at you politely. "Sorry to bother you," they say. "Do you know who I was?"',
+      'Somebody is standing in the corridor, coming apart into threads. They look at you politely. "Sorry to bother you," they say. "Do you know who I was?"',
     minChapter: 6,
     maxChapter: 7,
     choices: [
@@ -1593,7 +1593,7 @@ const POOL: EventTemplate[] = [
         hint: 'A little temporary HP.',
         outcome: {
           resolution:
-            '"That\'s all right," they say. They tidy your collar before they float away.',
+            '"That\'s all right," they say. They tidy your collar before they go.',
           effects: [{ kind: 'temp_hp', amount: 7 }],
         },
       },
@@ -1892,7 +1892,7 @@ const POOL: EventTemplate[] = [
     eventType: 'bargain',
     title: 'Dinner with the Masked Court',
     flavor:
-      'A man in a silver mask bows and pulls out a chair for you. "Dinner costs one memory," he says. "Most guests give us their wedding."',
+      'A man in a gold mask bows and pulls out a chair for you. "Dinner costs one memory," he says. "Most guests give us their wedding."',
     minChapter: 9,
     maxChapter: 9,
     choices: [
@@ -2012,7 +2012,7 @@ const POOL: EventTemplate[] = [
     eventType: 'stranger',
     title: 'The Elf on the Last Stair',
     flavor:
-      'An elf sits against a broken column with a sword on her knees, watching her city burn. "If you\'re going up to the dragon," she says, "I know how it starts."',
+      'An elf leans on a broken column with her sword drawn, watching her city burn. "If you\'re going up to the dragon," she says, "I know how it starts."',
     minChapter: 10,
     maxChapter: 10,
     choices: [
@@ -2231,7 +2231,7 @@ const POOL: EventTemplate[] = [
     eventType: 'stranger',
     title: "The Deserter's Sack",
     flavor:
-      'A deserter sits in a doorway with a half-giant\'s mace and a sack of loot. "The city\'s lost," he says. "Want to buy a candlestick?"',
+      'A deserter waits in a doorway with a stolen axe and a sack of loot. "The city\'s lost," he says. "Want to buy a candlestick?"',
     minChapter: 12,
     maxChapter: 12,
     choices: [
@@ -2247,7 +2247,7 @@ const POOL: EventTemplate[] = [
         },
         failureOutcome: {
           resolution:
-            '"I wasn\'t going to run," he says, and stands up. So does the owner of the mace.',
+            '"I wasn\'t going to run," he says. Behind him, the owner of the axe stands up.',
           effects: [
             { kind: 'spawn_ambush', monsterDefIds: ['saradush-marauder', 'half-giant-siegebreaker'] },
           ],
@@ -2339,7 +2339,7 @@ const POOL: EventTemplate[] = [
     eventType: 'bargain',
     title: "The Dragon's Toll",
     flavor:
-      'A half-dragon sits on a hill of gold behind a very small desk. "Toll," he says. "Gold, or whatever you\'ve got inside you. I give receipts."',
+      'A half-dragon stands on a hill of gold behind a very small desk. "Toll," he says. "Gold, or whatever you\'ve got inside you. I give receipts."',
     minChapter: 13,
     maxChapter: 13,
     choices: [
@@ -2391,7 +2391,7 @@ const POOL: EventTemplate[] = [
   EventTemplateSchema.parse({
     id: 'throne-that-waits',
     eventType: 'omen',
-    title: 'The Empty Throne',
+    title: 'A Throne in Your Size',
     flavor:
       "The throne of the Slain God stands in the middle of nothing. It's exactly your size. Somebody has put a cushion on it.",
     minChapter: 14,

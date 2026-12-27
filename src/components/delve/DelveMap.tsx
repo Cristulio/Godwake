@@ -23,7 +23,6 @@ const NODE_ICON: Record<RoomKind, string> = {
   shrine: 'shrine',
   event: 'event',
   shop: 'shop',
-  treasure: 'treasure',
   camp: 'camp',
 };
 

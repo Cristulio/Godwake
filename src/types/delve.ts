@@ -5,7 +5,6 @@ import type { SkillCheckResult } from '../engine/character/skillCheck';
 export type RoomKind =
   | 'combat'
   | 'rest'
-  | 'treasure'
   | 'event'
   | 'boss'
   | 'shrine'

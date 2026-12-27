@@ -11,7 +11,6 @@ import { combatShouldSpawn } from './combatSpawn';
 import { roomScene } from './roomScene';
 import { roomTitle } from './roomTitle';
 import { RestRoom } from './RestRoom';
-import { TreasureRoom } from './TreasureRoom';
 import { ShrineRoom } from './ShrineRoom';
 import { CampRoom } from './CampRoom';
 import { EventRoom } from './EventRoom';
@@ -225,12 +224,6 @@ export function DelveScreen() {
   if (room.kind === 'rest') {
     return (
       <RestRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
-    );
-  }
-
-  if (room.kind === 'treasure') {
-    return (
-      <TreasureRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
     );
   }
 

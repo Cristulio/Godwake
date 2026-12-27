@@ -58,9 +58,6 @@
     "empty": "Ya tienes todas las bendiciones que este altar puede darte",
     "tithe": "Diezmo del santuario: +{n} de oro."
   },
-  "treasure": {
-    "gold": "+{n} de oro"
-  },
   "elite": {
     "title": "Te cierra el paso",
     "fightHead": "Pelear",

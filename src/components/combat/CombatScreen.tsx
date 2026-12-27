@@ -401,7 +401,10 @@ export function CombatScreen({
     if (castingSpellId) setCastingSpellId(null);
   }, [autoBattle, selectingTarget, markingTarget, castingSpellId]);
 
-  useEscape(cancelTargeting, selectingTarget);
+  useEscape(() => {
+    cancelTargeting();
+    document.querySelector<HTMLElement>('.move-attack')?.focus();
+  }, selectingTarget);
 
   // Auto-Battle: when on, the shared action policy plays the player's turn one
   // timed step at a time (paced by the speed multiplier so 2× + AUTO fast-

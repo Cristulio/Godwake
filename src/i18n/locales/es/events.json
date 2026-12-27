@@ -36,7 +36,7 @@
   },
   "wounded-captain": {
     "title": "El capitán que necesita sangre",
-    "flavor": "Un capitán de bandidos está sentado contra la pared, apretándose el costado. \"Mi banda quiere ver sangre antes de dejarme ir\", dice. \"A mí casi no me queda. ¿Cuánto por un poco de la tuya?\"",
+    "flavor": "Un capitán de bandidos se apoya en la pared, apretándose el costado. \"Mi banda quiere ver sangre antes de dejarme ir\", dice. \"A mí casi no me queda. ¿Cuánto por un poco de la tuya?\"",
     "choice.take-the-blow.label": "Venderle un poco de tu sangre",
     "choice.take-the-blow.hint": "Oro.",
     "choice.take-the-blow.resolution": "Te corta con mano de barbero y se embadurna el abrigo. \"Precioso\", dice. \"Estoy hecho un desastre.\"",
@@ -346,7 +346,7 @@
   },
   "drow-priestess-test": {
     "title": "El peaje de la sacerdotisa",
-    "flavor": "Una sacerdotisa drow de encaje rojo bloquea el pasillo. \"Aracne cobra sangre u oro a todo el que pasa\", dice. Detrás de ella hay una caja para cada cosa, bien etiquetadas.",
+    "flavor": "Una sacerdotisa drow vestida de seda morada bloquea el pasillo. \"Aracne cobra sangre u oro a todo el que pasa\", dice. Detrás de ella hay una caja para cada cosa, bien etiquetadas.",
     "choice.cut.label": "Pagar con sangre",
     "choice.cut.hint": "+1 al ataque en esta incursión.",
     "choice.cut.resolution": "Llena un frasquito y le escribe tu nombre. A Aracne le gusta la gente que paga a tiempo.",
@@ -432,7 +432,7 @@
   },
   "the-unwound-soul": {
     "title": "Alguien que se deshace",
-    "flavor": "Alguien flota en el pasillo, deshaciéndose en hilos. Te mira con educación. \"Perdona la molestia\", dice. \"¿Sabes quién era yo?\"",
+    "flavor": "Hay alguien en el pasillo, deshaciéndose en hilos. Te mira con educación. \"Perdona la molestia\", dice. \"¿Sabes quién era yo?\"",
     "choice.speak-to-it.label": "Inventarle una vida bonita",
     "choice.speak-to-it.hint": "Una bendición. Si fallas, pierdes PG.",
     "choice.speak-to-it.resolution": "Le das una panadería y un gato de mal genio. Sonríe y te bendice como lo haría un panadero.",
@@ -443,7 +443,7 @@
     "choice.gather-the-drift.failureResolution": "Atrapas el último día.",
     "choice.let-it-drift.label": "Decirle que no lo sabes",
     "choice.let-it-drift.hint": "Unos pocos PG temporales.",
-    "choice.let-it-drift.resolution": "\"No pasa nada\", dice. Te acomoda el cuello antes de irse flotando."
+    "choice.let-it-drift.resolution": "\"No pasa nada\", dice. Te acomoda el cuello antes de irse."
   },
   "page-that-will-not-drown": {
     "title": "La página seca",
@@ -528,7 +528,7 @@
   },
   "masked-hosts-invitation": {
     "title": "Cena con la corte enmascarada",
-    "flavor": "Un hombre con máscara de plata hace una reverencia y te acerca una silla. \"La cena cuesta un recuerdo\", dice. \"La mayoría nos da su boda.\"",
+    "flavor": "Un hombre con máscara de oro hace una reverencia y te acerca una silla. \"La cena cuesta un recuerdo\", dice. \"La mayoría nos da su boda.\"",
     "choice.haggle-the-price.label": "Discutir el precio",
     "choice.haggle-the-price.hint": "Oro y PG temporales. Si fallas, pierdes PG.",
     "choice.haggle-the-price.resolution": "\"He muerto muchas veces\", dices. \"Eso es cena con espectáculo.\" Le gusta tanto que te paga él.",
@@ -561,7 +561,7 @@
   },
   "elf-at-the-last-stair": {
     "title": "La elfa de la última escalera",
-    "flavor": "Una elfa está sentada contra una columna rota, con una espada en las rodillas, mirando arder su ciudad. \"Si subes a ver al dragón\", dice, \"yo sé cómo empieza.\"",
+    "flavor": "Una elfa se apoya en una columna rota, con la espada desenvainada, mirando arder su ciudad. \"Si subes a ver al dragón\", dice, \"yo sé cómo empieza.\"",
     "choice.win-her-trust.label": "Prometerle que vas a terminarlo",
     "choice.win-her-trust.hint": "+2 al ataque en esta incursión. Si fallas, pierdes PG.",
     "choice.win-her-trust.resolution": "\"Levanta el ala izquierda antes de soplar\", dice. \"No estés ahí.\"",
@@ -623,11 +623,11 @@
   },
   "marauders-bargain": {
     "title": "El saco del desertor",
-    "flavor": "Un desertor está sentado en un portal con la maza de un semigigante y un saco de botín. \"La ciudad está perdida\", dice. \"¿Me compras un candelabro?\"",
+    "flavor": "Un desertor espera en un portal con un hacha robada y un saco de botín. \"La ciudad está perdida\", dice. \"¿Me compras un candelabro?\"",
     "choice.haggle-the-sack.label": "Convencerlo de compartir",
     "choice.haggle-the-sack.hint": "Oro. Si fallas, peleas contra 2 enemigos.",
     "choice.haggle-the-sack.resolution": "\"Con todo eso no puedes correr\", le dices. Mira el saco, mira a los gigantes y te da la mitad pesada.",
-    "choice.haggle-the-sack.failureResolution": "\"No pensaba correr\", dice, y se levanta. El dueño de la maza también.",
+    "choice.haggle-the-sack.failureResolution": "\"No pensaba correr\", dice. Detrás de él se levanta el dueño del hacha.",
     "choice.read-the-deserter.label": "Asegurarte de que no es una trampa",
     "choice.read-the-deserter.hint": "Oro. Si fallas, pierdes PG.",
     "choice.read-the-deserter.resolution": "Le tiemblan las manos. Solo quiere irse a casa. Te deja los candelabros por lo que cuesta un plato de sopa.",
@@ -653,7 +653,7 @@
   },
   "dragons-hoard-toll": {
     "title": "El peaje del dragón",
-    "flavor": "Un semidragón está sentado en una montaña de oro, detrás de un escritorio muy pequeño. \"Peaje\", dice. \"Oro, o lo que lleves dentro. Doy recibo.\"",
+    "flavor": "Un semidragón está de pie en una montaña de oro, detrás de un escritorio muy pequeño. \"Peaje\", dice. \"Oro, o lo que lleves dentro. Doy recibo.\"",
     "choice.riddle-the-dragon.label": "Decir que ya le pagaste a su amo",
     "choice.riddle-the-dragon.hint": "+1 al ataque en esta incursión y PG temporales. Si fallas, peleas contra 2 enemigos.",
     "choice.riddle-the-dragon.resolution": "Revisa su libro, y se nota que le tiene pánico. \"Pase, pase\", dice, y te enseña el camino corto.",
@@ -667,7 +667,7 @@
     "choice.spot-the-hoard.failureResolution": "No se le había olvidado ninguno. La cola rodea el escritorio antes que él."
   },
   "throne-that-waits": {
-    "title": "El trono vacío",
+    "title": "Un trono de tu talla",
     "flavor": "El trono del Dios Caído está en medio de la nada. Es justo de tu tamaño. Alguien le puso un cojín.",
     "choice.refuse-the-throne.label": "Mirarlo y decir que no",
     "choice.refuse-the-throne.hint": "+2 al ataque en esta incursión. Si fallas, pierdes PG.",

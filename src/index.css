@@ -1740,6 +1740,8 @@ button.card { cursor: pointer; }
 button.card:hover:not(:disabled), button.card:focus-visible { background: rgba(62, 42, 27, 0.96); border-color: var(--color-accent-amber); outline: none; }
 button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 .card-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; flex-shrink: 0; text-align: right; }
+.card.choice { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
+.choice > .card-text, .choice > .card-note { grid-column: 1 / -1; }
 .card-done { border-color: var(--color-status-poison); }
 .card-off { opacity: 0.45; }
 

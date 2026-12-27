@@ -28,6 +28,7 @@ import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { useT } from '../../i18n/useT';
 import { EventDiceRoll } from './EventDiceRoll';
 import { RoomStage } from './RoomStage';
+import { eventFigure } from './eventCast';
 import { bossDefIdForRoom } from './roomTitle';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
@@ -184,6 +185,8 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       room={room}
       title={localizedTitle}
       caption={localizedFlavor}
+      figure={eventFigure(template.id, character.classId)}
+      scene={template.id === 'trial-of-greed' ? 'treasure' : undefined}
       actions={
         resolved && (
           <Button variant="primary" onClick={handleContinue}>
@@ -278,12 +281,8 @@ function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossD
 
   const signed = skillTag && `${skillTag.bonus >= 0 ? '+' : ''}${skillTag.bonus}`;
   return (
-    <button type="button" onClick={onPick} disabled={disabled} className="card">
-      <span className="flex flex-col gap-1 min-w-0 flex-1">
-        <span className="card-title">{label}</span>
-        {hint && <span className="card-text">{hint}</span>}
-        {disabledReason && <span className="card-note text-[#ff8a74]">{disabledReason}</span>}
-      </span>
+    <button type="button" onClick={onPick} disabled={disabled} className="card choice">
+      <span className="card-title">{label}</span>
       <span className="card-side">
         {skillTag && (
           <span
@@ -319,6 +318,8 @@ function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossD
           </span>
         )}
       </span>
+      {hint && <span className="card-text">{hint}</span>}
+      {disabledReason && <span className="card-note text-[#ff8a74]">{disabledReason}</span>}
     </button>
   );
 }

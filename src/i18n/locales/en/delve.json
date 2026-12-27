@@ -58,9 +58,6 @@
     "empty": "You already have every blessing this altar can give you",
     "tithe": "Shrine Tithe: +{n} gold."
   },
-  "treasure": {
-    "gold": "+{n} gold"
-  },
   "elite": {
     "title": "It's in your way",
     "fightHead": "Fight it",

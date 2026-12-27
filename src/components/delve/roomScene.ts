@@ -17,8 +17,6 @@ export function roomScene(room: Pick<RoomSpec, 'kind' | 'chapter'> | undefined):
       return 'shop';
     case 'shrine':
       return 'shrine';
-    case 'treasure':
-      return 'treasure';
     case 'event':
     case 'rest':
       return chapterScene(chapter, 'event');

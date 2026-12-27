@@ -34,4 +34,4 @@ used under the Creative Commons Attribution 4.0 International License.
 
 ## License
 
-To be decided. The code is private until then.
+To be decided. Until then all rights are reserved.
