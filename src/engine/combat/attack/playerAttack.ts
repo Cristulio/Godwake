@@ -63,7 +63,7 @@ import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
 import { characterQuirkMods } from '../../character/quirks';
 import { characterBlessingMods } from '../../character/blessings';
 import { characterCampBoonMods } from '../../character/campBoons';
-import { enhancementOf, swingAffixMods } from '../../items/affixMods';
+import { characterAffixMods, enhancementOf, swingAffixMods } from '../../items/affixMods';
 import { getItem } from '../../../content/items';
 import { playerConditionMods } from '../playerConditions';
 import { playSfx, swingSfxForWeapon } from '../../audio';
@@ -1220,7 +1220,11 @@ function resolveSwing(
       nextState = appendLog(nextState, {
         id: nextLogId(nextState),
         kind: 'system',
-        text: t('combat.log.mendKindled', { name: nextCharacter.name, n: affixMods.regenPerTurn }),
+        // turn.ts heals from everything worn, whichever weapon started the clock.
+        text: t('combat.log.mendKindled', {
+          name: nextCharacter.name,
+          n: ragedHealAmount(nextCharacter, characterAffixMods(nextCharacter).regenPerTurn),
+        }),
       });
     }
 

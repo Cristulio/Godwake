@@ -11,6 +11,7 @@ import {
 } from '../character/equip';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { playerAttack } from './attack';
+import { endTurn } from './turn';
 import { createDiceRoller } from '../dice';
 import { getMonster } from '../../content/monsters';
 import type { CombatState, CombatLogEntry, MonsterCombatant } from '../../types/combat';
@@ -663,5 +664,21 @@ describe('dual wield: each weapon keeps its own affixes', () => {
     const mainKeen = critFaces(holding(blade('shortsword', 'keen'), { itemId: 'dagger' }));
     expect(mainKeen.main).toEqual(new Set([19, 20]));
     expect(mainKeen.off).toEqual(new Set([20]));
+  });
+
+  it('Mending announces the healing that comes', () => {
+    const { state, character } = findOpeningPair(
+      () => holding(blade('shortsword', 'mending'), blade('dagger', 'mending')),
+      { mainHit: true, offHit: true },
+      { toughenTo: 500 },
+    );
+    const kindled = state.log.filter((l) => logLine('mendKindled').test(l.text));
+    expect(kindled.length).toBeGreaterThan(0);
+    for (const line of kindled) expect(line.text).toMatch(logLine('mendKindled', { n: 8 }));
+
+    const hurt = { ...character, hp: { ...character.hp, current: 1, max: 60 } };
+    const foesTurn = endTurn({ ...state, combatants: state.combatants }, hurt);
+    const back = endTurn(foesTurn.state, { ...foesTurn.character, hp: hurt.hp });
+    expect(back.character.hp.current).toBe(9);
   });
 });
