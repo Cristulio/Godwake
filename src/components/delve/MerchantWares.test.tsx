@@ -33,6 +33,6 @@ describe('GearWareRow enhancement line', () => {
     const { container } = render(
       <GearWareRow stock={gearStock(2)} bought={false} gold={1000} onBuy={() => {}} />,
     );
-    expect(container.textContent).toContain('+2 to attack and damage rolls');
+    expect(container.textContent).toContain('+2 to weapon attack rolls and weapon damage');
   });
 });

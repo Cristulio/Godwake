@@ -13,7 +13,7 @@ import { getBossIntelCard } from '../../content/bossIntel';
 
 /**
  * Chapter 9 ("The Court of Masks") content gate: every new monster, the boss,
- * the four pools, and the ready-to-wire flavor must be valid + registered +
+ * the four pools, and the room text must be valid + registered +
  * internally consistent. The chapter is wired into createDelve (createDelve.test
  * covers placement); this suite owns the bestiary + pool invariants in isolation
  * so the content stays sound independent of the chain.
@@ -145,7 +145,7 @@ describe('chapter 9 — encounter pools', () => {
   });
 });
 
-describe('chapter 9 — ready-to-wire flavor', () => {
+describe('chapter 9 — room text and boss', () => {
   it('points at the registered boss and matches the intel card', () => {
     expect(CHAPTER9_FLAVOR.bossDefId).toBe(CH9_BOSS_ID);
     expect(() => getMonster(CHAPTER9_FLAVOR.bossDefId)).not.toThrow();

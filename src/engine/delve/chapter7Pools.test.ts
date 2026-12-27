@@ -13,7 +13,7 @@ import { getBossIntelCard } from '../../content/bossIntel';
 
 /**
  * Chapter 7 · "The Drowned Archive" readiness gate. Every new monster, the boss,
- * the four pools, and the ready-to-wire flavor must be valid + registered +
+ * the four pools, and the room text must be valid + registered +
  * internally consistent, and the whole band must sit a clear notch above
  * Chapter 6 (the first chapter of the L20 expansion continues the curve, it
  * does not restart it).

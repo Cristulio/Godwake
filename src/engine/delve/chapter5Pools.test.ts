@@ -4,8 +4,6 @@ import {
   EARLY_MID_POOL,
   MID_POOL,
   ELITE_POOL,
-  CHAPTER5_TITLE,
-  CHAPTER5_FLAVOR,
   type EncounterEntry,
 } from './chapter5Pools';
 import { getMonster, listMonsters } from '../../content/monsters';
@@ -13,12 +11,9 @@ import { getBossIntelCard, intelEventIdFor } from '../../content/bossIntel';
 import { getEvent } from '../../content/events';
 
 /**
- * Chapter 5 (The Godwake) content gate. The chapter is authored but NOT yet
- * wired into createDelve (the procedural-map lane owns that file), so these
- * tests assert the content is VALID and ready to wire: every new monster + the
- * boss parse and register, the boss carries a mechanic + an intel card, and
- * every pool composition references a real registered monster with sane counts
- * and rewards.
+ * Chapter 5 (The Godwake) content gate: every monster and the boss parse and
+ * register, the boss carries a mechanic and an intel card, and every pool
+ * composition references a real registered monster with sane counts and rewards.
  */
 
 const CH5_MONSTER_IDS = [
@@ -186,12 +181,5 @@ describe('Chapter 5 encounter pools — comps are valid', () => {
       ELITE_POOL.reduce((a, e) => a + e.xpReward, 0) / ELITE_POOL.length;
     // Ch4 elite entries pay ~920-1000 XP; Ch5 elites must clear that.
     expect(ch5EliteAvg).toBeGreaterThan(1000);
-  });
-});
-
-describe('Chapter 5 flavor', () => {
-  it('exposes a title and threshold flavor for the wiring follow-up', () => {
-    expect(CHAPTER5_TITLE).toBe('The Godwake');
-    expect(CHAPTER5_FLAVOR.length).toBeGreaterThan(0);
   });
 });

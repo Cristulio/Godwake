@@ -16,7 +16,7 @@ interface DelveSummaryProps {
   onReturn: () => void;
 }
 
-/** The end of a run: the road walked to its end, or given up. */
+/** The end of a run: the road walked to its end, or a death whose details were lost to a reload. */
 export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
   const { t, tc } = useT();
   const character = useGameStore((s) => s.character);
@@ -37,8 +37,7 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
       scene={scene}
       focus={spot.focus}
       cast={won && character && <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={spot.x} y={spot.y} flip={spot.flip} />}
-      title={t(won ? 'ui.summary.wonTitle' : 'ui.summary.lostTitle')}
-      caption={won ? undefined : t('ui.summary.lostText')}
+      title={t(won ? 'ui.summary.wonTitle' : 'ui.death.unseen')}
       actions={
         <Button variant="primary" size="lg" onClick={onReturn}>
           {t(won ? 'ui.common.continue' : 'ui.death.wake')}

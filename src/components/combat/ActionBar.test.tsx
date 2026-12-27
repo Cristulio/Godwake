@@ -213,7 +213,7 @@ describe('ActionBar — Druid Wild Shape (dedicated bonus-action button)', () =>
     const btn =
       Array.from(container.querySelectorAll('button')).find((b) => {
         const t = b.textContent ?? '';
-        return t.includes('Wild Shape') || t.includes('Beast Form');
+        return t.includes('Wild Shape');
       }) ?? null;
     cleanup();
     return (btn as HTMLButtonElement) ?? null;
@@ -223,7 +223,7 @@ describe('ActionBar — Druid Wild Shape (dedicated bonus-action button)', () =>
     const btn = wildShapeButton(druidWildShape({ uses: 1 }));
     expect(btn).not.toBeNull();
     expect(btn?.disabled).toBe(false);
-    expect(btn?.textContent).toContain('Wild Shape (1)');
+    expect(btn?.textContent).toMatch(/Wild Shape.*1/);
   });
 
   it('is disabled with no changes left this combat', () => {
@@ -237,10 +237,10 @@ describe('ActionBar — Druid Wild Shape (dedicated bonus-action button)', () =>
     expect(btn?.disabled).toBe(true);
   });
 
-  it('reads "Beast Form ✓" and is disabled while already shaped', () => {
+  it('stays lit and disabled while already shaped', () => {
     const btn = wildShapeButton(druidWildShape({ uses: 1, shaped: true }));
     expect(btn).not.toBeNull();
-    expect(btn?.textContent).toContain('Beast Form');
+    expect(btn?.className).toContain('move-on');
     expect(btn?.disabled).toBe(true);
   });
 

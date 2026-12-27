@@ -33,7 +33,7 @@ export function DruidGroveScreen() {
   const renownSpent = useGameStore((s) => s.renownSpent);
   const druidGroveUnlocked = useGameStore((s) => s.druidGroveUnlocked);
   const deepOpen = isFeatureUnlocked('grove-deep', { delveCount, chaptersCleared, renownSpent, druidGroveUnlocked });
-  const [tab, setTab] = useState<GroveTab>('survival');
+  const [picked, setPicked] = useState<GroveTab>();
 
   useEffect(() => {
     playMusic('grove_theme');
@@ -55,17 +55,18 @@ export function DruidGroveScreen() {
   const forTab = (id: GroveTab): Upgrade[] => (id === 'class' ? listClassUpgrades(classId) : listUpgradesByCategory(id));
   const rankOf = (u: Upgrade) => ranks[u.id] ?? 0;
   const nextCost = (u: Upgrade) => (rankOf(u) >= u.maxRank ? Infinity : groveUpgradeCost(u, rankOf(u) + 1, ascensionUnlocked));
-  const tabs = [...UPGRADE_CATEGORIES, 'class' as const]
-    .filter((id) => forTab(id).length > 0)
-    .map((id) => {
-      const ups = forTab(id);
-      return {
-        id,
-        icon: id === 'class' ? 'signature' : id,
-        label: id === 'class' ? tc('classes', classId, 'name', getClass(classId).name) : t(`hub.grove.tabs.${id}`),
-        note: `${ups.reduce((n, u) => n + rankOf(u), 0)}/${ups.reduce((n, u) => n + u.maxRank, 0)}`,
-      };
-    });
+  const isLocked = (u: Upgrade) => u.unlock != null && (!deepOpen || (u.unlock.ascension ?? 0) > ascensionUnlocked);
+  const tabIds = [...UPGRADE_CATEGORIES, 'class' as const].filter((id) => forTab(id).length > 0);
+  const tab = picked ?? tabIds.find((id) => forTab(id).some((u) => !isLocked(u) && nextCost(u) <= renown)) ?? 'survival';
+  const tabs = tabIds.map((id) => {
+    const ups = forTab(id);
+    return {
+      id,
+      icon: id === 'class' ? 'signature' : id,
+      label: id === 'class' ? tc('classes', classId, 'name', getClass(classId).name) : t(`hub.grove.tabs.${id}`),
+      note: `${ups.reduce((n, u) => n + rankOf(u), 0)}/${ups.reduce((n, u) => n + u.maxRank, 0)}`,
+    };
+  });
 
   return (
     <Stage
@@ -83,7 +84,7 @@ export function DruidGroveScreen() {
       }
       actions={<Button onClick={goToHub}>{t('hub.backWakeford')}</Button>}
     >
-      <Tabs value={tab} onChange={setTab} tabs={tabs} />
+      <Tabs value={tab} onChange={setPicked} tabs={tabs} />
       <div className="shelf">
         {/* Cheapest next rank first, finished ones last. */}
         {[...forTab(tab)]
@@ -91,7 +92,7 @@ export function DruidGroveScreen() {
           .map((u) => {
             const rank = rankOf(u);
             const maxed = rank >= u.maxRank;
-            const locked = u.unlock != null && (!deepOpen || (u.unlock.ascension ?? 0) > ascensionUnlocked);
+            const locked = isLocked(u);
             const cost = nextCost(u);
             return (
               <div key={u.id} className={`card ${maxed ? 'card-gold' : ''} ${locked ? 'card-off' : ''}`} title={tc('upgrades', u.id, 'flavor', u.flavor)}>
@@ -114,11 +115,12 @@ export function DruidGroveScreen() {
                     </span>
                     <Button
                       size="sm"
-                      variant="primary"
+                      variant={renown < cost ? 'secondary' : 'primary'}
                       clickSound={false}
                       disabled={renown < cost}
                       aria-label={t('hub.grove.buyAria', { name: tc('upgrades', u.id, 'name', u.name), cost })}
                       onClick={() => {
+                        setPicked(tab);
                         if (purchase(u.id).ok) playSfx('shrine_chime');
                       }}
                     >

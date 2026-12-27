@@ -104,23 +104,6 @@ function LevelUp({ character: c }: { character: Character }) {
         </Button>
       }
     >
-      <section className="flex flex-col gap-2.5">
-        <h2 className="section-title">{t('ui.level.newFeatures')}</h2>
-        <div className="card items-center">
-          <Icon name="hp" size={48} />
-          <div className="card-title">{t('ui.level.hpGain', { n: gain })}</div>
-        </div>
-        {features.map(({ f, key }) => (
-          <div key={f.id} className="card">
-            <Icon name="level" size={48} />
-            <div>
-              <div className="card-title">{tc('classes', key, 'name', f.name)}</div>
-              <p className="card-text">{tc('classes', key, 'description', f.description)}</p>
-            </div>
-          </div>
-        ))}
-      </section>
-
       {paths.length > 0 && (
         <section className="flex flex-col gap-2.5">
           <h2 className="section-title">{t('ui.level.pathTitle')}</h2>
@@ -199,6 +182,23 @@ function LevelUp({ character: c }: { character: Character }) {
           </div>
         </section>
       )}
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className="section-title">{t('ui.level.newFeatures')}</h2>
+        <div className="card items-center">
+          <Icon name="hp" size={48} />
+          <div className="card-title">{t('ui.level.hpGain', { n: gain })}</div>
+        </div>
+        {features.map(({ f, key }) => (
+          <div key={f.id} className="card">
+            <Icon name="level" size={48} />
+            <div>
+              <div className="card-title">{tc('classes', key, 'name', f.name)}</div>
+              <p className="card-text">{tc('classes', key, 'description', f.description)}</p>
+            </div>
+          </div>
+        ))}
+      </section>
     </Stage>
   );
 }

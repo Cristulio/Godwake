@@ -202,7 +202,7 @@ function applyPhaseTransitions(
         ...(phase.transform ? { transformed: true } : {}),
       };
     });
-    const label = phase.name ? ` — ${phase.name}` : '';
+    const label = phase.name ? ` (${phase.name})` : '';
     s = appendLog(s, {
       id: nextLogId(s),
       kind: 'system',
@@ -865,7 +865,7 @@ function resolveSingleAttack(
       mod: `${effectiveAttackBonus >= 0 ? '+' : ''}${effectiveAttackBonus}`,
       total: toHit.total,
       ac,
-      result: `— ${crit ? t('combat.f.resCrit') : hit ? t('combat.f.resHit') : grazes ? t('combat.f.resMissGraze') : t('combat.f.resMiss')}`,
+      result: crit ? t('combat.f.resCrit') : hit ? t('combat.f.resHit') : grazes ? t('combat.f.resMissGraze') : t('combat.f.resMiss'),
       adv: `${advantageNote}${dirgeNote}`,
     }),
   });
@@ -1328,7 +1328,7 @@ function monsterSustain(
     text: t('combat.log.sustainLine', {
       name: attacker.instance.displayName,
       action: getLocalizedMonsterActionName(attacker.instance.defId, action.name),
-      suffix: parts.length ? ` — ${parts.join(t('combat.log.sustainJoin'))}` : '',
+      suffix: parts.length ? `: ${parts.join(t('combat.log.sustainJoin'))}` : '',
     }),
   });
   // Heal up-glow takes precedence; a ward-only action shows the bubble instead.

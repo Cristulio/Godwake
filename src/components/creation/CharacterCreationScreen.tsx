@@ -35,6 +35,7 @@ export function CharacterCreationScreen() {
   const open = order.filter(isOpen);
   const sealed = order.filter((id) => !isOpen(id));
   const [picked, setPicked] = useState<ClassId>(existing?.classId ?? open[0]);
+  const nextIn = sealed.length > 0 ? classUnlockRenown(sealed[0], existing ? origin : picked) - renownSpent : 0;
 
   const cls = getClass(picked);
   const preset = cls.preset!;
@@ -84,10 +85,7 @@ export function CharacterCreationScreen() {
       {sealed.length > 0 && (
         <p className="card-note flex items-center gap-2">
           <Icon name="renown" />
-          {t(renownSpent === 0 ? 'screens.charCreation.nextFirst' : 'screens.charCreation.nextAt', {
-            name: className(sealed[0]),
-            n: Math.max(1, classUnlockRenown(sealed[0], origin) - renownSpent),
-          })}
+          {t(nextIn > 1 ? 'screens.charCreation.nextAt' : 'screens.charCreation.nextFirst', { name: className(sealed[0]), n: nextIn })}
         </p>
       )}
       <section className="flex flex-col gap-4">

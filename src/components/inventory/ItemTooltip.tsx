@@ -95,8 +95,9 @@ export function ItemTooltip({ item, hint, rolled, rolledCost, equipWarning }: It
 function renderStats(item: Item, t: TFn, rolledCost?: number, rolled?: RolledItem) {
   const rows: Array<[string, string]> = [];
   const enh = rolled?.enhancement ?? 0;
-  const plus = enh > 0 ? ` +${enh}` : '';
   if (item.kind === 'weapon') {
+    const flat = enh + (item.damageMod ?? 0);
+    const plus = flat > 0 ? `+${flat}` : '';
     rows.push([t('screens.itemTooltip.stat.damage'), `${item.damage}${plus} ${localizedDamageType(item.damageType)}`]);
     if (item.versatileDamage) rows.push([t('screens.itemTooltip.stat.versatile'), `${item.versatileDamage}${plus}`]);
     if (item.range) rows.push([t('screens.itemTooltip.stat.range'), t('screens.itemTooltip.ft', { a: item.range[0], b: item.range[1] })]);
