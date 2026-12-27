@@ -128,7 +128,6 @@
     "twoH": "2h",
     "oneHanded": "One-handed",
     "twoHanded": "Two-handed",
-    "twoHandedPremium": "Two-handed grip — the → value is what each enchantment actually strikes for, {pct}% over a one-hand roll.",
     "versatileHands": "Versatile ({dice} two-handed)",
     "acShield": "+{n} AC shield",
     "robeNoAc": "robe · no AC",
@@ -145,12 +144,6 @@
     "armorKind": "{cat} armor",
     "consumableKind": "{effect} consumable",
     "accessoryKind": "{slot} · accessory",
-    "enhanceWeapon": "+{n} to attack and damage rolls",
-    "enhanceArmor": "+{n} Armor Class",
-    "relevance": {
-      "weaponOnly": "Your spells don't use the dimmed bonuses.",
-      "spellOnly": "The dimmed bonuses only help spells."
-    },
     "category": {
       "light": "Light",
       "medium": "Medium",

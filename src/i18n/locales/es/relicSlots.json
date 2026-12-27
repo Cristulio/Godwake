@@ -1,38 +1,29 @@
 {
   "vampire": {
-    "name": "Vampiro",
-    "blurb": "Tus golpes con arma te curan."
+    "name": "Vampiro"
   },
   "aegis": {
-    "name": "Égida",
-    "blurb": "PG temporales al inicio de cada pelea."
+    "name": "Égida"
   },
   "precision": {
-    "name": "Precisión",
-    "blurb": "Un rango de crítico más amplio."
+    "name": "Precisión"
   },
   "rend": {
-    "name": "Desgarro",
-    "blurb": "Tus golpes con arma dejan sangrando al enemigo."
+    "name": "Desgarro"
   },
   "spellfocus": {
-    "name": "Foco arcano",
-    "blurb": "Una CD más alta para tus conjuros."
+    "name": "Foco arcano"
   },
   "cascade": {
-    "name": "Cascada",
-    "blurb": "Más daño después de tu primer ataque de cada turno."
+    "name": "Cascada"
   },
   "spellpower": {
-    "name": "Poder arcano",
-    "blurb": "Más daño con conjuros."
+    "name": "Poder arcano"
   },
   "signature": {
-    "name": "Sello",
-    "blurb": "Más daño con Furia, Marca del cazador y Ataque furtivo."
+    "name": "Sello"
   },
   "renewal": {
-    "name": "Renovación",
-    "blurb": "Tus golpes con arma te curan durante tus 3 turnos siguientes."
+    "name": "Renovación"
   }
 }

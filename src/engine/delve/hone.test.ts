@@ -118,6 +118,16 @@ describe('honeItem — raises the rolled enhancement the combat path reads', () 
 });
 
 describe('honeItem — caps', () => {
+  it('hones the worn weapon, not its twin in the bag, after a reload', () => {
+    const spare = rolledWeapon(1);
+    const worn = rolledWeapon(2);
+    const c = fighterWith({ mainHand: worn });
+    const reloaded = JSON.parse(JSON.stringify({ ...c, inventory: [spare, worn] })) as Character;
+    const honed = honeItem(reloaded, 'mainHand');
+    expect(honed.inventory.map(enhancementOf)).toEqual([1, 3]);
+    expect(honed.inventory[1]).toBe(honed.equipped.mainHand);
+  });
+
   it('never exceeds +2 over the rolled baseline (MAX_HONE_PER_ITEM)', () => {
     let char = fighterWith({ mainHand: rolledWeapon(1) });
     char = honeItem(char, 'mainHand'); // +2, honed 1

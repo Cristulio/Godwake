@@ -104,9 +104,9 @@ describe('gear prose', () => {
   const all = [
     ...lines.flatMap(([, , en]) => en),
     ...listItems().flatMap((i) => [i.name, i.description ?? '']),
-    ...GEAR_SETS.flatMap((s) => [s.name, s.flavor]),
+    ...GEAR_SETS.map((s) => s.name),
     ...LEGENDARIES.flatMap((l) => [l.name, l.flavor]),
-    ...RELIC_SLOTS.flatMap((s) => [RELIC_SLOT_META[s].name, RELIC_SLOT_META[s].blurb]),
+    ...RELIC_SLOTS.map((s) => RELIC_SLOT_META[s].name),
     ...strings(items),
     ...strings(setGear),
     ...strings(legendaries),
@@ -120,10 +120,7 @@ describe('gear prose', () => {
   });
 
   it('gives flavor one short sentence', () => {
-    const flavors = [
-      ...GEAR_SETS.flatMap((s) => [s.flavor, setGear[s.id].flavor]),
-      ...LEGENDARIES.flatMap((l) => [l.flavor, legendaries[l.id].flavor]),
-    ];
+    const flavors = LEGENDARIES.flatMap((l) => [l.flavor, legendaries[l.id].flavor]);
     expect(flavors.filter((f) => f.length > 90 || f.split('.').length > 2)).toEqual([]);
   });
 });

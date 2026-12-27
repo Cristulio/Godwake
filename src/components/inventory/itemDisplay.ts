@@ -131,7 +131,7 @@ export function enhancementLine(item: Item, enhancement: number, classId?: Class
   if (enhancement <= 0) return null;
   switch (item.kind) {
     case 'weapon':
-      return classId && isFullCaster(classId)
+      return classId && (isFullCaster(classId) || classId === 'paladin')
         ? t('equip.enhanceWeaponCaster', { n: enhancement })
         : t('equip.enhanceWeapon', { n: enhancement });
     case 'armor':

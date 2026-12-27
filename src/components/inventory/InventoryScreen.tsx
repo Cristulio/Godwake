@@ -14,6 +14,7 @@ import { slotForItem, canDualWield, equipDenialReason, equippedInventoryIndices,
 import { martialArtsWeaponId, monkUnarmedDamageEdge } from '../../engine/combat/monk';
 import { currentRoom } from '../../engine/delve';
 import { equippedSetIds } from '../../engine/items';
+import { swingAffixMods } from '../../engine/items/affixMods';
 import type { Item, ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { sceneSpot } from '../delve/roomScene';
@@ -72,7 +73,7 @@ export function InventoryScreen() {
 
   const scene = delve ? chapterScene(currentRoom(delve)?.chapter ?? 1, 'vista') : 'souls';
   const spot = delve ? sceneSpot(scene) : { x: 182, y: 196 };
-  const crit = critRange(character)[0] ?? 20;
+  const crit = critRange(character, swingAffixMods(character, 'mainHand'))[0] ?? 20;
   const worn = equippedInventoryIndices(character);
   const pack = character.inventory.map((ref, idx) => ({ ref, idx, item: getItem(ref.itemId) })).filter(({ idx }) => !worn.has(idx));
   const hot = slotsFor(pointedAt);

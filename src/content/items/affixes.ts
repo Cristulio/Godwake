@@ -144,10 +144,9 @@ const PRISTINE: Affix = AffixSchema.parse({
 });
 
 // --- Caster-flavoured affixes -----------------------------------------------
-// The utility pair (ARCANE spell-DC / RUNIC slots) rides any of the wizard's
-// gear: simple weapons (staff/dagger), accessories, and robes (the body-slot
-// caster gear — `armor` kind, wizard-gated). Class-gated so a fighter never
-// rolls a spell-DC staff or sees a robe (off-class drops, Diablo-style).
+// The utility pair rides any of a caster's gear. ARCANE (spell DC) goes to the
+// full casters. RUNIC (slots) also goes to the paladin, whose slots pay for
+// Divine Smite; only one of his four spells asks for a save, so no ARCANE.
 //
 // The spell-OFFENSE trio (ARCHMAGE spell damage / LUCID spell attack /
 // SOULTHIRST spell vamp) gates harder: full casters only (wizard/druid/bard)
@@ -159,7 +158,7 @@ const ARCANE: Affix = AffixSchema.parse({
   namePart: { kind: 'prefix', word: 'Arcane' },
   effect: '+1 spell save DC',
   appliesTo: ['weapon', 'armor', 'accessory'],
-  classGate: ['wizard'],
+  classGate: [...FULL_CASTER_CLASS_IDS],
   modifiers: { spellDcBonus: 1 },
 });
 
@@ -203,7 +202,7 @@ const RUNIC: Affix = AffixSchema.parse({
   namePart: { kind: 'prefix', word: 'Runic' },
   effect: '+1 to your level 1 spell slots after a rest',
   appliesTo: ['weapon', 'armor', 'accessory'],
-  classGate: ['wizard'],
+  classGate: [...FULL_CASTER_CLASS_IDS, 'paladin'],
   modifiers: { bonusSpellSlotsL1: 1 },
 });
 
@@ -248,7 +247,7 @@ const RELENTLESS: Affix = AffixSchema.parse({
 // --- Accessory affixes (rings / amulets / belts / boots / helms) ------------
 // Accessories are pure affix carriers, so these reuse the already-wired effect
 // channels (AC, crit, lifesteal, resist, temp HP, damage, attack) — no new
-// combat plumbing. Every class can roll them (no classGate).
+// combat plumbing. The ones that need a weapon attack skip the wizard.
 
 const WARDING: Affix = AffixSchema.parse({
   id: 'warding',
@@ -263,6 +262,7 @@ const LEECHING: Affix = AffixSchema.parse({
   namePart: { kind: 'prefix', word: 'Leeching' },
   effect: 'Heal 3% of your weapon damage',
   appliesTo: ['accessory'],
+  notFor: ['wizard'],
   modifiers: { lifestealPct: 3 },
 });
 
@@ -303,6 +303,7 @@ const SAVAGE: Affix = AffixSchema.parse({
   namePart: { kind: 'prefix', word: 'Savage' },
   effect: '+1 weapon damage',
   appliesTo: ['accessory'],
+  notFor: ['wizard'],
   modifiers: { damageBonus: 1 },
 });
 
@@ -311,6 +312,7 @@ const UNERRING: Affix = AffixSchema.parse({
   namePart: { kind: 'prefix', word: 'Unerring' },
   effect: '+1 to weapon attack rolls',
   appliesTo: ['accessory'],
+  notFor: ['wizard'],
   modifiers: { attackBonus: 1 },
 });
 

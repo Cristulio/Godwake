@@ -11,6 +11,7 @@ import {
 } from '../character/equip';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { playerAttack } from './attack';
+import { endTurn } from './turn';
 import { createDiceRoller } from '../dice';
 import { getMonster } from '../../content/monsters';
 import type { CombatState, CombatLogEntry, MonsterCombatant } from '../../types/combat';
@@ -616,5 +617,68 @@ describe('dual wield — Paired affix (off-hand-reward gear)', () => {
     // No off-hand follow at all → the affix pays nothing, no "off-hand" line.
     expect(offhandLine(r.state)).toBeUndefined();
     expect(r.state.log.some((l) => l.kind === 'damage' && l.text.includes('off-hand'))).toBe(false);
+  });
+});
+
+describe('dual wield: each weapon keeps its own affixes', () => {
+  const blade = (itemId: string, affix: string): ItemRef => ({
+    itemId,
+    rolled: { baseId: itemId, rarity: 'green', affixes: [affix], name: affix },
+  });
+  const holding = (main: ItemRef, off: ItemRef): Character => {
+    const c = makeSchooled('fighter', 'battle-master', 5, null, null);
+    return { ...c, inventory: [main, off], equipped: { mainHand: main, offHand: off, armor: null } };
+  };
+  /** The faces that crit, per hand, over many opening pairs. */
+  function critFaces(c: Character): { main: Set<number>; off: Set<number> } {
+    const faces = { main: new Set<number>(), off: new Set<number>() };
+    for (let seed = 1; seed <= 500; seed++) {
+      _resetMonsterInstanceCounter();
+      const roller = createDiceRoller(seed);
+      const naturals: number[] = [];
+      const spy = { ...roller, d20: (...a: Parameters<typeof roller.d20>) => {
+        const r = roller.d20(...a);
+        naturals.push(r.rolls[0]);
+        return r;
+      } };
+      const init = createCombat({ roller, character: c, monsters: [{ def: getMonster('goblin'), displayName: 'Goblin A' }] });
+      const target = monsterByName(init.state, 'Goblin A').id;
+      naturals.length = 0;
+      const r = playerAttack(
+        { roller: spy, character: init.character, state: toughen(init.state, target, 500) },
+        target,
+        c.equipped.mainHand!.itemId,
+      );
+      const off = offhandLine(r.state);
+      if (naturals.length !== 2 || !off) continue;
+      if (/CRITICAL HIT/.test(rollLines(r.state)[0].text)) faces.main.add(naturals[0]);
+      if (/CRITICAL HIT/.test(off.text)) faces.off.add(naturals[1]);
+    }
+    return faces;
+  }
+
+  it('Keen widens only the crits of the weapon that carries it', () => {
+    const offKeen = critFaces(holding({ itemId: 'shortsword' }, blade('dagger', 'keen')));
+    expect(offKeen.main).toEqual(new Set([20]));
+    expect(offKeen.off).toEqual(new Set([19, 20]));
+    const mainKeen = critFaces(holding(blade('shortsword', 'keen'), { itemId: 'dagger' }));
+    expect(mainKeen.main).toEqual(new Set([19, 20]));
+    expect(mainKeen.off).toEqual(new Set([20]));
+  });
+
+  it('Mending announces the healing that comes', () => {
+    const { state, character } = findOpeningPair(
+      () => holding(blade('shortsword', 'mending'), blade('dagger', 'mending')),
+      { mainHit: true, offHit: true },
+      { toughenTo: 500 },
+    );
+    const kindled = state.log.filter((l) => logLine('mendKindled').test(l.text));
+    expect(kindled.length).toBeGreaterThan(0);
+    for (const line of kindled) expect(line.text).toMatch(logLine('mendKindled', { n: 8 }));
+
+    const hurt = { ...character, hp: { ...character.hp, current: 1, max: 60 } };
+    const foesTurn = endTurn({ ...state, combatants: state.combatants }, hurt);
+    const back = endTurn(foesTurn.state, { ...foesTurn.character, hp: hurt.hp });
+    expect(back.character.hp.current).toBe(9);
   });
 });
