@@ -96,7 +96,7 @@ interface GameState {
   character: Character | null;
   delve: DelveState | null;
   lastLoot: LootSummary | null;
-  /** Per-shop set of bought stock keys, mirrored from delveStore (session-only). */
+  /** Per-shop set of bought stock keys, mirrored from delveStore. */
   purchasedShopKeys: Record<string, string[]>;
   combat: CombatState | null;
   taunt: {
@@ -1124,7 +1124,6 @@ export const useGameStore = create<GameState>()(
     {
       name: slotKey(0),
       storage: createJSONStorage(() => localStorage),
-      // Persist only the long-term snapshot; delve/combat are session-scoped.
       partialize: () => gatherSnapshot() as unknown as GameState,
       version: SAVE_VERSION,
       migrate: (persistedState, version) => {
