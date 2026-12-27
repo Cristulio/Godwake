@@ -93,3 +93,6 @@ Feel
 44. **Music is computed, never recorded.** 24 tracks built in a worker from one short theme. The first note doesn't wait for the whole track.
 45. **All tracks sit within 2 dB of each other,** and nothing peaks above -3 dBFS. Hits, misses and blocks carry over the music. `scripts/render-audio-preview.ts` renders the tracks and measures them.
 46. **A sound that can't be made is skipped.** It never holds up the ones behind it.
+47. **Fun and active play come before D&D rules, lore and class parity.** Choices have to matter: `scripts/sim-agency.ts` replays the same fights with a player who only attacks, with Auto, and with one who thinks.
+48. **Classes can be uneven.** Some are stronger, some harder, some peak late. Each one has to be interesting.
+49. **Players are expected to know the genre.** Tutorials are short and never repeat.

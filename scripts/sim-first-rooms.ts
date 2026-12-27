@@ -11,7 +11,7 @@
  *   LATER=1 npx tsx scripts/sim-first-rooms.ts   (the opening room of every later life)
  *   LIVES=2000 CLASSES=fighter npx tsx scripts/sim-first-rooms.ts
  */
-import { CLASSES, installSoul, liveLife, share, table, type LifeRecord, type Player } from './sim-live';
+import { CLASSES, installSoul, liveLife, share, table, type LifeRecord } from './sim-live';
 import type { ClassId } from '../src/schemas/ids';
 
 const LIVES = Number(process.env.LIVES ?? 4000);
@@ -22,7 +22,7 @@ const rows: (string | number)[][] = [];
 const byFoe = new Map<string, { n: number; lost: number }>();
 
 for (const classId of classes) {
-  for (const player of ['bot', 'careless'] as Player[]) {
+  for (const player of ['bot', 'careless'] as const) {
     const lives: LifeRecord[] = [];
     for (let i = 0; i < LIVES; i++) {
       installSoul({ classId });

@@ -79,7 +79,7 @@ import type { ItemRef } from '../src/schemas/item';
 import type { ClassId } from '../src/schemas/ids';
 
 export const CLASSES: ClassId[] = ['fighter', 'rogue', 'wizard', 'barbarian', 'ranger', 'druid', 'monk', 'bard', 'paladin'];
-export type Player = 'bot' | 'careless';
+export type Player = 'bot' | 'careless' | ((state: CombatState, character: Character) => { state: CombatState; character: Character });
 
 export interface FightRecord {
   chapter: number;
@@ -135,8 +135,16 @@ export interface LifeOptions {
   blessing?: (offer: string[], character: Character) => string | undefined;
   /** Runs once, right after the descent. */
   onStart?: () => void;
+  /** Sees every fight before it starts. */
+  onFight?: (setup: FightSetup) => void;
   /** Sees every monster turn: who acts, before and after. */
   onMonsterTurn?: (turn: MonsterTurn) => void;
+}
+
+export interface FightSetup {
+  hero: Character;
+  monsters: { defId: string; count: number; statMult?: number }[];
+  at: Parameters<typeof fight>[1];
 }
 
 export interface MonsterTurn {
@@ -163,7 +171,7 @@ const hero = (): Character => {
   if (!c) throw new Error('no character');
   return c;
 };
-const setHero = (c: Character) => useCharacterStore.getState().setCharacter(c);
+export const setHero = (c: Character) => useCharacterStore.getState().setCharacter(c);
 const hpPct = (c: Character) => c.hp.current / c.hp.max;
 
 // ─── The soul ────────────────────────────────────────────────────────────────
@@ -351,7 +359,9 @@ export function fight(
   let { state, character } = init;
   while (state.status === 'active' && state.round <= MAX_ROUNDS) {
     const r = isPlayerTurn(state)
-      ? opts.player === 'careless'
+      ? typeof opts.player === 'function'
+        ? opts.player(state, character)
+        : opts.player === 'careless'
         ? carelessTurn(state, character)
         : runAutoTurn(roller, state, character, opts.archetype)
       : monsterAttack({ roller, character, state }, state.turnOrder[state.currentTurnIndex]);
@@ -457,7 +467,9 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   const live = (): DelveState => useDelveStore.getState().delve!;
   const advance = () => store.advanceRoom();
   const battle = (monsters: { defId: string; count: number; statMult?: number }[], room: RoomSpec, kind: FightRecord['kind']) => {
-    const rec = fight(monsters, { chapter: room.chapter ?? 1, kind, room: rooms, ascension, twistId: room.twistId }, { player, archetype: opts.archetype, onMonsterTurn: opts.onMonsterTurn });
+    const at = { chapter: room.chapter ?? 1, kind, room: rooms, ascension, twistId: room.twistId };
+    opts.onFight?.({ hero: hero(), monsters, at });
+    const rec = fight(monsters, at, { player, archetype: opts.archetype, onMonsterTurn: opts.onMonsterTurn });
     fights.push(rec);
     if (!rec.won) dead = true;
     return rec.won;
