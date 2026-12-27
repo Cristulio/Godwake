@@ -17,7 +17,9 @@ import {
   TOTAL_CHAPTERS,
 } from '../engine/delve';
 import { isFeatureUnlocked } from '../engine/progression/unlocks';
-import { setActiveRoller } from '../engine/dice';
+import { createDiceRoller, setActiveRoller } from '../engine/dice';
+import { createCombat } from '../engine/combat';
+import { getMonster } from '../content/monsters';
 import type { RoomSpec } from '../types/delve';
 import { createCharacter, STANDARD_ARRAY } from '../engine/character/initialize';
 import { presetCreationInput } from '../engine/character/defaultCharacter';
@@ -889,54 +891,111 @@ describe('delveStore.acceptSpoils — mid-run chapter-unlock reveals', () => {
   });
 });
 
-describe('delveStore.acceptSpoils — Velnaris falls silent after his Ch11 death', () => {
-  function bossRooms(): RoomSpec[] {
-    return useDelveStore.getState().delve!.rooms.filter((r) => r.kind === 'boss');
-  }
-  function stageClear(room: RoomSpec) {
-    const idx = useDelveStore.getState().delve!.rooms.findIndex((r) => r.id === room.id);
-    setDelve({ currentRoomIdx: idx, currentRoomId: room.id });
-    useDelveStore.setState({ pendingSpoilsRoom: room });
+describe('delveStore.acceptSpoils — who speaks when a chapter falls', () => {
+  /** Clear chapter `n` in a run, and return who spoke in order: a beat id, or "speaker:chapter" for a repeating line. */
+  function spokenAfterClearing(n: number, fullChain = true): string[] {
+    useScreenStore.setState({ tutorialQueue: [], taunt: null, tauntQueue: [] });
+    const delve = createGodwakeDelve({ seed: 1, fullChain });
+    const room = delve.rooms.filter((r) => r.kind === 'boss')[n - 1];
+    useDelveStore.setState({
+      delve: { ...delve, currentRoomIdx: delve.rooms.indexOf(room), currentRoomId: room.id },
+      pendingSpoilsRoom: room,
+    });
+    useDelveStore.getState().acceptSpoils();
+    const { taunt, tauntQueue } = useScreenStore.getState();
+    return (taunt ? [taunt, ...tauntQueue] : []).map(
+      (t) => LORE_BEATS.find((b) => b.text === t.line)?.id ?? `${t.speaker}:${t.chapter}`,
+    );
   }
 
   beforeEach(() => {
-    setActiveRoller('irenicus-silence-seed');
+    setActiveRoller('chapter-voices-seed');
     seedRun({ quirks: [] });
-    // The full NG+ chain so the Throne-of-the Slain God bosses (Ch12-14) exist to clear.
-    useDelveStore.setState({ delve: createGodwakeDelve({ seed: 1, fullChain: true }) });
-    useMetaStore.setState({ seenTutorials: [], chaptersCleared: 0, hasReincarnated: true });
-    useScreenStore.setState({ tutorialQueue: [], taunt: null, tauntQueue: [] });
+    useMetaStore.setState({ seenTutorials: [], seenDialogueBeats: [], hasReincarnated: true });
   });
 
-  it('clearing Ch11 — his death — still fires a final Velnaris chapter-clear taunt', () => {
-    stageClear(bossRooms()[10]); // 11th boss = Chapter 11, Velnaris himself
-    useDelveStore.getState().acceptSpoils();
-
-    const taunt = useScreenStore.getState().taunt;
-    expect(taunt).not.toBeNull();
-    expect(taunt!.speaker).toBe('irenicus');
-    expect(taunt!.context).toBe('chapter-clear');
-    expect(taunt!.chapter).toBe(11);
+  it('plays a chapter beat the moment the chapter falls, once, and a repeating line ever after', () => {
+    expect(spokenAfterClearing(1)).toEqual(['lore-09-the-godwake']);
+    expect(spokenAfterClearing(1)).toEqual(['irenicus:1']);
   });
 
-  it('clearing a Throne chapter (Ch12-13) fires a Maevra whisper, never Velnaris', () => {
-    for (const bossIndex of [11, 12]) {
-      useScreenStore.setState({ taunt: null, tauntQueue: [] });
-      stageClear(bossRooms()[bossIndex]); // 12th/13th boss = Ch12/13
-      useDelveStore.getState().acceptSpoils();
-      const taunt = useScreenStore.getState().taunt;
-      expect(taunt).not.toBeNull();
-      expect(taunt!.speaker).toBe('melissan');
-      expect(taunt!.context).toBe('chapter-clear');
-      expect(taunt!.chapter).toBe(bossIndex + 1);
-    }
+  it('lets Velnaris comment first when the new beat is Inara\'s', () => {
+    expect(spokenAfterClearing(2)).toEqual(['irenicus:2', 'lore-34-he-is-packing']);
+    expect(spokenAfterClearing(2)).toEqual(['irenicus:2']);
   });
 
-  it('clearing Ch14 — Maevra’s own death — fires NO whisper (the Throne finale takes over)', () => {
+  it('has a line about the right chapter for every chapter Velnaris is alive for', () => {
+    useMetaStore.setState({ seenDialogueBeats: LORE_BEATS.map((b) => b.id) });
+    for (let c = 1; c <= 10; c++) expect(spokenAfterClearing(c)).toEqual([`irenicus:${c}`]);
+  });
+
+  it('names Velnaris as Chapter 10 falls, before you meet him', () => {
+    expect(spokenAfterClearing(9)).not.toHaveLength(0);
+    expect(useMetaStore.getState().knownNpcs).toEqual([]);
+    expect(spokenAfterClearing(10)).toEqual(['lore-11-his-name-is-irenicus', 'lore-12-the-hollow-they-made']);
+    expect(useMetaStore.getState().knownNpcs).toEqual(['irenicus']);
+  });
+
+  it('gives Velnaris the last word on a run that ends with him, and sends Maevra in when the road goes on', () => {
+    expect(spokenAfterClearing(11, false)).toEqual(['lore-26-end-what-the-cage-began']);
+    expect(spokenAfterClearing(11, false)).toEqual(['irenicus:11']);
+    expect(spokenAfterClearing(11)).toEqual(['irenicus:11', 'lore-43-the-other-sister']);
+    expect(spokenAfterClearing(11)).toEqual(['irenicus:11', 'melissan:11']);
+  });
+
+  it('never lets Velnaris speak past his own death, and nobody speaks over Maevra\'s', () => {
+    expect(spokenAfterClearing(12)).toEqual(['lore-28-child-of-bhaal', 'lore-44-one-brother-down']);
+    expect(spokenAfterClearing(12)).toEqual(['melissan:12']);
+    expect(spokenAfterClearing(13)).toEqual([
+      'lore-29-the-kind-womans-smile',
+      'lore-46-clever-girl',
+      'lore-30-choose-it-as-yourself',
+    ]);
+    expect(spokenAfterClearing(13)).toEqual(['melissan:13']);
+    expect(spokenAfterClearing(14)).toEqual([]);
+  });
+});
+
+describe('delveStore.acceptSpoils — Inara after the first fight of a run', () => {
+  function winFirstRoom() {
     useScreenStore.setState({ taunt: null, tauntQueue: [] });
-    stageClear(bossRooms()[13]); // 14th boss = Ch14, Maevra herself
+    const delve = createGodwakeDelve(1);
+    useDelveStore.setState({ delve, pendingSpoilsRoom: delve.rooms[0] });
     useDelveStore.getState().acceptSpoils();
-    expect(useScreenStore.getState().taunt).toBeNull();
+    return useScreenStore.getState().taunt!;
+  }
+
+  beforeEach(() => {
+    setActiveRoller('first-win-seed');
+    seedRun({ quirks: [] });
+    useMetaStore.setState({ delveCount: 1, seenDialogueBeats: [], hasReincarnated: true });
+  });
+
+  it('introduces herself before she ever makes small talk, and says her name the next run', () => {
+    expect(winFirstRoom()).toMatchObject({ speaker: 'imoen', context: 'story', line: LORE_BEATS.find((b) => b.id === 'lore-02-not-alone')!.text });
+    expect(winFirstRoom()).toMatchObject({ speaker: 'imoen', context: 'first-blood' });
+    expect(useMetaStore.getState().knownNpcs).toEqual([]);
+
+    useMetaStore.setState({ delveCount: 2 });
+    expect(winFirstRoom().context).toBe('story');
+    expect(useMetaStore.getState().knownNpcs).toEqual(['imoen']);
+  });
+});
+
+describe('delveStore.resolveRoomVictory — monsters called in mid-fight reach the bestiary', () => {
+  it('discovers a summoned monster once, and does not count the room\'s own monsters twice', () => {
+    setActiveRoller('summon-discovery-seed');
+    seedRun({ quirks: [] });
+    const room = createGodwakeDelve({ seed: 1, fullChain: true }).rooms.filter((r) => r.kind === 'boss')[11];
+    const inFight = ['yaga-shura', 'heart-ember'].map((id) => ({ def: getMonster(id), displayName: id }));
+    const { state } = createCombat({ roller: createDiceRoller('summon-discovery-seed'), character: char(), monsters: inFight });
+    useCombatStore.setState({ combat: state });
+    useMetaStore.setState({ discoveredMonsters: ['yaga-shura'], monsterEncounters: { 'yaga-shura': 1 } });
+
+    useDelveStore.getState().resolveRoomVictory(room);
+
+    expect(useMetaStore.getState().discoveredMonsters).toEqual(['yaga-shura', 'heart-ember']);
+    expect(useMetaStore.getState().monsterEncounters).toEqual({ 'yaga-shura': 1, 'heart-ember': 1 });
   });
 });
 
@@ -950,7 +1009,7 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
   });
 
   it('startDelve fires the soul-bond beat as the active dialogue, and HOLDS the first fight behind it', () => {
-    const beat1 = LORE_BEATS[0]; // lore-01-the-cage-held — "So. The cage held…"
+    const beat1 = LORE_BEATS.find((b) => b.id === 'lore-01-the-cage-held')!;
 
     useDelveStore.getState().startDelve(createGodwakeDelve(1));
 
@@ -990,40 +1049,7 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
     const taunt = useScreenStore.getState().taunt;
     expect(taunt).not.toBeNull();
     expect(taunt!.speaker).toBe('irenicus');
-    expect(taunt!.context).toBe('chapter-clear');
     expect(fightHeld()).toBe(false);
-  });
-
-  it('a reveal beat on descent flips ONLY its own NPC — Inara early, Velnaris held to Ch10', () => {
-    const idsBefore = (id: string) =>
-      LORE_BEATS.slice(0, LORE_BEATS.findIndex((b) => b.id === id)).map((b) => b.id);
-    const imoenReveal = LORE_BEATS.find((b) => b.reveals === 'imoen')!;
-    const irenicusReveal = LORE_BEATS.find((b) => b.reveals === 'irenicus')!;
-
-    // The descent that drips Inara's reveal: every earlier beat already seen, deep
-    // in delves, no chapter cleared. Her name flips; the antagonist stays "The Voice".
-    useMetaStore.setState({
-      delveCount: 999,
-      chaptersCleared: 0,
-      seenDialogueBeats: idsBefore(imoenReveal.id),
-      knownNpcs: [],
-    });
-    useDelveStore.getState().startDelve(createGodwakeDelve(1));
-    expect(useMetaStore.getState().seenDialogueBeats).toContain(imoenReveal.id);
-    expect(useMetaStore.getState().knownNpcs).toEqual(['imoen']);
-
-    // The descent that drips Velnaris's reveal needs Tor Maladin (Ch10) cleared.
-    // His name flips now — and only now; Inara was already known, independently.
-    useScreenStore.setState({ taunt: null, tauntQueue: [] });
-    useMetaStore.setState({
-      delveCount: 999,
-      chaptersCleared: 10,
-      seenDialogueBeats: idsBefore(irenicusReveal.id),
-      knownNpcs: ['imoen'],
-    });
-    useDelveStore.getState().startDelve(createGodwakeDelve(1));
-    expect(useMetaStore.getState().seenDialogueBeats).toContain(irenicusReveal.id);
-    expect(useMetaStore.getState().knownNpcs).toEqual(['imoen', 'irenicus']);
   });
 });
 

@@ -1,219 +1,105 @@
 import { describe, it, expect } from 'vitest';
-import { LORE_BEATS, nextLoreBeat, type LoreBeatMeta } from './loreBeats';
+import { LORE_BEATS, chapterBeats, nextLoreBeat, type LoreBeatMeta } from './loreBeats';
+import { BASE_GAME_CHAPTERS, TOTAL_CHAPTERS } from '../engine/delve/constants';
 
-function meta(over: Partial<LoreBeatMeta> = {}): LoreBeatMeta {
-  return {
-    delveCount: 0,
-    chaptersCleared: 0,
-    seenDialogueBeats: [],
-    knownNpcs: [],
-    ...over,
-  };
-}
+const meta = (over: Partial<LoreBeatMeta> = {}): LoreBeatMeta => ({
+  delveCount: 0,
+  chaptersCleared: 0,
+  seenDialogueBeats: [],
+  ...over,
+});
 
-/**
- * Walk the arc the way the descent trigger does: each step plays the next beat
- * and marks it seen. `maxedOut` lets a veteran see every gate satisfied.
- */
-function walk(m: LoreBeatMeta, steps = 100): string[] {
-  const seen = [...m.seenDialogueBeats];
-  const played: string[] = [];
-  for (let i = 0; i < steps; i++) {
-    const beat = nextLoreBeat({ ...m, seenDialogueBeats: seen });
-    if (!beat) break;
-    played.push(beat.id);
+/** Play one beat per run, as the store does, from run 1 up to `runs`. */
+function playRuns(moment: 'descent' | 'first-win', runs: number, chaptersCleared = 0) {
+  const seen: string[] = [];
+  const heard: Record<number, string> = {};
+  for (let delveCount = 1; delveCount <= runs; delveCount++) {
+    const beat = nextLoreBeat(moment, meta({ delveCount, chaptersCleared, seenDialogueBeats: seen }));
+    if (!beat) continue;
+    heard[delveCount] = beat.id;
     seen.push(beat.id);
   }
-  return played;
+  return heard;
 }
 
-describe('LORE_BEATS registry invariants', () => {
-  it('has a sane size and unique, stable ids', () => {
-    expect(LORE_BEATS.length).toBeGreaterThanOrEqual(28);
-    expect(LORE_BEATS.length).toBeLessThanOrEqual(36);
-    const ids = LORE_BEATS.map((b) => b.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it('every beat is short and non-empty', () => {
+describe('LORE_BEATS', () => {
+  it('has unique ids and short texts', () => {
+    expect(new Set(LORE_BEATS.map((b) => b.id)).size).toBe(LORE_BEATS.length);
     for (const b of LORE_BEATS) {
-      expect(b.text.trim().length).toBeGreaterThan(0);
-      expect(b.text.length).toBeLessThan(360);
+      expect(b.text.length, b.id).toBeGreaterThan(0);
+      expect(b.text.length, b.id).toBeLessThan(360);
     }
   });
 
-  it('reveals exactly one name per soul-bond NPC, Inara before Velnaris', () => {
+  it('gives every chapter beat a chapter, and no other beat one', () => {
+    for (const b of LORE_BEATS) expect(b.chapter !== undefined, b.id).toBe(b.moment === 'chapter');
+  });
+
+  it('has something to say when each chapter up to the last falls', () => {
+    for (let c = 1; c < TOTAL_CHAPTERS; c++) expect(chapterBeats(c, true, []), `chapter ${c}`).not.toHaveLength(0);
+  });
+
+  it('names Inara in her second whisper and Velnaris as Chapter 10 falls', () => {
     const reveals = LORE_BEATS.filter((b) => b.reveals);
-    const imoenIdx = LORE_BEATS.findIndex((b) => b.reveals === 'imoen');
-    const irenicusIdx = LORE_BEATS.findIndex((b) => b.reveals === 'irenicus');
-    expect(reveals.filter((b) => b.reveals === 'imoen')).toHaveLength(1);
-    expect(reveals.filter((b) => b.reveals === 'irenicus')).toHaveLength(1);
-    expect(imoenIdx).toBeGreaterThanOrEqual(0);
-    expect(irenicusIdx).toBeGreaterThan(imoenIdx);
+    expect(reveals.map((b) => [b.reveals, b.speaker, b.minDelves, b.chapter])).toEqual([
+      ['imoen', 'imoen', 2, undefined],
+      ['irenicus', 'imoen', undefined, BASE_GAME_CHAPTERS - 1],
+    ]);
+    expect(reveals[0].text).toContain('Inara');
+    expect(reveals[1].text).toContain('Velnaris');
   });
 
-  it('the Velnaris reveal lands just before the Ch11 confrontation (after clearing Ch10)', () => {
-    const reveal = LORE_BEATS.find((b) => b.reveals === 'irenicus')!;
-    // Withheld until Tor Maladin (Ch10) is cleared — one descent shy of the
-    // Chapter 11 fight where the boss puts a face to the name.
-    expect(reveal.minChapters).toBe(10);
-    // ...and Inara delivers it (his name learned through her, not from him).
-    expect(reveal.speaker).toBe('imoen');
-    // The reveal line actually states the name — that IS the reveal moment.
-    expect(reveal.text).toContain('Velnaris');
-  });
-
-  it('no beat before the Velnaris reveal states his name', () => {
-    const irenicusIdx = LORE_BEATS.findIndex((b) => b.reveals === 'irenicus');
-    for (let i = 0; i < irenicusIdx; i++) {
-      expect(LORE_BEATS[i].text).not.toContain('Velnaris');
-    }
+  it('never says Velnaris or Maevra before the player can have met them', () => {
+    const early = LORE_BEATS.filter((b) => (b.chapter ?? b.minChapters ?? 0) < BASE_GAME_CHAPTERS - 1);
+    for (const b of early) expect(b.text, b.id).not.toMatch(/Velnaris|Maevra/);
   });
 });
 
-describe('nextLoreBeat — strict in-order, one at a time', () => {
-  it('returns null when no beat is eligible yet', () => {
-    expect(nextLoreBeat(meta())).toBeNull();
+describe('nextLoreBeat', () => {
+  it('is silent before the first run', () => {
+    expect(nextLoreBeat('descent', meta())).toBeNull();
+    expect(nextLoreBeat('first-win', meta())).toBeNull();
   });
 
-  it('returns the first unseen beat once eligible, and advances one at a time', () => {
-    const m = meta({ delveCount: 1 });
-    const first = nextLoreBeat(m);
-    expect(first?.id).toBe(LORE_BEATS[0].id);
-    // Marking it seen yields the next eligible beat, not the same one.
-    const second = nextLoreBeat({ ...m, seenDialogueBeats: [first!.id] });
-    expect(second?.id).not.toBe(first?.id);
+  it('opens with Velnaris on the way down and Inara after the first fight, one beat a run', () => {
+    expect(playRuns('descent', 20)).toEqual({
+      1: 'lore-01-the-cage-held',
+      2: 'lore-03-he-took-the-strength',
+      4: 'lore-06-a-vein-of-god',
+      7: 'lore-07-the-repetition',
+      12: 'lore-31-three-hundred-years',
+      18: 'lore-32-plays-with-her-food',
+    });
+    expect(playRuns('first-win', 20)).toEqual({
+      1: 'lore-02-not-alone',
+      2: 'lore-05-imoen-names-herself',
+      4: 'lore-04-the-glass-cell',
+      8: 'lore-10-the-kid-is-still-in-there',
+      14: 'lore-33-too-much-pepper',
+      20: 'lore-13-dont-spend-it-all',
+    });
   });
 
-  it('does NOT leapfrog an unseen-but-ineligible predecessor', () => {
-    // Far enough into chapters that deep beats are eligible, but the early
-    // delve-gated beats are unseen and (delveCount 1) ineligible past beat 1.
-    const m = meta({ delveCount: 1, chaptersCleared: 4 });
-    const played = walk(m);
-    // Only the delveCount-1 beats can play; the moment an unseen beat needs
-    // more delves, the arc stops — later chapter-eligible beats do not jump it.
-    const firstBlocked = LORE_BEATS.find((b) => (b.minDelves ?? 0) > 1);
-    expect(played).not.toContain(firstBlocked!.id);
-    expect(played[0]).toBe(LORE_BEATS[0].id);
-  });
-});
-
-describe('nextLoreBeat — name reveal gating', () => {
-  it('does not surface the Velnaris reveal before Tor Maladin (Chapter 10) is cleared', () => {
-    // Maxed delves, nine chapters cleared: the arc advances deep into his machine
-    // but never reaches the pre-confrontation reveal beat.
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 9 }));
-    const irenicusReveal = LORE_BEATS.find((b) => b.reveals === 'irenicus')!;
-    expect(played).not.toContain(irenicusReveal.id);
+  it('tells you why the wheel put Velnaris back on the very next run, even if older beats are waiting', () => {
+    const m = meta({ delveCount: 5, chaptersCleared: BASE_GAME_CHAPTERS, seenDialogueBeats: ['lore-01-the-cage-held'] });
+    expect(nextLoreBeat('descent', m)?.id).toBe('lore-27-the-voice-is-gone');
   });
 
-  it('surfaces the Inara reveal early (delve-gated, no chapter clear needed)', () => {
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 0 }));
-    const imoenReveal = LORE_BEATS.find((b) => b.reveals === 'imoen')!;
-    expect(played).toContain(imoenReveal.id);
-  });
-
-  it('reveals Velnaris once the arc is walked into the endgame (Ch10+)', () => {
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 14 }));
-    const irenicusReveal = LORE_BEATS.find((b) => b.reveals === 'irenicus')!;
-    // The reveal is Inara-spoken, so it still surfaces past Velnaris's death.
-    expect(irenicusReveal.speaker).toBe('imoen');
-    expect(played).toContain(irenicusReveal.id);
-    // Past his chapter the dead antagonist is silent: only the surviving voice
-    // (Inara) plays, every beat of hers, in registry order.
-    expect(played).toEqual(
-      LORE_BEATS.filter((b) => b.speaker !== 'irenicus').map((b) => b.id),
-    );
+  it('strands nothing: every run beat still plays however fast the chapters fell', () => {
+    const heard = Object.values(playRuns('descent', 100, TOTAL_CHAPTERS));
+    expect(heard.sort()).toEqual(LORE_BEATS.filter((b) => b.moment === 'descent').map((b) => b.id).sort());
   });
 });
 
-describe('nextLoreBeat — the antagonist falls silent after his death (Ch12+)', () => {
-  it('plays no Velnaris beat once the soul has climbed past his chapter', () => {
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 12 }));
-    const irenicusBeats = played
-      .map((id) => LORE_BEATS.find((b) => b.id === id)!)
-      .filter((b) => b.speaker === 'irenicus');
-    expect(irenicusBeats).toHaveLength(0);
+describe('chapterBeats', () => {
+  it('plays a chapter once, in order', () => {
+    const ids = chapterBeats(9, true, []).map((b) => b.id);
+    expect(ids).toEqual(['lore-22-no-seam', 'lore-42-one-bag']);
+    expect(chapterBeats(9, true, ids)).toEqual([]);
   });
 
-  it('still lets Inara carry the Throne-of-the Slain God arc to its finale', () => {
-    // A veteran one chapter into the Throne with NONE of the arc seen still gets
-    // Inara's ToB beats — the silenced antagonist beats are skipped, not blocking.
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 14 }));
-    expect(played).toContain('lore-28-child-of-bhaal');
-    expect(played).toContain('lore-30-choose-it-as-yourself');
-  });
-
-  it('does NOT silence Velnaris through his own arc — clearing Ch11 is the boundary', () => {
-    // chaptersCleared === 11 is his death moment, where a final line is still his.
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 11 }));
-    const irenicusBeats = played
-      .map((id) => LORE_BEATS.find((b) => b.id === id)!)
-      .filter((b) => b.speaker === 'irenicus');
-    expect(irenicusBeats.length).toBeGreaterThan(0);
-    // His last arc beat (the Ch11 confrontation) still plays at the boundary.
-    expect(played).toContain('lore-26-end-what-the-cage-began');
-  });
-});
-
-describe('LORE_BEATS — the arc spans the whole chapter chain (1→14)', () => {
-  it('chapter gates are non-decreasing in registry order (strict in-order holds)', () => {
-    let prev = 0;
-    for (const b of LORE_BEATS) {
-      const gate = b.minChapters ?? 0;
-      expect(gate).toBeGreaterThanOrEqual(prev);
-      prev = gate;
-    }
-  });
-
-  it('every chapter band 1→14 has at least one beat gated to it (no narrative gaps)', () => {
-    const gates = new Set(LORE_BEATS.map((b) => b.minChapters ?? 0));
-    for (let c = 1; c <= 14; c++) {
-      expect(gates.has(c)).toBe(true);
-    }
-  });
-
-  it('the through-line reaches the finale (a beat gated to clearing Chapter 14)', () => {
-    const finale = LORE_BEATS.filter((b) => (b.minChapters ?? 0) === 14);
-    expect(finale.length).toBeGreaterThanOrEqual(1);
-    // It is the last beat in the arc — it hands off to the ending, nothing after.
-    const lastGate = LORE_BEATS[LORE_BEATS.length - 1].minChapters ?? 0;
-    expect(lastGate).toBe(14);
-  });
-
-  it('clearing the whole chain unfolds the full back half, one beat per descent', () => {
-    // A veteran who has cleared all 14 chapters walks every surviving beat, in
-    // order, one per call. Past Ch11 the dead antagonist is silent, so the walk
-    // is every Inara beat (his stranded beats are skipped, never blocking).
-    const played = walk(meta({ delveCount: 999, chaptersCleared: 14 }));
-    expect(played).toEqual(
-      LORE_BEATS.filter((b) => b.speaker !== 'irenicus').map((b) => b.id),
-    );
-    // A run that has only cleared Chapter 9 sees the Godwake bridge but never the
-    // Tor Maladin reveal or anything past it.
-    const mid = walk(meta({ delveCount: 999, chaptersCleared: 9 }));
-    expect(mid).toContain('lore-22-no-seam');
-    expect(mid).not.toContain('lore-24-the-vein-named');
-    expect(mid).not.toContain('lore-30-choose-it-as-yourself');
-  });
-});
-
-describe('nextLoreBeat — veterans get one beat per descent, never a wall', () => {
-  it('a maxed veteran is handed exactly one beat per call', () => {
-    const m = meta({ delveCount: 999, chaptersCleared: 14 });
-    const a = nextLoreBeat(m)!;
-    // Past Ch11 the head is the first SURVIVING beat — the dead antagonist's
-    // opening line (LORE_BEATS[0]) is silenced and skipped over.
-    const firstSurviving = LORE_BEATS.find((b) => b.speaker !== 'irenicus')!;
-    expect(a.id).toBe(firstSurviving.id);
-    // The selector itself never returns more than one; the trigger must mark
-    // seen to advance. Re-calling without marking returns the SAME head.
-    const again = nextLoreBeat(m)!;
-    expect(again.id).toBe(a.id);
-  });
-
-  it('once every beat is seen, returns null', () => {
-    const all = LORE_BEATS.map((b) => b.id);
-    expect(nextLoreBeat(meta({ delveCount: 999, chaptersCleared: 14, seenDialogueBeats: all }))).toBeNull();
+  it('keeps Maevra out of the way when the run ends with Velnaris', () => {
+    expect(chapterBeats(BASE_GAME_CHAPTERS, false, []).map((b) => b.speaker)).toEqual(['irenicus']);
+    expect(chapterBeats(BASE_GAME_CHAPTERS, true, []).map((b) => b.speaker)).toEqual(['irenicus', 'melissan']);
   });
 });

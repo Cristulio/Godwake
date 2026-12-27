@@ -279,7 +279,7 @@ describe('useScreenStore — basic CRUD', () => {
   });
 
   it('showTaunt sets the taunt; dismissTaunt clears', () => {
-    useScreenStore.getState().showTaunt('irenicus', 'descent');
+    useScreenStore.getState().showTaunt('irenicus', 'death');
     expect(useScreenStore.getState().taunt?.speaker).toBe('irenicus');
     useScreenStore.getState().dismissTaunt();
     expect(useScreenStore.getState().taunt).toBeNull();
