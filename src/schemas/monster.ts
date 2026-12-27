@@ -109,8 +109,8 @@ const MonsterSustainSchema = z.object({
   wardTempHp: z.number().int().positive().optional(),
   /** If true, fires at most once per encounter. */
   once: z.boolean().optional(),
-  /** Minimum rounds between casts. Default 2. */
-  cooldownRounds: z.number().int().positive().optional(),
+  /** Minimum rounds between casts. Default 2, which alternates with attacks; never less. */
+  cooldownRounds: z.number().int().min(2).optional(),
   telegraph: TelegraphSchema.optional(),
 });
 

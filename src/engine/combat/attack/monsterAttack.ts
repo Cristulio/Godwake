@@ -221,8 +221,7 @@ function applyPhaseTransitions(
 /**
  * boss-framework: begin charging a telegraphed special. No effect lands this
  * turn — the monster winds up, the charge is logged + flashed, and a pending
- * marker is parked on the instance to resolve on its next turn. Winding up is
- * full focus, so the caller ends the monster's turn here.
+ * marker is parked on the instance to resolve on its next turn.
  */
 function beginTelegraphCharge(
   state: CombatState,
@@ -299,7 +298,7 @@ function cancelChargeIfAny(state: CombatState, attackerId: string): CombatState 
  *
  * boss-framework: a turn now resolves `actionsPerTurn` actions in sequence
  * (default 1 — identical to before); HP-threshold phases are evaluated up front;
- * a telegraphed action spends the turn charging and resolves on the next.
+ * a telegraphed action charges this turn and resolves on the next.
  */
 export function monsterAttack(
   ctx: AttackContext,
@@ -461,24 +460,25 @@ export function monsterAttack(
     }
 
     // 2) Pick this slot's action. The first slot honors the telegraphed intent
-    //    the player saw; later slots (multi-action bosses) pick fresh.
+    //    the player saw; later slots (multi-action bosses) pick fresh, except
+    //    that a boss with a wound-up blow and a quick one swings the quick one.
+    const actions = effectiveMonsterActions(monsterDef, inst);
+    const blows = actions.filter((a) => a.kind === 'attack');
+    const quickBlow = blows.some((a) => a.telegraph) ? blows.find((a) => !a.telegraph) : undefined;
     const action =
       slot === 0
         ? resolveIntentAction(monsterDef, inst, result.state, result.character)
-        : pickMonsterAction(
-            effectiveMonsterActions(monsterDef, inst),
-            inst,
-            result.state,
-            result.character,
-          );
+        : quickBlow ?? pickMonsterAction(actions, inst, result.state, result.character);
 
-    // 3) A telegraphed action spends the whole turn CHARGING — it lands next
-    //    turn instead, giving the player a window to race / mitigate / cancel it.
+    // 3) A telegraphed action CHARGES this turn and lands on the next, giving the
+    //    player a window to race / mitigate / cancel it. Winding up a blow leaves
+    //    the other actions free for a quick one; anything else takes the whole turn.
     if (action.telegraph) {
       result = {
         state: beginTelegraphCharge(result.state, attackerId, inst.displayName, action),
         character: result.character,
       };
+      if (action.kind === 'attack' && quickBlow) continue;
       break;
     }
 

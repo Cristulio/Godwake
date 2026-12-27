@@ -313,7 +313,12 @@ export function resolveIntentAction(
     const found = actions.find(
       (a) => a.kind === intent.actionKind && a.name === intent.actionName,
     );
-    if (found) return found;
+    // Help announced for an ally that has since fallen would waste the turn.
+    const helpless =
+      found?.kind === 'sustain' &&
+      found.target === 'ally' &&
+      pickAllyTarget(state, instance.id, found) === undefined;
+    if (found && !helpless) return found;
   }
   return pickMonsterAction(actions, instance, state, character);
 }

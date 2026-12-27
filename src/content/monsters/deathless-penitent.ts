@@ -27,7 +27,7 @@ export const DEATHLESS_PENITENT: Monster = MonsterSchema.parse({
       name: 'Reknit',
       target: 'self',
       heal: '2d6',
-      cooldownRounds: 1,
+      cooldownRounds: 2,
     },
   ],
   flavorText:
