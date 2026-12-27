@@ -290,7 +290,9 @@ function ChoiceButton({ templateId, choice, character, goldScale, bossDefId, onP
     ? t(`delve.intel.${intelKey}.label`)
     : tc('events', templateId, `choice.${choice.id}.label`, choice.label);
   const hint = intelKey
-    ? t(`delve.intel.${intelKey}.hint`, { n: intelGird })
+    ? intelKey === 'findWeakSpot' && bossDefId
+      ? bossIntelBuffFor(bossDefId, 'weak-spot', character)?.description
+      : t(`delve.intel.${intelKey}.hint`, { n: intelGird })
     : choice.hint
       ? tc('events', templateId, `choice.${choice.id}.hint`, choice.hint)
       : null;

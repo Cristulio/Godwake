@@ -95,8 +95,7 @@
   },
   "intel": {
     "findWeakSpot": {
-      "label": "Look for a weak spot",
-      "hint": "Advantage on your first attack against the boss, or on your first save if you cast."
+      "label": "Look for a weak spot"
     },
     "study": {
       "label": "Study how it fights",

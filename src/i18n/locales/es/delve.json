@@ -95,8 +95,7 @@
   },
   "intel": {
     "findWeakSpot": {
-      "label": "Buscar un punto débil",
-      "hint": "Ventaja en tu primer ataque contra el jefe, o en tu primera salvación si lanzas hechizos."
+      "label": "Buscar un punto débil"
     },
     "study": {
       "label": "Estudiar cómo pelea",
