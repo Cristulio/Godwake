@@ -114,9 +114,8 @@ export function baseStatLine(item: Item): string {
       if (item.category === 'orb') return t('screens.itemDisplay.orbNoAc');
       return t('screens.itemDisplay.armorAc', { cat: categoryLabel(item.category), n: item.baseAC });
     case 'consumable':
-      return item.healDice
-        ? t('screens.itemDisplay.heal', { dice: item.healDice })
-        : consumableEffectLabel(item.effect);
+      if (item.description) return getLocalized('items', item.id, 'description', item.description);
+      return item.healDice ? t('screens.itemDisplay.heal', { dice: item.healDice }) : consumableEffectLabel(item.effect);
     case 'accessory':
       return slotLabel(item.accessorySlot);
   }

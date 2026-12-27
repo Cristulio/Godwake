@@ -177,6 +177,7 @@ export function CombatScreen({
   const frameRef = useRef<HTMLDivElement>(null);
   const [{ field, scale: bfScale }, setStage] = useState(() => stageSize(0));
   useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
     const el = frameRef.current;
     if (!el) return;
     const measure = () => setStage(stageSize(el.clientWidth));
@@ -755,7 +756,7 @@ export function CombatScreen({
         : null;
 
   return (
-    <div className="combat-screen animate-room-enter">
+    <div className="combat-screen animate-room-enter" data-title={roomTitle}>
       {screenFlash && (
         <div
           className="fixed inset-0 pointer-events-none z-30 animate-screen-flash"

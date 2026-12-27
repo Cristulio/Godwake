@@ -1102,7 +1102,7 @@ img, svg.pixel {
 .road-walked { stroke: #a8823e; stroke-width: 5; stroke-dasharray: 0.1 10; }
 .road-open { stroke: #ffc25a; stroke-width: 6; stroke-dasharray: 10 10; animation: road-go 900ms linear infinite; }
 @keyframes road-go { to { stroke-dashoffset: -20; } }
-.bm-node-anchor { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+.bm-node-anchor { position: absolute; scroll-margin: 44px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
 .bm-node { position: relative; display: grid; place-items: center; width: 62px; height: 62px; background: #1a110d; border: 3px solid var(--color-border-warm); box-shadow: 0 0 0 3px #000, 0 5px 0 3px #000; }
 .bm-node-boss { width: 78px; height: 78px; border-color: var(--color-accent-blood); }
 .bm-node-locked { border-color: var(--color-border-dim); }
@@ -1654,9 +1654,9 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 @media (max-width: 1023px) {
   .combat-screen { gap: 8px; }
   .combat-top { grid-template-columns: 1fr auto; padding: 4px 6px 14px; gap: 6px; }
-  .combat-top h1 { font-size: 16px; }
+  .combat-top h1 { position: absolute; clip-path: inset(50%); }
   .turn-order { display: none; }
-  .stage-btn { min-width: 32px; height: 28px; font-size: 14px; padding: 0 6px; }
+  .stage-btn { min-width: 34px; height: 34px; font-size: 14px; padding: 0 6px; }
   .combat-deck { grid-template-columns: 1fr; padding: 0 8px; }
   .combat-actions { order: -1; }
   .move-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -1790,7 +1790,10 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 .stage-btn-icon { display: inline-flex; align-items: center; gap: 5px; }
 .combat-twist { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 10px 2px 4px; font-size: 16px; color: #ffb09a; background: rgba(60, 10, 8, 0.8); border: 2px solid var(--color-accent-blood); }
 @media (min-width: 1024px) { [data-screen='delve']:has(.combat-screen) .corner { flex-direction: column; } }
-@media (max-width: 1023px) { .combat-screen { padding-top: 58px; } }
+@media (max-width: 1023px) {
+  .combat-screen { position: relative; padding-top: 58px; }
+  .combat-screen::before { content: attr(data-title); position: absolute; top: 0; left: 12px; right: 116px; height: 58px; display: flex; align-items: center; font-family: var(--font-display); font-size: 21px; line-height: 1.05; color: var(--color-accent-amber); }
+}
 
 /* --- Title --- */
 .title { position: relative; height: 100dvh; overflow: hidden; }
@@ -1925,9 +1928,9 @@ button.hero-tile:hover, button.hero-tile:focus-visible { border-color: var(--col
 .pack-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; min-height: 0; }
 .pack-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .slot-hot > .card { opacity: 1; border-color: #ffe2a8 !important; background: #46301f; }
-.spoils { display: flex; flex-wrap: wrap; gap: 12px 34px; padding: 6px 0 10px; }
+.spoils { display: flex; flex-wrap: wrap; gap: 12px 26px; padding: 6px 0 10px; }
 .gain { display: inline-flex; align-items: center; gap: 8px; }
-.gain b { font-family: var(--font-display); font-weight: 400; font-size: 42px; line-height: 1; color: #ffe2a8; }
+.gain b { font-family: var(--font-display); font-weight: 400; font-size: 36px; line-height: 1; color: #ffe2a8; }
 .gain small { font-size: 18px; color: var(--color-text-secondary); }
 .worn-now { margin-top: 8px; padding-top: 6px; border-top: 2px solid var(--color-border-dim); opacity: 0.85; }
 .path-tag { font-family: var(--font-display); font-size: 19px; line-height: 1; padding: 4px 9px; border: 2px solid currentColor; }
@@ -1965,6 +1968,7 @@ button.hero-tile:hover, button.hero-tile:focus-visible { border-color: var(--col
   .gain b { font-size: 32px; }
 }
 .toast { position: fixed; z-index: 60; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 8px 20px 8px 10px; text-align: left; background: #2a1c12; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 8px 24px #000; animation: bust-in 300ms ease-out both; transition: opacity 280ms; }
+@media (min-width: 1024px) { body:has(.split) .toast { bottom: auto; top: 146px; } }
 .toast-out { opacity: 0; }
 .toast span { display: flex; flex-direction: column; }
 .toast small { font-size: 16px; line-height: 1.2; color: var(--color-text-secondary); }
