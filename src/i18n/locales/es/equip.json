@@ -11,7 +11,7 @@
   "monkWeaponStillsKit": "Sin Ki, Lluvia de golpes ni posturas mientras la empuñas. Tus manos desnudas golpean por {die}+{edge}.",
   "fistsNotAnItem": "Tus puños no son un objeto.",
   "enhanceWeapon": "+{n} a las tiradas de ataque y al daño con armas",
-  "enhanceWeaponCaster": "+{n} a las tiradas de ataque con armas, al daño con armas y al de casi todos los conjuros",
+  "enhanceWeaponCaster": "+{n} a las tiradas de ataque con armas, al daño con armas y al daño con conjuros",
   "enhanceArmor": "+{n} a la CA",
   "affinity": "+1 de daño en manos de un {class}",
   "toHit": "+{n} para acertar",

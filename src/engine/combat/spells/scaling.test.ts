@@ -3,6 +3,7 @@ import { createCharacter } from '../../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from '../createCombat';
 import { castSpell } from './';
 import { getMonster } from '../../../content/monsters';
+import { listSpells } from '../../../content/spells';
 import type { Character } from '../../../types/character';
 import type { DiceExpression, RollAdvantage, RollResult } from '../../../types/dice';
 import type { DiceRoller } from '../../dice';
@@ -300,5 +301,51 @@ describe('spell scaling — weapon enhancement adds flat spell damage', () => {
     const normalHit = castDamage('void-ray', 9, 3, { roller: normalHitRoller(3) });
     expect(critArmed).toBe(critPlain + 3); // enhancement added once, even on a crit
     expect(critPlain - normalHit).toBe(30); // crit added a second 10d6 of 3s = +30
+  });
+
+  /** HP one cast takes off a goblin that is easy to hit and fails its save. */
+  function hpLost(spellId: string, weaponEnh: number, d20Roll = 10): number {
+    const roller = fixedRoller(3, d20Roll);
+    const base = caster(17, REF_CASTING_MOD);
+    const known = {
+      ...base,
+      resources: {
+        ...base.resources,
+        knownSpells: [spellId],
+        spellSlots: { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 5 },
+      },
+    };
+    const init = createCombat({ roller, character: equipWeapon(known, weaponEnh), monsters: [{ def: getMonster('goblin') }] });
+    const state = {
+      ...init.state,
+      combatants: init.state.combatants.map((m) =>
+        m.kind === 'monster'
+          ? { ...m, instance: { ...m.instance, ac: 5, hp: { current: 900, max: 900, temp: 0 } } }
+          : m,
+      ),
+    };
+    const targetId = state.combatants.find((m) => m.kind === 'monster')!.id;
+    const cast = castSpell({ roller, character: init.character, state, spellId, targetId });
+    const after = cast.state.combatants.find((m) => m.kind === 'monster');
+    return after?.kind === 'monster' ? 900 - after.instance.hp.current : 900;
+  }
+
+  it('every spell that deals damage counts the +N once', () => {
+    const wrong: string[] = [];
+    const checked: string[] = [];
+    for (const { id } of listSpells()) {
+      const plain = hpLost(id, 0);
+      // Buffs and binding spells deal nothing; Power Word Kill takes all of it.
+      if (plain === 0 || plain === 900) continue;
+      checked.push(id);
+      const extra = hpLost(id, 3) - plain;
+      if (extra !== 3) wrong.push(`${id} +${extra}`);
+    }
+    expect(checked).toEqual(expect.arrayContaining(['magic-missile', 'scorching-ray', 'thornlash', 'castigate', 'fireball']));
+    expect(wrong).toEqual([]);
+  });
+
+  it('a Scorching Ray that misses with every ray still deals nothing', () => {
+    expect(hpLost('scorching-ray', 3, 1)).toBe(0);
   });
 });
