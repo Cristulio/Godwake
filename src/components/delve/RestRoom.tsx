@@ -73,7 +73,7 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
       <ForkCard
         icon="rest"
         title={t('delve.rest.option.rest.title')}
-        text={t('delve.rest.option.rest.text', { n: heal })}
+        text={heal > 0 ? t('delve.rest.option.rest.text', { n: heal }) : t('delve.rest.option.rest.textUnhurt')}
         state={restChoice === 'rest' ? 'taken' : committed ? 'closed' : 'open'}
         onPick={handleRest}
         result={t('delve.rest.rested')}

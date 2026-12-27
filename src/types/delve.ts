@@ -172,6 +172,8 @@ export interface DelveState {
    * event again.
    */
   eventPick?: EventPick;
+  /** The blessings a shrine offered and the one taken, stamped with its room like `eventPick`. */
+  altar?: { roomId: string; options: string[]; chosen: string | null };
   /**
    * Items sold at the CURRENT shop this visit, most-recent last — the buyback
    * stack. A misclicked sale can be undone by rebuying at the same price it

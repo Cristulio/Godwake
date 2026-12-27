@@ -26,11 +26,13 @@ const PLAYER_KIND_STYLE: Record<string, string> = {
 export function CombatLog({ entries, caption, maxEntries = 80 }: CombatLogProps) {
   const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
+  // Not the length: the store caps the log, and from then on it stays the same.
+  const newest = entries.at(-1)?.id;
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [entries.length]);
+  }, [newest]);
 
   // Show only the last N entries — combat log doesn't need to be unbounded
   // and DOM-rendering 500+ log lines per delve is wasteful.
