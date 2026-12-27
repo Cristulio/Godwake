@@ -947,6 +947,7 @@ function resolveSingleAttack(
     attackerId,
     attackerDefId: attacker.instance.defId,
     weaponName: getLocalizedMonsterActionName(attacker.instance.defId, action.name),
+    actionName: action.name,
     attackBonus: effectiveAttackBonus,
     natural: toHit.rolls[0],
     total: toHit.total,

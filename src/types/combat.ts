@@ -211,7 +211,10 @@ export interface AttackEvent {
   attackerId?: string;
   /** Monster def id of the attacker, when the attacker is a monster. Lets the postmortem resolve the killer's codex entry directly. */
   attackerDefId?: string;
+  /** Shown in the player's language. */
   weaponName: string;
+  /** The monster action's English name: the key its texts and death counts use. */
+  actionName?: string;
   attackBonus: number;
   natural: number;
   total: number;
