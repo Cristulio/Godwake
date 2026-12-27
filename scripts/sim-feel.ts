@@ -454,8 +454,6 @@ function runOneDelve(
     } else if (room.kind === 'shop') {
       rec.shopSites += 1;
       if (diary) diary.push(`\n_(shop: ${room.title} — sim skips buying)_`);
-    } else if (room.kind === 'treasure') {
-      // no-op
     } else {
       const { fight, character: after } = runFight(roller, character, room, diary, room.chapter ?? 0);
       character = after;

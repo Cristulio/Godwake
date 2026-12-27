@@ -552,8 +552,6 @@ function liveOneLife(
       character = shop.character;
       localOwned.push(...shop.newLegendaries);
       newLegendaries.push(...shop.newLegendaries);
-    } else if (room.kind === 'treasure') {
-      character = { ...character, goldInPocket: character.goldInPocket + (room.goldReward ?? 0) };
     } else if (room.kind === 'event') {
       // sim skips events
     } else {
