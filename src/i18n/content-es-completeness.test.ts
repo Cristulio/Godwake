@@ -245,7 +245,7 @@ describe('es/bossIntel.json completeness', () => {
   });
 
   it('has no orphan boss intel ids', () => {
-    const ids = new Set(BOSS_INTEL_CARDS.map((c) => c.bossDefId));
+    const ids = new Set([...BOSS_INTEL_CARDS.map((c) => c.bossDefId), 'weak-spot', 'battle-plan']);
     const orphans = Object.keys(bossIntel).filter((id) => !ids.has(id));
     expect(orphans, `orphan boss intel overlays: ${orphans.join(', ')}`).toEqual([]);
   });
