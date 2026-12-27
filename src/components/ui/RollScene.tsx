@@ -33,7 +33,7 @@ export function RollScene({ title, natural, good, sum, verdict, glow, onDone }: 
         clearInterval(tick);
         setShown(natural);
         setStep('landed');
-        playSfx('ui_click');
+        playSfx('dice_settle');
       }, ms(900)),
       setTimeout(() => setStep('summed'), ms(1300)),
       setTimeout(() => {

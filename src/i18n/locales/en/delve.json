@@ -36,7 +36,8 @@
     "option": {
       "rest": {
         "title": "Rest",
-        "text": "Heal {n} HP and get your short-rest powers back."
+        "text": "Heal {n} HP and get your short-rest powers back.",
+        "textUnhurt": "You aren't hurt. You only get your short-rest powers back."
       },
       "hone": {
         "title": "Hone your gear",
@@ -65,7 +66,8 @@
     "fightHead": "Fight it",
     "fightBody": "A hard fight for XP, gold, better loot, and a chance at a legendary relic.",
     "goldHead": "Grab its gold and run",
-    "goldBody": "+{gold} gold. It hits you on the way out for {hp} HP."
+    "goldBody": "+{gold} gold. It hits you on the way out for {hp} HP.",
+    "goldBodyLow": "+{gold} gold. It hits you on the way out and leaves you at 1 HP."
   },
   "camp": {
     "forkIntro": "One night by the fire",
@@ -160,7 +162,6 @@
   },
   "screen": {
     "noDelve": "You aren't on the road right now.",
-    "preparing": "Loading",
     "bossPrefix": "Boss, ",
     "elitePrefix": "Elite, ",
     "round": "round {n}"

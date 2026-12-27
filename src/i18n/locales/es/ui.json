@@ -18,19 +18,16 @@
     "confirmNewTitle": "¿Empezar de cero?",
     "confirmNewBody": "Esto borra tu partida actual: todas las vidas, las reliquias y las mejoras de la Arboleda.",
     "confirmNewSoulFallback": "Una partida vieja",
-    "begin": "Borrar y empezar"
+    "begin": "Borrar y empezar",
+    "saveBetween": "Entre un cuerpo y el siguiente"
   },
   "common": {
     "cancel": "Cancelar",
-    "confirm": "Confirmar",
     "close": "Cerrar",
     "back": "Volver",
     "continue": "Continuar",
-    "save": "Guardar",
     "load": "Cargar",
-    "delete": "Borrar",
-    "yes": "Sí",
-    "no": "No"
+    "delete": "Borrar"
   },
   "settings": {
     "title": "Ajustes",
@@ -74,7 +71,6 @@
     "daysAgo": "hace {n} d",
     "mute": "Silenciar",
     "unmute": "Activar sonido",
-    "soundLabel": "Sonido",
     "seconds": "{n} s",
     "autosaveNote": "Se guarda sola después de cada cosa que haces.",
     "deleteCurrentConfirm": "¿Borrar tu partida actual? Se va con todo lo que hizo esta alma.",
@@ -88,7 +84,6 @@
     "castSpell": "Conjuros",
     "noSpellsPrepared": "Todavía no conoces ningún conjuro.",
     "cantripAtWill": "Gratis, siempre",
-    "spellSlotCost": "Espacio de nivel {level}",
     "hitsAll": "Todos los enemigos",
     "hitsOne": "Un enemigo",
     "selfOnly": "Tú"
@@ -97,8 +92,6 @@
     "renown": "de renombre",
     "ascension": "La Ascensión {n} sumó {pct}% de renombre",
     "wonTitle": "Lo lograste",
-    "lostTitle": "Te rendiste",
-    "lostText": "Te sientas en la oscuridad y te detienes. No tarda mucho. Los druidas te estarán esperando.",
     "rooms": "Salas superadas: {n}",
     "gold": "Oro ganado: {n}",
     "banes": "Tus maldiciones sumaron {pct}% de oro, XP y renombre",
@@ -217,7 +210,11 @@
     "reload": "Recargar",
     "copy": "Copiar el error y mi partida",
     "copied": "Copiado",
-    "deleteOffer": "¿Recargar no sirve? Borra la partida en curso",
-    "deleteAsk": "Esto borra la partida en curso. Las copias 1 y 2 se quedan."
+    "deleteOffer": "Borrar la partida en curso",
+    "deleteAsk": "Esto borra la partida en curso. Las copias 1 y 2 se quedan.",
+    "leaveOffer": "¿Recargar no sirve? Abandona esta incursión",
+    "leaveAsk": "La incursión termina aquí. Tu alma, tu renombre y todo lo que desbloqueaste se quedan.",
+    "leave": "Abandonar",
+    "delete": "Borrar"
   }
 }

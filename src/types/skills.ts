@@ -85,24 +85,3 @@ export const SKILL_ENABLED: Record<SkillName, boolean> = {
 export function isSkillEnabled(s: SkillName): boolean {
   return SKILL_ENABLED[s] === true;
 }
-
-export const SKILL_DESCRIPTIONS: Record<SkillName, string> = {
-  acrobatics: 'Keep your footing on broken ground and slick stone.',
-  'animal-handling': 'Calm or command beasts encountered in the deep.',
-  arcana: 'Read magical scripts, identify enchantments, and handle the Weft safely at shrines and in lore chambers.',
-  athletics: 'Force open bars and heavy doors, upend obstacles, and outlast whatever physical demand the road puts on your body.',
-  deception: 'Lie convincingly to wardens, cultists, and city guards.',
-  history: 'Recall lore at shrines and ancient sites.',
-  insight: 'Read the person in front of you — their real intent, their fear, the moment they fold.',
-  intimidation: 'Make someone decide that cooperation costs less than defiance.',
-  investigation: 'Find the thing that was meant to stay hidden — a spring-trap, a false bottom, a cache worked into the stonework.',
-  medicine: "Treat wounds on the road — yours or a stranger's — and read a living body's danger quickly.",
-  nature: 'Read the wilds — track game, name plants, feel a storm coming.',
-  perception: "Spot what others walk past — a hidden pack, a watching face, a cord that shouldn't be there.",
-  performance: 'Hold a crowd with song or story for coin or favour.',
-  persuasion: 'Talk a stranger into a kindness they did not plan to give.',
-  religion: 'Recognise divine signs at altars and shrines.',
-  'sleight-of-hand': 'Lift a purse, palm a coin, and take what is loose before a hand catches yours.',
-  stealth: 'Move without sound or silhouette past anyone who would rather you did not.',
-  survival: 'Read danger quickly — judge an animal, sort fouled food from good, assess how long something has left.',
-};

@@ -385,17 +385,12 @@
   "screen": {
     "encounter": "Encounter",
     "round": "Round {n}",
-    "slowDown": "Slow down",
     "speedLocked": "The Druid Grove in town can teach you this speed.",
     "speedSet": "Play at {n}×",
-    "speedUp": "Speed up",
     "autoOn": "Take back control",
     "autoOff": "Let the hero fight alone",
     "auto": "AUTO",
     "abandon": "Abandon",
-    "dicePool": "Dice Pool",
-    "awaitingRoll": "awaiting roll",
-    "yourSwing": "Your Swing",
     "victory": "Victory",
     "fallen": "You have fallen",
     "continueDeeper": "Continue",
@@ -404,10 +399,8 @@
     "selectTarget": "Pick a target",
     "paralyzedBanner": "You can't move. Attacks against you have advantage.",
     "autoEndNotice": "Nothing left to do. Ending your turn.",
-    "abandonTitle": "Abandon the delve?",
     "abandonBody": "You go home alive. This run's gold and gear stay down here.",
-    "stay": "Stay",
-    "abandonConfirm": "Abandon"
+    "stay": "Stay"
   },
   "order": {
     "label": "Turn order",
@@ -428,9 +421,7 @@
   },
   "itemPicker": {
     "title": "Use an item",
-    "empty": "Nothing to use in your pack.",
-    "bonusAction": "Bonus action",
-    "action": "Action"
+    "empty": "Nothing to use in your pack."
   },
   "intent": {
     "attack": "Attacks for {dmg} damage.",
@@ -455,14 +446,12 @@
       "default": "cursed"
     }
   },
-  "slain": "Slain",
   "quarryMarked": "Marked. Your hits on it do extra damage.",
   "dice": {
     "crit": "CRIT!",
     "hit": "HIT",
     "miss": "MISS",
     "graze": "GRAZE",
-    "rolling": "rolling...",
     "vsAc": "vs AC {ac}"
   },
   "float": {
@@ -481,7 +470,7 @@
     "attack": "Press Attack.",
     "castFirst": "Open your spells and cast Burning Hands. It hits both of them.",
     "target": "Now pick who gets it.",
-    "abilities": "Your class has moves of its own. They live here, and pointing at one tells you what it does.",
+    "abilities": "Your class has moves of its own, and they live here. Point at one to see what it does. On a phone, hold it.",
     "gotIt": "Got it",
     "skip": "Skip the tutorial",
     "tutorialLabel": "Combat tutorial"

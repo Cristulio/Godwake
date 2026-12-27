@@ -8,6 +8,13 @@ import { useT } from '../../i18n/useT';
 import { getLocalizedMonsterActionName } from '../../i18n';
 
 
+const WEAPON_ICON: Record<string, string> = { bludgeoning: 'warhammer', piercing: 'dagger', slashing: 'longsword' };
+
+function attackIcon({ name, damageType }: { name: string; damageType: string }): string {
+  if (hasIcon(damageType)) return damageType;
+  return /\b(bite|claws?|maw|talons?)\b/i.test(name) ? 'claws' : WEAPON_ICON[damageType];
+}
+
 export function MonsterEntry({ monster }: { monster: Monster }) {
   const { t, tc } = useT();
   const met = useGameStore((s) => s.monsterEncounters[monster.id] ?? 0);
@@ -29,7 +36,7 @@ export function MonsterEntry({ monster }: { monster: Monster }) {
     switch (a.kind) {
       case 'attack':
         return {
-          icon: hasIcon(a.damageType) ? a.damageType : 'attack',
+          icon: attackIcon(a),
           text: t('screens.monsterDetail.attack', { bonus: formatModifier(a.attackBonus), damage: a.damage, type: localizedDamageType(a.damageType) }),
         };
       case 'paralyze':

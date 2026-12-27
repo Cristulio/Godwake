@@ -1245,11 +1245,15 @@ describe('delveStore.resolveRoomVictory: a fight started by an event', () => {
       purse: char().goldInPocket - purse,
       heroXp: char().xp,
       ledger: delve!.goldEarned,
+      renown: lastLoot!.renown,
+      killed: delve!.mobsKilled,
     };
   }
 
-  it('pays the gold and XP of a normal fight of the chapter, with the same multipliers', () => {
+  it('pays, drops and counts like a normal fight of the chapter', () => {
     const normal = win(NORMAL);
+    expect(normal.killed).toBe(MOBS.length);
+    expect(normal.renown).toBeGreaterThan(0);
     expect(normal.gold).toBeGreaterThan(0);
     expect(normal.xp).toBeGreaterThan(0);
     expect(win(EVENT)).toEqual(normal);

@@ -14,6 +14,7 @@ export function EliteRoom({ room }: { room: RoomSpec }) {
   // Keep both numbers in sync with delveStore's 'gold' branch in pickEliteChoice.
   const bounty = Math.round((room.goldReward ?? 0) * 0.5);
   const blow = character ? Math.max(1, Math.round(character.hp.max * 0.3)) : 0;
+  const nearlyDead = character ? character.hp.current <= blow : false;
   const foes = (room.monsters ?? []).flatMap((m) => Array.from({ length: m.count }, () => m.defId)).slice(0, 3);
 
   return (
@@ -27,7 +28,7 @@ export function EliteRoom({ room }: { room: RoomSpec }) {
     >
       <h2 className="section-title">{t('delve.elite.title')}</h2>
       <ForkCard icon="combat" title={t('delve.elite.fightHead')} text={t('delve.elite.fightBody')} state="open" onPick={() => pickEliteChoice('fight')} />
-      <ForkCard icon="gold" title={t('delve.elite.goldHead')} text={t('delve.elite.goldBody', { gold: bounty, hp: blow })} state="open" onPick={() => pickEliteChoice('gold')} />
+      <ForkCard icon="gold" title={t('delve.elite.goldHead')} text={nearlyDead ? t('delve.elite.goldBodyLow', { gold: bounty }) : t('delve.elite.goldBody', { gold: bounty, hp: blow })} state="open" onPick={() => pickEliteChoice('gold')} />
     </RoomStage>
   );
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
@@ -11,6 +11,7 @@ import { getSetPiece, setForPiece } from '../../content/sets';
 import { hasPendingLevelUp } from '../../engine/character/leveling';
 import { canEquip, equippedRefsForItemSlot, slotForItem } from '../../engine/character/equip';
 import { currentRoom } from '../../engine/delve';
+import { playSfx } from '../../engine/audio';
 import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { roomScene, sceneSpot } from '../delve/roomScene';
@@ -28,6 +29,9 @@ export function SpoilsScreen() {
   const delve = useGameStore((s) => s.delve);
   const acceptSpoils = useGameStore((s) => s.acceptSpoils);
   const goToInventory = useGameStore((s) => s.goToInventory);
+  useEffect(() => {
+    if (loot && (loot.items.length > 0 || loot.bankedLegendaryId || loot.foundSetPieceId)) playSfx('loot');
+  }, [loot]);
   if (!loot || !character) return null;
 
   const room = delve ? currentRoom(delve) : null;

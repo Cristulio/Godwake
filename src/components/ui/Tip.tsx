@@ -14,7 +14,7 @@ interface TipProps {
   /**
    * `chip`: the children are plain text or a picture, and a tap opens the note.
    * `wrap`: the children are already a control, so on touch you hold to read it
-   * and a plain tap still does what the control does.
+   * and a plain tap still does what the control does. Using the control closes the note.
    */
   mode?: 'chip' | 'wrap';
 }
@@ -83,7 +83,10 @@ export function Tip({ content, children, className = '', label, mode = 'chip' }:
         if (touching.current) e.preventDefault();
       }}
       onClickCapture={(e) => {
-        if (!held.current) return;
+        if (!held.current) {
+          if (mode === 'wrap') close();
+          return;
+        }
         held.current = false;
         e.preventDefault();
         e.stopPropagation();

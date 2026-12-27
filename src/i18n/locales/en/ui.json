@@ -18,19 +18,16 @@
     "confirmNewTitle": "Start over?",
     "confirmNewBody": "This erases your current game: every life, relic and Grove upgrade.",
     "confirmNewSoulFallback": "An old save",
-    "begin": "Erase and start"
+    "begin": "Erase and start",
+    "saveBetween": "Between one body and the next"
   },
   "common": {
     "cancel": "Cancel",
-    "confirm": "Confirm",
     "close": "Close",
     "back": "Back",
     "continue": "Continue",
-    "save": "Save",
     "load": "Load",
-    "delete": "Delete",
-    "yes": "Yes",
-    "no": "No"
+    "delete": "Delete"
   },
   "settings": {
     "title": "Settings",
@@ -74,7 +71,6 @@
     "daysAgo": "{n} d ago",
     "mute": "Mute",
     "unmute": "Unmute",
-    "soundLabel": "Sound",
     "seconds": "{n} s",
     "autosaveNote": "Saved by itself after everything you do.",
     "deleteCurrentConfirm": "Delete your current game? Everything this soul has done goes with it.",
@@ -88,7 +84,6 @@
     "castSpell": "Spells",
     "noSpellsPrepared": "You don't know any spells yet.",
     "cantripAtWill": "Free, always",
-    "spellSlotCost": "Level {level} slot",
     "hitsAll": "All enemies",
     "hitsOne": "One enemy",
     "selfOnly": "You"
@@ -97,8 +92,6 @@
     "renown": "renown",
     "ascension": "Ascension {n} added {pct}% renown",
     "wonTitle": "You made it",
-    "lostTitle": "You gave up",
-    "lostText": "You sit down in the dark and stop. It doesn't take long. The druids will be waiting.",
     "rooms": "Rooms cleared: {n}",
     "gold": "Gold earned: {n}",
     "banes": "Your banes added {pct}% to gold, XP and renown",
@@ -217,7 +210,11 @@
     "reload": "Reload",
     "copy": "Copy the error and my save",
     "copied": "Copied",
-    "deleteOffer": "Reloading doesn't help? Delete the game in progress",
-    "deleteAsk": "This deletes the game in progress. Copies 1 and 2 stay."
+    "deleteOffer": "Delete the game in progress",
+    "deleteAsk": "This deletes the game in progress. Copies 1 and 2 stay.",
+    "leaveOffer": "Reloading doesn't help? Leave this run",
+    "leaveAsk": "This run ends here. Your soul, your renown and everything you unlocked stay.",
+    "leave": "Leave the run",
+    "delete": "Delete"
   }
 }

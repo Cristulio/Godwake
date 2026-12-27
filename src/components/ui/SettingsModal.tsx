@@ -8,6 +8,7 @@ import { Modal } from './Modal';
 import { Tabs } from './Tabs';
 import { maxUnlockedSpeed } from '../../content/upgrades';
 import { useT } from '../../i18n/useT';
+import { saveLine } from '../title/saveLine';
 import { LOCALES } from '../../i18n';
 
 type Section = 'audio' | 'gameplay' | 'language' | 'save';
@@ -205,7 +206,7 @@ function SaveSection() {
             <div>
               <h3 className="card-title">{own ? t('ui.settings.autosaveTag') : t('ui.settings.slot', { n: id })}</h3>
               <p className="card-text">
-                {meta ? t('ui.title.saveSummary', { name: meta.characterName, level: meta.characterLevel }) : t('ui.settings.empty')}
+                {meta ? saveLine(meta, t) : t('ui.settings.empty')}
                 {meta && meta.chapterCleared > 0 && `. ${t('ui.settings.chapterCleared', { n: meta.chapterCleared })}`}
               </p>
               <p className="card-note">

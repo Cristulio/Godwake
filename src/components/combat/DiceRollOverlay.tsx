@@ -38,7 +38,8 @@ export function DiceRollOverlay({ rolls, onSettle, onDismiss }: DiceRollOverlayP
       const struck = rolls.some((r) => r.hit || r.graze);
       if (rolls.some((r) => r.crit)) playSfx('crit_hit');
       else if (struck) playSfx(byMonster ? 'player_hurt' : 'hit_thud');
-      else playSfx('miss_whiff');
+      // A miss that would have hit bare skin met a shield or a plate.
+      else playSfx(rolls.some((r) => r.total >= 10) ? 'block' : 'miss_whiff');
       callbacks.current.onSettle();
     }, ms(DIE_SETTLE_MS));
     const done = setTimeout(() => callbacks.current.onDismiss(), ms(DIE_SETTLE_MS + 900));
@@ -69,7 +70,7 @@ export function DiceRollOverlay({ rolls, onSettle, onDismiss }: DiceRollOverlayP
         {rolls.map((r) => {
           const v = verdict(r);
           return (
-            <div key={r.id} className="flex flex-col items-center">
+            <div key={r.id} className={`dice-roll ${rolls.length === 1 ? 'dice-roll-single' : ''}`}>
               <D20Die natural={settled ? r.natural : tumble} spinning={!settled} glow={settled && r.crit} dim={settled && !r.hit && !r.graze} />
               <div className="h-14 text-center">
                 {settled && (

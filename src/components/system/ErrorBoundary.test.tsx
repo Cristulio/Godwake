@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
+import { useDelveStore } from '../../stores/delveStore';
+import { useGameStore } from '../../stores/gameStore';
+import { presetCreationInput } from '../../engine/character/defaultCharacter';
+import { createGodwakeDelve } from '../../engine/delve';
 
 const originalLocation = window.location;
 
@@ -107,6 +111,28 @@ describe('ErrorBoundary — stale-chunk auto-recovery', () => {
     expect(localStorage.getItem('godwake-save-slot-1')).toBe('x');
     expect(localStorage.getItem('godwake-eternal')).toBe('x');
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a run that breaks on every reload and keeps the hero', () => {
+    const reload = stubReload();
+    const game = useGameStore.getState();
+    game.startNewGame('crash');
+    game.commitCharacterCreation(presetCreationInput('fighter'));
+    useDelveStore.setState({ delve: createGodwakeDelve({ seed: 1 }) });
+    const { getByText, queryByText } = render(
+      <ErrorBoundary>
+        <Boom error={new Error('broken room')} />
+      </ErrorBoundary>,
+    );
+    fireEvent.click(getByText(/leave this run/i));
+    expect(useGameStore.getState().delve).not.toBeNull();
+    fireEvent.click(getByText('Leave the run'));
+    const saved = JSON.parse(localStorage.getItem('godwake-save-slot-0')!).state;
+    expect(saved.delve).toBeNull();
+    expect(saved.screen).toBe('hub');
+    expect(saved.character.classId).toBe('fighter');
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(queryByText(/leave this run/i)).toBeNull();
   });
 
   it('renders children untouched when nothing throws', () => {

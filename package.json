@@ -17,7 +17,6 @@
     "@fontsource/alegreya": "^6.0.0",
     "@fontsource/alegreya-sans": "^6.0.0",
     "@fontsource/jersey-20": "^6.0.0",
-    "pixi.js": "^8.18.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "zod": "^4.4.3",
