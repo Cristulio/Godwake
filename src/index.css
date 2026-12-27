@@ -239,13 +239,12 @@ img, svg.pixel {
 }
 .animate-pulse-glow { animation: godwake-pulse-glow 1.4s ease-in-out infinite; }
 
-@keyframes godwake-d20-tumble {
-  0% { transform: rotate(-25deg) scale(1.1); }
-  35% { transform: rotate(120deg) scale(1.15); }
-  70% { transform: rotate(280deg) scale(1.05); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-.animate-d20-tumble { animation: godwake-d20-tumble 320ms cubic-bezier(0.3, 0.6, 0.4, 1) forwards; }
+.die { width: 88px; height: 88px; display: grid; place-items: center; padding-bottom: 5px; font-family: var(--font-display); font-size: 30px; line-height: 1; color: #fff; text-shadow: 0 2px 0 #1a0808, 2px 0 0 #1a0808, -2px 0 0 #1a0808, 0 -2px 0 #1a0808; background: url("./assets/ui/d20.png") -440px 0 / 528px 264px no-repeat; image-rendering: pixelated; }
+.die-glow { background-position-y: -88px; filter: drop-shadow(0 0 12px rgba(255, 180, 70, 0.9)); }
+.die-dim { background-position-y: -176px; }
+.die-spin { animation: die-roll 0.4s steps(5) infinite, die-hop 0.45s ease-out infinite alternate; }
+@keyframes die-roll { from { background-position-x: 0; } to { background-position-x: -440px; } }
+@keyframes die-hop { from { transform: translateY(4px); } to { transform: translateY(-10px); } }
 
 @keyframes godwake-idle-breath {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -1543,13 +1542,15 @@ img, svg.pixel {
 .turn-face-hero { border-color: var(--color-accent-gold); }
 .turn-face-active { opacity: 1; transform: translateY(6px) scale(1.18); border-color: #ffe0a0; box-shadow: 0 0 14px rgba(255, 190, 90, 0.75); z-index: 1; }
 .dice-overlay { position: absolute; z-index: 24; top: 66px; left: 0; right: 0; margin: 0 auto; width: fit-content; pointer-events: none; padding: 8px 18px 0; background: radial-gradient(ellipse, rgba(6, 3, 2, 0.82) 30%, rgba(6, 3, 2, 0) 72%); }
-.d20-glow { filter: drop-shadow(0 0 12px rgba(255, 180, 70, 0.9)); }
 .combat-prompt { position: absolute; z-index: 24; top: 74px; left: 50%; transform: translateX(-50%); padding: 4px 16px; font-size: 19px; font-weight: 700; color: var(--color-accent-amber); background: rgba(10, 6, 4, 0.82); border: 2px solid var(--color-border-warm); white-space: nowrap; }
 .combat-verdict { position: absolute; inset: 0; z-index: 28; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 45%, rgba(6, 3, 2, 0.8), rgba(6, 3, 2, 0.25) 75%); text-shadow: 0 3px 0 #000; }
 
 .combat-deck { width: 100%; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(270px, 1fr) minmax(320px, 1.5fr) minmax(250px, 1.1fr); gap: 10px; padding: 4px 0 0; }
 .combat-hud, .combat-log { background: linear-gradient(180deg, var(--color-bg-panel), var(--color-bg-elevated)); border: 2px solid var(--color-border-warm); padding: 8px 10px; font-size: 16px; }
 .combat-hud { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px 18px; overflow-y: auto; }
+.fx-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.fx-patch { position: absolute; filter: url(#board-pixels); }
+.fx-plain { filter: none; }
 .log-caption { margin-bottom: 6px; padding-bottom: 6px; font-family: var(--font-narrative); font-style: italic; font-size: 17px; line-height: 1.3; color: var(--color-text-secondary); border-bottom: 2px solid var(--color-border-dim); }
 .combat-log { height: 100%; min-height: 0; overflow-y: auto; }
 .combat-actions { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -1616,6 +1617,12 @@ img, svg.pixel {
 @keyframes coach-ring { 50% { box-shadow: 0 0 40px rgba(var(--glow), 0.85), inset 0 0 26px rgba(var(--glow), 0.45); } }
 .coach-note { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: auto; width: max-content; max-width: min(400px, 92vw); padding: 16px 22px; text-align: center; font-size: 20px; line-height: 1.35; background: #1d130e; border: 2px solid rgb(var(--glow)); box-shadow: 0 0 0 2px #000, 0 14px 34px rgba(0, 0, 0, 0.8); }
 .coach-buttons { display: flex; justify-content: center; margin-top: 12px; }
+
+/* --- When the game crashes --- */
+.crash { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; max-width: 760px; margin: 0 auto; padding: 24px; font-size: 20px; text-align: center; }
+.crash-title { font-family: var(--font-display); font-size: 52px; line-height: 1; color: #ffd890; }
+.crash-details { width: 100%; max-height: 190px; overflow: auto; padding: 12px 16px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; color: var(--color-text-secondary); background: #120b08; border: 2px solid var(--color-border-warm); }
+.crash-last { padding: 8px; font-size: 16px; color: var(--color-text-secondary); text-decoration: underline; }
 
 /* --- A d20 thrown outside combat --- */
 .roll-scene { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: rgba(4, 2, 2, 0.82); cursor: pointer; outline: none; }

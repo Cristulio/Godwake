@@ -6,6 +6,7 @@ import { chapterScene } from '../../assets/scenes';
 import { Scene } from '../ui/Scene';
 import { BattlefieldSprite } from './BattlefieldSprite';
 import { FIELD_HEIGHT, GROUND_Y, heroX, layoutMonsterSprites } from './battlefieldLayout';
+import { PixelFilter } from './PixelFilter';
 import { SpellEffectLayer } from './SpellEffect';
 
 /**
@@ -44,9 +45,11 @@ interface BattlefieldProps {
   scene: 'combat' | 'elite' | 'boss';
   chapter: number;
   width: number;
+  /** How much the stage enlarges the board. */
+  scale: number;
 }
 
-export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width }: BattlefieldProps) {
+export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width, scale }: BattlefieldProps) {
   const currentTurnId = state.turnOrder[state.currentTurnIndex];
   const monsterCombatants = state.combatants.filter((c) => c.kind === 'monster') as MonsterCombatant[];
   const slots = layoutMonsterSprites(monsterCombatants, width);
@@ -108,6 +111,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
         </div>
       ))}
 
+      <PixelFilter scale={scale} />
       <SpellEffectLayer state={state} width={width} />
     </div>
   );

@@ -209,5 +209,15 @@
     "kept": "Conservas {n} de renombre.",
     "bestiary": "Bestiario",
     "wake": "Despertar"
+  },
+  "crash": {
+    "updating": "Trayendo la versión nueva",
+    "title": "Algo se rompió",
+    "text": "Tu partida está guardada. Recarga para seguir desde ahí.",
+    "reload": "Recargar",
+    "copy": "Copiar el error y mi partida",
+    "copied": "Copiado",
+    "deleteOffer": "¿Recargar no sirve? Borra la partida en curso",
+    "deleteAsk": "Esto borra la partida en curso. Las copias 1 y 2 se quedan."
   }
 }
