@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AttackEvent } from '../../types/combat';
-import { useGameSpeed } from '../../hooks/useGameSpeed';
 import { playSfx } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { D20Die } from '../ui/D20Die';
@@ -9,14 +8,14 @@ import { DIE_SETTLE_MS } from './useStagedCombat';
 interface DiceRollOverlayProps {
   /** Every swing this turn landed together; one die each. */
   rolls: AttackEvent[];
+  speed: number;
   /** The dice have stopped: let the wounds show. */
   onSettle: () => void;
   onDismiss: () => void;
 }
 
-export function DiceRollOverlay({ rolls, onSettle, onDismiss }: DiceRollOverlayProps) {
+export function DiceRollOverlay({ rolls, speed, onSettle, onDismiss }: DiceRollOverlayProps) {
   const { t } = useT();
-  const speed = useGameSpeed();
   const [settled, setSettled] = useState(false);
   const [tumble, setTumble] = useState(20);
   const callbacks = useRef({ onSettle, onDismiss });
@@ -42,7 +41,7 @@ export function DiceRollOverlay({ rolls, onSettle, onDismiss }: DiceRollOverlayP
       else playSfx(rolls.some((r) => r.total >= 10) ? 'block' : 'miss_whiff');
       callbacks.current.onSettle();
     }, ms(DIE_SETTLE_MS));
-    const done = setTimeout(() => callbacks.current.onDismiss(), ms(DIE_SETTLE_MS + 900));
+    const done = setTimeout(() => callbacks.current.onDismiss(), ms(DIE_SETTLE_MS + 600));
     return () => {
       clearInterval(spin);
       clearTimeout(stop);

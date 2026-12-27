@@ -52,11 +52,15 @@ interface SettingsState {
   markFirstRunSeen: () => void;
 }
 
+/** How long a spent turn waits before it ends by itself. */
+const AUTO_END_MS = 500;
+const OLD_AUTO_END_MS = 1100;
+
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       speedMultiplier: 1,
-      autoEndTurnDelayMs: 1100,
+      autoEndTurnDelayMs: AUTO_END_MS,
       autoBattle: false,
       locale: detectInitialLocale(),
       firstRunSeen: false,
@@ -70,10 +74,14 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'godwake-settings',
       storage: createJSONStorage(() => localStorage),
-      version: 2,
+      version: 3,
       // v1→v2 only ADDS `locale`; keep every prior field, let locale fall to its
       // default so existing players don't lose their pacing prefs.
-      migrate: (persisted) => persisted as Partial<SettingsState>,
+      // v2→v3: whoever never moved the turn-end pause gets the shorter one.
+      migrate: (persisted, version) => {
+        const saved = persisted as Partial<SettingsState>;
+        return version < 3 && saved.autoEndTurnDelayMs === OLD_AUTO_END_MS ? { ...saved, autoEndTurnDelayMs: AUTO_END_MS } : saved;
+      },
       // Migrate from the legacy slot-0 key — older saves still carry these
       // fields. Read once on first load; thereafter this store is canonical.
       onRehydrateStorage: () => (state, error) => {
@@ -91,7 +99,7 @@ export const useSettingsStore = create<SettingsState>()(
             state.speedMultiplier =
               inner.speedMultiplier === 4 ? 4 : inner.speedMultiplier === 2 ? 2 : 1;
           }
-          if (state.autoEndTurnDelayMs === 1100 && typeof inner.autoEndTurnDelayMs === 'number') {
+          if (state.autoEndTurnDelayMs === AUTO_END_MS && typeof inner.autoEndTurnDelayMs === 'number' && inner.autoEndTurnDelayMs !== OLD_AUTO_END_MS) {
             state.autoEndTurnDelayMs = Math.max(200, Math.min(3000, inner.autoEndTurnDelayMs));
           }
         } catch {

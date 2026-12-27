@@ -87,6 +87,11 @@ interface CombatScreenProps {
 
 /** Height kept for the controls under the stage on a desktop window. */
 const DECK_HEIGHT = 236;
+/** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */
+const ENEMY_LEAD_MS = 250;
+const ENEMY_READ_MS = 1150;
+const CROWD_PACE = 1.3;
+const HURRY = 3;
 const DESKTOP = '(min-width: 1024px)';
 
 /** The stage grows with the window in quarter steps, so art pixels stay even. */
@@ -115,7 +120,14 @@ export function CombatScreen({
   const twist = getTwist(twistId);
   const setCombat = useGameStore((s) => s.setCombat);
   const setCharacter = useGameStore((s) => s.setCharacter);
-  const speed = useGameSpeed();
+  const baseSpeed = useGameSpeed();
+  const [hurriedRound, setHurriedRound] = useState<number | null>(null);
+  const speed = hurriedRound === state.round && !isPlayerTurn(state) ? baseSpeed * HURRY : baseSpeed;
+  const paceRef = useRef(speed);
+  const finishEnemyStep = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    paceRef.current = speed;
+  }, [speed]);
   const setSpeed = useSettingsStore((s) => s.setSpeed);
   // Grove speed gates: ×2/×4 are renown unlocks. The control shows all three
   // tiers; locked ones render greyed (useGameSpeed clamps any stale setting).
@@ -290,14 +302,17 @@ export function CombatScreen({
     );
   }
 
-  // Monster turns auto-advance with timing that respects speed multiplier
+  // Enemy turns play by themselves: a beat, the swing, time to read it. `finishEnemyStep`
+  // holds what is still to come this turn, so hurrying can never make a foe act twice.
   useEffect(() => {
     if (state.status !== 'active') return;
     if (blockingModalOpen) return;
     if (isPlayerTurn(state)) return;
     const currentId = state.turnOrder[state.currentTurnIndex];
+    const crowd = state.combatants.filter((c) => c.kind === 'monster' && c.instance.hp.current > 0).length > 2 ? CROWD_PACE : 1;
+    let timer = 0;
 
-    const attackTimer = setTimeout(() => {
+    const strike = () => {
       const roller = getActiveRoller();
       // Read latest character from the store — the closure-captured `character`
       // is from when the effect last fired (currentTurnIndex change), which is
@@ -308,27 +323,43 @@ export function CombatScreen({
       const result = struck(latestState, () => monsterAttack({ roller, character: latestChar, state: latestState }, currentId));
       setCharacter(result.character);
       setCombat(result.state);
-    }, 700 / speed);
-
-    const advanceTimer = setTimeout(() => {
+      schedule(advance, ENEMY_READ_MS / crowd);
+    };
+    const advance = () => {
+      finishEnemyStep.current = null;
       const latest = useGameStore.getState().combat;
       if (!latest || latest.status !== 'active') return;
-      // Same stale-closure trap as attackTimer — the attack we just fired
-      // updated character.hp, so we must read fresh here or we'll overwrite
-      // the damaged character with the pre-damage closure copy.
       const latestChar = useGameStore.getState().character;
       if (!latestChar) return;
       const result = endTurn(latest, latestChar);
       setCharacter(result.character);
       setCombat(result.state);
-    }, (700 + 1500) / speed);
+    };
+    const schedule = (step: () => void, ms: number) => {
+      window.clearTimeout(timer);
+      const run = () => {
+        window.clearTimeout(timer);
+        step();
+      };
+      timer = window.setTimeout(run, ms / paceRef.current);
+      finishEnemyStep.current = run;
+    };
+    schedule(strike, ENEMY_LEAD_MS / crowd);
 
     return () => {
-      clearTimeout(attackTimer);
-      clearTimeout(advanceTimer);
+      window.clearTimeout(timer);
+      finishEnemyStep.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.currentTurnIndex, state.status, blockingModalOpen]);
+
+  /** Click the field while the enemies act: this step ends now and the rest of the round runs fast. */
+  function hurryEnemies() {
+    if (state.status !== 'active' || isPlayerTurn(state)) return;
+    setHurriedRound(state.round);
+    paceRef.current = speed * HURRY;
+    finishEnemyStep.current?.();
+  }
 
   // Auto-end the player's turn when their action and any usable bonus are spent.
   // Disabled while Auto-Battle drives the turn — that loop ends the turn itself.
@@ -757,6 +788,7 @@ export function CombatScreen({
       )}
       <div ref={frameRef} className="w-full flex justify-center">
         <div
+          onClick={hurryEnemies}
           className={`combat-stage ${shake === 'hard' ? 'animate-shake' : shake === 'soft' ? 'animate-shake-soft' : ''}`}
           style={{ width: field * bfScale, height: FIELD_HEIGHT * bfScale, ['--bf-scale' as string]: bfScale }}
         >
@@ -822,7 +854,7 @@ export function CombatScreen({
           </header>
 
           {overlayActive && lastAttack && (
-            <DiceRollOverlay key={lastAttack.id} rolls={rolls} onSettle={settle} onDismiss={() => setOverlayActive(false)} />
+            <DiceRollOverlay key={lastAttack.id} rolls={rolls} speed={speed} onSettle={settle} onDismiss={() => setOverlayActive(false)} />
           )}
           {prompt && !isResolved && !overlayActive && <div className="combat-prompt">{prompt}</div>}
 
