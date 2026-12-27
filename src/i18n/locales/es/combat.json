@@ -374,7 +374,12 @@
     "songSteelDull": "La Canción del acero le quita {n} al golpe.",
     "elixirIronDull": "La piel de hierro le quita {n} al golpe.",
     "songWarTempHp": "El canto de guerra le da {n} PG temporales a {name}.",
-    "dirgeDrag": ", Endecha −{n}"
+    "dirgeDrag": ", Endecha −{n}",
+    "trait": {
+      "weak": "Débil a {type}: {from} pasa a {to}.",
+      "resisted": "Resiste {type}: {from} pasa a {to}.",
+      "immune": "Inmune a {type}: {from} pasa a {to}."
+    }
   },
   "screen": {
     "encounter": "Encuentro",

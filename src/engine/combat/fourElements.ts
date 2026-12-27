@@ -74,7 +74,7 @@ export function useElementalBurst(
     const roll = roller.roll({ count: diceN, die: 6, modifier: 0 });
     const saved = save.total >= dc;
     const dealt = saved ? Math.floor(roll.total / 2) : roll.total;
-    const damaged = applyDamage(nextState, foe.id, dealt, nextCharacter);
+    const damaged = applyDamage(nextState, foe.id, [{ amount: dealt, type: 'fire' }], nextCharacter);
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -82,9 +82,9 @@ export function useElementalBurst(
       kind: 'damage',
       text: t('combat.log.elementalBurstHit', {
         target: foe.instance.displayName,
-        dealt,
+        dealt: damaged.landed,
         halved: saved ? t('combat.log.halvedSuffix') : '',
-      }),
+      }) + damaged.note,
     });
 
     // Lingering fire — the RIDER. Even a saved foe keeps burning: an

@@ -8,7 +8,7 @@ import type {
 } from '../../../types/combat';
 import { getSpell } from '../../../content/spells';
 import { getMonster } from '../../../content/monsters';
-import { applyDamage, evaluateCombatEnd as evaluateCombatEndShared } from '../attack';
+import { applyDamage, evaluateCombatEnd as evaluateCombatEndShared, type TypedDamage } from '../attack';
 import { abilityModifier } from '../../../types/abilities';
 import {
   characterHasMechanic,
@@ -21,6 +21,7 @@ import { characterBlessingMods } from '../../character/blessings';
 import { characterAffixMods } from '../../items/affixMods';
 import { APOTHEOSIS_BONUS_DAMAGE, isAscendant } from '../apotheosis';
 import { bardLoreAmpDamage, bardLoreAmpDc } from '../bard';
+import type { DamageType } from '../../../types/damage';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchSpellSlots } from '../types';
 import { attachCombatVfx, attachCombatVfxBatch, type BatchVfxEntry } from '../vfx';
@@ -216,6 +217,13 @@ export function spellElement(spellId: string): SpellElement | undefined {
   return dt && SPELL_ELEMENTS.has(dt) ? (dt as SpellElement) : undefined;
 }
 
+/** The damage of a spell, typed by its own content entry. */
+export function spellDamage(spellId: string, amount: number): TypedDamage[] {
+  const type = getSpell(spellId).damageType;
+  if (!type) throw new Error(`Spell ${spellId} deals damage without a damageType`);
+  return [{ amount, type }];
+}
+
 /**
  * Returns the count of slots available at level n, treating undefined as 0.
  */
@@ -316,7 +324,7 @@ export function applyAreaSaveForHalf(
   state: CombatState,
   character: Character,
   monsters: readonly MonsterCombatant[],
-  opts: { roller: DiceRoller; fullDmg: number; dc: number; damageType: string },
+  opts: { roller: DiceRoller; fullDmg: number; dc: number; damageType: DamageType },
 ): { state: CombatState; character: Character } {
   const { roller, fullDmg, dc, damageType } = opts;
   let nextState = state;
@@ -348,7 +356,7 @@ export function applyAreaSaveForHalf(
         result: success ? t('combat.f.successHalf') : t('combat.f.failFull'),
       }),
     });
-    const damaged = applyDamage(nextState, m.id, dmg, nextCharacter);
+    const damaged = applyDamage(nextState, m.id, [{ amount: dmg, type: damageType }], nextCharacter);
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -356,9 +364,9 @@ export function applyAreaSaveForHalf(
       kind: 'damage',
       text: t('combat.log.takesDamage', {
         name: m.instance.displayName,
-        dmg,
+        dmg: damaged.landed,
         type: t(`combat.dmg.${damageType}`),
-      }),
+      }) + damaged.note,
     });
   }
 

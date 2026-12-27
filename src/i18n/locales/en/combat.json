@@ -374,7 +374,12 @@
     "songSteelDull": "The Song of Steel takes {n} off the hit.",
     "elixirIronDull": "Iron skin takes {n} off the hit.",
     "songWarTempHp": "The war song gives {name} {n} temporary HP.",
-    "dirgeDrag": ", Dirge −{n}"
+    "dirgeDrag": ", Dirge −{n}",
+    "trait": {
+      "weak": "Weak to {type}: {from} becomes {to}.",
+      "resisted": "Resists {type}: {from} becomes {to}.",
+      "immune": "Immune to {type}: {from} becomes {to}."
+    }
   },
   "screen": {
     "encounter": "Encounter",

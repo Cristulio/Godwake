@@ -526,11 +526,16 @@ function speakAtChapterFall(chapter: number, roadGoesOn: boolean): void {
   }
 }
 
-export const useDelveStore = create<DelveStoreState>()((set, get) => ({
-  delve: null,
+/** Spoils and sold racks belong to one run: every start and end of a run clears them. */
+export const NOTHING_CARRIED: Pick<DelveStoreState, 'lastLoot' | 'pendingSpoilsRoom' | 'purchasedShopKeys'> = {
   lastLoot: null,
   pendingSpoilsRoom: null,
   purchasedShopKeys: {},
+};
+
+export const useDelveStore = create<DelveStoreState>()((set, get) => ({
+  delve: null,
+  ...NOTHING_CARRIED,
 
   setDelve: (delve) => set({ delve }),
 
@@ -574,6 +579,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       delveSpellAttackBonus: 0,
       nextAttackAdvantage: false,
       poisonImmuneEncounter: false,
+      blessingsSealed: false,
       damageReductionEncounter: 0,
       attackBonusEncounter: 0,
       damageBonusEncounter: 0,
@@ -602,7 +608,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
 
     // Fresh rack on every descent: room ids repeat across delves, so a stale
     // sold-state would carry one run's purchases onto the next run's shops.
-    set({ delve, purchasedShopKeys: {} });
+    set({ delve, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     charSlice.setCharacter(hero);
     // Account-level: every descent is one delve started. Drives the
@@ -750,7 +756,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const s = get();
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
-    if (!s.delve || !character) return;
+    // A room still waiting on its spoils has been paid already.
+    if (!s.delve || !character || s.pendingSpoilsRoom) return;
     const isBossRoom = room.kind === 'boss';
     const isRegularCombat = room.kind === 'combat' || room.kind === 'elite' || isBossRoom;
 
@@ -888,6 +895,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
   acceptSpoils: () => {
     const s = get();
     const room = s.pendingSpoilsRoom;
+    if (!room) return;
     set({ lastLoot: null, pendingSpoilsRoom: null });
 
     get().advanceRoom();
@@ -896,12 +904,12 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // at the transition (not deferred), so it's the active dialogue before the
     // next room mounts — DelveScreen then holds that room's fight behind it.
     const d = get().delve;
-    if (d?.roomsCleared === 1 && room?.kind !== 'boss') {
+    if (d?.roomsCleared === 1 && room.kind !== 'boss') {
       const beat = nextLoreBeat('first-win', useMetaStore.getState());
       if (beat) playBeat(beat);
       else useScreenStore.getState().showTaunt('imoen', 'first-blood');
     }
-    if (room?.kind === 'boss') {
+    if (room.kind === 'boss') {
       const bossIdx = s.delve?.rooms.findIndex((r) => r.id === room.id) ?? -1;
       const clearedChapter =
         bossIdx >= 0
@@ -923,7 +931,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // NOT named here — the antagonist's name stays hidden until the Chapter-10 lore
     // beat (content/loreBeats.ts) reveals it; a Chapter-1 clear is far too early.
     if (
-      room?.kind === 'boss' &&
+      room.kind === 'boss' &&
       room.monsters?.[0]?.defId === 'duergar-ilyich' &&
       s.delve?.chapterId === 'godwake'
     ) {
@@ -1045,7 +1053,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           boldApproachBosses: [],
         };
     charSlice.setCharacter(settled);
-    set({ delve: null });
+    set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
     if (chaptersThisRun > 0) {
@@ -1083,7 +1091,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const s = get();
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
-    if (!s.delve || !character) return;
+    if (!s.delve || s.delve.phase === 'failed' || !character) return;
     // Death turns the wheel — but the run's renown belongs to the soul that
     // WALKED it: settle here with the DYING character (its bane soul-marks
     // boost the payout, per design), bank onto the reincarnated soul, and
@@ -1112,7 +1120,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
         boldApproachBosses: [],
       }),
     );
-    set({ delve: null });
+    set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
   },

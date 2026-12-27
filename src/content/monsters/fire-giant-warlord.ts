@@ -11,8 +11,7 @@ export const FIRE_GIANT_WARLORD: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 25, dex: 12, con: 22, int: 13, wis: 16, cha: 15 },
   passivePerception: 16,
-  resistances: ['bludgeoning'],
-  immunities: ['fire'],
+  resistances: ['bludgeoning', 'fire'],
   actions: [
     {
       kind: 'multiattack',

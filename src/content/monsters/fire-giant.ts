@@ -11,7 +11,7 @@ export const FIRE_GIANT: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 24, dex: 11, con: 21, int: 10, wis: 14, cha: 11 },
   passivePerception: 14,
-  immunities: ['fire'],
+  resistances: ['fire'],
   actions: [
     {
       kind: 'multiattack',

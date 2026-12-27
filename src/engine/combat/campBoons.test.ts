@@ -9,6 +9,7 @@ import type { Character } from '../../types/character';
 import { computeAC } from '../character/derived';
 import { spellSaveDC } from './spells/helpers';
 import { rollPlayerSave } from './holdPerson';
+import { withResetActionEconomy } from '../character/actions';
 
 function makeFighter(extra: Partial<Character> = {}): Character {
   return {
@@ -144,12 +145,12 @@ describe('camp boons — derived modifiers', () => {
   });
 
   it('Blade of the Vow seeds 3 per-combat rerolls; each damaging hit consumes one', () => {
-    const goblin = getMonster('goblin');
+    const giant = getMonster('fire-giant');
     const buffed = makeFighter({ campBoons: ['blade-of-the-vow'] });
     const seed = 5;
     const roller = createDiceRoller(seed);
     _resetMonsterInstanceCounter();
-    const initial = createCombat({ roller, character: buffed, monsters: [{ def: goblin }] });
+    const initial = createCombat({ roller, character: buffed, monsters: [{ def: giant }] });
     expect(initial.state.bladeOfVowRerollsRemaining).toBe(3);
     const target = (initial.state.combatants.find((c) => c.kind === 'monster') as MonsterCombatant).id;
 
@@ -158,7 +159,7 @@ describe('camp boons — derived modifiers', () => {
     let char = initial.character;
     let hitsLanded = 0;
     for (let i = 0; i < 18 && hitsLanded < 3; i++) {
-      const r = playerAttack({ roller, character: char, state }, target, 'longsword');
+      const r = playerAttack({ roller, character: withResetActionEconomy(char), state }, target, 'longsword');
       state = r.state;
       char = r.character;
       if (r.state.lastAttack?.hit) hitsLanded += 1;

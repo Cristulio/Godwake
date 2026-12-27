@@ -11,8 +11,7 @@ export const YAGA_SHURA: Monster = MonsterSchema.parse({
   speed: 40,
   abilityScores: { str: 27, dex: 13, con: 23, int: 14, wis: 17, cha: 18 },
   passivePerception: 17,
-  resistances: ['bludgeoning', 'slashing'],
-  immunities: ['fire'],
+  resistances: ['bludgeoning', 'slashing', 'fire'],
   bossMechanic: 'battle-rage',
   actionsPerTurn: 2,
   gate: {

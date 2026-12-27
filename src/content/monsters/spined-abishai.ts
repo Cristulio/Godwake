@@ -11,8 +11,7 @@ export const SPINED_ABISHAI: Monster = MonsterSchema.parse({
   speed: 30,
   abilityScores: { str: 17, dex: 16, con: 18, int: 11, wis: 13, cha: 14 },
   passivePerception: 12,
-  resistances: ['poison'],
-  immunities: ['fire'],
+  resistances: ['poison', 'fire'],
   actions: [
     {
       kind: 'attack',

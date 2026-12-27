@@ -1,6 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
+import { getMonster } from '../../content/monsters';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { foes, makeHero, openFight } from '../../test/fight';
+import { monsterAttack } from './attack';
 import { buildPostmortem } from './postmortem';
 
 function bareCharacter(overrides: Partial<Character> = {}): Character {
@@ -51,6 +55,20 @@ function bareState(overrides: Partial<CombatState> = {}): CombatState {
 }
 
 describe('buildPostmortem', () => {
+  afterEach(() => useSettingsStore.setState({ locale: 'en' }));
+
+  it('counts a death in Spanish under the same attack name the bestiary looks up', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const fight = openFight(makeHero('wizard'), ['fire-giant']);
+    let { state, character } = { ...fight, character: { ...fight.character, hp: { current: 1, max: 9, temp: 0 } } };
+    for (let i = 0; i < 30 && character.hp.current > 0; i++) {
+      ({ state, character } = monsterAttack({ state, character, roller: fight.roller }, foes(state)[0].id));
+    }
+    const p = buildPostmortem(state, character);
+    expect(state.lastAttack?.weaponName).not.toBe(p.attackName);
+    expect(getMonster('fire-giant').actions.map((a) => a.name)).toContain(p.attackName);
+  });
+
   it('quotes the killing blow when lastAttack is set', () => {
     const ch = bareCharacter();
     const state = bareState({
@@ -61,7 +79,8 @@ describe('buildPostmortem', () => {
         attackerDefId: 'duergar-ilyich',
         targetName: 'Caelis',
         attackerKind: 'monster',
-        weaponName: 'Eldritch Burst',
+        weaponName: 'Estallido',
+        actionName: 'Eldritch Burst',
         attackBonus: 5,
         natural: 14,
         total: 19,

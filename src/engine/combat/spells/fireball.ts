@@ -14,6 +14,7 @@ import {
   markActionUsed,
   nextLogId,
   spellDamageBonus,
+  spellDamage,
   spellElement,
   spellSaveDC,
 } from './helpers';
@@ -82,7 +83,7 @@ export function castFireball(ctx: CastSpellContext): CastResult {
         result: success ? t('combat.f.successHalf') : t('combat.f.failFullIgnited'),
       }),
     });
-    const damaged = applyDamage(nextState, m.id, dmg, nextCharacter);
+    const damaged = applyDamage(nextState, m.id, spellDamage(ctx.spellId, dmg), nextCharacter);
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -90,9 +91,9 @@ export function castFireball(ctx: CastSpellContext): CastResult {
       kind: 'damage',
       text: t('combat.log.takesDamage', {
         name: m.instance.displayName,
-        dmg,
+        dmg: damaged.landed,
         type: t('combat.dmg.fire'),
-      }),
+      }) + damaged.note,
     });
   }
 
