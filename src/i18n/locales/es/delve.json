@@ -36,7 +36,8 @@
     "option": {
       "rest": {
         "title": "Descansar",
-        "text": "Curas {n} PG y recuperas tus poderes de descanso corto."
+        "text": "Curas {n} PG y recuperas tus poderes de descanso corto.",
+        "textUnhurt": "No tienes heridas. Solo recuperas tus poderes de descanso corto."
       },
       "hone": {
         "title": "Afilar tu equipo",
@@ -65,7 +66,8 @@
     "fightHead": "Pelear",
     "fightBody": "Una pelea dura por XP, oro, mejor botín y la chance de una reliquia legendaria.",
     "goldHead": "Agarrar su oro y correr",
-    "goldBody": "+{gold} de oro. Te pega al salir: pierdes {hp} PG."
+    "goldBody": "+{gold} de oro. Te pega al salir: pierdes {hp} PG.",
+    "goldBodyLow": "+{gold} de oro. Te pega al salir y te deja en 1 PG."
   },
   "camp": {
     "forkIntro": "Una noche junto al fuego",

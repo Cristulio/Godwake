@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { RoomSpec } from '../../types/delve';
+import type { DelveState, RoomSpec } from '../../types/delve';
 import { BlessingCard } from '../ui/BlessingCard';
 import { Button } from '../ui/Button';
 import { useGameStore } from '../../stores/gameStore';
+import { useDelveStore } from '../../stores/delveStore';
 import { getActiveRoller } from '../../engine/dice';
 import { rollBlessingOptions, blessingsForCharacter } from '../../engine/character/blessings';
 import { baneQuirkCount } from '../../engine/character/quirks';
@@ -15,8 +16,17 @@ interface ShrineRoomProps {
   onContinue: () => void;
 }
 
-/** What each altar offered and what was taken: opening the pack unmounts the room, and coming back must not deal new cards. */
-const altars = new WeakMap<RoomSpec, { options: string[]; chosen: string | null }>();
+type Altar = NonNullable<DelveState['altar']>;
+
+/** Kept in the save: neither a trip to the pack nor a reload may deal new cards, pay the tithe again or give a second blessing. */
+function savedAltar(room: RoomSpec): Altar | null {
+  const altar = useDelveStore.getState().delve?.altar;
+  return altar?.roomId === room.id ? altar : null;
+}
+
+function saveAltar(altar: Altar): void {
+  useDelveStore.setState((s) => (s.delve ? { delve: { ...s.delve, altar } } : s));
+}
 
 export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
   const { t, lr } = useT();
@@ -28,26 +38,28 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
   const delveLevel = character?.level ?? 1;
   // Blessings are used up over a run: three cards (plus Wider Pantheon), fewer
   // once this life has taken most of what its class can be offered.
-  const [{ options, chosen }, setAltar] = useState(() => {
-    const seen = altars.get(room);
+  const [altar, setAltar] = useState<Altar>(() => {
+    const seen = savedAltar(room);
     if (seen) return seen;
     const owned = character?.blessings ?? [];
     const left = Math.max(0, blessingsForCharacter(character ?? undefined).length - owned.length);
     const count = Math.min(3 + (character?.shrineOptionBonus ?? 0), left);
-    return { options: count > 0 ? rollBlessingOptions(getActiveRoller(), count, character ?? undefined, owned) : [], chosen: null as string | null };
+    return { roomId: room.id, options: count > 0 ? rollBlessingOptions(getActiveRoller(), count, character ?? undefined, owned) : [], chosen: null };
   });
+  const { options, chosen } = altar;
 
   useEffect(() => {
-    if (altars.has(room)) return;
-    altars.set(room, { options, chosen });
+    if (savedAltar(room)) return;
+    saveAltar(altar);
     if (tithe > 0) grantTitheGold(tithe);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function pick(id: string) {
     addBlessing(id);
-    altars.set(room, { options, chosen: id });
-    setAltar({ options, chosen: id });
+    const taken = { ...altar, chosen: id };
+    saveAltar(taken);
+    setAltar(taken);
     playSfx('shrine_chime');
   }
 
