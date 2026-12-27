@@ -125,6 +125,11 @@ describe('scaleGold', () => {
     expect(scaleGold(-40, scale)).toBe(-scaleGold(40, scale));
   });
 
+  it('a price and its charge are the same number on exact halves', () => {
+    expect(scaleGold(5, 1.5)).toBe(8);
+    expect(scaleGold(-5, 1.5)).toBe(-8);
+  });
+
   it('is identity at scale 1', () => {
     expect(scaleGold(25, 1)).toBe(25);
     expect(scaleGold(-15, 1)).toBe(-15);
