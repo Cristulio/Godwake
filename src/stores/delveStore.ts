@@ -1226,7 +1226,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
             current: nextCharacter.hp.current + bump,
           },
         };
-      } else if (boon.id === 'mantle-of-the-slain') {
+      } else if (boon.id === 'mantle-of-the-slain' || boon.id === 'scar-tissue') {
         const bump = nextCharacter.level;
         nextCharacter = {
           ...nextCharacter,
@@ -1236,7 +1236,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
             current: nextCharacter.hp.current + bump,
           },
         };
-      } else if (boon.id === 'patience-of-ilmater') {
+      } else if (boon.id === 'patience-of-ilmater' || boon.id === 'red-thread') {
         nextCharacter = {
           ...nextCharacter,
           delveStabiliseBonus: (nextCharacter.delveStabiliseBonus ?? 0) + 1,

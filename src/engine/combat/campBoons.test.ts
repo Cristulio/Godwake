@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
-import { playerAttack } from './attack';
+import { monsterAttack, playerAttack } from './attack';
 import { createDiceRoller } from '../dice';
 import { getMonster } from '../../content/monsters';
 import type { MonsterCombatant } from '../../types/combat';
 import type { Character } from '../../types/character';
-import { computeAC } from '../character/derived';
-import { spellSaveDC } from './spells/helpers';
+import { computeAC, critRange } from '../character/derived';
+import { spellDamageBonus, spellSaveDC } from './spells/helpers';
 import { rollPlayerSave } from './holdPerson';
 import { withResetActionEconomy } from '../character/actions';
 
@@ -165,6 +165,48 @@ describe('camp boons — derived modifiers', () => {
       if (r.state.lastAttack?.hit) hitsLanded += 1;
     }
     expect(state.bladeOfVowRerollsRemaining).toBe(0);
+  });
+
+  it('the late boons do what their cards say, twice over when taken twice', () => {
+    const fighter = makeFighter();
+    const wizard = makeWizard();
+    const wear = (c: Character, ...campBoons: string[]) => ({ ...c, campBoons });
+    const save = (c: Character) => rollPlayerSave(createDiceRoller(7), c, 'dex', 12).mod;
+
+    expect(save(wear(fighter, 'heavy-cloak'))).toBe(save(fighter) - 2);
+    expect(save(wear(fighter, 'knotted-string', 'knotted-string'))).toBe(save(fighter) + 4);
+    expect(computeAC(wear(fighter, 'cut-straps'))).toBe(computeAC(fighter) - 1);
+    expect(spellDamageBonus(wear(wizard, 'ember-ink'))).toBe(spellDamageBonus(wizard) + 3);
+    expect(spellDamageBonus(wear(wizard, 'candle-at-both-ends'))).toBe(spellDamageBonus(wizard) + 8);
+    expect(computeAC(wear(wizard, 'candle-at-both-ends'))).toBe(computeAC(wizard) - 1);
+    expect(spellDamageBonus(wear(wizard, 'louder-word'))).toBe(spellDamageBonus(wizard) + 2);
+    expect(critRange(wear(fighter, 'butchers-eye'))).toEqual([19, 20]);
+    expect(spellSaveDC(wear(wizard, 'louder-word'))).toBe(spellSaveDC(wizard) + 1);
+  });
+
+  it('padding comes off every hit', () => {
+    const lost = (c: Character) => {
+      _resetMonsterInstanceCounter();
+      const hero = { ...c, hp: { current: 200, max: 200, temp: 0 } };
+      const { state } = createCombat({ roller: createDiceRoller(3), character: hero, monsters: [{ def: getMonster('hobgoblin') }] });
+      const foe = state.combatants.find((x) => x.kind === 'monster')!;
+      const roller = createDiceRoller(3);
+      const rigged = { ...roller, roll: roller.roll.bind(roller), d20: () => ({ ...roller.d20(), rolls: [19], total: 40 }) };
+      return 200 - monsterAttack({ roller: rigged, state, character: hero }, foe.id).character.hp.current;
+    };
+    const bare = lost(makeFighter());
+    expect(bare).toBeGreaterThan(3);
+    expect(lost(makeFighter({ campBoons: ['second-shirt'] }))).toBe(bare - 1);
+    expect(lost(makeFighter({ campBoons: ['second-shirt', 'heavy-cloak'] }))).toBe(bare - 3);
+  });
+
+  it('Pot of Coals heals 10% of max HP at the start of a fight', () => {
+    const hurt = makeFighter({ campBoons: ['pot-of-coals'], hp: { current: 40, max: 100, temp: 0 } });
+    const open = (c: Character) =>
+      createCombat({ roller: createDiceRoller(1), character: c, monsters: [{ def: getMonster('goblin') }] }).character.hp.current;
+    expect(open(hurt)).toBe(50);
+    expect(open({ ...hurt, campBoons: ['pot-of-coals', 'pot-of-coals'] })).toBe(60);
+    expect(open({ ...hurt, hp: { ...hurt.hp, current: 97 } })).toBe(100);
   });
 
   it('boons stack: AC and attack bonus both apply at the same time', () => {

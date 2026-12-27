@@ -63,5 +63,65 @@
     "name": "Mirada de liche",
     "description": "+1 para acertar con conjuros el resto de la incursión, y tus críticos con ellos empiezan un número antes: 19-20 en vez de solo 20.",
     "flavor": "Hace una hora que no pestañeas. Empieza a servir."
+  },
+  "callused-hands": {
+    "name": "Manos con callos",
+    "description": "+1 de daño en cada golpe con arma el resto de la incursión.",
+    "flavor": "Ya no te acuerdas de cuándo dejó de pesarte."
+  },
+  "ember-ink": {
+    "name": "Tinta de brasas",
+    "description": "+3 de daño en cada conjuro que haga daño el resto de la incursión.",
+    "flavor": "Mezclas ceniza de la fogata con la tinta. La página se entibia."
+  },
+  "scar-tissue": {
+    "name": "Piel con cicatrices",
+    "description": "+1 PG máximo por cada nivel que tienes ahora. También ganas esos PG ahora.",
+    "flavor": "Las cuentas junto al fuego. Paras cuando llegas al codo."
+  },
+  "pot-of-coals": {
+    "name": "Olla con brasas",
+    "description": "Te curas el 10% de tus PG máximos al empezar cada pelea, el resto de la incursión.",
+    "flavor": "Te llevas un poco del campamento. Huele a sopa."
+  },
+  "butchers-eye": {
+    "name": "Ojo de carnicero",
+    "description": "Tus críticos empiezan un número antes el resto de la incursión: con 19-20 en vez de solo 20.",
+    "flavor": "Un viejo carnicero te enseñó por dónde se separa todo."
+  },
+  "louder-word": {
+    "name": "Palabra más fuerte",
+    "description": "+1 a la CD de tus conjuros y +2 de daño en cada conjuro que haga daño el resto de la incursión.",
+    "flavor": "Primero se la dices a los árboles. Algunos se apartan."
+  },
+  "second-shirt": {
+    "name": "Doble camisa",
+    "description": "Cada golpe que recibes hace 1 de daño menos el resto de la incursión.",
+    "flavor": "Cota de malla debajo de la lana. Vas a sudar, pero vas a estar para quejarte."
+  },
+  "knotted-string": {
+    "name": "Cuerda con nudos",
+    "description": "+2 a todas las salvaciones el resto de la incursión.",
+    "flavor": "Un nudo por cada vez que tendrías que haber muerto. Ya es bastante larga."
+  },
+  "cut-straps": {
+    "name": "Correas cortadas",
+    "description": "+3 de daño en cada golpe con arma y -1 a la CA el resto de la incursión.",
+    "flavor": "Le cortas las correas a la hombrera. Te hacía más lento."
+  },
+  "candle-at-both-ends": {
+    "name": "Vela por los dos lados",
+    "description": "+8 de daño en cada conjuro que haga daño y -1 a la CA el resto de la incursión.",
+    "flavor": "Lees hasta que amanece. Ahora el fuego se inclina hacia ti."
+  },
+  "heavy-cloak": {
+    "name": "Capa pesada",
+    "description": "Cada golpe que recibes hace 2 de daño menos, pero tienes -2 a todas las salvaciones, el resto de la incursión.",
+    "flavor": "No deja pasar nada. Tampoco los avisos."
+  },
+  "red-thread": {
+    "name": "Hilo rojo",
+    "description": "Una vez más en esta incursión, un golpe mortal te deja con 1 PG.",
+    "flavor": "Te atas una punta a la muñeca y la otra, al fuego."
   }
 }

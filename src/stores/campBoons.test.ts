@@ -110,6 +110,24 @@ describe('camp boons — delve store', () => {
     expect(after.hp.current).toBe(50 + 5);
   });
 
+  it('scar-tissue raises max HP by +1 per level, and again at a later camp', () => {
+    const char = makeFighter({ level: 5 });
+    char.hp.max = 50;
+    char.hp.current = 30;
+    reset(char);
+    useGameStore.getState().pickCampBoon(4, 'scar-tissue');
+    expect(useCharacterStore.getState().character!.hp).toMatchObject({ max: 55, current: 35 });
+    useGameStore.getState().pickCampBoon(7, 'scar-tissue');
+    expect(useCharacterStore.getState().character!.hp).toMatchObject({ max: 60, current: 40 });
+  });
+
+  it('red-thread buys one more last stand', () => {
+    reset(makeFighter());
+    const before = useCharacterStore.getState().character!.delveStabiliseBonus ?? 0;
+    useGameStore.getState().pickCampBoon(6, 'red-thread');
+    expect(useCharacterStore.getState().character!.delveStabiliseBonus).toBe(before + 1);
+  });
+
   it('eyes-of-the-lich adds the boon to campBoons (no flag on delve)', () => {
     reset(makeFighter());
     useGameStore.getState().pickCampBoon(3, 'eyes-of-the-lich');

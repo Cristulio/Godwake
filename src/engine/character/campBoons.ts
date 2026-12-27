@@ -16,6 +16,12 @@ export interface CampBoonModifiers {
   /** +N to spell damage (Wizard parallel to Blade of the Vow / Might). */
   spellDamageBonus?: number;
   wisSaveBonus?: number;
+  /** +N to every saving throw. */
+  saveBonus?: number;
+  /** Taken off every hit the hero suffers. */
+  damageReduction?: number;
+  /** Percent of max HP healed at the start of each fight. */
+  regenPctPerCombat?: number;
   /** Blade of the Vow grants 1 lowest-die reroll per combat. */
   weaponDamageRerollPerCombat?: number;
   /** Eyes of the Lich: widen crit range by N (stacks with affix/blessing bonuses). */
@@ -59,7 +65,41 @@ export function aggregateCampBoonMods(boonIds: readonly string[]): CampBoonModif
         acc.spellAttackBonus = (acc.spellAttackBonus ?? 0) + 1;
         acc.critRangeBonus = (acc.critRangeBonus ?? 0) + 1;
         break;
-      // vigor / mantle / patience are applied at pick-time (HP bumps, stabilise
+      case 'callused-hands':
+        acc.damageBonus = (acc.damageBonus ?? 0) + 1;
+        break;
+      case 'ember-ink':
+        acc.spellDamageBonus = (acc.spellDamageBonus ?? 0) + 3;
+        break;
+      case 'pot-of-coals':
+        acc.regenPctPerCombat = (acc.regenPctPerCombat ?? 0) + 10;
+        break;
+      case 'butchers-eye':
+        acc.critRangeBonus = (acc.critRangeBonus ?? 0) + 1;
+        break;
+      case 'louder-word':
+        acc.spellDcBonus = (acc.spellDcBonus ?? 0) + 1;
+        acc.spellDamageBonus = (acc.spellDamageBonus ?? 0) + 2;
+        break;
+      case 'second-shirt':
+        acc.damageReduction = (acc.damageReduction ?? 0) + 1;
+        break;
+      case 'knotted-string':
+        acc.saveBonus = (acc.saveBonus ?? 0) + 2;
+        break;
+      case 'cut-straps':
+        acc.damageBonus = (acc.damageBonus ?? 0) + 3;
+        acc.acBonus = (acc.acBonus ?? 0) - 1;
+        break;
+      case 'candle-at-both-ends':
+        acc.spellDamageBonus = (acc.spellDamageBonus ?? 0) + 8;
+        acc.acBonus = (acc.acBonus ?? 0) - 1;
+        break;
+      case 'heavy-cloak':
+        acc.damageReduction = (acc.damageReduction ?? 0) + 2;
+        acc.saveBonus = (acc.saveBonus ?? 0) - 2;
+        break;
+      // vigor / mantle / patience / scar-tissue / red-thread are applied at pick-time (HP bumps, stabilise
       // budget). They never read here.
       default:
         break;

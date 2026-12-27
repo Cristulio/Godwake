@@ -8,7 +8,7 @@ import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { getBlessing } from '../../content/blessings';
 import { playSfx } from '../../engine/audio';
-import { boonsForCampTier, type CampBoon, type CampBoonTier } from '../../content/campBoons';
+import { boonsForCampTier, campBoonTier, type CampBoon } from '../../content/campBoons';
 import { RollScene } from '../ui/RollScene';
 import { ForkCard, type ForkState } from './ForkCard';
 import { RoomStage } from './RoomStage';
@@ -31,11 +31,11 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
   const showTaunt = useGameStore((s) => s.showTaunt);
 
   // Which camp of the run this is: camps reached so far, this one included.
-  const campTier = useMemo<CampBoonTier | null>(() => {
-    const count = delve?.rooms.slice(0, delve.currentRoomIdx + 1).filter((r) => r.kind === 'camp').length ?? 0;
-    return count === 1 || count === 2 || count === 3 ? count : null;
-  }, [delve]);
-  const boonOptions = useMemo<CampBoon[]>(() => (character && campTier !== null ? boonsForCampTier(campTier, character) : []), [character, campTier]);
+  const camp = useMemo(
+    () => Math.max(1, delve?.rooms.slice(0, delve.currentRoomIdx + 1).filter((r) => r.kind === 'camp').length ?? 1),
+    [delve],
+  );
+  const boonOptions = useMemo<CampBoon[]>(() => (character ? boonsForCampTier(campBoonTier(camp), character) : []), [character, camp]);
 
   const [expanded, setExpanded] = useState<'attune' | 'risk' | null>(null);
   const [caravan, setCaravan] = useState(false);
@@ -57,10 +57,9 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
   if (!character) return null;
 
   const restTaken = delve?.campChoice === 'rest';
-  const boonId = delve?.campBoons?.find((e) => e.tier === campTier)?.boonId;
+  const boonId = delve?.campBoons?.find((e) => e.tier === camp)?.boonId;
   const takenBoon = boonOptions.find((b) => b.id === boonId) ?? null;
   const committed = restTaken || takenBoon !== null || risk !== null;
-  const riskTier = campTier ?? 1;
   const state = (taken: boolean, branch?: 'attune' | 'risk'): ForkState =>
     taken ? 'taken' : committed ? 'closed' : branch && expanded === branch ? 'active' : 'open';
 
@@ -71,7 +70,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
 
   function throwBones() {
     if (committed) return;
-    const result = resolveCampRisk(riskTier);
+    const result = resolveCampRisk(camp);
     setExpanded(null);
     // The dice overlay plays the throw and its outcome in step with the tumble.
     if (result) setRollingRisk({ roll: result.roll, win: result.outcome === 'win' });
@@ -119,7 +118,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
         }}
         result={t('delve.camp.rest.taken')}
       />
-      {(boonOptions.length > 0 || takenBoon) && (
+      {boonOptions.length > 0 && (
         <ForkCard
           icon="spells-arcane"
           title={t('delve.camp.attune.title')}
@@ -134,8 +133,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
               key={b.id}
               className="card"
               onClick={() => {
-                if (campTier === null) return;
-                pickCampBoon(campTier, b.id);
+                pickCampBoon(camp, b.id);
                 setExpanded(null);
                 playSfx('shrine_chime');
               }}
@@ -160,7 +158,7 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
       >
         <p className="card-text flex items-center gap-2">
           <Icon name="blessing" />
-          {t('delve.camp.risk.high', { gold: 15 * riskTier, altGold: 50 * riskTier })}
+          {t('delve.camp.risk.high', { gold: 15 * camp, altGold: 50 * camp })}
         </p>
         <p className="card-text flex items-center gap-2">
           <Icon name="death" />
