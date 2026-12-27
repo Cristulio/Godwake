@@ -195,9 +195,9 @@ const RAW: Upgrade[] = [
   {
     id: 'bleed-out',
     category: 'offense',
-    name: 'Owl Feather',
+    name: 'Bleed-Out',
     flavor:
-      "A little girl pinned it to your collar and wouldn't say why. Owls hear hurt things from far away.",
+      'A little girl pinned an owl feather to your collar. Owls hear hurt things from far away.',
     effectAtRank: (r) => fx('bleed-out', { n: r }),
     costForRank: (r) => rankCost(110, r),
     maxRank: 2,
@@ -210,7 +210,7 @@ const RAW: Upgrade[] = [
   {
     id: 'fellfast-strike',
     category: 'offense',
-    name: 'Hawk-Bone Grip',
+    name: 'Fellfast',
     flavor: 'A splinter of hawk bone set in the grip. It hums when you hit well.',
     effectAtRank: (r) => fx('fellfast-strike', { n: r }),
     costForRank: (r) => rankCost(140, r),

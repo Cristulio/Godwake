@@ -17,7 +17,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
         id: 'rage',
         name: 'Rage',
         description:
-          'Bonus action, 5 rounds: physical hits do half damage to you, and your melee hits do +2 (+4 with a heavy weapon). Healing is halved while it lasts, and heavy armor blocks it; you have 3 uses per rest, more as you level.',
+          'Bonus action, 5 rounds: physical hits do half damage to you, and your melee hits do +2 (+4 with a heavy weapon). You heal half as much while it lasts, and you have 3 uses per rest.',
         mechanicKey: 'rage',
       },
       {

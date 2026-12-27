@@ -54,8 +54,8 @@
     "desc": "Lo difícil que es acertarte. Si tu CA es 16, un ataque necesita 16 o más para darte."
   },
   "level": {
-    "term": "Nivel y PX",
-    "desc": "Las peleas dan PX, y con suficientes PX subes de nivel: más PG y muchas veces un poder nuevo. Cada vida empieza en el nivel 1."
+    "term": "Nivel y XP",
+    "desc": "Las peleas dan XP, y con suficiente XP subes de nivel: más PG y muchas veces un poder nuevo. Cada vida empieza en el nivel 1."
   },
   "proficiency": {
     "term": "Competencia",
@@ -108,12 +108,12 @@
     "desc": "Algo que haces en el turno de un enemigo, una vez por ronda. Pasa solo, como el Escudo de un mago que aparece justo antes del golpe."
   },
   "points": {
-    "term": "Temple, Furor, Concentración y Ki",
+    "term": "Temple, Furia, Concentración y Ki",
     "desc": "Puntos que algunos héroes gastan en golpes especiales, como el Golpe potente. Vuelven al empezar cada pelea."
   },
-  "favored-weapon": {
-    "term": "Arma preferida",
-    "desc": "Algunas armas le van mejor a tu héroe, como el estoque a un pícaro. Cada golpe con una de ellas hace 1 más de daño."
+  "affinity": {
+    "term": "Afinidad",
+    "desc": "Algunas armas le van mejor a tu héroe, como el estoque a un pícaro. Cada golpe con una de ellas hace 1 más de daño, y el registro lo llama afinidad."
   },
   "damage-types": {
     "term": "Tipos de daño",
@@ -167,11 +167,11 @@
   },
   "rest": {
     "term": "Descanso y campamento",
-    "desc": "Un descanso te devuelve algunos PG, tus poderes y tus espacios de conjuro, o mejora una pieza de tu equipo. En un campamento te curas del todo, o renuncias a eso por un don que dura toda la incursión."
+    "desc": "Un descanso te cura el 70% de tus PG y te devuelve tus poderes y tus espacios de conjuro, o usas ese tiempo para mejorar una pieza de tu equipo. Un campamento te cura del todo, o te quedas entrenando y ganas una mejora que dura toda la incursión."
   },
   "blessing": {
     "term": "Bendiciones",
-    "desc": "Regalos de los dioses, que se encuentran en los altares. Duran hasta el final de la incursión."
+    "desc": "Regalos de los dioses, que se encuentran en los santuarios. Duran hasta el final de la incursión."
   },
   "quirks-blessings": {
     "term": "Rarezas",
@@ -179,7 +179,7 @@
   },
   "soul-mark": {
     "term": "Marca del alma",
-    "desc": "Cada maldición que llevas te da cerca de un 20% más de oro, PX y renombre. Una vida difícil paga mejor."
+    "desc": "Cada maldición que llevas te da cerca de un 20% más de oro, XP y renombre. Una vida difícil paga mejor."
   },
   "renown": {
     "term": "Renombre",

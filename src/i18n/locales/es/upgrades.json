@@ -34,17 +34,17 @@
     "unlockLabel": "Termina el juego una vez para desbloquearlo."
   },
   "first-cut": {
-    "name": "Primer tajo",
+    "name": "Primer corte",
     "flavor": "Un hilo rojo atado a la muñeca. Esa mano siempre se adelanta un poco.",
     "effect": "+{n} de daño en tu primer ataque de cada pelea."
   },
   "bleed-out": {
-    "name": "Pluma de búho",
-    "flavor": "Una niña te la prendió al cuello y no quiso decir por qué. Los búhos oyen de lejos a los heridos.",
+    "name": "Desangrar",
+    "flavor": "Una niña te prendió una pluma de búho al cuello. Los búhos oyen de lejos a los heridos.",
     "effect": "+{n} de daño en los golpes con arma contra enemigos a la mitad de sus PG o menos."
   },
   "fellfast-strike": {
-    "name": "Pomo de hueso",
+    "name": "Caída veloz",
     "flavor": "Una astilla de hueso de halcón en la empuñadura. Zumba cuando pegas bien.",
     "effect": "+{n} de daño en cada crítico con arma."
   },
@@ -75,9 +75,9 @@
     "effect": "Al vencer al jefe de un capítulo, ganas {n} de oro multiplicado por el número del capítulo."
   },
   "shrine-tithe": {
-    "name": "Diezmo del altar",
+    "name": "Diezmo del santuario",
     "flavor": "Por una vez, el templo te paga a ti.",
-    "effect": "+{n} de oro en cada altar."
+    "effect": "+{n} de oro en cada santuario."
   },
   "coin-in-pocket": {
     "name": "Monedas sueltas",
@@ -95,7 +95,7 @@
   "wider-pantheon": {
     "name": "Más dioses",
     "flavor": "Mielikki habló con sus primos. Ahora todos quieren participar.",
-    "effect": "Los altares te ofrecen {n} bendiciones a elegir en vez de 3."
+    "effect": "Los santuarios te ofrecen {n} bendiciones a elegir en vez de 3."
   },
   "pilgrims-step": {
     "name": "Paso de peregrino",
@@ -359,7 +359,7 @@
   "deepwell-mercy": {
     "name": "Piedad profunda",
     "flavor": "Ahora tienes las manos tibias incluso antes de rezar.",
-    "effect": "+{n} PG en tu reserva de Imposición de manos."
+    "effect": "+{n} PG en tu reserva de Imponer manos."
   },
   "radiant-oath": {
     "name": "Juramento radiante",

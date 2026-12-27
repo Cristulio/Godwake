@@ -14,19 +14,19 @@
   },
   "fighter.power-attack": {
     "name": "Golpe potente",
-    "description": "+2 para acertar y +2 de daño en cada golpe de este turno. Cuesta 2 de Temple y tu acción adicional; empiezas cada pelea con 3 de Temple."
+    "description": "+2 para acertar y +2 de daño en cada golpe de este turno. Cuesta 2 puntos de Temple y tu acción adicional; empiezas cada pelea con 3."
   },
   "fighter.action-surge": {
-    "name": "Oleada de acción",
+    "name": "Acción súbita",
     "description": "Haces una acción más este turno. Una vez por descanso."
   },
   "fighter.brace": {
     "name": "Resguardo",
-    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 de Temple y tu acción adicional."
+    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 punto de Temple y tu acción adicional."
   },
   "fighter.shield-bash": {
     "name": "Golpe de escudo",
-    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 de Temple, y si fallas se pierde."
+    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 puntos de Temple, y si fallas se pierde."
   },
   "fighter.asi-4": {
     "name": "Mejora de característica",
@@ -65,8 +65,8 @@
     "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.improved-action-surge": {
-    "name": "Oleada mejorada",
-    "description": "Usas Oleada de acción dos veces por descanso en vez de una."
+    "name": "Acción súbita mejorada",
+    "description": "Usas Acción súbita dos veces por descanso en vez de una."
   },
   "fighter.asi-19": {
     "name": "Mejora de característica",
@@ -133,7 +133,7 @@
   },
   "barbarian.rage": {
     "name": "Furia",
-    "description": "Acción adicional, 5 rondas: los golpes físicos te hacen la mitad de daño y los tuyos cuerpo a cuerpo hacen +2 (+4 con un arma pesada). Mientras dura te curas la mitad, y con armadura pesada no puedes usarla; tienes 3 usos por descanso, y más al subir de nivel."
+    "description": "Acción adicional, 5 rondas: los golpes físicos te hacen la mitad de daño y los tuyos cuerpo a cuerpo hacen +2 (+4 con un arma pesada). Mientras dura te curas la mitad, y tienes 3 usos por descanso."
   },
   "barbarian.unarmored-defense": {
     "name": "Defensa sin armadura",
@@ -141,7 +141,7 @@
   },
   "barbarian.savage-cleave": {
     "name": "Tajo salvaje",
-    "description": "+6 + la mitad de tu nivel de daño en cada golpe de este turno, y el primero que acierta corta también a otro enemigo. Cuesta 2 de Furor; empiezas cada pelea con 3."
+    "description": "+6 + la mitad de tu nivel de daño en cada golpe de este turno, y el primero que acierta corta también a otro enemigo. Cuesta 2 puntos de Furia; empiezas cada pelea con 3."
   },
   "barbarian.reckless-attack": {
     "name": "Ataque temerario",
@@ -149,11 +149,11 @@
   },
   "barbarian.bloodied-guard": {
     "name": "Guardia sangrienta",
-    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 de Furor."
+    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 punto de Furia."
   },
   "barbarian.knockdown": {
     "name": "Derribo",
-    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 de Furor, y si fallas se pierde."
+    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 puntos de Furia, y si fallas se pierde."
   },
   "barbarian.asi-4": {
     "name": "Mejora de característica",
@@ -253,7 +253,7 @@
   },
   "ranger.aimed-shot": {
     "name": "Disparo certero",
-    "description": "+3 de daño en cada golpe de este turno, y más al subir de nivel. Cuesta 1 de Concentración; empiezas cada pelea con 3."
+    "description": "+3 de daño en cada golpe de este turno, y más al subir de nivel. Cuesta 1 punto de Concentración; empiezas cada pelea con 3."
   },
   "ranger.archery": {
     "name": "Arquería",
@@ -261,11 +261,11 @@
   },
   "ranger.set-stance": {
     "name": "Postura firme",
-    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 de Concentración."
+    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 punto de Concentración."
   },
   "ranger.crippling-shot": {
-    "name": "Disparo lisiante",
-    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 de Concentración, y si fallas se pierde."
+    "name": "Disparo a las piernas",
+    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 puntos de Concentración, y si fallas se pierde."
   },
   "ranger.asi-4": {
     "name": "Mejora de característica",
@@ -1014,7 +1014,7 @@
     "flavorBlurb": "Vas delante con armadura pesada, te curas con las manos y pegas con luz sagrada, y un ratón llamado Pip te anima desde el hombro."
   },
   "paladin.lay-on-hands": {
-    "name": "Imposición de manos",
+    "name": "Imponer manos",
     "description": "Acción adicional: te curas la mitad de una reserva de 4 + 2 por nivel + Carisma PG. La reserva se llena en cada pelea."
   },
   "paladin.aura-of-protection": {
@@ -1059,7 +1059,7 @@
   },
   "paladin.oathkeeper": {
     "name": "Juramento inquebrantable",
-    "description": "+20 PG en tu reserva de Imposición de manos."
+    "description": "+20 PG en tu reserva de Imponer manos."
   },
   "paladin.radiant": {
     "name": "Juramento de luz",

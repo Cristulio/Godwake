@@ -184,10 +184,10 @@ export const GLOSSARY: GlossarySection[] = [
           'Points that some heroes spend on special moves, like Power Attack. They come back at the start of every fight.',
       },
       {
-        id: 'favored-weapon',
-        term: 'Favored Weapon',
+        id: 'affinity',
+        term: 'Affinity',
         desc:
-          'Some weapons suit your hero, like a rapier for a rogue. Every hit with one does 1 more damage.',
+          'Some weapons suit your hero, like a rapier for a rogue. Every hit with one does 1 more damage, and the log calls it affinity.',
       },
       {
         id: 'damage-types',
@@ -269,7 +269,7 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'rest',
         term: 'Rest and Camp',
         desc:
-          'A rest gives back some HP, your powers and your spell slots, or improves one piece of gear instead. At a camp you heal completely, or give that up for a boon that lasts the whole run.',
+          'A rest heals 70% of your HP and gives back your powers and spell slots, or you use the time to improve one piece of gear. A camp heals everything, or you skip that and train for a boon that lasts the whole run.',
       },
       {
         id: 'blessing',
