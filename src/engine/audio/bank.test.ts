@@ -52,4 +52,64 @@ describe('Bank', () => {
     FakeWorker.live.onerror();
     expect(await made).toMatchObject([{ sampleRate: 32000 }]);
   });
+
+  describe('with orders that cannot be made', () => {
+    const broken = ['score', 'no_such_theme'] as unknown as Order;
+    const alsoBroken = ['score', 'nor_this_one'] as unknown as Order;
+
+    it('goes on with the rest, in the same worker', () => {
+      vi.stubGlobal('Worker', FakeWorker);
+      const bank = new Bank();
+      const heard = vi.fn();
+      const good = vi.fn();
+      bank.ask(broken, 'music', heard);
+      bank.ask(alsoBroken, 'music', heard);
+      bank.ask(['fx', 'coin'], 'stock', good);
+      const worker = FakeWorker.live;
+      worker.onmessage({ data: null });
+      worker.onmessage({ data: null });
+      worker.onmessage({ data: [] });
+      expect(good).toHaveBeenCalledWith([]);
+      expect(heard).not.toHaveBeenCalled();
+      expect(FakeWorker.live).toBe(worker);
+    });
+
+    it('goes on with the rest when there is no worker', async () => {
+      vi.stubGlobal('Worker', undefined);
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const bank = new Bank();
+      const heard = vi.fn();
+      bank.ask(broken, 'music', heard);
+      bank.ask(alsoBroken, 'music', heard);
+      const made = await new Promise((done) => bank.ask(['zone', 'stick:60:0'], 'stock', done));
+      expect(made).toMatchObject([{ sampleRate: 32000 }]);
+      expect(heard).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledTimes(2);
+      error.mockRestore();
+    });
+
+    it('goes on with the rest when whoever asked chokes on the answer', () => {
+      vi.stubGlobal('Worker', FakeWorker);
+      const bank = new Bank();
+      bank.ask(['fx', 'coin'], 'stock', () => {
+        throw new Error('no memory');
+      });
+      bank.ask(['fx', 'loot'], 'stock', () => {});
+      bank.ask(['fx', 'block'], 'stock', () => {});
+      expect(() => FakeWorker.live.onmessage({ data: [] })).toThrow('no memory');
+      expect(FakeWorker.live.asked.map((o) => o[1])).toEqual(['coin', 'loot', 'block']);
+    });
+  });
+
+  it('answers from the worker even when an order throws', async () => {
+    const posted: unknown[] = [];
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const page: { onmessage?: (e: { data: Order }) => void; postMessage: (made: unknown) => void } = { postMessage: (made) => posted.push(made) };
+    vi.stubGlobal('self', page);
+    await import('./bank.worker');
+    page.onmessage!({ data: ['score', 'no_such_theme'] as unknown as Order });
+    page.onmessage!({ data: ['zone', 'stick:60:0'] });
+    expect(posted).toMatchObject([null, [{ sampleRate: 32000 }]]);
+    error.mockRestore();
+  });
 });

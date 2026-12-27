@@ -10,7 +10,17 @@ export type Order = ['score', MusicId] | ['room', SpaceId, number] | ['zone', Zo
 
 export type Made<O extends Order = Order> = O extends ['score', MusicId] ? Track : Zone[];
 
-export function make(order: Order): Track | Zone[] {
+/** Null, and a line in the console, when it can't be done: the orders behind it still have to be served. */
+export function attempt(order: Order): Made | null {
+  try {
+    return make(order);
+  } catch (error) {
+    console.error(`audio: ${order.join('/')} could not be made`, error);
+    return null;
+  }
+}
+
+export function make(order: Order): Made {
   switch (order[0]) {
     case 'score':
       return SCORES[order[1]]();

@@ -59,14 +59,20 @@ export class Bank {
       return;
     }
     this.local ??= import('./maker');
-    void this.local.then(({ make }) => setTimeout(() => this.deliver(job, make(job.order)), 0));
+    this.local.then(
+      ({ attempt }) => setTimeout(() => this.deliver(job, attempt(job.order)), 0),
+      () => {
+        this.local = undefined;
+        this.deliver(job, null);
+      },
+    );
   }
 
   private hire(): Worker | null {
     if (typeof Worker === 'undefined') return null;
     const worker = new Worker(new URL('./bank.worker.ts', import.meta.url), { type: 'module' });
     // The worker answers in the order it was asked.
-    worker.onmessage = ({ data }: MessageEvent<Made>) => this.deliver(this.flying[0], data);
+    worker.onmessage = ({ data }: MessageEvent<Made | null>) => this.deliver(this.flying[0], data);
     // A browser that won't start the worker still gets its music, made on this thread.
     worker.onerror = () => {
       worker.terminate();
@@ -76,10 +82,14 @@ export class Bank {
     return worker;
   }
 
-  private deliver(job: Job, made: Made): void {
+  /** Null means it couldn't be made: whoever asked hears nothing, and may ask again. */
+  private deliver(job: Job, made: Made | null): void {
     this.flying.splice(this.flying.indexOf(job), 1);
     this.jobs.delete(job.order.join('/'));
-    job.done.forEach((done) => done(made as never));
-    this.pump();
+    try {
+      if (made) job.done.forEach((done) => done(made as never));
+    } finally {
+      this.pump();
+    }
   }
 }
