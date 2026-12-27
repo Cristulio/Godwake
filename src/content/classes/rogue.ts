@@ -18,22 +18,29 @@ export const ROGUE: Class = ClassSchema.parse({
         id: 'sneak-attack',
         name: 'Sneak Attack',
         description:
-          'Once per turn, your first strike of each combat always finds the gap. After the opener, advantage (from Hide) or a bloodied target (HP ≤ half) keeps the knife working. Damage scales: +1d6 at L1, +2d6 at L3, +3d6 at L5, +4d6 at L7.',
+          '+1d6 damage once per turn when you have an opening: your first attack of a fight, advantage, an enemy at half HP or less, or a dagger in your hand. It grows by 1d6 every 2 levels.',
         mechanicKey: 'sneak-attack',
       },
       {
         id: 'nimble-dodge',
         name: 'Nimble Dodge',
         description:
-          'You read the opening strike before it lands. Once per round, the first attack against you is made at disadvantage. This early reflex sharpens into Uncanny Dodge at L5 and steps aside for it.',
+          'The first attack against you each round has disadvantage. At level 5, Uncanny Dodge replaces it.',
         mechanicKey: 'nimble-dodge',
       },
       {
         id: 'cunning-action',
         name: 'Cunning Action',
         description:
-          'A bonus action each turn: Hide (advantage on your next attack, which also lands Sneak), Quick Strike (a second weapon strike this turn — your answer to a fighter’s extra attack), Feint (guarantee Sneak on your next strike with no setup), or Steel Yourself (advantage on your next save).',
+          'Bonus action: hide, strike again, set up a Sneak Attack or get ready for a save. One use per fight, and it comes back on rounds 3, 5 and 7.',
         mechanicKey: 'cunning-action',
+      },
+    ],
+    '3': [
+      {
+        id: 'sneak-3',
+        name: 'Sneak Attack 2d6',
+        description: 'Sneak Attack does 2d6 damage instead of 1d6.',
       },
     ],
     '4': [
@@ -41,16 +48,20 @@ export const ROGUE: Class = ClassSchema.parse({
         id: 'assassinate',
         name: 'Assassinate',
         description:
-          'You open from the blind side. The first strike of every fight lands with advantage and drives an extra 2d6 of Sneak Attack home — front-load the kill before the mark can act.',
+          'Your first attack of each fight has advantage and does +2d6 Sneak Attack damage.',
         mechanicKey: 'assassinate',
       },
     ],
     '5': [
       {
+        id: 'sneak-5',
+        name: 'Sneak Attack 3d6',
+        description: 'Sneak Attack does 3d6 damage instead of 2d6.',
+      },
+      {
         id: 'uncanny-dodge',
         name: 'Uncanny Dodge',
-        description:
-          'Once per round, when an attacker hits you, your reaction halves the damage (rounded down). Triggers automatically on the first hit each round.',
+        description: 'The first hit you take each round does half damage.',
         mechanicKey: 'uncanny-dodge',
       },
     ],
@@ -58,26 +69,35 @@ export const ROGUE: Class = ClassSchema.parse({
       {
         id: 'asi-6',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
+      },
+    ],
+    '7': [
+      {
+        id: 'sneak-7',
+        name: 'Sneak Attack 4d6',
+        description: 'Sneak Attack does 4d6 damage instead of 3d6.',
       },
     ],
     '8': [
       {
         id: 'envenom',
         name: 'Envenom',
-        description:
-          'You work a slow poison into the edge. A landed Sneak Attack leaves the wound festering for 2 damage a turn over the next two turns — sustained bleed that pays out beyond the once-a-turn burst.',
+        description: 'Sneak Attack also poisons the wound: 2 damage a turn for 2 turns.',
         mechanicKey: 'envenom',
       },
     ],
     '9': [
       {
+        id: 'sneak-9',
+        name: 'Sneak Attack 5d6',
+        description: 'Sneak Attack does 5d6 damage instead of 4d6.',
+      },
+      {
         id: 'cunning-mastery',
         name: 'Cunning Mastery',
-        description:
-          'Your hands and feet outpace the room entirely — you gain an additional Cunning Action each combat (Hide, Quick Strike, Feint, or Steel Yourself).',
+        description: '+1 Cunning Action per fight.',
         mechanicKey: 'cunning-mastery',
       },
     ],
@@ -85,9 +105,15 @@ export const ROGUE: Class = ClassSchema.parse({
       {
         id: 'evasion',
         name: 'Evasion',
-        description:
-          'When a foe winds up a telegraphed special, you read it a full turn out and roll clear — the charged blast deals only half. Your footwork answers what your reaction can’t.',
+        description: 'The big attacks an enemy spends a turn preparing do half damage to you.',
         mechanicKey: 'evasion',
+      },
+    ],
+    '11': [
+      {
+        id: 'sneak-11',
+        name: 'Sneak Attack 6d6',
+        description: 'Sneak Attack does 6d6 damage instead of 5d6.',
       },
     ],
     '12': [
@@ -95,34 +121,57 @@ export const ROGUE: Class = ClassSchema.parse({
         id: 'opportunist',
         name: 'Opportunist',
         description:
-          'A foe that swings and misses you has opened itself up. Once each round you answer with a reaction jab that finds the gap — a second Sneak Attack on top of your own turn’s. It costs you no reaction, so Uncanny Dodge still answers a blow that lands.',
+          'Once per round, an enemy that misses you takes half your Sneak Attack dice in damage.',
         mechanicKey: 'opportunist',
       },
     ],
     '13': [
       {
+        id: 'sneak-13',
+        name: 'Sneak Attack 7d6',
+        description: 'Sneak Attack does 7d6 damage instead of 6d6.',
+      },
+      {
         id: 'deadly-finesse',
         name: 'Deadly Finesse',
-        description:
-          'You read the gap before it opens — your weapon attacks score a critical hit on a roll of 19 or 20, and every point of Sneak Attack rides the wider window.',
+        description: 'Your weapon attacks crit on 19-20.',
         mechanicKey: 'deadly-finesse',
+      },
+    ],
+    '15': [
+      {
+        id: 'sneak-15',
+        name: 'Sneak Attack 8d6',
+        description: 'Sneak Attack does 8d6 damage instead of 7d6.',
       },
     ],
     '16': [
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
+      },
+    ],
+    '17': [
+      {
+        id: 'sneak-17',
+        name: 'Sneak Attack 9d6',
+        description: 'Sneak Attack does 9d6 damage instead of 8d6.',
+      },
+    ],
+    '19': [
+      {
+        id: 'sneak-19',
+        name: 'Sneak Attack 10d6',
+        description: 'Sneak Attack does 10d6 damage instead of 9d6.',
       },
     ],
     '20': [
       {
         id: 'death-strike',
         name: 'Death Strike',
-        description:
-          'Your killing blow finds the artery every time — your Sneak Attack deals an extra 2d6 damage. The capstone of the assassin\'s art.',
+        description: '+2d6 Sneak Attack damage.',
         mechanicKey: 'death-strike',
       },
     ],
@@ -136,35 +185,33 @@ export const ROGUE: Class = ClassSchema.parse({
     // DEX 15, CON 15, WIS 12, INT 12, CHA 12, STR 8.
     abilityScores: { str: 8, dex: 14, con: 14, int: 12, wis: 12, cha: 10 },
     flavorBlurb:
-      'Quiet boots, quicker hands. Reads a room for exits before she reads it for friends.',
+      'You wait for an opening, land one enormous hit, and try not to be there when they swing back.',
   },
   subclasses: [
     {
       id: 'thief',
       name: 'Thief',
-      description:
-        'A specialist of locks, ledges, and the quick exit. Best with tempo and utility gear that turns extra Cunning Actions into board control.',
+      description: 'Two knives and more tricks per fight than anyone.',
       bottomLine: {
         archetype: 'Two-Blades',
         levers: [
-          '2 Cunning Actions per combat (L11: 3).',
-          'An off-hand knife chases your first strike every turn — a second chance to land Sneak Attack.',
+          '2 Cunning Actions per fight instead of 1 (level 9: 3, level 11: 4).',
+          'A light blade in your off hand adds one strike each time you Attack.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'fast-hands',
-            name: 'Roguish Archetype: Thief',
-            description:
-              'Your hands move faster than the room can follow: you gain a second Cunning Action each combat. Rewards tempo and utility gear that wants more bonus actions to spend.',
+            name: 'Fast Hands',
+            description: '2 Cunning Actions per fight instead of 1.',
             mechanicKey: 'fast-hands',
           },
           {
             id: 'second-knife',
             name: 'Second Knife',
             description:
-              'The other hand was never just for balance. A light blade rides where a shield won’t: each turn your first strike is chased by an off-hand cut with its own attack roll — the blade’s die plus your ability modifier, half its gear’s edge. Sneak Attack still lands once a turn, but if the first knife misses the gap, the second one hunts it.',
+              'A light blade in your off hand adds one strike each time you Attack, and gives Sneak Attack a second chance if the first one misses.',
             mechanicKey: 'dual-wielder',
           },
         ],
@@ -172,8 +219,7 @@ export const ROGUE: Class = ClassSchema.parse({
           {
             id: 'deft-hands',
             name: 'Deft Hands',
-            description:
-              'The hands never stop moving. You gain one more Cunning Action each combat — another Hide, Quick Strike, Feint, or Steel Yourself to spend on the board state you want.',
+            description: '+1 Cunning Action per fight.',
             mechanicKey: 'deft-hands',
           },
         ],
@@ -182,22 +228,20 @@ export const ROGUE: Class = ClassSchema.parse({
     {
       id: 'assassin',
       name: 'Assassin',
-      description:
-        'A killer who ends fights on the opening breath. Best with burst and first-strike gear that front-loads everything into the first cut.',
+      description: 'Ends fights before the other side is ready.',
       bottomLine: {
         archetype: 'Ambusher',
         levers: [
-          'Hits on a full-health foe always land Sneak Attack, +2d6 on top.',
-          'L11: your opening strike on a full-health foe is an automatic crit.',
+          'Any hit on an enemy at full HP is a Sneak Attack, with +2d6 damage.',
+          'Level 11: your first attack of a fight is always a crit when the enemy is at full HP.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'assassin',
-            name: 'Roguish Archetype: Assassin',
-            description:
-              'Against a foe still at full health your strike always finds the gap — it lands Sneak Attack and an extra 2d6. Rewards burst and first-strike gear: kill them before they bleed.',
+            name: 'First Blood',
+            description: 'Any hit on an enemy at full HP is a Sneak Attack, with +2d6 damage.',
             mechanicKey: 'assassin',
           },
         ],
@@ -206,7 +250,7 @@ export const ROGUE: Class = ClassSchema.parse({
             id: 'mortal-strike',
             name: 'Mortal Strike',
             description:
-              'You have learned exactly where the life sits. Your opening strike of a fight against a foe still at full health is an automatic critical — the kill front-loaded before it can so much as raise a guard.',
+              'Your first attack of a fight is always a crit when the enemy is at full HP.',
             mechanicKey: 'mortal-strike',
           },
         ],
@@ -215,22 +259,20 @@ export const ROGUE: Class = ClassSchema.parse({
     {
       id: 'swashbuckler',
       name: 'Swashbuckler',
-      description:
-        'A duelist who needs no shadow to find the gap. Best with consistent flat-damage gear that pays out every single turn.',
+      description: 'Fights in the open and never needs to hide.',
       bottomLine: {
         archetype: 'Duelist',
         levers: [
-          'Sneak Attack triggers every turn — no advantage, no setup, always on.',
-          'L11: one foe left standing = +2 to hit and a guaranteed Sneak Attack.',
+          'Sneak Attack every turn, with no opening needed.',
+          'Level 11: +2 to hit when only one enemy is left.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'swashbuckler',
-            name: 'Roguish Archetype: Swashbuckler',
-            description:
-              'Your Sneak Attack triggers every turn with no advantage or bloodied target required. Rewards steady, consistent-damage gear — the bonus is always online.',
+            name: 'Bold Blade',
+            description: 'You can Sneak Attack every turn, with no opening needed.',
             mechanicKey: 'swashbuckler',
           },
         ],
@@ -238,8 +280,7 @@ export const ROGUE: Class = ClassSchema.parse({
           {
             id: 'rakish-duelist',
             name: 'Rakish Duelist',
-            description:
-              'One blade, one foe, and all the room you need. When only a single enemy still stands against you, you fight with a duelist’s edge — +2 to hit, and your Sneak Attack lands no matter what. The last one standing is the easiest to read.',
+            description: '+2 to hit when only one enemy is left.',
             mechanicKey: 'rakish-duelist',
           },
         ],

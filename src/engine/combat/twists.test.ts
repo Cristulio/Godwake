@@ -9,6 +9,7 @@ import { withResetActionEconomy } from '../character/actions';
 import { createDiceRoller, type DiceRoller } from '../dice';
 import { getMonster as getDef } from '../../content/monsters';
 import { listBlessings } from '../../content/blessings';
+import { getLocalized } from '../../i18n';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { makeHero, openFight } from '../../test/fight';
 import { computeAC, critRange } from '../character/derived';
@@ -279,12 +280,12 @@ describe('dungeon twist combat effects', () => {
       monsters: [{ def: getDef('goblin') }],
       twistId: 'sealed-wards',
     });
-    useSettingsStore.setState({ locale: 'en' });
     const twist = getTwist('sealed-wards')!;
+    const spanish = (['name', 'telegraph'] as const).map((f) => getLocalized('twists', twist.id, f, twist[f]));
+    useSettingsStore.setState({ locale: 'en' });
+    expect(spanish).not.toContain(twist.name);
     const text = state.log.map((l) => l.text).join('\n');
-    expect(text).toContain('Guardas Selladas');
-    expect(text).not.toContain(twist.name);
-    expect(text).not.toContain(twist.telegraph);
+    for (const part of spanish) expect(text).toContain(part);
   });
 
   it('Quickening puts the enemies first in the turn order', () => {

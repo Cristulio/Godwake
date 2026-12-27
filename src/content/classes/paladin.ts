@@ -24,14 +24,13 @@ export const PALADIN: Class = ClassSchema.parse({
         id: 'lay-on-hands',
         name: 'Lay on Hands',
         description:
-          'A reservoir of healing grace you carry into every fight, renewed each encounter. As a bonus action you press the light into your own wounds and a chunk of the well knits them shut — the staying power that lets the holy warrior stand alone. The pool deepens as you grow and as your Charisma swells.',
+          'Bonus action: heal half of a pool of 4 + 2 per level + Charisma HP. The pool refills every fight.',
         mechanicKey: 'lay-on-hands',
       },
       {
         id: 'aura-of-protection',
         name: 'Aura of Protection',
-        description:
-          'The oath girds you like a second skin. You add your Charisma modifier to every saving throw — the binding word, the paralyzing grip, the fear that breaks lesser wills all find you harder to hold.',
+        description: 'Add your Charisma to all your saving throws.',
         mechanicKey: 'aura-of-protection',
       },
     ],
@@ -40,14 +39,14 @@ export const PALADIN: Class = ClassSchema.parse({
         id: 'spellcasting',
         name: 'Spellcasting',
         description:
-          'Your faith answers in workings — a small divine repertoire keyed to your Charisma, drawn through a shallow well of half-caster slots: Castigate to strike a foe too armoured to cut, Cure Wounds to mend, a binding word to hold a foe fast, and a lance of searing light. A long rest refills the well.',
+          'You get 2 spell slots per rest, for spells like Castigate or for Divine Smite.',
         mechanicKey: 'spellcasting',
       },
       {
         id: 'divine-smite',
         name: 'Divine Smite',
         description:
-          'You learn to pour a spell slot into a landing blow. Arm a smite as a free act; the next weapon hit that connects spends your cheapest slot to sear the target with radiant fire on top of the steel — and the higher the slot, the brighter it burns.',
+          'Free: your next weapon hit also spends your lowest spell slot to do 2d8 radiant damage. Higher slots add 1d8 per level, up to 5d8.',
         mechanicKey: 'divine-smite',
       },
     ],
@@ -55,8 +54,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -64,8 +62,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'extra-attack',
         name: 'Extra Attack',
-        description:
-          'Your sword arm keeps pace with your faith — you can attack twice, instead of once, whenever you take the Attack action on your turn.',
+        description: 'Strike twice each time you Attack.',
         mechanicKey: 'extra-attack',
       },
     ],
@@ -73,17 +70,15 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
     '11': [
       {
         id: 'improved-divine-smite',
-        name: 'Improved Divine Smite',
-        description:
-          'The radiance comes easier now — every Divine Smite you loose carries an extra die of holy fire. The longer the oath holds, the heavier the light it answers with.',
+        name: 'Improved Smite',
+        description: '+1d8 damage on every Divine Smite.',
         mechanicKey: 'improved-divine-smite',
       },
     ],
@@ -91,8 +86,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -100,8 +94,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -109,8 +102,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -118,8 +110,7 @@ export const PALADIN: Class = ClassSchema.parse({
       {
         id: 'oathkeeper',
         name: 'Unyielding Oath',
-        description:
-          'The oath is whole and the well of mercy runs without bottom — your Lay on Hands pool deepens by a full measure of your own power, an endless reserve of grace to spend on your own standing. The capstone of the long road of faith.',
+        description: '+20 HP in your Lay on Hands pool.',
         mechanicKey: 'oathkeeper',
       },
     ],
@@ -133,28 +124,26 @@ export const PALADIN: Class = ClassSchema.parse({
     // CON 15, WIS 12, DEX 11, INT 9.
     abilityScores: { str: 15, dex: 10, con: 14, int: 8, wis: 11, cha: 15 },
     flavorBlurb:
-      'Butt-kicking for goodness, in full plate — by order of a hamster. Halvar mends his own wounds, sears what he strikes, and charges the wicked with a berserker\'s joy. Pip, riding his shoulder, sees all and has never once steered him wrong.',
+      'You walk in front in heavy armor, heal yourself with a touch and hit with holy light, and a mouse called Pip cheers you on from your shoulder.',
   },
   subclasses: [
     {
       id: 'radiant',
-      name: 'Oath of the Radiant',
-      description:
-        'The caster lean — a Paladin whose smites burn brightest and whose faith answers in searing light. Best with Charisma gear (spell-DC affixes, a caster off-hand) to drive its bigger smites and its binding word. Lighter on the weapon, heavier on the holy fire.',
+      name: 'Oath of Radiance',
+      description: 'Leans on Charisma and hits hardest when it spends a slot.',
       bottomLine: {
         archetype: 'Caster',
         levers: [
-          'Every Divine Smite burns +1d8 hotter.',
-          'L10: +2d8 — two dice hotter than any other oath.',
+          '+1d8 damage on every Divine Smite.',
+          'Level 10: +2d8 instead.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'radiant-smite',
-            name: 'Sacred Oath: Oath of the Radiant',
-            description:
-              'You swear the oath of the dawn, and your smites answer hotter — every Divine Smite carries an extra die of radiant fire. The Radiant Paladin spends its slots as light, not just steel.',
+            name: 'Radiant Smite',
+            description: '+1d8 damage on every Divine Smite.',
             mechanicKey: 'radiant-smite',
           },
         ],
@@ -162,8 +151,7 @@ export const PALADIN: Class = ClassSchema.parse({
           {
             id: 'sears-the-wicked',
             name: 'Searing Judgment',
-            description:
-              'The light you carry has grown into something that frightens the dark — every Divine Smite burns a further die hotter still. Few wicked things stand long against the full measure of your radiance.',
+            description: '+2d8 damage on every Divine Smite, instead of +1d8.',
             mechanicKey: 'sears-the-wicked',
           },
         ],
@@ -171,31 +159,29 @@ export const PALADIN: Class = ClassSchema.parse({
     },
     {
       id: 'bulwark',
-      name: 'Oath of the Bulwark',
-      description:
-        'The martial lean — a Paladin who plants itself at the front and refuses to fall. Best with weapon and tank gear: its aura girds it with temporary hit points each fight, and its smites answer every crit free. The self-buffing wall the oath was built to be.',
+      name: 'Oath of Shields',
+      description: "Stands in front and doesn't fall over.",
       bottomLine: {
         archetype: 'Tank',
         levers: [
-          'Start every fight wrapped in 4 + level temporary HP.',
-          'Every crit you land triggers a free Divine Smite.',
-          'L10: the wrap deepens to 6 + level, and every blow against you is shaved by 3.',
+          'Start every fight with 4 + your level in temporary HP.',
+          'Every crit becomes a Divine Smite on its own. It still spends a spell slot.',
+          'Level 10: 6 + your level instead, and every hit you take does 3 less damage.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'aura-of-the-bulwark',
-            name: 'Sacred Oath: Oath of the Bulwark',
-            description:
-              'You swear the oath of the shield-wall, and the aura turns inward to gird you. At the start of every fight it wraps you in temporary hit points — a cushion of grace that soaks the first blows before your own blood is spent.',
+            name: 'Shielding Aura',
+            description: 'Start every fight with 4 + your level in temporary HP.',
             mechanicKey: 'aura-of-the-bulwark',
           },
           {
             id: 'crit-smite',
-            name: 'Smite of the Crusader',
+            name: 'Critical Smite',
             description:
-              'Your faith strikes hardest at the perfect opening — whenever a critical hit lands, a Divine Smite answers free of charge, spending a slot to sear the target even when you had armed nothing. The wall hits back.',
+              'Every crit becomes a Divine Smite on its own. It still spends a spell slot.',
             mechanicKey: 'crit-smite',
           },
         ],
@@ -204,7 +190,7 @@ export const PALADIN: Class = ClassSchema.parse({
             id: 'unbreakable-aura',
             name: 'Unbreakable Aura',
             description:
-              'The shield-wall aura runs deeper than ever — its girding hit points swell, and a steady cushion now shaves something off every blow that lands on you. The longer you stand, the harder you are to bring down.',
+              'Start every fight with 6 + your level in temporary HP, and every hit you take does 3 less damage.',
             mechanicKey: 'unbreakable-aura',
           },
         ],
@@ -213,23 +199,21 @@ export const PALADIN: Class = ClassSchema.parse({
     {
       id: 'vengeance',
       name: 'Oath of Vengeance',
-      description:
-        'The offense lean — a Paladin who swears vengeance on the deadliest foe and hunts it down. Best with a weapon and accuracy/crit gear: the vow strikes its sworn quarry with advantage, which feeds the crits that fuel its smites. A relentless single-foe striker — built to break the boss, not hold the wall.',
+      description: 'Picks one enemy and does not let go.',
       bottomLine: {
         archetype: 'Striker',
         levers: [
-          'Swear vengeance on the deadliest foe each fight — strike your quarry with advantage.',
-          'Your blows against the sworn quarry bite for +3 damage.',
-          'L10: when the quarry falls the vow leaps to the next, biting for +6.',
+          'Each fight you mark the toughest enemy: advantage and +3 damage against it.',
+          'Level 10: when it falls, the mark jumps to the next enemy and gives +6 damage.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'vow-of-enmity',
-            name: 'Sacred Oath: Oath of Vengeance',
+            name: 'Vow of Enmity',
             description:
-              'You swear the oath of the avenger, and at the start of every fight you mark the deadliest foe on the field as your sworn quarry. Against that enemy you strike with relentless focus — every attack rolls with advantage, and each blow that lands bites deeper. The advantage feeds your crits, and your crits feed your smites.',
+              'At the start of a fight you mark the toughest enemy. You have advantage and +3 damage against it.',
             mechanicKey: 'vow-of-enmity',
           },
         ],
@@ -238,7 +222,7 @@ export const PALADIN: Class = ClassSchema.parse({
             id: 'relentless-avenger',
             name: 'Relentless Avenger',
             description:
-              'The hunt no longer ends with a single kill. The moment your sworn quarry falls, the vow leaps the same instant to the next-deadliest foe still standing — and the vengeance you carry bites harder than ever. There is always another to answer for.',
+              'When your marked enemy falls, the mark jumps to the next one, and it gives +6 damage instead of +3.',
             mechanicKey: 'relentless-avenger',
           },
         ],

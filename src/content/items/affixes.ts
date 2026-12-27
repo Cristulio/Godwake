@@ -16,7 +16,7 @@ import { FULL_CASTER_CLASS_IDS } from '../../schemas/ids';
 const KEEN: Affix = AffixSchema.parse({
   id: 'keen',
   namePart: { kind: 'prefix', word: 'Keen' },
-  effect: 'Crit range widened by 1 (crit on 19-20).',
+  effect: '+1 crit range (19-20)',
   appliesTo: ['weapon'],
   modifiers: { critRangeBonus: 1 },
 });
@@ -24,7 +24,7 @@ const KEEN: Affix = AffixSchema.parse({
 const CRUEL: Affix = AffixSchema.parse({
   id: 'cruel',
   namePart: { kind: 'prefix', word: 'Cruel' },
-  effect: '+2 weapon damage on every hit.',
+  effect: '+2 weapon damage',
   appliesTo: ['weapon'],
   modifiers: { damageBonus: 2 },
 });
@@ -32,7 +32,7 @@ const CRUEL: Affix = AffixSchema.parse({
 const HONED: Affix = AffixSchema.parse({
   id: 'honed',
   namePart: { kind: 'prefix', word: 'Honed' },
-  effect: '+1 to weapon attack rolls.',
+  effect: '+1 to weapon attack rolls',
   appliesTo: ['weapon'],
   modifiers: { attackBonus: 1 },
 });
@@ -40,7 +40,7 @@ const HONED: Affix = AffixSchema.parse({
 const BLOODLETTING: Affix = AffixSchema.parse({
   id: 'bloodletting',
   namePart: { kind: 'suffix', word: 'of Bloodletting' },
-  effect: 'Hits apply bleeding: deal 2 damage at the start of your next 3 turns.',
+  effect: '+2 bleed damage a turn for 3 turns on each weapon hit',
   appliesTo: ['weapon'],
   modifiers: { bleedDamage: 2 },
 });
@@ -48,7 +48,7 @@ const BLOODLETTING: Affix = AffixSchema.parse({
 const MENDING: Affix = AffixSchema.parse({
   id: 'mending',
   namePart: { kind: 'suffix', word: 'of Mending' },
-  effect: 'Hits trigger mending: heal 4 HP at the start of your next 3 turns.',
+  effect: 'Heal 4 HP at the start of your next 3 turns after a weapon hit',
   appliesTo: ['weapon'],
   modifiers: { regenPerTurn: 4 },
 });
@@ -59,7 +59,7 @@ const MENDING: Affix = AffixSchema.parse({
 const VAMPIRIC: Affix = AffixSchema.parse({
   id: 'vampiric',
   namePart: { kind: 'prefix', word: 'Vampiric' },
-  effect: 'Heal for 5% of weapon damage dealt.',
+  effect: 'Heal 5% of your weapon damage',
   appliesTo: ['weapon'],
   modifiers: { lifestealPct: 5 },
 });
@@ -69,7 +69,7 @@ const VAMPIRIC: Affix = AffixSchema.parse({
 const WARDED: Affix = AffixSchema.parse({
   id: 'warded',
   namePart: { kind: 'prefix', word: 'Warded' },
-  effect: '+1 AC.',
+  effect: '+1 AC',
   appliesTo: ['armor'],
   modifiers: { acBonus: 1 },
 });
@@ -77,7 +77,7 @@ const WARDED: Affix = AffixSchema.parse({
 const STONEBLOOD: Affix = AffixSchema.parse({
   id: 'stoneblood',
   namePart: { kind: 'suffix', word: 'of Stoneblood' },
-  effect: '+6 temporary HP at the start of each combat.',
+  effect: '+6 temporary HP at the start of each fight',
   appliesTo: ['armor'],
   modifiers: { tempHpPerCombat: 6 },
 });
@@ -85,7 +85,7 @@ const STONEBLOOD: Affix = AffixSchema.parse({
 const SALAMANDER: Affix = AffixSchema.parse({
   id: 'salamander',
   namePart: { kind: 'suffix', word: 'of the Salamander' },
-  effect: 'Resist fire — incoming fire damage halved.',
+  effect: 'Take half fire damage',
   appliesTo: ['armor'],
   modifiers: { resist: 'fire' },
 });
@@ -93,7 +93,7 @@ const SALAMANDER: Affix = AffixSchema.parse({
 const FROSTWARD: Affix = AffixSchema.parse({
   id: 'frostward',
   namePart: { kind: 'suffix', word: 'of the Frostward' },
-  effect: 'Resist cold — incoming cold damage halved.',
+  effect: 'Take half cold damage',
   appliesTo: ['armor'],
   modifiers: { resist: 'cold' },
 });
@@ -106,7 +106,7 @@ const FROSTWARD: Affix = AffixSchema.parse({
 const GRAVEWARD: Affix = AffixSchema.parse({
   id: 'graveward',
   namePart: { kind: 'suffix', word: 'of the Graveward' },
-  effect: 'Resist necrotic — incoming necrotic damage halved.',
+  effect: 'Take half necrotic damage',
   appliesTo: ['armor', 'accessory'],
   modifiers: { resist: 'necrotic' },
 });
@@ -114,7 +114,7 @@ const GRAVEWARD: Affix = AffixSchema.parse({
 const ANTIVENOM: Affix = AffixSchema.parse({
   id: 'antivenom',
   namePart: { kind: 'suffix', word: 'of the Antivenom' },
-  effect: 'Resist poison — incoming poison damage halved.',
+  effect: 'Take half poison damage',
   appliesTo: ['armor', 'accessory'],
   modifiers: { resist: 'poison' },
 });
@@ -122,7 +122,7 @@ const ANTIVENOM: Affix = AffixSchema.parse({
 const WARDED_MIND: Affix = AffixSchema.parse({
   id: 'warded-mind',
   namePart: { kind: 'suffix', word: 'of the Warded Mind' },
-  effect: 'Resist psychic — incoming psychic damage halved.',
+  effect: 'Take half psychic damage',
   appliesTo: ['armor', 'accessory'],
   modifiers: { resist: 'psychic' },
 });
@@ -130,7 +130,7 @@ const WARDED_MIND: Affix = AffixSchema.parse({
 const STALWART: Affix = AffixSchema.parse({
   id: 'stalwart',
   namePart: { kind: 'prefix', word: 'Stalwart' },
-  effect: '+2 AC while bloodied (HP at half or less).',
+  effect: '+2 AC at half HP or less',
   appliesTo: ['armor', 'accessory'],
   modifiers: { acBonusWhileBloodied: 2 },
 });
@@ -138,7 +138,7 @@ const STALWART: Affix = AffixSchema.parse({
 const PRISTINE: Affix = AffixSchema.parse({
   id: 'pristine',
   namePart: { kind: 'prefix', word: 'Pristine' },
-  effect: '+1 AC while at full HP.',
+  effect: '+1 AC at full HP',
   appliesTo: ['armor', 'accessory'],
   modifiers: { acBonusWhileFull: 1 },
 });
@@ -150,15 +150,14 @@ const PRISTINE: Affix = AffixSchema.parse({
 // rolls a spell-DC staff or sees a robe (off-class drops, Diablo-style).
 //
 // The spell-OFFENSE trio (ARCHMAGE spell damage / LUCID spell attack /
-// SOULTHIRST spell vamp) gates harder, all three the same way: full casters
-// only (wizard/druid/bard) AND caster bases only (`casterGearOnly` — the War
-// Lute, orbs, robes). Never on ordinary arms, and never wizard-locked away
-// from the druid's or bard's orb.
+// SOULTHIRST spell vamp) gates harder: full casters only (wizard/druid/bard)
+// AND caster bases only (`casterGearOnly`: the War Lute, orbs, robes). Never on
+// ordinary arms, and never wizard-locked away from the druid's or bard's orb.
 
 const ARCANE: Affix = AffixSchema.parse({
   id: 'arcane',
   namePart: { kind: 'prefix', word: 'Arcane' },
-  effect: '+1 to your spell save DC.',
+  effect: '+1 spell save DC',
   appliesTo: ['weapon', 'armor', 'accessory'],
   classGate: ['wizard'],
   modifiers: { spellDcBonus: 1 },
@@ -167,7 +166,7 @@ const ARCANE: Affix = AffixSchema.parse({
 const ARCHMAGE: Affix = AffixSchema.parse({
   id: 'archmage',
   namePart: { kind: 'suffix', word: 'of the Archmage' },
-  effect: '+2 spell damage.',
+  effect: '+2 spell damage',
   appliesTo: ['weapon', 'armor'],
   classGate: [...FULL_CASTER_CLASS_IDS],
   casterGearOnly: true,
@@ -177,9 +176,10 @@ const ARCHMAGE: Affix = AffixSchema.parse({
 const LUCID: Affix = AffixSchema.parse({
   id: 'lucid',
   namePart: { kind: 'suffix', word: 'of Lucidity' },
-  effect: '+1 to spell attack rolls.',
+  effect: '+1 to spell attack rolls',
   appliesTo: ['weapon', 'armor'],
-  classGate: [...FULL_CASTER_CLASS_IDS],
+  // No druid spell rolls to hit.
+  classGate: ['wizard', 'bard'],
   casterGearOnly: true,
   modifiers: { spellAttackBonus: 1 },
 });
@@ -191,7 +191,7 @@ const LUCID: Affix = AffixSchema.parse({
 const SOULTHIRST: Affix = AffixSchema.parse({
   id: 'soulthirst',
   namePart: { kind: 'prefix', word: 'Soulthirst' },
-  effect: 'Spells heal you for 4% of the damage they deal.',
+  effect: 'Heal 4% of your spell damage',
   appliesTo: ['weapon', 'armor'],
   classGate: [...FULL_CASTER_CLASS_IDS],
   casterGearOnly: true,
@@ -201,7 +201,7 @@ const SOULTHIRST: Affix = AffixSchema.parse({
 const RUNIC: Affix = AffixSchema.parse({
   id: 'runic',
   namePart: { kind: 'prefix', word: 'Runic' },
-  effect: '+1 level-1 spell slot (refills on rest).',
+  effect: '+1 to your level 1 spell slots after a rest',
   appliesTo: ['weapon', 'armor', 'accessory'],
   classGate: ['wizard'],
   modifiers: { bonusSpellSlotsL1: 1 },
@@ -212,7 +212,7 @@ const RUNIC: Affix = AffixSchema.parse({
 const FURIOUS: Affix = AffixSchema.parse({
   id: 'furious',
   namePart: { kind: 'prefix', word: 'Furious' },
-  effect: '+3 melee damage while Rage burns.',
+  effect: '+3 melee damage while raging',
   appliesTo: ['weapon'],
   classGate: ['barbarian'],
   modifiers: { rageDamageBonus: 3 },
@@ -221,7 +221,7 @@ const FURIOUS: Affix = AffixSchema.parse({
 const QUARRY: Affix = AffixSchema.parse({
   id: 'quarry',
   namePart: { kind: 'suffix', word: 'of the Quarry' },
-  effect: "+2 damage against your Hunter's Mark target.",
+  effect: "+2 damage to your Hunter's Mark target",
   appliesTo: ['weapon'],
   classGate: ['ranger'],
   modifiers: { markDamageBonus: 2 },
@@ -230,7 +230,7 @@ const QUARRY: Affix = AffixSchema.parse({
 const SHADOWED: Affix = AffixSchema.parse({
   id: 'shadowed',
   namePart: { kind: 'prefix', word: 'Shadowed' },
-  effect: '+4 damage on the strike your Sneak Attack lands.',
+  effect: '+4 Sneak Attack damage',
   appliesTo: ['weapon'],
   classGate: ['rogue'],
   modifiers: { sneakDamageBonus: 4 },
@@ -239,7 +239,7 @@ const SHADOWED: Affix = AffixSchema.parse({
 const RELENTLESS: Affix = AffixSchema.parse({
   id: 'relentless',
   namePart: { kind: 'prefix', word: 'Relentless' },
-  effect: '+3 damage on each follow-up swing of your Extra Attack.',
+  effect: '+3 damage on each attack after your first in a turn',
   appliesTo: ['weapon'],
   classGate: ['fighter'],
   modifiers: { followupDamageBonus: 3 },
@@ -253,7 +253,7 @@ const RELENTLESS: Affix = AffixSchema.parse({
 const WARDING: Affix = AffixSchema.parse({
   id: 'warding',
   namePart: { kind: 'suffix', word: 'of Warding' },
-  effect: '+1 AC.',
+  effect: '+1 AC',
   appliesTo: ['accessory'],
   modifiers: { acBonus: 1 },
 });
@@ -261,7 +261,7 @@ const WARDING: Affix = AffixSchema.parse({
 const LEECHING: Affix = AffixSchema.parse({
   id: 'leeching',
   namePart: { kind: 'prefix', word: 'Leeching' },
-  effect: 'Heal for 3% of weapon damage dealt.',
+  effect: 'Heal 3% of your weapon damage',
   appliesTo: ['accessory'],
   modifiers: { lifestealPct: 3 },
 });
@@ -269,7 +269,7 @@ const LEECHING: Affix = AffixSchema.parse({
 const PREDATORS: Affix = AffixSchema.parse({
   id: 'predators',
   namePart: { kind: 'suffix', word: "of the Predator" },
-  effect: 'Crit range widened by 1 (crit on 19-20).',
+  effect: '+1 crit range (19-20)',
   appliesTo: ['accessory'],
   modifiers: { critRangeBonus: 1 },
 });
@@ -277,7 +277,7 @@ const PREDATORS: Affix = AffixSchema.parse({
 const EMBERWARD: Affix = AffixSchema.parse({
   id: 'emberward',
   namePart: { kind: 'suffix', word: 'of Emberward' },
-  effect: 'Resist fire — incoming fire damage halved.',
+  effect: 'Take half fire damage',
   appliesTo: ['accessory'],
   modifiers: { resist: 'fire' },
 });
@@ -285,7 +285,7 @@ const EMBERWARD: Affix = AffixSchema.parse({
 const RIMEWARD: Affix = AffixSchema.parse({
   id: 'rimeward',
   namePart: { kind: 'suffix', word: 'of Rimeward' },
-  effect: 'Resist cold — incoming cold damage halved.',
+  effect: 'Take half cold damage',
   appliesTo: ['accessory'],
   modifiers: { resist: 'cold' },
 });
@@ -293,7 +293,7 @@ const RIMEWARD: Affix = AffixSchema.parse({
 const VIGOROUS: Affix = AffixSchema.parse({
   id: 'vigorous',
   namePart: { kind: 'prefix', word: 'Vigorous' },
-  effect: '+6 temporary HP at the start of each combat.',
+  effect: '+6 temporary HP at the start of each fight',
   appliesTo: ['accessory'],
   modifiers: { tempHpPerCombat: 6 },
 });
@@ -301,7 +301,7 @@ const VIGOROUS: Affix = AffixSchema.parse({
 const SAVAGE: Affix = AffixSchema.parse({
   id: 'savage',
   namePart: { kind: 'prefix', word: 'Savage' },
-  effect: '+1 weapon damage on every hit.',
+  effect: '+1 weapon damage',
   appliesTo: ['accessory'],
   modifiers: { damageBonus: 1 },
 });
@@ -309,19 +309,20 @@ const SAVAGE: Affix = AffixSchema.parse({
 const UNERRING: Affix = AffixSchema.parse({
   id: 'unerring',
   namePart: { kind: 'prefix', word: 'Unerring' },
-  effect: '+1 to weapon attack rolls.',
+  effect: '+1 to weapon attack rolls',
   appliesTo: ['accessory'],
   modifiers: { attackBonus: 1 },
 });
 
 // Dual-wield reward: dead weight unless you fight with two weapons (the off-hand
-// follow-swing is the only thing it touches). The build-defining accessory for a
-// dual-wielder — and the affix-relevance tagging dims it for everyone else.
+// follow-swing is the only thing it touches).
 const PAIRED: Affix = AffixSchema.parse({
   id: 'paired',
   namePart: { kind: 'suffix', word: 'of the Twin Blade' },
-  effect: '+3 damage on each off-hand swing (dual wield only).',
+  effect: '+3 damage on off-hand hits',
   appliesTo: ['accessory'],
+  // The classes with a school that teaches dual wielding.
+  classGate: ['fighter', 'rogue', 'barbarian', 'ranger'],
   modifiers: { offHandDamageBonus: 3 },
 });
 

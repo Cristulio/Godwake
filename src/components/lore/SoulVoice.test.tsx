@@ -22,7 +22,7 @@ describe('SoulVoice — blocking reveal', () => {
   it('Continue is disabled while typing and clicking the backdrop never dismisses', () => {
     const onDismiss = vi.fn();
     render(
-      <SoulVoice speaker="imoen" context="reincarnation" line={LINE} onDismiss={onDismiss} />,
+      <SoulVoice speaker="imoen" context="story" line={LINE} onDismiss={onDismiss} />,
     );
 
     const overlay = screen.getByRole('dialog');
@@ -42,7 +42,7 @@ describe('SoulVoice — blocking reveal', () => {
   it('dismisses only through the explicit Continue button, once typing is done', () => {
     const onDismiss = vi.fn();
     render(
-      <SoulVoice speaker="irenicus" context="idle" line={LINE} onDismiss={onDismiss} />,
+      <SoulVoice speaker="irenicus" context="story" line={LINE} onDismiss={onDismiss} />,
     );
 
     runTypewriter();

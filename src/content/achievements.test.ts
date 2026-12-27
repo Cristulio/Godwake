@@ -11,6 +11,8 @@ import { LEGENDARY_ORDER } from './legendaries';
 import { GEAR_SETS } from './sets';
 import { LORE_BEATS } from './loreBeats';
 import { listClasses } from './classes';
+import { createGodwakeDelve } from '../engine/delve';
+import esDeeds from '../i18n/locales/es/achievements.json';
 
 function zeroCtx(): AchievementContext {
   return {
@@ -149,5 +151,62 @@ describe('evaluateAchievements', () => {
   it('grants the platinum the instant the last non-platinum is unlocked', () => {
     const allButPlatinum = ACHIEVEMENTS.map((a) => a.id).filter((id) => id !== PLATINUM_ID);
     expect(evaluateAchievements(maxedCtx(), allButPlatinum)).toEqual([PLATINUM_ID]);
+  });
+});
+
+describe('deed descriptions match what the code checks', () => {
+  const classes = listClasses().map((c) => c.id);
+  /** Progress of size `n` towards each deed whose description names a number. */
+  const counted: Record<string, (n: number) => Partial<AchievementContext>> = {
+    ...Object.fromEntries(
+      ['first-door', 'deeper-in', 'the-long-road', 'into-the-deep-dark', 'the-mage-unmade', 'beyond-the-cells'].map((id) => [
+        id,
+        (n: number) => ({ chaptersCleared: n }),
+      ]),
+    ),
+    ...Object.fromEntries(
+      ['bard-debut', 'bard-the-show-goes-on'].map((id) => [id, (n: number) => ({ classDeepestChapter: { bard: n } })]),
+    ),
+    ...Object.fromEntries(
+      ['i', 'ii', 'iii', 'iv', 'v', 'vi'].map((r) => [`ascendant-${r}`, (n: number) => ({ highestClearAscension: n })]),
+    ),
+    'throne-of-the-deepest-dark': (n) => ({ highestThroneAscension: n }),
+    'into-deeper-dark': (n) => ({ ascensionUnlocked: n }),
+    'the-deepest-dark': (n) => ({ ascensionUnlocked: n }),
+    'a-second-skin': (n) => ({ classesPlayed: classes.slice(0, n) }),
+    'many-masks': (n) => ({ classesPlayed: classes.slice(0, n) }),
+    'edge-walker': (n) => ({ lowHpWins: n }),
+    'elite-hunter': (n) => ({ eliteFightWins: n }),
+    'fortunes-fool': (n) => ({ darkGambleWins: n }),
+    'the-cowards-tithe': (n) => ({ eliteGoldTaken: n }),
+    matched: (n) => ({ unlockedSets: GEAR_SETS.slice(0, n).map((s) => s.id) }),
+    'the-wheel-grinds-on': (n) => ({ deathCount: n }),
+    tireless: (n) => ({ delveCount: n }),
+    'every-soul': (n) => ({ classDeepestChapter: Object.fromEntries(classes.map((c) => [c, n])) }),
+  };
+
+  it.each(Object.entries(counted))('%s', (id, progress) => {
+    const { description, criteria } = getAchievement(id)!;
+    const es = (esDeeds as Record<string, { description: string }>)[id].description;
+    const target = Number(description.match(/\d+/)![0]);
+    expect(Number(es.match(/\d+/)![0])).toBe(target);
+    expect(criteria({ ...zeroCtx(), ...progress(target) })).toBe(true);
+    expect(criteria({ ...zeroCtx(), ...progress(target - 1) })).toBe(false);
+  });
+});
+
+describe('the bestiary deed can be earned', () => {
+  it('every creature turns up somewhere: in a room, in an ambush or called in by another', () => {
+    const missing = new Set(listMonsters().map((m) => m.id));
+    for (const m of listMonsters()) {
+      for (const a of [...m.actions, ...(m.phases ?? []).flatMap((p) => p.addActions ?? [])]) {
+        if (a.kind === 'summon') missing.delete(a.summonDefId);
+      }
+    }
+    for (let seed = 1; missing.size > 0 && seed <= 400; seed++) {
+      const delve = createGodwakeDelve({ seed, fullChain: true, ascension: (seed % 3) * 3 });
+      for (const room of delve.rooms) for (const m of room.monsters ?? []) missing.delete(m.defId);
+    }
+    expect([...missing]).toEqual([]);
   });
 });

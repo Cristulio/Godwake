@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -95,7 +96,7 @@ describe('monster debuff action', () => {
       const r = monsterAttack({ roller, character: init.character, state: init.state }, curId);
       if (r.character.conditions.some((c) => c.name === 'poisoned')) {
         landed = true;
-        expect(r.state.log.some((l) => /wracked with poison/.test(l.text))).toBe(true);
+        expect(r.state.log.some((l) => /is poisoned/.test(l.text))).toBe(true);
         expect(playerConditionMods(r.character).attackDisadvantage).toBe(true);
       }
     }
@@ -157,7 +158,7 @@ describe('monster summon action', () => {
     expect(r.state.combatants.length).toBe(before + 1);
     expect(monstersOf(r.state, 'goblin').length).toBe(1);
     expect(r.state.turnOrder.length).toBe(init.state.turnOrder.length + 1);
-    expect(r.state.log.some((l) => /calls a Goblin/.test(l.text))).toBe(true);
+    expect(r.state.log.some((l) => logLine('summonOne', { monster: 'Goblin' }).test(l.text))).toBe(true);
   });
 
   it('scales a summoned add to the encounter ascension (HP), like the room monsters', () => {
@@ -248,7 +249,7 @@ describe('monster summon action', () => {
     const r2 = monsterAttack({ roller, character: init.character, state: s }, wid);
     expect(monstersOf(r2.state, 'goblin').length).toBe(1);
     expect(r2.state.combatants.length).toBe(before + 1);
-    expect(r2.state.log.some((l) => /calls a Goblin/.test(l.text))).toBe(true);
+    expect(r2.state.log.some((l) => logLine('summonOne', { monster: 'Goblin' }).test(l.text))).toBe(true);
   });
 });
 
@@ -319,7 +320,7 @@ describe('monster sustain action', () => {
     const r = monsterAttack({ roller, character: init.character, state: init.state }, pid);
     const goblin = monstersOf(r.state, 'goblin')[0];
     expect(goblin.instance.hp.temp).toBe(10);
-    expect(r.state.log.some((l) => /shields .* with 10 temp HP/.test(l.text))).toBe(true);
+    expect(r.state.log.some((l) => logLine('sustainWard', { n: 10 }).test(l.text))).toBe(true);
   });
 });
 
@@ -338,7 +339,7 @@ describe('attack life-drain', () => {
       const hp = monstersOf(r.state, 'mind-leech')[0].instance.hp.current;
       if (r.state.lastAttack?.hit && hp > 5) {
         healed = true;
-        expect(r.state.log.some((l) => /drains \d+ HP/.test(l.text))).toBe(true);
+        expect(r.state.log.some((l) => logLine('monsterDrain').test(l.text))).toBe(true);
       }
     }
     expect(healed).toBe(true);

@@ -17,9 +17,8 @@ export const WOOD_ELF: Race = RaceSchema.parse({
   features: [
     {
       id: 'wood-elf-fey-vigor',
-      name: 'Fey-Touched Vigor',
-      description:
-        'Long-lived archers of the high forest — quick to mend, slow to fall. Your hit point maximum increases by 1 for every character level.',
+      name: 'Fey Vigor',
+      description: '+1 max HP per level.',
     },
   ],
 });

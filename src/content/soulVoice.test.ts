@@ -1,135 +1,80 @@
 import { describe, it, expect } from 'vitest';
-import {
-  selectSoulVoiceLine,
-  progressionTier,
-  ARC_QUOTES,
-  CHAPTER_CLEAR,
-  type VoiceProgression,
-} from './soulVoice';
+import { SOUL_VOICE_LINES, progressionTier, selectSoulVoiceLine, type SoulVoiceSpeaker, type TauntContext } from './soulVoice';
+import { BASE_GAME_CHAPTERS, TOTAL_CHAPTERS } from '../engine/delve/constants';
 
-const pick = (...args: Parameters<typeof selectSoulVoiceLine>) => selectSoulVoiceLine(...args).text;
-
-const base: VoiceProgression = {
-  chaptersCleared: 0,
-  seed: 0,
-};
+/** Every (who, when) the game asks for a repeating line. Anything else in the pools could never play. */
+function askedFor(): [SoulVoiceSpeaker, TauntContext, number][] {
+  const asks: [SoulVoiceSpeaker, TauntContext, number][] = [];
+  for (let c = 0; c <= TOTAL_CHAPTERS; c++) {
+    asks.push(['irenicus', 'death', c], ['imoen', 'first-blood', c], ['imoen', 'rest', c]);
+    if (c >= 1 && c <= BASE_GAME_CHAPTERS) asks.push(['irenicus', 'chapter-clear', c]);
+    if (c >= BASE_GAME_CHAPTERS && c < TOTAL_CHAPTERS) asks.push(['melissan', 'chapter-clear', c]);
+  }
+  return asks;
+}
+const pick = ([speaker, context, c]: ReturnType<typeof askedFor>[number], seed: number) =>
+  selectSoulVoiceLine(speaker, context, { chaptersCleared: c, clearedChapter: c, seed });
 
 describe('progressionTier', () => {
-  it('maps chapters cleared to early / mid / late', () => {
-    expect(progressionTier(0)).toBe('early');
-    expect(progressionTier(1)).toBe('mid');
-    expect(progressionTier(2)).toBe('mid');
-    expect(progressionTier(3)).toBe('late');
-    expect(progressionTier(4)).toBe('late');
+  it('turns after the first clear, halfway down, and once Velnaris has died', () => {
+    const tiers = Array.from({ length: TOTAL_CHAPTERS + 1 }, (_, c) => progressionTier(c));
+    expect(tiers).toEqual(['early', ...Array(4).fill('mid'), ...Array(6).fill('late'), ...Array(4).fill('after')]);
   });
 });
 
-describe('selectSoulVoiceLine — arc contexts evolve with progress', () => {
-  it('early and late draw from different (disjoint) pools', () => {
-    // Every seed in the early pool lands in early; every seed in late lands in late.
-    for (const speaker of ['irenicus', 'imoen'] as const) {
-      for (const context of ['idle', 'death', 'rest', 'victory', 'low-hp'] as const) {
-        const earlyPool = ARC_QUOTES[speaker][context].early;
-        const latePool = ARC_QUOTES[speaker][context].late;
-        // Pools must be disjoint so the tiers are actually distinguishable.
-        expect(earlyPool.some((l) => latePool.includes(l))).toBe(false);
-
-        for (let seed = 0; seed < 12; seed++) {
-          const early = pick(speaker, context, {
-            ...base,
-            chaptersCleared: 0,
-            seed,
-          });
-          const late = pick(speaker, context, {
-            ...base,
-            chaptersCleared: 4,
-            seed,
-          });
-          expect(earlyPool).toContain(early);
-          expect(latePool).toContain(late);
-          expect(early).not.toBe(late);
-        }
+describe('selectSoulVoiceLine', () => {
+  it('has a line for every moment the game asks for, and no list it never asks for', () => {
+    const used = new Set<string>();
+    for (const ask of askedFor()) {
+      for (let seed = 0; seed < 1000; seed += 37) {
+        const line = pick(ask, seed);
+        expect(line.text, ask.join(' ')).toBeTruthy();
+        expect(SOUL_VOICE_LINES[line.id][Number(line.field)]).toBe(line.text);
+        used.add(line.id);
       }
     }
+    expect([...used].sort()).toEqual(Object.keys(SOUL_VOICE_LINES).sort());
   });
 
-  it('mid sits between early and late', () => {
-    const line = pick('imoen', 'idle', { ...base, chaptersCleared: 2, seed: 1 });
-    expect(ARC_QUOTES.imoen.idle.mid).toContain(line);
+  it('comments on the chapter that just fell, not on the furthest one', () => {
+    const line = selectSoulVoiceLine('irenicus', 'chapter-clear', { chaptersCleared: 9, clearedChapter: 2, seed: 0 });
+    expect(line.id).toBe('irenicus.clear.2');
   });
 
-  it('is deterministic for a fixed seed and progression', () => {
-    const a = pick('irenicus', 'death', { ...base, chaptersCleared: 1, seed: 7 });
-    const b = pick('irenicus', 'death', { ...base, chaptersCleared: 1, seed: 7 });
-    expect(a).toBe(b);
+  it('gives the same line for the same seed', () => {
+    const ask = askedFor()[0];
+    expect(pick(ask, 7)).toEqual(pick(ask, 7));
   });
 });
 
-describe('selectSoulVoiceLine — chapter-clear matches the cleared chapter', () => {
-  it('returns a line from the chapter actually cleared', () => {
-    for (const speaker of ['irenicus', 'imoen'] as const) {
-      for (const chapter of [1, 2, 3, 4]) {
-        for (let seed = 0; seed < 8; seed++) {
-          const line = pick(speaker, 'chapter-clear', {
-            ...base,
-            clearedChapter: chapter,
-            // Stale high-water mark must NOT override the chapter just cleared.
-            chaptersCleared: 4,
-            seed,
-          });
-          expect(CHAPTER_CLEAR[speaker][chapter]).toContain(line);
-        }
-      }
+describe('SOUL_VOICE_LINES', () => {
+  const all = Object.values(SOUL_VOICE_LINES).flat();
+
+  it('never repeats a line', () => {
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('keeps every line short', () => {
+    for (const line of all) expect(line.length, line).toBeLessThanOrEqual(110);
+  });
+
+  it('gives the moments heard every life the most lines', () => {
+    for (const [id, lines] of Object.entries(SOUL_VOICE_LINES)) {
+      if (/death|first-blood|clear\.1$/.test(id)) expect(lines.length, id).toBeGreaterThanOrEqual(8);
+      else expect(lines.length, id).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it('Velnaris names the right chapter (Stormhaven for ch2, Zhal Vasha for ch4)', () => {
-    const ch2 = pick('irenicus', 'chapter-clear', {
-      ...base,
-      clearedChapter: 2,
-      seed: 0,
-    });
-    expect(ch2).toContain('Stormhaven');
-    const ch4 = pick('irenicus', 'chapter-clear', {
-      ...base,
-      clearedChapter: 4,
-      seed: 0,
-    });
-    expect(ch4).toContain('Zhal Vasha');
-  });
-
-  it('Maevra whispers through the Throne chapters (12, 13) she presides over', () => {
-    for (const chapter of [12, 13]) {
-      for (let seed = 0; seed < 8; seed++) {
-        const line = pick('melissan', 'chapter-clear', {
-          ...base,
-          clearedChapter: chapter,
-          // High-water mark is irrelevant — the cleared chapter drives the line.
-          chaptersCleared: 13,
-          seed,
-        });
-        expect(CHAPTER_CLEAR.melissan[chapter]).toContain(line);
-      }
+  it('never counts your deaths, because these play on any life', () => {
+    for (const line of Object.entries(SOUL_VOICE_LINES).filter(([id]) => /early|mid/.test(id)).flatMap(([, l]) => l)) {
+      expect(line).not.toMatch(/\bagain\?|(second|third) time|another life/i);
     }
-    // She never speaks for Ch14 (her own death → the Throne finale), so there is
-    // no pool there.
-    expect(CHAPTER_CLEAR.melissan[14]).toBeUndefined();
   });
 
-  it('clamps out-of-range chapters and falls back to chaptersCleared', () => {
-    const high = pick('irenicus', 'chapter-clear', {
-      ...base,
-      clearedChapter: 99,
-      seed: 0,
-    });
-    expect(CHAPTER_CLEAR.irenicus[4]).toContain(high);
-
-    // No clearedChapter threaded → fall back to the high-water mark.
-    const fallback = pick('imoen', 'chapter-clear', {
-      ...base,
-      chaptersCleared: 3,
-      seed: 0,
-    });
-    expect(CHAPTER_CLEAR.imoen[3]).toContain(fallback);
+  it('names nobody the player has not met', () => {
+    for (const [id, lines] of Object.entries(SOUL_VOICE_LINES)) {
+      if (id.startsWith('melissan')) continue;
+      for (const line of lines) expect(line, id).not.toMatch(/Velnaris|Maevra/);
+    }
   });
 });

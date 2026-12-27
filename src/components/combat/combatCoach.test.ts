@@ -1,11 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  combatIntroEligible,
-  spotlightGeometry,
-  unionBox,
-  type Box,
-  type CombatIntroGate,
-} from './CombatCoach';
+import { combatIntroEligible, type CombatIntroGate } from './CombatCoach';
+import { spotlightGeometry, unionBox, type Box } from '../ui/CoachMark';
 import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
 
 const VW = 1280;

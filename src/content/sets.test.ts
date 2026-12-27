@@ -106,6 +106,11 @@ describe('set bonuses (2-/3-piece scaling)', () => {
     expect(aggregateSetEffects(['nonexistent'])).toEqual([]);
   });
 
+  it('counts two copies of one ring once', () => {
+    expect(computeSetBonuses(['vigil-heart', 'vigil-heart'])).toEqual([]);
+    expect(setProgress(getGearSet('vigil')!, ['vigil-heart', 'vigil-heart'])).toBe(1);
+  });
+
   it('reports equipped set progress', () => {
     const vigil = getGearSet('vigil')!;
     expect(setProgress(vigil, ['vigil-helm', 'vigil-heart'])).toBe(2);

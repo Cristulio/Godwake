@@ -8,6 +8,7 @@ import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
 import { combatShouldSpawn } from './combatSpawn';
+import { roomScene } from './roomScene';
 import { RestRoom } from './RestRoom';
 import { TreasureRoom } from './TreasureRoom';
 import { ShrineRoom } from './ShrineRoom';
@@ -19,10 +20,11 @@ import { DelveMap } from './DelveMap';
 import { DelveSummary } from './DelveSummary';
 import { DeathScreen } from './DeathScreen';
 import { Button } from '../ui/Button';
+import { Scene } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
 
 export function DelveScreen() {
-  const { t, tc, lr } = useT();
+  const { t, tc, lr, locale } = useT();
   const character = useGameStore((s) => s.character);
   const delve = useGameStore((s) => s.delve);
   const combat = useGameStore((s) => s.combat);
@@ -82,9 +84,9 @@ export function DelveScreen() {
       Array.from({ length: m.count }, (_, idx) => {
         const def = getMonster(m.defId);
         const localizedName = tc('monsters', m.defId, 'name', def.name);
-        const displayName = m.count > 1
-          ? `${m.displayPrefix ?? localizedName} ${String.fromCharCode(65 + idx)}`
-          : localizedName;
+        // The room's short names are written in English only.
+        const shortName = (locale === 'en' && m.displayPrefix) || localizedName;
+        const displayName = m.count > 1 ? `${shortName} ${String.fromCharCode(65 + idx)}` : localizedName;
         return { def, displayName, statMult: m.statMult };
       })
     );
@@ -196,6 +198,7 @@ export function DelveScreen() {
           chapter={room.chapter ?? 0}
           twistId={room.twistId}
           roomTitle={lr(room.chapter, room.title)}
+          caption={room.kind === 'event' ? undefined : lr(room.chapter, room.flavorText)}
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
           onAbandon={() => useGameStore.getState().abandonDelve()}
           onCombatResolved={(outcome) => {
@@ -218,14 +221,12 @@ export function DelveScreen() {
     );
   }
 
-  // Combat / elite / boss room without a combat yet — render the loading
-  // placeholder while the spawn-on-enter effect builds the encounter.
+  // The fight isn't built yet, usually because someone is still speaking:
+  // show the place it's about to happen in.
   if (room.kind === 'combat' || room.kind === 'boss' || room.kind === 'elite') {
     return (
-      <div className="min-h-screen p-6 flex items-center justify-center">
-        <div className="text-[var(--color-text-dim)] text-sm tracking-wide animate-pulse">
-          {t('delve.screen.preparing')}
-        </div>
+      <div className="story scene-enter">
+        <Scene id={roomScene(room)} />
       </div>
     );
   }

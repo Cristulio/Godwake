@@ -9,6 +9,7 @@ import type {
   SpellElement,
 } from '../../types/combat';
 import { PlayerPortrait } from './PlayerPortrait';
+import { PixelPatch, type FxBox } from './PixelFilter';
 import {
   WeaponSlashEffect,
   WeaponPierceEffect,
@@ -60,6 +61,60 @@ function anchorFor(state: CombatState, id: string, width: number): Anchor {
   return { x: slot.x, y: chestY(slot.combatant.instance.defId, slot.ground) };
 }
 
+/** Effects that cross the board; the rest stay around one creature. */
+const TRAVELS = new Set<SpellEffectKind>([
+  'magic-missile',
+  'spell-bolt',
+  'spell-fork',
+  'spell-drain',
+  'burning-hands',
+  'arrow',
+  'bow-shot',
+  'nature-flame',
+  'thorn-lash',
+  'sustain-drain',
+  'colossus',
+  'unarmed-flurry',
+  'multiattack-flurry',
+]);
+
+/** Effects drawn on whoever caused them. */
+const SELF = new Set<SpellEffectKind>([
+  'shield',
+  'mage-armor',
+  'rage',
+  'reckless',
+  'cunning-action',
+  'second-wind',
+  'action-surge',
+  'ki-charge',
+  'enemy-frenzy',
+  'song-pulse',
+  'regrowth',
+]);
+
+function effectBox(kind: SpellEffectKind, origin: Anchor, target: Anchor): FxBox {
+  if (TRAVELS.has(kind)) {
+    const reach = kind === 'spell-fork' ? FORK_REACH : kind === 'burning-hands' ? 340 : 0;
+    return {
+      x0: Math.min(origin.x, target.x) - 110,
+      x1: Math.max(origin.x, target.x) + 110 + reach,
+      y0: Math.min(origin.y, target.y) - 130,
+      y1: Math.max(origin.y, target.y) + 130,
+    };
+  }
+  const [w, h] = kind === 'spell-burst' ? [220, 130] : [150, 150];
+  const at = SELF.has(kind) ? origin : target;
+  return { x0: at.x - w, x1: at.x + w, y0: at.y - h, y1: at.y + h };
+}
+
+/** The middle of the enemy side: a blast that hits everyone goes off there. */
+function crowdAnchor(state: CombatState, width: number): Anchor {
+  const monsters = state.combatants.filter((c) => c.kind === 'monster') as MonsterCombatant[];
+  const xs = layoutMonsterSprites(monsters, width).map((s) => s.x);
+  return { x: xs.length > 0 ? (Math.min(...xs) + Math.max(...xs)) / 2 : width * 0.72, y: GROUND_Y - 58 };
+}
+
 /**
  * Mounts into the Battlefield as an absolute overlay. Renders the matching
  * SpellEffect for each new `state.spellEffectEvent` id (single-target casts) AND
@@ -88,35 +143,38 @@ export function SpellEffectLayer({ state, width }: SpellEffectLayerProps) {
 
   if (!active && batch.length === 0) return null;
 
-  const activeTarget = active
-    ? active.targetId
-      ? anchorFor(state, active.targetId, width)
-      : anchorFor(state, active.attackerId, width)
-    : null;
+  const activeTarget = !active
+    ? null
+    : active.kind === 'spell-burst'
+      ? crowdAnchor(state, width)
+      : anchorFor(state, active.targetId ?? active.attackerId, width);
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20 overflow-visible">
+    <div className="fx-layer">
       {active && activeTarget && (
-        <SpellEffect
-          key={active.id}
-          kind={active.kind}
-          origin={anchorFor(state, active.attackerId, width)}
-          target={activeTarget}
-          element={active.element}
-          onDone={() => setActive(null)}
-        />
+        <PixelPatch key={active.id} box={effectBox(active.kind, anchorFor(state, active.attackerId, width), activeTarget)}>
+          <SpellEffect
+            kind={active.kind}
+            origin={anchorFor(state, active.attackerId, width)}
+            target={activeTarget}
+            element={active.element}
+            onDone={() => setActive(null)}
+          />
+        </PixelPatch>
       )}
       {batch.map((e) => {
-        const target = e.targetId ? anchorFor(state, e.targetId, width) : anchorFor(state, e.attackerId, width);
+        const origin = anchorFor(state, e.attackerId, width);
+        const target = anchorFor(state, e.targetId ?? e.attackerId, width);
         return (
-          <SpellEffect
-            key={e.id}
-            kind={e.kind}
-            origin={anchorFor(state, e.attackerId, width)}
-            target={target}
-            element={e.element}
-            onDone={() => setBatch((b) => b.filter((x) => x.id !== e.id))}
-          />
+          <PixelPatch key={e.id} box={effectBox(e.kind, origin, target)}>
+            <SpellEffect
+              kind={e.kind}
+              origin={origin}
+              target={target}
+              element={e.element}
+              onDone={() => setBatch((b) => b.filter((x) => x.id !== e.id))}
+            />
+          </PixelPatch>
         );
       })}
     </div>
@@ -615,7 +673,7 @@ function burstScatter(): { id: number; dx: number; dy: number; delay: number }[]
     const splash = i % 4 === 0;
     return {
       id: i,
-      dx: splash ? (Math.random() - 0.5) * 80 : -(20 + Math.random() * 180),
+      dx: (Math.random() - 0.5) * (splash ? 80 : 340),
       dy: splash ? -(20 + Math.random() * 50) : (Math.random() - 0.5) * 90,
       delay: Math.round(Math.random() * 150),
     };
@@ -659,22 +717,16 @@ function SpellBurstEffect({ target, element, onDone }: ElementTargetProps) {
 function BurstFlare({ pal, el }: { pal: ElementPalette; el: string }) {
   const id = `burst-flare-${el}`;
   return (
-    <svg
-      width="360"
-      height="172"
-      viewBox="-300 -86 360 172"
-      style={{ position: 'absolute', left: -300, top: -86, overflow: 'visible', filter: `drop-shadow(0 0 10px ${pal.glow})` }}
-    >
+    <svg width="400" height="200" viewBox="-200 -100 400 200" style={{ position: 'absolute', left: -200, top: -100, overflow: 'visible' }}>
       <defs>
-        <radialGradient id={id} cx="0.83" cy="0.5" r="0.6">
-          <stop offset="0%" stopColor={pal.core} stopOpacity="0.95" />
-          <stop offset="32%" stopColor={pal.mid} stopOpacity="0.82" />
+        <radialGradient id={id}>
+          <stop offset="0%" stopColor={pal.core} stopOpacity="1" />
+          <stop offset="34%" stopColor={pal.mid} stopOpacity="0.92" />
           <stop offset="100%" stopColor={pal.deep} stopOpacity="0" />
         </radialGradient>
       </defs>
-      {/* Wide bloom: hot at the primary target (right), sweeping over the line (left). */}
-      <ellipse cx="0" cy="0" rx="290" ry="66" fill={`url(#${id})`} />
-      <circle cx="0" cy="0" r="42" fill={`url(#${id})`} />
+      <ellipse cx="0" cy="8" rx="196" ry="74" fill={`url(#${id})`} />
+      <circle cx="0" cy="0" r="58" fill={`url(#${id})`} />
       <BurstAccent pal={pal} el={el} />
     </svg>
   );
@@ -686,7 +738,7 @@ function BurstAccent({ pal, el }: { pal: ElementPalette; el: string }) {
     case 'cold':
       return (
         <g fill={pal.accent} stroke={pal.mid} strokeWidth="0.7" opacity="0.85">
-          {[-150, -90, -40, 0].map((cx, i) => (
+          {[-110, -45, 40, 105].map((cx, i) => (
             <path key={cx} transform={`translate(${cx} ${i % 2 ? -18 : 22})`} d="M 0 -12 L 5 0 L 0 12 L -5 0 Z" />
           ))}
         </g>
@@ -697,6 +749,7 @@ function BurstAccent({ pal, el }: { pal: ElementPalette; el: string }) {
           <path d="M -10 -30 Q 6 -52 18 -30 Q 6 -24 -10 -30 Z" />
           <path d="M -30 26 Q -14 50 -2 28 Q -16 22 -30 26 Z" />
           <path d="M -90 -8 Q -74 -30 -62 -8 Q -76 -2 -90 -8 Z" />
+          <path d="M 64 4 Q 80 -22 94 4 Q 78 10 64 4 Z" />
         </g>
       );
     case 'radiant':

@@ -55,7 +55,7 @@
     "leave": "Irte sin ninguna",
     "accepts": "Es tuya hasta que mueras",
     "empty": "Ya tienes todas las bendiciones que este altar puede darte",
-    "tithe": "Diezmo del Santuario: +{n} de oro."
+    "tithe": "Diezmo del santuario: +{n} de oro."
   },
   "treasure": {
     "gold": "+{n} de oro"
@@ -143,7 +143,6 @@
   "coach": {
     "copy": "Esa calavera es una élite: una pelea más dura con mejor botín. Siempre puedes tomar otro camino.",
     "gotIt": "Entendido",
-    "skip": "Omitir",
     "aria": "Sobre las élites"
   },
   "campScene": {

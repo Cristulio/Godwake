@@ -20,28 +20,26 @@ export const MONK: Class = ClassSchema.parse({
         id: 'martial-arts',
         name: 'Martial Arts',
         description:
-          'Your fists are the weapon. Unarmed strikes fall as a d6 and ride your Dexterity, and the die grows as you do — d8 at 5th, d10 at 11th, d12 at 17th. The whole school is built to spend Ki and bury a foe in blows. Temple arms — staff, kama, glaive — flow with the forms: Ki keeps its footing while the weapon swings its own steel, but the growing die belongs to the empty hand alone.',
+          'Your fists do 1d6 + 3 damage + Dexterity, and grow at levels 5, 11 and 17. A monk weapon uses its own damage instead.',
         mechanicKey: 'martial-arts',
       },
       {
         id: 'unarmored-defense-monk',
         name: 'Unarmored Defense',
-        description:
-          'Worn light and read close — with no armour your guard is breath and instinct: AC becomes 10 + your Dexterity + your Wisdom, and a +2 deflection the bare stance wins by slipping what steel would only catch. Armour would only cost you the stance.',
+        description: 'Without armor, your AC is 12 + Dexterity + Wisdom.',
         mechanicKey: 'unarmored-defense-wis',
       },
       {
         id: 'ki',
         name: 'Ki',
         description:
-          'You carry a well of inner force — Ki points equal to your level, spent on Flurry of Blows, Patient Defense, and the strikes that follow. The well refills as each fight begins.',
+          '1 point of Ki per level, back at the start of every fight. You spend it on special moves, with bare hands or a monk weapon.',
         mechanicKey: 'ki',
       },
       {
         id: 'flurry-of-blows',
         name: 'Flurry of Blows',
-        description:
-          'A bonus action and 1 Ki rains two extra unarmed strikes this turn — the signature deluge that turns a single opening into a storm of fists.',
+        description: 'Bonus action, 1 Ki: 2 more strikes this turn.',
         mechanicKey: 'flurry-of-blows',
       },
     ],
@@ -50,7 +48,7 @@ export const MONK: Class = ClassSchema.parse({
         id: 'patient-defense',
         name: 'Patient Defense',
         description:
-          'A bonus action and 1 Ki settles you into a flowing guard — every attack against you until your next turn is rolled at disadvantage. The answer to a turn you expect to weather.',
+          'Bonus action, 1 Ki: attacks against you have disadvantage until your next turn.',
         mechanicKey: 'patient-defense',
       },
     ],
@@ -58,8 +56,7 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -67,24 +64,22 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'extra-attack',
         name: 'Extra Attack',
-        description:
-          'You can strike twice, instead of once, whenever you take the Attack action — and your Martial Arts die grows to a d8.',
+        description: 'Strike twice each time you Attack. Your fists do 1d8 + 4 now.',
         mechanicKey: 'extra-attack',
       },
       {
         id: 'stunning-strike',
         name: 'Stunning Strike',
         description:
-          'Arm the blow with 2 Ki: the next unarmed hit that lands forces the target to save against your Ki or be staggered, losing its next turn. The tempo play that opens a window the flurry pours through.',
+          '3 Ki: your next hit makes the target lose its next turn unless it passes a Constitution save.',
         mechanicKey: 'stunning-strike',
       },
     ],
     '6': [
       {
         id: 'ki-empowered-strikes',
-        name: 'Ki-Empowered Strikes',
-        description:
-          'Your unarmed strikes carry the weight of channelled Ki — every fist lands for +1 damage from here on.',
+        name: 'Ki Strikes',
+        description: '+1 damage with your fists.',
         mechanicKey: 'ki-empowered',
       },
     ],
@@ -92,8 +87,7 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -101,8 +95,7 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'relentless-flurry',
         name: 'Relentless Flurry',
-        description:
-          'The deluge deepens — Flurry of Blows now throws three extra strikes for its single Ki instead of two. Few openings survive the full count.',
+        description: 'Flurry of Blows gives 3 strikes instead of 2.',
         mechanicKey: 'flurry-three',
       },
     ],
@@ -110,16 +103,14 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'martial-arts-die-d10',
         name: 'Honed Fists',
-        description:
-          'Years of the form sharpen every motion — your Martial Arts die grows to a d10.',
+        description: 'Your fists do 1d10 + 5 now.',
       },
     ],
     '12': [
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -127,8 +118,7 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -136,16 +126,14 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'martial-arts-die-d12',
         name: 'Iron Fists',
-        description:
-          'The body itself becomes the master weapon — your Martial Arts die grows to a d12.',
+        description: 'Your fists do 1d12 + 6 now.',
       },
     ],
     '19': [
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -153,8 +141,7 @@ export const MONK: Class = ClassSchema.parse({
       {
         id: 'perfect-self',
         name: 'Perfect Self',
-        description:
-          'The well never truly runs dry. Your Ki pool deepens, and Flurry of Blows throws a fourth strike — a whole turn of fists no single body weathers. The capstone of the long road of the empty hand.',
+        description: '+2 Ki, and Flurry of Blows gives 4 strikes.',
         mechanicKey: 'perfect-self',
       },
     ],
@@ -167,29 +154,27 @@ export const MONK: Class = ClassSchema.parse({
     recommendedRaceId: 'wood-elf',
     abilityScores: { str: 12, dex: 15, con: 14, int: 10, wis: 14, cha: 8 },
     flavorBlurb:
-      'Carries no blade and needs none. Reads the breath of a room, then fills it with fists faster than a foe can answer.',
+      'You fight with bare hands, throw more punches than anyone, and now and then knock an enemy senseless.',
   },
   subclasses: [
     {
       id: 'way-of-the-open-hand',
-      name: 'Way of the Open Hand',
-      description:
-        'The pure striker’s tradition — every flurry can knock the wind from a foe. Best with a build that leans into the deluge of unarmed blows.',
+      name: 'Open Hand',
+      description: 'The simplest path: more punches, and each one harder.',
       bottomLine: {
         archetype: 'Striker',
         levers: [
-          'While a Flurry pours out, every unarmed strike hits +2 harder (L10: +4).',
-          'L6: once per fight, steady with temporary HP equal to your level.',
-          'L10: Stunning Strike arms for 2 Ki, down from 3.',
+          '+2 damage on every hit on turns when you use Flurry of Blows (level 10: +4).',
+          'Level 6: start every fight with temporary HP equal to your level.',
+          'Level 10: Stunning Strike costs 2 Ki instead of 3.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'open-hand-technique',
-            name: 'Monastic Tradition: Open Hand',
-            description:
-              'Your Flurry of Blows batters the guard open — while a flurry is in play your unarmed strikes bite for extra damage, turning the deluge into a finisher.',
+            name: 'Open Hand',
+            description: '+2 damage on every hit on turns when you use Flurry of Blows.',
             mechanicKey: 'open-hand-technique',
           },
         ],
@@ -198,7 +183,7 @@ export const MONK: Class = ClassSchema.parse({
             id: 'ki-focus',
             name: 'Ki Focus',
             description:
-              'The well runs closer to the surface. Stunning Strike now costs only a single point of Ki to arm, and the extra bite your Flurry already lands deepens further — every strike while a flurry pours out hits harder still.',
+              'Stunning Strike costs 2 Ki instead of 3, and Flurry of Blows adds +4 damage per hit instead of +2.',
             mechanicKey: 'ki-focus',
           },
         ],
@@ -206,8 +191,7 @@ export const MONK: Class = ClassSchema.parse({
           {
             id: 'wholeness-of-body',
             name: 'Wholeness of Body',
-            description:
-              'Once each fight you can knit your own wounds — at the start of combat you steady with a cushion of temporary HP equal to your level.',
+            description: 'Start every fight with temporary HP equal to your level.',
             mechanicKey: 'wholeness-of-body',
           },
         ],
@@ -215,23 +199,21 @@ export const MONK: Class = ClassSchema.parse({
     },
     {
       id: 'way-of-shadow',
-      name: 'Way of Shadow',
-      description:
-        'The shadow tradition — the first blow of a fight is always a killing one. Best with a build that wants its opener to land hardest.',
+      name: 'Shadow',
+      description: 'The first punch is the one they never see.',
       bottomLine: {
         archetype: 'Ambusher',
         levers: [
-          'The first unarmed strike of every fight lands with advantage, +3 damage.',
-          'L10: the opener drives +6 home instead.',
+          'Your first strike of each fight has advantage and does +3 damage.',
+          'Level 10: +6 damage instead.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'shadow-strike',
-            name: 'Monastic Tradition: Shadow',
-            description:
-              'You step from the dark unseen — the first unarmed strike of every fight lands with advantage and drives extra Ki-charged damage home.',
+            name: 'Shadow Strike',
+            description: 'Your first strike of each fight has advantage and does +3 damage.',
             mechanicKey: 'shadow-strike',
           },
         ],
@@ -239,8 +221,7 @@ export const MONK: Class = ClassSchema.parse({
           {
             id: 'cloak-of-shadows',
             name: 'Cloak of Shadows',
-            description:
-              'You wear the dark like a second skin. The opening strike you make from shadow drives even more Ki-charged ruin home — the unseen first blow of every fight hits harder than ever, the surest opener on the road of the empty hand.',
+            description: 'Your first strike of each fight does +6 damage instead of +3.',
             mechanicKey: 'cloak-of-shadows',
           },
         ],
@@ -248,24 +229,23 @@ export const MONK: Class = ClassSchema.parse({
     },
     {
       id: 'way-of-the-four-elements',
-      name: 'Way of the Four Elements',
-      description:
-        'The elemental tradition — the monk who bends Ki into raw element and hurls it across the room. Best with a Wisdom/Dexterity build that wants reach and crowds: where Open Hand and Shadow strike one foe, the Four Elements monk answers a whole rank at once with a gout of conjured fire. A ki-caster — fists when they close, a blast when they do not.',
+      name: 'Four Elements',
+      description: 'Fists for one enemy, fire for all of them.',
       bottomLine: {
         archetype: 'Elementalist',
         levers: [
-          'Elemental Burst (bonus action, 1 Ki): every foe takes a blast of elemental fire — Dexterity save for half — and is left burning for two turns after.',
-          'It competes with Flurry for the bonus action and the Ki — single-target deluge OR room-wide blast.',
-          'L10: the burst deepens by a die, and the elements answer harder.',
+          'Elemental Burst (bonus action, 1 Ki): 3d6 fire damage to every enemy, half if they pass a Dexterity save, and 3 more on each of the next 2 turns.',
+          'It uses the same bonus action as Flurry of Blows, so you pick one each turn.',
+          'Level 10: 1 more die, and the fire burns for 1 more each turn.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'elemental-burst',
-            name: 'Monastic Tradition: Four Elements',
+            name: 'Elemental Burst',
             description:
-              'You learn to spend Ki not on the fist but on the element behind it. As a bonus action you loose an Elemental Burst — a gout of conjured fire across the whole field, every enemy rolling a Dexterity save against your Ki or burning for it (half on a save) — and the conjured fire clings, searing them again over the next two turns whether they dodged the brunt or not. It is the deluge turned outward: where Flurry pours blows into one foe, the Burst answers the entire room. The monk who finally has an answer to a crowd.',
+              'Bonus action, 1 Ki: 3d6 fire damage to every enemy, half if they pass a Dexterity save. They all burn for 3 more on each of the next 2 turns.',
             mechanicKey: 'elemental-burst',
           },
         ],
@@ -274,7 +254,7 @@ export const MONK: Class = ClassSchema.parse({
             id: 'elemental-mastery',
             name: 'Elemental Mastery',
             description:
-              'The elements no longer merely answer your call — they obey it. Your Elemental Burst rolls a die deeper, the conjured fire blooming hotter across the room than any lesser adept could hold. The whole field burns at your word, and the crowd that thought to swarm you is the kindling.',
+              'Elemental Burst does 1 more die of damage, and the fire burns for 1 more each turn.',
             mechanicKey: 'elemental-mastery',
           },
         ],

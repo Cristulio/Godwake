@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -41,7 +42,7 @@ describe('combat effects — turn order', () => {
     const state = createCombat({ roller, character: hero, monsters: [{ def: goblin }] }).state;
     expect(state.turnOrder[0]).toBe('player');
     expect(state.turnOrder).toHaveLength(2);
-    expect(state.log[0].text).toBe('Combat begins.');
+    expect(state.log[0].text).toMatch(logLine('combatBegins'));
   });
 });
 
@@ -260,7 +261,7 @@ describe('combat effects — Battle Rage (mechanic)', () => {
   it('enters Battle Rage when reduced to half HP', () => {
     const { state, ragerId, hero, roller } = setupRager();
     const next = monsterAttack({ roller, character: hero, state }, ragerId).state;
-    const rageLog = next.log.find((l) => l.text.includes('Battle Rage'));
+    const rageLog = next.log.find((l) => logLine('battleRage').test(l.text));
     expect(rageLog).toBeDefined();
     // Announcement must read as +2 damage only (no advantage clause).
     expect(rageLog!.text).toContain('+2 damage per hit');
@@ -276,7 +277,7 @@ describe('combat effects — Battle Rage (mechanic)', () => {
     const state = createCombat({ roller, character: hero, monsters: [{ def }] }).state;
     const ragerId = (state.combatants.find((c) => c.kind === 'monster') as MonsterCombatant).id;
     const next = monsterAttack({ roller, character: hero, state }, ragerId).state;
-    expect(next.log.find((l) => l.text.includes('Battle Rage'))).toBeUndefined();
+    expect(next.log.find((l) => logLine('battleRage').test(l.text))).toBeUndefined();
   });
 
   it('rage attack roll has no advantage marker (rage no longer grants advantage)', () => {
@@ -383,7 +384,7 @@ describe('combat effects — Berserk phase (Karzok)', () => {
       // Turn 2: the charge resolves into one real Overhead Smash.
       const before = charged.state.attackEventCounter;
       const resolved = monsterAttack({ roller, character: charged.character, state: charged.state }, id);
-      expect(resolved.state.log.some((l) => /unleashes the charged Overhead Smash/.test(l.text))).toBe(true);
+      expect(resolved.state.log.some((l) => logLine('chargedUnleash', { action: 'Overhead Smash' }).test(l.text))).toBe(true);
       expect(resolved.state.attackEventCounter - before).toBe(1);
       const dmg = resolved.state.log.find((l) => l.kind === 'damage' && l.text.includes('phase'));
       if (dmg) {
@@ -415,7 +416,7 @@ describe('combat effects — stabilise (death-save replacement)', () => {
     expect(hero.hp.current).toBe(1);
     expect(after.state.status).toBe('active');
     expect(hero.delveBudgets?.stabilisesUsed).toBe(1);
-    const stabiliseLog = after.state.log.find((l) => l.text.includes("Atlas's grip"));
+    const stabiliseLog = after.state.log.find((l) => logLine('stabilise').test(l.text));
     expect(stabiliseLog).toBeDefined();
   });
 
@@ -447,7 +448,7 @@ describe('combat effects — stabilise (death-save replacement)', () => {
     hero = dmg.character;
     expect(hero.hp.current).toBe(0);
     expect(hero.delveBudgets?.stabilisesUsed).toBe(2);
-    const stabiliseLogs = state.log.filter((l) => l.text.includes("Atlas's grip"));
+    const stabiliseLogs = state.log.filter((l) => logLine('stabilise').test(l.text));
     expect(stabiliseLogs).toHaveLength(2);
   });
 

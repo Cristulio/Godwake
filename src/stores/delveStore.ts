@@ -33,7 +33,7 @@ import {
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { getItem } from '../content/items';
 import { getCampBoon } from '../content/campBoons';
-import { nextLoreBeat } from '../content/loreBeats';
+import { chapterBeats, nextLoreBeat, type LoreBeat } from '../content/loreBeats';
 import { equippedInventoryIndices, type EquipSlot } from '../engine/character/equip';
 import { sellValue } from '../components/delve/shopStock';
 import { newlyUnlocked, newlyUnlockedByChapter } from '../engine/progression';
@@ -500,22 +500,30 @@ interface DelveStoreState {
   clearLastLoot: () => void;
 }
 
-/**
- * Advance the progressive soul-bond story by at most one beat. Called on every
- * descent (the calm transition) AFTER the delve counter has been bumped, so the
- * milestone read is fresh. Plays the single next in-order, unseen, eligible beat
- * (content/loreBeats.ts), marks it seen, and — for the two reveal beats — flips
- * the named NPC to known so their real name appears from then on. One beat per
- * descent means a returning veteran walks the arc one step at a time, never a
- * wall of text. Own function — additive to the other startDelve descent hooks.
- */
-function playNextLoreBeat(): void {
+/** Play a story beat once: queue it, remember it, and name the speaker if it does. */
+function playBeat(beat: LoreBeat): void {
   const meta = useMetaStore.getState();
-  const beat = nextLoreBeat(meta);
-  if (!beat) return;
-  useScreenStore.getState().playLoreBeat(beat.speaker, beat.context, beat.text);
+  useScreenStore.getState().playLoreBeat(beat.speaker, 'story', beat.text);
   meta.markDialogueBeatSeen(beat.id);
   if (beat.reveals) meta.markNpcKnown(beat.reveals);
+}
+
+/**
+ * A chapter just fell: its unheard story beats play, and whoever comments on
+ * every clear (Velnaris up to his own death, Maevra after it) says a repeating
+ * line if none of those beats was theirs. The last boss of a run gets no Maevra,
+ * because there's no road left for her to point down.
+ */
+function speakAtChapterFall(chapter: number, roadGoesOn: boolean): void {
+  const beats = chapterBeats(chapter, roadGoesOn, useMetaStore.getState().seenDialogueBeats);
+  const { showTaunt } = useScreenStore.getState();
+  if (chapter <= BASE_GAME_CHAPTERS && !beats.some((b) => b.speaker === 'irenicus')) {
+    showTaunt('irenicus', 'chapter-clear', chapter);
+  }
+  beats.forEach(playBeat);
+  if (chapter >= BASE_GAME_CHAPTERS && roadGoesOn && !beats.some((b) => b.speaker === 'melissan')) {
+    showTaunt('melissan', 'chapter-clear', chapter);
+  }
 }
 
 export const useDelveStore = create<DelveStoreState>()((set, get) => ({
@@ -575,21 +583,21 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       boldApproachBosses: [],
     };
     const unlocked = meta.unlockedUpgrades;
-    const withUpgrades = applyDelveStartUpgrades(
-      withResetActionEconomy(freshlyDescended),
+    // Quirks first: they write the run's reroll budget that Tyche's Wager adds to.
+    let hero = applyDelveStartUpgrades(
+      applyDelveStartQuirks(withResetActionEconomy(freshlyDescended)),
       unlocked,
     );
-    let withQuirkBudgets = applyDelveStartQuirks(withUpgrades);
 
     // Pilgrim's Step: seed N random blessings at delve start. Done here
     // because the upgrade's apply() is pure and can't reach the active
     // dice roller — this is the natural seam.
     const pilgrimRank = unlocked['pilgrims-step'] ?? 0;
     if (pilgrimRank > 0) {
-      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, withQuirkBudgets);
-      withQuirkBudgets = {
-        ...withQuirkBudgets,
-        blessings: [...withQuirkBudgets.blessings, ...rolled],
+      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, hero);
+      hero = {
+        ...hero,
+        blessings: [...hero.blessings, ...rolled],
       };
     }
 
@@ -597,7 +605,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // sold-state would carry one run's purchases onto the next run's shops.
     set({ delve, purchasedShopKeys: {} });
     useCombatStore.getState().setCombat(null);
-    charSlice.setCharacter(withQuirkBudgets);
+    charSlice.setCharacter(hero);
     // Account-level: every descent is one delve started. Drives the
     // progressive-unlock ladder (engine/progression/unlocks.ts).
     const prevDelveCount = meta.delveCount;
@@ -610,13 +618,11 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // threshold, hold at the hub so the card(s) show BEFORE the delve — the
     // descent resumes into the delve once the last one is dismissed.
     queueUnlockTutorials(prevDelveCount, prevDelveCount + 1);
-    // The descent is the calm beat-trigger moment: drip the next story beat (and
-    // any name reveal it carries) now that the delve counter is current. Fire it
-    // BEFORE the screen flips to the delve, so the beat is already the active
-    // dialogue when DelveScreen mounts — its spawn-on-enter effect holds the first
-    // fight (and the first-combat coach) behind the dialogue until it's dismissed,
-    // instead of the beat painting over a live combat.
-    playNextLoreBeat();
+    // Fire the next story beat BEFORE the screen flips to the delve, so it is
+    // already up when DelveScreen mounts: its spawn-on-enter effect holds the
+    // first fight (and the first-combat coach) until the beat is dismissed.
+    const beat = nextLoreBeat('descent', useMetaStore.getState());
+    if (beat) playBeat(beat);
     const screenStore = useScreenStore.getState();
     if (screenStore.hubUnlockQueue.length > 0) {
       screenStore.holdForHubUnlock();
@@ -848,6 +854,11 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       if (room.kind === 'elite') meta.recordEliteFightWin();
     }
 
+    // Codex: monsters a boss called in never appear in the room's own list.
+    for (const c of useCombatStore.getState().combat?.combatants ?? []) {
+      const meta = useMetaStore.getState();
+      if (c.kind === 'monster' && !meta.discoveredMonsters.includes(c.instance.defId)) meta.discoverMonster(c.instance.defId);
+    }
     useCombatStore.getState().setCombat(null);
     // Progress-renown: every mob this room held is now dead. Tally them onto the
     // run ledger (computeDelveRenown reads delve.mobsKilled at finish) and surface
@@ -887,9 +898,10 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // next room mounts — DelveScreen then holds that room's fight behind it.
     const d = get().delve;
     if (d?.roomsCleared === 1 && room?.kind !== 'boss') {
-      useScreenStore.getState().showTaunt('imoen', 'first-blood');
+      const beat = nextLoreBeat('first-win', useMetaStore.getState());
+      if (beat) playBeat(beat);
+      else useScreenStore.getState().showTaunt('imoen', 'first-blood');
     }
-    // Velnaris taunts after a boss clear.
     if (room?.kind === 'boss') {
       const bossIdx = s.delve?.rooms.findIndex((r) => r.id === room.id) ?? -1;
       const clearedChapter =
@@ -904,19 +916,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       const prevChapters = useMetaStore.getState().chaptersCleared;
       useMetaStore.getState().recordChapterCleared(clearedChapter);
       queueChapterUnlockTutorials(prevChapters, useMetaStore.getState().chaptersCleared);
-      // Synchronous (was a 1.5s setTimeout that landed the overlay AFTER the next
-      // room loaded): fire it now so it precedes the next room rather than
-      // painting over it. The victory beat already played on the spoils screen.
-      // Velnaris IS the Ch11 boss (BASE_GAME_CHAPTERS) — clearing Ch11 is his
-      // death, so a final line there is fine, but he falls silent after. Through
-      // the Throne-of-the Slain God chapters (Ch12-13) Maevra, the false "kind ally,"
-      // whispers in his place — solicitous, the mask slipping as the Throne
-      // nears. Ch14 is her own death: the Throne finale fires there, no whisper.
-      if (clearedChapter <= BASE_GAME_CHAPTERS) {
-        useScreenStore.getState().showTaunt('irenicus', 'chapter-clear', clearedChapter);
-      } else if (clearedChapter < TOTAL_CHAPTERS) {
-        useScreenStore.getState().showTaunt('melissan', 'chapter-clear', clearedChapter);
-      }
+      // Synchronous, so it holds the next room instead of landing on top of it.
+      speakAtChapterFall(clearedChapter, clearedChapter < (s.delve?.chapterCount ?? TOTAL_CHAPTERS));
       get().creditChapterClearGold(clearedChapter);
     }
     // Chained Godwake delve: Karzok is the Ch1 boss. Flag the kill. The Voice is

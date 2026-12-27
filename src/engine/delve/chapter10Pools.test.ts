@@ -20,11 +20,8 @@ import { RAKSHASA } from '../../content/monsters/rakshasa';
 import { NIZIDRAMANIIYT } from '../../content/monsters/nizidramaniiyt';
 
 /**
- * Chapter 10 ("Tor Maladin") content gate. The chapter is not yet wired into
- * the delve registry (a single integration step wires all the L20 chapters at
- * once), so this suite owns the bestiary + pool invariants in isolation: it
- * imports the monster constants directly (each import triggers MonsterSchema
- * parse at load) and checks every pool/boss defId resolves to one of them.
+ * Chapter 10 content gate. It imports the monster constants directly (each import
+ * runs the schema parse at load) and checks every pool and boss defId against them.
  */
 
 // Importing the constants above already runs MonsterSchema.parse for each — a
@@ -57,7 +54,7 @@ describe('chapter 10 — bestiary', () => {
     expect(BY_ID.size).toBe(CH10_MONSTERS.length);
   });
 
-  it('the boss (Nizidramanii\'yt) is a CR 14 dragon with the dragon kit', () => {
+  it('the boss (Nethrazyl) is a CR 14 dragon with the dragon kit', () => {
     const boss = BY_ID.get(CH10_BOSS_ID)!;
     expect(boss).toBeDefined();
     expect(boss.cr).toBe('14');
@@ -132,7 +129,7 @@ describe('chapter 10 — encounter pools', () => {
   });
 });
 
-describe('chapter 10 — ready-to-wire flavor + intel', () => {
+describe('chapter 10 — room text + intel', () => {
   it('flavor points at the authored boss and carries every non-combat room', () => {
     expect(CHAPTER10_FLAVOR.bossDefId).toBe(CH10_BOSS_ID);
     expect(BY_ID.has(CHAPTER10_FLAVOR.bossDefId)).toBe(true);

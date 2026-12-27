@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -295,7 +296,7 @@ describe('Barbarian — Reckless (folded into Rage)', () => {
       { roller, character: raged.character, state: raged.state },
       monsterId(raged.state),
     );
-    expect(ma.state.log.find((l) => l.text.includes('advantage — reckless'))).toBeDefined();
+    expect(ma.state.log.find((l) => logLine('advReckless').test(l.text))).toBeDefined();
 
     // Back at the player's turn the fury (and reckless) still holds.
     const next = cycleToPlayerTurn(ma.state, ma.character);

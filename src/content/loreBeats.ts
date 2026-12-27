@@ -1,327 +1,294 @@
 /**
- * The progressive soul-bond story — an ORDERED arc of short beats that drip-feed
- * the backstory a little further as the soul accumulates delves and clears
- * chapters. Each beat plays ONCE (persisted in metaStore.seenDialogueBeats) and
- * strictly in order: a later beat never fires before its predecessor is seen.
+ * The story of the game in short beats, each played once per account
+ * (metaStore.seenDialogueBeats). They have to agree with docs/story.md.
  *
- * Two beats also REVEAL a soul-bond NPC's name (`reveals`): Inara introduces
- * herself early, near the start of the arc. The antagonist stays "The Voice" far
- * longer — his name is withheld until the soul has clawed all the way down to
- * Tor Maladin (cleared Chapter 10), one descent shy of the Chapter 11
- * confrontation, where Inara overhears it at last and the boss fight puts a face
- * to it. Until then every surface shows his pre-reveal label ("The Voice"); see
- * metaStore.knownNpcs and components/lore/SoulVoice.
- *
- * The beats are triggered on DESCENT (delveStore.startDelve) — a calm transition
- * that happens every run, so the milestone counters are fresh and exactly one
- * unseen-eligible beat advances per descent. A returning veteran (high delveCount
- * from the migration) therefore walks the arc one beat at a time, never a wall of
- * text. See {@link nextLoreBeat}.
+ * Velnaris speaks as a run starts, Inara after its first fight, one beat a run.
+ * A chapter's own beats play the moment its boss falls, so nobody comments on a
+ * chapter late or talks after they're dead.
  */
-import type { SoulVoiceSpeaker, TauntContext } from './soulVoice';
-import { BASE_GAME_CHAPTERS } from '../engine/delve/constants';
+import type { SoulVoiceSpeaker } from './soulVoice';
+import { BASE_GAME_CHAPTERS, TOTAL_CHAPTERS } from '../engine/delve/constants';
 
 export interface LoreBeat {
   /** Stable id, persisted in seenDialogueBeats. Never reuse or renumber. */
   id: string;
   speaker: SoulVoiceSpeaker;
-  /** Visual framing only (palette + side). The text is rendered verbatim. */
-  context: TauntContext;
-  /** The line shown verbatim — keep it to a sentence or two. */
+  moment: 'descent' | 'first-win' | 'chapter';
   text: string;
-  /**
-   * Milestone gate. A beat is eligible once the soul has STARTED `minDelves`
-   * delves AND cleared `minChapters` chapters (both default 0). Author the list
-   * so requirements never decrease — strict-order play depends on it.
-   */
+  /** For 'chapter' beats: the chapter whose boss just fell. */
+  chapter?: number;
+  /** For the other two: runs started and chapters ever cleared before it can play. */
   minDelves?: number;
   minChapters?: number;
-  /**
-   * If set, playing this beat marks the named NPC known (metaStore.knownNpcs),
-   * flipping every surface from the pre-reveal label to the real name. This is
-   * the one and only place a soul-bond name is revealed.
-   */
+  /** Playing this beat puts a name on that speaker from now on (metaStore.knownNpcs). */
   reveals?: SoulVoiceSpeaker;
 }
 
-/**
- * The arc, in play order. Opening beats are delve-gated so a struggling player
- * still gets the setup; the deeper story is chapter-gated so it can only unfold
- * by actually descending the chain. Menace from the antagonist, warmth and worry
- * from Inara.
- */
 export const LORE_BEATS: LoreBeat[] = [
+  {
+    id: 'lore-27-the-voice-is-gone',
+    speaker: 'imoen',
+    moment: 'descent',
+    minChapters: BASE_GAME_CHAPTERS,
+    text: "We got out. We had soup. Then the wheel turned, and here I am behind the glass again, and he's at his desk pretending he never died. So killing him isn't enough. Somebody has to get to that Throne.",
+  },
+  {
+    id: 'lore-45-tell-it-again',
+    speaker: 'imoen',
+    moment: 'descent',
+    minChapters: TOTAL_CHAPTERS,
+    text: "You want to tell it again? Fine. From the cell, then, and no skipping the sad parts. I'll do his voice.",
+  },
   {
     id: 'lore-01-the-cage-held',
     speaker: 'irenicus',
-    context: 'descent',
+    moment: 'descent',
     minDelves: 1,
-    text: 'So. The cage held, and the soul did not spill out with the blood. I have opened a thousand of your kind. None of them looked back at me the way you do. Begin.',
-  },
-  {
-    id: 'lore-02-not-alone',
-    speaker: 'imoen',
-    context: 'idle',
-    minDelves: 1,
-    text: "You can hear me? Oh — thank every god there is. I thought I was the only thing left awake down here. Whoever you are now, don't stop. Don't let him have it all.",
+    text: 'There is a thread in your head now. You can hear me, and I can hear you. I left the door open because I want to see how far you get before something kills you. Do not worry about that part. It will not last.',
   },
   {
     id: 'lore-03-he-took-the-strength',
     speaker: 'irenicus',
-    context: 'idle',
+    moment: 'descent',
     minDelves: 2,
-    text: 'You wonder why you wake in rags, weak as a newborn thing. I took the strength out of you and set it aside. I am still measuring how much there was to take.',
-  },
-  {
-    id: 'lore-04-the-glass-cell',
-    speaker: 'imoen',
-    context: 'rest',
-    minDelves: 3,
-    text: "He keeps me behind glass where I have to watch him work. Knives, candles, your blood in little dishes. I'm sorry — I shouldn't tell you that. But you should know what he is.",
-  },
-  {
-    id: 'lore-05-imoen-names-herself',
-    speaker: 'imoen',
-    context: 'idle',
-    minDelves: 4,
-    reveals: 'imoen',
-    text: "I should have told you lifetimes ago. My name's Inara. We grew up together, you and me — a library by the sea, before any of this. You don't remember. That's alright. I remember enough for the both of us.",
+    text: 'Each time you die, a little more of your soul comes loose, and I keep what falls. So there is no need to rush. I have a comfortable chair and a great many empty jars.',
   },
   {
     id: 'lore-06-a-vein-of-god',
     speaker: 'irenicus',
-    context: 'descent',
-    minDelves: 6,
-    text: 'There is a god in your blood — old, murdered, divine. That is the thing I draw out of you, drop by drop, death by death. You are not a person to me. You are a vein I have not finished opening.',
+    moment: 'descent',
+    minDelves: 4,
+    text: "You must wonder why I chose you. Your father was the god of murder. Somebody murdered him, which I have always found funny. What he was is still in his children's blood, and yours is the best I have tested.",
   },
   {
     id: 'lore-07-the-repetition',
     speaker: 'irenicus',
-    context: 'idle',
-    minDelves: 8,
-    text: 'You die, the grove hands you back, and we begin again. Do you understand yet? The repetition is the experiment. Each death distils you a little purer. I am patient. I have nothing but time, and neither, now, do you.',
+    moment: 'descent',
+    minDelves: 7,
+    text: 'Have you noticed that everything you killed is standing again? When you die the wheel turns, and it puts us all back where we were. Only you, your sister and I remember. It saves me a fortune in guards.',
   },
   {
-    id: 'lore-08-the-place-shook',
-    speaker: 'imoen',
-    context: 'victory',
-    minChapters: 1,
-    text: "You beat it — the big one. I felt the whole place shake from in here. He felt it too. He went very, very quiet. Keep making him quiet.",
-  },
-  {
-    id: 'lore-09-the-godwake',
+    id: 'lore-31-three-hundred-years',
     speaker: 'irenicus',
-    context: 'descent',
-    minChapters: 1,
-    text: 'They have a word for the thing stirring in you: the Godwake — the moment a dead god opens its eye inside a living host. I intend to be the hand on the reins when it does.',
+    moment: 'descent',
+    minDelves: 12,
+    text: 'I had a soul of my own once. I wanted to be a god, and the elves cut it out of me with a little silver knife. Then they hid their whole city so I could not come back and complain. Three hundred years I have been empty. Yours will fit nicely.',
+  },
+  {
+    id: 'lore-32-plays-with-her-food',
+    speaker: 'irenicus',
+    moment: 'descent',
+    minDelves: 18,
+    text: "I have a sister too. She was your father's priestess, and she plays with her food. I have not told her how far you are getting. That is the closest thing to a kindness you will have from me.",
+  },
+  {
+    id: 'lore-02-not-alone',
+    speaker: 'imoen',
+    moment: 'first-win',
+    minDelves: 1,
+    text: "You can hear me? Oh, thank the gods. It's me. I was the one shouting your name on that road. He's got me locked up, but that thread of his goes through my head too, so I can whisper. Keep going. Please keep going.",
+  },
+  {
+    id: 'lore-05-imoen-names-herself',
+    speaker: 'imoen',
+    moment: 'first-win',
+    minDelves: 2,
+    reveals: 'imoen',
+    text: "It's Inara. I never said, did I? I forget that dying knocks things loose. We grew up in a library by the sea, you and me and the old man who raised us. You still owe me a book.",
+  },
+  {
+    id: 'lore-04-the-glass-cell',
+    speaker: 'imoen',
+    moment: 'first-win',
+    minDelves: 4,
+    text: 'He keeps me in a glass tank next to his desk. I can read his notes from here. When you die he writes "interesting" and underlines it. I\'ve started to hate that word.',
   },
   {
     id: 'lore-10-the-kid-is-still-in-there',
     speaker: 'imoen',
-    context: 'rest',
-    minDelves: 10,
-    minChapters: 1,
-    text: "I keep remembering things. You, smaller, stealing books with me off the high shelves. Whatever he's made of you down here — that kid is still in there. I'd stake my life on it. I sort of already have.",
+    moment: 'first-win',
+    minDelves: 8,
+    text: "Remember stealing books off the top shelf? You held the ladder, I climbed, and the old man pretended he couldn't hear us. He died on that road, standing between them and you. I thought you should have that one back.",
+  },
+  {
+    id: 'lore-33-too-much-pepper',
+    speaker: 'imoen',
+    moment: 'first-win',
+    minDelves: 14,
+    text: "When we get out I'm making soup. Real soup, with too much pepper. I've planned the whole thing, there's not a lot to do in here. You're washing the dishes.",
   },
   {
     id: 'lore-13-dont-spend-it-all',
     speaker: 'imoen',
-    context: 'low-hp',
-    minDelves: 14,
-    minChapters: 2,
-    text: "You're bleeding and you're still standing and you're still coming. Gods, I love you for it. Just don't spend it all before you reach me. I'm close now. Closer every time you wake.",
+    moment: 'first-win',
+    minDelves: 20,
+    text: "I scratch a line on the glass every time you die. Don't ask me how many there are. I'm running out of glass, though, so if you could hurry up, I'd be grateful.",
   },
   {
-    id: 'lore-14-something-went-wrong',
+    id: 'lore-09-the-godwake',
     speaker: 'irenicus',
-    context: 'idle',
-    minChapters: 3,
-    text: 'Something has gone wrong with the experiment. I have begun to want you to live. I tell myself it is only that the work requires it. I was ever a poor liar — even to myself.',
+    moment: 'chapter',
+    chapter: 1,
+    text: 'So Karzok could not hold you. Good. Now I can tell you what this is for. When a dead god wakes up inside living blood, the old books call it the Godwake. Nobody has ever done it on purpose. I expect to be the first.',
   },
   {
-    id: 'lore-15-come-find-me-first',
+    id: 'lore-34-he-is-packing',
     speaker: 'imoen',
-    context: 'victory',
-    minChapters: 3,
-    text: "He hid me behind the last doors — I'm certain of it now. When the Godwake comes, don't let him put himself between you and it. Come find me first. Promise me that. Come find me first.",
+    moment: 'chapter',
+    chapter: 2,
+    text: 'That magistrate sold us. The two of us, on one piece of paper. Listen, he\'s packing me up now, jars and tank and all. He keeps saying "the island". If you find an asylum, look for me there.',
   },
   {
-    id: 'lore-16-the-last-door',
+    id: 'lore-35-she-has-a-window',
     speaker: 'irenicus',
-    context: 'boss-approach',
-    minChapters: 4,
-    text: 'The last door. Past it the dead god wakes, and one of us holds its leash. I made you for this moment. I no longer know whether I want to win it. Walk in anyway. Let us both see what you have become.',
-  },
-  // ── Ch5-9 · the Godwake reframed as his god-making engine ──────────────────
-  // The captor drags the bound soul down through his own works toward the
-  // divinity he covets; Inara tracks the descent; the soul-bond strains.
-  {
-    id: 'lore-17-my-own-machine',
-    speaker: 'irenicus',
-    context: 'descent',
-    minChapters: 5,
-    text: 'You think these deeps are the world\'s own dark. They are mine. Every floor below the cage is a furnace I built to render the god out of you — the dawn that will not break, the wheel, the drowned stacks. I am walking you through my own machine, and it is nearly finished.',
+    moment: 'chapter',
+    chapter: 3,
+    text: 'You came all this way for your sister. I moved her this morning. She asked me for a window, so I gave her one. I am not a monster.',
   },
   {
-    id: 'lore-18-up-is-me',
+    id: 'lore-36-your-stupid-boots',
     speaker: 'imoen',
-    context: 'descent',
-    minChapters: 5,
-    text: "We're past anywhere I have a name for. He's taking you down through things he MADE — I can feel the walls remember his hands. Don't lose which way is up. Up is me. Keep coming up to me, even while he drags you down.",
+    moment: 'chapter',
+    chapter: 3,
+    text: "We went right past you. I saw your stupid boots. I banged on the glass the whole way to the boat and you never looked up. It's fine. I'm fine. You're close now.",
   },
   {
-    id: 'lore-19-the-wheel-turns',
+    id: 'lore-37-not-much-of-a-city',
     speaker: 'irenicus',
-    context: 'idle',
-    minChapters: 6,
-    text: 'Do you feel the wheel turning under your feet? I did not build that one — but I learned to read it, and it spins on the very blood I draw from you. The divinity at its hub was always meant for a hand to close on it. It will be mine. You are how I reach it.',
+    moment: 'chapter',
+    chapter: 4,
+    text: 'The Matron Mother could smell what you are. She offered me her whole city for you. I was insulted. You are worth at least three.',
   },
   {
-    id: 'lore-20-the-rope-pays-out',
+    id: 'lore-38-he-wrote-your-name',
     speaker: 'imoen',
-    context: 'rest',
-    minChapters: 7,
-    text: "He drowned a whole library down here rather than let a soul read what he learned. That's what we're walking through — his secrets, held under black water. And the bond between us is stretching thin as a rope paid out too far. Don't let your end go. I've got mine in both hands.",
+    moment: 'chapter',
+    chapter: 5,
+    text: 'You killed a god. A tired one, but still. He didn\'t write "interesting" this time. He wrote your name, and then he just sat there looking at it.',
   },
   {
-    id: 'lore-21-never-stood-down',
+    id: 'lore-39-nobody-in-the-chair',
     speaker: 'irenicus',
-    context: 'descent',
-    minChapters: 8,
-    text: 'An army that marches a hundred years because no one told it the war was won. I understand them better than they know. I too will not be told the work is finished — and it is not finished, not until the dead god in your blood stands up at last and wears my face out into the light.',
+    moment: 'chapter',
+    chapter: 6,
+    text: "That was the wheel. Your father's Throne steers it, and the Throne has been empty since he died. Whoever sits there decides who comes back and who stays dead. I intend to sit. You are how I get there.",
+  },
+  {
+    id: 'lore-40-the-page-he-copied',
+    speaker: 'imoen',
+    moment: 'chapter',
+    chapter: 7,
+    text: "I read the page he copied out of that library. He needs all of your soul, every scrap, and a tree in Tor Maladin that can put it into somebody else. When you get there, don't let him near you.",
+  },
+  {
+    id: 'lore-41-if-you-were-about-to',
+    speaker: 'irenicus',
+    moment: 'chapter',
+    chapter: 8,
+    text: 'A man gives orders for a hundred years because he cannot admit that he lost. If you were about to compare us, do not.',
   },
   {
     id: 'lore-22-no-seam',
     speaker: 'irenicus',
-    context: 'idle',
-    minChapters: 9,
-    text: 'This was my house once, before the elves cut the soul out of me. Here I learned that a face is only what the room expects, worn well. You wear mine a little more with every death. Soon there will be no seam between captor and captive. That was always the design, child.',
+    moment: 'chapter',
+    chapter: 9,
+    text: "That was my mother's house. My sister and I learned there which face to wear at dinner. She was always better at it. She still is.",
   },
   {
-    id: 'lore-23-which-thoughts-are-mine',
+    id: 'lore-42-one-bag',
     speaker: 'imoen',
-    context: 'low-hp',
-    minChapters: 9,
-    text: "I can't always tell your thoughts from his down here, and that frightens me worse than anything he's done. Hold on to the one who stole books off the high shelves with me. That one is ours. Don't let his masks have it. Don't let them have you.",
-  },
-  // ── Ch10 · Tor Maladin / the Tree of Life — the plan AND the name revealed.
-  // The Voice has narrated the whole descent unnamed; here, one step from the
-  // confrontation, his plan surfaces and Inara finally catches his name. ─────────
-  {
-    id: 'lore-24-the-vein-named',
-    speaker: 'irenicus',
-    context: 'boss-approach',
-    minChapters: 10,
-    text: 'Now you see the whole of it. The Tree gives back the soul the elves tore out of me — but a soul is not a godhood. For that I need the murdered god in YOUR blood, the essence I have distilled from you one death at a time. You carried it all the way up here for me. I am grateful. Truly.',
+    moment: 'chapter',
+    chapter: 9,
+    text: "His hands are shaking. I've never seen that. He's packed one bag and left all the other jars behind, and he's going up to that tree tonight. He's scared of you, and he's going to try it anyway. Hurry.",
   },
   {
     id: 'lore-11-his-name-is-irenicus',
     speaker: 'imoen',
-    context: 'idle',
-    minChapters: 10,
+    moment: 'chapter',
+    chapter: 10,
     reveals: 'irenicus',
-    text: "I heard the others say it at last — his name, the one who did this to us both. Velnaris. It tastes like a curse in the mouth. Good. Now we know what to scream when we pull him down.",
+    text: "The elves know him. I heard them shouting it at him from the walls. It's Velnaris. That's his name. All this time he's had yours, and now you've got his.",
   },
   {
     id: 'lore-12-the-hollow-they-made',
     speaker: 'irenicus',
-    context: 'descent',
-    minChapters: 10,
-    text: 'Yes. Say it, if a name comforts you. I was cast out of a city of immortals and left with nothing — no soul, no death, no end to the wanting. I will take the god out of your blood and fill the hollow they made of me.',
+    moment: 'chapter',
+    chapter: 10,
+    text: 'Velnaris, yes. You could have asked. I am standing under the Tree, and your soul is the last thing I need. You have carried it up all those stairs for me. Thank you. This is going to hurt.',
   },
-  {
-    id: 'lore-25-take-it-back',
-    speaker: 'imoen',
-    context: 'victory',
-    minChapters: 10,
-    text: "He needs something that lives IN you — I heard it plain this time. The thing he's bled you for, life after life. Whatever it is, it's yours, do you hear me, not his. Reach me first. We take it back together, before he can close his hand.",
-  },
-  // ── Ch11 · the Trials of the Pit — the confrontation, the captor falls ─────
   {
     id: 'lore-26-end-what-the-cage-began',
     speaker: 'irenicus',
-    context: 'boss-approach',
-    minChapters: 11,
-    text: 'Down through every work of mine, and back up to me. The cold thing in your hand is the one mercy I left in all my Hell — the one piece of you I cannot take. So. No more measuring. Be still for me a final time, child of Murder. Or do not. Let us end what the cage began.',
+    moment: 'chapter',
+    chapter: 11,
+    text: 'So that is what it is like. I have watched you do it so many times. Somebody make a note.',
   },
   {
-    id: 'lore-27-the-voice-is-gone',
-    speaker: 'imoen',
-    context: 'victory',
-    minChapters: 11,
-    text: "He's down. He's DOWN — the Voice is gone, there's only quiet where it lived all this time. You came the whole way down and pulled him under with you. And — oh. Oh, you're truly here. I have your hand. I have it. I am never letting it go again.",
+    id: 'lore-43-the-other-sister',
+    speaker: 'melissan',
+    moment: 'chapter',
+    chapter: 11,
+    text: "Is he dead? Oh, he is. That was my brother, darling. Don't make that face, I couldn't stand him either. I'm Maevra. There's a city burning down the road with your family inside it, and I'd so love to help.",
   },
-  // ── Ch12-14 · Throne of the Slain God — the Voice is silenced; the Slainkin truth
-  // surfaces, Maevra's harvest is unmasked, and the arc hands off to the
-  // ascend-or-mortal ending (EndingScreen) rather than resolving it here. ─────
   {
     id: 'lore-28-child-of-bhaal',
     speaker: 'imoen',
-    context: 'descent',
-    minChapters: 12,
-    text: "The Voice is dead, and the truth it hid is standing up in its place. You're a Child of the Slain God — the dead god of slaughter — and so is every soul burning in that city, all of you hunted for the god in your blood. And something whispers now where Velnaris used to. It wants you to swing. Don't.",
+    moment: 'chapter',
+    chapter: 12,
+    text: "That giant had the same father as you. There were five of them, and somebody's been whispering to each one about the others and letting them get on with it. I'd really like to know who.",
+  },
+  {
+    id: 'lore-44-one-brother-down',
+    speaker: 'melissan',
+    moment: 'chapter',
+    chapter: 12,
+    text: "One brother down. Don't be sad, darling, you'd never have got along. And that lovely blood never goes to waste, you know. I'm seeing to that myself.",
   },
   {
     id: 'lore-29-the-kind-womans-smile',
     speaker: 'imoen',
-    context: 'rest',
-    minChapters: 13,
-    text: "The kind woman guiding us — Maevra — she set the Five to murdering each other. I've watched her smile a long while now, and I've started to dread it. She wants them all dead, and she wants your hand to do it. I just can't yet see what she means to take once the last of them falls.",
+    moment: 'chapter',
+    chapter: 13,
+    text: "It's Maevra. It was always Maevra. She was your father's priestess, and she's been saving up all their blood to buy his Throne, and you're carrying the last of it. She pointed us at every one of them, and we said thank you.",
+  },
+  {
+    id: 'lore-46-clever-girl',
+    speaker: 'melissan',
+    moment: 'chapter',
+    chapter: 13,
+    text: "Clever girl, your sister. It only took her the whole way here. Come in, darling, the door's open. I promise you'll hardly feel it.",
   },
   {
     id: 'lore-30-choose-it-as-yourself',
     speaker: 'imoen',
-    context: 'boss-approach',
-    minChapters: 14,
-    text: "I have the whole shape of it now. Maevra — Maevra — was the Slain God's own priestess, and the harvest was always hers: every death, every drop, gathered to wake HER as the god of Murder reborn. One door left, an empty throne behind it. End her. Then the seat is yours — to take, or to turn from. Choose it as yourself. I'll be with you at the wheel.",
+    moment: 'chapter',
+    chapter: 13,
+    text: "Once she's dead that chair's going to be empty, and it's yours if you want it. You'd never die again. You'd never come home, either. I'm not going to tell you what to do. I'd like you home, though.",
   },
 ];
 
-/** The slice of meta {@link nextLoreBeat} reads. metaStore is a structural superset. */
 export interface LoreBeatMeta {
   delveCount: number;
   chaptersCleared: number;
   seenDialogueBeats: string[];
-  knownNpcs: string[];
 }
 
-function isEligible(beat: LoreBeat, meta: LoreBeatMeta): boolean {
+/** The first beat still unheard whose time has come, or null. */
+export function nextLoreBeat(moment: 'descent' | 'first-win', meta: LoreBeatMeta): LoreBeat | null {
   return (
-    meta.delveCount >= (beat.minDelves ?? 0) &&
-    meta.chaptersCleared >= (beat.minChapters ?? 0)
+    LORE_BEATS.find(
+      (b) =>
+        b.moment === moment &&
+        !meta.seenDialogueBeats.includes(b.id) &&
+        meta.delveCount >= (b.minDelves ?? 0) &&
+        meta.chaptersCleared >= (b.minChapters ?? 0),
+    ) ?? null
   );
 }
 
-/**
- * Velnaris IS the Chapter-11 boss ({@link BASE_GAME_CHAPTERS}); felling him is
- * his death. Once the soul has climbed past his chapter — into the Throne-of-
- * the Slain God stretch (Ch12-14) — he is gone and must not speak again. His arc is
- * authored entirely at minChapters <= 11, but a single beat per descent lets the
- * queue lag behind a fast climb, so an unseen Velnaris beat could otherwise
- * surface on a later descent after he is already dead. Those stranded beats are
- * SKIPPED (see {@link nextLoreBeat}), not blocked, so Inara's later beats — and
- * the Throne-of-the Slain God arc that hands off to the ending — still flow past them.
- * (A Maevra voice to fill the ToB silence is a separate future lane.)
- */
-function isSilencedAfterDeath(beat: LoreBeat, meta: LoreBeatMeta): boolean {
-  return beat.speaker === 'irenicus' && meta.chaptersCleared > BASE_GAME_CHAPTERS;
-}
-
-/**
- * The next beat to play, or null. Strict in-order, one at a time: scan the arc
- * from the top, skip beats already seen, and return the FIRST unseen beat — but
- * ONLY if it is eligible. If the first unseen beat is not yet eligible, return
- * null (a later beat must never leapfrog an unseen predecessor, even if its own
- * milestone is met). This is what advances a veteran one beat per descent and
- * holds the deeper story behind the chapter the player hasn't cleared yet.
- */
-export function nextLoreBeat(meta: LoreBeatMeta): LoreBeat | null {
-  for (const beat of LORE_BEATS) {
-    if (meta.seenDialogueBeats.includes(beat.id)) continue;
-    // A dead antagonist's stranded beats are skipped, never returned — and never
-    // block the beats behind them (strict order is relaxed only for these).
-    if (isSilencedAfterDeath(beat, meta)) continue;
-    return isEligible(beat, meta) ? beat : null;
-  }
-  return null;
+/** Every unheard beat of a chapter that just fell. Maevra only shows up when the road goes on past it. */
+export function chapterBeats(chapter: number, roadGoesOn: boolean, seen: string[]): LoreBeat[] {
+  return LORE_BEATS.filter(
+    (b) => b.chapter === chapter && !seen.includes(b.id) && (roadGoesOn || b.speaker !== 'melissan'),
+  );
 }

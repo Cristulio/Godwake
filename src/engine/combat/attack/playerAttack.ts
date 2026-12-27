@@ -537,7 +537,7 @@ function resolveSwing(
   const newLogId = nextLogId(state);
   const weaponName = getLocalized('items', weapon.id, 'name', weapon.name);
   const rollResult = (c: boolean, h: boolean): string =>
-    `— ${c ? t('combat.f.resCrit') : h ? t('combat.f.resHit') : t('combat.f.resMiss')}`;
+    c ? t('combat.f.resCrit') : h ? t('combat.f.resHit') : t('combat.f.resMiss');
   const signed = (n: number): string => `${n >= 0 ? '+' : ''}${n}`;
   logEntries.push({
     id: newLogId,

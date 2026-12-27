@@ -1,27 +1,27 @@
 {
   "cursed-ground": {
-    "name": "Suelo Maldito",
-    "flavorText": "La piedra aquí está sembrada de odio antiguo — bebe hondo de quien primero la pisa, y luego pierde su sed.",
-    "telegraph": "El suelo desangra a quien se queda en él."
+    "name": "Suelo maldito",
+    "flavorText": "La piedra bebe de quien la pisa. En cinco turnos como mucho se llena, y no puede matarte.",
+    "telegraph": "Pierdes el 10% de tus PG máximos en tu primer turno, y cada turno un poco menos."
   },
   "gloom": {
     "name": "Penumbra",
-    "flavorText": "Una espesa oscuridad cuelga en esta sala a la que el ojo nunca acaba de acostumbrarse. El primer golpe falla, y los que nunca ves cortan más hondo.",
-    "telegraph": "Una oscuridad cegadora se traga el primer golpe."
+    "flavorText": "Está demasiado oscuro para ver a qué le pegas. Ellos viven aquí y se las arreglan.",
+    "telegraph": "Tu primer ataque con arma tiene desventaja. Los golpes enemigos hacen +1 de daño."
   },
   "bloodscent": {
-    "name": "Olor a Sangre",
-    "flavorText": "Algo en el aire ha enardecido a las criaturas de aquí. Golpean para matar.",
-    "telegraph": "A los moradores de aquí los azuza un frenesí asesino."
+    "name": "Olor a sangre",
+    "flavorText": "Huelen la sangre y llevan días sin comer.",
+    "telegraph": "Los golpes enemigos hacen +2 de daño."
   },
   "sealed-wards": {
-    "name": "Guardas Selladas",
-    "flavorText": "Viejas guardas sellan esta cámara contra lo divino. Ningún dios puede alcanzarte mientras estés en ella.",
-    "telegraph": "Ninguna bendición te alcanza dentro de estas guardas."
+    "name": "Guardas selladas",
+    "flavorText": "Alguien selló esta sala para que ningún dios pudiera mirar adentro. Todavía funciona.",
+    "telegraph": "Tus bendiciones no funcionan en esta pelea."
   },
   "quickening": {
     "name": "Aceleración",
-    "flavorText": "El tiempo corre torcido aquí. Los moradores se mueven primero, y más rápido de lo que tienen derecho.",
-    "telegraph": "Los moradores de aquí mueven primero."
+    "flavorText": "En esta sala el tiempo va un poco adelantado. Ellos ya empezaron.",
+    "telegraph": "Los enemigos actúan primero."
   }
 }

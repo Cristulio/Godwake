@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { abilityModifier } from '../../types/abilities';
@@ -280,7 +281,7 @@ describe('Paralyzed player taking advantage attacks from a raging boss', () => {
     }
 
     expect(hitLog).toBeDefined();
-    expect(hitLog).toContain('(advantage — paralyzed)');
+    expect(hitLog).toMatch(logLine('advParalyzed'));
     expect(rageLog).toBeDefined();
     expect(rageLog).toContain('+ 2 rage');
   });

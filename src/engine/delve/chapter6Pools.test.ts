@@ -11,13 +11,7 @@ import { getMonster } from '../../content/monsters';
 import { MonsterSchema } from '../../schemas/monster';
 import { getBossIntelCard } from '../../content/bossIntel';
 
-/**
- * Chapter 6 content is built but NOT yet wired into createDelve (the
- * procedural-map lane owns that file; chain-wiring is a separate follow-up).
- * This suite is the readiness gate: every new monster, the boss, the four
- * pools, and the ready-to-wire flavor must be valid + registered + internally
- * consistent so the wiring step is a pure plumbing change.
- */
+/** Chapter 6 content gate: every monster, the boss, the four pools and the room text must be registered and consistent. */
 
 const CH6_MONSTER_IDS = [
   'threadbare-penitent',
@@ -131,7 +125,7 @@ describe('chapter 6 — encounter pools', () => {
   });
 });
 
-describe('chapter 6 — ready-to-wire flavor', () => {
+describe('chapter 6 — room text and boss', () => {
   it('points at the registered boss and matches the intel card', () => {
     expect(CHAPTER6_FLAVOR.bossDefId).toBe(CH6_BOSS_ID);
     expect(() => getMonster(CHAPTER6_FLAVOR.bossDefId)).not.toThrow();
@@ -139,7 +133,7 @@ describe('chapter 6 — ready-to-wire flavor', () => {
     expect(getBossIntelCard(CH6_BOSS_ID)?.chapter).toBe(6);
   });
 
-  it('carries the non-combat room flavor the wiring step needs', () => {
+  it('carries every non-combat room', () => {
     expect(CHAPTER6_FLAVOR.title.length).toBeGreaterThan(0);
     expect(CHAPTER6_FLAVOR.shrines.length).toBeGreaterThan(0);
     expect(CHAPTER6_FLAVOR.rests.length).toBeGreaterThan(0);

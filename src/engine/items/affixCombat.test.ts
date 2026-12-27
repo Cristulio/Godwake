@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from '../combat/createCombat';
@@ -206,7 +207,7 @@ describe('weapon affixes in playerAttack', () => {
     // log contains 'mend', and HP increases).
     const playerTurn = endTurn(monsterTurn.state, monsterTurn.character);
     expect(playerTurn.state.playerRegenStacks).toBe(2);
-    expect(playerTurn.state.log.some((l) => l.text.includes('mend'))).toBe(true);
+    expect(playerTurn.state.log.some((l) => logLine('regenMend').test(l.text))).toBe(true);
     expect(playerTurn.character.hp.current).toBeGreaterThan(afterAttack.character.hp.current);
   });
 

@@ -154,7 +154,7 @@ describe('Ch8 — Ashen Marshal', () => {
       if (r2.character.conditions.some((c) => c.name === 'frightened')) {
         landed = true;
         expect(playerConditionMods(r2.character).attackDisadvantage).toBe(true);
-        expect(r2.state.log.some((l) => /gripped by fear/.test(l.text))).toBe(true);
+        expect(r2.state.log.some((l) => /is frightened/.test(l.text))).toBe(true);
       }
     }
     expect(landed).toBe(true);

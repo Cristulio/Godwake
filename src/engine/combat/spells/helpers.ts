@@ -259,6 +259,9 @@ export function firstLiveMonsterId(state: CombatState): string | undefined {
   return undefined;
 }
 
+/** Why a spell can't be cast right now. */
+export type SpellBlock = 'unknown' | 'action' | 'bonus' | 'reaction' | 'slot';
+
 /**
  * Whether the player can cast this spell right now (slot available, action open).
  * Returns reason on failure for UI tooltips.
@@ -266,24 +269,24 @@ export function firstLiveMonsterId(state: CombatState): string | undefined {
 export function canCastSpell(
   character: Readonly<Character>,
   spellId: string,
-): { ok: true } | { ok: false; reason: string } {
+): { ok: true } | { ok: false; reason: SpellBlock } {
   const known = character.resources.knownSpells ?? [];
-  if (!known.includes(spellId)) return { ok: false, reason: 'Spell not prepared.' };
+  if (!known.includes(spellId)) return { ok: false, reason: 'unknown' };
   const spell = getSpell(spellId);
   if (spell.castTime === 'bonus') {
     if (character.actionEconomy.bonusActionUsed) {
-      return { ok: false, reason: 'Bonus action already used.' };
+      return { ok: false, reason: 'bonus' };
     }
   } else if (spell.effectKey === 'shield') {
     if (character.actionEconomy.reactionUsed) {
-      return { ok: false, reason: 'Reaction already used.' };
+      return { ok: false, reason: 'reaction' };
     }
   } else if (character.actionEconomy.actionUsed) {
-    return { ok: false, reason: 'Action already used.' };
+    return { ok: false, reason: 'action' };
   }
   if (spell.level === 0) return { ok: true };
   const lvl = spell.level as SpellSlotLevel;
-  if (slotsAt(character, lvl) <= 0) return { ok: false, reason: `No level-${lvl} slot remaining.` };
+  if (slotsAt(character, lvl) <= 0) return { ok: false, reason: 'slot' };
   return { ok: true };
 }
 
