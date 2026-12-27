@@ -257,13 +257,13 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.room(0.16, 0.6);
   } },
 
-  hit_thud: { peak: -8, seconds: 0.45, takes: 4, make: (t) => {
+  hit_thud: { peak: -5, seconds: 0.45, takes: 4, make: (t) => {
     thump(t, 0, 112, 0.16, 0.6);
     t.air(0, 0.09, 'bp', [t.near(640), 380], { gain: 2.4, q: 0.7 });
     t.air(0, 0.01, 'bp', [2200], { gain: 0.7, q: 0.7 });
     t.room(0.14, 0.4);
   } },
-  hit_blade: { peak: -8, seconds: 0.55, takes: 4, make: (t) => {
+  hit_blade: { peak: -5, seconds: 0.55, takes: 4, make: (t) => {
     t.air(0, 0.022, 'bp', [t.near(3300), 2100], { gain: 1.1, q: 0.8 });
     t.air(0.006, t.near(0.1), 'bp', [t.near(1300), 520], { gain: 1.7, q: 0.9, rise: 0.008 });
     thump(t, 0.004, 104, 0.15, 0.8);
@@ -271,21 +271,21 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.grains(0.02, 0.09, 7, (at, x) => t.air(at, 0.014, 'bp', [t.near(850, 0.3)], { gain: 0.8 * (1 - x), q: 2 }));
     t.room(0.15, 0.5);
   } },
-  hit_pierce: { peak: -9, seconds: 0.45, takes: 4, make: (t) => {
+  hit_pierce: { peak: -5, seconds: 0.45, takes: 4, make: (t) => {
     t.air(0, 0.008, 'bp', [t.near(3600)], { gain: 1.1, q: 0.9 });
     t.ring(0, WOOD, { gain: 0.6, loose: 0.06 });
     t.air(0.004, 0.045, 'bp', [t.near(950), 600], { gain: 1.7, q: 1.2 });
     thump(t, 0.003, 132, 0.1, 0.7);
     t.room(0.14, 0.4);
   } },
-  hit_blunt: { peak: -6.5, seconds: 0.65, takes: 4, make: (t) => {
+  hit_blunt: { peak: -4, seconds: 0.65, takes: 4, make: (t) => {
     thump(t, 0, 80, 0.24, 0.62);
     thump(t, 0.002, 188, 0.13, 0.8);
     t.air(0, 0.08, 'bp', [t.near(900), 420], { gain: 2.8, q: 0.6 });
     t.grains(0.008, 0.07, 6, (at, x) => t.ring(at, [[t.near(1500, 0.25), 1, 0.02], [t.near(2400, 0.2), 0.5, 0.014]], { gain: 0.5 * (1 - x) }));
     t.room(0.18, 0.55);
   } },
-  hit_claw: { peak: -8, seconds: 0.55, takes: 4, make: (t) => {
+  hit_claw: { peak: -5.5, seconds: 0.55, takes: 4, make: (t) => {
     for (let i = 0; i < 3; i++) t.air(i * 0.022, t.near(0.07), 'bp', [t.near(1900), 700], { gain: 1.2 - i * 0.2, q: 1, rise: 0.004, pan: (i - 1) * 0.3 });
     t.grains(0.01, 0.13, 14, (at, x) => t.air(at, 0.016, 'bp', [t.near(1000, 0.3)], { gain: 0.9 * (1 - x), q: 1.8, pan: spread(t.rng) * 0.4 }));
     thump(t, 0.004, 92, 0.18, 0.9);
@@ -300,11 +300,11 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.grains(0.03, 0.22, 12, (at, x) => t.ring(at, [[t.near(1700, 0.3), 1, 0.03]], { gain: 0.3 * (1 - x), pan: spread(t.rng) * 0.6 }));
     t.room(0.4, 1.3);
   } },
-  miss_whiff: { peak: -20, seconds: 0.36, takes: 4, make: (t) => {
+  miss_whiff: { peak: -13, seconds: 0.36, takes: 4, make: (t) => {
     whoosh(t, 0, t.near(0.26), 420, t.near(1050), 1, 1);
     t.air(0.03, 0.16, 'bp', [2200, 1500], { gain: 0.15, q: 1, rise: 0.05 });
   } },
-  block: { peak: -11, seconds: 0.55, takes: 4, make: (t) => {
+  block: { peak: -7, seconds: 0.55, takes: 4, make: (t) => {
     t.ring(0, WOOD, { gain: 1, loose: 0.05 });
     t.ring(0.001, PLATE.map(([f, a, l]) => [f * 1.15, a, l * 0.45]), { gain: 0.3, loose: 0.04 });
     thump(t, 0, 140, 0.09, 0.8);
@@ -395,7 +395,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.play('glass', 81, 0, 1.3, 0.8, { pan: -0.15 }).play('glass', 88, 0.09, 1.2, 0.65, { pan: 0.2 }).play('box', 93, 0.09, 0.8, 0.2);
     t.room(0.35, 1.5);
   } },
-  heal_chime: { peak: -12, seconds: 2.1, takes: 2, make: (t) => {
+  heal_chime: { peak: -15, seconds: 2.1, takes: 2, make: (t) => {
     for (const [m, at] of [[69, 0], [76, 0.07], [73, 0.15]]) t.play('harp', m, at, 1.1, 0.65, { pan: (m - 72) / 14 });
     for (const m of [57, 64, 73]) t.play('choir', m, 0.02, 0.6, 0.42, { rise: 0.22, fall: 0.9 });
     t.play('glass', 85, 0.17, 0.9, 0.25);
@@ -445,7 +445,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
     thump(t, 0, 52, 0.35, 0.8);
     t.room(0.3, 1.3);
   } },
-  spell_thunder: { peak: -5.5, seconds: 1.8, takes: 3, make: (t) => {
+  spell_thunder: { peak: -8, seconds: 1.8, takes: 3, make: (t) => {
     t.air(0, 0.03, 'bp', [1500, 700], { gain: 1.8, q: 0.6 });
     thump(t, 0, 54, 0.7, 1.1);
     t.air(0, 1.3, 'lp', [900, 320, 180, 110], { gain: 2.2, q: 0.7, rise: 0.02, curve: 2 });
@@ -460,7 +460,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
     thump(t, 0.1, 86, 0.16, 0.4);
     t.room(0.35, 1.2);
   } },
-  spell_holy: { peak: -10, seconds: 2.4, takes: 2, make: (t) => {
+  spell_holy: { peak: -14, seconds: 2.4, takes: 2, make: (t) => {
     for (const m of [62, 69, 74, 78]) t.play('choir', m, 0, 0.8, 0.5, { rise: 0.12, fall: 1 });
     t.play('bell', 74, 0, 1.6, 0.4).play('glass', 86, 0.05, 1.3, 0.4, { pan: 0.2 }).play('harp', 78, 0.03, 1.2, 0.4, { pan: -0.2 });
     t.room(0.4, 1.8);
@@ -493,7 +493,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.room(0.35, 1.5, 1800);
   } },
 
-  buff_surge: { peak: -9, seconds: 1.4, takes: 3, make: (t) => {
+  buff_surge: { peak: -13, seconds: 1.4, takes: 3, make: (t) => {
     t.play('taiko', 60, 0, 0.8, 0.13).play('taiko', 60, 0.13, 0.8, 0.08);
     for (const m of [50, 57, 62]) t.play('horn', m, 0.02, 0.42, 0.45, { rise: 0.1, fall: 0.5, cutoff: 1900 });
     t.air(0, 0.4, 'bp', [300, 1100], { gain: 0.2, q: 0.9, rise: 0.25 });
@@ -505,7 +505,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.play('gran', 60, 0.42, 1, 0.09).play('harp', 74, 0.42, 1, 0.45);
     t.room(0.3, 1.2);
   } },
-  enemy_cast: { peak: -10, seconds: 1.5, takes: 3, make: (t) => {
+  enemy_cast: { peak: -11.5, seconds: 1.5, takes: 3, make: (t) => {
     for (const m of [51, 52, 58]) t.play('tremolo', m, 0, 0.42, 0.55, { rise: 0.38, fall: 0.35 });
     t.air(0, 0.5, 'bp', [260, 900], { gain: 0.4, q: 1.4, rise: 0.4, curve: 1 });
     thump(t, 0.42, 54, 0.4, 0.9);
