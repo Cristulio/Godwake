@@ -402,9 +402,7 @@ function resolveSwing(
   const monkKitOn = monkKitActive(nextCharacter);
 
   const quirkMods = characterQuirkMods(nextCharacter);
-  // Sealed Wards twist: blessings are inert this fight — every blessing-sourced
-  // to-hit/damage/advantage line below reads off a neutral (empty) mod set.
-  const blessingMods = state.blessingsSealed ? {} : characterBlessingMods(nextCharacter);
+  const blessingMods = characterBlessingMods(nextCharacter);
   const boonMods = characterCampBoonMods(nextCharacter);
   // Per-SWING affix view: while dual wielding, each weapon's affixes ride its
   // own swings only — the resting hand's blade contributes nothing here.

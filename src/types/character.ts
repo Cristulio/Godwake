@@ -515,6 +515,8 @@ export interface Character {
    * with the Iron Stomach quirk's permanent immunity — either is enough.
    */
   poisonImmuneEncounter?: boolean;
+  /** Sealed Wards twist: no blessing counts for the rest of THIS combat. */
+  blessingsSealed?: boolean;
   /**
    * Flat incoming-damage reduction for the rest of THIS combat — Elixir of
    * Iron. Read in applyDamage beside the paladin aura / Song of Steel shaves

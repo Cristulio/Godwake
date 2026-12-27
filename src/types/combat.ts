@@ -529,12 +529,6 @@ export interface CombatState {
    */
   gloomActive?: boolean;
   /**
-   * Ascension dungeon twist — Sealed Wards: blessing modifiers are inert this
-   * fight. createCombat skips blessing start effects; playerAttack skips the
-   * blessing first-attack bonus/advantage. Absent means blessings apply.
-   */
-  blessingsSealed?: boolean;
-  /**
    * Transient window set only while a boss's CHARGED telegraph special is
    * resolving (monsterAttack sets it true around the wind-up's payoff, then
    * clears it). A Rogue with Evasion reads it in applyDamage to halve the blast

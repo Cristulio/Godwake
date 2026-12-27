@@ -257,6 +257,7 @@ export function aggregateBlessingModifiers(blessingIds: string[]): BlessingModif
   return acc;
 }
 
+/** What the hero's blessings give right now: nothing inside Sealed Wards. */
 export function characterBlessingMods(character: Character): BlessingModifiers {
-  return aggregateBlessingModifiers(character.blessings);
+  return character.blessingsSealed ? {} : aggregateBlessingModifiers(character.blessings);
 }

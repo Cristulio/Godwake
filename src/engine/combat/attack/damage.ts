@@ -360,8 +360,8 @@ export interface CombatEndResult {
 }
 
 /**
- * Strip every per-combat consumable effect (Antitoxin's immunity, Elixir of
- * Iron's hide, Oil of Sharpness's edge) — called from both resolution paths AND
+ * Strip every per-combat effect (Antitoxin's immunity, Elixir of Iron's hide,
+ * Oil of Sharpness's edge, the seal on blessings) — called from both resolution paths AND
  * at combat start so a drink never leaks into the next fight. No-op when nothing
  * is active. Does NOT touch conditions: combat START must faithfully honor a
  * pre-applied condition on the character (see {@link clearEncounterEffects},
@@ -370,6 +370,7 @@ export interface CombatEndResult {
 export function clearEncounterConsumables(character: Readonly<Character>): Character {
   if (
     !character.poisonImmuneEncounter &&
+    !character.blessingsSealed &&
     !character.damageReductionEncounter &&
     !character.attackBonusEncounter &&
     !character.damageBonusEncounter
@@ -379,6 +380,7 @@ export function clearEncounterConsumables(character: Readonly<Character>): Chara
   return {
     ...character,
     poisonImmuneEncounter: false,
+    blessingsSealed: false,
     damageReductionEncounter: 0,
     attackBonusEncounter: 0,
     damageBonusEncounter: 0,

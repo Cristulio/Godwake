@@ -566,6 +566,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       delveSpellAttackBonus: 0,
       nextAttackAdvantage: false,
       poisonImmuneEncounter: false,
+      blessingsSealed: false,
       damageReductionEncounter: 0,
       attackBonusEncounter: 0,
       damageBonusEncounter: 0,

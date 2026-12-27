@@ -56,18 +56,11 @@ export function castSpell(ctx: CastSpellContext): CastResult {
   const beforeLog = new Set(ctx.state.log);
   const hpBefore = monsterHpById(ctx.state);
   const result = runCast(ctx);
-  // A handler may give up after spending the slot or under stripped blessings;
-  // a spell that did not happen must hand back exactly what came in.
+  // A handler may give up after spending the slot; a spell that did not happen
+  // must hand back exactly what came in.
   if (!result.cast) return { state: ctx.state, character: ctx.character, cast: false };
   const drunk = applySpellLifesteal(result, hpBefore);
-  // Sealed Wards strips blessings inside runCast for the cast's mod-reads ONLY.
-  // That stripped view must never persist — restore the caster's real blessings
-  // onto the returned character, or a single cast under the seal wipes them for
-  // the rest of the run (the persisted delve character is committed downstream).
-  const character = ctx.state.blessingsSealed
-    ? { ...drunk.character, blessings: ctx.character.blessings }
-    : drunk.character;
-  return { ...drunk, character, state: markPlayerLog(drunk.state, beforeLog) };
+  return { ...drunk, state: markPlayerLog(drunk.state, beforeLog) };
 }
 
 function isLiveFoe(state: CombatState, id: string): boolean {
@@ -143,76 +136,67 @@ function runCast(ctx: CastSpellContext): CastResult {
   const check = canCastSpell(ctx.character, ctx.spellId);
   if (!check.ok) return { state: ctx.state, character: ctx.character, cast: false };
 
-  // Sealed Wards twist: blessings are inert this fight. Cast against a
-  // blessing-stripped view of the character so the caster's spell blessings
-  // (DC / damage / attack) don't fire — parity with the martial seal in
-  // playerAttack. No other blessing mod is read during a cast, so an empty
-  // blessing list is the whole effect.
-  const sealed = ctx.state.blessingsSealed ?? false;
-  const cc: CastSpellContext = sealed
-    ? { ...ctx, character: { ...ctx.character, blessings: [] } }
-    : ctx;
-  const { character, state, spellId, roller } = cc;
+  const { character, state, spellId, roller } = ctx;
 
   const spell = getSpell(spellId);
-  if (spell.target === 'single' && cc.targetId && !isLiveFoe(state, cc.targetId)) {
+  if (spell.target === 'single' && ctx.targetId && !isLiveFoe(state, ctx.targetId)) {
     return { state, character, cast: false };
   }
   switch (spell.effectKey) {
     case 'fire-bolt':
-      return castFireBolt(cc);
+      return castFireBolt(ctx);
     case 'magic-missile':
-      return castMagicMissile(cc);
+      return castMagicMissile(ctx);
     case 'burning-hands':
-      return castBurningHands(cc);
+      return castBurningHands(ctx);
     case 'shield':
       return castShield(character, state);
     case 'mage-armor':
       return castMageArmor(character, state);
     case 'hold-person':
-      return castHoldPerson(cc);
+      return castHoldPerson(ctx);
     case 'misty-step':
       return castMistyStep(character, state);
     case 'scorching-ray':
-      return castScorchingRay(cc);
+      return castScorchingRay(ctx);
     case 'blur':
       return castBlur(character, state);
     case 'mirror-image':
       return castMirrorImage(character, state);
     case 'fireball':
-      return castFireball(cc);
+      return castFireball(ctx);
     case 'lightning-bolt':
-      return castLightningBolt(cc);
+      return castLightningBolt(ctx);
     case 'rime-blast':
-      return castRimeBlast(cc);
+      return castRimeBlast(ctx);
     case 'force-lance':
-      return castForceLance(cc);
+      return castForceLance(ctx);
     case 'glacial-cone':
-      return castGlacialCone(cc);
+      return castGlacialCone(ctx);
     case 'void-ray':
-      return castVoidRay(cc);
+      return castVoidRay(ctx);
     case 'sunfire-burst':
-      return castSunfireBurst(cc);
+      return castSunfireBurst(ctx);
     case 'dissolution':
-      return castDissolution(cc);
+      return castDissolution(ctx);
     case 'stormcrash':
-      return castStormcrash(cc);
+      return castStormcrash(ctx);
     case 'soul-snare':
-      return castSoulSnare(cc);
+      return castSoulSnare(ctx);
     case 'cataclysm':
-      return castCataclysm(cc);
+      return castCataclysm(ctx);
     case 'wither':
-      return castWither(cc);
+      return castWither(ctx);
     case 'vampiric-touch':
-      return castVampiricTouch(cc);
+      return castVampiricTouch(ctx);
     case 'exsanguinate':
-      return castExsanguinate(cc);
+      return castExsanguinate(ctx);
     case 'apotheosis':
       return castApotheosis(character, state);
     case 'unmake':
-      return castUnmake(cc);
+      return castUnmake(ctx);
     case 'power-word-kill':
-      return castPowerWordKill(cc);
+      return castPowerWordKill(ctx);
     case 'time-stop':
       return castTimeStop(character, state);
     case 'shape-change':
@@ -221,16 +205,16 @@ function runCast(ctx: CastSpellContext): CastResult {
       return castGreatBear(character, state);
     // Druid signature workings.
     case 'regrowth':
-      return castRegrowth(cc);
+      return castRegrowth(ctx);
     case 'entangle':
-      return castEntangle(cc);
+      return castEntangle(ctx);
     case 'summon-beast':
-      return castSpiritBeast(cc);
+      return castSpiritBeast(ctx);
     // Bard signature workings.
     case 'vicious-mockery':
-      return castViciousMockery(cc);
+      return castViciousMockery(ctx);
     case 'thunder-wave':
-      return castThunderwave(cc);
+      return castThunderwave(ctx);
     default:
       // Exhaustive guard — if a new effectKey is added, this branch becomes
       // unreachable but keeps the switch honest.

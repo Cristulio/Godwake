@@ -28,7 +28,7 @@ import { clearEncounterConsumables } from './attack/damage';
 import { playerAttack } from './attack/playerAttack';
 import { wieldsRangedWeapon, wearsHeavierThanLight } from '../character/equip';
 import { getActiveRoller } from '../dice';
-import { t } from '../../i18n';
+import { getLocalized, t } from '../../i18n';
 import {
   applyAscensionToMonster,
   ascensionBossExtraPhase,
@@ -206,6 +206,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // its knobs feed the spawn (Bloodscent enemy damage) and the combat state
   // (Cursed Ground chip, Gloom first-strike, Sealed Wards, Quickening order).
   const twist = twistCombatEffect(input.twistId);
+  if (twist.suppressBlessings) nextCharacter = { ...nextCharacter, blessingsSealed: true };
   // Ascension scales damage MULTIPLICATIVELY (damageMult) so it bites in the
   // endgame; a twist's flat surcharge stays additive (bonusDamage). The chapter
   // ramp's damage factor multiplies in here too, so it rides the exact same path.
@@ -280,7 +281,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     log.push({
       id: log.length + 1,
       kind: 'system' as const,
-      text: `${activeTwist.name}. ${activeTwist.telegraph}`,
+      text: `${getLocalized('twists', activeTwist.id, 'name', activeTwist.name)}. ${getLocalized('twists', activeTwist.id, 'telegraph', activeTwist.telegraph)}`,
     });
   }
 
@@ -428,9 +429,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // (Hecate's Reserve), and a boss-only gird (Argus's Bastion). Temp HP doesn't
   // stack — take the single largest source, then the higher of that and any
   // temp HP already on the sheet (RAW).
-  // Sealed Wards twist: blessing modifiers are inert this fight — fall back to a
-  // neutral (empty) mod set so the start-of-combat gird/regen/reroll never seed.
-  const blessingMods = twist.suppressBlessings ? {} : characterBlessingMods(nextCharacter);
+  const blessingMods = characterBlessingMods(nextCharacter);
   // Stoneblood armour affix folds into the same pool (temp HP doesn't stack —
   // the single largest source wins, RAW).
   const affixMods = characterAffixMods(nextCharacter);
@@ -547,7 +546,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     // fights (and every fight below Asc 4) carry no extra combat-state weight.
     ...(twist.cursedGroundChipPct ? resolveCursedGround(nextCharacter.hp.max, twist.cursedGroundChipPct) : {}),
     ...(twist.firstAttackDisadvantage ? { gloomActive: true } : {}),
-    ...(twist.suppressBlessings ? { blessingsSealed: true } : {}),
     // Paladin Oath of Vengeance — Vow of Enmity: swear vengeance on the deadliest
     // foe (highest max HP, ties → spawn order) as the fight opens. Omitted for any
     // other build so non-Vengeance fights carry no extra state weight.

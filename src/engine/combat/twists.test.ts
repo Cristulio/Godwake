@@ -2,11 +2,18 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { applyCursedGroundChip } from './turn';
-import { playerAttack } from './attack';
+import { applyDamage, evaluateCombatEnd, playerAttack } from './attack';
+import { castSpell } from './spells/dispatch';
+import { spellSaveDC } from './spells/helpers';
 import { withResetActionEconomy } from '../character/actions';
 import { createDiceRoller, type DiceRoller } from '../dice';
 import { getMonster as getDef } from '../../content/monsters';
+import { listBlessings } from '../../content/blessings';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { makeHero, openFight } from '../../test/fight';
+import { computeAC, critRange } from '../character/derived';
 import { ascensionDamageMult } from '../delve/ascension';
+import { getTwist } from '../delve/twists';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
 
@@ -231,8 +238,53 @@ describe('dungeon twist combat effects', () => {
       monsters: [{ def: getDef('goblin') }],
       twistId: 'sealed-wards',
     });
-    expect(sealed.state.blessingsSealed).toBe(true);
     expect(sealed.character.hp.temp).toBe(0);
+  });
+
+  it('Sealed Wards switches off every blessing until the fight is over', () => {
+    const everyBlessing = makeFighter({ blessings: listBlessings().map((b) => b.id) });
+    const bare = { ...everyBlessing, blessings: [] };
+    const wounded = { ...everyBlessing, hp: { current: 1, max: 40, temp: 0 } };
+    const { state, character } = createCombat({
+      character: { ...wounded, delveBudgets: { stabilisesUsed: 2 } },
+      monsters: [{ def: getDef('goblin') }],
+      twistId: 'sealed-wards',
+    });
+    expect(computeAC(wounded)).toBeGreaterThan(computeAC({ ...bare, hp: wounded.hp }));
+    expect(computeAC(character)).toBe(computeAC({ ...bare, hp: character.hp }));
+    expect(critRange(everyBlessing)).not.toEqual(critRange(bare));
+    expect(critRange(character)).toEqual(critRange(bare));
+    // Both free second chances are gone; the blessings' own must not answer.
+    expect(applyDamage(state, 'player', 999, character).character.hp.current).toBe(0);
+
+    const goblin = primary(state).id;
+    const won = evaluateCombatEnd(applyDamage(state, goblin, 999, character).state, character);
+    expect(won.state.status).toBe('player-victory');
+    expect(won.character.blessings).toEqual(everyBlessing.blessings);
+    expect(critRange(won.character)).toEqual(critRange(everyBlessing));
+  });
+
+  it('Sealed Wards leaves the blessings of a caster alone once the spell is cast', () => {
+    const wizard = makeHero('wizard', 5, { blessings: listBlessings().map((b) => b.id) });
+    const { state, character, roller } = openFight(wizard, ['fire-giant'], { twistId: 'sealed-wards' });
+    expect(spellSaveDC(character)).toBe(spellSaveDC({ ...wizard, blessings: [] }));
+    const cast = castSpell({ state, character, roller, spellId: 'fire-bolt', targetId: primary(state).id });
+    expect(cast.character.blessings).toEqual(wizard.blessings);
+  });
+
+  it('names the twist in the log in the language of the game', () => {
+    useSettingsStore.setState({ locale: 'es' });
+    const { state } = createCombat({
+      character: makeFighter(),
+      monsters: [{ def: getDef('goblin') }],
+      twistId: 'sealed-wards',
+    });
+    useSettingsStore.setState({ locale: 'en' });
+    const twist = getTwist('sealed-wards')!;
+    const text = state.log.map((l) => l.text).join('\n');
+    expect(text).toContain('Guardas Selladas');
+    expect(text).not.toContain(twist.name);
+    expect(text).not.toContain(twist.telegraph);
   });
 
   it('Quickening puts the enemies first in the turn order', () => {
@@ -253,7 +305,6 @@ describe('dungeon twist combat effects', () => {
     });
     expect(init.state.cursedGroundChip).toBeUndefined();
     expect(init.state.gloomActive).toBeUndefined();
-    expect(init.state.blessingsSealed).toBeUndefined();
     expect(init.state.turnOrder[0]).toBe('player');
     expect(primary(init.state).instance.bonusDamage).toBeUndefined();
   });
