@@ -287,6 +287,7 @@ export function eligibleAffixes(
     (a) =>
       a.appliesTo.includes(kind) &&
       (!a.classGate || a.classGate.length === 0 || a.classGate.includes(classId)) &&
+      !a.notFor?.includes(classId) &&
       (!a.casterGearOnly || !base || isCasterGearBase(base)),
   );
 }

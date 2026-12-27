@@ -500,7 +500,7 @@
   },
   "archmagi-slippers": {
     "name": "Zapatillas del archimago",
-    "effect": "Te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
+    "effect": "Te cura el 2% de tu daño con conjuros, te cura 2 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "greenwarden": {
     "name": "Manto del guardaverde",

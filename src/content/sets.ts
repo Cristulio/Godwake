@@ -522,7 +522,8 @@ export const SET_PIECES: SetPiece[] = [
   },
   {
     id: 'archmagi-slippers', setId: 'archmagi', name: 'Slippers of the Archmagi', slot: 'boots',
-    effects: { regenPerTurn: 2 }, effectLine: 'Heal 2 HP at the start of your next 3 turns after a weapon hit',
+    effects: { spellLifestealPct: 2, regenPerTurn: 2 },
+    effectLine: 'Heal 2% of your spell damage, heal 2 HP at the start of your next 3 turns after a weapon hit',
     classGate: 'wizard', ascensionExclusive: true,
   },
 
