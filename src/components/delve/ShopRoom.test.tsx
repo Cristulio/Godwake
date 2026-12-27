@@ -9,6 +9,7 @@ import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initiali
 import { getItem } from '../../content/items';
 import { setPieceRef } from '../../engine/items';
 import { getSetPiece } from '../../content/sets';
+import { createGodwakeDelve } from '../../engine/delve';
 import type { RoomSpec } from '../../types/delve';
 
 const shopRoom: RoomSpec = {
@@ -65,6 +66,19 @@ describe('ShopRoom — merchant node', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /^buy$/i })[0]);
     expect(useGameStore.getState().character!.inventory.length).toBe(startInv + 1);
+  });
+
+  it('sells the same goods all run, and other goods on the next one', () => {
+    const shelves = (seed: number) => {
+      useGameStore.setState({ delve: createGodwakeDelve({ seed }) });
+      const { container, unmount } = render(<ShopRoom room={shopRoom} onContinue={() => {}} />);
+      const text = container.textContent;
+      unmount();
+      return text;
+    };
+    const first = shelves(1);
+    expect(shelves(1)).toBe(first);
+    expect(shelves(2)).not.toBe(first);
   });
 
   it('keeps a bought arms-rack item SOLD across a re-open of the same shop', () => {

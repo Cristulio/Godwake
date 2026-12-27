@@ -104,7 +104,9 @@
     "colossus": "coloso ({dice})",
     "vowReroll": "Voto, tira de nuevo +{n}",
     "song": "canción",
-    "oil": "aceite"
+    "oil": "aceite",
+    "depth": "profundidad",
+    "clumsy": "torpe"
   },
   "phase": {
     "transformed": "Transformado",
@@ -275,6 +277,8 @@
     "monsterImmune": "{name} es inmune al daño {type}.",
     "resistRagePhysical": " (a la mitad por la Furia)",
     "resistType": " (a la mitad: resistes el daño {type})",
+    "savedHalf": " (a la mitad: superaste la salvación)",
+    "soaked": " ({n} absorbidos)",
     "monsterDrain": "{name} se cura {amount} PG con la herida.",
     "opportunistRiposte": "{name} se pasa de largo. {player} responde: {dmg} ({n}d6 de furtivo).",
     "summonOne": "{name} pide ayuda: {monster}.",

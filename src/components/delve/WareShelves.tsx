@@ -24,7 +24,7 @@ function Shelf({ title, children }: { title: string; children: ReactNode }) {
  * merchant and the camp caravan are the same shelves; only the merchant (`full`)
  * stocks set pieces and buys from your pack.
  *
- * Stock is rolled from the room id, so leaving and coming back shows the same
+ * Stock is rolled from the run and the room, so leaving and coming back shows the same
  * goods, and sold goods stay sold (the keys live on the delve store).
  */
 export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) {
@@ -42,19 +42,20 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
   const ascension = useGameStore((s) => s.delve?.ascensionLevel ?? 0);
   const recordShopPurchase = useGameStore((s) => s.recordShopPurchase);
   const purchasedKeys = useGameStore((s) => s.purchasedShopKeys[room.id]);
+  const stockKey = useGameStore((s) => `${s.delve?.seed ?? ''}${room.id}`);
   const [problem, setProblem] = useState<string | null>(null);
 
   const classId = character?.classId;
   const chapter = room.chapter ?? 1;
   const consumables = useMemo(() => consumableStockForChapter(chapter).map(getItem).filter((it) => it.kind === 'consumable'), [chapter]);
-  const gear = useMemo(() => (classId ? rollGearStock(room.id, chapter, classId, room.layer ?? 0) : []), [room.id, chapter, classId, room.layer]);
+  const gear = useMemo(() => (classId ? rollGearStock(stockKey, chapter, classId, room.layer ?? 0) : []), [stockKey, chapter, classId, room.layer]);
   // Rolled without looking at what's owned, then hidden once owned: buying it
   // must not roll another one into view.
   const legendary = useMemo(
-    () => (classId ? rollLegendaryOffer(room.id, chapter, classId, [], ascension, ownedLegendaries.length) : null),
-    [room.id, chapter, classId, ascension, ownedLegendaries.length],
+    () => (classId ? rollLegendaryOffer(stockKey, chapter, classId, [], ascension, ownedLegendaries.length) : null),
+    [stockKey, chapter, classId, ascension, ownedLegendaries.length],
   );
-  const setStock = useMemo(() => (full && classId ? rollSetPieceStock(room.id, chapter, classId, unlockedSets) : []), [full, room.id, chapter, classId, unlockedSets]);
+  const setStock = useMemo(() => (full && classId ? rollSetPieceStock(stockKey, chapter, classId, unlockedSets) : []), [full, stockKey, chapter, classId, unlockedSets]);
 
   if (!character) return null;
   const gold = character.goldInPocket;

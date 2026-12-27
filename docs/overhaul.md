@@ -89,3 +89,7 @@ Feel
 40. **Gear is offered to classes that can use it.**
 41. **An ambush in an event is a fight of its chapter.** Same gold, XP, renown and drops, minus the gold the event already gave.
 42. **If an event is about somebody, they stand in the scene.** The words match what the figure looks like.
+43. **Merchants sell different goods each run.** Within a run, the same shop always shows the same shelf.
+44. **Music is computed, never recorded.** 24 tracks built in a worker from one short theme. The first note doesn't wait for the whole track.
+45. **All tracks sit within 2 dB of each other,** and nothing peaks above -3 dBFS. Hits, misses and blocks carry over the music. `scripts/render-audio-preview.ts` renders the tracks and measures them.
+46. **A sound that can't be made is skipped.** It never holds up the ones behind it.

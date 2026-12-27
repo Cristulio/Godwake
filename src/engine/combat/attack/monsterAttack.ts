@@ -63,7 +63,7 @@ import {
   type CombatActionResult,
 } from '../types';
 import { appendLog } from '../log';
-import { applyDamage, evaluateCombatEnd, nextLogId } from './damage';
+import { applyDamage, evaluateCombatEnd, nextLogId, silentGuard } from './damage';
 import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
 import {
   t,
@@ -669,7 +669,7 @@ function monsterBlowDamage(
   raging: boolean,
   diceTotal: number,
   flatModifier: number,
-): { raw: number; rageBonus: number; twistBonus: number; phaseBonus: number } {
+): { raw: number; rageBonus: number; twistBonus: number; phaseBonus: number; scaled: number; weakened: number } {
   const rageBonus = raging ? 2 : 0;
   // Dungeon-twist flat surcharge (ascension difficulty rides damageMult below).
   const twistBonus = instance.bonusDamage ?? 0;
@@ -685,7 +685,7 @@ function monsterBlowDamage(
   const rawBlow = diceTotal + flatModifier + rageBonus + twistBonus + phaseBonus;
   const rawBeforeWeaken = damageMult !== 1 ? Math.round(rawBlow * damageMult) : rawBlow;
   const raw = selfWeakened > 0 ? Math.max(1, rawBeforeWeaken - selfWeakened) : rawBeforeWeaken;
-  return { raw, rageBonus, twistBonus, phaseBonus };
+  return { raw, rageBonus, twistBonus, phaseBonus, scaled: rawBeforeWeaken - rawBlow, weakened: rawBeforeWeaken - raw };
 }
 
 /**
@@ -756,6 +756,10 @@ function strikePlayer(
   if (blow.rageBonus > 0) breakdown.push(`+ ${blow.rageBonus} ${t('combat.part.rage')}`);
   if (blow.twistBonus > 0) breakdown.push(`+ ${blow.twistBonus} ${t('combat.part.ascension')}`);
   if (blow.phaseBonus > 0) breakdown.push(`+ ${blow.phaseBonus} ${t('combat.part.phase')}`);
+  if (blow.scaled > 0) breakdown.push(`+ ${blow.scaled} ${t('combat.part.depth')}`);
+  if (blow.scaled < 0) breakdown.push(`- ${-blow.scaled} ${t('combat.part.clumsy')}`);
+  if (blow.weakened > 0) breakdown.push(`- ${blow.weakened} ${t('combat.part.weakened')}`);
+  const soaked = Math.min(mitigated.total, silentGuard(character));
   const resistSuffix = mitigated.resisted
     ? mitigated.rageOnly
       ? t('combat.log.resistRagePhysical')
@@ -772,7 +776,7 @@ function strikePlayer(
             dmg: damaged.landed,
             type: dmgWord,
             breakdown: breakdown.join(' '),
-            resist: resistSuffix,
+            resist: (halved ? t('combat.log.savedHalf') : '') + resistSuffix + (soaked > 0 ? t('combat.log.soaked', { n: soaked }) : ''),
           }),
     }),
     character: damaged.character,

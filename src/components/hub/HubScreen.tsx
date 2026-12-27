@@ -71,7 +71,7 @@ export function HubScreen() {
     // chunk failed and a recovery reload is already on its way.
     const createGodwakeDelve = await loadDelveFactory();
     if (!createGodwakeDelve) return;
-    startDelve(createGodwakeDelve({ ascension: selectedAscension, elitesEnabled: true, fullChain: newGamePlusActive }));
+    startDelve(createGodwakeDelve({ ascension: selectedAscension, elitesEnabled: true, fullChain: newGamePlusActive, firstLife: !hasReincarnated }));
   }
 
   // Before the first death there is no town: this only shows if they reload

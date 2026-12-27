@@ -104,7 +104,9 @@
     "colossus": "colossus ({dice})",
     "vowReroll": "Vow, reroll +{n}",
     "song": "song",
-    "oil": "oil"
+    "oil": "oil",
+    "depth": "depth",
+    "clumsy": "clumsy"
   },
   "phase": {
     "transformed": "Transformed",
@@ -275,6 +277,8 @@
     "monsterImmune": "{name} is immune to {type} damage.",
     "resistRagePhysical": " (halved by Rage)",
     "resistType": " (halved: {type} resistance)",
+    "savedHalf": " (halved: you passed the save)",
+    "soaked": " ({n} soaked)",
     "monsterDrain": "{name} heals {amount} HP from the wound.",
     "opportunistRiposte": "{name} overreaches. {player} answers for {dmg} ({n}d6 sneak).",
     "summonOne": "{name} calls for help: {monster}.",
