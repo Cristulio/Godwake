@@ -60,3 +60,16 @@ describe('CombatLog: the hero\'s own lines read larger than the foe\'s', () => {
     expect(px).toBe(rowPx(plain.container, 'sys'));
   });
 });
+
+describe('CombatLog: scrolling', () => {
+  it('keeps following the newest line once the log is full and its length stops changing', () => {
+    const full = (from: number): CombatLogEntry[] =>
+      Array.from({ length: 200 }, (_, i) => ({ id: from + i, kind: 'system', text: `line ${from + i}` }));
+    const { container, rerender } = render(<CombatLog entries={full(0)} />);
+    const el = container.querySelector('.combat-log')!;
+    Object.defineProperty(el, 'scrollHeight', { value: 3000 });
+    el.scrollTop = 0;
+    rerender(<CombatLog entries={full(1)} />);
+    expect(el.scrollTop).toBe(3000);
+  });
+});
