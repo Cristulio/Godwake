@@ -1,16 +1,18 @@
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
+import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
 
 /** Shown once, back in town after the first death: what the marks on the soul are. */
 export function QuirksTutorial({ onDismiss }: { onDismiss: () => void }) {
   const { t } = useT();
+  useEscape(onDismiss);
   return (
     <Modal
       title={t('scenes.quirks.title')}
       icon="quirk"
       footer={
-        <Button variant="primary" onClick={onDismiss}>
+        <Button variant="primary" autoFocus onClick={onDismiss}>
           {t('scenes.quirks.understand')}
         </Button>
       }

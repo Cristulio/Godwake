@@ -14,26 +14,22 @@ export const GOBLIN_WARDEN: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Chain-Bound Greatsword',
+      name: 'Iron Mace',
       attackBonus: 5,
       damage: '1d10+3',
-      damageType: 'slashing',
+      damageType: 'bludgeoning',
       reach: 5,
-      description:
-        'A massive jagged blade he drags across the stone — and then plants and swings with both hands.',
     },
     {
       kind: 'summon',
-      name: 'Sound the Block',
+      name: 'Whistle for Help',
       summonDefId: 'goblin',
       count: 1,
       maxActive: 1,
       once: true,
       minRound: 2,
-      description:
-        'He sets two fingers to his teeth and whistles down the cell-row — and a goblin that had been hanging back comes scrambling to the blade.',
     },
   ],
   flavorText:
-    'The warden of the Iron Cells. Bigger, meaner, and harder to kill than its kin. The chain coils about its shoulder, the blade scrapes sparks across the floor.',
+    'The jailer of the Iron Cells, with a mace in one hand and a lantern in the other. Once the fight gets going he can whistle up another goblin.',
 });

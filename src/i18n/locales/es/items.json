@@ -1,672 +1,883 @@
 {
   "longsword": {
-    "name": "Espada Larga"
+    "name": "Espada larga",
+    "gender": "f"
   },
   "dagger": {
-    "name": "Daga"
+    "name": "Daga",
+    "gender": "f"
   },
   "shortbow": {
-    "name": "Arco Corto"
+    "name": "Arco corto",
+    "gender": "m"
   },
   "greatsword": {
-    "name": "Mandoble"
+    "name": "Mandoble",
+    "gender": "m"
   },
   "warhammer": {
-    "name": "Martillo de Guerra"
+    "name": "Martillo de guerra",
+    "gender": "m"
   },
   "rapier": {
-    "name": "Estoque"
+    "name": "Estoque",
+    "gender": "m"
   },
   "mace": {
     "name": "Maza",
-    "description": "Una cabeza acanalada de hierro fundido sobre un mango corto —sin filo que mellar, solo peso que dejar caer. Golpea por 1d6 contundente, y cala a través de un escudo donde una hoja resbalaría."
+    "gender": "f",
+    "description": "Una cabeza de hierro en un mango corto."
   },
   "quarterstaff": {
     "name": "Bastón",
-    "description": "Una vara de fresno curado, reforzada en ambos extremos. Sencillo, equilibrado, rápido —1d6 contundente a una mano, 1d8 empuñado con ambas. El arma de quienes no pueden ser vistos portando una."
+    "gender": "m",
+    "description": "Una vara de fresno que nadie mira dos veces."
   },
   "battleaxe": {
-    "name": "Hacha de Batalla",
-    "description": "Un hacha ancha de un solo filo con un talón barbado para enganchar un escudo a un lado. 1d8 cortante a una mano, 1d10 con ambas manos en el mango."
+    "name": "Hacha de batalla",
+    "gender": "f",
+    "description": "Empezó partiendo leña."
   },
   "flail": {
     "name": "Mangual",
-    "description": "Una cabeza con púas encadenada al mango —se enrosca alrededor de una guardia alzada y cae donde no está la parada. 1d8 contundente, y difícil de desviar."
+    "gender": "m",
+    "description": "Una bola con púas en una cadena, peligrosa para tus propias rodillas."
   },
   "greataxe": {
-    "name": "Gran Hacha",
-    "description": "Una única hoja ancha sobre un largo mango, blandida con todo el cuerpo detrás. 1d12 cortante —el dado único más pesado que una mano puede portar, y pide ambas."
+    "name": "Gran hacha",
+    "gender": "f",
+    "description": "Se blande con toda la espalda."
   },
   "javelin": {
     "name": "Jabalina",
-    "description": "Una ligera lanza arrojadiza, equilibrada para el lanzamiento. 1d6 perforante en la mano o en el viento —el bruto guarda un haz de ellas para los que huyen."
+    "gender": "f",
+    "description": "Una lanza ligera con la empuñadura gastada."
   },
   "longbow": {
-    "name": "Arco Largo",
-    "description": "Una alta vara de tejo, tensada hasta la oreja. 1d8 perforante y un alcance que abre una sala antes de que el enemigo pueda cerrarla —el arma del matador paciente."
+    "name": "Arco largo",
+    "gender": "m",
+    "description": "De tejo, y más alto que tú."
   },
   "shortsword": {
-    "name": "Espada Corta",
-    "description": "Una hoja corta y ancha para el trabajo cercano cuando el arco no tiene espacio. 1d6 perforante; sutil y ligera —rápida en la mano de cualquiera al que sorprendan a un brazo de distancia."
+    "name": "Espada corta",
+    "gender": "f",
+    "description": "Corta, para pelear en pasillos estrechos."
   },
   "hand-crossbow": {
-    "name": "Ballesta de Mano",
-    "description": "Una ballesta compacta hecha para una mano y el trabajo cercano —un virote deslizado dentro, un tensado rápido, un disparo preciso. 1d6+1 perforante; recargar significa un disparo por acción, pero cada disparo cuenta."
+    "name": "Ballesta de mano",
+    "gender": "f",
+    "description": "Un ataque por acción, incluso con Ataque adicional. Cabe debajo de una capa."
   },
   "sickle": {
     "name": "Hoz",
-    "description": "Una hoja corta y curva, tanto herramienta de cosecha como arma. 1d4 cortante —el druida guarda una a mano, aunque el verdadero trabajo se hace con palabra y garra."
+    "gender": "f",
+    "description": "Sirve para hierbas y sirve para gargantas."
   },
   "beast-claws": {
-    "name": "Garras de Bestia",
-    "description": "Diente y garra —las armas naturales de la forma prestada."
+    "name": "Garras de bestia",
+    "gender": "fp",
+    "description": "Las garras de tu forma de bestia."
   },
   "beast-claws-elder": {
-    "name": "Garras Ancestrales",
-    "description": "El bosque antiguo responde a una llamada más honda —formas más pesadas, mayor alcance, un desgarro más certero."
+    "name": "Garras ancestrales",
+    "gender": "fp",
+    "description": "Garras más grandes para una forma más antigua."
   },
   "beast-claws-primal": {
-    "name": "Garras Primigenias",
-    "description": "Las primeras bestias, recordadas en diente y tendón —lo salvaje tal como era antes de los nombres."
+    "name": "Garras primigenias",
+    "gender": "fp",
+    "description": "Garras de cuando los animales no tenían nombre."
   },
   "dire-claws": {
-    "name": "Garras Atroces",
-    "description": "Los depredadores más pesados que un druida del Círculo de la Luna puede vestir —un desgarro más hondo y certero."
+    "name": "Garras atroces",
+    "gender": "fp",
+    "description": "Las garras de una forma del Círculo de la luna."
   },
   "dire-claws-savage": {
-    "name": "Garras Salvajes",
-    "description": "Las formas más hondas del círculo lunar —depredadores supremos que van a la garganta, no al flanco."
+    "name": "Garras salvajes",
+    "gender": "fp",
+    "description": "Estas van a la garganta."
   },
   "dire-claws-apex": {
-    "name": "Garras del Depredador",
-    "description": "Nada en el bosque antiguo cazaba a estas criaturas —la última forma que la luna le muestra a un druida."
+    "name": "Garras del depredador",
+    "gender": "fp",
+    "description": "Nada en el bosque cazó nunca a esta forma."
   },
   "dragon-claws": {
-    "name": "Garras de Dragón",
-    "description": "Garras tan largas como espadas —las armas naturales del dragón en que te has convertido."
+    "name": "Garras de dragón",
+    "gender": "fp",
+    "description": "Cada una mide lo que una espada."
   },
   "worldbear-claws": {
-    "name": "Garras del Gran Oso",
-    "description": "Zarpas del tamaño de escudos, garras como ganchos de siega —los brazos del Gran Oso en que te has convertido."
+    "name": "Garras del gran oso",
+    "gender": "fp",
+    "description": "Zarpas del tamaño de un escudo."
   },
   "monk-fists": {
     "name": "Puños",
-    "description": "La mano vacía —la única arma del monje, y la que nunca lo abandona."
+    "gender": "mp",
+    "description": "Tus manos desnudas."
   },
   "monk-fists-adept": {
     "name": "Puños",
-    "description": "Golpes afilados más allá de los de un novato —la forma ahondándose en el cuerpo."
+    "gender": "mp",
+    "description": "Nudillos duros por años de práctica."
   },
   "monk-fists-master": {
     "name": "Puños",
-    "description": "Las manos de un maestro —hueso y disciplina que quiebran una guardia como leña menuda."
+    "gender": "mp",
+    "description": "Pueden partir un escudo."
   },
   "monk-fists-grandmaster": {
     "name": "Puños",
-    "description": "El cuerpo perfeccionado en un arma —cada golpe una viga que cae."
+    "gender": "mp",
+    "description": "Cada puñetazo cae como una viga."
   },
   "monk-war-staff": {
-    "name": "Bastón de Guerra",
-    "description": "Un bastón de madera dura girado en las formas —una extensión de la mano vacía, no una muleta para ella."
+    "name": "Bastón de guerra",
+    "gender": "m",
+    "description": "Madera dura, pulida por años de práctica."
   },
   "monk-paired-kama": {
-    "name": "Kamas Gemelas",
-    "description": "Hojas cortas gemelas que fluyen con el diluvio —cortan donde un puño solo magullaría."
+    "name": "Kamas gemelas",
+    "gender": "fp",
+    "description": "Dos hojas cortas que siempre se afilan juntas."
   },
   "monk-temple-glaive": {
-    "name": "Guja del Templo",
-    "description": "Un mango de largo alcance con el que se entrenaban los guardianes de la puerta —la distancia plegada en la forma."
+    "name": "Guja del templo",
+    "gender": "f",
+    "description": "Con ellas entrenaban los guardias del templo."
   },
   "leather-armor": {
-    "name": "Armadura de Cuero"
+    "name": "Armadura de cuero",
+    "gender": "f"
   },
   "chain-mail": {
-    "name": "Cota de Malla"
+    "name": "Cota de malla",
+    "gender": "f"
   },
   "shield": {
-    "name": "Escudo"
+    "name": "Escudo",
+    "gender": "m"
   },
   "studded-leather": {
-    "name": "Cuero Tachonado"
+    "name": "Cuero tachonado",
+    "gender": "m"
   },
   "half-plate": {
-    "name": "Media Placa"
+    "name": "Media placa",
+    "gender": "f"
   },
   "padded-armor": {
-    "name": "Armadura Acolchada"
+    "name": "Armadura acolchada",
+    "gender": "f"
   },
   "hide-armor": {
-    "name": "Armadura de Pieles"
+    "name": "Armadura de pieles",
+    "gender": "f"
   },
   "scale-mail": {
-    "name": "Cota de Escamas"
+    "name": "Cota de escamas",
+    "gender": "f"
   },
   "breastplate": {
-    "name": "Peto"
+    "name": "Peto",
+    "gender": "m"
   },
   "ring-mail": {
-    "name": "Cota de Anillas"
+    "name": "Cota de anillas",
+    "gender": "f"
   },
   "splint-armor": {
-    "name": "Armadura de Bandas"
+    "name": "Armadura de bandas",
+    "gender": "f"
   },
   "plate-armor": {
-    "name": "Armadura de Placas"
+    "name": "Armadura de placas",
+    "gender": "f"
   },
   "apprentice-robe": {
-    "name": "Túnica de Aprendiz"
+    "name": "Túnica de aprendiz",
+    "gender": "f"
   },
   "silk-robe": {
-    "name": "Túnica de Seda"
+    "name": "Túnica de seda",
+    "gender": "f"
   },
   "spellweave-robe": {
-    "name": "Túnica de Trama Arcana"
+    "name": "Túnica de trama mágica",
+    "gender": "f"
   },
   "archmagus-vestments": {
-    "name": "Vestiduras de Archimago"
+    "name": "Vestiduras de gran mago",
+    "gender": "fp"
   },
   "potion-of-healing": {
-    "name": "Poción de Curación",
-    "description": "Un pequeño vial de cristal con líquido rojo dorado. Restaura 2d4+2 puntos de golpe. Huele levemente a canela y hierro. Apurado en un latido —una acción adicional."
+    "name": "Poción de curación",
+    "description": "Cura 2d4+2 PG. Acción adicional. Sabe a canela y hierro."
   },
   "potion-of-greater-healing": {
-    "name": "Poción de Curación Mayor",
-    "description": "Un vial más grande que el brebaje común —el rojo es más hondo, casi negro, y porta el leve aroma del clavo. Restaura 4d4+4 puntos de golpe. Un trago veloz —una acción adicional."
+    "name": "Poción de curación mayor",
+    "description": "Cura 4d4+4 PG. Acción adicional. Huele a clavo de olor."
   },
   "antitoxin": {
     "name": "Antitoxina",
-    "description": "Una tintura de sabor soso en una redoma de arcilla. Bébela para sacudirte el daño de veneno durante el resto de este combate. Sabe a tiza y amargor. Apurada en un latido —una acción adicional."
+    "description": "Sin daño de veneno hasta el final de la pelea. Acción adicional. Sabe a tiza."
   },
   "potion-of-heroism": {
-    "name": "Poción de Vitalidad",
-    "description": "Un tónico de oro pálido que huele a cobre batido y humo de pipa. Sana despacio —un primer calor tenue al bajar, y luego la sangre sigue cerrándose por su cuenta en los instantes que siguen mientras el brebaje se asienta hondo. Sorbido, no apurado de golpe —una acción adicional."
+    "name": "Poción de vitalidad",
+    "description": "Cura 1d4+2 PG ahora y 1d6+3 PG al inicio de tus 2 turnos siguientes. Acción adicional."
   },
   "potion-of-superior-healing": {
-    "name": "Poción de Curación Superior",
-    "description": "Un pesado frasco de cristal, de un rojo tan oscuro que se bebe la luz. Restaura la mitad de tus puntos de golpe máximos, por mucho que hayas crecido. De un solo trago ardiente —una acción adicional."
+    "name": "Poción de curación superior",
+    "description": "Cura el 50% de tus PG máximos. Acción adicional. Quema al bajar."
   },
   "potion-of-vigor": {
-    "name": "Poción de Vigor",
-    "description": "Carmesí vetado de oro que zumba contra el vidrio como un aliento contenido. Restaura la mitad de tus puntos de golpe máximos y te ciñe más allá de lo entero —un cuarto más como vigor temporal. La respuesta de las profundidades cuando la oscuridad se cierra. Un trago —una acción adicional."
+    "name": "Poción de vigor",
+    "description": "Cura el 50% de tus PG máximos y da otro 25% como PG temporales. Acción adicional."
   },
   "elixir-of-iron": {
-    "name": "Elixir de Hierro",
-    "description": "Metal gris suspendido en aceite, frío hasta el fondo. Tu piel toma el temple del hierro forjado: cada golpe que aterrice este combate cae 3 más leve. Tragado en un latido —una acción adicional."
+    "name": "Elixir de hierro",
+    "description": "Recibes 3 de daño menos por golpe hasta el final de la pelea. Acción adicional. Sabe a moneda."
   },
   "oil-of-sharpness": {
-    "name": "Aceite de Afilar",
-    "description": "Un aceite negro y fino que perla sobre el filo sin llegar nunca a caer. Trabajado a lo largo del arma empuñada, muerde más certero y más hondo —+2 al impacto y +2 de daño durante el resto de este combate. Aplicado en una pasada experta —una acción adicional."
+    "name": "Aceite de afilar",
+    "description": "+2 a las tiradas de ataque con armas y +2 de daño con armas hasta el final de la pelea. Acción adicional."
   },
   "iron-ring": {
-    "name": "Anillo de Hierro"
+    "name": "Anillo de hierro",
+    "gender": "m"
   },
   "silver-ring": {
-    "name": "Anillo de Plata"
+    "name": "Anillo de plata",
+    "gender": "m"
   },
   "gold-ring": {
-    "name": "Anillo de Oro"
+    "name": "Anillo de oro",
+    "gender": "m"
   },
   "jade-amulet": {
-    "name": "Amuleto de Jade"
+    "name": "Amuleto de jade",
+    "gender": "m"
   },
   "bone-charm": {
-    "name": "Talismán de Hueso"
+    "name": "Talismán de hueso",
+    "gender": "m"
   },
   "worn-belt": {
-    "name": "Cinturón Gastado"
+    "name": "Cinturón gastado",
+    "gender": "m"
   },
   "studded-girdle": {
-    "name": "Faja Tachonada"
+    "name": "Faja tachonada",
+    "gender": "f"
   },
   "traveler-boots": {
-    "name": "Botas del Viajero"
+    "name": "Botas del viajero",
+    "gender": "fp"
   },
   "soft-boots": {
-    "name": "Botas Suaves"
+    "name": "Botas suaves",
+    "gender": "fp"
   },
   "iron-helm": {
-    "name": "Yelmo de Hierro"
+    "name": "Yelmo de hierro",
+    "gender": "m"
   },
   "leather-cap": {
-    "name": "Gorro de Cuero"
+    "name": "Gorro de cuero",
+    "gender": "m"
   },
   "keen": {
-    "word": "Afilada",
-    "effect": "Rango de crítico ampliado en 1 (crítico con 19-20)."
+    "word": "afilado",
+    "f": "afilada",
+    "mp": "afilados",
+    "fp": "afiladas",
+    "effect": "+1 al rango de crítico (19-20)"
   },
   "cruel": {
-    "word": "Cruel",
-    "effect": "+2 de daño de arma en cada impacto."
+    "word": "cruel",
+    "f": "cruel",
+    "mp": "crueles",
+    "fp": "crueles",
+    "effect": "+2 de daño con armas"
   },
   "honed": {
-    "word": "Pulida",
-    "effect": "+1 a las tiradas de ataque con arma."
+    "word": "certero",
+    "f": "certera",
+    "mp": "certeros",
+    "fp": "certeras",
+    "effect": "+1 a las tiradas de ataque con armas"
   },
   "bloodletting": {
-    "word": "de Sangría",
-    "effect": "Los impactos aplican sangrado: inflige 2 de daño al inicio de tus 3 siguientes turnos."
+    "word": "de sangría",
+    "effect": "+2 de sangrado por turno durante 3 turnos con cada golpe de arma"
   },
   "mending": {
-    "word": "de Restauración",
-    "effect": "Los impactos desencadenan restauración: cura 4 PG al inicio de tus 3 siguientes turnos."
+    "word": "de restauración",
+    "effect": "Te cura 4 PG al inicio de tus 3 turnos siguientes tras golpear con un arma"
   },
   "vampiric": {
-    "word": "Vampírica",
-    "effect": "Cúrate por el 5% del daño de arma infligido."
+    "word": "vampírico",
+    "f": "vampírica",
+    "mp": "vampíricos",
+    "fp": "vampíricas",
+    "effect": "Te cura el 5% de tu daño con armas"
   },
   "warded": {
-    "word": "Guardada",
-    "effect": "+1 a la CA."
+    "word": "blindado",
+    "f": "blindada",
+    "mp": "blindados",
+    "fp": "blindadas",
+    "effect": "+1 a la CA"
   },
   "stoneblood": {
-    "word": "de Sangre de Piedra",
-    "effect": "+6 PG temporales al inicio de cada combate."
+    "word": "de sangre de piedra",
+    "effect": "+6 PG temporales al inicio de cada pelea"
   },
   "salamander": {
-    "word": "de la Salamandra",
-    "effect": "Resistencia al fuego: el daño de fuego entrante se reduce a la mitad."
+    "word": "de la salamandra",
+    "effect": "Recibes la mitad del daño de fuego"
   },
   "frostward": {
-    "word": "del Resguardo de Escarcha",
-    "effect": "Resistencia al frío: el daño de frío entrante se reduce a la mitad."
+    "word": "del resguardo helado",
+    "effect": "Recibes la mitad del daño de frío"
   },
   "graveward": {
-    "word": "del Resguardo Sepulcral",
-    "effect": "Resistencia al daño necrótico: el daño necrótico entrante se reduce a la mitad."
+    "word": "del resguardo sepulcral",
+    "effect": "Recibes la mitad del daño necrótico"
   },
   "antivenom": {
-    "word": "del Antiveneno",
-    "effect": "Resistencia al veneno: el daño de veneno entrante se reduce a la mitad."
+    "word": "del antídoto",
+    "effect": "Recibes la mitad del daño de veneno"
   },
   "warded-mind": {
-    "word": "de la Mente Guardada",
-    "effect": "Resistencia al daño psíquico: el daño psíquico entrante se reduce a la mitad."
+    "word": "de la mente blindada",
+    "effect": "Recibes la mitad del daño psíquico"
   },
   "stalwart": {
-    "word": "Recia",
-    "effect": "+2 a la CA mientras estés ensangrentado (PG a la mitad o menos)."
+    "word": "recio",
+    "f": "recia",
+    "mp": "recios",
+    "fp": "recias",
+    "effect": "+2 a la CA con la mitad de los PG o menos"
   },
   "pristine": {
-    "word": "Inmaculada",
-    "effect": "+1 a la CA mientras estés a plena salud."
+    "word": "inmaculado",
+    "f": "inmaculada",
+    "mp": "inmaculados",
+    "fp": "inmaculadas",
+    "effect": "+1 a la CA con los PG al máximo"
   },
   "arcane": {
-    "word": "Arcana",
-    "effect": "+1 a la CD de salvación de tus conjuros."
+    "word": "arcano",
+    "f": "arcana",
+    "mp": "arcanos",
+    "fp": "arcanas",
+    "effect": "+1 a la CD de tus conjuros"
   },
   "archmage": {
-    "word": "del Archimago",
-    "effect": "+2 al daño de conjuro."
+    "word": "del archimago",
+    "effect": "+2 de daño con conjuros"
   },
   "lucid": {
-    "word": "de Lucidez",
-    "effect": "+1 a las tiradas de ataque de conjuro."
+    "word": "de lucidez",
+    "effect": "+1 a las tiradas de ataque con conjuros"
   },
   "soulthirst": {
-    "word": "Bebealmas",
-    "effect": "Los conjuros te curan por el 4% del daño que infligen."
+    "word": "bebealmas",
+    "f": "bebealmas",
+    "mp": "bebealmas",
+    "fp": "bebealmas",
+    "effect": "Te cura el 4% de tu daño con conjuros"
   },
   "runic": {
-    "word": "Rúnica",
-    "effect": "+1 espacio de conjuro de nivel 1 (se rellena al descansar)."
+    "word": "rúnico",
+    "f": "rúnica",
+    "mp": "rúnicos",
+    "fp": "rúnicas",
+    "effect": "+1 a tus espacios de conjuro de nivel 1 tras un descanso"
   },
   "furious": {
-    "word": "Furiosa",
-    "effect": "+3 de daño cuerpo a cuerpo mientras arde la Furia."
+    "word": "furioso",
+    "f": "furiosa",
+    "mp": "furiosos",
+    "fp": "furiosas",
+    "effect": "+3 de daño cuerpo a cuerpo en Furia"
   },
   "quarry": {
-    "word": "de la Presa",
-    "effect": "+2 de daño contra el objetivo de tu Marca del Cazador."
+    "word": "de la presa",
+    "effect": "+2 de daño al objetivo de tu Marca del cazador"
   },
   "shadowed": {
-    "word": "Sombría",
-    "effect": "+4 de daño en el golpe en que aterriza tu Ataque Furtivo."
+    "word": "sombrío",
+    "f": "sombría",
+    "mp": "sombríos",
+    "fp": "sombrías",
+    "effect": "+4 de daño con Ataque furtivo"
   },
   "relentless": {
-    "word": "Implacable",
-    "effect": "+3 de daño en cada mandoble de seguimiento de tu Ataque Adicional."
+    "word": "implacable",
+    "f": "implacable",
+    "mp": "implacables",
+    "fp": "implacables",
+    "effect": "+3 de daño en cada ataque después del primero del turno"
   },
   "warding": {
-    "word": "de Resguardo",
-    "effect": "+1 a la CA."
+    "word": "de resguardo",
+    "effect": "+1 a la CA"
   },
   "leeching": {
-    "word": "Sanguijuela",
-    "effect": "Cúrate por el 3% del daño de arma infligido."
+    "word": "sediento",
+    "f": "sedienta",
+    "mp": "sedientos",
+    "fp": "sedientas",
+    "effect": "Te cura el 3% de tu daño con armas"
   },
   "predators": {
-    "word": "del Depredador",
-    "effect": "Rango de crítico ampliado en 1 (crítico con 19-20)."
+    "word": "del depredador",
+    "effect": "+1 al rango de crítico (19-20)"
   },
   "emberward": {
-    "word": "del Resguardo de Brasas",
-    "effect": "Resistencia al fuego: el daño de fuego entrante se reduce a la mitad."
+    "word": "del resguardo de brasas",
+    "effect": "Recibes la mitad del daño de fuego"
   },
   "rimeward": {
-    "word": "del Resguardo Gélido",
-    "effect": "Resistencia al frío: el daño de frío entrante se reduce a la mitad."
+    "word": "del resguardo gélido",
+    "effect": "Recibes la mitad del daño de frío"
   },
   "vigorous": {
-    "word": "Vigorosa",
-    "effect": "+6 PG temporales al inicio de cada combate."
+    "word": "vigoroso",
+    "f": "vigorosa",
+    "mp": "vigorosos",
+    "fp": "vigorosas",
+    "effect": "+6 PG temporales al inicio de cada pelea"
   },
   "savage": {
-    "word": "Salvaje",
-    "effect": "+1 de daño de arma en cada impacto."
+    "word": "salvaje",
+    "f": "salvaje",
+    "mp": "salvajes",
+    "fp": "salvajes",
+    "effect": "+1 de daño con armas"
   },
   "unerring": {
-    "word": "Infalible",
-    "effect": "+1 a las tiradas de ataque con arma."
+    "word": "infalible",
+    "f": "infalible",
+    "mp": "infalibles",
+    "fp": "infalibles",
+    "effect": "+1 a las tiradas de ataque con armas"
   },
   "paired": {
-    "word": "del Filo Gemelo",
-    "effect": "+3 de daño en cada golpe con la mano torpe (solo doble empuñadura)."
+    "word": "del filo gemelo",
+    "effect": "+3 de daño en los golpes de la mano secundaria"
   },
   "crystal-orb": {
-    "name": "Orbe de Cristal"
+    "name": "Orbe de cristal",
+    "gender": "m"
   },
   "runed-orb": {
-    "name": "Orbe Rúnico"
+    "name": "Orbe grabado",
+    "gender": "m"
   },
   "astral-orb": {
-    "name": "Orbe Astral"
+    "name": "Orbe astral",
+    "gender": "m"
   },
   "vigil-helm": {
-    "name": "Yelmo de la Vigilia"
+    "name": "Yelmo de la vigilia",
+    "gender": "m"
   },
   "vigil-mantle": {
-    "name": "Manto de la Vigilia"
+    "name": "Manto de la vigilia",
+    "gender": "m"
   },
   "vigil-heart": {
-    "name": "Corazón de la Vigilia"
+    "name": "Corazón de la vigilia",
+    "gender": "m"
   },
   "wayfarer-charm": {
-    "name": "Amuleto del Caminante"
+    "name": "Amuleto del caminante",
+    "gender": "m"
   },
   "wayfarer-belt": {
-    "name": "Cinto del Caminante"
+    "name": "Cinto del caminante",
+    "gender": "m"
   },
   "wayfarer-treads": {
-    "name": "Botas del Caminante"
+    "name": "Botas del caminante",
+    "gender": "fp"
   },
   "lanternkeeper-helm": {
-    "name": "Yelmo del Farolero"
+    "name": "Yelmo del farolero",
+    "gender": "m"
   },
   "lanternkeeper-charm": {
-    "name": "Amuleto del Farolero"
+    "name": "Amuleto del farolero",
+    "gender": "m"
   },
   "lanternkeeper-signet": {
-    "name": "Sello del Farolero"
+    "name": "Sello del farolero",
+    "gender": "m"
   },
   "lanternkeeper-cord": {
-    "name": "Cordón del Farolero"
+    "name": "Cordón del farolero",
+    "gender": "m"
   },
   "gravewright-locket": {
-    "name": "Guardapelo del Sepulturero"
+    "name": "Guardapelo del sepulturero",
+    "gender": "m"
   },
   "gravewright-band": {
-    "name": "Anillo del Sepulturero"
+    "name": "Anillo del sepulturero",
+    "gender": "m"
   },
   "gravewright-seal": {
-    "name": "Sello del Sepulturero"
+    "name": "Sello del sepulturero",
+    "gender": "m"
   },
   "gravewright-girdle": {
-    "name": "Faja del Sepulturero"
+    "name": "Faja del sepulturero",
+    "gender": "f"
   },
   "pilgrim-circlet": {
-    "name": "Diadema del Peregrino"
+    "name": "Diadema del peregrino",
+    "gender": "f"
   },
   "pilgrim-reliquary": {
-    "name": "Relicario del Peregrino"
+    "name": "Relicario del peregrino",
+    "gender": "m"
   },
   "pilgrim-ring-road": {
-    "name": "Anillo del Peregrino: el Camino"
+    "name": "Anillo del peregrino: el camino",
+    "gender": "m"
   },
   "pilgrim-ring-vow": {
-    "name": "Anillo del Peregrino: el Voto"
+    "name": "Anillo del peregrino: el voto",
+    "gender": "m"
   },
   "pilgrim-cincture": {
-    "name": "Ceñidor del Peregrino"
+    "name": "Ceñidor del peregrino",
+    "gender": "m"
   },
   "pilgrim-sandals": {
-    "name": "Sandalias del Peregrino"
+    "name": "Sandalias del peregrino",
+    "gender": "fp"
   },
   "warlord-blade": {
-    "name": "Espada del Caudillo"
+    "name": "Espada del caudillo",
+    "gender": "f"
   },
   "warlord-bulwark": {
-    "name": "Broquel del Caudillo"
+    "name": "Broquel del caudillo",
+    "gender": "m"
   },
   "warlord-plate": {
-    "name": "Placas del Caudillo"
+    "name": "Placas del caudillo",
+    "gender": "fp"
   },
   "warlord-greathelm": {
-    "name": "Gran Yelmo del Caudillo"
+    "name": "Gran yelmo del caudillo",
+    "gender": "m"
   },
   "warlord-torc": {
-    "name": "Torque del Caudillo"
+    "name": "Torque del caudillo",
+    "gender": "m"
   },
   "warlord-ring-command": {
-    "name": "Anillo de Mando del Caudillo"
+    "name": "Anillo de mando del caudillo",
+    "gender": "m"
   },
   "warlord-ring-war": {
-    "name": "Anillo de Guerra del Caudillo"
+    "name": "Anillo de guerra del caudillo",
+    "gender": "m"
   },
   "warlord-warbelt": {
-    "name": "Cinturón de Guerra del Caudillo"
+    "name": "Cinturón de guerra del caudillo",
+    "gender": "m"
   },
   "warlord-sabatons": {
-    "name": "Escarpes del Caudillo"
+    "name": "Escarpes del caudillo",
+    "gender": "mp"
   },
   "ruinhide-fang": {
-    "name": "Colmillo del Despojo"
+    "name": "Colmillo del despojo",
+    "gender": "m"
   },
   "ruinhide-band": {
-    "name": "Anillo del Despojo"
+    "name": "Anillo del despojo",
+    "gender": "m"
   },
   "ruinhide-girdle": {
-    "name": "Faja del Despojo"
+    "name": "Faja del despojo",
+    "gender": "f"
   },
   "ruinhide-treads": {
-    "name": "Botas del Despojo"
+    "name": "Botas del despojo",
+    "gender": "fp"
   },
   "nightveil-cowl": {
-    "name": "Capucha del Velo Nocturno"
+    "name": "Capucha del velo nocturno",
+    "gender": "f"
   },
   "nightveil-pendant": {
-    "name": "Colgante del Velo Nocturno"
+    "name": "Colgante del velo nocturno",
+    "gender": "m"
   },
   "nightveil-ring": {
-    "name": "Anillo del Velo Nocturno"
+    "name": "Anillo del velo nocturno",
+    "gender": "m"
   },
   "nightveil-treads": {
-    "name": "Botas del Velo Nocturno"
+    "name": "Botas del velo nocturno",
+    "gender": "fp"
   },
   "wolfpack-hood": {
-    "name": "Capucha de la Jauría"
+    "name": "Capucha de la jauría",
+    "gender": "f"
   },
   "wolfpack-fang": {
-    "name": "Colmillo de la Jauría"
+    "name": "Colmillo de la jauría",
+    "gender": "m"
   },
   "wolfpack-band": {
-    "name": "Anillo de la Jauría"
+    "name": "Anillo de la jauría",
+    "gender": "m"
   },
   "wolfpack-quiver": {
-    "name": "Carcaj de la Jauría"
+    "name": "Carcaj de la jauría",
+    "gender": "m"
   },
   "cloudstep-band": {
-    "name": "Banda del Paso de Nube"
+    "name": "Banda del paso de nube",
+    "gender": "f"
   },
   "cloudstep-wraps": {
-    "name": "Vendas del Paso de Nube"
+    "name": "Vendas del paso de nube",
+    "gender": "fp"
   },
   "cloudstep-sash": {
-    "name": "Faja del Paso de Nube"
+    "name": "Faja del paso de nube",
+    "gender": "f"
   },
   "oathbound-helm": {
-    "name": "Yelmo del Juramentado"
+    "name": "Yelmo del juramentado",
+    "gender": "m"
   },
   "oathbound-amulet": {
-    "name": "Amuleto del Juramentado"
+    "name": "Amuleto del juramentado",
+    "gender": "m"
   },
   "oathbound-ring": {
-    "name": "Anillo del Juramentado"
+    "name": "Anillo del juramentado",
+    "gender": "m"
   },
   "oathbound-belt": {
-    "name": "Cinturón del Juramentado"
+    "name": "Cinturón del juramentado",
+    "gender": "m"
   },
   "oathbound-sabatons": {
-    "name": "Escarpes del Juramentado"
+    "name": "Escarpes del juramentado",
+    "gender": "mp"
   },
   "arcanist-circlet": {
-    "name": "Diadema del Arcanista"
+    "name": "Diadema del arcanista",
+    "gender": "f"
   },
   "arcanist-pendant": {
-    "name": "Colgante del Arcanista"
+    "name": "Colgante del arcanista",
+    "gender": "m"
   },
   "arcanist-ring": {
-    "name": "Anillo del Arcanista"
+    "name": "Anillo del arcanista",
+    "gender": "m"
   },
   "arcanist-sash": {
-    "name": "Faja del Arcanista"
+    "name": "Faja del arcanista",
+    "gender": "f"
   },
   "greenmantle-crown": {
-    "name": "Corona del Manto Verde"
+    "name": "Corona del manto verde",
+    "gender": "f"
   },
   "greenmantle-charm": {
-    "name": "Talismán del Manto Verde"
+    "name": "Talismán del manto verde",
+    "gender": "m"
   },
   "greenmantle-ring": {
-    "name": "Anillo del Manto Verde"
+    "name": "Anillo del manto verde",
+    "gender": "m"
   },
   "greenmantle-cord": {
-    "name": "Cordón del Manto Verde"
+    "name": "Cordón del manto verde",
+    "gender": "m"
   },
   "greenmantle-boots": {
-    "name": "Botas del Manto Verde"
+    "name": "Botas del manto verde",
+    "gender": "fp"
   },
   "troubadour-cap": {
-    "name": "Gorro del Trovador"
+    "name": "Gorro del trovador",
+    "gender": "m"
   },
   "troubadour-medallion": {
-    "name": "Medallón del Trovador"
+    "name": "Medallón del trovador",
+    "gender": "m"
   },
   "troubadour-ring": {
-    "name": "Anillo del Trovador"
+    "name": "Anillo del trovador",
+    "gender": "m"
   },
   "warsong-gauntlet": {
-    "name": "Guantelete del Canto de Guerra"
+    "name": "Guantelete del canto de guerra",
+    "gender": "m"
   },
   "warsong-crest": {
-    "name": "Cimera del Canto de Guerra"
+    "name": "Cimera del canto de guerra",
+    "gender": "f"
   },
   "ironclad-banner": {
-    "name": "Estandarte Acorazado"
+    "name": "Estandarte acorazado",
+    "gender": "m"
   },
   "ironclad-greaves": {
-    "name": "Grebas Acorazadas"
+    "name": "Grebas acorazadas",
+    "gender": "fp"
   },
   "ironclad-helm": {
-    "name": "Yelmo Acorazado"
+    "name": "Yelmo acorazado",
+    "gender": "m"
   },
   "bloodrage-fang": {
-    "name": "Hacha de Furia Sangrienta"
+    "name": "Hacha de furia sangrienta",
+    "gender": "f"
   },
   "bloodrage-pelt": {
-    "name": "Piel de Furia"
+    "name": "Piel de furia",
+    "gender": "f"
   },
   "bloodrage-totem": {
-    "name": "Tótem de Furia"
+    "name": "Tótem de furia",
+    "gender": "m"
   },
   "bloodrage-helm": {
-    "name": "Yelmo-Calavera de Furia"
+    "name": "Yelmo-calavera de furia",
+    "gender": "m"
   },
   "bloodrage-ring": {
-    "name": "Anillo-Colmillo de Furia"
+    "name": "Anillo-colmillo de furia",
+    "gender": "m"
   },
   "bloodrage-band": {
-    "name": "Banda de Tendones de Furia"
+    "name": "Banda de tendones de furia",
+    "gender": "f"
   },
   "bloodrage-belt": {
-    "name": "Faja de Furia"
+    "name": "Faja de furia",
+    "gender": "f"
   },
   "bloodrage-boots": {
-    "name": "Botas de Furia"
+    "name": "Botas de furia",
+    "gender": "fp"
   },
   "wildstalker-pelt": {
-    "name": "Piel del Acechador"
+    "name": "Piel del acechador",
+    "gender": "f"
   },
   "wildstalker-cowl": {
-    "name": "Capucha del Acechador"
+    "name": "Capucha del acechador",
+    "gender": "f"
   },
   "wildstalker-quiver": {
-    "name": "Carcaj del Acechador"
+    "name": "Carcaj del acechador",
+    "gender": "m"
   },
   "archmagi-wand": {
-    "name": "Varita del Archimago"
+    "name": "Varita del archimago",
+    "gender": "f"
   },
   "archmagi-vestments": {
-    "name": "Vestiduras del Archimago"
+    "name": "Vestiduras del archimago",
+    "gender": "fp"
   },
   "archmagi-amulet": {
-    "name": "Amuleto del Archimago"
+    "name": "Amuleto del archimago",
+    "gender": "m"
   },
   "archmagi-orb": {
-    "name": "Orbe del Archimago"
+    "name": "Orbe del archimago",
+    "gender": "m"
   },
   "archmagi-helm": {
-    "name": "Corona del Archimago"
+    "name": "Corona del archimago",
+    "gender": "f"
   },
   "archmagi-ring": {
-    "name": "Anillo del Archimago"
+    "name": "Anillo del archimago",
+    "gender": "m"
   },
   "archmagi-band": {
-    "name": "Banda del Archimago"
+    "name": "Banda del archimago",
+    "gender": "f"
   },
   "archmagi-girdle": {
-    "name": "Faja del Archimago"
+    "name": "Faja del archimago",
+    "gender": "f"
   },
   "archmagi-slippers": {
-    "name": "Zapatillas del Archimago"
+    "name": "Zapatillas del archimago",
+    "gender": "fp"
   },
   "greenwarden-mantle": {
-    "name": "Manto del Guardaverde"
+    "name": "Manto del guardaverde",
+    "gender": "m"
   },
   "greenwarden-circlet": {
-    "name": "Diadema del Guardaverde"
+    "name": "Diadema del guardaverde",
+    "gender": "f"
   },
   "greenwarden-seed": {
-    "name": "Semilla del Guardaverde"
+    "name": "Semilla del guardaverde",
+    "gender": "f"
   },
   "shadowdancer-blade": {
-    "name": "Hoja del Danzasombras"
+    "name": "Hoja del danzasombras",
+    "gender": "f"
   },
   "shadowdancer-cloak": {
-    "name": "Capa del Danzasombras"
+    "name": "Capa del danzasombras",
+    "gender": "f"
   },
   "shadowdancer-cowl": {
-    "name": "Capucha del Danzasombras"
+    "name": "Capucha del danzasombras",
+    "gender": "f"
   },
   "revenant-heart": {
-    "name": "Corazón del Renacido"
+    "name": "Corazón del renacido",
+    "gender": "m"
   },
   "revenant-shroud": {
-    "name": "Sudario del Renacido"
+    "name": "Sudario del renacido",
+    "gender": "m"
   },
   "revenant-chain": {
-    "name": "Cadena del Renacido"
+    "name": "Cadena del renacido",
+    "gender": "f"
   },
   "conqueror-crown": {
-    "name": "Corona del Conquistador"
+    "name": "Corona del conquistador",
+    "gender": "f"
   },
   "conqueror-gauntlet": {
-    "name": "Guantelete del Conquistador"
+    "name": "Guantelete del conquistador",
+    "gender": "m"
   },
   "conqueror-sigil": {
-    "name": "Sello del Conquistador"
+    "name": "Sello del conquistador",
+    "gender": "m"
   },
   "war-lute": {
-    "name": "Laúd de Guerra",
-    "description": "Un laúd de cuerdas gruesas, sostenido como un arma: cada acorde, un golpe asestado. Resuena con trueno moldeado por la presencia del intérprete, escalando con el Carisma como una varita escala con el ingenio de un mago. El arma del bardo lanzador."
+    "name": "Laúd de guerra",
+    "gender": "m",
+    "description": "Los bardos atacan con Carisma. Pega como un garrote y sigue afinado."
   }
 }

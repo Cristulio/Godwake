@@ -87,7 +87,7 @@ describe('Ch7 — Drowned Custodian', () => {
     expect(liveDefs(r.state, 'drowned-acolyte').length).toBe(1);
   });
 
-  it('drinks the deep back — self-sustain heals once bloodied', () => {
+  it('drinks the flood: self-sustain heals once bloodied', () => {
     _resetMonsterInstanceCounter();
     const roller = createDiceRoller(7);
     const def = getMonster('drowned-custodian');
@@ -108,10 +108,10 @@ describe('Ch7 — Drowned Custodian', () => {
 });
 
 describe('Ch8 — Ashen Marshal', () => {
-  it("sounds The Marshal's Horn (telegraphed frighten) and acts twice a turn", () => {
+  it('sounds the War Horn (telegraphed frighten) and acts twice a turn', () => {
     const def = getMonster('ashen-marshal');
     expect(def.actionsPerTurn).toBe(2);
-    const horn = def.actions.find((a) => a.name === "The Marshal's Horn");
+    const horn = def.actions.find((a) => a.name === 'War Horn');
     expect(horn?.kind).toBe('debuff');
     expect(horn?.telegraph?.chargeText).toBeTruthy();
     expect(horn && horn.kind === 'debuff' && horn.condition).toBe('frightened');
@@ -122,7 +122,7 @@ describe('Ch8 — Ashen Marshal', () => {
     const roller = createDiceRoller(7);
     const def = getMonster('ashen-marshal');
     // Pre-frightened so the picker skips the horn (and round 2 skips the
-    // opener): both slots fall through to the Old Campaign multiattack.
+    // opener): both slots fall through to the Old Drill multiattack.
     const character = applyPlayerCondition(fighter(1000), { name: 'frightened', rounds: 99 });
     const init = createCombat({ character, monsters: [{ def }] });
     const id = primary(init.state).id;
@@ -146,7 +146,7 @@ describe('Ch8 — Ashen Marshal', () => {
       // act, no blade. (On seeds where the hero saves the hold, the opener
       // re-fires in the second slot instead — skip those seeds.)
       const r1 = turn(roller, init.state, init.character, id, 1);
-      if (primary(r1.state).instance.pendingTelegraph?.actionName !== "The Marshal's Horn") {
+      if (primary(r1.state).instance.pendingTelegraph?.actionName !== 'War Horn') {
         continue;
       }
       // Round 2: the charged call resolves before anything else.
@@ -154,7 +154,7 @@ describe('Ch8 — Ashen Marshal', () => {
       if (r2.character.conditions.some((c) => c.name === 'frightened')) {
         landed = true;
         expect(playerConditionMods(r2.character).attackDisadvantage).toBe(true);
-        expect(r2.state.log.some((l) => /gripped by fear/.test(l.text))).toBe(true);
+        expect(r2.state.log.some((l) => /is frightened/.test(l.text))).toBe(true);
       }
     }
     expect(landed).toBe(true);
@@ -169,13 +169,13 @@ describe('Ch8 — Ashen Marshal', () => {
       const init = createCombat({ character: fighter(1000), monsters: [{ def }] });
       const id = primary(init.state).id;
       const r1 = turn(roller, init.state, init.character, id, 1);
-      if (primary(r1.state).instance.pendingTelegraph?.actionName !== "The Marshal's Horn") {
+      if (primary(r1.state).instance.pendingTelegraph?.actionName !== 'War Horn') {
         continue;
       }
       const r2 = turn(roller, r1.state, r1.character, id, 2);
       if (!r2.character.conditions.some((c) => c.name === 'frightened')) {
         resisted = true;
-        expect(r2.state.log.some((l) => /resists The Marshal's Horn/.test(l.text))).toBe(true);
+        expect(r2.state.log.some((l) => /resists War Horn/.test(l.text))).toBe(true);
       }
     }
     expect(resisted).toBe(true);
@@ -194,12 +194,12 @@ describe('Ch8 — Ashen Marshal', () => {
     expect(inst.phasesEntered).toEqual([0]);
     expect(inst.transformed).toBe(true);
     expect(inst.ac).toBe(acBefore - 2);
-    expect(r.state.log.some((l) => /reignites/i.test(l.text))).toBe(true);
+    expect(r.state.log.some((l) => /Second company/.test(l.text))).toBe(true);
     // The phase re-lists the kit (replaceActions): every base action must
     // survive the boundary — a charged horn re-derives by name on resolve.
     const replaced = effectiveMonsterActions(def, inst).map((a) => a.name);
-    expect(replaced).toContain('Cauterising Brand');
-    expect(replaced).toContain('The Line Answers');
+    expect(replaced).toContain('Searing Brand');
+    expect(replaced).toContain('Call the Line');
     for (const a of def.actions) expect(replaced).toContain(a.name);
   });
 
@@ -225,7 +225,7 @@ describe('Ch8 — Ashen Marshal', () => {
 
   it('the call points at the registered Slagbound Legionary def', () => {
     const def = getMonster('ashen-marshal');
-    const call = def.phases?.[0]?.addActions?.find((a) => a.name === 'The Line Answers');
+    const call = def.phases?.[0]?.addActions?.find((a) => a.name === 'Call the Line');
     expect(call?.kind).toBe('summon');
     expect(call && call.kind === 'summon' && call.summonDefId).toBe('slagbound-legionary');
     expect(call && call.kind === 'summon' && call.count).toBe(2);
@@ -248,13 +248,13 @@ describe('Ch9 — The Hollow Pretender', () => {
     const before = primary(init.state).instance.hp.current;
     const warded = applyDamage(init.state, id, 100, init.character);
     expect(before - primary(warded.state).instance.hp.current).toBe(40); // 40% leak
-    expect(warded.state.log.some((l) => /Warded|false faces/i.test(l.text))).toBe(true);
+    expect(warded.state.log.some((l) => /Warded|mirror-double/i.test(l.text))).toBe(true);
   });
 
   it('the gate link and the summon point at the same registered decoy def', () => {
     const def = getMonster('the-hollow-pretender');
     expect(def.gate?.whileAddAlive).toBe('mirror-double');
-    const summon = def.actions.find((a) => a.name === 'The Court Attends');
+    const summon = def.actions.find((a) => a.name === 'Call the Court');
     expect(summon && summon.kind === 'summon' && summon.summonDefId).toBe('mirror-double');
     expect(() => getMonster('mirror-double')).not.toThrow();
   });

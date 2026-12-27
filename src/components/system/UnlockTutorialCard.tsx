@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
+import { useEscape } from '../ui/useEscape';
 import { CastSprite } from '../combat/CastSprite';
 import { getTutorial, CLASS_TUTORIALS } from '../../content/tutorials';
 import { playSfx } from '../../engine/audio';
@@ -26,6 +27,7 @@ export function UnlockTutorialCard({ featureId, onDismiss }: UnlockTutorialCardP
   const { t, tc } = useT();
   const tutorial = getTutorial(featureId);
   const isHero = featureId in CLASS_TUTORIALS;
+  useEscape(onDismiss);
 
   useEffect(() => {
     if (tutorial) playSfx('shrine_chime');
@@ -39,7 +41,7 @@ export function UnlockTutorialCard({ featureId, onDismiss }: UnlockTutorialCardP
       title={tc('tutorials', featureId, 'title', tutorial.title)}
       icon={isHero ? 'souls' : ICONS[featureId]}
       footer={
-        <Button variant="primary" onClick={onDismiss}>
+        <Button variant="primary" autoFocus onClick={onDismiss}>
           {t('screens.unlockTutorial.gotIt')}
         </Button>
       }

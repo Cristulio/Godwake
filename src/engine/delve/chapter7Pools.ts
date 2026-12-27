@@ -1,19 +1,10 @@
 import type { RoomMonster } from '../../types/delve';
 
 /**
- * Chapter 7 · "The Drowned Archive" encounter pools. Mirrors chapter6Pools —
- * pooled compositions for each combat slot of the first chapter of the L20
- * expansion: a flooded vault of forbidden knowledge, the first stop on the deep
- * descent toward the captor, sunk beneath everything the soul has already
- * climbed through. Stat blocks and rewards both sit a clear notch above
- * Chapter 6: warmups CR 7, early-mid/mid CR 8-9, elites CR 9-10, boss (The
- * Drowned Custodian) CR 11. The party arrives ~L8 and should leave ~L10.
- *
- * Theme: a library the captor drowned rather than let its dangerous knowing
- * loose — and that drowned with it everything that was reading there. Ink-
- * drowned scholars, page-wraiths, a guardian-construct of waterlogged books, and
- * the things that learned too much and came apart. The forbidden floor below the
- * end of the world, where the road down toward the captor truly begins.
+ * Chapter 7 · The Drowned Archive. Fights by tier, then the text of its quiet rooms and boss.
+ * The captions follow the way down: the clerks still at their desks (warmup), the stacks
+ * (early mid), the readers who learned too much (mid), the forbidden door (elite), the
+ * rotunda (boss). Warmups CR 7, early mid and mid CR 8-9, elites CR 9-10, boss CR 11.
  */
 
 export interface EncounterEntry {
@@ -26,17 +17,17 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'Still at the Desk',
+    title: 'Still at Work',
     flavorText:
-      'The water in the entry-hall comes to your knees and is black and does not move. A single drowned acolyte stands bent over a reading-desk that the flood swallowed an age ago, still turning a page that long since became pulp, and as you wade past it lifts its bloated face toward you with the mild, terrible patience of a thing that has all the time the deep has.',
+      'A drowned acolyte is copying a book that turned to pulp years ago. You just splashed the page.',
     monsters: [{ defId: 'drowned-acolyte', count: 1 }],
     xpReward: 760,
     goldReward: 66,
   },
   {
-    title: 'A Drift of Loose Leaves',
+    title: 'Loose Pages',
     flavorText:
-      'Something stirs the dead water ahead — a slow grey drift of pages, hundreds of them, loosed from a burst spine and learning, in the dark, to move with one mind. The page-wraith folds itself into the rough shape of a reaching hand and comes at you edge-on, and every leaf of it is a small bright cut waiting to happen.',
+      'The pages floating in the hall all get up together. One paper cut is nothing. This is four hundred.',
     monsters: [{ defId: 'page-wraith', count: 1 }],
     xpReward: 770,
     goldReward: 70,
@@ -44,15 +35,15 @@ export const WARMUP_POOL: EncounterEntry[] = [
   {
     title: 'The Copyists',
     flavorText:
-      'Two drowned acolytes share a long sunken table, each bent to its own ruined book, each still copying nothing onto nothing with a finger worn to the bone. Neither has a name left under the bloat. Neither needs one to rise, when you disturb the water, and keep the only appointment they have left.',
+      'Two acolytes share one desk and one quill. They stop fighting over it when you wade in.',
     monsters: [{ defId: 'drowned-acolyte', count: 2, displayPrefix: 'Acolyte' }],
     xpReward: 790,
     goldReward: 68,
   },
   {
-    title: 'The Acolyte and the Leaves',
+    title: 'The Falconer',
     flavorText:
-      'A drowned acolyte wades the flooded aisle with a drift of loose pages trailing it like a cloak that will not settle — the dead clerk to take hold of you, the flock to open you while it does. They were a reader and a book once, the both of them. The Archive does not waste either.',
+      'An acolyte walks the aisle with a book perched on its wrist, flapping. It opens its hand.',
     monsters: [
       { defId: 'drowned-acolyte', count: 1 },
       { defId: 'page-wraith', count: 1 },
@@ -61,17 +52,17 @@ export const WARMUP_POOL: EncounterEntry[] = [
     goldReward: 72,
   },
   {
-    title: 'Two Hungering Folios',
+    title: 'Two Volumes',
     flavorText:
-      'Two page-wraiths cross the black water from either side, each a drift of cutting leaves that has been alone in the dark long enough to forget it was ever bound. They do not flock together — they cannot — but they both find the warm thing in the room at the same moment, and the room is small, and the warm thing is you.',
+      'Two books come apart in the air, one on each side of the aisle. Nobody has read them in a long time.',
     monsters: [{ defId: 'page-wraith', count: 2, displayPrefix: 'Wraith' }],
     xpReward: 790,
     goldReward: 70,
   },
   {
-    title: 'The Reading-Room',
+    title: 'Quiet, Please',
     flavorText:
-      'Three drowned acolytes at their drowned desks, a whole reading-room of the diligent dead, each one still keeping the appointment the flood interrupted. None of them sees you. All of them rise when the black water moves, with the unhurried certainty of clerks summoned to a duty older than their drowning.',
+      'Three acolytes are reading at a table under the water. One lifts a finger to its lips, and all three stand up.',
     monsters: [{ defId: 'drowned-acolyte', count: 3, displayPrefix: 'Acolyte' }],
     xpReward: 810,
     goldReward: 66,
@@ -80,17 +71,16 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Ink That Was a Man',
+    title: 'Standing Ink',
     flavorText:
-      'A standing column of black water holds itself upright where no current should let it — an ink-drowned scholar, a reader run together with everything it read until man and text are one slow bloom of dark. It turns the place where its face used to be toward you, and the ink behind it brightens, and you feel it want, more than anything, to teach you what it knows.',
+      "The ink in the water stands up, and there's a scholar inside it. It goes for your eyes first.",
     monsters: [{ defId: 'ink-drowned-scholar', count: 1 }],
     xpReward: 1160,
     goldReward: 92,
   },
   {
-    title: 'The Scholar and Its Copyist',
-    flavorText:
-      'An ink-drowned scholar drifts the aisle with a drowned acolyte shuffling in its lee — one to flood your eyes with the dark it learned, one to take hold of you while you cannot see. The blind half of the fight is the scholar; the bleeding half is the clerk. Cut the ink, or fight the rest of it in the dark.',
+    title: 'Lights Out',
+    flavorText: 'The scholar throws ink in your eyes. The acolyte knows these aisles by touch.',
     monsters: [
       { defId: 'ink-drowned-scholar', count: 1 },
       { defId: 'drowned-acolyte', count: 1 },
@@ -99,9 +89,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 96,
   },
   {
-    title: 'The Archivist and the Drowned',
+    title: 'Damaged Stock',
     flavorText:
-      'A brine-archivist works the flooded stack with a drowned acolyte at its side, mending the clerk with salt and stiffened thread each time you cut it down — to the archivist your blow is not a wound but a mis-shelving, to be quietly corrected. Drop the keeper, or the dead clerk simply keeps being put back on the shelf in front of you.',
+      "The archivist mends acolytes the way others mend books, with thread and salt. It won't let you ruin this one.",
     monsters: [
       { defId: 'brine-archivist', count: 1 },
       { defId: 'drowned-acolyte', count: 1 },
@@ -110,17 +100,17 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 98,
   },
   {
-    title: 'The Burst Spines',
+    title: 'Fallen Shelf',
     flavorText:
-      'Two page-wraiths boil up out of a collapsed shelf-row, two whole drowned encyclopaedias come apart and turned to cutting drift. They close from both flanks at once, edge-on, and the narrow flooded aisle becomes a place where every surface is a thousand small mouths and none of them is on your side.',
+      'A shelf gives way behind you. Two encyclopedias come apart in the air before they hit the water.',
     monsters: [{ defId: 'page-wraith', count: 2, displayPrefix: 'Wraith' }],
     xpReward: 1180,
     goldReward: 92,
   },
   {
-    title: 'The Ink and the Flock',
+    title: 'Reading Blind',
     flavorText:
-      'An ink-drowned scholar floods the aisle dark while a page-wraith reads you in the blindness it makes — the worst pairing the early stacks can throw, sight taken and warmth taken in the same drowned breath. You will not see the cuts coming. The Archive prefers it that way; the blind are so much easier to file.',
+      "The scholar clouds the water until you can't see the aisle. You can hear pages turning, very close.",
     monsters: [
       { defId: 'ink-drowned-scholar', count: 1 },
       { defId: 'page-wraith', count: 1 },
@@ -129,9 +119,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 98,
   },
   {
-    title: 'The Keeper and Its Ruin',
+    title: 'Restoration',
     flavorText:
-      'A brine-archivist tends an ink-drowned scholar the way a verger tends a leak — patient, hopeless, endless — sealing the scholar whole with salt-thread each time you open the ink. Neither tires. Neither hurries. Between the mending and the flooding there is meant to be no dry moment left in which to win.',
+      "The scholar leaks and the archivist plugs the holes. They've been at it for years.",
     monsters: [
       { defId: 'brine-archivist', count: 1 },
       { defId: 'ink-drowned-scholar', count: 1 },
@@ -140,9 +130,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 102,
   },
   {
-    title: 'The Scholar and Its Clerks',
+    title: 'The Lecture',
     flavorText:
-      'An ink-drowned scholar holds the deep end of the aisle with two drowned acolytes wading ahead of it, fed back upright whenever they fall by the cold logic of the place: a reader needs hands, and the Archive has hands to spare. Blind the math will not solve itself — cut the ink, and the clerks lose the thing that aims them.',
+      "A scholar made of ink is teaching a class to two drowned acolytes. You're late, and everyone has turned to look.",
     monsters: [
       { defId: 'ink-drowned-scholar', count: 1 },
       { defId: 'drowned-acolyte', count: 2, displayPrefix: 'Acolyte' },
@@ -154,25 +144,25 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'Everything It Ever Read',
+    title: "Someone Else's Memory",
     flavorText:
-      'The water in the lower gallery is colder, and a thing stands in it that is not a body but a memory of one — a drowned mnemonic, the whole recall of some sunken scholar peeled loose and kept. As you near it, your own head begins to fill with someone else\'s knowing, page on page on drowning page, and the small thought of moving grows hard to find under the weight.',
+      "All that's left of this reader is what it remembered. It pours that into your head until you can't move.",
     monsters: [{ defId: 'drowned-mnemonic', count: 1 }],
     xpReward: 1420,
     goldReward: 112,
   },
   {
-    title: 'The Thing Struck From the List',
+    title: 'Read Too Much',
     flavorText:
-      'It comes out of order down the flooded hall — the unindexed, a reader that took in more than any shape could hold and came apart under it, limbs arriving out of sequence and all at once. It does not see you as prey. It sees you as something still whole and ordered and filed, and it cannot forgive you that, not after what the knowing cost it.',
+      "It read everything on the forbidden shelves, and it didn't all fit. The arms come at you in the wrong order.",
     monsters: [{ defId: 'the-unindexed', count: 1 }],
     xpReward: 1460,
     goldReward: 116,
   },
   {
-    title: 'The Memory and the Drowned',
+    title: 'A Long Story',
     flavorText:
-      'A drowned mnemonic holds the cold turn of the gallery with a drowned acolyte wading at its edge — the memory to still you under a sea of someone else\'s knowing, the clerk to work at you while you cannot move. The Archive is economical this deep. It spends what is shelved nearest to hand.',
+      'A memory with no body stops you to tell you its life. An acolyte comes up behind you with both hands out.',
     monsters: [
       { defId: 'drowned-mnemonic', count: 1 },
       { defId: 'drowned-acolyte', count: 1 },
@@ -181,9 +171,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 118,
   },
   {
-    title: 'The Unindexed and the Ink',
+    title: 'Too Many Elbows',
     flavorText:
-      'An ink-drowned scholar floods the hall dark and the unindexed comes apart in the dark, striking everything still whole — the blindness to hold you, the ruin to strike you blind. When the unindexed thing drops past half it stops trying to hold its own edges and simply commits, all its lost order spent on you at once.',
+      'The scholar turns the hall black with ink. Something with too many elbows is running through it.',
     monsters: [
       { defId: 'the-unindexed', count: 1 },
       { defId: 'ink-drowned-scholar', count: 1 },
@@ -192,9 +182,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 122,
   },
   {
-    title: 'The Memory and the Ink',
+    title: 'Two Teachers',
     flavorText:
-      'A drowned mnemonic drowns you in remembered dark while an ink-drowned scholar drowns your eyes in the present one — the past that will not lift and the sight that will not clear, set against you in the same cold water. Between the two of them there is meant to be nothing left of you that can still tell which drowning is which.',
+      "The memory wants to fill your head. The scholar wants to put out your eyes. Both think they're teaching.",
     monsters: [
       { defId: 'drowned-mnemonic', count: 1 },
       { defId: 'ink-drowned-scholar', count: 1 },
@@ -203,9 +193,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 120,
   },
   {
-    title: 'The Archivist and the Memory',
+    title: 'Its Own Memory',
     flavorText:
-      'A brine-archivist keeps a drowned mnemonic whole, re-shelving the standing memory with salt-thread each time you scatter it — pour your blows into a thing that is only a recall, and the keeper pours it back together behind you. Fell the archivist first, or drown forever in a memory that will not stay broken.',
+      "The archivist guards one memory above the rest: its own. It'll keep sewing it together as long as it can stand.",
     monsters: [
       { defId: 'brine-archivist', count: 1 },
       { defId: 'drowned-mnemonic', count: 1 },
@@ -214,9 +204,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 124,
   },
   {
-    title: 'The Unindexed and Its Keeper',
+    title: 'Filing Error',
     flavorText:
-      'A brine-archivist shadows the unindexed down the flooded hall, mending its ruin as fast as you can open it — pouring salt and thread into a shape that no longer holds any order to mend. Drop the keeper, or watch the Archive stitch its own worst failure back together and send it at you again, and again, until your arm fails first.',
+      'The archivist insists this one can still be put back in order. It has the thread between its teeth.',
     monsters: [
       { defId: 'the-unindexed', count: 1 },
       { defId: 'brine-archivist', count: 1 },
@@ -228,17 +218,17 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: 'The Door of the Forbidden Stacks',
+    title: 'The Chained Book',
     flavorText:
-      'The aisle ends at a great drowned threshold, and the threshold is guarded. A tidebound codex fills it — a hulk of waterlogged tomes and brass clasps bound here before the flood to let nothing out, and made only heavier by the drowning. With a sound like a spine breaking it sheds a ream of pages off itself into the dark, and brings round a folio the size of a door on its binding-chain. Race the flock it sheds, or be read to the bottom.',
+      'A guard made of books and brass blocks the forbidden shelves. It sheds its own pages to fight beside it.',
     monsters: [{ defId: 'tidebound-codex', count: 1 }],
     xpReward: 1980,
     goldReward: 150,
   },
   {
-    title: 'The Codex and the Clerk',
+    title: 'No Permit',
     flavorText:
-      'The tidebound codex holds the forbidden door with a drowned acolyte already wading at its foot — the loose page it has not yet finished shedding given a clerk\'s worn hands. The chained folio comes on the long slow arc while the dead copyist closes from the side. Two drownings, and only one of them stops when you hit it.',
+      'An acolyte asks to see your permit. Behind it, the codex swings a book the size of a door on a chain.',
     monsters: [
       { defId: 'tidebound-codex', count: 1 },
       { defId: 'drowned-acolyte', count: 1 },
@@ -247,9 +237,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 158,
   },
   {
-    title: 'The Codex and the Ink',
+    title: 'Dark Doorway',
     flavorText:
-      'A tidebound codex turns the forbidden threshold black with shed pages while an ink-drowned scholar floods the water dark in front of it — bound in blindness, held precisely where the great folio is already falling. The codex does not aim for you. It aims for the place at the door a thing must not be allowed past, and the ink has put you there.',
+      "The scholar blots out the light at the forbidden door. The codex doesn't need to see to hit a doorway.",
     monsters: [
       { defId: 'tidebound-codex', count: 1 },
       { defId: 'ink-drowned-scholar', count: 1 },
@@ -258,17 +248,17 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 164,
   },
   {
-    title: 'Two Struck From the Order',
+    title: 'They Got In',
     flavorText:
-      'Two unindexed things share the flooded hall, each a reader that won its forbidden knowing and was ruined by it, each striking anything still whole. They do not coordinate — they cannot — but past half they both commit at once, and the hall becomes a place where two losses of order arrive on you together.',
+      "Two people got past the door and read what they shouldn't have. This is how they came back out.",
     monsters: [{ defId: 'the-unindexed', count: 2, displayPrefix: 'The Unindexed' }],
     xpReward: 2060,
     goldReward: 156,
   },
   {
-    title: 'The Memory and the Ruin',
+    title: 'One Page',
     flavorText:
-      'A drowned mnemonic to still you under the weight of everything it ever read, and the unindexed to spend its whole lost order on you while you cannot move. The Archive sets the two ends of its drowning against you at once: the knowing that will not lift, and the knowing that destroys.',
+      'The memory holds up a forbidden page and tells you to look. Beside it is someone who read them all.',
     monsters: [
       { defId: 'drowned-mnemonic', count: 1 },
       { defId: 'the-unindexed', count: 1 },
@@ -277,9 +267,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 166,
   },
   {
-    title: 'The Codex and the Keeper',
+    title: 'Good Condition',
     flavorText:
-      'The tidebound codex guards the forbidden door and a brine-archivist keeps it whole — re-shelving the construct, warding it, mending the very pages it sheds back into the flock. The machine of the Archive, tending itself at the last threshold. Cut the keeper first, or the codex never wears down and the door is never yours.',
+      'The archivist keeps rebinding the codex while you tear it. Start with the one holding the glue.',
     monsters: [
       { defId: 'tidebound-codex', count: 1 },
       { defId: 'brine-archivist', count: 1 },
@@ -289,60 +279,49 @@ export const ELITE_POOL: EncounterEntry[] = [
   },
 ];
 
-/** Title + flavor for a non-combat Chapter 7 room (shrine / rest / shop). */
 export interface ChapterRoomFlavor {
   title: string;
   flavorText: string;
 }
 
-/**
- * Ready-to-wire non-combat flavor for Chapter 7, shaped to drop straight into
- * the `GODWAKE_CHAPTERS` `ChapterContent` entry in createDelve.ts (shrines /
- * rests / shop / boss + bossDefId). Kept here, beside the pools, so the wiring
- * step re-authors nothing.
- *
- * NOTE: this is a drowned library, not a temple — the "shrines" are the few dry
- * scraps of true and harmless knowing the flood did not reach, where a soul can
- * read something that does not want to read it back.
- */
 export const CHAPTER7_FLAVOR = {
   chapter: 7 as const,
   prefix: 'c7',
   title: 'The Drowned Archive',
   shrines: [
     {
-      title: 'A Page That Stayed Dry',
+      title: 'A Dry Page',
       flavorText:
-        'Sealed in an air-pocket under a fallen lintel, one page has come through the drowning whole — and the hand on it wrote nothing forbidden, only a small true thing: a name for the dark, a way to hold a candle in deep water, a kindness. Read it. In a place that drowned to keep its knowing from you, a thing freely given back is worth bracing on.',
+        "One page in this library stayed dry. It's a prayer in a child's handwriting, and someone keeps the candles lit.",
     },
     {
-      title: 'The Reliquary of a True Name',
+      title: 'Your Name, Filed',
       flavorText:
-        'A lead casket bolted to the stone above the waterline, the kind the old keepers used to file the one fact too dangerous to leave loose and too precious to drown. The lock has long since rusted open. Inside, in a hand worn nearly to nothing, is a true name — not the captor\'s, not yet, but yours, the one you forgot how to answer to. Take a moment with it. It is, for once, the Archive giving instead of keeping.',
+        'Someone filed a card with your name on it and set a saint to guard it. The card is older than you are.',
     },
   ] as ChapterRoomFlavor[],
   rests: [
     {
-      title: 'A Dry Carrel',
+      title: 'The Dry Room',
       flavorText:
-        'One reading-carrel built high enough into the wall that the flood stopped at its step — a hard bench, a dead lamp, the black water lapping the floor a hand\'s breadth below. Nothing drowned climbs up here; there is nothing up here to keep. For a little while you can sit above the deep and not be filed.',
+        'The water never reached this reading room. The lamp still works and the bench is long enough to lie on.',
     },
     {
-      title: 'The Lee of a Toppled Stack',
+      title: 'Staff Only',
       flavorText:
-        'A whole shelving-tier came down in the drowning and leans now against its neighbour, making a dry slanted hollow the current cannot reach. In the lee of all those ruined books the cold is only cold, not hungry. Rest. The drift does not drift here, and for once the dark is just dark.',
+        "The keepers used to eat their lunch in here. There's a blanket on a shelf and a whetstone in the drawer.",
     },
   ] as ChapterRoomFlavor[],
   shop: {
-    title: 'The Salvage-Keeper',
+    title: 'Found Floating',
     flavorText:
-      "Something that was a junior keeper, and has stopped believing the books are worth drowning for, has a dry shelf above the waterline stacked with what the flood loosed from the dead — a reader's rings, a warded blade left at the door, draughts sealed against the wet. It does not want coin for the coin. It wants the count to come out even, the last habit of a place that filed everything, and it would rather trade than think about what it still guards.",
+      'A junior keeper sells whatever floats up. He says the library still owes him his wages.',
   } as ChapterRoomFlavor,
   bossDefId: 'drowned-custodian',
   boss: {
-    title: 'Where the Keeper Drowned the Library',
+    title: 'The Flooded Rotunda',
     flavorText:
-      "The stacks open at last into the great drowned rotunda, and the black water here is deeper than anything above — forty fathoms of it, every dangerous page in the world sunk and silent at the bottom. At the centre, where the floodgate-wheel still stands locked open, the Drowned Custodian rises the way a tide rises: certain, slow, and full of the dark it let in. \"You are the first thing to come down here in an age that still has a name,\" it says, in a voice full of black water. \"Give it to me. I will file you where the others are filed, and you will be kept, and never have to climb again. The road below leads only to the one who drowned us both. Be still. Let me close you here, where it is quiet.\"",
+      'The Custodian opened the floodgates so nobody could read these books, then stayed with them. It wants your name for the files.',
     xpReward: 2800,
     goldReward: 360,
   },

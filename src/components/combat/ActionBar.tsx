@@ -1,4 +1,7 @@
-import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
+import { playSfx } from '../../engine/audio';
+import { attackWeaponId, weaponDamageDice } from '../../engine/combat/attack/playerAttack';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 import { isPlayerTurn } from '../../engine/combat';
@@ -22,6 +25,25 @@ import { bardActiveSongs, bardInspirationLeft, bardKnownSongs } from '../../engi
 import { isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from '../../engine/combat/paladin';
 import { slotsAt, canCastSpell } from '../../engine/combat/spells';
 import { useT } from '../../i18n/useT';
+
+type Cost = 'action' | 'bonus' | 'free';
+
+interface Move {
+  id: string;
+  icon: string;
+  label: string;
+  cost: Cost;
+  /** What it spends besides the turn: "1 Resolve", "2 Ki". */
+  price?: string;
+  /** Uses left, shown in the corner. */
+  left?: number | string;
+  /** Already running or readied. */
+  on?: boolean;
+  can: boolean;
+  run: () => void;
+  tip: string;
+  tutorial?: string;
+}
 
 interface ActionBarProps {
   character: Character;
@@ -72,7 +94,7 @@ export function ActionBar({
   onUseItem,
   onEndTurn,
 }: ActionBarProps) {
-  const { t } = useT();
+  const { t, tc } = useT();
   const playersTurn = isPlayerTurn(state);
   const active = state.status === 'active';
   // Cunning Action: Quick Strike queues a second swing the player can fire even
@@ -379,298 +401,217 @@ export function ActionBar({
 
   const canEndTurn = playersTurn && active && !midMultiattack;
 
-  // Extra Attack progress on the button so the player knows another swing is
-  // queued. Use the REAL swing count — Extra Attack is 2 at L5 but climbs to 3
-  // (Relentless Assault, L11) and 4 (Unstoppable, L20), and a loading weapon
-  // caps it back to 1 — so mirror maxAttacksPerAction rather than hardcoding /2.
   const quickStrikePending = hasBonusAttack && character.actionEconomy.actionUsed;
   const flurrySwingPending = hasFlurryStrike && character.actionEconomy.actionUsed;
   const maxAttacks = maxAttacksPerAction(character);
   const attackLabel = flurrySwingPending
-    ? `${t('ui.combat.flurryStrikeLabel', { n: character.flurryStrikesRemaining ?? 0 })}`
+    ? t('combat.move.flurryStrike')
     : quickStrikePending
-      ? `${t('ui.combat.quickStrike')}`
-      : maxAttacks > 1
-        ? `${t('ui.combat.attackProgress', { n: Math.min(attacksThisTurn + 1, maxAttacks), max: maxAttacks })}`
-        : `${t('ui.combat.attack')}`;
+      ? t('combat.move.quickStrike')
+      : t('combat.move.attack');
+  // Extra Attack climbs past two at high level and a loading weapon caps it at
+  // one, so the count comes from the engine.
+  const swingsLeft = flurrySwingPending
+    ? (character.flurryStrikesRemaining ?? 0)
+    : quickStrikePending || maxAttacks <= 1
+      ? undefined
+      : t('combat.move.swing', { n: Math.min(attacksThisTurn + 1, maxAttacks), max: maxAttacks });
+  const pool = martial?.pool ?? '';
+
+  const moves: Move[] = [];
+  if (isFighter && characterHasMechanic(character, 'second-wind')) {
+    moves.push({
+      id: 'second-wind', icon: 'second-wind', label: t('combat.move.secondWind'), cost: 'bonus',
+      left: secondWindCount, can: canSecondWind, run: onSecondWind, tutorial: 'abilities',
+      tip: t('combat.bar.secondWind', { n: character.level }),
+    });
+  }
+  if (isFighter && characterHasMechanic(character, 'action-surge')) {
+    moves.push({
+      id: 'surge', icon: 'surge', label: t('combat.move.actionSurge'), cost: 'free',
+      left: surgeRemaining, can: canActionSurge, run: onActionSurge, tip: t('combat.bar.actionSurge'),
+    });
+  }
+  if (martial && hasMartialOffense) {
+    moves.push({
+      id: 'offense', icon: isRanger ? 'precision' : 'power-attack', label: martial.offense,
+      cost: martialLeverCostsBonus ? 'bonus' : 'free', price: `${offenseCost} ${pool}`,
+      on: offenseUp, can: canMartialOffense, run: onMartialOffense,
+      tip: isFighter
+        ? t('combat.bar.offenseFighter', { hit: martialOffenseAttackBonus(character), dmg: martialOffenseDamage(character) })
+        : t(isBarbarian ? 'combat.bar.offenseCleave' : 'combat.bar.offenseOther', { dmg: martialOffenseDamage(character) }),
+    });
+  }
+  if (martial && hasMartialDefense) {
+    moves.push({
+      id: 'defense', icon: 'brace', label: martial.defense, cost: martialLeverCostsBonus ? 'bonus' : 'free',
+      price: `${MARTIAL_DEFENSE_COST} ${pool}`, can: canMartialDefense, run: onMartialDefense,
+      tip: t('combat.bar.defense', { reduction: martialDefenseReduction(character) }),
+    });
+  }
+  if (martial && hasMartialDisrupt) {
+    moves.push({
+      id: 'disrupt', icon: 'disrupt', label: martial.disrupt, cost: 'free', price: `${disruptCost} ${pool}`,
+      on: disruptArmed, can: canMartialDisrupt, run: onMartialDisrupt, tip: t('combat.bar.disrupt'),
+    });
+  }
+  if (isRogue && characterHasMechanic(character, 'cunning-action')) {
+    moves.push({
+      id: 'cunning', icon: 'cunning', label: t('combat.move.cunning'), cost: 'bonus', left: cunningRemaining,
+      can: canCunningAction, run: onCunningAction, tip: t('combat.bar.cunningAction'), tutorial: 'abilities',
+    });
+  }
+  if (isBarbarian && characterHasMechanic(character, 'rage')) {
+    moves.push({
+      id: 'rage', icon: 'rage', label: t('combat.move.rage'), cost: 'bonus',
+      left: raging ? undefined : rageUnlimited ? '∞' : rageCharges, on: raging, can: canRage, run: onRage, tutorial: 'abilities',
+      tip: rageBlockedByArmor
+        ? t('combat.bar.rageArmor')
+        : !raging && !hasRageCharge
+          ? t('combat.bar.rageEmpty')
+          : t('combat.bar.rage', { rounds: RAGE_ROUNDS }),
+    });
+  }
+  if (isRanger && characterHasMechanic(character, 'hunters-mark')) {
+    moves.push({
+      id: 'mark', icon: 'hunters-mark', label: isMarkLive ? t('combat.move.remark') : t('combat.move.huntersMark'),
+      cost: 'bonus', can: canHuntersMark, run: onHuntersMark, tip: t('combat.bar.huntersMark'), tutorial: 'abilities',
+    });
+  }
+  if (hasFlurry) {
+    moves.push({
+      id: 'flurry', icon: 'flurry', label: t('combat.move.flurry'), cost: 'bonus', price: '1 Ki', on: flurryQueued,
+      can: canFlurry, run: onFlurry, tip: kitDarkTitle ?? t('combat.bar.flurry'), tutorial: 'abilities',
+    });
+  }
+  if (hasPatientDefense) {
+    moves.push({
+      id: 'patient', icon: 'patient', label: t('combat.move.patientDefense'), cost: 'bonus', price: '1 Ki', on: patientActive,
+      can: canPatientDefense, run: onPatientDefense, tip: kitDarkTitle ?? t('combat.bar.patientDefense'),
+    });
+  }
+  if (hasStunningStrike) {
+    moves.push({
+      id: 'stunning', icon: 'stunning-strike', label: t('combat.move.stunningStrike'), cost: 'free',
+      price: `${stunningStrikeKiCost(character)} Ki`, on: stunningArmed, can: canStunningStrike, run: onStunningStrike,
+      tip: kitDarkTitle ?? t('combat.bar.stunningStrike'),
+    });
+  }
+  if (hasElementalBurst) {
+    moves.push({
+      id: 'burst', icon: 'elemental-burst', label: t('combat.move.elementalBurst'), cost: 'bonus',
+      price: `${ELEMENTAL_BURST_KI_COST} Ki`, can: canElementalBurst, run: onElementalBurst,
+      tip: kitDarkTitle ?? t('combat.bar.elementalBurst'),
+    });
+  }
+  songBook.forEach((songId, i) => {
+    const playing = activeSongs.includes(songId);
+    moves.push({
+      id: songId, icon: 'song', label: t(`combat.songs.${songId}.short`), cost: 'bonus', price: t('combat.move.inspiration'),
+      on: playing, can: !playing && canSwitchSong, run: () => onBardSong(songId), tutorial: i === 0 ? 'abilities' : undefined,
+      tip: t(`combat.songs.${songId}.desc`),
+    });
+  });
+  if (hasWildShape) {
+    moves.push({
+      id: 'wild-shape', icon: 'wild-shape', label: t('combat.move.wildShape'), cost: 'bonus', left: wildShapeUses,
+      on: isShaped, can: canWildShape, run: onWildShape,
+      tip: isShaped ? t('combat.bar.wildShapeOn') : wildShapeUses <= 0 ? t('combat.bar.wildShapeEmpty') : t('combat.bar.wildShape'),
+    });
+  }
+  if (hasLayOnHands) {
+    moves.push({
+      id: 'lay-on-hands', icon: 'lay-on-hands', label: t('combat.move.layOnHands'), cost: 'bonus', left: layPool,
+      can: canLayOnHands, run: onLayOnHands, tip: t('combat.bar.layOnHands', { n: layPool }), tutorial: 'abilities',
+    });
+  }
+  if (hasDivineSmite) {
+    moves.push({
+      id: 'smite', icon: 'divine-smite', label: t('combat.move.divineSmite'), cost: 'free', price: t('combat.move.slot'),
+      on: smiteArmed, can: canDivineSmite, run: onDivineSmite, tip: t('combat.bar.divineSmite'),
+    });
+  }
+  if (isCasterClass && characterHasMechanic(character, 'spellcasting')) {
+    moves.push({
+      id: 'spells', icon: 'spells', label: t('combat.move.spells'), cost: 'action', left: totalSlots,
+      can: canSpells, run: onSpells, tip: t('combat.bar.spells'), tutorial: 'spells',
+    });
+  }
 
   return (
-    <div className="flex flex-col gap-2 h-full">
-      <div className="action-grid">
-        <Button
-          variant="primary"
-          onClick={onAttack}
-          disabled={!canAttack}
-          data-tutorial="attack"
-          className="action-btn action-main"
-        >
-          {attackLabel}
-        </Button>
-
-        {isFighter && characterHasMechanic(character, 'second-wind') && (
-          <Button
-            variant="secondary"
-            onClick={onSecondWind}
-            disabled={!canSecondWind}
-            data-tutorial="abilities"
-            title={t('combat.bar.secondWind')}
-            className="action-btn"
-          >
-            {t('ui.combat.secondWind')}{secondWindCount > 1 ? ` (${secondWindCount})` : ''}
-          </Button>
-        )}
-        {isFighter && characterHasMechanic(character, 'action-surge') && (
-          <Button
-            variant="secondary"
-            onClick={onActionSurge}
-            disabled={!canActionSurge}
-            title={t('combat.bar.actionSurge')}
-            className="action-btn"
-          >
-            {t('ui.combat.actionSurge')}{surgeRemaining > 0 && ` (${surgeRemaining})`}
-          </Button>
-        )}
-        {hasMartialOffense && martial && (
-          <Button
-            variant="secondary"
-            onClick={onMartialOffense}
-            disabled={!canMartialOffense}
-            title={
-              character.classId === 'fighter'
-                ? t('combat.bar.offenseFighter', {
-                    cost: offenseCost,
-                    pool: martial.pool,
-                    hit: martialOffenseAttackBonus(character),
-                    dmg: martialOffenseDamage(character),
-                    cleave: '',
-                  }) + t('combat.bar.bonusActionCost')
-                : t('combat.bar.offenseOther', {
-                    cost: offenseCost,
-                    pool: martial.pool,
-                    dmg: martialOffenseDamage(character),
-                    cleave: character.classId === 'barbarian' ? t('combat.bar.offenseCleave') : '',
-                  })
-            }
-            className="action-btn"
-          >
-            {offenseUp ? `${martial.offense} ✓` : `${martial.offense} (${offenseCost})`}
-          </Button>
-        )}
-        {hasMartialDefense && martial && (
-          <Button
-            variant="secondary"
-            onClick={onMartialDefense}
-            disabled={!canMartialDefense}
-            title={
-              t('combat.bar.defense', { cost: MARTIAL_DEFENSE_COST, pool: martial.pool, reduction: martialDefenseReduction(character) }) +
-              (character.classId === 'fighter' ? t('combat.bar.bonusActionCost') : '')
-            }
-            className="action-btn"
-          >
-            {`${martial.defense} (${MARTIAL_DEFENSE_COST})`}
-          </Button>
-        )}
-        {hasMartialDisrupt && martial && (
-          <Button
-            variant="secondary"
-            onClick={onMartialDisrupt}
-            disabled={!canMartialDisrupt}
-            title={t('combat.bar.disrupt', { cost: disruptCost, pool: martial.pool })}
-            className="action-btn"
-          >
-            {disruptArmed ? `${martial.disrupt} ✓` : `${martial.disrupt} (${disruptCost})`}
-          </Button>
-        )}
-
-        {isRogue && characterHasMechanic(character, 'cunning-action') && (
-          <Button
-            variant="secondary"
-            onClick={onCunningAction}
-            disabled={!canCunningAction}
-            title={t('combat.bar.cunningAction')}
-            className="action-btn"
-          >
-            {t('ui.combat.cunningAction')}{cunningRemaining > 0 && ` (${cunningRemaining})`}
-          </Button>
-        )}
-
-        {isBarbarian && characterHasMechanic(character, 'rage') && (
-          <Button
-            variant="secondary"
-            onClick={onRage}
-            disabled={!canRage}
-            data-tutorial="abilities"
-            title={
-              rageBlockedByArmor
-                ? t('combat.bar.rageArmor')
-                : !raging && !hasRageCharge
-                  ? t('combat.bar.rageEmpty')
-                  : t('combat.bar.rage', { rounds: RAGE_ROUNDS })
-            }
-            className="action-btn"
-          >
-            {raging
-              ? t('ui.combat.raging', { n: rageRounds })
-              : rageUnlimited
-                ? t('ui.combat.rageUnlimited')
-                : t('ui.combat.rage', { n: rageCharges })}
-          </Button>
-        )}
-        {isRanger && characterHasMechanic(character, 'hunters-mark') && (
-          <Button
-            variant="secondary"
-            onClick={onHuntersMark}
-            disabled={!canHuntersMark}
-            data-tutorial="abilities"
-            title={t('combat.bar.huntersMark')}
-            className="action-btn"
-          >
-            {isMarkLive ? t('ui.combat.remark') : t('ui.combat.huntersMark')}
-          </Button>
-        )}
-
-        {hasFlurry && (
-          <Button
-            variant="secondary"
-            onClick={onFlurry}
-            disabled={!canFlurry}
-            title={kitDarkTitle ?? t('combat.bar.flurry')}
-            className="action-btn"
-          >
-            {flurryQueued ? t('ui.combat.flurryOn', { n: character.flurryStrikesRemaining ?? 0 }) : t('ui.combat.flurry', { n: ki })}
-          </Button>
-        )}
-        {hasPatientDefense && (
-          <Button
-            variant="secondary"
-            onClick={onPatientDefense}
-            disabled={!canPatientDefense}
-            title={kitDarkTitle ?? t('combat.bar.patientDefense')}
-            className="action-btn"
-          >
-            {patientActive ? t('ui.combat.patientOn') : t('ui.combat.patientDefense')}
-          </Button>
-        )}
-        {hasStunningStrike && (
-          <Button
-            variant="secondary"
-            onClick={onStunningStrike}
-            disabled={!canStunningStrike}
-            title={kitDarkTitle ?? t('combat.bar.stunningStrike', { cost: stunningStrikeKiCost(character) })}
-            className="action-btn"
-          >
-            {stunningArmed ? t('ui.combat.stunningOn') : t('ui.combat.stunningStrike')}
-          </Button>
-        )}
-        {hasElementalBurst && (
-          <Button
-            variant="secondary"
-            onClick={onElementalBurst}
-            disabled={!canElementalBurst}
-            title={kitDarkTitle ?? t('combat.bar.elementalBurst', { cost: ELEMENTAL_BURST_KI_COST })}
-            className="action-btn"
-          >
-            {t('ui.combat.elementalBurst', { n: ki })}
-          </Button>
-        )}
-
-        {songBook.map((songId) => {
-          const playing = activeSongs.includes(songId);
-          return (
-            <Button
-              key={songId}
-              variant={playing ? 'primary' : 'secondary'}
-              onClick={() => onBardSong(songId)}
-              data-tutorial={songId === songBook[0] ? 'abilities' : undefined}
-              disabled={playing || !canSwitchSong}
-              title={
-                playing
-                  ? t('combat.bar.songPlaying', { desc: t(`combat.songs.${songId}.desc`) })
-                  : t('combat.bar.songSwitch', { desc: t(`combat.songs.${songId}.desc`) })
-              }
-              className="action-btn"
+    <div className="actions">
+      <Tip mode="wrap" content={<MoveNote label={attackLabel} cost="action" text={weaponLine(character, t, tc)} />}>
+        <button type="button" data-tutorial="attack" className="move move-attack" disabled={!canAttack} onClick={() => press(onAttack)}>
+          <Icon name="attack" size={48} />
+          <span>{attackLabel}</span>
+          {swingsLeft !== undefined && <b className="move-left">{swingsLeft}</b>}
+        </button>
+      </Tip>
+      <div className="move-grid">
+        {moves.map((m) => (
+          <Tip key={m.id} mode="wrap" content={<MoveNote label={m.label} cost={m.cost} price={m.price} text={m.tip} />}>
+            <button
+              type="button"
+              data-tutorial={m.tutorial}
+              className={`move move-${m.cost} ${m.on ? 'move-on' : ''}`}
+              disabled={!m.can}
+              aria-pressed={m.on}
+              onClick={() => press(m.run)}
             >
-              {playing
-                ? t('ui.combat.songOn', { song: t(`combat.songs.${songId}.short`) })
-                : t('ui.combat.song', { song: t(`combat.songs.${songId}.short`) })}
-            </Button>
-          );
-        })}
-
-        {hasWildShape && (
-          <Button
-            variant="secondary"
-            onClick={onWildShape}
-            disabled={!canWildShape}
-            title={
-              isShaped
-                ? t('combat.bar.wildShapeOn')
-                : wildShapeUses <= 0
-                  ? t('combat.bar.wildShapeEmpty')
-                  : t('combat.bar.wildShape')
-            }
-            className="action-btn"
-          >
-            {isShaped ? t('ui.combat.beastFormOn') : t('ui.combat.wildShape', { n: wildShapeUses })}
-          </Button>
-        )}
-
-        {hasLayOnHands && (
-          <Button
-            variant="secondary"
-            onClick={onLayOnHands}
-            data-tutorial="abilities"
-            disabled={!canLayOnHands}
-            title={t('combat.bar.layOnHands')}
-            className="action-btn"
-          >
-            {t('ui.combat.layOnHands', { n: layPool })}
-          </Button>
-        )}
-        {hasDivineSmite && (
-          <Button
-            variant="secondary"
-            onClick={onDivineSmite}
-            disabled={!canDivineSmite}
-            title={t('combat.bar.divineSmite')}
-            className="action-btn"
-          >
-            {smiteArmed ? t('ui.combat.smiteOn') : t('ui.combat.divineSmite')}
-          </Button>
-        )}
-
-        {isCasterClass && characterHasMechanic(character, 'spellcasting') && (
-          <Button
-            variant="secondary"
-            onClick={onSpells}
-            disabled={!canSpells}
-            data-tutorial="spells"
-            title={t('combat.bar.spells')}
-            className="action-btn"
-          >
-            {t('ui.combat.spellsBtn', { n: totalSlots })}
-          </Button>
-        )}
+              <Icon name={m.icon} />
+              <span>
+                {m.label}
+                <small>{[t(`combat.cost.${m.cost}`), m.price].filter(Boolean).join(' · ')}</small>
+              </span>
+              {m.left !== undefined && <b className="move-left">{m.left}</b>}
+            </button>
+          </Tip>
+        ))}
       </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          variant="secondary"
-          onClick={onUseItem}
-          disabled={!canUseItem}
-          className="action-btn"
-        >
-          {t('ui.combat.item')} {consumableCount > 0 && `(${consumableCount})`}
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={onEndTurn}
-          disabled={!canEndTurn}
-          className="action-btn"
-        >
-          {t('ui.combat.endTurn')}
-        </Button>
+      <div className="move-foot">
+        <button type="button" className="move" disabled={!canUseItem} onClick={() => press(onUseItem)}>
+          <Icon name="use-item" />
+          <span>{t('combat.move.item')}</span>
+          {consumableCount > 0 && <b className="move-left">{consumableCount}</b>}
+        </button>
+        <button type="button" className={`move ${canEndTurn && moves.every((m) => !m.can) && !canAttack ? 'move-next' : ''}`} disabled={!canEndTurn} onClick={() => press(onEndTurn)}>
+          <Icon name="end-turn" />
+          <span>{t('combat.move.endTurn')}</span>
+        </button>
       </div>
     </div>
+  );
+}
+
+function weaponLine(
+  character: Character,
+  t: ReturnType<typeof useT>['t'],
+  tc: ReturnType<typeof useT>['tc'],
+): string {
+  const id = attackWeaponId(character);
+  const weapon = id ? getItem(id) : null;
+  if (weapon?.kind !== 'weapon') return t('combat.bar.bareHands');
+  return t('combat.bar.attack', {
+    weapon: tc('items', weapon.id, 'name', weapon.name),
+    dice: weaponDamageDice(weapon, !character.equipped.offHand),
+    type: t(`combat.dmg.${weapon.damageType}`),
+  });
+}
+
+function press(run: () => void) {
+  playSfx('ui_click');
+  run();
+}
+
+function MoveNote({ label, cost, price, text }: { label: string; cost: Cost; price?: string; text: string }) {
+  const { t } = useT();
+  return (
+    <>
+      <b className="tip-title">{label}</b>
+      <span className={`tip-cost tip-cost-${cost}`}>
+        {[t(`combat.costLong.${cost}`), price].filter(Boolean).join(' · ')}
+      </span>
+      <span>{text}</span>
+    </>
   );
 }

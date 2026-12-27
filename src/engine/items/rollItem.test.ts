@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { createDiceRoller } from '../dice';
 import { getItem } from '../../content/items';
+import { listClasses } from '../../content/classes';
+import { createCharacter } from '../character/initialize';
+import { presetCreationInput } from '../character/defaultCharacter';
+import { equipDenialReason } from '../character/equip';
 import type { Armor, Weapon } from '../../schemas/item';
 import {
   rollItem,
@@ -11,6 +15,20 @@ import {
 } from './rollItem';
 
 describe('rollItem', () => {
+  it('never rolls gear the class hero cannot put on', () => {
+    for (const cls of listClasses().filter((c) => c.preset)) {
+      const hero = createCharacter({ id: cls.id, ...presetCreationInput(cls.id) });
+      const rolledIds = new Set<string>();
+      for (let i = 0; i < 400; i++) {
+        const kind = i % 2 ? 'weapon' : 'armor';
+        const ref = rollItem(createDiceRoller(`fit-${cls.id}-${i}`), { rarity: 'white', classId: cls.id, kind, depth: (i % 14) + 1 });
+        rolledIds.add(ref.itemId);
+      }
+      const denied = [...rolledIds].filter((id) => equipDenialReason(hero, id));
+      expect(denied, cls.id).toEqual([]);
+    }
+  });
+
   it('is deterministic for a given seed', () => {
     const a = rollItem(createDiceRoller('seed-1'), { rarity: 'blue', classId: 'fighter' });
     const b = rollItem(createDiceRoller('seed-1'), { rarity: 'blue', classId: 'fighter' });
@@ -98,6 +116,16 @@ describe('eligibleAffixes — class gating', () => {
       const ids = eligibleAffixes('accessory', classId).map((a) => a.id);
       expect(ids).not.toContain('arcane');
       expect(ids).not.toContain('runic');
+    }
+  });
+
+  it('offers an affix only to classes that can use it', () => {
+    // No druid spell rolls to hit.
+    expect(eligibleAffixes('armor', 'druid').map((a) => a.id)).not.toContain('lucid');
+    for (const cls of listClasses()) {
+      const learnsTwoWeapons = JSON.stringify(cls).includes('"dual-wielder"');
+      const offered = eligibleAffixes('accessory', cls.id).some((a) => a.id === 'paired');
+      expect(offered, cls.id).toBe(learnsTwoWeapons);
     }
   });
 

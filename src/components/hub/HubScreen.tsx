@@ -161,7 +161,7 @@ export function HubScreen() {
             <p className="card-note">
               {t('hub.who', { n: character.level, race: tc('races', race.id, 'name', race.name), cls: tc('classes', cls.id, 'name', cls.name) })}
             </p>
-            <QuirkRow quirkIds={character.quirks} emptyText={t('hub.noMarks')} />
+            <QuirkRow quirkIds={character.quirks} />
           </div>
         </div>
         <nav className="hub-list">

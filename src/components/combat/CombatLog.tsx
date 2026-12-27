@@ -4,6 +4,7 @@ import { useT } from '../../i18n/useT';
 
 interface CombatLogProps {
   entries: CombatLogEntry[];
+  caption?: string;
   /** Cap on rendered entries; older are clipped. Default 80. */
   maxEntries?: number;
 }
@@ -22,7 +23,7 @@ const PLAYER_KIND_STYLE: Record<string, string> = {
   damage: 'text-[19px] font-bold text-[var(--color-dmg-normal)]',
 };
 
-export function CombatLog({ entries, maxEntries = 80 }: CombatLogProps) {
+export function CombatLog({ entries, caption, maxEntries = 80 }: CombatLogProps) {
   const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -45,6 +46,7 @@ export function CombatLog({ entries, maxEntries = 80 }: CombatLogProps) {
           {clipped === 1 ? t('combat.order.clippedOne', { n: clipped }) : t('combat.order.clippedMany', { n: clipped })}
         </div>
       )}
+      {caption && clipped === 0 && <p className="log-caption">{caption}</p>}
       {tail.map((entry) => {
         const kind = entry.kind ?? 'narration';
         const own = entry.source === 'player' ? PLAYER_KIND_STYLE[kind] : undefined;

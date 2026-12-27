@@ -34,37 +34,37 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'The Iron Cells',
+    title: 'The Open Cell',
     flavorText:
-      'A goblin scout draws a chipped blade and grins all the way to its ears — and the rafters above shift at the same moment, a stirge dropping out of the dark with its proboscis already open.',
+      "Your cell door wasn't locked. The goblin on guard has just noticed. So has the stirge on the ceiling, which drinks blood.",
     monsters: [{ defId: 'goblin', count: 1 }, { defId: 'stirge', count: 1 }],
     xpReward: 90,
   },
   {
-    title: 'The Iron Cells',
+    title: 'The Breakfast Tray',
     flavorText:
-      'Two kobolds skitter at the edge of the lantern light. Smaller than you, and meaner in pairs — they have already agreed who comes from which angle.',
+      "Two kobolds are bringing the prisoners' breakfast. They see you out of your cell, drop the tray and pull knives.",
     monsters: [{ defId: 'kobold', count: 2, displayPrefix: 'Kobold' }],
     xpReward: 90,
   },
   {
-    title: 'The Iron Cells',
+    title: 'The Neighbors',
     flavorText:
-      'Bone clatters on stone — and then again, a heartbeat later. Two heaps of armor scraps rise at once. Whatever the master kept down here, he forgot to bury this pair twice.',
+      "The prisoners next door starved years ago. Their skeletons heard you open your door. Now they're opening theirs.",
     monsters: [{ defId: 'skeleton', count: 2, displayPrefix: 'Skeleton' }],
     xpReward: 96,
   },
   {
-    title: 'The Iron Cells',
+    title: 'The Lamplighter',
     flavorText:
-      'The rafters above are thick with shapes. One drops first, proboscis open for whoever stands in the lantern light — a kobold below draws a blade, less from courage than from not wanting to share its meal.',
+      "A kobold on a ladder is lighting the lamps. The light wakes a stirge in the rafters. Now they've both seen you.",
     monsters: [{ defId: 'stirge', count: 1 }, { defId: 'kobold', count: 1 }],
     xpReward: 84,
   },
   {
-    title: 'The Kennel-Run',
+    title: 'The Loose Dog',
     flavorText:
-      'A gaol-dog comes off its chain at a dead sprint — and the goblin handler who lost hold of it comes running after, too embarrassed not to finish what the dog started.',
+      'A sick guard dog has slipped its chain and is running at you. Its goblin handler chases after it, yelling its name.',
     monsters: [{ defId: 'plaguebound-cur', count: 1 }, { defId: 'goblin', count: 1 }],
     xpReward: 102,
   },
@@ -72,9 +72,9 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Watch Post',
+    title: 'The Card Game',
     flavorText:
-      'Two pairs of yellow eyes — a goblin and a smaller kobold conscript backing it. They split as they come, hoping you only see one.',
+      "A goblin and a kobold are playing cards on a barrel. The goblin was losing, so he's glad to see you.",
     monsters: [
       { defId: 'goblin', count: 1 },
       { defId: 'kobold', count: 1 },
@@ -83,15 +83,14 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
   },
   {
     title: 'The Kobold Den',
-    flavorText:
-      'A pair of kobolds bicker over the corpse of something soft. They stop bickering when they see you.',
+    flavorText: 'Two kobolds are fighting over a pair of boots. The boots are yours.',
     monsters: [{ defId: 'kobold', count: 2, displayPrefix: 'Kobold' }],
     xpReward: 96,
   },
   {
-    title: 'The Bone-Pit',
+    title: 'The Bone Pit',
     flavorText:
-      'A skeleton stands over a heap of older bones, a stirge fattening on what little blood is left. Both turn in unison.',
+      "Karzok's guards throw the dead down here. A skeleton is climbing back out. A stirge is checking who still has blood.",
     monsters: [
       { defId: 'skeleton', count: 1 },
       { defId: 'stirge', count: 1 },
@@ -99,16 +98,16 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     xpReward: 108,
   },
   {
-    title: 'The Dust-Choked Lab',
+    title: 'The Broken Jar',
     flavorText:
-      'A glass jar lies cracked on the bench, chalk-grey dust pouring out in the shape of a mephit. It opens its eyes as you cross the threshold.',
+      'The man who took you keeps living things in jars. This one has cracked, and the dust inside it has claws.',
     monsters: [{ defId: 'dust-mephit', count: 1 }],
     xpReward: 90,
   },
   {
-    title: 'The Tomb-Yard',
+    title: 'The Shared Grave',
     flavorText:
-      "A skeleton drags itself upright over the bones of an older one. The older one is also still moving — slower, patient. They were buried as a pair.",
+      'Three paupers were buried here together to save on digging. One got up as a skeleton. The other two got up as one body.',
     monsters: [
       { defId: 'skeleton', count: 1 },
       { defId: 'bone-stalker', count: 1 },
@@ -116,23 +115,23 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     xpReward: 114,
   },
   {
-    title: 'The Stirge Loft',
+    title: 'The Stirge Nest',
     flavorText:
-      'Two stirges drop from the rafters in succession, the second a heartbeat behind the first — close enough that you cannot put steel to both without letting one feed.',
+      'Two stirges are asleep above the only way through. You step on a bone. They wake up hungry.',
     monsters: [{ defId: 'stirge', count: 2, displayPrefix: 'Stirge' }],
     xpReward: 96,
   },
   {
-    title: 'The Feeding Pit',
+    title: 'The Prison Kitchen',
     flavorText:
-      'A ghoul crouches over a stripped ribcage, patient as the grave that fed it. It hears you, and sets the bone down with terrible care.',
+      "A ghoul has broken into the prison kitchen. It's eating something that still has an apron on.",
     monsters: [{ defId: 'ghoul', count: 1 }],
     xpReward: 102,
   },
   {
-    title: 'The Sick-Run',
+    title: "The Dog's Dinner",
     flavorText:
-      'A plague-bred gaol-dog pads the corridor with a kobold handler who has long since stopped holding the chain. Both are overdue for something to bite.',
+      "A kobold is trying to feed a sick guard dog without losing a hand. They both think you'd be less trouble.",
     monsters: [
       { defId: 'plaguebound-cur', count: 1 },
       { defId: 'kobold', count: 1 },
@@ -143,16 +142,16 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Vault Guardian',
+    title: 'The Empty Armor',
     flavorText:
-      'An empty harness stands sentinel in the next chamber. The plates ring like a bell as it pivots to face you — a faint green light moves where the eyes should be.',
+      "A suit of armor guards the strongroom. There's nobody inside it. It turns its head to look at you anyway.",
     monsters: [{ defId: 'animated-armor', count: 1 }],
     xpReward: 168,
   },
   {
-    title: 'The Tomb-Larder',
+    title: 'The Butler',
     flavorText:
-      'A ghoul looks up from something it has half-eaten, fingers still in the ribs of it. A skeleton stands at attention behind, like a butler at a long-delayed supper.',
+      'A ghoul lives in this crypt with a skeleton for a butler. The skeleton holds the door open for you.',
     monsters: [
       { defId: 'ghoul', count: 1 },
       { defId: 'skeleton', count: 1 },
@@ -160,9 +159,9 @@ export const MID_POOL: EncounterEntry[] = [
     xpReward: 192,
   },
   {
-    title: 'The Goblin Warren',
+    title: "The Warden's Round",
     flavorText:
-      'A goblin warden in scavenged half-plate leans on the pulley as if he owns the corridor. A stirge drops from the rafters at the sound of your boots, looking for whatever the warden has been bleeding for sport.',
+      'The goblin warden walks the block with a chain on his shoulder. A stirge follows him, because he always leaves someone bleeding.',
     monsters: [
       { defId: 'goblin-warden', count: 1 },
       { defId: 'stirge', count: 1 },
@@ -170,9 +169,9 @@ export const MID_POOL: EncounterEntry[] = [
     xpReward: 180,
   },
   {
-    title: 'The Mephit Cages',
+    title: 'The Cage Room',
     flavorText:
-      'A crimson imp perches on the highest shelf, laughing as it kicks one of the cages. A chalk-grey mephit pours from the broken seal.',
+      'An imp is kicking the cages to hear things scream. One of them breaks, and a dust mephit gets out.',
     monsters: [
       { defId: 'imp', count: 1 },
       { defId: 'dust-mephit', count: 1 },
@@ -180,16 +179,16 @@ export const MID_POOL: EncounterEntry[] = [
     xpReward: 204,
   },
   {
-    title: 'The Cracked Bell-Jar',
+    title: 'The Biggest Jar',
     flavorText:
-      'The largest jar on the bench has gone the colour of old ledger paper from the inside, and the lid is sitting on the floor beside it. Something three times the size of the others is uncoiling out.',
+      "The biggest jar on the shelf is empty. Whatever lived in it was three times the size of the others. It's behind you.",
     monsters: [{ defId: 'dust-mephit-elder', count: 1 }],
     xpReward: 216,
   },
   {
-    title: "The Warden's Reserve",
+    title: 'The Key Room',
     flavorText:
-      "A goblin warden of higher trim than the corridor scouts stands at the doorway with a goblin grunt at each elbow. He has been bored. He looks pleased now.",
+      "The goblin warden is counting his keys with a helper. He's one prisoner short, and you've just walked in.",
     monsters: [
       { defId: 'goblin-warden', count: 1 },
       { defId: 'goblin', count: 1 },
@@ -197,16 +196,16 @@ export const MID_POOL: EncounterEntry[] = [
     xpReward: 192,
   },
   {
-    title: 'The Dead Cell',
+    title: 'The Last Cell',
     flavorText:
-      'A prisoner died in this cell with the manacle still on, and got up wearing it. The iron has fused into the wrist-bone. It reaches for you with the other hand.',
+      "A prisoner died in here with the chain still on his wrist. He got up again. He doesn't want you to leave without him.",
     monsters: [{ defId: 'cell-wight', count: 1 }],
     xpReward: 192,
   },
   {
-    title: 'The Hungry Dark',
+    title: 'The Dead End',
     flavorText:
-      'A ghoul and a single goblin share the same dead-end — the goblin keeping well clear of the ghoul, both of them turning toward the warmer thing in the doorway.',
+      'A goblin ran in here to hide from a ghoul. Now he has a better idea: the ghoul can eat you first.',
     monsters: [
       { defId: 'ghoul', count: 1 },
       { defId: 'goblin', count: 1 },
@@ -217,17 +216,17 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: "The Bugbear's Trove",
+    title: 'The Headsman',
     flavorText:
-      'A side-chamber reeks of damp fur and old blood. A hulking goblinoid crouches over a pile of coin and other men\'s teeth. It hefts a spiked maul and grunts a challenge — bored, until you make it bleed, and then it hauls the maul up overhead and stops being bored at all.',
+      "Karzok's executioner is a bugbear with a spiked maul. He says he can fit you in now.",
     monsters: [{ defId: 'bugbear-headsman', count: 1 }],
     xpReward: 240,
     goldReward: 35,
   },
   {
-    title: 'The Hobgoblin Picket',
+    title: 'Marching Practice',
     flavorText:
-      'A hobgoblin drillmaster in shined half-plate stands at parade-rest. A goblin recruit cowers behind it — until the drillmaster\'s flat command-voice lands on you both at once: the goblin remembers what it\'s for, and some trained-in part of your own arm flinches before you can stop it.',
+      'A hobgoblin drillmaster is teaching one terrified goblin to march. He barks an order, and your own legs almost obey.',
     monsters: [
       { defId: 'hobgoblin-drillmaster', count: 1 },
       { defId: 'goblin', count: 1 },
@@ -235,9 +234,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     xpReward: 216,
   },
   {
-    title: 'The Imp\'s Court',
+    title: "The Imp's Court",
     flavorText:
-      'A barb-tailed imp holds court from the rafters with a hobgoblin enforcer it has bribed into the role of bodyguard. It points imperiously; the hobgoblin sighs and obliges — while the imp keeps flicking its needle of a tail across you, and where it cuts the room starts to swim.',
+      'An imp pays a hobgoblin to guard it and call it Your Majesty. Watch its tail: the needle is poisoned.',
     monsters: [
       { defId: 'imp-needler', count: 1 },
       { defId: 'hobgoblin', count: 1 },
@@ -245,9 +244,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     xpReward: 264,
   },
   {
-    title: 'The Sentinel & The Hunger',
+    title: "The Rich Man's Tomb",
     flavorText:
-      'The vault doubles as a tomb, and the tomb doubles as a larder. An animated armor strides between two ghouls feeding in the corner. The plates ring once. The ghouls turn.',
+      'A rich man was buried here with all his gold. An empty suit of armor looks after the gold. A ghoul looks after the rich man.',
     monsters: [
       { defId: 'animated-armor', count: 1 },
       { defId: 'ghoul', count: 1 },
@@ -255,9 +254,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     xpReward: 264,
   },
   {
-    title: 'The Hangman\'s Pit',
+    title: 'The Gallows',
     flavorText:
-      'Two paupers were buried together in this hole and one of them has gotten back up wearing the other, the hanging-chain still knotted around its wrist. A skeleton stands beside it, less ambitious — content with its own bones — while the wight reaches for you with a hand gone grave-cold, to hold you still for the rest.',
+      "The hanged man is climbing down while a skeleton holds the ladder for him. If he grabs you, you won't be able to move.",
     monsters: [
       { defId: 'gallows-wight', count: 1 },
       { defId: 'skeleton', count: 1 },
@@ -265,9 +264,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     xpReward: 252,
   },
   {
-    title: 'The Master-at-Arms',
+    title: 'The Alarm Bell',
     flavorText:
-      "A goblin warden in scavenged half-plate has stationed himself at the corridor turn with a hobgoblin sergeant at his shoulder. Neither speaks. The warden's bell rings once. The sergeant moves.",
+      "The goblin warden is ringing the alarm, and a hobgoblin soldier has come running. They're between you and the stair.",
     monsters: [
       { defId: 'goblin-warden', count: 1 },
       { defId: 'hobgoblin', count: 1 },
@@ -276,9 +275,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 18,
   },
   {
-    title: 'The Bugbear and His Hound',
+    title: 'The Hungry Pet',
     flavorText:
-      "The bugbear is back, or another of his cousins — and this one keeps something on a length of rusted chain. A ghoul, drooling, eyes mad with the patience of a thing that has been kept hungry on purpose.",
+      "A bugbear walks a ghoul on a rusty chain. He hasn't fed it all week. When he sees you, he lets go.",
     monsters: [
       { defId: 'bugbear', count: 1 },
       { defId: 'ghoul', count: 1 },
@@ -287,17 +286,17 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 28,
   },
   {
-    title: 'The Taskmaster of the Block',
+    title: 'The Taskmaster',
     flavorText:
-      'A gray-dwarf overseer leans on a two-handed maul at the foot of the stair, in no hurry at all. He has run this block thirty years on one principle: there is always another goblin in the dark, and always work to break it on. He whistles down the stair to prove it.',
+      'The gray dwarf who runs the work gangs is waiting by the stair with a maul. When he whistles, goblins come running.',
     monsters: [{ defId: 'duergar-taskmaster', count: 1 }],
     xpReward: 264,
     goldReward: 30,
   },
   {
-    title: 'The Withering Ward',
+    title: 'The Sick Ward',
     flavorText:
-      'A cell wight stands over a famished ghast like a gaoler over a starved dog. One drains the strength from your arm; the other waits for the moment the strength is gone.',
+      'There are two patients left in the prison sick ward. One takes the strength out of you, and the other is starving.',
     monsters: [
       { defId: 'cell-wight', count: 1 },
       { defId: 'famished-ghast', count: 1 },

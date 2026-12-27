@@ -37,7 +37,7 @@ describe('CharacterCreationScreen — selection', () => {
 
   it('names only the next hero to unlock and leaves the rest as shapes', () => {
     render(<CharacterCreationScreen />);
-    expect(screen.getByText(/barbarian joins after your first purchase/i)).toBeInTheDocument();
+    expect(screen.getByText(/barbarian joins after spending 200 more renown/i)).toBeInTheDocument();
     expect(screen.getAllByRole('img', { name: 'Locked hero' })).toHaveLength(5);
   });
 

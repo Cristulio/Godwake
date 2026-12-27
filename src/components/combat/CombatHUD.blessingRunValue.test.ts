@@ -31,26 +31,26 @@ describe('resolveBlessingRunValue — computed per-run totals for the HUD', () =
     const c = fighter(1, ['vertigo', 'touched-beyond']);
     expect(baneQuirkCount(c)).toBe(2);
     const label = resolveBlessingRunValue({ tempHpPerBaneQuirk: 2 }, c);
-    expect(label).toBe('+4 temp HP (2 soul-marks)');
+    expect(label).toBe('+4 temporary HP (2 soul marks)');
   });
 
   it('singularizes the soul-mark count at one bane', () => {
     const c = fighter(1, ['vertigo']);
     const label = resolveBlessingRunValue({ tempHpPerBaneQuirk: 2 }, c);
-    expect(label).toBe('+2 temp HP (1 soul-mark)');
+    expect(label).toBe('+2 temporary HP (1 soul mark)');
   });
 
   it('resolves temp HP that scales with delve level', () => {
     const c = fighter(7);
     expect(resolveBlessingRunValue({ tempHpPerDelveLevel: 2 }, c)).toBe(
-      '+14 temp HP (level 7)',
+      '+14 temporary HP (level 7)',
     );
   });
 
   it('resolves AC that scales with soul-marks', () => {
     const c = fighter(1, ['vertigo', 'touched-beyond']);
     expect(resolveBlessingRunValue({ acBonusPerBaneQuirk: 1 }, c)).toBe(
-      '+2 AC (2 soul-marks)',
+      '+2 AC (2 soul marks)',
     );
   });
 

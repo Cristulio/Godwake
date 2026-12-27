@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect } from 'vitest';
 import { buildPlayerCharacter, presetCreationInput } from '../character/defaultCharacter';
 import { getClass } from '../../content/classes';
@@ -388,7 +389,7 @@ describe('Paladin — Oath of Vengeance (Vow of Enmity)', () => {
     const killed = applyDamage(init.state, mid.id, 10_000, init.character);
     expect(monstersOf(killed.state).find((m) => m.id === mid.id)!.instance.hp.current).toBe(0);
     expect(killed.state.vowedTargetId).toBe(big.id);
-    expect(killed.state.log.some((e) => /vow leaps|salta/i.test(e.text))).toBe(true);
+    expect(killed.state.log.some((e) => logLine('vowLeaps').test(e.text))).toBe(true);
   });
 
   it('the L3 vow does NOT leap on a kill (no Relentless Avenger before L10)', () => {

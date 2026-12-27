@@ -1,10 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Bugbear — a hulking goblinoid brute Karzok's slavers hired to keep the
- * lower cells. Tuned below RAW CR 1 so it's a bruiser threat in Ch1 without
- * overshadowing the duergar boss.
- */
 export const BUGBEAR: Monster = MonsterSchema.parse({
   id: 'bugbear',
   name: 'Bugbear Brute',
@@ -19,15 +14,13 @@ export const BUGBEAR: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Morningstar',
+      name: 'Spiked Club',
       attackBonus: 5,
       damage: '2d6+3',
       damageType: 'piercing',
       reach: 5,
-      description:
-        'The bugbear brings its spiked club down with both hands. It grunts each time, like splitting wood.',
     },
   ],
   flavorText:
-    'A hulking goblinoid, half again as tall as its goblin cousins, with patchy fur and a leather collar studded in iron. The duergar use them as cell-keepers — too stupid to question the work, too strong to argue with.',
+    "A wall of fur with a spiked club. The duergar put him in charge of the cells because he never asks what's in them.",
 });

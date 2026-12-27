@@ -222,11 +222,8 @@
     "boon": "don",
     "bane": "maldición",
     "odd": "rara",
-    "noQuirks": "Sin rarezas",
-    "soulMarkRate": "Marca del alma: +{pct}% de oro, PX y renombre por cada lacra.",
-    "soulMarkResolved": "Marca del alma: tus {n} {markWord} +{pct}% de oro, PX y renombre.",
-    "markEarns": "marca otorga",
-    "marksEarn": "marcas otorgan"
+    "noQuirks": "Sin rarezas todavía",
+    "soulMarkRate": "Da un {pct}% más de oro, XP y renombre."
   },
   "rarity": {
     "gear": {

@@ -27,33 +27,33 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'The Statue That Was Waiting',
+    title: 'The Statue Moved',
     flavorText:
-      'The carved gallery runs grey and silent, drow figures posed mid-stride along its length like the ornament of a vain house. You pass one too close and feel the stone go warm under your shadow — and the crust sheds in sheets as the petrified ambusher finishes, a hundred years late and entirely unhurried, the lunge Szendra froze it halfway through.',
+      'The hall is full of stone drow, caught in the middle of running. One of them just finished its step.',
     monsters: [{ defId: 'petrified-ambusher', count: 1 }],
     xpReward: 1680,
     goldReward: 128,
   },
   {
-    title: 'A Croak in the Wet Dark',
+    title: 'Up to the Waist',
     flavorText:
-      'The floor slopes down to standing water and the air turns to brine and rot. A kuo-toa deepguard rises out of the shallows with a barbed harpoon already drawn back, croaking a drowned name that means Korvazel and means god and means the same thing to the fish-folk. It casts the net first. It always casts the net first.',
+      'The cave slopes into black water. One of the Drownfolk is standing in it with a net ready for you.',
     monsters: [{ defId: 'kuo-toa-deepguard', count: 1 }],
     xpReward: 1690,
     goldReward: 130,
   },
   {
-    title: 'Two Off Their Pedestals',
+    title: 'One on Each Side',
     flavorText:
-      'Two of the grey figures crack at once, a pace apart, the stone falling off them in the same breath — Szendra sets her ambushers in pairs where the gallery narrows, so that the one you turn from sets its hands on you for the one you turn toward. Neither hurries. Neither has to.',
-    monsters: [{ defId: 'petrified-ambusher', count: 2, displayPrefix: 'Ambusher' }],
+      "Two statues face each other across the corridor. Szendra put them there so you'd only watch one.",
+    monsters: [{ defId: 'petrified-ambusher', count: 2 }],
     xpReward: 1700,
     goldReward: 126,
   },
   {
-    title: 'The Stone and the Net',
+    title: 'Where the Caves Meet',
     flavorText:
-      'A petrified ambusher wakes off the wall while a kuo-toa deepguard wades up from the water behind you — the enclave and the lair meeting here at the seam, stone hands to pin you and a sticky net to foul you, each of them buying the other the half-beat it needs.',
+      "Szendra's statues end here and Korvazel's water begins. Each of them left somebody on guard.",
     monsters: [
       { defId: 'petrified-ambusher', count: 1 },
       { defId: 'kuo-toa-deepguard', count: 1 },
@@ -62,18 +62,18 @@ export const WARMUP_POOL: EncounterEntry[] = [
     goldReward: 132,
   },
   {
-    title: 'A Brace of the Deepguard',
+    title: 'Fishing for You',
     flavorText:
-      'Two kuo-toa deepguards rise together out of the flooded gallery, harpoons crossed, croaking their god-name in ragged unison. They fight the way the fish-folk pray — all at once, past argument, dragging on the lines the moment the barbs set to haul you down to the water where they are sure of you.',
-    monsters: [{ defId: 'kuo-toa-deepguard', count: 2, displayPrefix: 'Deepguard' }],
+      'Two Drownfolk wade in with nets and harpoons. They think Korvazel is a god, and gods like presents.',
+    monsters: [{ defId: 'kuo-toa-deepguard', count: 2 }],
     xpReward: 1710,
     goldReward: 130,
   },
   {
-    title: 'The Gallery Wakes',
+    title: 'Three Statues Wake',
     flavorText:
-      'Three of the grey figures crack along the gallery at once, a slow rolling collapse of stone down the length of the hall as the matron, somewhere ahead, decides you are worth more than one. Three lunges finishing a century late, three pairs of half-stone hands reaching to hold you for the next of them.',
-    monsters: [{ defId: 'petrified-ambusher', count: 3, displayPrefix: 'Ambusher' }],
+      "The stone cracks in three places at once. Szendra knows you're here.",
+    monsters: [{ defId: 'petrified-ambusher', count: 3 }],
     xpReward: 1730,
     goldReward: 124,
   },
@@ -81,25 +81,25 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'Something Small and Charged',
+    title: "Korvazel's Youngest",
     flavorText:
-      'The dark up ahead is crackling faintly, and the crackle has teeth. A blue wyrmling uncoils off a warm ledge, Korvazel\'s own young, the static already arcing blue along its jaws before it strikes — small enough to call young, and lightning enough that the smallness does not help you.',
+      'A young blue dragon sits up on its ledge with sparks between its teeth. Its father told it to wait for you.',
     monsters: [{ defId: 'blue-wyrmling', count: 1 }],
     xpReward: 2220,
     goldReward: 162,
   },
   {
-    title: 'The Light Goes Out',
+    title: 'Lights Out',
     flavorText:
-      'A drow voice speaks one word ahead of you and the gallery drops into a darkness no torch will answer. Out of it comes Szendra\'s handmaiden, war-priestess of the Spider Queen, the venom-scourge wet and writhing in a hand you cannot see — dousing the light so the next lash arrives out of nothing.',
+      "A drow says one word and your torch goes out. She's Szendra's handmaiden, and she sees fine in the dark.",
     monsters: [{ defId: 'sendai-handmaiden', count: 1 }],
     xpReward: 2230,
     goldReward: 166,
   },
   {
-    title: 'The Brood and the Light-Killer',
+    title: 'The Babysitter',
     flavorText:
-      'A blue wyrmling snaps down the gallery while a handmaiden works the dark behind it — the young dragon to keep you turning with its charged jaws, the priestess to put out the light and mend whatever you manage to wound. The lair\'s storm and the enclave\'s faith, hunting the same intruder.',
+      "Szendra's handmaiden is looking after a young dragon. Hurt it and she'll patch it up.",
     monsters: [
       { defId: 'blue-wyrmling', count: 1 },
       { defId: 'sendai-handmaiden', count: 1 },
@@ -108,17 +108,17 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 170,
   },
   {
-    title: 'A Clutch of Wyrmlings',
+    title: 'Feeding Time',
     flavorText:
-      'Two of Korvazel\'s young come down the warm dark together, jaws crackling, too quick and too eager to bother with cunning. They do not coordinate. They do not need to. They are lightning with teeth, twice over, and they have been hungry in the dark a long time.',
-    monsters: [{ defId: 'blue-wyrmling', count: 2, displayPrefix: 'Wyrmling' }],
+      'Two young blue dragons come running down the tunnel. Nobody has fed them today.',
+    monsters: [{ defId: 'blue-wyrmling', count: 2 }],
     xpReward: 2250,
     goldReward: 164,
   },
   {
-    title: 'The Handmaiden and Her Statues',
+    title: 'She Mends Stone',
     flavorText:
-      'A handmaiden holds the gallery with a petrified ambusher already cracking awake at her side, and more grey figures behind her to call on — she douses the light, the stone hands close out of the dark, and the Spider Queen\'s favour knits shut whatever you land on either. Kill the priestess, or the hall keeps refilling around you.',
+      'The handmaiden puts out the light and a statue wakes beside her. Whatever you break, she puts back together.',
     monsters: [
       { defId: 'sendai-handmaiden', count: 1 },
       { defId: 'petrified-ambusher', count: 1 },
@@ -127,9 +127,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 172,
   },
   {
-    title: 'The Wyrmling and the Deepguard',
+    title: 'Net and Lightning',
     flavorText:
-      'A blue wyrmling and a kuo-toa deepguard work the flooded gallery together — the net to foul you in place and the charged jaws to close while you are fouled. The fish-folk croak their god-name as the young dragon strikes, certain they are watching divinity feed.',
+      'One of the Drownfolk throws the net. The young dragon is waiting for you to be in it.',
     monsters: [
       { defId: 'blue-wyrmling', count: 1 },
       { defId: 'kuo-toa-deepguard', count: 1 },
@@ -141,25 +141,25 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'A Tongue of Lightning',
+    title: 'The Guard Dog',
     flavorText:
-      'Something the size of a warhorse fills the middle gallery, scaled blue-black and humming. The stormscale drake lashes before you have the measure of it, a forked tongue snapping out longer than any tongue should, crackling, the current arcing to the nearest steel you carry. There is no cunning in it. There does not need to be.',
+      "A drake as big as a horse was asleep across the passage, humming with lightning. It isn't asleep any more.",
     monsters: [{ defId: 'stormscale-drake', count: 1 }],
     xpReward: 2820,
     goldReward: 198,
   },
   {
-    title: 'A Son of the Brood-Sire',
+    title: "Korvazel's Son",
     flavorText:
-      'A half-dragon reaver stands the heart-gallery like a household guard, broad and blue-scaled, a greataxe edged in cobalt scale-metal already swinging in a measured two-stroke. It carries its father\'s storm in its veins and a drilled soldier\'s discipline in its hands, and it means to be at Korvazel\'s side when he becomes a god.',
+      'A half-dragon with a greataxe guards the inner caves. Korvazel promised him that one day all this would be his.',
     monsters: [{ defId: 'half-dragon-reaver', count: 1 }],
     xpReward: 2840,
     goldReward: 202,
   },
   {
-    title: 'The Reaver and Its Hound',
+    title: 'Out for a Walk',
     flavorText:
-      'A half-dragon reaver works the front of the gallery with a stormscale drake loosed at its flank — the son to fix you in a soldier\'s cadence, the drake to lash out of reach while you are busy with the axe. The discipline and the dumb lightning, set against you together.',
+      'A half-dragon comes around the corner with a drake on a chain. He lets go of the chain.',
     monsters: [
       { defId: 'half-dragon-reaver', count: 1 },
       { defId: 'stormscale-drake', count: 1 },
@@ -168,17 +168,17 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 206,
   },
   {
-    title: 'A Pair of Drakes',
+    title: "Don't Run",
     flavorText:
-      'Two stormscale drakes prowl the gallery, big and dim and humming with charge, and the moment they catch your scent they answer with a paired thunderclap roar that scatters the nerve. They will chase a fleeing thing to exhaustion out of pure instinct. The only way past them is through.',
-    monsters: [{ defId: 'stormscale-drake', count: 2, displayPrefix: 'Drake' }],
+      'Two drakes have caught your scent. They chase anything that runs, so stay where you are.',
+    monsters: [{ defId: 'stormscale-drake', count: 2 }],
     xpReward: 2860,
     goldReward: 200,
   },
   {
-    title: 'The Reaver and the Wyrmling',
+    title: 'Big Brother',
     flavorText:
-      'A half-dragon reaver holds the gallery with one of its father\'s wyrmlings darting at its side — the measured greataxe to break your guard and the charged young jaws to dart in through the break. The brood guards its lord the way a household guards its lord, in ranks, by blood.',
+      "A half-dragon is teaching his little brother, a young blue dragon, to hunt. You're the lesson.",
     monsters: [
       { defId: 'half-dragon-reaver', count: 1 },
       { defId: 'blue-wyrmling', count: 1 },
@@ -187,9 +187,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 204,
   },
   {
-    title: 'The Drake and the Light-Killer',
+    title: 'Lightning in the Dark',
     flavorText:
-      'A stormscale drake lashes out of reach while a handmaiden douses the gallery to a darkness it does not need eyes to fight in — the storm and the enclave folding around you at once, the current arcing from a place you cannot see while the priestess mends the drake from the dark. Find the killer you cannot see, or be lashed blind.',
+      "Szendra's handmaiden puts out the light. The drake doesn't need it, and she heals whatever you manage to hit.",
     monsters: [
       { defId: 'stormscale-drake', count: 1 },
       { defId: 'sendai-handmaiden', count: 1 },
@@ -198,10 +198,10 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 208,
   },
   {
-    title: 'Two Reavers',
+    title: 'Both His Sons',
     flavorText:
-      'Two half-dragon reavers take the heart-gallery together, greataxes coming in the same disciplined cadence from two sides, the storm in their veins riding down both edges. They are Korvazel\'s sons and they fight like it — no wasted motion, no fear, and no intention of letting you reach their father.',
-    monsters: [{ defId: 'half-dragon-reaver', count: 2, displayPrefix: 'Reaver' }],
+      'Two half-dragons cross their axes in front of a tunnel. Behind them you can hear their father breathing.',
+    monsters: [{ defId: 'half-dragon-reaver', count: 2 }],
     xpReward: 2880,
     goldReward: 204,
   },
@@ -209,17 +209,17 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: 'The Matron on Her Throne of Kin',
+    title: 'Your Sister Szendra',
     flavorText:
-      'The galleries open onto a great seat carved from petrified drow, and on it sits Szendra — one of the last of the Five, a Slainkin matron who has ruled by patience where her siblings ruled by force. She does not rise at once. She watches you cross the floor with the certainty of a woman whose whole stronghold is one held ambush, and when she lifts a ringed hand the nearest of her statues begins to crack.',
+      "Your sister sits on a throne made of her own people. She can freeze you where you stand, and she's had practice.",
     monsters: [{ defId: 'sendai', count: 1 }],
     xpReward: 3780,
     goldReward: 258,
   },
   {
-    title: 'Szendra and Her First Waking',
+    title: "Szendra's Favorite",
     flavorText:
-      'Szendra already has one of her stone-set kin cracking awake at the foot of the throne, the first of however many she decides you are worth. The venom-mace comes in its cold two-stroke while the petrified ambusher steps down off its pedestal to take you from the side. Two clocks, and the one you cannot stop by breaking the matron.',
+      "Szendra has a favorite statue, and she's already woken it. It used to be her daughter.",
     monsters: [
       { defId: 'sendai', count: 1 },
       { defId: 'petrified-ambusher', count: 1 },
@@ -228,9 +228,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 264,
   },
   {
-    title: 'Szendra and Her Handmaiden',
+    title: 'The Last Believer',
     flavorText:
-      'Szendra keeps her throne while a handmaiden works the dark around it, dousing the light so the matron\'s mace falls out of a blackness you cannot read, and calling the Spider Queen\'s favour down on the matron each time you draw blood. Fell the priestess and fight Szendra in the light, or fight them both in the dark and lose her in it.',
+      'One priestess still believes in Szendra. She puts out the light and keeps healing her in the dark.',
     monsters: [
       { defId: 'sendai', count: 1 },
       { defId: 'sendai-handmaiden', count: 1 },
@@ -239,9 +239,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 270,
   },
   {
-    title: 'Szendra and the Reaver',
+    title: 'A Loan from Korvazel',
     flavorText:
-      'The seam between the two strongholds runs right up to the throne: a half-dragon reaver out of Korvazel\'s brood stands the floor for Szendra, greataxe in its disciplined cadence, while the matron holds you with a word and wakes the stone behind you. The enclave\'s patience and the lair\'s storm, refilling the room faster than you can empty it.',
+      'Korvazel lent his sister one of his sons. Szendra holds you still and the half-dragon does the rest.',
     monsters: [
       { defId: 'sendai', count: 1 },
       { defId: 'half-dragon-reaver', count: 1 },
@@ -250,9 +250,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 274,
   },
   {
-    title: 'The Matron in the Dark',
+    title: "Szendra Isn't Home",
     flavorText:
-      'A handmaiden floods the throne-hall with conjured darkness while a stormscale drake lashes blind through it and Szendra works the centre, untroubled, fighting in a blackness her kind were born to see through. You cannot find the matron, you cannot answer the drake, and the priestess mends them both from somewhere in the dark.',
+      "Szendra's throne is empty. She left her handmaiden to receive you, and the handmaiden brought a drake.",
     monsters: [
       { defId: 'sendai-handmaiden', count: 1 },
       { defId: 'stormscale-drake', count: 1 },
@@ -261,12 +261,12 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 266,
   },
   {
-    title: 'Szendra and the Deep-Faithful',
+    title: 'Nets at the Throne',
     flavorText:
-      'Two kuo-toa deepguards have dragged themselves up from the flooded roads to keep the matron\'s floor, croaking their god-name even here, while Szendra holds her throne and wakes the gallery. The nets foul you, the stone closes, and the matron takes her time, certain the rock will have you long before her own hand needs to.',
+      'Two Drownfolk stand guard for Szendra. They throw the nets, and she takes her time.',
     monsters: [
       { defId: 'sendai', count: 1 },
-      { defId: 'kuo-toa-deepguard', count: 2, displayPrefix: 'Deepguard' },
+      { defId: 'kuo-toa-deepguard', count: 2 },
     ],
     xpReward: 3920,
     goldReward: 276,
@@ -297,38 +297,38 @@ export const CHAPTER13_FLAVOR = {
   title: 'The Last of the Five',
   shrines: [
     {
-      title: 'The Seam of Held Kin',
+      title: 'The Forgotten Statues',
       flavorText:
-        "A side-gallery where Szendra's petrified dead lie thickest, packed shoulder to shoulder and never woken — drow she froze and forgot, a whole century of them standing patient in the dark. The divine essence in the slain of the Five gathers in still places like this one, and here it is thick enough to lean into. Stand a moment among the unmoving and let the cold weight of what flows to the survivor settle into you. It is not comfort. It is a claim, being staked early.",
+        'Szendra turned these people to stone and never came back for them. Leave them a light, and somebody may answer.',
     },
     {
-      title: 'Where the Storm Burned Through',
+      title: 'Glass Lightning',
       flavorText:
-        "A scorched hollow off the deep road where one of Korvazel's breaths once struck the wall and never stopped — the rock fused to black glass, the sand at its foot melted to lightning-trees that branch up the stone and crackle faintly still. The half-dragon's storm is the half-dragon's blood, and a little of it lingers here, loose and ownerless. Set your hand to the warm glass. Something of the wyrm's own charge runs into you, and for a while the lightning ahead will know you as kin.",
+        "Korvazel's breath hit this wall years ago and turned it to glass. Touch it: his blood is yours, and it knows you.",
     },
   ] as ChapterRoomFlavor[],
   rests: [
     {
-      title: 'A Drow Watch-Niche',
+      title: 'An Old Guard Post',
       flavorText:
-        "A carved recess off the gallery where Szendra's living sentries once kept watch on the road in — a stone bench, a slit to the dark, a cold-lamp long burned out. The matron pulled her breathing guards back toward the throne an age ago and trusted the statues to the rest, so no one watches this niche now but the dead, and the dead do not report. Sit out of the gallery's line a while. The held ambush cannot spring on what it cannot see.",
+        "Szendra's living guards used to sit here. She trusts the statues more these days, so the bench is free.",
     },
     {
-      title: 'The Lair\'s Warm Lee',
+      title: 'Above the Dragon',
       flavorText:
-        "A pocket of the deep caverns the brood does not bother — too small for a drake to turn in, too far from the warm nests for a wyrmling to wander, the rock holding a low steady heat off Korvazel's own body somewhere below. The storm-charge that hums everywhere else in the lair goes quiet here, and the only sound is the great slow breathing of the thing you have come to kill, far down and not yet awake to you. Rest in the warm dark. It will not last.",
+        "The rock is warm here because Korvazel sleeps underneath. For now, he's still asleep.",
     },
   ] as ChapterRoomFlavor[],
   shop: {
-    title: 'A Hoarder Among the Brood',
+    title: 'The Small Hoard',
     flavorText:
-      "Not every thing in Korvazel's lair worships him. In a side-cavern hung with stolen lamplight something keeps a hoard the way dragons are said to — a hunched, scaled, half-bred thing, too small to be a reaver and too clever to be a drake, that has spent the long years of the breeding pulling the good steel and the forgotten charms off everything the brood killed and never claimed. It does not love its sire. It loves the count of its pile, and it will trade from it for coin, because coin is one more kind of shining thing to keep.",
+      "One of Korvazel's children is too small to fight and too smart to try. He sells what the others leave lying around.",
   } as ChapterRoomFlavor,
   bossDefId: 'abazigal',
   boss: {
-    title: 'The Wyrm at the Bottom of the Dark',
+    title: 'Your Brother, the Dragon',
     flavorText:
-      "The caverns end in a vault that breathes. Coiled across the whole floor of it, scaled cobalt and crackling, is the last and the strongest of the Five — Korvazel, who claimed dragon blood and proved it by taking the half-dragon form and never once setting it down, until the man was gone and only the great storm-blooded wyrm remained. He is immune to the lightning that is the whole of his blood, and he means to be immune to death the same way: he knows, as you do, that the essence of the slain Five flows to the survivor, and he intends to be the one left standing. \"So,\" he says, and the word is thunder in the close rock, \"the runt of the Slain God's litter comes down to be a stepping-stone. Come closer, little kin. I have room in me for one more god.\"",
+      'Korvazel was a man once. Now he lifts a head the size of a cart. "So the family finally comes to visit. Come closer, I\'m hungry."',
     xpReward: 5400,
     goldReward: 720,
   },
@@ -343,14 +343,14 @@ export const CHAPTER13_FLAVOR = {
 export const CHAPTER13_BOSS_INTEL = {
   bossDefId: 'abazigal',
   chapter: 13,
-  roomTitle: 'A Hoard-Thief\'s Scratched Tally',
+  roomTitle: "The Thief's Notes",
   roomFlavor:
-    "A niche off the deep road where some small scaled scavenger keeps its count, and among the coin and the stolen lamps it has scratched a tally into the wall — every thing of the brood it has watched go down the dark and not come back up, ranked by how long the screaming lasted. At the bottom, under a gouge meant for the sire himself, three lines pressed deep enough to crack the rock: he breathes the storm in a line, so do not stand in the line; he hits thrice for every once you do; and when you have hurt him enough that he forgets to be a dragon, that is when he is most a god — do not believe the fight is won because the wyrm is bleeding.",
+    "A thief who lived off Korvazel's leftovers kept notes on this wall. Every line is somebody who died down there, and how.",
   weakSpotResolution:
-    "You read the thief's tally the way it was meant to be read. Korvazel leads with the bite-and-claws over the reach of any blade you carry, and the breath comes after, telegraphed by the light kindling under his scales. Knowing the order, you set your opening for the half-beat before his chest swells, while he still expects you to close.",
+    "He always starts with a roar, to frighten whoever walks in. You know it's coming, and you know when to move.",
   battlePlanResolution:
-    "You read the whole tally and map the wyrm off it: the reach-bite first, then the storm loosed in a single line you can step out of if you watch for the kindling, the threefold flurry that overwhelms rather than trades, and the moment past half when he sheds the dragon's patience and the god in his blood fights hardest. You walk into the breathing vault with your line of retreat already chosen and your first strike set for the gap before the storm.",
+    'He roars first and it frightens you (Wisdom save). When his chest lights up, his lightning lands on the next turn, and nothing he does hurts more. Below half health he hits for 2 more and loses 2 AC. Lightning does nothing to him.',
   walkPastResolution:
-    "You leave the thief to its count and step past the tally without slowing. Far down in the dark the great slow breathing changes, just slightly, as something that thinks itself a god notes the bold coming on its own terms. The essence of the Five rewards the unflinching — what Korvazel sheds will weigh a touch heavier when the wyrm at the bottom of the dark finally stops breathing.",
+    "You leave the notes alone. Beat him with no help and he'll drop 10% more gold.",
   coinCost: 5 * 13 * 13 + 20 * 13,
 } as const;
