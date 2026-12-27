@@ -34,6 +34,11 @@ describe('ItemLines', () => {
     });
   });
 
+  it('adds the AC of the +N and of an affix into one line', () => {
+    expect(show(rolled('shield', ['warded', 'stalwart'], 1), hero('fighter')).lines).toEqual(['+2 AC', '+2 AC at half HP or less']);
+    expect(show(rolled('shield', ['warded']), hero('fighter')).lines).toEqual(['+1 AC']);
+  });
+
   it('dims what the hero cannot use and says why once', () => {
     const wizard = show(rolled('iron-ring', ['savage', 'leeching', 'warding']), hero('wizard'));
     expect(wizard.dimmed).toEqual(['+1 weapon damage', 'Heal 3% of your weapon damage']);

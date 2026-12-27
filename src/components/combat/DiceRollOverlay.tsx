@@ -70,7 +70,7 @@ export function DiceRollOverlay({ rolls, onSettle, onDismiss }: DiceRollOverlayP
         {rolls.map((r) => {
           const v = verdict(r);
           return (
-            <div key={r.id} className="flex flex-col items-center">
+            <div key={r.id} className={`dice-roll ${rolls.length === 1 ? 'dice-roll-single' : ''}`}>
               <D20Die natural={settled ? r.natural : tumble} spinning={!settled} glow={settled && r.crit} dim={settled && !r.hit && !r.graze} />
               <div className="h-14 text-center">
                 {settled && (

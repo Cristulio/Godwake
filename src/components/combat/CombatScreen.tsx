@@ -348,17 +348,6 @@ export function CombatScreen({
     // Don't auto-end mid-spell-pick — the player may have a cantrip queued
     // even after a slot-spell. The Spells modal flow short-circuits this.
     if (pickingSpell || castingSpellId) return;
-    // The first-combat coach's informational 'abilities' step must NOT strand a
-    // player who has nothing left to do — e.g. a mage that has spent its one
-    // action. Finish the coach (marks it seen, clears the step) so it stops
-    // holding the turn, then let the next pass auto-end rather than waiting on a
-    // manual "Got it". (The coach only reaches this point on 'abilities' — an
-    // unused action returns above via hasRemainingTurnPlay.)
-    if (coachActive && coachStep === 'abilities') {
-      finishCoach();
-      return;
-    }
-
     setAutoEndNotice(true);
     const t = setTimeout(() => {
       setAutoEndNotice(false);
@@ -399,10 +388,6 @@ export function CombatScreen({
     // open picker.
     pickingSpell,
     castingSpellId,
-    // Re-run when the coach reaches/leaves its informational step so the hold
-    // above engages and releases.
-    coachActive,
-    coachStep,
   ]);
 
   // If AUTO is engaged while a manual enemy-target pick is still open (player
@@ -927,9 +912,10 @@ export function CombatScreen({
         </Modal>
       )}
 
-      {/* First-combat coach (one-time, brand-new soul). The attack step waits
-          for the player's turn so it never spotlights a disabled control while
-          the enemy is acting. Held behind any blocking dialogue (lore beat /
+      {/* First-combat coach (one-time, brand-new soul). It waits for a turn with
+          something left to spend, so it never lights a dead control or holds up
+          a finished turn: a swing that ends the turn leaves the class moves for
+          the next one. Held behind any blocking dialogue (lore beat /
           taunt) so the coach never co-renders with one — the real sequencing
           (DelveScreen holds the fight behind a dialogue) means combat usually
           isn't even built yet, but this is the backstop. */}
@@ -938,7 +924,10 @@ export function CombatScreen({
         !isResolved &&
         !blockingModalOpen &&
         !pickingSpell &&
-        (coachStep !== 'attack' || isPlayerTurn(state)) && (
+        !autoBattle &&
+        !overlayActive &&
+        isPlayerTurn(state) &&
+        hasRemainingTurnPlay(character, state) && (
           <CombatCoach
             step={coachStep}
             castFirst={castFirst}
