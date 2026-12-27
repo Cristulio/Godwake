@@ -1979,7 +1979,7 @@ button.hero-tile:hover, button.hero-tile:focus-visible { border-color: var(--col
   .death > .scene { bottom: 42%; }
   .corner { position: absolute; }
   .pack-cols { grid-template-columns: 1fr; }
-  .pack-col:has(> [data-slot]) { display: grid; grid-template-columns: 1fr 1fr; }
+  .pack-col:has(> [data-slot]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pack-col:has(> [data-slot]) > :not(:has(> .card-off)) { grid-column: 1 / -1; }
   .heroes { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .hero-tile { height: 132px; }

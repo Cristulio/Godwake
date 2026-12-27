@@ -66,6 +66,7 @@ import { useBlockingModalOpen } from '../ui/useInputBlock';
 import { CombatCoach, combatIntroEligible, type CoachStep } from './CombatCoach';
 import { useMetaStore } from '../../stores/metaStore';
 import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
+import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
 
 interface CombatScreenProps {
@@ -391,14 +392,16 @@ export function CombatScreen({
   ]);
 
   // If AUTO is engaged while a manual enemy-target pick is still open (player
-  // tapped Attack, then flipped AUTO), cancel the pick so the AUTO loop — which
-  // bails on an open target picker — takes over and chooses its own target,
-  // instead of stranding the turn in "choose your target".
+  // tapped Attack or chose a spell, then flipped AUTO), cancel the pick so the
+  // AUTO loop, which waits on an open pick, takes over and chooses its own.
   useEffect(() => {
     if (!autoBattle) return;
     if (selectingTarget) setSelectingTarget(false);
     if (markingTarget) setMarkingTarget(false);
-  }, [autoBattle, selectingTarget, markingTarget]);
+    if (castingSpellId) setCastingSpellId(null);
+  }, [autoBattle, selectingTarget, markingTarget, castingSpellId]);
+
+  useEscape(cancelTargeting, selectingTarget);
 
   // Auto-Battle: when on, the shared action policy plays the player's turn one
   // timed step at a time (paced by the speed multiplier so 2× + AUTO fast-
@@ -476,6 +479,8 @@ export function CombatScreen({
   ]);
 
   function handleAttackClick() {
+    setCastingSpellId(null);
+    setMarkingTarget(false);
     const aliveMonsters = state.combatants.filter(
       (c) => c.kind === 'monster' && c.instance.hp.current > 0,
     );
@@ -498,17 +503,13 @@ export function CombatScreen({
     }
   }
 
+  function handleTargetPicked(targetId: string) {
+    if (castingSpellId) doCastSpell(castingSpellId, targetId);
+    else if (markingTarget) doHuntersMark(targetId);
+    else doAttack(targetId);
+  }
+
   function doAttack(targetId: string) {
-    // If we're mid-spell selection, route to spell cast instead.
-    if (castingSpellId) {
-      doCastSpell(castingSpellId, targetId);
-      return;
-    }
-    // If we're picking a Hunter's Mark target, brand instead of swing.
-    if (markingTarget) {
-      doHuntersMark(targetId);
-      return;
-    }
     const roller = getActiveRoller();
     // The shared dispatch pick (same read as the bot's actionPolicy): a
     // transformed body — dragon form OR a wild-shaped druid — strikes with its
@@ -536,6 +537,7 @@ export function CombatScreen({
     );
     if (spell.target === 'single' && aliveMonsters.length > 1) {
       // Need a target pick.
+      setMarkingTarget(false);
       setCastingSpellId(spellId);
       setSelectingTarget(true);
       return;
@@ -550,8 +552,7 @@ export function CombatScreen({
   function doCastSpell(spellId: string, targetId?: string) {
     const roller = getActiveRoller();
     const result = struck(state, () => castSpell({ roller, character, state, spellId, targetId }));
-    setCastingSpellId(null);
-    setSelectingTarget(false);
+    cancelTargeting();
     setCharacter(result.character);
     if (result.cast) setCombat(result.state);
     // Coach: the Wizard's first lesson is to cast — once a spell lands, it's done.
@@ -569,6 +570,7 @@ export function CombatScreen({
   }
 
   function handleEndTurn() {
+    cancelTargeting();
     const result = endTurn(state, character);
     setCharacter(result.character);
     setCombat(result.state);
@@ -582,6 +584,7 @@ export function CombatScreen({
     setSelectingTarget(false);
     setMarkingTarget(false);
     setCastingSpellId(null);
+    if (coachStep === 'target') setCoachStep('attack');
   }
 
   function handleSecondWind() {
@@ -693,6 +696,7 @@ export function CombatScreen({
     if (aliveMonsters.length === 1) {
       doHuntersMark(aliveMonsters[0].id);
     } else {
+      setCastingSpellId(null);
       setMarkingTarget(true);
       setSelectingTarget(true);
     }
@@ -762,7 +766,7 @@ export function CombatScreen({
               width={field}
               scale={bfScale}
               selectingTarget={selectingTarget && !rolling}
-              onSelectTarget={(id) => doAttack(id)}
+              onSelectTarget={handleTargetPicked}
             />
           </div>
 

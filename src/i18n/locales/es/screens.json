@@ -37,7 +37,7 @@
     "enemyDamage": "Los enemigos pegan {pct}% más fuerte",
     "bossHp": "Los jefes suman otro {pct}% de PG",
     "lessGold": "{pct}% menos de oro",
-    "heading": "Nueva Partida+",
+    "heading": "Nueva partida+",
     "intro": "Mataste a Velnaris. Ahora el camino sigue más allá, hasta el Trono, y tú eliges qué tan duro pega.",
     "label": "Ascensión {n}",
     "noModifiers": "Los enemigos de siempre.",
