@@ -479,7 +479,7 @@
     "attack": "Press Attack.",
     "castFirst": "Open your spells and cast Burning Hands. It hits both of them.",
     "target": "Now pick who gets it.",
-    "abilities": "Your class has moves of its own. They live here, and pointing at one tells you what it does.",
+    "abilities": "Your class has moves of its own, and they live here. Point at one to see what it does. On a phone, hold it.",
     "gotIt": "Got it",
     "skip": "Skip the tutorial",
     "tutorialLabel": "Combat tutorial"
