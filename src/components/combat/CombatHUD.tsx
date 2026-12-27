@@ -216,7 +216,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
   const { hp } = character;
   return (
     <div className="combat-hud" aria-label={t('combat.hud.label')}>
-      <div className="flex items-center gap-3 basis-full">
+      <div className="flex items-center gap-3 w-full">
         <div className="hud-face">
           <PlayerPortrait classId={classId} face className="w-full h-full" />
         </div>
@@ -342,16 +342,31 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         </Row>
       )}
 
-      {casts &&
-        slotLevels.map((lvl) => {
-          const left = resources.spellSlots?.[lvl] ?? 0;
-          const max = slotsMax[lvl] ?? 0;
-          return (
-            <Row key={lvl} icon="spells" name={t('combat.hud.slot', { lvl })} note={t('combat.hud.slotAvailable', { lvl, n: left, max })}>
-              <SlotPips left={left} max={max} />
-            </Row>
-          );
-        })}
+      {casts && slotLevels.length > 0 && (
+        <div className="hud-slots">
+          <Icon name="spells" />
+          {slotLevels.map((lvl) => {
+            const left = resources.spellSlots?.[lvl] ?? 0;
+            const max = slotsMax[lvl] ?? 0;
+            return (
+              <Tip
+                key={lvl}
+                className="hud-slot"
+                label={t('combat.hud.slot', { lvl })}
+                content={
+                  <>
+                    <b className="tip-title">{t('combat.hud.slot', { lvl })}</b>
+                    <span>{t('combat.hud.slotAvailable', { lvl, n: left, max })}</span>
+                  </>
+                }
+              >
+                <span className="hud-label">{lvl}</span>
+                <SlotPips left={left} max={max} />
+              </Tip>
+            );
+          })}
+        </div>
+      )}
       {casts && slotLevels.length > 0 && (
         <Row icon="spellpower" name={t('combat.hud.cast')} note={`${t('combat.hud.spellDcTitle')} ${t('combat.hud.spellAtkTitle')}`}>
           <b>

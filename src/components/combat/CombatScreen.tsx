@@ -845,7 +845,7 @@ export function CombatScreen({
         </div>
       </div>
 
-      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1000) }}>
+      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1240) }}>
         <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={handleToggleShieldAutoFire} />
         <fieldset className="combat-actions" disabled={rolling || isResolved}>
           <ActionBar

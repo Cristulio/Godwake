@@ -108,7 +108,7 @@ describe('CombatHUD', () => {
   it('Wizard L1 shows two L1 slot dots and ATK/DC', () => {
     const w = makeChar('wizard');
     render(<CombatHUD character={w} state={emptyState()} />);
-    expect(row('Level 1').querySelectorAll('.hud-pip')).toHaveLength(2);
+    expect(screen.getByRole('note', { name: 'Level 1' }).querySelectorAll('.hud-pip')).toHaveLength(2);
     expect(row('Spells')).toHaveTextContent(/DC \d+, \+\d+ to hit/);
   });
 
@@ -187,7 +187,7 @@ describe('CombatHUD', () => {
   it('every caster sees spell slots, not only the Wizard', () => {
     for (const classId of ['wizard', 'druid', 'bard'] as const) {
       const { unmount } = render(<CombatHUD character={makeChar(classId)} state={emptyState()} />);
-      expect(row('Level 1').querySelectorAll('.hud-pip-on').length).toBeGreaterThan(0);
+      expect(screen.getByRole('note', { name: 'Level 1' }).querySelectorAll('.hud-pip-on').length).toBeGreaterThan(0);
       unmount();
     }
   });

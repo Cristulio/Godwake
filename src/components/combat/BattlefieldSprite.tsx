@@ -530,7 +530,9 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
                 <Icon name="hunters-mark" />
               </Tip>
             )}
-            {name}
+            {/* The letter that tells twins apart must survive when a phone cuts the name short. */}
+            <span className="cast-name-text">{name.replace(/ [A-Z]$/, '')}</span>
+            {/ [A-Z]$/.test(name) && name.slice(-2)}
             {acVisible && (
               <span className={`cast-ac ${props.plate < 104 ? 'block' : 'ml-1.5'}`}>
                 {t('combat.hud.ac')} {ac}
