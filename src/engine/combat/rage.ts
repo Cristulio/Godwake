@@ -36,8 +36,7 @@ export interface RageContext {
 /**
  * Barbarian Rage. Bonus action: drop into a battle-fury for
  * {@link rageRoundsFor} rounds. Physical damage is halved (monsterAttack); melee hits land for bonus
- * damage (playerAttack). Fury locks out healing — draughts and lifesteal are
- * suppressed (useItem / playerAttack gate on isRaging).
+ * damage (playerAttack). Healing is halved while the fury lasts.
  *
  * From L2 (the `reckless-attack` feature) the fury also fights recklessly:
  * entering Rage flips `recklessActive` on, so every melee swing rolls with
@@ -48,8 +47,7 @@ export interface RageContext {
  * Rationed: entering spends one Rage charge (see `rageChargesRemaining` /
  * `rageChargesMax`), and with none left the barbarian can't rage — the bonus
  * action does nothing. The L20 capstone rages without spending. Charges come
- * back only at a rest, not per fight, so the long 5-round window and no-heal
- * tradeoff ride on a real choice about when to burn one. Re-entry while already
+ * back only at a rest, not per fight, so when to burn one is a real choice. Re-entry while already
  * raging is a no-op so a second bonus action can't double-spend.
  */
 export function useRage(ctx: RageContext): CombatActionResult {
