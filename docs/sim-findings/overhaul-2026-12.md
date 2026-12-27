@@ -6,7 +6,7 @@ A bot is not a player: compare rows, do not read a number as a player's win rate
 
 Investment tiers: **bare** (0 renown), **mid** (350), **full** (1200 and 3 relics), **max**
 (every upgrade and 9 relics). Before: 240 lives per class and tier (8640). After: 200 (7200), on
-`5c091dff`, the game with every branch merged. Margins are 95%.
+`79734145`, the game with every branch merged. Margins are 95%.
 
 ## Result by class
 
@@ -14,21 +14,21 @@ Mean chapter of death / % of lives that clear chapter 14, before → after.
 
 | Class | Bare | Mid | Full | Max |
 |---|---|---|---|---|
-| fighter | 1.6 / 0 → 1.8 / 1 | 3.0 / 1 → 3.6 / 6 | 11.1 / 45 → 11.0 / 52 | 14.0 / 98 → 14.0 / 100 |
-| rogue | 1.6 / 0 → 2.0 / 0 | 3.4 / 0 → 3.3 / 0 | 8.5 / 5 → 9.4 / 14 | 14.0 / 81 → 14.0 / 98 |
-| wizard | 1.6 / 0 → 2.4 / 0 | 2.4 / 0 → 5.0 / 3 | 3.6 / 0 → 7.6 / 6 | 11.8 / 14 → 14.0 / 75 |
-| barbarian | 3.0 / 0 → 2.6 / 1 | 4.5 / 0 → 4.1 / 2 | 10.6 / 10 → 9.4 / 24 | 13.9 / 82 → 14.0 / 96 |
-| ranger | 2.3 / 0 → 2.6 / 0 | 4.0 / 0 → 4.0 / 1 | 9.0 / 5 → 10.3 / 12 | 12.9 / 70 → 14.0 / 93 |
-| druid | 1.8 / 0 → 1.8 / 0 | 3.0 / 0 → 3.6 / 0 | 5.8 / 0 → 8.5 / 1 | 12.6 / 9 → 14.0 / 56 |
-| monk | 2.1 / 0 → 2.5 / 0 | 3.8 / 0 → 4.6 / 0 | 10.3 / 2 → 10.9 / 6 | 14.0 / 41 → 14.0 / 80 |
-| bard | 2.3 / 0 → 2.1 / 0 | 4.0 / 0 → 4.8 / 0 | 6.6 / 0 → 8.7 / 1 | 13.8 / 22 → 13.9 / 44 |
-| paladin | 1.6 / 0 → 2.1 / 0 | 2.6 / 0 → 3.8 / 0 | 8.4 / 1 → 10.4 / 16 | 13.9 / 54 → 14.0 / 80 |
+| fighter | 1.6 / 0 → 1.8 / 0 | 3.0 / 1 → 3.6 / 2 | 11.1 / 45 → 10.9 / 31 | 14.0 / 98 → 14.0 / 98 |
+| rogue | 1.6 / 0 → 1.9 / 0 | 3.4 / 0 → 3.3 / 0 | 8.5 / 5 → 9.6 / 18 | 14.0 / 81 → 14.0 / 96 |
+| wizard | 1.6 / 0 → 2.5 / 0 | 2.4 / 0 → 5.0 / 4 | 3.6 / 0 → 7.9 / 9 | 11.8 / 14 → 14.0 / 90 |
+| barbarian | 3.0 / 0 → 2.6 / 0 | 4.5 / 0 → 4.1 / 3 | 10.6 / 10 → 9.4 / 24 | 13.9 / 82 → 14.0 / 96 |
+| ranger | 2.3 / 0 → 2.6 / 0 | 4.0 / 0 → 4.0 / 1 | 9.0 / 5 → 10.2 / 10 | 12.9 / 70 → 14.0 / 94 |
+| druid | 1.8 / 0 → 2.1 / 0 | 3.0 / 0 → 5.0 / 4 | 5.8 / 0 → 10.3 / 11 | 12.6 / 9 → 14.0 / 78 |
+| monk | 2.1 / 0 → 2.5 / 0 | 3.8 / 0 → 4.6 / 0 | 10.3 / 2 → 11.0 / 7 | 14.0 / 41 → 14.0 / 82 |
+| bard | 2.3 / 0 → 2.1 / 0 | 4.0 / 0 → 5.1 / 3 | 6.6 / 0 → 9.1 / 4 | 13.8 / 22 → 13.9 / 52 |
+| paladin | 1.6 / 0 → 2.1 / 0 | 2.6 / 0 → 3.8 / 0 | 8.4 / 1 → 10.3 / 14 | 13.9 / 54 → 14.0 / 80 |
 
-Best class over worst class, by mean chapter: bare 1.47, mid 1.53, full 1.44, max 1.01. With full
+Best class over worst class, by mean chapter: bare 1.48, mid 1.55, full 1.40, max 1.00. With full
 investment it was about 3 before.
 
-**The gap in clears is still wide.** With full investment the fighter clears 52% and the druid and
-bard 1%. The 1.5 target only holds for how far a class gets, not for how often it finishes.
+Clears with full investment run from 31 ±6 for the fighter to 4 ±2 for the bard (3.8 ±1.8 over 450
+lives). The bard is the only class under 5.
 
 ## Result by chapter
 
@@ -37,29 +37,29 @@ than 20 lives got there, so only the number of lives is shown.
 
 | Chapter | Bare | Mid | Full | Max |
 |---|---|---|---|---|
-| 1 | 46 → 40 | 17 → 13 | 2 → 0 | 0 → 0 |
-| 2 | 82 → 78 | 65 → 58 | 20 → 15 | 1 → 0 |
-| 3 | 24 → 27 | 12 → 10 | 5 → 3 | 0 → 0 |
-| 4 | 7 → 6 | 5 → 4 | 1 → 0 | 0 → 0 |
-| 5 | 22 → 13 | 14 → 10 | 4 → 2 | 0 → 0 |
-| 6 | 28 → 19 | 23 → 16 | 8 → 4 | 0 → 0 |
-| 7 | 17 → 23 | 19 → 17 | 4 → 4 | 0 → 0 |
-| 8 | 43 → 43 | 54 → 27 | 34 → 16 | 3 → 0 |
-| 9 | 5 → 33 | 2 → 17 | 1 → 9 | 1 → 0 |
-| 10 | 16 → 21 | 14 → 15 | 8 → 8 | 0 → 0 |
-| 11 | 38 → 22 | 38 → 37 | 22 → 18 | 6 → 0 |
-| 12 | 15 → 24 | 15 → 26 | 11 → 8 | 2 → 0 |
-| 13 | (17) → (16) | 31 → 21 | 8 → 23 | 2 → 1 |
-| 14 | (13) → (10) | 90 → 55 | 68 → 51 | 39 → 19 |
+| 1 | 46 → 39 | 17 → 13 | 2 → 0 | 0 → 0 |
+| 2 | 82 → 79 | 65 → 58 | 20 → 15 | 1 → 0 |
+| 3 | 24 → 24 | 12 → 10 | 5 → 3 | 0 → 0 |
+| 4 | 7 → 7 | 5 → 4 | 1 → 0 | 0 → 0 |
+| 5 | 22 → 13 | 14 → 9 | 4 → 2 | 0 → 0 |
+| 6 | 28 → 17 | 23 → 15 | 8 → 4 | 0 → 0 |
+| 7 | 17 → 19 | 19 → 16 | 4 → 3 | 0 → 0 |
+| 8 | 43 → 41 | 54 → 22 | 34 → 12 | 3 → 0 |
+| 9 | 5 → 26 | 2 → 18 | 1 → 8 | 1 → 0 |
+| 10 | 16 → 5 | 14 → 11 | 8 → 6 | 0 → 0 |
+| 11 | 38 → 25 | 38 → 28 | 22 → 14 | 6 → 0 |
+| 12 | 15 → 20 | 15 → 19 | 11 → 9 | 2 → 0 |
+| 13 | (17) → 46 | 31 → 34 | 8 → 25 | 2 → 0 |
+| 14 | (13) → (13) | 90 → 57 | 68 → 57 | 39 → 15 |
 
-- Bare souls that finish: 5 of 1800 (0.3%). Before: 1 of 2160.
-- With full investment, chapters 13 (23 ±3) and 14 (51 ±4) are the hardest. At mid, chapter 14 is,
-  but chapter 11 (37 ±7) still kills more than chapter 13 (21 ±9).
+- Bare souls that finish: 3 of 1800 (0.2%). Before: 1 of 2160.
+- With full investment, chapters 13 (25 ±3) and 14 (57 ±4) are the hardest. At mid they also kill
+  more than any other chapter after the second (34 ±8 and 57 ±11).
 - The monsters and the ramp of chapters 1 to 4 did not get new numbers in this pass, apart from the
-  first room and the resistances below. Classes did get stronger, so chapter 2 is easier: 82 → 78
+  first room and the resistances below. Classes did get stronger, so chapter 2 is easier: 82 → 79
   bare, 65 → 58 mid, 20 → 15 full.
-- Chapters 8 (16) and 11 (18) are still small walls between easier chapters at full.
-- At max nobody dies before chapter 11, and chapter 14 fell from 39 to 19.
+- Chapters 8 (12) and 11 (14) are still small walls between easier chapters at full.
+- At max nobody dies before chapter 11, and chapter 14 fell from 39 to 15.
 
 ## Findings
 
@@ -107,14 +107,56 @@ wizard was still last at 6.5 / 2, so Mage Armor went from +3 to +4: 7.7 / 5 (200
 
 ### Some subclasses were a trap
 
-Mean chapter, full tier, before → final game (50 to 100 lives each, about ±1): Abjuration 4.2 → 6.2,
-Evocation 4.6 → 6.6, Tempest 5.4 → 8.0, Valor 5.2 → 10.5, Radiant 7.2 → 9.8. Illusion is still the
-best wizard school by far, at 10.7, and Whispers is now the weakest bard, at 6.0.
+Mean chapter, full tier, before → final game (50 to 100 lives each, about ±1): Abjuration 4.2 → 6.4,
+Evocation 4.6 → 6.4, Tempest 5.4 → 10.7, Valor 5.2 → 9.6, Radiant 7.2 → 9.5. Whispers went from
+6.3 to 7.2: its bonus damage to frightened enemies now starts at level 3 instead of 10. It is still
+the weakest bard.
+
+Illusion is still the best wizard school by far: 11.4, and 26% of its lives finish against 0 to 6%.
+It was left alone. The wizard clears 9% in all and most of it is Illusion, so a cut there would put
+the class under 5% while the other three schools stayed where they are.
 
 ### The fighter won by its third strike
 
-Clears at full: 56% → 42% (300 lives) when the third strike moved from level 11 to 17 and Improved
-Surge from 17 to 11. The early healing below brought it back up to 52%.
+Clears at full, 200 lives each (±7), one piece taken out at a time.
+
+| Nothing | Fourth strike | Second Improved Surge use | Half of Second Wind's level bonus | Brace | Third strike before level 20, and the fourth |
+|---|---|---|---|---|---|
+| 57 | 47 | 50 | 46 | 41 | 31 |
+
+Change: the third strike is now the level 20 capstone and the fourth is gone. Nothing changes before
+level 17. An earlier step had already moved it from 11 to 17.
+
+That same step moved Improved Surge from 17 to 11 in the class page only. The number of uses still
+had level 17 written into it, so fighters from 11 to 16 were promised two uses and got one. Fixed. The
+first final table (52%) was measured with that bug.
+
+### Druids and bards were slow, and Auto-Battle made it worse
+
+In chapters 11 to 14 they won ordinary fights, but in 10 to 17 rounds against the fighter's 6 to 10,
+and lost 9 to 24% of their HP in each one. They reached the boss with
+56 to 76% of their HP, against 80 to 85% for the fighter.
+
+Damage of one action against a late boss, level 17, all spell slots full:
+
+| | Weapon or claws | Cantrip | Level 3 | Level 5 | Level 6 | Level 8 |
+|---|---|---|---|---|---|---|
+| Moon druid | 32 | 23 | 81 | 88 | 63 | 58 |
+| Valor bard | 46 | 18 | 69 | 69 | 115 | 71 |
+
+- Auto-Battle clawed for as long as the druid was a bear, though the game lets a bear cast. It now
+  casts while it has slots: 8.5 / 1 → 10.3 / 9 (mean chapter / clears %, full tier).
+- A Valor bard left bosses with every deep slot unspent. It now spends them on elites and bosses.
+- Level 6, 7 and 8 area spells went from 11d6, 13d6 and 15d6 to 16d6, 18d6 and 22d6, for druids and
+  wizards.
+- Songs grow to 5 and 8 at levels 10 and 15 instead of 4 and 5. With the picks: bard 8.7 / 1 → 10.1 / 9.
+- That put Valor too far ahead at mid, so its temporary HP is now twice the song's power, not three
+  times. This is one number, and both sides were measured with 450 lives:
+
+| Valor temporary HP | Clears at full | Mean chapter at mid | Best over worst class at mid |
+|---|---|---|---|
+| 2 x song power (kept) | 3.8 ±1.8 | 5.2 | 1.6 |
+| 3 x song power | 9.3 ±2.7 | 6.1 | 1.9 |
 
 ### Fighters and paladins died too early
 
@@ -147,8 +189,10 @@ step: 26.5 ±3.3 → 22.6 ±3.2. The direction is right but the margins overlap.
 
 ### Tried and left out
 
-- Marshal at 210 HP and 2d12+5: chapter 8 went from 20 to 16 at full, but it put him level with the
-  chapter 7 boss and his blow under his own elite's. Back to 225 HP and 2d12+8.
+- Marshal at 210 HP and 2d12+5: it put him level with the chapter 7 boss and his blow under his own
+  elite's. He has 215 HP and 2d12+8 instead. On the same 946 lives of the five classes that did not
+  change, 14 fewer died in chapter 8.
+- Auto-Battle spending level 3 to 5 slots in ordinary fights: no difference with any reserve.
 - Rogue's Cunning Action at level 2: chapter 1 deaths went from 60 to 83%.
 - Stagger costing a boss one of its two actions: fighter clears 58 → 53, not enough to matter.
 - Shield Bash at 3 stamina from level 11: fighter 29%, but the barbarian fell from 25 to 11.
