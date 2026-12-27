@@ -40,7 +40,7 @@ export function title(): Track {
   cello.line(36, theme, { vel: 0.68, shift: -12 });
 
   const strings = s.part('strings', { db: -9, wet: 0.5 });
-  const bed = { lo: 'E3', hi: 'C5', voices: 3 } as const;
+  const bed = { lo: 'F3', hi: 'C5', voices: 3 } as const;
   strings.pad(12, s.harmony('Am | E/G# | Em7/G | F#m7b5 | Dm9/F | E7sus4:2 E7:1 | Am | Am/G'), { ...bed, vel: 0.4 });
   strings.pad(20, b, { ...bed, vel: 0.5 });
   strings.pad(36, a2, { ...bed, voices: 4, hi: 'E5', vel: 0.62 });
@@ -61,36 +61,36 @@ export function hub(): Track {
   const song = 'A4:2.5 C5:.5 B4:1 | A4:1.5 G4:.5 F4:2 | E4:2 D4:1.5 -:.5 | E4:1 G#4:2 B4:1 | A4:2.5 -:.5 E5:1 | C5:1.5 A4:.5 G4:2 | F4:1 E4:2 D4:1 | C4:1.5 B3:1.5 -:1 | E5:2.5 D5:.5 C5:1 | C5:1 A4:2 -:1 | F4:1.5 E4:1.5 D4:1 | B3:1 G#4:1.5 -:1.5';
   const theme = 'A4:1.5 C5:.5 B4:1 E5:1 | _:1 D5:1 A4:1.5 -:.5 | F4:1 E4:1 D4:1.5 -:.5 | E4:2 G#4:2';
 
-  const guitar = s.part('guitar', { db: -5, pan: -0.22, fan: 0.12, wet: 0.24 });
+  const guitar = s.part('guitar', { db: -4, pan: -0.22, fan: 0.12, wet: 0.24 });
   const pick = { unit: 0.5, bass: 'E2', lo: 'B2', hi: 'E4', voices: 4, ring: true } as const;
   guitar.figure(0, intro, '0 2 3 4 2 3 1 3', { ...pick, vel: 0.5 });
   guitar.figure(2, a, '0 2 3 1 4 3 2 3', { ...pick, vel: 0.5 });
   guitar.figure(18, c, '0 2 4 3 1 3 2 3', { ...pick, vel: 0.46 });
   guitar.figure(34, a, '0 2 3 1 4 3 2 3', { ...pick, vel: 0.52 });
 
-  const cello = s.part('cello', { db: 1, pan: 0.12, wet: 0.42 });
+  const cello = s.part('cello', { db: 0, pan: 0.12, wet: 0.42 });
   cello.line(2, song, { vel: 0.6 });
   cello.line(14, theme, { vel: 0.66 });
   cello.line(26, 'G3:4 | B3:4 | C4:4 | C4:3 A3:1 | Ab3:4 | G3:4 | A3:4 | E3:2.5 -:1.5', { vel: 0.44 });
   cello.line(34, song, { vel: 0.62, shift: -12 });
   cello.line(46, theme, { vel: 0.68, shift: -12 });
 
-  const piano = s.part('piano', { db: -1, pan: 0.16, wet: 0.36 });
+  const piano = s.part('piano', { db: 0, pan: 0.16, wet: 0.36 });
   piano.line(18, 'E5:2.5 D5:.5 C5:1 | D5:2 B4:1 G4:1 | C5:2.5 B4:.5 A4:1 | G4:3 -:1 | A4:1.5 C5:.5 E5:2 | D5:1 C5:1 G4:2 | F5:1.5 E5:.5 D5:1 A4:1 | C5:2 B4:2', { vel: 0.55 });
   piano.line(38, '-:2 E5:1 C5:1 | A4:2 -:2 | -:4 | -:4 | -:2 A5:1 E5:1 | C5:3 -:1 | -:4 | -:4 | -:2 E5:2 | C5:2 -:2 | -:4 | -:1 B4:1 E5:2', { vel: 0.36 });
 
-  const violin = s.part('violin', { db: -2, pan: 0.28, wet: 0.52 });
+  const violin = s.part('violin', { db: -1, pan: 0.28, wet: 0.52 });
   violin.line(26, 'E5:2.5 D5:.5 C5:1 | G5:2 D5:2 | E5:2 C5:1 G4:1 | A4:1.5 C5:.5 F5:2 | F5:1.5 Eb5:.5 C5:2 | E5:2 D5:1 C5:1 | D5:1 C5:1 A4:2 | B4:2 G#4:1.5 -:.5', { vel: 0.56 });
   violin.line(42, '-:4 | C5:4 | A4:4 | G#4:3 -:1 | C5:2 E5:2 | G5:2 E5:1.5 -:.5 | A4:4 | B4:3 -:1', { vel: 0.46 });
 
   const strings = s.part('strings', { db: -11, wet: 0.45 });
-  strings.pad(10, s.harmony('Am | F^7 | Dm7 | E7 | Am:2 E/G#:2 | Em7/G:2 F^7:2 | Dm7 | E7sus4:2 E7:2'), { lo: 'E3', hi: 'C5', vel: 0.44 });
-  strings.pad(18, c, { lo: 'E3', hi: 'C5', vel: 0.54 });
-  strings.pad(34, a, { lo: 'E3', hi: 'E5', voices: 4, vel: 0.5 });
+  strings.pad(10, s.harmony('Am | F^7 | Dm7 | E7 | Am:2 E/G#:2 | Em7/G:2 F^7:2 | Dm7 | E7sus4:2 E7:2'), { lo: 'F3', hi: 'C5', vel: 0.44 });
+  strings.pad(18, c, { lo: 'F3', hi: 'C5', vel: 0.54 });
+  strings.pad(34, a, { lo: 'F3', hi: 'E5', voices: 4, vel: 0.5 });
   const low = s.part('basses', { db: -11, wet: 0.12 });
   low.bass(18, c, 'r:4', { lo: 'E1', vel: 0.54 });
   low.bass(34, a, 'r:4', { lo: 'E1', vel: 0.5 });
-  s.part('gran', { db: -20, wet: 0.2 }).hits(2, 48, 'o...............', 0.9);
+  s.part('gran', { db: -12, wet: 0.2 }).hits(2, 48, 'o...............', 0.9);
   return s.compile('hub_theme', 50);
 }
 
@@ -109,7 +109,7 @@ export function grove(): Track {
   harp.figure(16, song, '0 2 3 4 3 2 4 3', { ...sweep, vel: 0.5 });
   harp.figure(32, deep, '0 1 2 3 4 3 2 1', { ...sweep, vel: 0.44 });
 
-  const glass = s.part('glass', { db: -3, pan: 0.2, wet: 0.6 });
+  const glass = s.part('glass', { db: 0, pan: 0.2, wet: 0.6 });
   glass.line(4, '-:4 | -:4 | -:2 D#5:2 | E5:4', { vel: 0.42 });
   glass.line(8, 'E5:3 G5:1 | F#5:2 B5:2 | _:2 A5:2 | E5:4 | -:2 E5:2 | B5:4 | A5:2 E5:2 | F#5:2 D#5:2', { vel: 0.56 });
   glass.line(28, '-:4 | -:4 | B5:2 G5:2 | F#5:2 -:2', { vel: 0.4 });
@@ -129,7 +129,7 @@ export function grove(): Track {
   low.bass(8, wide, 'r:4', { lo: 'B0', vel: 0.44 });
   low.bass(16, song, 'r:4', { lo: 'B0', vel: 0.46 });
   low.bass(32, deep, 'r:4', { lo: 'B0', vel: 0.5 });
-  s.part('gran', { db: -19, wet: 0.25 }).hits(0, 40, 'o...............');
+  s.part('gran', { db: -12, wet: 0.25 }).hits(0, 40, 'o...............');
   return s.compile('grove_theme', 40);
 }
 
@@ -141,7 +141,7 @@ export function library(): Track {
   const end = s.harmony('G^7 | D/F# | Em9 | F#7sus4:3 F#7:3');
   const theme = 'B4:3 D5:1 C#5:2 | F#5:4 E5:2 | B4:5 -:1 | -:2 D5:2 A4:2 | G4:3 F#4:1 B4:2 | D5:4 C#5:2 | E5:2 C#5:2 G4:2 | F#4:3 A#4:3';
 
-  const box = s.part('box', { db: -9, pan: 0.18, fan: 0.2, wet: 0.45 });
+  const box = s.part('box', { db: -6, pan: 0.18, fan: 0.2, wet: 0.45 });
   const tines = { unit: 1, lo: 'F#5', hi: 'D7', voices: 3 } as const;
   box.figure(0, a, '0 1 2 1 2 1', { ...tines, vel: 0.42 });
   box.figure(8, a, '2 1 0 2 1 0', { ...tines, vel: 0.4 });
@@ -181,7 +181,7 @@ export function shop(): Track {
   const b = s.harmony('Bb^7 | F/A | Gm7 | Dm/F | Eb^7 | Bb/D | Cm7 | F7sus4:2 F7:1 | Bb | D7/A | Gm | Gm/F | Eb^7 | Cm6 | D7sus4 | D7');
   const a2 = s.harmony('Gm | D7/F# | Dm7/F | Eb^7 | Cm7 | Gm/Bb | Am7b5 | D7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm | D7');
 
-  const pizz = s.part('pizz', { db: -5, pan: -0.1, wet: 0.24 });
+  const pizz = s.part('pizz', { db: -1, pan: -0.1, wet: 0.24 });
   const guitar = s.part('guitar', { db: -9, pan: -0.28, wet: 0.24 });
   const chop = { unit: 1, lo: 'G3', hi: 'D5', voices: 3, ring: 0.7 } as const;
   for (const [bar, h] of [[0, vamp], [4, a], [20, b], [36, a2]] as const) {
@@ -189,7 +189,7 @@ export function shop(): Track {
     guitar.figure(bar, h, '. 0+1+2 0+1+2', { ...chop, vel: 0.44 });
   }
 
-  const reed = s.part('reed', { db: -1, pan: 0.12, wet: 0.3 });
+  const reed = s.part('reed', { db: -2, pan: 0.12, wet: 0.3 });
   reed.line(4, 'D5:2 Bb4:1 | A4:2 G4:1 | -:1 G4:1 Bb4:1 | A4:2 F#4:1 | G4:2 Bb4:1 | D5:1 C5:1 A4:1 | Bb4:1 A4:1 F#4:1 | G4:2 -:1 | Eb5:2 C5:1 | A4:2 C5:1 | D5:2 Bb4:1 | G4:2 Bb4:1 | C5:2 A4:1 | F#4:2 A4:1 | Bb4:1 A4:1 G4:1 | A4:2 -:1', { vel: 0.6 });
   reed.pad(36, a2, { lo: 'G3', hi: 'D5', vel: 0.28 });
   const cello = s.part('cello', { db: -1, pan: 0.02, wet: 0.34 });
@@ -210,10 +210,10 @@ export function event(): Track {
   const a = s.harmony('Asus2 | Asus2 | F^7#11/A | F^7#11/A | Em7/A | Bb^7/A | Dm9/A | E7sus4');
   const b = s.harmony('Dm9 | Bb^7 | Am/C | F^7#11 | Dm/F | Bm7b5 | E7sus4 | E7b9');
 
-  const glass = s.part('glass', { db: -2, pan: 0.16, wet: 0.6 });
+  const glass = s.part('glass', { db: 1, pan: 0.16, wet: 0.6 });
   glass.line(0, 'A4:3 C5:1 | B4:2 E5:2 | _:4 | -:4 | -:4 | -:4 | -:2 E5:2 | D5:4', { vel: 0.5 });
   glass.line(16, 'A5:3 C6:1 | B5:2 E5:2 | _:4 | -:4 | B4:4 | -:4 | A4:4 | -:4', { vel: 0.42 });
-  const piano = s.part('piano', { db: -2, pan: -0.14, fan: 0.12, wet: 0.45 });
+  const piano = s.part('piano', { db: -1, pan: -0.14, fan: 0.12, wet: 0.45 });
   piano.figure(0, a, '0 . 2 . . 3 . .', { unit: 0.5, bass: 'A1', lo: 'A2', hi: 'E4', voices: 3, ring: true, vel: 0.42 });
   piano.figure(8, b, '0 . 1 . 3 . 2 .', { unit: 0.5, bass: 'A1', lo: 'A2', hi: 'E4', voices: 3, ring: true, vel: 0.46 });
   piano.figure(16, a, '0 . . . 3 . . 2', { unit: 0.5, bass: 'A1', lo: 'A2', hi: 'E4', voices: 3, ring: true, vel: 0.38 });
@@ -230,6 +230,6 @@ export function event(): Track {
   low.bass(0, a, 'r:4', { lo: 'E1', vel: 0.42 });
   low.bass(8, b, 'r:4', { lo: 'E1', vel: 0.5 });
   low.bass(16, a, 'r:4', { lo: 'E1', vel: 0.42 });
-  s.part('bell', { db: -14, pan: -0.3, wet: 0.7 }).line(7, 'E4:4', { vel: 0.4 }).line(15, 'E4:4', { vel: 0.46 });
+  s.part('bell', { db: -9, pan: -0.3, wet: 0.7 }).line(7, 'E4:4', { vel: 0.4 }).line(15, 'E4:4', { vel: 0.46 });
   return s.compile('event_theme', 24);
 }

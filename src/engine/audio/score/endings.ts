@@ -26,7 +26,7 @@ export function victory(): Track {
   strings.pad(8, s.harmony('Am:2 E/G#:2 | Em7/G:2 F^7:2 | Dm9 | G7sus4:2 G7:2'), { lo: 'E3', hi: 'C5', vel: 0.42 }).pad(12, c, { lo: 'E3', hi: 'E5', voices: 4, vel: 0.56 }).pad(28, end, { lo: 'E3', hi: 'C5', vel: 0.44 });
   const low = s.part('basses', { db: -9, wet: 0.12 });
   low.bass(12, c, 'r:4', { lo: 'E1', vel: 0.54 }).bass(28, end, 'r:4', { lo: 'E1', vel: 0.44 });
-  s.part('gran', { db: -19, wet: 0.24 }).hits(12, 16, 'o...............');
+  s.part('gran', { db: -13, wet: 0.24 }).hits(12, 16, 'o...............');
   return s.compile('victory_theme', 36);
 }
 

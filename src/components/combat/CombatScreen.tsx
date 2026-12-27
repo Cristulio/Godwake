@@ -77,7 +77,7 @@ interface CombatScreenProps {
   /** The room's curse, if it has one. */
   twistId?: string;
   scene?: 'combat' | 'elite' | 'boss';
-  /** Delve chapter — 13+ selects the Throne-act themes. */
+  /** Delve chapter: the music grows darker with it. */
   chapter?: number;
 }
 
@@ -233,7 +233,7 @@ export function CombatScreen({
       bedChoiceRef.current = pickCombatMusic(signal, {
         boss: scene === 'boss',
         elite: scene === 'elite',
-        throne: chapter >= 13,
+        chapter,
       });
     }
     const theme = bedChoiceRef.current;

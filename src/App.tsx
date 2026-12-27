@@ -7,6 +7,7 @@ import { FeedbackModal } from './components/ui/FeedbackModal';
 import { FirstRunModal } from './components/ui/FirstRunModal';
 import { useSettingsStore } from './stores/settingsStore';
 import { useCombatAudio } from './hooks/useCombatAudio';
+import { useScreenMusic } from './hooks/useScreenMusic';
 import { useT } from './i18n/useT';
 
 // Lazy-load screens that aren't on the critical path. Cuts the initial bundle
@@ -131,6 +132,7 @@ function App() {
   // Combat SFX reaction — fires spell/ability/enemy sounds off the combat
   // event stream regardless of which screen is mounted.
   useCombatAudio();
+  useScreenMusic();
 
   // Prefetch the chunks for the screens likely to follow this one, on idle, so
   // navigation lands on a warm cache instead of the loading fallback.

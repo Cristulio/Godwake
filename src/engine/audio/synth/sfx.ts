@@ -171,8 +171,8 @@ interface Effect {
   make: (t: Tape) => void;
 }
 
-/** The weight under every blow. */
-const thump = (t: Tape, at: number, f: number, len: number, gain: number) => t.tone(at, len, t.near(f * 1.9), t.near(f), { gain, slide: 0.022, rise: 0.0015, grit: 0.12 });
+/** The weight under every blow. Gritty, so that small speakers, which can't play the note itself, still play its harmonics. */
+const thump = (t: Tape, at: number, f: number, len: number, gain: number) => t.tone(at, len, t.near(f * 1.9), t.near(f), { gain: gain * 0.6, slide: 0.022, rise: 0.0015, grit: 0.55 });
 
 const STEEL: Array<[number, number, number]> = [[1240, 0.5, 0.35], [2310, 0.7, 0.3], [3480, 0.45, 0.22], [4720, 0.25, 0.16]];
 const PLATE: Array<[number, number, number]> = [[418, 0.7, 0.5], [927, 1, 0.55], [1483, 0.7, 0.42], [2160, 0.5, 0.32], [3090, 0.3, 0.2]];
@@ -201,7 +201,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
   } },
 
   /** A die thrown on a table: it rattles, slower and slower, for as long as it tumbles on screen. */
-  dice_clack: { peak: -15, seconds: 0.75, takes: 4, make: (t) => {
+  dice_clack: { peak: -13, seconds: 0.75, takes: 4, make: (t) => {
     let at = 0.004;
     let gap = t.near(0.052, 0.15);
     for (let i = 0; i < 7; i++) {
@@ -211,7 +211,7 @@ export const EFFECTS: Record<SfxId, Effect> = {
     }
     t.room(0.25, 0.35);
   } },
-  dice_settle: { peak: -14, seconds: 0.35, takes: 3, make: (t) => {
+  dice_settle: { peak: -12, seconds: 0.35, takes: 3, make: (t) => {
     knock(t, 0, 1, 0.05);
     knock(t, t.near(0.06), 0.45, -0.05);
     t.tone(0, 0.09, 180, 120, { gain: 0.5 });
@@ -258,46 +258,46 @@ export const EFFECTS: Record<SfxId, Effect> = {
   } },
 
   hit_thud: { peak: -8, seconds: 0.45, takes: 4, make: (t) => {
-    thump(t, 0, 82, 0.2, 1);
-    t.air(0, 0.05, 'bp', [t.near(640), 380], { gain: 0.8, q: 0.8 });
-    t.air(0, 0.01, 'bp', [2200], { gain: 0.4, q: 0.7 });
+    thump(t, 0, 112, 0.16, 0.6);
+    t.air(0, 0.09, 'bp', [t.near(640), 380], { gain: 2.4, q: 0.7 });
+    t.air(0, 0.01, 'bp', [2200], { gain: 0.7, q: 0.7 });
     t.room(0.14, 0.4);
   } },
   hit_blade: { peak: -8, seconds: 0.55, takes: 4, make: (t) => {
-    t.air(0, 0.022, 'bp', [t.near(3300), 2100], { gain: 0.9, q: 0.8 });
-    t.air(0.006, t.near(0.1), 'bp', [t.near(1300), 520], { gain: 0.9, q: 1, rise: 0.008 });
-    thump(t, 0.004, 92, 0.17, 0.85);
+    t.air(0, 0.022, 'bp', [t.near(3300), 2100], { gain: 1.1, q: 0.8 });
+    t.air(0.006, t.near(0.1), 'bp', [t.near(1300), 520], { gain: 1.7, q: 0.9, rise: 0.008 });
+    thump(t, 0.004, 104, 0.15, 0.8);
     t.ring(0.002, STEEL, { gain: 0.09, loose: 0.03 });
-    t.grains(0.02, 0.09, 7, (at, x) => t.air(at, 0.014, 'bp', [t.near(850, 0.3)], { gain: 0.4 * (1 - x), q: 2 }));
+    t.grains(0.02, 0.09, 7, (at, x) => t.air(at, 0.014, 'bp', [t.near(850, 0.3)], { gain: 0.8 * (1 - x), q: 2 }));
     t.room(0.15, 0.5);
   } },
   hit_pierce: { peak: -9, seconds: 0.45, takes: 4, make: (t) => {
-    t.air(0, 0.008, 'bp', [t.near(3600)], { gain: 0.8, q: 0.9 });
-    t.ring(0, WOOD, { gain: 0.45, loose: 0.06 });
-    t.air(0.004, 0.045, 'bp', [t.near(950), 600], { gain: 0.7, q: 1.4 });
-    thump(t, 0.003, 118, 0.12, 0.85);
+    t.air(0, 0.008, 'bp', [t.near(3600)], { gain: 1.1, q: 0.9 });
+    t.ring(0, WOOD, { gain: 0.6, loose: 0.06 });
+    t.air(0.004, 0.045, 'bp', [t.near(950), 600], { gain: 1.7, q: 1.2 });
+    thump(t, 0.003, 132, 0.1, 0.7);
     t.room(0.14, 0.4);
   } },
   hit_blunt: { peak: -6.5, seconds: 0.65, takes: 4, make: (t) => {
-    thump(t, 0, 56, 0.32, 1);
-    thump(t, 0.002, 124, 0.1, 0.5);
-    t.air(0, 0.035, 'bp', [t.near(900), 420], { gain: 0.8, q: 0.7 });
-    t.grains(0.008, 0.07, 6, (at, x) => t.ring(at, [[t.near(1500, 0.25), 1, 0.02], [t.near(2400, 0.2), 0.5, 0.014]], { gain: 0.28 * (1 - x) }));
+    thump(t, 0, 80, 0.24, 0.62);
+    thump(t, 0.002, 188, 0.13, 0.8);
+    t.air(0, 0.08, 'bp', [t.near(900), 420], { gain: 2.8, q: 0.6 });
+    t.grains(0.008, 0.07, 6, (at, x) => t.ring(at, [[t.near(1500, 0.25), 1, 0.02], [t.near(2400, 0.2), 0.5, 0.014]], { gain: 0.5 * (1 - x) }));
     t.room(0.18, 0.55);
   } },
   hit_claw: { peak: -8, seconds: 0.55, takes: 4, make: (t) => {
-    for (let i = 0; i < 3; i++) t.air(i * 0.022, t.near(0.07), 'bp', [t.near(1900), 700], { gain: 0.75 - i * 0.12, q: 1, rise: 0.004, pan: (i - 1) * 0.3 });
-    t.grains(0.01, 0.13, 14, (at, x) => t.air(at, 0.016, 'bp', [t.near(1000, 0.3)], { gain: 0.5 * (1 - x), q: 1.8, pan: spread(t.rng) * 0.4 }));
-    thump(t, 0.004, 78, 0.2, 0.9);
+    for (let i = 0; i < 3; i++) t.air(i * 0.022, t.near(0.07), 'bp', [t.near(1900), 700], { gain: 1.2 - i * 0.2, q: 1, rise: 0.004, pan: (i - 1) * 0.3 });
+    t.grains(0.01, 0.13, 14, (at, x) => t.air(at, 0.016, 'bp', [t.near(1000, 0.3)], { gain: 0.9 * (1 - x), q: 1.8, pan: spread(t.rng) * 0.4 }));
+    thump(t, 0.004, 92, 0.18, 0.9);
     t.room(0.15, 0.5);
   } },
   crit_hit: { peak: -4, seconds: 1.5, takes: 3, make: (t) => {
-    t.air(0, 0.03, 'bp', [t.near(3400), 1800], { gain: 0.9, q: 0.7 });
-    t.air(0.004, 0.16, 'bp', [t.near(1400), 420], { gain: 0.9, q: 0.9, rise: 0.006 });
-    thump(t, 0, 46, 0.6, 1.1);
-    thump(t, 0.003, 104, 0.18, 0.7);
-    t.ring(0.004, PLATE.map(([f, a, l]) => [f * 1.35, a, l * 1.6]), { gain: 0.14, loose: 0.02 });
-    t.grains(0.03, 0.22, 12, (at, x) => t.ring(at, [[t.near(1700, 0.3), 1, 0.03]], { gain: 0.16 * (1 - x), pan: spread(t.rng) * 0.6 }));
+    t.air(0, 0.03, 'bp', [t.near(3400), 1800], { gain: 1.4, q: 0.7 });
+    t.air(0.004, 0.16, 'bp', [t.near(1400), 420], { gain: 2.2, q: 0.8, rise: 0.006 });
+    thump(t, 0, 62, 0.5, 1);
+    thump(t, 0.003, 138, 0.2, 0.9);
+    t.ring(0.004, PLATE.map(([f, a, l]) => [f * 1.35, a, l * 1.6]), { gain: 0.24, loose: 0.02 });
+    t.grains(0.03, 0.22, 12, (at, x) => t.ring(at, [[t.near(1700, 0.3), 1, 0.03]], { gain: 0.3 * (1 - x), pan: spread(t.rng) * 0.6 }));
     t.room(0.4, 1.3);
   } },
   miss_whiff: { peak: -20, seconds: 0.36, takes: 4, make: (t) => {
@@ -319,10 +319,10 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.room(0.25, 0.8);
   } },
   player_hurt: { peak: -7, seconds: 0.6, takes: 4, make: (t) => {
-    thump(t, 0, 68, 0.26, 1);
-    t.air(0, 0.07, 'lp', [t.near(760), 260], { gain: 0.9, q: 0.9 });
-    t.tone(0.01, 0.2, t.near(250), t.near(135), { gain: 0.35, grit: 0.5, slide: 0.07, rise: 0.012 });
-    t.air(0, 0.012, 'bp', [1700], { gain: 0.4, q: 0.7 });
+    thump(t, 0, 84, 0.24, 1);
+    t.air(0, 0.07, 'lp', [t.near(760), 260], { gain: 1.8, q: 0.8 });
+    t.tone(0.01, 0.2, t.near(250), t.near(135), { gain: 0.6, grit: 0.6, slide: 0.07, rise: 0.012 });
+    t.air(0, 0.012, 'bp', [1700], { gain: 0.9, q: 0.7 });
     t.room(0.2, 0.5);
   } },
   monster_death: { peak: -9, seconds: 1.25, takes: 4, make: (t) => {
@@ -330,8 +330,8 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.tone(0, 0.5, f, f * 0.36, { gain: 0.42, grit: 0.9, slide: 0.24, rise: 0.03, shake: t.near(23), curve: 1.6 });
     t.air(0, 0.5, 'bp', [t.near(900), 480, 260], { gain: 0.55, q: 1.6, rise: 0.05, curve: 1.6 });
     const fall = t.near(0.42);
-    thump(t, fall, 60, 0.3, 1);
-    t.air(fall, 0.12, 'lp', [700, 240], { gain: 0.7 });
+    thump(t, fall, 78, 0.26, 0.7);
+    t.air(fall, 0.12, 'lp', [900, 300], { gain: 1.4 });
     thump(t, fall + 0.11, 74, 0.16, 0.45);
     t.room(0.22, 0.7);
   } },
@@ -446,10 +446,10 @@ export const EFFECTS: Record<SfxId, Effect> = {
     t.room(0.3, 1.3);
   } },
   spell_thunder: { peak: -5.5, seconds: 1.8, takes: 3, make: (t) => {
-    t.air(0, 0.03, 'bp', [1500, 700], { gain: 0.8, q: 0.6 });
-    thump(t, 0, 40, 0.8, 1.2);
-    t.air(0, 1.3, 'lp', [500, 180, 110, 80], { gain: 1.3, q: 0.7, rise: 0.02, curve: 2 });
-    for (let i = 0; i < 3; i++) t.air(t.near(0.18 + i * 0.16), 0.3, 'lp', [230, 90], { gain: 0.6 - i * 0.14, rise: 0.04, pan: spread(t.rng) * 0.5 });
+    t.air(0, 0.03, 'bp', [1500, 700], { gain: 1.8, q: 0.6 });
+    thump(t, 0, 54, 0.7, 1.1);
+    t.air(0, 1.3, 'lp', [900, 320, 180, 110], { gain: 2.2, q: 0.7, rise: 0.02, curve: 2 });
+    for (let i = 0; i < 3; i++) t.air(t.near(0.18 + i * 0.16), 0.3, 'lp', [420, 160], { gain: 1.2 - i * 0.28, rise: 0.04, pan: spread(t.rng) * 0.5 });
     t.room(0.3, 1.6, 1600);
   } },
   spell_arcane: { peak: -11, seconds: 1.5, takes: 3, make: (t) => {

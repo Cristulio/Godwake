@@ -16,16 +16,16 @@ interface Space {
 
 const SPACES: Record<SpaceId, Space> = {
   parlour: { t60: [0.8, 1, 0.6], wait: 0.008, bloom: 0.015, early: [9, 0.045] },
-  hall: { t60: [2.1, 2.5, 1.3], wait: 0.022, bloom: 0.05, early: [10, 0.085] },
+  hall: { t60: [1.9, 2.4, 1.5], wait: 0.022, bloom: 0.05, early: [10, 0.085] },
   forest: { t60: [1.1, 2.1, 1.5], wait: 0.035, bloom: 0.12, early: [7, 0.16] },
-  crypt: { t60: [2.6, 3.1, 1.1], wait: 0.03, bloom: 0.08, early: [8, 0.12] },
-  nave: { t60: [3.6, 4.6, 1.8], wait: 0.04, bloom: 0.14, early: [9, 0.17] },
+  crypt: { t60: [2.4, 2.8, 1.4], wait: 0.03, bloom: 0.08, early: [8, 0.12] },
+  nave: { t60: [3.1, 3.8, 1.9], wait: 0.04, bloom: 0.14, early: [9, 0.17] },
 };
 
 /** A stereo impulse for a ConvolverNode, scaled to unit energy. */
 export function renderImpulse(space: SpaceId, sampleRate: number): Float32Array<ArrayBuffer>[] {
   const s = SPACES[space];
-  const length = Math.floor((s.wait + Math.max(...s.t60) * 0.82) * sampleRate);
+  const length = Math.floor((s.wait + Math.max(...s.t60) * 0.62) * sampleRate);
   const start = Math.floor(s.wait * sampleRate);
   const out = [0, 1].map((side) => {
     const rng = makeRng(hashSeed(`${space}${side}`));
@@ -34,7 +34,7 @@ export function renderImpulse(space: SpaceId, sampleRate: number): Float32Array<
     const bands: Array<[Biquad[], number, number]> = [
       [[new Biquad('lp', sampleRate, 320), new Biquad('hp', sampleRate, 130)], s.t60[0], 0.55],
       [[new Biquad('hp', sampleRate, 320), new Biquad('lp', sampleRate, 2400)], s.t60[1], 1],
-      [[new Biquad('hp', sampleRate, 2400), new Biquad('lp', sampleRate, 7500)], s.t60[2], 0.6],
+      [[new Biquad('hp', sampleRate, 2400), new Biquad('lp', sampleRate, 10500)], s.t60[2], 0.6],
     ];
     for (const [filters, t60, level] of bands) {
       const fall = 0.001 ** (1 / (t60 * sampleRate));
@@ -54,8 +54,8 @@ export function renderImpulse(space: SpaceId, sampleRate: number): Float32Array<
       // Each reflection is a short smooth bump: walls are never perfectly flat.
       for (let i = 0; i < 24 && at + i < length; i++) ch[at + i] += level * Math.sin((Math.PI * i) / 24) * (i < 12 ? 1 : -0.5);
     }
-    const tail = Math.floor(0.12 * sampleRate);
-    for (let i = 0; i < tail; i++) ch[length - 1 - i] *= i / tail;
+    const tail = Math.floor(length * 0.3);
+    for (let i = 0; i < tail; i++) ch[length - 1 - i] *= Math.sin((Math.PI * i) / (2 * tail)) ** 2;
     return ch;
   });
   let energy = 0;

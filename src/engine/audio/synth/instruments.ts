@@ -220,7 +220,7 @@ function box(big: Array<[number, number, number]>, seed: string, cutoff: number)
     let g = 0;
     for (const [c, d, q] of big) g += peak(f, c, d, q);
     for (const [c, d, q] of small) g += peak(f, c, d, q);
-    const hush = 1 / (1 + (f / cutoff) ** 2.4);
+    const hush = 1 / (1 + (f / cutoff) ** 1.7);
     return (db(g) * hush) / k;
   };
 }
@@ -233,7 +233,7 @@ const shortBox = box([[120, 3, 2], [240, 4, 3], [480, 3, 2.5], [900, -1, 2], [21
 /** A vowel: the throat's resonances over a soft glottal slope. */
 function vowel(formants: Array<[number, number, number]>, slope: number): (f: number, k: number) => number {
   return (f, k) => {
-    let g = 0.012;
+    let g = 0.03;
     for (const [c, level, width] of formants) g += level / (1 + ((f - c) / width) ** 2);
     return g / k ** slope;
   };
@@ -266,7 +266,7 @@ function skin(out: Float32Array, sr: number, f: number, drop: number, modes: Arr
   }
 }
 
-const SKIN: Array<[number, number, number]> = [[1, 1, 0.95], [1.59, 0.45, 0.5], [2.14, 0.3, 0.34], [2.65, 0.18, 0.24], [3.16, 0.1, 0.18]];
+const SKIN: Array<[number, number, number]> = [[1, 0.8, 0.6], [1.59, 0.45, 0.5], [2.14, 0.3, 0.34], [2.65, 0.18, 0.24], [3.16, 0.1, 0.18]];
 
 const loose = (rng: Rng, by: number) => 1 + spread(rng) * by;
 
@@ -279,7 +279,7 @@ function drum(seconds: number, make: (out: Float32Array, sr: number, rng: Rng) =
     takes: 4,
     attack: 0,
     release: 0.12,
-    tone: { cutoff: 9000, octaves: 2.6 },
+    tone: { cutoff: 12000, octaves: 2 },
     render: (_, rng) => struck(sr, seconds, (out) => make(out, sr, rng), Math.min(0.3, seconds * 0.4)),
   };
 }
@@ -293,19 +293,19 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0,
     release: 0.3,
-    tone: { cutoff: 6500, octaves: 2.6 },
+    tone: { cutoff: 11000, octaves: 2.4 },
     render: (m, rng) => {
       const sr = 32000;
       const f0 = hz(m);
       const stiff = Math.max(1.2e-4, 4e-4 * 2 ** ((m - 60) / 8));
       const ring = 9 * 2 ** (-(m - 60) / 19);
       return struck(sr, Math.min(6, Math.max(2.4, ring * 0.72)), (out) => {
-        const felt = 700 + f0 * 1.5;
-        for (let k = 1; k <= 26; k++) {
+        const felt = 850 + f0 * 1.5;
+        for (let k = 1; k <= 34; k++) {
           const f = f0 * k * Math.sqrt(1 + stiff * k * k);
-          if (f > 9000) break;
+          if (f > 12000) break;
           const strike = 0.12 + Math.abs(Math.sin((Math.PI * k) / 8.4));
-          const level = ((strike / k ** 0.75) * (f / (f + 70))) / (1 + (f / felt) ** 2.1);
+          const level = ((strike / k ** 0.75) * (f / (f + 70))) / (1 + (f / felt) ** 1.75);
           const long = ring / (1 + (f / 1500) ** 1.15);
           for (const side of [-1, 1]) {
             addMode(out, sr, f * cents(side * (0.45 + rng() * 0.35)), level * loose(rng, 0.12), long * 0.28, long, 0.68, rng() * 0.6 + (side > 0 ? 0 : 0.4));
@@ -314,6 +314,7 @@ export const INSTRUMENTS = {
         fadeEdges(out, sr, 0.0035, 0);
         burst(out, sr, rng, 0.11, 420 + f0 * 0.3, 0.8, 0.012, 0.002);
         burst(out, sr, rng, 0.03, 1500, 0.9, 0.005);
+        burst(out, sr, rng, 0.012, 4800, 0.7, 0.004);
         addMode(out, sr, 92, 0.1, 0.12, 0.2, 0.8, 0);
       }, 0.9);
     },
@@ -326,11 +327,11 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0,
     release: 0.14,
-    tone: { cutoff: 5200, octaves: 2 },
+    tone: { cutoff: 8500, octaves: 2 },
     render: (m, rng) => {
       const sr = 32000;
       return struck(sr, 3.2, (out) => {
-        pluck(out, sr, rng, hz(m), { t60: 5.5 * 2 ** (-(m - 50) / 18), dull: 0.42, at: 0.22, soft: 2600, level: 1 });
+        pluck(out, sr, rng, hz(m), { t60: 5.5 * 2 ** (-(m - 50) / 18), dull: 0.36, at: 0.2, soft: 4200, level: 1 });
         for (const [f, a, t] of [[103, 0.13, 0.22], [204, 0.12, 0.18], [398, 0.05, 0.1]]) addMode(out, sr, f, a, t, t * 1.4, 0.7, 0);
         burst(out, sr, rng, 0.05, 1900, 1.1, 0.004);
       }, 0.8);
@@ -343,11 +344,11 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0,
     release: 0.6,
-    tone: { cutoff: 5000, octaves: 1.8 },
+    tone: { cutoff: 9000, octaves: 1.8 },
     render: (m, rng) => {
       const sr = 32000;
       return struck(sr, 3.6, (out) => {
-        pluck(out, sr, rng, hz(m), { t60: 7 * 2 ** (-(m - 55) / 20), dull: 0.3, at: 0.42, soft: 1700 + hz(m), level: 1 });
+        pluck(out, sr, rng, hz(m), { t60: 7 * 2 ** (-(m - 55) / 20), dull: 0.24, at: 0.4, soft: 2800 + hz(m), level: 1 });
         addMode(out, sr, 164, 0.06, 0.2, 0.3, 0.7, 0);
       }, 1);
     },
@@ -360,12 +361,12 @@ export const INSTRUMENTS = {
     takes: 2,
     attack: 0,
     release: 0.1,
-    tone: { cutoff: 3600, octaves: 1.8 },
+    tone: { cutoff: 6000, octaves: 1.8 },
     render: (m, rng) => {
       const sr = 24000;
       return struck(sr, 0.95, (out) => {
         for (const c of [-7, 0, 6]) {
-          pluck(out, sr, rng, hz(m) * cents(c + spread(rng) * 3), { t60: 0.85 * 2 ** (-(m - 48) / 24), dull: 0.5, at: 0.3, soft: 1900, level: 0.6 });
+          pluck(out, sr, rng, hz(m) * cents(c + spread(rng) * 3), { t60: 0.85 * 2 ** (-(m - 48) / 24), dull: 0.45, at: 0.3, soft: 3000, level: 0.6 });
         }
         addMode(out, sr, 118, 0.12, 0.08, 0.12, 0.7, 0);
         burst(out, sr, rng, 0.06, 700, 0.8, 0.006);
@@ -380,7 +381,7 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0,
     release: 0.5,
-    tone: { cutoff: 7000, octaves: 1.4 },
+    tone: { cutoff: 10000, octaves: 1.4 },
     render: (m, rng) => {
       const sr = 32000;
       const f = hz(m);
@@ -423,7 +424,7 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0,
     release: 1.4,
-    tone: { cutoff: 6000, octaves: 2 },
+    tone: { cutoff: 9000, octaves: 2 },
     render: (m, rng) => {
       const sr = 32000;
       const f = hz(m);
@@ -445,9 +446,9 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.5,
     release: 0.7,
-    tone: { cutoff: 4200, octaves: 1.6 },
+    tone: { cutoff: 7500, octaves: 1.6 },
     render: (m, rng) =>
-      sustained(m, rng, { sr: 28000, players: 8, detune: 7, width: 0.8, vib: { hz: 5.5, cents: 11, onset: 0.2 }, drift: 5, lead: 0.5, loop: 3.4, level: sectionBox, size: 0.05, breath: { db: -34, lo: 900, hi: 3600 } }),
+      sustained(m, rng, { sr: 28000, players: 8, detune: 7, width: 0.8, vib: { hz: 5.5, cents: 11, onset: 0.2 }, drift: 5, lead: 0.5, loop: 3.4, level: sectionBox, size: 0.05, breath: { db: -36, lo: 1500, hi: 8000 } }),
   },
   basses: {
     step: 3,
@@ -456,7 +457,7 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.35,
     release: 0.5,
-    tone: { cutoff: 1500, octaves: 1.4 },
+    tone: { cutoff: 2400, octaves: 1.4 },
     render: (m, rng) =>
       sustained(m, rng, { sr: 16000, players: 4, detune: 5, width: 0.35, vib: { hz: 4.6, cents: 6, onset: 0.3 }, drift: 4, lead: 0.5, loop: 3.4, level: celloBox, breath: { db: -38, lo: 300, hi: 1500 } }),
   },
@@ -468,9 +469,9 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.3,
     release: 0.4,
-    tone: { cutoff: 3600, octaves: 1.8 },
+    tone: { cutoff: 6500, octaves: 1.8 },
     render: (m, rng) =>
-      sustained(m, rng, { sr: 28000, players: 7, detune: 8, width: 0.85, vib: { hz: 5.5, cents: 4, onset: 0.2 }, drift: 5, lead: 0.4, loop: 2.6, level: sectionBox, size: 0.05, breath: { db: -26, lo: 900, hi: 3800 }, trem: 6.2 }),
+      sustained(m, rng, { sr: 28000, players: 7, detune: 8, width: 0.85, vib: { hz: 5.5, cents: 4, onset: 0.2 }, drift: 5, lead: 0.4, loop: 2.6, level: sectionBox, size: 0.05, breath: { db: -28, lo: 1500, hi: 8000 }, trem: 6.2 }),
   },
   /** Short bows: the engine of a fight. */
   spic: {
@@ -480,7 +481,7 @@ export const INSTRUMENTS = {
     takes: 3,
     attack: 0,
     release: 0.07,
-    tone: { cutoff: 4600, octaves: 2 },
+    tone: { cutoff: 8000, octaves: 1.8 },
     render: (m, rng) => {
       const sr = 26000;
       const f = hz(m);
@@ -521,9 +522,9 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.09,
     release: 0.28,
-    tone: { cutoff: 3800, octaves: 1.5 },
+    tone: { cutoff: 7000, octaves: 1.5 },
     render: (m, rng) =>
-      sustained(m, rng, { sr: 32000, players: 1, detune: 0, width: 0, vib: { hz: 5.3, cents: 17, onset: 0.5 }, drift: 4, lead: 1, loop: 3, level: celloBox, breath: { db: -31, lo: 700, hi: 3000 }, scoop: 14 }),
+      sustained(m, rng, { sr: 32000, players: 1, detune: 0, width: 0, vib: { hz: 5.3, cents: 17, onset: 0.5 }, drift: 4, lead: 1, loop: 3, level: celloBox, breath: { db: -33, lo: 1200, hi: 7000 }, scoop: 14 }),
   },
   violin: {
     step: 3,
@@ -532,9 +533,9 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.08,
     release: 0.25,
-    tone: { cutoff: 4600, octaves: 1.5 },
+    tone: { cutoff: 8500, octaves: 1.5 },
     render: (m, rng) =>
-      sustained(m, rng, { sr: 32000, players: 1, detune: 0, width: 0, vib: { hz: 5.7, cents: 18, onset: 0.45 }, drift: 4, lead: 0.9, loop: 2.8, level: violinBox, breath: { db: -33, lo: 1200, hi: 4200 }, scoop: 12 }),
+      sustained(m, rng, { sr: 32000, players: 1, detune: 0, width: 0, vib: { hz: 5.7, cents: 18, onset: 0.45 }, drift: 4, lead: 0.9, loop: 2.8, level: violinBox, breath: { db: -35, lo: 2000, hi: 9000 }, scoop: 12 }),
   },
   voice: {
     step: 2,
@@ -543,9 +544,9 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.12,
     release: 0.32,
-    tone: { cutoff: 5200, octaves: 1.2 },
+    tone: { cutoff: 9500, octaves: 1 },
     render: (m, rng) =>
-      sustained(m, rng, { sr: 32000, players: 1, detune: 0, width: 0, vib: { hz: 5.4, cents: 32, onset: 0.6 }, drift: 6, lead: 1, loop: 3, level: singer(m, m > 66 ? 'ah' : 'oh'), breath: { db: -33, lo: 900, hi: 4200 }, scoop: 30 }),
+      sustained(m, rng, { sr: 32000, players: 1, detune: 0, width: 0, vib: { hz: 5.4, cents: 32, onset: 0.6 }, drift: 6, lead: 1, loop: 3, level: singer(m, m > 66 ? 'ah' : 'oh'), breath: { db: -34, lo: 1800, hi: 9000 }, scoop: 30 }),
   },
   choir: {
     step: 3,
@@ -554,9 +555,9 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.7,
     release: 0.9,
-    tone: { cutoff: 4200, octaves: 1.4 },
+    tone: { cutoff: 7500, octaves: 1.2 },
     render: (m, rng) =>
-      sustained(m, rng, { sr: 28000, players: 9, detune: 9, width: 0.95, vib: { hz: 5.2, cents: 20, onset: 0.3 }, drift: 9, lead: 0.5, loop: 3.6, level: singer(m, 'oh'), size: 0.12, breath: { db: -30, lo: 800, hi: 4000 } }),
+      sustained(m, rng, { sr: 28000, players: 9, detune: 9, width: 0.95, vib: { hz: 5.2, cents: 20, onset: 0.3 }, drift: 9, lead: 0.5, loop: 3.6, level: singer(m, 'oh'), size: 0.12, breath: { db: -31, lo: 1800, hi: 8500 } }),
   },
   /** Low brass. Kept for elites, bosses and the Throne. */
   horn: {
@@ -566,7 +567,7 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.07,
     release: 0.2,
-    tone: { cutoff: 2400, octaves: 2, bloom: 0.14 },
+    tone: { cutoff: 3600, octaves: 2, bloom: 0.14 },
     render: (m, rng) => {
       const edge = 520 + hz(m) * 2.2;
       return sustained(m, rng, { sr: 28000, players: 4, detune: 6, width: 0.6, vib: { hz: 4.8, cents: 4, onset: 0.4 }, drift: 5, lead: 0.5, loop: 3, level: (f, k) => (db(peak(f, 480, 4, 1.6)) / k ** 0.55) / (1 + (f / edge) ** 2.6), breath: { db: -38, lo: 500, hi: 2500 }, scoop: 22 });
@@ -580,7 +581,7 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.045,
     release: 0.12,
-    tone: { cutoff: 3600, octaves: 1.4 },
+    tone: { cutoff: 6000, octaves: 1.4 },
     render: (m, rng) =>
       sustained(m, rng, { sr: 28000, players: 2, detune: 5, width: 0.3, vib: { hz: 1.1, cents: 1.5, onset: 0.2 }, drift: 2, lead: 0.4, loop: 2.8, level: (f, k) => (db(peak(f, 850, 5, 1.5) + peak(f, 2100, 3, 2)) / k ** 0.85) / (1 + (f / 2400) ** 3) * (k % 2 ? 1 : 0.72), breath: { db: -36, lo: 1200, hi: 4000 } }),
   },
@@ -593,7 +594,7 @@ export const INSTRUMENTS = {
     release: 0.2,
     render: (m, rng) => {
       const parts = [1, 0.32, 0.2, 0.06, 0.03, 0.012];
-      return sustained(m, rng, { sr: 28000, players: 1, detune: 0, width: 0, vib: { hz: 4.7, cents: 9, onset: 0.6 }, drift: 5, lead: 0.9, loop: 3, level: (_, k) => parts[k - 1] ?? 0, breath: { db: -25, lo: Math.min(2200, hz(m) * 1.6), hi: 4200 }, scoop: 20 });
+      return sustained(m, rng, { sr: 28000, players: 1, detune: 0, width: 0, vib: { hz: 4.7, cents: 9, onset: 0.6 }, drift: 5, lead: 0.9, loop: 3, level: (_, k) => parts[k - 1] ?? 0, breath: { db: -25, lo: Math.min(2200, hz(m) * 1.6), hi: 7500 }, scoop: 20 });
     },
   },
   /** Written on a fundamental one octave down, so the pedal pipe is part of the tone. */
@@ -604,7 +605,7 @@ export const INSTRUMENTS = {
     takes: 1,
     attack: 0.09,
     release: 0.4,
-    tone: { cutoff: 4000, octaves: 1 },
+    tone: { cutoff: 7000, octaves: 1 },
     render: (m, rng) => {
       const pipes: Record<number, number> = { 1: 0.45, 2: 1, 4: 0.6, 6: 0.26, 8: 0.32, 12: 0.1, 16: 0.12 };
       return sustained(m - 12, rng, { sr: 28000, players: 3, detune: 2.5, width: 0.7, vib: { hz: 1, cents: 0.5, onset: 0.1 }, drift: 1.5, lead: 0.4, loop: 3.4, level: (_, k) => pipes[k] ?? 0, breath: { db: -34, lo: 700, hi: 3000 } });
@@ -627,15 +628,15 @@ export const INSTRUMENTS = {
     },
   },
   taiko: drum(1.3, (out, sr, rng) => {
-    skin(out, sr, 66 * loose(rng, 0.018), 0.28, SKIN, 1);
-    burst(out, sr, rng, 0.42 * loose(rng, 0.2), 520, 0.6, 0.014);
-    burst(out, sr, rng, 0.12, 1700, 0.8, 0.006);
+    skin(out, sr, 76 * loose(rng, 0.018), 0.28, SKIN, 1);
+    burst(out, sr, rng, 0.62 * loose(rng, 0.2), 520, 0.6, 0.016);
+    burst(out, sr, rng, 0.22, 1700, 0.8, 0.007);
   }),
   /** Big drum, played with a soft beater. */
   gran: drum(2, (out, sr, rng) => {
-    skin(out, sr, 47 * loose(rng, 0.012), 0.14, [[1, 1, 1.7], [1.59, 0.5, 0.9], [2.14, 0.28, 0.5], [2.9, 0.12, 0.3]], 1);
+    skin(out, sr, 52 * loose(rng, 0.012), 0.14, [[1, 0.75, 1.1], [1.59, 0.6, 0.8], [2.14, 0.4, 0.5], [2.9, 0.2, 0.3]], 1);
     fadeEdges(out, sr, 0.007, 0);
-    burst(out, sr, rng, 0.16, 180, 0.6, 0.03, 0.004);
+    burst(out, sr, rng, 0.26, 260, 0.6, 0.03, 0.004);
   }),
   /** Hand on a frame drum. */
   frame: drum(0.8, (out, sr, rng) => {

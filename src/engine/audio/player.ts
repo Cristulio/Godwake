@@ -24,6 +24,7 @@ export class TrackPlayer {
   private readonly samples: ReadonlyMap<ZoneKey, Sample>;
   private readonly strips: AudioNode[];
   private readonly room: ConvolverNode;
+  private readonly mix: BiquadFilterNode;
   private readonly live = new Set<AudioBufferSourceNode>();
   /** Context time at which the current pass of the loop began. */
   private origin: number;
@@ -37,10 +38,21 @@ export class TrackPlayer {
     this.next = track.voices.findIndex((v) => v.t >= from - 0.03);
     if (this.next < 0) this.next = track.voices.length;
 
+    // The whole track leans a little: less weight under the drums, a little more air over the bows.
+    this.mix = ctx.createBiquadFilter();
+    this.mix.type = 'lowshelf';
+    this.mix.frequency.value = 130;
+    this.mix.gain.value = -2.5;
+    const air = ctx.createBiquadFilter();
+    air.type = 'highshelf';
+    air.frequency.value = 5000;
+    air.gain.value = 4;
+    this.mix.connect(air).connect(out);
+
     this.room = ctx.createConvolver();
     this.room.normalize = false;
     this.room.buffer = impulse;
-    this.room.connect(out);
+    this.room.connect(this.mix);
     const send = ctx.createBiquadFilter();
     send.type = 'highpass';
     send.frequency.value = 170;
@@ -53,7 +65,7 @@ export class TrackPlayer {
       if (known) return known;
       const strip = ctx.createStereoPanner();
       strip.pan.value = Math.max(-1, Math.min(1, pan));
-      strip.connect(out);
+      strip.connect(this.mix);
       const amount = ctx.createGain();
       amount.gain.value = wet;
       strip.connect(amount).connect(send);
@@ -91,6 +103,7 @@ export class TrackPlayer {
     this.live.clear();
     for (const s of this.strips) s.disconnect();
     this.room.disconnect();
+    this.mix.disconnect();
   }
 
   private play(v: Voice, t: number): void {
