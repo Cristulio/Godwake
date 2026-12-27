@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { Character } from '../../types/character';
-import type { MonsterInstance, AttackEvent, SpellEffectEvent } from '../../types/combat';
+import type { MonsterInstance, AttackEvent, SpellEffectEvent, DamageTraitEvent } from '../../types/combat';
 import { computeAC, isWildShaped } from '../../engine/character/derived';
 import { isDragonForm } from '../../engine/combat/shapeChange';
 import { isBearForm } from '../../engine/combat/bearForm';
@@ -12,6 +12,8 @@ import { PIXEL } from './battlefieldLayout';
 import { FloatingDamage, resolveSpriteFloat, attackAimedAt, isBatchedMultiattack, type FloatingDamageItem, type FloatSelf } from './FloatingDamage';
 import { MirrorImages } from './SpellEffect';
 import { IntentBadge } from './IntentBadge';
+import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { useT } from '../../i18n/useT';
 
 type CommonProps = {
@@ -40,6 +42,8 @@ type CommonProps = {
    * not just the anchor. Fresh array per emit — compared by reference in the memo.
    */
   spellEffectEvents?: SpellEffectEvent[];
+  /** Blows that a creature's weakness, resistance or immunity changed. */
+  damageTraitEvents?: DamageTraitEvent[];
 };
 
 type PlayerProps = CommonProps & {
@@ -367,6 +371,21 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.spellEffectEvents]);
 
+  // Weak, half or immune: the word above a number that this creature changed.
+  const lastTraitId = useRef(props.damageTraitEvents?.at(-1)?.id ?? 0);
+  useEffect(() => {
+    const events = props.damageTraitEvents ?? [];
+    const myId = props.kind === 'player' ? 'player' : props.instance.id;
+    const mine = new Set(events.filter((e) => e.id > lastTraitId.current && e.targetId === myId).map((e) => e.trait));
+    lastTraitId.current = events.at(-1)?.id ?? 0;
+    for (const trait of mine) {
+      const id = Date.now() + Math.random();
+      setDamageFloats((d) => [...d, { id, amount: 0, kind: 'trait', trait }]);
+      setTimeout(() => setDamageFloats((d) => d.filter((x) => x.id !== id)), 1200);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.damageTraitEvents]);
+
   // Lunge only when this sprite has actually attacked (attackPulse bumps).
   useEffect(() => {
     if (props.attackPulse === lastAttackPulse.current) return;
@@ -515,7 +534,7 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           <span className="cast-hp">
             <span className={`h-full transition-[width] duration-500 ease-out ${barColor}`} style={{ width: `${hpPercent}%` }} />
             {hpTemp > 0 && (
-              <span className="h-full bg-[var(--color-accent-gold)]" style={{ width: `${tempPercent}%` }} title={t('combat.hud.hpTitleTemp', { n: hpTemp })} />
+              <span className="h-full bg-[var(--color-accent-gold)]" style={{ width: `${tempPercent}%` }} />
             )}
             <span className="cast-hp-text">
               {hpCurrent}/{hpMax}
@@ -524,13 +543,15 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           </span>
           <span className="cast-name">
             {props.kind === 'monster' && props.marked && (
-              <span className="text-[var(--color-accent-amber)]" title={t('combat.quarryMarked')} aria-label={t('combat.quarryMarked')}>
-                ◎{' '}
-              </span>
+              <Tip className="cast-mark" content={t('combat.quarryMarked')} label={t('combat.quarryMarked')}>
+                <Icon name="hunters-mark" />
+              </Tip>
             )}
-            {name}
+            {/* The letter that tells twins apart must survive when a phone cuts the name short. */}
+            <span className="cast-name-text">{name.replace(/ [A-Z]$/, '')}</span>
+            {/ [A-Z]$/.test(name) && name.slice(-2)}
             {acVisible && (
-              <span className={`cast-ac ${props.plate < 104 ? 'block' : 'ml-1.5'}`} title={t('combat.hud.acTitle')}>
+              <span className={`cast-ac ${props.plate < 104 ? 'block' : 'ml-1.5'}`}>
                 {t('combat.hud.ac')} {ac}
               </span>
             )}
@@ -538,14 +559,14 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
           {props.kind === 'monster' && (props.wardLabel || props.phaseLabel) && (
             <span className="flex flex-wrap items-center justify-center gap-1">
               {props.wardLabel && (
-                <span className="boss-state-chip boss-state-warded" title={t('combat.phase.wardTitle', { label: props.wardLabel })}>
+                <Tip className="boss-state-chip boss-state-warded" content={t('combat.phase.wardTitle', { label: props.wardLabel })}>
                   {props.wardLabel}
-                </span>
+                </Tip>
               )}
               {props.phaseLabel && (
-                <span className="boss-state-chip boss-state-phase" title={t('combat.phase.phaseTitle', { label: props.phaseLabel })}>
+                <Tip className="boss-state-chip boss-state-phase" content={t('combat.phase.phaseTitle', { label: props.phaseLabel })}>
                   {props.phaseLabel}
-                </span>
+                </Tip>
               )}
             </span>
           )}
@@ -602,6 +623,7 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
   // spellEffectEvents: a fresh AoE-control batch must re-render so each foe floats
   // its own verdict. New array identity per emit — compare by reference.
   if (prev.spellEffectEvents !== next.spellEffectEvents) return false;
+  if (prev.damageTraitEvents !== next.damageTraitEvents) return false;
   if (prev.kind === 'player' && next.kind === 'player') {
     return (
       prev.character.hp.current === next.character.hp.current &&

@@ -33,7 +33,7 @@ describe('useT subscription', () => {
   it('content seam resolves the es overlay when present and falls back when absent', () => {
     render(<Probe />);
     act(() => useSettingsStore.getState().setLocale('es'));
-    expect(screen.getByTestId('content').textContent).toBe('Rayo de Fuego');
+    expect(screen.getByTestId('content').textContent).toBe('Rayo de fuego');
     expect(screen.getByTestId('content-missing').textContent).toBe('Fire Bolt');
   });
 });

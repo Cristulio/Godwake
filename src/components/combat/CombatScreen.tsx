@@ -45,6 +45,7 @@ import { SpellPicker } from './SpellPicker';
 import { CombatHUD } from './CombatHUD';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { Modal } from '../ui/Modal';
 import { SoulLedger } from '../delve/SoulLedger';
 import { getTwist } from '../../engine/delve/twists';
@@ -73,6 +74,8 @@ interface CombatScreenProps {
   onCombatResolved: (outcome: 'victory' | 'defeat') => void;
   onAbandon?: () => void;
   roomTitle?: string;
+  /** What the hero sees on the way in: the first line of the log. */
+  caption?: string;
   roomLabel?: string;
   /** The room's curse, if it has one. */
   twistId?: string;
@@ -101,6 +104,7 @@ export function CombatScreen({
   onCombatResolved,
   onAbandon,
   roomTitle,
+  caption,
   roomLabel,
   twistId,
   scene = 'combat',
@@ -173,6 +177,7 @@ export function CombatScreen({
   const frameRef = useRef<HTMLDivElement>(null);
   const [{ field, scale: bfScale }, setStage] = useState(() => stageSize(0));
   useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
     const el = frameRef.current;
     if (!el) return;
     const measure = () => setStage(stageSize(el.clientWidth));
@@ -751,7 +756,7 @@ export function CombatScreen({
         : null;
 
   return (
-    <div className="combat-screen animate-room-enter">
+    <div className="combat-screen animate-room-enter" data-title={roomTitle}>
       {screenFlash && (
         <div
           className="fixed inset-0 pointer-events-none z-30 animate-screen-flash"
@@ -770,6 +775,7 @@ export function CombatScreen({
               scene={scene}
               chapter={chapter}
               width={field}
+              scale={bfScale}
               selectingTarget={selectingTarget && !rolling}
               onSelectTarget={(id) => doAttack(id)}
             />
@@ -780,10 +786,10 @@ export function CombatScreen({
               <h1 className="font-display text-xl text-[var(--color-accent-amber)] truncate">{roomTitle ?? t('combat.screen.encounter')}</h1>
               <p className="text-[var(--color-text-primary)] text-sm">{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
               {twist && (
-                <p className="combat-twist" title={tc('twists', twist.id, 'flavorText', twist.flavorText)}>
+                <Tip className="combat-twist" content={tc('twists', twist.id, 'flavorText', twist.flavorText)}>
                   <Icon name="death" />
                   {tc('twists', twist.id, 'telegraph', twist.telegraph)}
-                </p>
+                </Tip>
               )}
             </div>
             <TurnOrderTracker state={shown.state} character={shown.character} />
@@ -791,28 +797,29 @@ export function CombatScreen({
               {([1, 2, 4] as const).map((mult) => {
                 const locked = mult > speedCeiling;
                 return (
-                  <button
-                    key={mult}
-                    type="button"
-                    disabled={locked}
-                    onClick={() => setSpeed(mult)}
-                    aria-pressed={speed === mult}
-                    className={`stage-btn ${speed === mult ? 'stage-btn-on' : ''}`}
-                    title={locked ? t('combat.screen.speedLocked') : t('combat.screen.speedSet', { n: mult })}
-                  >
-                    {mult}×
-                  </button>
+                  <Tip key={mult} mode="wrap" content={locked ? t('combat.screen.speedLocked') : t('combat.screen.speedSet', { n: mult })}>
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setSpeed(mult)}
+                      aria-pressed={speed === mult}
+                      className={`stage-btn ${speed === mult ? 'stage-btn-on' : ''}`}
+                    >
+                      {mult}×
+                    </button>
+                  </Tip>
                 );
               })}
-              <button
-                type="button"
-                onClick={() => setAutoBattle(!autoBattle)}
-                aria-pressed={autoBattle}
-                className={`stage-btn ml-2 ${autoBattle ? 'stage-btn-on' : ''}`}
-                title={autoBattle ? t('combat.screen.autoOn') : t('combat.screen.autoOff')}
-              >
-                {t('combat.screen.auto')}
-              </button>
+              <Tip mode="wrap" className="ml-2" content={autoBattle ? t('combat.screen.autoOn') : t('combat.screen.autoOff')}>
+                <button
+                  type="button"
+                  onClick={() => setAutoBattle(!autoBattle)}
+                  aria-pressed={autoBattle}
+                  className={`stage-btn ${autoBattle ? 'stage-btn-on' : ''}`}
+                >
+                  {t('combat.screen.auto')}
+                </button>
+              </Tip>
               <SoulLedger className="stage-btn stage-btn-icon" />
               {onAbandon && (
                 <button type="button" onClick={() => setConfirmAbandon(true)} className="stage-btn">
@@ -840,7 +847,7 @@ export function CombatScreen({
         </div>
       </div>
 
-      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1000) }}>
+      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1240) }}>
         <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={handleToggleShieldAutoFire} />
         <fieldset className="combat-actions" disabled={rolling || isResolved}>
           <ActionBar
@@ -868,7 +875,7 @@ export function CombatScreen({
             onEndTurn={handleEndTurn}
           />
         </fieldset>
-        <CombatLog entries={shown.state.log} />
+        <CombatLog entries={shown.state.log} caption={caption} />
       </div>
 
       {pickingItem && (

@@ -129,6 +129,19 @@ describe('createGodwakeDelve', () => {
     }
   });
 
+  it('meets both altars and both resting places of every chapter across seeds', () => {
+    const seen = new Map<string, Set<string>>();
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const r of createGodwakeDelve({ seed, fullChain: true }).rooms) {
+        if (r.kind !== 'shrine' && r.kind !== 'rest') continue;
+        const key = `${r.chapter} ${r.kind}`;
+        seen.set(key, (seen.get(key) ?? new Set()).add(r.title));
+      }
+    }
+    expect(seen.size).toBe(TOTAL_CHAPTERS * 2);
+    for (const [key, titles] of seen) expect(titles.size, key).toBe(2);
+  });
+
   it('has exactly one shrine per chapter span (lean, per the playtest)', () => {
     // Shrines were cut 2 -> 1 per chapter: the player kept being routed past
     // altars instead of fights. One per chapter, every chapter, every seed.

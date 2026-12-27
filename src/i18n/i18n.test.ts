@@ -56,7 +56,7 @@ describe('t()', () => {
   });
 
   it('interpolates named params', () => {
-    expect(t('ui.settings.savedToSlot', { n: 2 })).toBe('Saved to slot 2.');
+    expect(t('ui.settings.savedToSlot', { n: 2 })).toBe('Saved in copy 2.');
   });
 
   it('falls back to en when es is missing a key, then to the key itself', () => {
@@ -78,6 +78,6 @@ describe('getLocalized() content seam', () => {
 
   it('returns the Spanish overlay when one exists for the id', () => {
     useSettingsStore.setState({ locale: 'es' });
-    expect(getLocalized('spells', 'fire-bolt', 'name', 'Fire Bolt')).toBe('Rayo de Fuego');
+    expect(getLocalized('spells', 'fire-bolt', 'name', 'Fire Bolt')).toBe('Rayo de fuego');
   });
 });

@@ -19,4 +19,13 @@ describe('FloatingDamage — control verdict labels', () => {
   it('still floats MISS for a whiffed swing (unchanged)', () => {
     expect(labelFor('miss')).toBe('MISS');
   });
+
+  it('says what the creature did to the blow', () => {
+    const { container } = render(
+      <FloatingDamage
+        items={(['weak', 'resisted', 'immune'] as const).map((trait, id) => ({ id, amount: 0, kind: 'trait', trait }))}
+      />,
+    );
+    expect(container.textContent).toBe('WEAKHALFIMMUNE');
+  });
 });

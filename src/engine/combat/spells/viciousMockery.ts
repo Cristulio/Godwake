@@ -17,6 +17,7 @@ import {
   firstLiveMonsterId,
   markActionUsed,
   nextLogId,
+  spellDamage,
   spellDamageBonus,
   spellSaveDC,
 } from './helpers';
@@ -96,19 +97,17 @@ export function castViciousMockery(ctx: CastSpellContext): CastResult {
   // Psychic carries no elemental palette, so the bolt shows its default cast. No
   // outcome verdict here — VM deals real damage, so the number floats (like Fire
   // Bolt); the rattle reads from the combat log + the frightened condition icon.
-  nextState = attachSpellEffect(nextState, 'spell-bolt', 'player', targetId, undefined, undefined, dealt);
-
-  const damaged = applyDamage(nextState, targetId, dealt, nextCharacter);
-  nextState = damaged.state;
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, undefined, undefined, damaged.landed);
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
     kind: 'damage',
     text: t('combat.log.viciousMockeryDamage', {
       target: target.instance.displayName,
-      dealt,
+      dealt: damaged.landed,
       halved: saved ? t('combat.log.halvedSuffix') : '',
-    }),
+    }) + damaged.note,
   });
 
   // On a failed save, leave the target rattled — frightened for one round, so its

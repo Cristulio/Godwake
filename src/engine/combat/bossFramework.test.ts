@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -215,7 +216,7 @@ describe('boss-framework', () => {
       const beforeResolve = charged.state.attackEventCounter;
       const resolved = monsterAttack({ roller, character: charged.character, state: charged.state }, id);
       expect(resolved.state.attackEventCounter - beforeResolve).toBe(1);
-      expect(resolved.state.log.some((l) => /unleashes the charged Molten Breath/.test(l.text))).toBe(true);
+      expect(resolved.state.log.some((l) => logLine('chargedUnleash', { action: 'Molten Breath' }).test(l.text))).toBe(true);
       expect(instanceById(resolved.state, id).instance.pendingTelegraph).toBeUndefined();
     });
 
@@ -233,7 +234,7 @@ describe('boss-framework', () => {
       const before = held.attackEventCounter;
       const r = monsterAttack({ roller, character: charged.character, state: held }, id);
       expect(r.state.attackEventCounter - before).toBe(0); // never lands
-      expect(r.state.log.some((l) => /collapses, uncast/.test(l.text))).toBe(true);
+      expect(r.state.log.some((l) => logLine('chargeCollapse').test(l.text))).toBe(true);
       expect(instanceById(r.state, id).instance.pendingTelegraph).toBeUndefined();
     });
   });

@@ -38,11 +38,11 @@ export const TUTORIALS: Record<FeatureId, TutorialContent> = {
 export const CLASS_TUTORIALS: Partial<Record<ClassId, TutorialContent>> = {
   fighter: {
     title: 'The Fighter joins you',
-    body: 'Hard to kill and simple to play. Second Wind heals, Action Surge gives a second attack, and crits land on 19 and 20. Pick a hero at the Inn.',
+    body: 'Hard to kill and simple to play. Second Wind heals you, and Action Surge gives you one more action in the same turn. Pick a hero at the Inn.',
   },
   barbarian: {
     title: 'The Barbarian joins you',
-    body: 'Rage cuts the damage you take in half. Later on, reckless attacks hit more often and leave you open. Pick a hero at the Inn.',
+    body: 'Rage halves the damage of every blow against you and makes yours harder. Later on, reckless attacks hit more often and leave you open. Pick a hero at the Inn.',
   },
   ranger: {
     title: 'The Ranger joins you',
@@ -54,11 +54,11 @@ export const CLASS_TUTORIALS: Partial<Record<ClassId, TutorialContent>> = {
   },
   druid: {
     title: 'The Druid joins you',
-    body: 'Throw fire from a distance, then turn into a beast when they get close. The beast has its own HP. Pick a hero at the Inn.',
+    body: 'Throw fire from a distance, then turn into a bear when they get close. The bear has its own HP. Pick a hero at the Inn.',
   },
   monk: {
     title: 'The Monk joins you',
-    body: 'Fists, and plenty of them. Spend ki on Flurry of Blows for more hits, or on Stunning Strike to take away an enemy turn. Pick a hero at the Inn.',
+    body: 'Fists, and plenty of them. Spend Ki on Flurry of Blows for more hits, or on Stunning Strike to take away an enemy turn. Pick a hero at the Inn.',
   },
   rogue: {
     title: 'The Rogue joins you',
@@ -66,7 +66,7 @@ export const CLASS_TUTORIALS: Partial<Record<ClassId, TutorialContent>> = {
   },
   bard: {
     title: 'The Bard joins you',
-    body: 'Keep a song going and everything you do gets better. Change the song when the fight changes. Pick a hero at the Inn.',
+    body: 'A song is always playing. One hurts your enemies, another protects you, and you change it when the fight changes. Pick a hero at the Inn.',
   },
   paladin: {
     title: 'The Paladin joins you',

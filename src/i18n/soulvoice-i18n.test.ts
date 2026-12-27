@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { getLocalized } from './index';
 import { useSettingsStore } from '../stores/settingsStore';
-import { ARC_QUOTES, CHAPTER_CLEAR } from '../content/soulVoice';
+import { SOUL_VOICE_LINES } from '../content/soulVoice';
 import esSoulVoice from './locales/es/soulVoice.json';
 
 const es = esSoulVoice as Record<string, Record<string, string>>;
@@ -10,38 +10,10 @@ afterEach(() => {
   useSettingsStore.setState({ locale: 'en' });
 });
 
-/**
- * The English pools in IrenicusTaunt are the source of truth; the component maps
- * the seeded index straight across to the es overlay via tc('soulVoice', id,
- * index). So the overlay must mirror every pool index-for-index — same ids, same
- * lengths, every entry a non-empty Spanish string. Drift here would silently fall
- * a line back to English.
- */
-function expectedRows(): Record<string, number> {
-  const rows: Record<string, number> = {};
-  for (const speaker of Object.keys(ARC_QUOTES) as (keyof typeof ARC_QUOTES)[]) {
-    for (const context of Object.keys(ARC_QUOTES[speaker])) {
-      for (const tier of ['early', 'mid', 'late'] as const) {
-        const pool =
-          ARC_QUOTES[speaker][context as keyof (typeof ARC_QUOTES)[typeof speaker]][tier];
-        rows[`arc.${speaker}.${context}.${tier}`] = pool.length;
-      }
-    }
-  }
-  for (const speaker of Object.keys(CHAPTER_CLEAR) as (keyof typeof CHAPTER_CLEAR)[]) {
-    for (const chapter of Object.keys(CHAPTER_CLEAR[speaker])) {
-      rows[`chapterClear.${speaker}.${chapter}`] = CHAPTER_CLEAR[speaker][Number(chapter)].length;
-    }
-  }
-  return rows;
-}
-
 describe('es/soulVoice.json mirrors the English pools', () => {
-  const expected = expectedRows();
-
   it('every pool has a same-length Spanish row with no empty fields', () => {
     const missing: string[] = [];
-    for (const [id, count] of Object.entries(expected)) {
+    for (const [id, { length: count }] of Object.entries(SOUL_VOICE_LINES)) {
       const row = es[id];
       if (!row || typeof row !== 'object') {
         missing.push(`missing row: ${id}`);
@@ -57,7 +29,7 @@ describe('es/soulVoice.json mirrors the English pools', () => {
   });
 
   it('has no orphan rows (every es id maps to an English pool)', () => {
-    const orphans = Object.keys(es).filter((id) => !(id in expected));
+    const orphans = Object.keys(es).filter((id) => !(id in SOUL_VOICE_LINES));
     expect(orphans, `orphan soulVoice rows: ${orphans.join(', ')}`).toEqual([]);
   });
 });
@@ -65,15 +37,15 @@ describe('es/soulVoice.json mirrors the English pools', () => {
 describe('soulVoice content seam', () => {
   it('returns Spanish in es mode and the English fallback otherwise', () => {
     useSettingsStore.setState({ locale: 'es' });
-    expect(getLocalized('soulVoice', 'arc.irenicus.death.early', '0', 'EN')).toBe(
-      es['arc.irenicus.death.early']['0'],
+    expect(getLocalized('soulVoice', 'irenicus.death.early', '0', 'EN')).toBe(
+      es['irenicus.death.early']['0'],
     );
-    expect(getLocalized('soulVoice', 'chapterClear.imoen.1', '0', 'EN')).toBe(
-      es['chapterClear.imoen.1']['0'],
+    expect(getLocalized('soulVoice', 'melissan.clear.12', '0', 'EN')).toBe(
+      es['melissan.clear.12']['0'],
     );
 
     useSettingsStore.setState({ locale: 'en' });
-    expect(getLocalized('soulVoice', 'arc.irenicus.death.early', '0', 'EN-FALLBACK')).toBe(
+    expect(getLocalized('soulVoice', 'irenicus.death.early', '0', 'EN-FALLBACK')).toBe(
       'EN-FALLBACK',
     );
   });

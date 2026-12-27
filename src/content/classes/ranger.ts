@@ -17,30 +17,28 @@ export const RANGER: Class = ClassSchema.parse({
         id: 'hunters-mark',
         name: "Hunter's Mark",
         description:
-          'A bonus action brands one enemy as your quarry. Every hit you land on a marked target bites deeper, until it falls — then you brand the next one.',
+          'Bonus action: mark an enemy, and each of your hits on it does +1d6 damage. You can move the mark with another bonus action.',
         mechanicKey: 'hunters-mark',
       },
       {
         id: 'aimed-shot',
         name: 'Aimed Shot',
         description:
-          'Your Focus — three points of steady aim that refresh each fight, spent at most one a turn. Aimed Shot is the offense: draw a breath and place the shot, and every strike this turn drives deeper. Costs 2 Focus.',
+          '+3 damage on every strike this turn, and more as you level. Costs 1 Focus; you start each fight with 3.',
         mechanicKey: 'martial-offense',
       },
     ],
     '2': [
       {
         id: 'archery',
-        name: 'Fighting Style: Archery',
-        description:
-          'You have drilled the bow until the shot is second nature. You gain a +2 bonus to attack rolls you make with ranged weapons.',
+        name: 'Archery',
+        description: '+2 to hit with ranged weapons.',
         mechanicKey: 'archery',
       },
       {
         id: 'set-stance',
         name: 'Set Stance',
-        description:
-          'Plant your feet and read the charge. Spend 1 Focus to blunt the next hit you take by 4 plus half your level — a moment of footing for when the quarry closes the distance.',
+        description: 'The next hit you take does 4 + half your level less damage. Costs 1 Focus.',
         mechanicKey: 'martial-defense',
       },
     ],
@@ -49,7 +47,7 @@ export const RANGER: Class = ClassSchema.parse({
         id: 'crippling-shot',
         name: 'Crippling Shot',
         description:
-          'Put an arrow through a knee or a wing. Spend 1 Focus to arm a crippling shot — the next hit hamstrings its target and costs it its next turn. The hunt is patience, then a single ruinous moment.',
+          'Your next hit this turn makes its target lose a turn. Costs 2 Focus, and a miss wastes it.',
         mechanicKey: 'martial-disrupt',
       },
     ],
@@ -57,8 +55,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'asi-4',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -66,8 +63,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'extra-attack',
         name: 'Extra Attack',
-        description:
-          'You can attack twice, instead of once, whenever you take the Attack action on your turn.',
+        description: 'Strike twice each time you Attack.',
         mechanicKey: 'extra-attack',
       },
     ],
@@ -75,8 +71,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'asi-6',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -84,8 +79,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'asi-8',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -93,8 +87,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'improved-mark',
         name: 'Improved Mark',
-        description:
-          'The brand bites deeper — every hit you land on your Hunter\'s Mark quarry deals an extra die of damage on top of the mark.',
+        description: "Hunter's Mark does +2d6 damage instead of +1d6.",
         mechanicKey: 'improved-mark',
       },
     ],
@@ -102,8 +95,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'asi-12',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -111,8 +103,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'asi-16',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -120,8 +111,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'asi-19',
         name: 'Ability Score Improvement',
-        description:
-          'You can increase one ability score by 2, or two ability scores by 1 each.',
+        description: 'You get 2 points to raise your abilities. From 18 up, each step costs both.',
         mechanicKey: 'asi',
       },
     ],
@@ -129,8 +119,7 @@ export const RANGER: Class = ClassSchema.parse({
       {
         id: 'foe-slayer',
         name: 'Foe Slayer',
-        description:
-          'No quarry outlives your focus — your Hunter\'s Mark now drives two extra dice home on every hit against the marked foe. The hunt always ends one way.',
+        description: "Hunter's Mark does +4d6 damage instead of +2d6.",
         mechanicKey: 'foe-slayer',
       },
     ],
@@ -142,29 +131,26 @@ export const RANGER: Class = ClassSchema.parse({
     // monster that closes. With the Wood Elf +2 DEX / +1 WIS, the summary reads
     // DEX 17, CON 14, WIS 13, STR 12, INT 10, CHA 8.
     abilityScores: { str: 12, dex: 15, con: 14, int: 10, wis: 12, cha: 8 },
-    flavorBlurb:
-      'Opens every room from across it. Marks the most dangerous thing in sight and feeds it arrows until it stops moving.',
+    flavorBlurb: 'You pick one enemy, mark it and fill it with arrows before it gets to you.',
   },
   subclasses: [
     {
       id: 'hunter',
-      name: 'Hunter — Colossus Slayer',
-      description:
-        'You learn the killing of larger quarry: finish what the mark begins. Best with single-target, high-crit gear that piles damage onto one wounded foe.',
+      name: 'Colossus Slayer',
+      description: 'Best against one tough enemy at a time.',
       bottomLine: {
         archetype: 'Striker',
         levers: [
-          'Once per turn, a hit on a wounded foe bites an extra 1d8.',
-          'L10: the wound deepens — 2d8.',
+          'Once per turn, +1d8 damage to an enemy that has already lost HP.',
+          'Level 10: +2d8 instead.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'colossus-slayer',
-            name: 'Hunter’s Prey: Colossus Slayer',
-            description:
-              'Once each turn, a hit on a wounded foe (below its full health) deals an extra 1d8 damage. Rewards a single-target, crit-leaning build that focuses one quarry down.',
+            name: 'Colossus Slayer',
+            description: 'Once per turn, +1d8 damage to an enemy that has already lost HP.',
             mechanicKey: 'colossus-slayer',
           },
         ],
@@ -172,8 +158,7 @@ export const RANGER: Class = ClassSchema.parse({
           {
             id: 'deeper-wound',
             name: 'Deeper Wound',
-            description:
-              'You have learned where the great ones bleed. Your Colossus Slayer strike now rolls two dice into the wound instead of one — once each turn a hurt foe takes 2d8 more, the kill on a single quarry coming that much faster.',
+            description: 'Colossus Slayer does +2d8 damage instead of +1d8.',
             mechanicKey: 'deeper-wound',
           },
         ],
@@ -181,23 +166,22 @@ export const RANGER: Class = ClassSchema.parse({
     },
     {
       id: 'horde-breaker',
-      name: 'Hunter — Horde Breaker',
-      description:
-        'You learn to loose against a tide, not a single throat. Best with flat-damage and on-hit affix gear that pays out twice when your shot carries on.',
+      name: 'Horde Breaker',
+      description: 'For rooms with too many enemies in them.',
       bottomLine: {
         archetype: 'Cleaver',
         levers: [
-          'Once per turn, your hit carries into a second enemy — weapon dice + your flat bonuses.',
-          'L10: it carries into up to two further foes.',
+          'If your first attack of the turn hits, it also strikes a second enemy for weapon damage.',
+          'Level 10: it strikes 2 more enemies.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'horde-breaker',
-            name: 'Hunter’s Prey: Horde Breaker',
+            name: 'Horde Breaker',
             description:
-              'Once each turn, after you hit, your shot carries into a second enemy — a glancing strike for your weapon dice plus your flat damage bonuses. Rewards flat-damage and on-hit gear that benefits from extra targets.',
+              'If your first attack of the turn hits, it also strikes a second enemy for weapon damage.',
             mechanicKey: 'horde-breaker',
           },
         ],
@@ -205,8 +189,7 @@ export const RANGER: Class = ClassSchema.parse({
           {
             id: 'whirling-hunter',
             name: 'Whirling Hunter',
-            description:
-              'One shot, a whole rank answered. Your carrying strike now glances into as many as two further foes instead of one — against a packed room the single loosed arrow pays out three times over.',
+            description: 'Horde Breaker strikes 2 more enemies instead of 1.',
             mechanicKey: 'whirling-hunter',
           },
         ],
@@ -214,23 +197,21 @@ export const RANGER: Class = ClassSchema.parse({
     },
     {
       id: 'giant-killer',
-      name: 'Hunter — Giant Killer',
-      description:
-        'You hunt the things that tower over lesser prey. Best with a boss-killer build geared for the elite and the named monster.',
+      name: 'Giant Killer',
+      description: 'Deadly against elites and bosses, ordinary against the rest.',
       bottomLine: {
         archetype: 'Boss-Killer',
         levers: [
-          'Every hit on an elite or boss bites an extra 1d10.',
-          'L10: 2d10 — the named monster bleeds twice as fast.',
+          '+1d10 damage on every hit against elites and bosses.',
+          'Level 10: +2d10 instead.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'giant-killer',
-            name: 'Hunter’s Prey: Giant Killer',
-            description:
-              'Your hits against elites and bosses bite an extra 1d10. Rewards a boss-killer build that lives or dies on the room’s biggest threat.',
+            name: 'Giant Killer',
+            description: '+1d10 damage on every hit against elites and bosses.',
             mechanicKey: 'giant-killer',
           },
         ],
@@ -238,8 +219,7 @@ export const RANGER: Class = ClassSchema.parse({
           {
             id: 'giantsbane',
             name: 'Giantsbane',
-            description:
-              'You have made a study of bringing down the towering things. Your bane against elites and bosses doubles — every hit on the room’s great threat drives 2d10 home instead of one, the named monster bleeding twice as fast.',
+            description: '+2d10 damage on every hit against elites and bosses, instead of +1d10.',
             mechanicKey: 'giantsbane',
           },
         ],
@@ -248,23 +228,22 @@ export const RANGER: Class = ClassSchema.parse({
     {
       id: 'blade-dancer',
       name: 'Blade Dancer',
-      description:
-        'The melee lean — a ranger who throws down the bow and takes a blade in each hand. Best with two light weapons (matched fangs) and on-hit/lifesteal affix gear: you mark a quarry and shred it up close, every Hunter’s Mark biting twice because both blades carry the brand. A dual-wield striker — the close fight the longbow conclaves never wanted.',
+      description: 'Leaves the bow at home and fights up close with two light blades.',
       bottomLine: {
         archetype: 'Two-Blades',
         levers: [
-          'Drop the bow for two blades — every turn lands an automatic off-hand follow-swing.',
-          'Your Hunter’s Mark brands through BOTH blades, so a marked quarry bleeds twice over.',
-          'L10: your blades bite your marked quarry for +3 more apiece — the twin-fang flurry that ends the branded foe.',
+          'A light blade in your off hand adds one strike each time you Attack.',
+          "Hunter's Mark works on both blades.",
+          'Level 10: +3 damage on every blade hit against your marked enemy.',
         ],
       },
       featuresByLevel: {
         '3': [
           {
             id: 'blade-dancer',
-            name: 'Ranger Conclave: Blade Dancer',
+            name: 'Twin Blades',
             description:
-              'You forsake the bow and fight with a blade in each fist — a matched pair of fangs. Each turn your off-hand follows your main with a strike of its own, and your Hunter’s Mark brands through both, so the quarry you mark bleeds from twice the blades. The close, fast, two-bladed fight the longbow Hunters never learned.',
+              "A light blade in your off hand adds one strike each time you Attack, and Hunter's Mark works on both. You get a second shortsword.",
             mechanicKey: 'dual-wielder',
           },
         ],
@@ -272,8 +251,7 @@ export const RANGER: Class = ClassSchema.parse({
           {
             id: 'twin-rend',
             name: 'Twin Rend',
-            description:
-              'You have learned where the marked thing comes apart. Every blade you land on your Hunter’s Mark quarry bites the deeper now — both fangs worrying the same wound, rending the branded foe far faster than the mark alone until it gives.',
+            description: '+3 damage on every blade hit against your marked enemy.',
             mechanicKey: 'twin-rend',
           },
         ],

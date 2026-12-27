@@ -269,6 +269,8 @@ export const AffixSchema = z.object({
    * rolls a rage blade.
    */
   classGate: z.array(ClassIdSchema).optional(),
+  /** Classes a generic affix never rolls for, because it would do nothing for them. */
+  notFor: z.array(ClassIdSchema).optional(),
   /**
    * Rolls only onto CASTER bases: a `casterWeapon` weapon (the War Lute), an
    * orb, or a robe — never onto ordinary arms or armour. The spell-offense

@@ -1,10 +1,10 @@
-import type { Item, ItemRef, RolledItem } from '../../schemas/item';
-import type { GearRarity } from '../../schemas/item';
-import type { Rarity } from '../../schemas/ids';
+import type { Affix, GearRarity, Item, ItemRef } from '../../schemas/item';
+import type { ClassId, Rarity } from '../../schemas/ids';
 import { t, getLocalized } from '../../i18n';
 import { getItem, getAffix } from '../../content/items';
+import { isFullCaster } from '../../engine/character/derived';
 import { affixDominance } from '../../engine/items/rollItem';
-import { isTwoHandedPremiumBase, TWO_HANDED_AFFIX_SCALE, scaleAffixMagnitude } from '../../engine/items/twoHandedPremium';
+import { scaleAffixMagnitude } from '../../engine/items/twoHandedPremium';
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -34,10 +34,11 @@ export function weaponPropertyLabel(prop: string): string {
 
 /**
  * The localized display name of a carried item. White / un-rolled items resolve
- * to the base name; rolled loot recomposes the Diablo-style [+N] [prefix] base
- * [suffix] name from its structured parts so each fragment is translated (the
- * baked `rolled.name` was English-only — built once at roll time). Set pieces
- * read the setGear namespace. Mirrors `rolledItemName`'s composition order.
+ * to the base name; rolled loot is rebuilt from its parts so each one is
+ * translated (the baked `rolled.name` is English). Set pieces read the setGear
+ * namespace. A language that gives its base nouns a `gender` puts the adjective
+ * after the noun, makes it agree, and ends on the +N; English keeps the order of
+ * `rolledItemName`.
  */
 export function localizedItemName(ref: ItemRef): string {
   if (!ref?.itemId) return ref?.rolled?.name ?? '';
@@ -52,38 +53,39 @@ export function localizedItemName(ref: ItemRef): string {
     affixes
       .filter((a) => a.namePart.kind === kind)
       .sort((a, b) => affixDominance(b) - affixDominance(a))[0];
+  const word = (affix: Affix | undefined) =>
+    affix && getLocalized('items', affix.id, 'word', affix.namePart.word);
   const prefix = dominant('prefix');
-  const suffix = dominant('suffix');
-  let name = baseName;
-  if (prefix) name = `${getLocalized('items', prefix.id, 'word', prefix.namePart.word)} ${name}`;
-  if (suffix) name = `${name} ${getLocalized('items', suffix.id, 'word', suffix.namePart.word)}`;
+  const suffix = word(dominant('suffix'));
   const enh = ref.rolled.enhancement ?? 0;
-  if (enh > 0) name = `+${enh} ${name}`;
-  return name;
-}
-
-/** Localized one-line effect of an affix id (falls back to its English effect). */
-export function localizedAffixEffect(affixId: string): string {
-  try {
-    return getLocalized('items', affixId, 'effect', getAffix(affixId).effect);
-  } catch {
-    return affixId;
-  }
+  const plus = enh > 0 && `+${enh}`;
+  const gender = getLocalized('items', base.id, 'gender', '');
+  const parts = gender
+    ? [baseName, prefix && getLocalized('items', prefix.id, gender, word(prefix)!), suffix, plus]
+    : [plus, word(prefix), baseName, suffix];
+  return parts.filter(Boolean).join(' ');
 }
 
 /**
- * The localized loot one-liner shown under a dropped item on the spoils screen:
- * affix effects joined with ·, or the base stat line for a plain (white) base.
+ * Localized one-line effect of an affix id. `scale` is what the carrying item
+ * reads its affixes at (affixScaleForRef): on a two-hander the line prints the
+ * number the engine uses, not the one-handed roll.
  */
-export function localizedItemDescription(ref: ItemRef): string {
-  if (ref.rolled && ref.rolled.affixes.length > 0) {
-    return ref.rolled.affixes.map(localizedAffixEffect).join(' · ');
-  }
+export function localizedAffixEffect(affixId: string, scale = 1): string {
+  let affix;
   try {
-    return baseStatLine(getItem(ref.itemId));
+    affix = getAffix(affixId);
   } catch {
-    return '';
+    return affixId;
   }
+  const text = getLocalized('items', affixId, 'effect', affix.effect);
+  const base = Object.values(affix.modifiers).find((v) => typeof v === 'number');
+  if (base === undefined) return text;
+  const scaled = scaleAffixMagnitude(base, scale);
+  const swapped = text.replace(new RegExp(`(?<!\\d)${base}(?!\\d)`), String(scaled));
+  return affix.modifiers.critRangeBonus
+    ? swapped.replace(`${20 - base}-20`, `${20 - scaled}-20`)
+    : swapped;
 }
 
 /**
@@ -102,7 +104,9 @@ export function baseStatLine(item: Item): string {
         : item.versatileDamage
           ? t('screens.itemDisplay.versatileHands', { dice: item.versatileDamage })
           : t('screens.itemDisplay.oneHanded');
-      return `${item.damage} ${localizedDamageType(item.damageType)} · ${hands}`;
+      const dice = item.damageMod ? `${item.damage}+${item.damageMod}` : item.damage;
+      const toHit = item.attackMod ? ` · ${t('equip.toHit', { n: item.attackMod })}` : '';
+      return `${dice} ${localizedDamageType(item.damageType)} · ${hands}${toHit}`;
     }
     case 'armor':
       if (item.category === 'shield') return t('screens.itemDisplay.acShield', { n: item.baseAC });
@@ -110,84 +114,29 @@ export function baseStatLine(item: Item): string {
       if (item.category === 'orb') return t('screens.itemDisplay.orbNoAc');
       return t('screens.itemDisplay.armorAc', { cat: categoryLabel(item.category), n: item.baseAC });
     case 'consumable':
-      return item.healDice
-        ? t('screens.itemDisplay.heal', { dice: item.healDice })
-        : consumableEffectLabel(item.effect);
+      if (item.description) return getLocalized('items', item.id, 'description', item.description);
+      return item.healDice ? t('screens.itemDisplay.heal', { dice: item.healDice }) : consumableEffectLabel(item.effect);
     case 'accessory':
       return slotLabel(item.accessorySlot);
   }
 }
 
 /**
- * The two-handed premium disclosure under a true two-hander's affix list. The
- * affix effect lines print their one-hand numbers (static copy), so the item
- * states its amplification once. Null off-premium or with nothing to amplify.
+ * What the "+N" in an item's name does. Weapons add it to attack and damage,
+ * and in a full caster's main hand to most spells too (spells/scaling.ts).
+ * Armour and shields add it to AC. Null when there is none.
  */
-export function twoHandedPremiumLine(item: Item, rolled?: RolledItem): string | null {
-  if (!rolled || rolled.affixes.length === 0) return null;
-  if (!isTwoHandedPremiumBase(item)) return null;
-  return t('screens.itemDisplay.twoHandedPremium', {
-    pct: Math.round((TWO_HANDED_AFFIX_SCALE - 1) * 100),
-  });
-}
-
-// How each scaled affix modifier renders as the "→ X" tag: a leading "+", a bare
-// number (the prose already reads "deal N" / "heal N"), a percent, or — for crit
-// range — the widened floor (critRangeBonus 2 → "18–20").
-const SCALED_TAG_FMT: Record<string, 'plus' | 'bare' | 'pct' | 'crit'> = {
-  damageBonus: 'plus', attackBonus: 'plus', spellDamageBonus: 'plus',
-  spellAttackBonus: 'plus', spellDcBonus: 'plus', rageDamageBonus: 'plus',
-  markDamageBonus: 'plus', sneakDamageBonus: 'plus', followupDamageBonus: 'plus',
-  offHandDamageBonus: 'plus', bonusSpellSlotsL1: 'plus',
-  bleedDamage: 'bare', regenPerTurn: 'bare',
-  lifestealPct: 'pct', spellLifestealPct: 'pct',
-  critRangeBonus: 'crit',
-};
-
-/**
- * The amplified value a single affix actually strikes for on a true two-hander —
- * the "→ X" tag rendered after its effect line so the displayed (one-hand) number
- * isn't the lie. Reads the affix's dominant numeric modifier, scales it the way
- * combat does ({@link scaleAffixMagnitude} × {@link TWO_HANDED_AFFIX_SCALE}), and
- * formats per channel. Null off a two-hander, or when the scale changes nothing.
- */
-export function twoHandedScaledTag(affixId: string, item: Item): string | null {
-  if (!isTwoHandedPremiumBase(item)) return null;
-  let mods: Record<string, number | undefined>;
-  try {
-    mods = getAffix(affixId).modifiers as Record<string, number | undefined>;
-  } catch {
-    return null;
-  }
-  for (const key of Object.keys(SCALED_TAG_FMT)) {
-    const base = mods[key];
-    if (!base || base <= 0) continue;
-    const scaled = scaleAffixMagnitude(base, TWO_HANDED_AFFIX_SCALE);
-    if (scaled <= base) return null;
-    switch (SCALED_TAG_FMT[key]) {
-      case 'pct': return `${scaled}%`;
-      case 'crit': return `${20 - scaled}–20`;
-      case 'bare': return `${scaled}`;
-      default: return `+${scaled}`;
-    }
-  }
-  return null;
-}
-
-/**
- * The flat +N enhancement as a plain effect line — what the "+N" in the name
- * actually does. Weapons add it to attack and damage, armour/shields to AC.
- * Null when there's no enhancement (or the kind can't carry one).
- */
-export function enhancementLine(item: Item, enhancement: number): string | null {
+export function enhancementLine(item: Item, enhancement: number, classId?: ClassId): string | null {
   if (enhancement <= 0) return null;
   switch (item.kind) {
     case 'weapon':
-      return t('screens.itemDisplay.enhanceWeapon', { n: enhancement });
+      return classId && (isFullCaster(classId) || classId === 'paladin')
+        ? t('equip.enhanceWeaponCaster', { n: enhancement })
+        : t('equip.enhanceWeapon', { n: enhancement });
     case 'armor':
       return item.category === 'robe' || item.category === 'orb'
         ? null
-        : t('screens.itemDisplay.enhanceArmor', { n: enhancement });
+        : t('equip.enhanceArmor', { n: enhancement });
     default:
       return null;
   }

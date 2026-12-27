@@ -95,8 +95,7 @@
   },
   "intel": {
     "findWeakSpot": {
-      "label": "Look for a weak spot",
-      "hint": "Advantage on your first attack against the boss, or on your first save if you cast."
+      "label": "Look for a weak spot"
     },
     "study": {
       "label": "Study how it fights",
@@ -143,7 +142,6 @@
   "coach": {
     "copy": "That skull is an elite: a harder fight with better loot. You can always take another road.",
     "gotIt": "Got it",
-    "skip": "Skip",
     "aria": "About elites"
   },
   "campScene": {

@@ -16,18 +16,18 @@
       "paladin": "espada larga, escudo, cota de malla, 2 pociones de curación, 25 de oro"
     },
     "how": {
-      "fighter": "Difícil de matar y fácil de llevar. Segundo Aliento cura, Oleada de Acción da un segundo ataque, y los críticos salen con 19 y 20.",
-      "wizard": "Proyectil Mágico nunca falla, y Bola de Fuego, en el nivel 5, vacía una sala. Casi todo lo que te alcance te va a doler.",
-      "ranger": "Dispara desde atrás y falla poco. Marca del Cazador suma daño a cada disparo contra un objetivo.",
-      "barbarian": "La Furia reduce a la mitad el daño que recibes. Más adelante, sus ataques temerarios aciertan más y te dejan expuesto.",
-      "rogue": "Ataque Furtivo da un golpe enorme por turno cuando llevas ventaja. Escóndete con Acción Astuta para conseguirla.",
-      "druid": "Lanza fuego de lejos y se convierte en bestia cuando se acercan. La bestia tiene sus propios PG.",
-      "monk": "Puños, y muchos. Gasta ki en Ráfaga de Golpes para pegar más, o en Golpe Aturdidor para quitarle el turno a un enemigo.",
-      "bard": "Mantén una canción y todo lo que hagas saldrá mejor. Cámbiala cuando cambie el combate.",
-      "paladin": "Armadura pesada, manos que curan y Castigo Divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más."
+      "fighter": "Segundo aliento te cura, y Acción súbita te da una acción más en el mismo turno.",
+      "wizard": "Proyectil mágico nunca falla, y Bola de fuego, en el nivel 5, vacía una sala. Casi todo lo que te alcance te va a doler.",
+      "ranger": "Dispara desde atrás y falla poco. La Marca del cazador suma daño a cada disparo contra un objetivo.",
+      "barbarian": "La Furia reduce a la mitad el daño de los golpes que recibes y hace más fuertes los tuyos. Más adelante, los ataques temerarios aciertan más y te dejan al descubierto.",
+      "rogue": "Ataque furtivo da un golpe enorme por turno cuando encuentras un hueco. Escóndete con Acción astuta para abrirlo.",
+      "druid": "Lanza fuego de lejos y se convierte en oso cuando se acercan. El oso tiene sus propios PG.",
+      "monk": "Puños, y muchos. Gasta Ki en Ráfaga de golpes para pegar más, o en Golpe aturdidor para quitarle el turno a un enemigo.",
+      "bard": "Siempre suena una canción. Una hiere a tus enemigos, otra te protege, y la cambias cuando cambia la pelea.",
+      "paladin": "Armadura pesada, manos que curan y Castigo divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más."
     },
     "heading": "Elige tu héroe",
-    "who": "{race} {cls}",
+    "who": "{cls} {race}",
     "kitLine": "Empieza con {kit}.",
     "nextFirst": "{name} se une tras tu primera compra en la Arboleda.",
     "nextAt": "{name} se une cuando gastes {n} más de renombre en la Arboleda."
@@ -38,22 +38,26 @@
     "bossHp": "Los jefes suman otro {pct}% de PG",
     "lessGold": "{pct}% menos de oro",
     "heading": "Nueva Partida+",
-    "intro": "Fuiste hasta el Trono y volviste. Ahora el camino es más largo, y tú eliges qué tan duro pega.",
+    "intro": "Mataste a Velnaris. Ahora el camino sigue más allá, hasta el Trono, y tú eliges qué tan duro pega.",
     "label": "Ascensión {n}",
     "noModifiers": "Los enemigos de siempre.",
     "renownReward": "{pct}% más de renombre",
-    "chooseSoul": "Elegir héroe"
+    "chooseSoul": "Elegir héroe",
+    "grovePrices": "Las mejoras de la Arboleda cuestan {pct}% más de renombre",
+    "loot": "Hay conjuntos y legendarios nuevos por encontrar",
+    "elites": "Élites que todavía no conoces",
+    "twists": "Algunas salas cambian las reglas de la pelea"
   },
   "intro": {
     "voiceSpeaker": "El hombre que no parpadea",
     "s0": "Despiertas a oscuras, con hierro en las muñecas. Cerca, alguien se está muriendo, y le está llevando mucho.",
-    "s1": "Recuerdas un camino en el bosque. Una hoja entre las costillas. Tu hermana gritando tu nombre.",
-    "s2": "Y recuerdas a un hombre que no parpadeaba nunca. «Ahora eres mío», te dijo.",
-    "s3": "Slainkin. Vástago del dios asesinado. Te he abierto once veces y sigues levantándote. Tampoco te quebraron los gritos de tu hermana.",
+    "s1": "Recuerdas un camino en el bosque. Al viejo que te crió, muerto en el barro. A tu hermana gritando tu nombre.",
+    "s2": "Y recuerdas a un hombre que no parpadeaba nunca. \"Ahora me perteneces\", te dijo.",
+    "s3": "\"Slainkin\" les dicen a los hijos de un dios asesinado. Te abrí once veces, y sigues levantándote. Ninguno de tus hermanos hizo eso.",
     "s4": "La puerta de la celda no está cerrada con llave. La dejó abierta a propósito.",
     "s5": "Vamos. Camina. Todo lo que hay bajo esta colina es mío, y cualquier cosa que hagas ahí abajo la harás para mí.",
     "s6": "Nunca te dijo su nombre.",
-    "s7": "Lo que está fabricando eres tú.",
+    "s7": "Vas a morir ahí abajo. Por la mañana estarás de vuelta.",
     "skip": "Saltar la intro",
     "next": "Seguir"
   },
@@ -124,7 +128,6 @@
     "twoH": "2m",
     "oneHanded": "A una mano",
     "twoHanded": "A dos manos",
-    "twoHandedPremium": "Empuñadura a dos manos — el valor tras → es lo que cada encantamiento golpea de verdad, un {pct}% más que con una mano.",
     "versatileHands": "Versátil ({dice} a dos manos)",
     "acShield": "escudo +{n} CA",
     "robeNoAc": "túnica · sin CA",
@@ -141,12 +144,6 @@
     "armorKind": "armadura {cat}",
     "consumableKind": "consumible de {effect}",
     "accessoryKind": "{slot} · accesorio",
-    "enhanceWeapon": "+{n} a las tiradas de ataque y daño",
-    "enhanceArmor": "+{n} a la Clase de Armadura",
-    "relevance": {
-      "weaponOnly": "Tus conjuros no usan los bonos atenuados.",
-      "spellOnly": "Los bonos atenuados solo sirven para conjuros."
-    },
     "category": {
       "light": "ligera",
       "medium": "media",
@@ -222,11 +219,8 @@
     "boon": "don",
     "bane": "maldición",
     "odd": "rara",
-    "noQuirks": "Sin rarezas",
-    "soulMarkRate": "Marca del alma: +{pct}% de oro, PX y renombre por cada lacra.",
-    "soulMarkResolved": "Marca del alma: tus {n} {markWord} +{pct}% de oro, PX y renombre.",
-    "markEarns": "marca otorga",
-    "marksEarn": "marcas otorgan"
+    "noQuirks": "Sin rarezas todavía",
+    "soulMarkRate": "Da un {pct}% más de oro, XP y renombre."
   },
   "rarity": {
     "gear": {

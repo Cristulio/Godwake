@@ -13,6 +13,7 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { isPlayerParalyzed } from './holdPerson';
 import { appendLog } from './log';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
@@ -227,6 +228,7 @@ export function useStunningStrike(ctx: MonkActionContext): CombatActionResult {
   if (!monkKitActive(character)) return combatResult(state, character);
   if (!characterHasMechanic(character, 'stunning-strike')) return combatResult(state, character);
   if (character.stunningStrikeActive === true) return combatResult(state, character);
+  if (isPlayerParalyzed(character)) return combatResult(state, character);
   const ki = character.resources.kiPointsRemaining ?? 0;
   const cost = stunningStrikeKiCost(character);
   if (ki < cost) return combatResult(state, character);

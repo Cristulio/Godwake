@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -38,7 +39,7 @@ function bloody(state: CombatState, id: string): CombatState {
   };
 }
 
-const SECOND_WIND = /furious second wind/;
+const SECOND_WIND = logLine('bossSecondWind');
 
 describe('ascension boss extra-phase second wind', () => {
   beforeEach(() => _resetMonsterInstanceCounter());

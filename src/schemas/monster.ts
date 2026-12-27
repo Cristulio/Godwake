@@ -36,7 +36,6 @@ const MonsterAttackSchema = z.object({
    * psychic feeding (Shadow, Mind Leech).
    */
   lifeDrain: z.number().min(0).max(1).optional(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -47,7 +46,6 @@ const MonsterParalyzeSchema = z.object({
   saveAbility: AbilitySchema,
   /** Max rounds the condition persists if no save succeeds. */
   durationRounds: z.number().int().positive(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -78,7 +76,6 @@ const MonsterDebuffSchema = z.object({
   durationRounds: z.number().int().positive(),
   /** For 'weakened' only: flat damage the player loses per weapon hit. Default 3. */
   amount: z.number().int().positive().optional(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -98,7 +95,6 @@ const MonsterSummonSchema = z.object({
   minRound: z.number().int().positive().optional(),
   /** Minimum rounds between summons (the picker alternates with attacks). Default 2. */
   cooldownRounds: z.number().int().positive().optional(),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -113,9 +109,8 @@ const MonsterSustainSchema = z.object({
   wardTempHp: z.number().int().positive().optional(),
   /** If true, fires at most once per encounter. */
   once: z.boolean().optional(),
-  /** Minimum rounds between casts. Default 2. */
-  cooldownRounds: z.number().int().positive().optional(),
-  description: z.string().optional(),
+  /** Minimum rounds between casts. Default 2, which alternates with attacks; never less. */
+  cooldownRounds: z.number().int().min(2).optional(),
   telegraph: TelegraphSchema.optional(),
 });
 
@@ -124,7 +119,6 @@ const MonsterMultiattackSchema = z.object({
   name: z.string(),
   /** Resolve the monster's first attack action this many times in one turn. */
   attacks: z.number().int().min(2).max(4),
-  description: z.string().optional(),
   telegraph: TelegraphSchema.optional(),
 });
 

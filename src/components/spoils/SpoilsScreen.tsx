@@ -146,9 +146,12 @@ function LootCard({ itemRef, character }: { itemRef: ItemRef; character: Charact
         <ItemLines itemRef={itemRef} character={character} />
         {!isWorn && canWear && worn.length > 0 && (
           <div className="worn-now">
-            <p className="card-note">{t('screens.spoils.wearing', { name: worn.map(localizedItemName).join(', ') })}</p>
             {worn.map((ref, i) => (
-              <ItemLines key={i} itemRef={ref} character={character} />
+              <div key={i}>
+                <p className="card-note">{t('screens.spoils.wearing', { name: localizedItemName(ref) })}</p>
+                {getItem(ref.itemId).kind !== 'accessory' && <p className="card-note">{baseStatLine(getItem(ref.itemId))}</p>}
+                <ItemLines itemRef={ref} character={character} />
+              </div>
             ))}
           </div>
         )}

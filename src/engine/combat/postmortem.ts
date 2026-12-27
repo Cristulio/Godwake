@@ -76,7 +76,7 @@ export function buildPostmortem(
   return {
     killerName: resolvedKillerName,
     killerDefId,
-    attackName: last?.weaponName,
+    attackName: last?.actionName,
     damageDealt: last?.damageDealt,
     damageType: last?.damageType,
     crit: !!last?.crit,

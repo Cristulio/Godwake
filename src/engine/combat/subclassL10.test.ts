@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildPlayerCharacter, presetCreationInput } from '../character/defaultCharacter';
 import { listClasses } from '../../content/classes';
@@ -185,7 +186,7 @@ describe('Fighter Defender — Hold the Wall', () => {
     expect(hit.character.hp.current).toBe(40); // below half (50)
     expect(hit.character.hp.temp).toBe(10); // temp HP = level
     expect(hit.state.holdTheWallUsed).toBe(true);
-    expect(hit.state.log.some((e) => /sets the line/i.test(e.text))).toBe(true);
+    expect(hit.state.log.some((e) => logLine('holdTheWall').test(e.text))).toBe(true);
 
     // A second below-half blow does not re-trigger.
     const again = applyDamage(hit.state, 'player', 5, hit.character);
@@ -389,7 +390,7 @@ describe('Ranger Horde Breaker — Whirling Hunter', () => {
     });
     const targetId = monstersOf(init.state)[0].id;
     const r = playerAttack({ roller: scriptRoller([18]), character: init.character, state: init.state }, targetId, 'longsword');
-    const carries = r.state.log.filter((e) => /carries|continúa/i.test(e.text));
+    const carries = r.state.log.filter((e) => logLine('shotCarries').test(e.text));
     expect(carries.length).toBe(2);
   });
 });
@@ -405,6 +406,6 @@ describe('Ranger Giant Killer — Giantsbane', () => {
     });
     const targetId = monstersOf(init.state)[0].id;
     const r = playerAttack({ roller: scriptRoller([18]), character: init.character, state: init.state }, targetId, 'longsword');
-    expect(lastDamageLine(r.state)).toMatch(/\+ 12 giant-killer/);
+    expect(lastDamageLine(r.state)).toMatch(/\+ 12 giant killer/);
   });
 });

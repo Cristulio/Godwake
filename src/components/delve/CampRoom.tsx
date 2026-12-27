@@ -9,7 +9,7 @@ import { useMetaStore } from '../../stores/metaStore';
 import { getBlessing } from '../../content/blessings';
 import { playSfx } from '../../engine/audio';
 import { boonsForCampTier, type CampBoon, type CampBoonTier } from '../../content/campBoons';
-import { CampDiceRoll } from './CampDiceRoll';
+import { RollScene } from '../ui/RollScene';
 import { ForkCard, type ForkState } from './ForkCard';
 import { RoomStage } from './RoomStage';
 import { WareShelves } from './WareShelves';
@@ -181,7 +181,17 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
           <WareShelves room={room} />
         </Modal>
       )}
-      {rollingRisk && <CampDiceRoll roll={rollingRisk.roll} win={rollingRisk.win} onDone={() => setRollingRisk(null)} />}
+      {rollingRisk && (
+        <RollScene
+          title={t('delve.camp.risk.title')}
+          natural={rollingRisk.roll}
+          good={rollingRisk.win}
+          glow={rollingRisk.win}
+          sum={<b>{rollingRisk.roll}</b>}
+          verdict={t(rollingRisk.win ? 'delve.camp.risk.diceWin' : 'delve.camp.risk.diceLoss')}
+          onDone={() => setRollingRisk(null)}
+        />
+      )}
     </RoomStage>
   );
 }

@@ -2,1072 +2,1113 @@
   "fighter": {
     "name": "Guerrero",
     "characterName": "Sir Ladrillo",
-    "flavorBlurb": "Un instrumento contundente con brazo de espada. Camina al frente, recibe el primer golpe y vive para refunfuñar sobre ello."
+    "flavorBlurb": "Te plantas delante, aguantas los golpes y los devuelves, y es difícil hacerlo mal."
   },
   "fighter.fighting-style-defense": {
-    "name": "Estilo de Combate: Defensa",
-    "description": "Mientras vistas armadura, obtienes un bonificador de +1 a la CA."
+    "name": "Estilo defensivo",
+    "description": "+1 a la CA mientras lleves armadura."
   },
   "fighter.second-wind": {
-    "name": "Segundo Aliento",
-    "description": "En tu turno, puedes usar una acción adicional para recuperar puntos de golpe iguales a 1d10 + tu nivel de guerrero. Se renueva al inicio de cada encuentro de combate."
+    "name": "Segundo aliento",
+    "description": "Acción adicional: cura 1d10 + tu nivel. Una vez por pelea."
   },
   "fighter.power-attack": {
-    "name": "Ataque Poderoso",
-    "description": "Tu Temple —tres puntos de aguante que se renuevan en cada combate, gastados como mucho uno por turno. El Ataque Poderoso es la ofensiva: afianza los pies y golpea con fuerza, y cada golpe de este turno muerde más hondo. Cuesta 2 de Temple y tu acción adicional —descarga el golpe pesado o afiánzate, no ambos."
+    "name": "Golpe potente",
+    "description": "+2 para acertar y +2 de daño en cada golpe de este turno. Cuesta 2 puntos de Temple y tu acción adicional; empiezas cada pelea con 3."
   },
   "fighter.action-surge": {
-    "name": "Oleada de Acción",
-    "description": "En tu turno, puedes realizar una acción adicional. Una vez por descanso corto o largo."
+    "name": "Acción súbita",
+    "description": "Haces una acción más este turno. Una vez por descanso."
   },
   "fighter.brace": {
-    "name": "Afianzarse",
-    "description": "Lee el golpe entrante y asienta tu guardia contra él —escudo, hoja o astil afirmado. Gasta 1 de Temple y tu acción adicional; el siguiente impacto que recibas se mitiga en 4 más la mitad de tu nivel. Resérvalo para el golpe que ves venir."
+    "name": "Resguardo",
+    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 punto de Temple y tu acción adicional."
   },
   "fighter.shield-bash": {
-    "name": "Golpe de Escudo",
-    "description": "Embiste a un enemigo a mitad de su preparación —brocha del escudo, pomo de la espada o cuento del bastón, lo que lleve tu mano izquierda. Gasta 2 de Temple para armar un golpe aturdidor —el siguiente impacto derriba al objetivo y le cuesta su siguiente turno. (Con dos armas, se lee como Golpe de Pomo —mismo aturdimiento.) Resérvalo para el golpe que menos quieres que respondan."
+    "name": "Golpe de escudo",
+    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 puntos de Temple, y si fallas se pierde."
   },
   "fighter.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.extra-attack": {
-    "name": "Ataque Adicional",
-    "description": "Puedes atacar dos veces, en lugar de una, siempre que realices la acción de Atacar en tu turno."
+    "name": "Ataque adicional",
+    "description": "Das dos golpes cada vez que atacas."
   },
   "fighter.asi-6": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.weapon-mastery": {
-    "name": "Maestría con Armas",
-    "description": "Años en la línea afilan cada movimiento —tus ataques con arma ganan +1 al daño, sumado a todo lo demás que blandes."
+    "name": "Maestría con armas",
+    "description": "+1 de daño en cada golpe con arma."
   },
   "fighter.extra-attack-2": {
-    "name": "Asalto Implacable",
-    "description": "Tu acción de Atacar golpea ahora tres veces en lugar de dos. La presión no cede nunca."
+    "name": "Asalto implacable",
+    "description": "Das tres golpes cada vez que atacas."
   },
   "fighter.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.asi-14": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una. La dedicación extra de un soldado a su oficio."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.improved-action-surge": {
-    "name": "Oleada de Acción Mejorada",
-    "description": "Tu segundo aliento de ímpetu corre más hondo —puedes recurrir a la Oleada de Acción dos veces por combate en lugar de una."
+    "name": "Acción súbita mejorada",
+    "description": "Usas Acción súbita dos veces por descanso en vez de una."
   },
   "fighter.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "fighter.extra-attack-3": {
     "name": "Imparable",
-    "description": "La cumbre del oficio del soldado: tu acción de Atacar golpea cuatro veces. Pocas cosas sobre dos piernas sobreviven a un turno completo de ello."
+    "description": "Das cuatro golpes cada vez que atacas."
   },
   "fighter.champion": {
     "name": "Campeón",
-    "description": "Poder físico bruto pulido hasta la perfección letal. Mejor con equipo de rango de crítico y armas de dado grande que convierten una ventana de crítico ampliada en picos fiables.",
+    "description": "Sin trucos: solo más críticos. Con un arma grande se notan más.",
     "archetype": "Atacante",
-    "lever0": "Los críticos caen con 19–20.",
-    "lever1": "Nivel 10: los críticos caen con 18–20."
+    "lever0": "Críticos con 19-20 en vez de solo 20.",
+    "lever1": "Nivel 10: críticos con 18-20."
   },
   "fighter.champion.improved-critical": {
-    "name": "Arquetipo Marcial: Campeón",
-    "description": "Tus ataques con arma logran un crítico con una tirada de 19 o 20. Premia las armas de rango de crítico y dado grande —cada punto de probabilidad de crítico vale más."
+    "name": "Crítico mejorado",
+    "description": "Tus ataques con arma son críticos con 19-20."
   },
   "fighter.champion.superior-critical": {
-    "name": "Crítico Superior",
-    "description": "El ojo asesino se abre aún más: tus ataques con arma logran ahora un crítico con una tirada de 18, 19 o 20. Con un arma de dado grande y cualquier equipo de rango de crítico, los picos llegan tan a menudo que puedes planear en torno a ellos."
+    "name": "Crítico superior",
+    "description": "Tus ataques con arma son críticos con 18-20."
   },
   "fighter.battle-master": {
-    "name": "Maestro de Batalla",
-    "description": "Un estudioso de las maniobras que abre los combates con un golpe medido y lisiante. Mejor con equipo de efecto al impactar que se acumula sobre las heridas que abres.",
-    "archetype": "Dos Filos",
-    "lever0": "Una vez por combate, tu primer impacto añade tus dados de arma + un sangrado (3 de daño por turno, 3 turnos).",
-    "lever1": "Una hoja ligera puede ocupar la mano del escudo — cada Ataque va seguido de un corte de la mano izquierda.",
-    "lever2": "Nivel 10: +1 de Temple, recuperado cada ronda al principio del combate."
+    "name": "Maestro de batalla",
+    "description": "Abre cada pelea con un corte profundo y lleva un arma en cada mano.",
+    "archetype": "Dos filos",
+    "lever0": "Si aciertas el primer ataque de la pelea, tira dos veces los dados del arma y causa 3 de sangrado por turno durante 3 turnos.",
+    "lever1": "Un arma ligera en la otra mano da un golpe más cada vez que atacas.",
+    "lever2": "Nivel 10: 4 de Temple en vez de 3, y vuelve antes."
   },
   "fighter.battle-master.battle-master": {
-    "name": "Arquetipo Marcial: Maestro de Batalla",
-    "description": "Una vez por combate, tu primer impacto se convierte en una maniobra precisa: daño adicional igual a los dados de tu arma y una herida sangrante (3 de daño cada turno durante 3 turnos). Premia el equipo de efecto al impactar y de sangrado que se construye sobre el corte inicial."
+    "name": "Maniobra inicial",
+    "description": "Si aciertas el primer ataque de la pelea, tira dos veces los dados del arma y causa 3 de sangrado por turno durante 3 turnos."
   },
   "fighter.battle-master.paired-steel": {
-    "name": "Aceros Gemelos",
-    "description": "Adiestras la segunda hoja hasta que responde sola. Tu mano izquierda puede llevar un arma ligera en lugar de un escudo; cada turno, tu primer golpe va seguido de un corte medido de esa mano —su propia tirada de ataque, el dado del arma más tu modificador de característica, y la mitad del filo de su equipo. El muro que cedes responde en acero."
+    "name": "Aceros gemelos",
+    "description": "Con un arma ligera en la otra mano das un golpe más cada vez que atacas, con la mitad de los bonos de su equipo. Te llevas una daga para empezar."
   },
   "fighter.battle-master.tactical-reserve": {
-    "name": "Reserva Táctica",
-    "description": "Un pozo más hondo de disciplina: tu reserva de Temple crece en uno, y recuperas un punto cada ronda durante la apertura de un combate, no solo cada dos rondas. Más maniobras, guardadas antes y con menos espera entre ellas."
+    "name": "Reserva táctica",
+    "description": "+1 de Temple (4 en total), y también recuperas 1 en la ronda 2."
   },
   "fighter.defender": {
     "name": "Defensor",
-    "description": "Un baluarte que se afianza ante el primer golpe de cada combate. Mejor con equipo de tanque y mucha vida que profundiza el colchón con el que entra.",
+    "description": "Aguanta los primeros golpes de cada pelea sin perder PG.",
     "archetype": "Muralla",
-    "lever0": "Empiezas cada combate con 3 + nivel puntos de golpe temporales.",
-    "lever1": "Nivel 10: la primera caída por debajo de media vida otorga puntos de golpe temporales iguales a tu nivel."
+    "lever0": "Empiezas cada pelea con 3 + tu nivel en PG temporales.",
+    "lever1": "Nivel 10: la primera vez que bajas de la mitad de tus PG, ganas PG temporales iguales a tu nivel."
   },
   "fighter.defender.defender": {
-    "name": "Arquetipo Marcial: Defensor",
-    "description": "Te afianzas tras armadura y escudo: al inicio de cada combate ganas puntos de golpe temporales iguales a 3 + tu nivel, absorbiendo el daño antes que el tuyo propio. Premia el equipo de tanque y máxima vida que quiere un colchón más profundo tras el que trabajar."
+    "name": "Guardia de hierro",
+    "description": "Empiezas cada pelea con 3 + tu nivel en PG temporales."
   },
   "fighter.defender.hold-the-wall": {
-    "name": "Sostener el Muro",
-    "description": "Cuando la línea se dobla, tú la afianzas. La primera vez que bajas de la mitad de tus puntos de golpe en un combate, hallas un segundo aliento de temple —puntos de golpe temporales iguales a tu nivel, que absorben los golpes que estaban a punto de caer sobre carne desnuda."
-  },
-  "rogue": {
-    "name": "Pícaro",
-    "flavorBlurb": "Botas silenciosas, manos más rápidas aún. Lee una sala buscando salidas antes de leerla buscando amigos."
-  },
-  "rogue.sneak-attack": {
-    "name": "Ataque Furtivo",
-    "description": "Una vez por turno, tu primer golpe de cada combate siempre encuentra el hueco. Tras la apertura, la ventaja (por Esconderse) o un objetivo ensangrentado (PG ≤ la mitad) mantienen el cuchillo trabajando. El daño escala: +1d6 a nivel 1, +2d6 a nivel 3, +3d6 a nivel 5, +4d6 a nivel 7."
-  },
-  "rogue.nimble-dodge": {
-    "name": "Esquiva Ágil",
-    "description": "Lees el golpe de apertura antes de que aterrice. Una vez por asalto, el primer ataque contra ti se realiza con desventaja. Este reflejo temprano se afina hasta la Esquiva Asombrosa a nivel 5 y le cede el paso."
-  },
-  "rogue.cunning-action": {
-    "name": "Acción Astuta",
-    "description": "Una acción adicional cada turno: Esconderse (ventaja en tu siguiente ataque, que además inflige Furtivo), Golpe Rápido (un segundo golpe con arma este turno —tu respuesta al ataque adicional de un guerrero), Finta (garantiza Furtivo en tu siguiente golpe sin preparación) o Templarse (ventaja en tu siguiente salvación)."
-  },
-  "rogue.assassinate": {
-    "name": "Asesinar",
-    "description": "Abres desde el flanco ciego. El primer golpe de cada combate aterriza con ventaja e incrusta 2d6 extra de Ataque Furtivo —adelanta la muerte antes de que la presa pueda actuar."
-  },
-  "rogue.uncanny-dodge": {
-    "name": "Esquiva Asombrosa",
-    "description": "Una vez por asalto, cuando un atacante te impacta, tu reacción reduce el daño a la mitad (redondeando hacia abajo). Se activa automáticamente con el primer impacto de cada asalto."
-  },
-  "rogue.asi-6": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "rogue.envenom": {
-    "name": "Emponzoñar",
-    "description": "Trabajas un veneno lento en el filo. Un Ataque Furtivo que aterrice deja la herida supurando por 2 de daño cada turno durante los dos turnos siguientes —sangrado sostenido que paga más allá del estallido único por turno."
-  },
-  "rogue.cunning-mastery": {
-    "name": "Maestría Astuta",
-    "description": "Tus manos y tus pies dejan atrás a la sala entera —obtienes una Acción Astuta adicional cada combate (Esconderse, Golpe Rápido, Finta o Templarse)."
-  },
-  "rogue.evasion": {
-    "name": "Evasión",
-    "description": "Cuando un enemigo prepara un especial telegrafiado, lo lees con un turno entero de antelación y te apartas —la descarga cargada solo inflige la mitad. Tu juego de pies responde a lo que tu reacción no puede."
-  },
-  "rogue.opportunist": {
-    "name": "Oportunista",
-    "description": "Un enemigo que golpea y falla contra ti se ha dejado al descubierto. Una vez por asalto respondes con una estocada de reacción que encuentra el hueco —un segundo Ataque Furtivo sobre el de tu propio turno. No te cuesta la reacción, así que la Esquiva Asombrosa aún responde a un golpe que aterrice."
-  },
-  "rogue.deadly-finesse": {
-    "name": "Sutileza Mortal",
-    "description": "Lees el hueco antes de que se abra —tus ataques con arma logran un crítico con una tirada de 19 o 20, y cada punto de Ataque Furtivo cabalga la ventana más amplia."
-  },
-  "rogue.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "rogue.death-strike": {
-    "name": "Golpe Mortal",
-    "description": "Tu golpe de gracia encuentra la arteria cada vez —tu Ataque Furtivo inflige 2d6 de daño adicional. La culminación del arte del asesino."
-  },
-  "rogue.thief": {
-    "name": "Ladrón",
-    "description": "Un especialista en cerraduras, repechos y la salida rápida. Mejor con equipo de tempo y utilidad que convierte Acciones Astutas extra en control del campo.",
-    "archetype": "Dos Filos",
-    "lever0": "2 Acciones Astutas por combate (nivel 11: 3).",
-    "lever1": "Una daga en la mano izquierda persigue tu primer golpe cada turno — una segunda oportunidad de asestar el Ataque Furtivo."
-  },
-  "rogue.thief.fast-hands": {
-    "name": "Arquetipo Pícaro: Ladrón",
-    "description": "Tus manos se mueven más rápido de lo que la sala puede seguir: obtienes una segunda Acción Astuta cada combate. Premia el equipo de tempo y utilidad que quiere más acciones adicionales que gastar."
-  },
-  "rogue.thief.second-knife": {
-    "name": "Segunda Daga",
-    "description": "La otra mano nunca fue solo para el equilibrio. Una hoja ligera viaja donde un escudo no cabría: cada turno, tu primer golpe va perseguido por un corte de esa mano con su propia tirada de ataque —el dado de la hoja más tu modificador de característica, la mitad del filo de su equipo. El Ataque Furtivo sigue cayendo una vez por turno, pero si la primera daga pierde el hueco, la segunda lo caza."
-  },
-  "rogue.thief.deft-hands": {
-    "name": "Manos Diestras",
-    "description": "Las manos nunca se detienen. Ganas una Acción Astuta más por combate —otro Esconderse, Golpe Rápido, Finta o Temple que gastar en el control del tablero que prefieras."
-  },
-  "rogue.assassin": {
-    "name": "Asesino",
-    "description": "Un matador que termina los combates en el primer aliento. Mejor con equipo de estallido y primer golpe que lo adelanta todo al primer corte.",
-    "archetype": "Emboscador",
-    "lever0": "Los impactos sobre un enemigo con la vida completa siempre asestan el Ataque Furtivo, +2d6 encima.",
-    "lever1": "Nivel 11: tu golpe de apertura sobre un enemigo con la vida completa es un crítico automático."
-  },
-  "rogue.assassin.assassin": {
-    "name": "Arquetipo Pícaro: Asesino",
-    "description": "Contra un enemigo aún a plena salud tu golpe siempre encuentra el hueco —inflige Ataque Furtivo y 2d6 extra. Premia el equipo de estallido y primer golpe: mátalos antes de que sangren."
-  },
-  "rogue.assassin.mortal-strike": {
-    "name": "Golpe Mortal",
-    "description": "Has aprendido exactamente dónde se asienta la vida. Tu golpe de apertura de un combate contra un enemigo aún con toda su salud es un crítico automático —la muerte adelantada antes de que pueda siquiera alzar la guardia."
-  },
-  "rogue.swashbuckler": {
-    "name": "Espadachín",
-    "description": "Un duelista que no necesita sombra para encontrar el hueco. Mejor con equipo de daño fijo y constante que rinde cada turno.",
-    "archetype": "Duelista",
-    "lever0": "El Ataque Furtivo se dispara cada turno — sin ventaja, sin preparación, siempre activo.",
-    "lever1": "Nivel 11: un solo enemigo en pie = +2 al ataque y Ataque Furtivo garantizado."
-  },
-  "rogue.swashbuckler.swashbuckler": {
-    "name": "Arquetipo Pícaro: Espadachín",
-    "description": "Tu Ataque Furtivo se activa cada turno sin necesidad de ventaja ni objetivo ensangrentado. Premia el equipo de daño constante —el bonificador siempre está activo."
-  },
-  "rogue.swashbuckler.rakish-duelist": {
-    "name": "Duelista Galante",
-    "description": "Una hoja, un enemigo, y todo el espacio que necesitas. Cuando solo un enemigo se yergue aún contra ti, peleas con filo de duelista —+2 al impacto, y tu Ataque Furtivo acierta pase lo que pase. El último en pie es el más fácil de leer."
-  },
-  "wizard": {
-    "name": "Mago",
-    "characterName": "Veyra Ceniza",
-    "flavorBlurb": "Erudito del antiguo pacto. Lee los grimorios como la mayoría lee las señales de peligro: despacio, y luego dos veces."
-  },
-  "wizard.spellcasting": {
-    "name": "Lanzamiento de Conjuros",
-    "description": "Canalizas el saber arcano a través de conjuros preparados y un pequeño caudal de espacios. Un descanso largo rellena el pozo."
-  },
-  "wizard.arcane-cantrips": {
-    "name": "Trucos Arcanos",
-    "description": "Empuñas el Rayo de Fuego (1d10 de fuego, a voluntad) —una mota de llama lanzada desde las puntas de los dedos, tuya para arrojarla tantas veces como el combate exija. El rayo crece contigo: 2d10 a nivel 5, 3d10 a nivel 7, 4d10 a nivel 8."
-  },
-  "wizard.second-level-slots": {
-    "name": "Espacios de Segundo Nivel",
-    "description": "Tu libro de conjuros se ahonda —ahora puedes anclar trabajos de 2.º nivel como Inmovilizar Persona."
-  },
-  "wizard.learn-second-level-spell": {
-    "name": "Trabajo de Segundo Nivel",
-    "description": "Un nuevo trabajo de 2.º nivel entra en tu libro —elige uno: Paso Brumoso (parpadea a un lado), Rayo Abrasador (tres rayos de fuego), Desenfoque (los atacantes golpean con desventaja) o Imagen Especular (los duplicados absorben los golpes)."
-  },
-  "wizard.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "wizard.third-level-slots": {
-    "name": "Espacios de Tercer Nivel",
-    "description": "Ahora puedes anclar trabajos de 3.er nivel. El umbral de los conjuros nombrados se ensancha."
-  },
-  "wizard.learn-fireball": {
-    "name": "Bola de Fuego",
-    "description": "Una cuenta de brasa florece en un rugido —8d6 de fuego a cada enemigo. Una salvación de DES reduce a la mitad. Los enemigos que fallan se incendian: 1d6 de fuego al inicio de tu siguiente turno."
-  },
-  "wizard.learn-lightning-bolt": {
-    "name": "Relámpago",
-    "description": "Un arco dentado abrasa la sala —6d6 de relámpago a cada enemigo. Una salvación de DES reduce a la mitad. Incluso con una salvación superada, los objetivos reciben 1d6 de relámpago —el arco te encuentra."
-  },
-  "wizard.asi-6": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "wizard.fourth-level-slots": {
-    "name": "Espacios de Cuarto Nivel",
-    "description": "Tu libro de conjuros se abre a los trabajos de 4.º nivel —Estallido de Escarcha, Lanza de Fuerza y el oficio más hondo que está por venir."
-  },
-  "wizard.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "wizard.fifth-level-slots": {
-    "name": "Espacios de Quinto Nivel",
-    "description": "Ahora puedes anclar trabajos de 5.º nivel —los conos que despejan salas y los rayos ruinosos de un solo objetivo."
-  },
-  "wizard.sixth-level-slots": {
-    "name": "Espacios de Sexto Nivel",
-    "description": "El umbral de la magia mayor se abre —puedes sostener trabajos de 6.º nivel."
-  },
-  "wizard.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "wizard.seventh-level-slots": {
-    "name": "Espacios de Séptimo Nivel",
-    "description": "Ahora puedes anclar trabajos de 7.º nivel —las tormentas que caen bajo techo."
-  },
-  "wizard.eighth-level-slots": {
-    "name": "Espacios de Octavo Nivel",
-    "description": "Ahora puedes anclar trabajos de 8.º nivel —el cataclismo y el deshacer de los años."
-  },
-  "wizard.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "wizard.ninth-level-slots": {
-    "name": "Trabajos de Noveno Nivel",
-    "description": "El umbral más profundo de todos se te abre —magia de 9.º nivel que deforma la realidad. Puedes rehacer a un enemigo, o rehacerte a ti mismo."
-  },
-  "wizard.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
-  },
-  "wizard.evocation": {
-    "name": "Escuela de Evocación",
-    "description": "Doblas la fuerza arcana en bruto hacia una ruina dirigida. Mejor con equipo de daño de conjuro y CD de conjuro que afila cada descarga que arrojas.",
-    "archetype": "Devastador",
-    "lever0": "+1 dado en cada evocación — tus Manos Ardientes rugen 4d6 donde otros reúnen 3d6.",
-    "lever1": "Nivel 10: cada conjuro dañino añade la mitad de tu nivel encima de sus dados."
-  },
-  "wizard.evocation.sculpt-spells": {
-    "name": "Tradición Arcana: Evocación",
-    "description": "Cada evocación que sueltas lleva un dado de daño adicional —tus Manos Ardientes rugen por 4d6 donde un mago menor reúne 3. El mismo dado extra cabalga cada descarga que aprendas después, la Bola de Fuego y el Relámpago entre ellas, y solo muerde más hondo con equipo de daño y CD de conjuro."
-  },
-  "wizard.evocation.empowered-evocation": {
-    "name": "Evocación Potenciada",
-    "description": "Viertes tu propia fuerza reunida en la obra —cada hechizo de daño que lanzas golpea con daño adicional igual a la mitad de tu nivel. Daño extra en cada rayo, estallido y descarga, sumado encima de cada dado que ya tira."
-  },
-  "wizard.abjuration": {
-    "name": "Escuela de Abjuración",
-    "description": "Tejes una guarda que bebe los primeros golpes de cada combate. Mejor con equipo de supervivencia que compra más turnos al frágil lanzador.",
-    "archetype": "Guardián",
-    "lever0": "Empiezas cada combate tras una Guarda de 2 + nivel puntos de golpe temporales.",
-    "lever1": "Nivel 10: la Guarda se engrosa a 5 + nivel."
-  },
-  "wizard.abjuration.abjurer": {
-    "name": "Tradición Arcana: Abjuración",
-    "description": "Una Guarda Arcana se forma al inicio de cada combate, otorgando puntos de golpe temporales iguales a 2 + tu nivel que absorben el daño antes que el tuyo propio. Premia el equipo de supervivencia —cada turno extra con vida es otro conjuro lanzado."
-  },
-  "wizard.abjuration.arcane-ward": {
-    "name": "Gran Custodia Arcana",
-    "description": "Años de protección han engrosado el caparazón —la custodia que alzas al inicio de cada combate aguanta ahora firme, absorbiendo 5 + tu nivel de daño antes que el tuyo propio. El frágil lanzador entra en cada combate tras cristal de verdad."
-  },
-  "wizard.illusion": {
-    "name": "Escuela de Ilusión",
-    "description": "Te ocultas tras un velo de imágenes falsas en cuanto se desenvaina el acero. Mejor con una construcción evasiva que convierte los casi-fallos en intangibilidad.",
-    "archetype": "Espejismo",
-    "lever0": "Empiezas cada combate desenfocado — los atacantes golpean con desventaja.",
-    "lever1": "Una imagen especular absorbe un golpe entrante (nivel 10: dos imágenes)."
-  },
-  "wizard.illusion.illusionist": {
-    "name": "Tradición Arcana: Ilusión",
-    "description": "Comienzas cada combate ya desenfocado (los atacantes golpean con desventaja) y con una imagen especular para absorber un golpe. Premia una construcción evasiva que se apoya en no ser tocado jamás."
-  },
-  "wizard.illusion.layered-veils": {
-    "name": "Velos Superpuestos",
-    "description": "El velo se dobla sobre sí mismo —ahora comienzas cada combate con dos imágenes especulares tejidas contra el Difuminar, no una. Dos golpes desperdiciados en imágenes residuales antes de que el primero encuentre tu verdadero yo."
-  },
-  "wizard.necromancy": {
-    "name": "Escuela de Nigromancia",
-    "description": "Bebes la muerte que repartes. Mejor con equipo de daño de conjuro y disposición a intercambiar golpes: donde la Abjuración protege y la Ilusión esquiva, el Nigromante simplemente perdura —cada estallido teje algo de la vida que se escapa de la sala de vuelta a ti. El lanzador de desgaste, y la verdadera respuesta del mago frágil a su mandíbula de cristal.",
-    "archetype": "Segador",
-    "lever0": "Tus conjuros de daño te curan por un quinto del daño que infligen — drena la sala para perdurar.",
-    "lever1": "Sin escudo, sin velo —intercambias golpes y sales ganando, cada conjuro te recompone.",
-    "lever2": "Nivel 10: la cosecha corre más honda — un tercio del daño infligido drena de vuelta."
-  },
-  "wizard.necromancy.grim-harvest": {
-    "name": "Tradición Arcana: Nigromancia",
-    "description": "Aprendes a segar lo que tu magia mata. Siempre que un conjuro tuyo inflige daño, un quinto de él te inunda de vuelta como curación —la vida que abandona la sala entra en el Nigromante en su lugar. El mago de mandíbula de cristal aprende a plantarse a campo abierto y, simplemente, perdurar."
-  },
-  "wizard.necromancy.undying-husk": {
-    "name": "Cascarón Imperecedero",
-    "description": "La cosecha corre más honda de lo que la carne debería permitir —ahora un tercio del daño de cada conjuro drena de vuelta a ti, la sala desangrándose en tus venas más rápido de lo que cualquier enemigo pueda vaciarte. Te conviertes en lo que no cae mientras quede algo más en pie que drenar."
+    "name": "Aguantar el muro",
+    "description": "La primera vez que bajas de la mitad de tus PG en una pelea, ganas PG temporales iguales a tu nivel."
   },
   "barbarian": {
     "name": "Bárbaro",
     "characterName": "Korrek Melena de Sangre",
-    "flavorBlurb": "No lleva escudo y no quiere ninguno. Se mete en lo peor, deja que la furia tome el volante y sigue en pie cuando el polvo cae."
+    "flavorBlurb": "Te enfureces, recibes la mitad del daño y pegas hasta que nada se mueve."
   },
   "barbarian.rage": {
     "name": "Furia",
-    "description": "Una acción adicional te sume en un frenesí de batalla durante varios asaltos: los golpes físicos contra ti se reducen a la mitad, y tus impactos cuerpo a cuerpo infligen daño adicional. En cuanto aprendes a luchar temerariamente, la furia también da ventaja a tus golpes cuerpo a cuerpo. Una furia por combate al principio, más a medida que te endureces."
+    "description": "Acción adicional, 5 rondas: los golpes físicos te hacen la mitad de daño y los tuyos cuerpo a cuerpo hacen +2 (+4 con un arma pesada). Mientras dura te curas la mitad, y tienes 3 usos por descanso."
   },
   "barbarian.unarmored-defense": {
-    "name": "Defensa sin Armadura",
-    "description": "No vistes armadura y no la necesitas —tu guardia es hueso e instinto. Mientras vayas sin armadura, tu Clase de Armadura es 10 + tu Destreza y tu Constitución a la vez."
+    "name": "Defensa sin armadura",
+    "description": "Sin armadura, tu CA es 10 + Destreza + Constitución. Un escudo también suma."
   },
   "barbarian.savage-cleave": {
-    "name": "Tajo Salvaje",
-    "description": "Tu Furor —tres puntos de sed de sangre que se renuevan en cada combate, gastados como mucho uno por turno. El Tajo Salvaje es la ofensiva: un mandoble amplio que muerde más fuerte y se derrama limpiamente hasta un segundo enemigo junto a tu objetivo. Cuesta 2 de Furor."
+    "name": "Tajo salvaje",
+    "description": "+6 + la mitad de tu nivel de daño en cada golpe de este turno, y el primero que acierta corta también a otro enemigo. Cuesta 2 puntos de Furia; empiezas cada pelea con 3."
   },
   "barbarian.reckless-attack": {
-    "name": "Ataque Temerario",
-    "description": "Mientras estás en furia, luchas temerariamente: tus ataques cuerpo a cuerpo tienen ventaja, y también los ataques contra ti. Sin declararlo, sin coste —acompaña a la furia todo el rato, y que la Furia reduzca el daño paga la guardia abierta."
+    "name": "Ataque temerario",
+    "description": "Con Furia, tus ataques cuerpo a cuerpo tienen ventaja. Los que van contra ti, también."
   },
   "barbarian.bloodied-guard": {
-    "name": "Guardia Sangrienta",
-    "description": "Recibe el golpe sobre un hombro afianzado y deja que rebote. Gasta 1 de Furor para mitigar el siguiente impacto que recibas en 4 más la mitad de tu nivel —el aguante que la furia por sí sola nunca te dio."
+    "name": "Guardia sangrienta",
+    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 punto de Furia."
   },
   "barbarian.knockdown": {
     "name": "Derribo",
-    "description": "Un hombro tras la hoja pone a un enemigo en el suelo. Gasta 1 de Furor para armar un golpe aturdidor —cuando aterrice, el objetivo pierde su siguiente turno. Resérvalo para aquello que menos quieras que actúe."
+    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 puntos de Furia, y si fallas se pierde."
   },
   "barbarian.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "barbarian.extra-attack": {
-    "name": "Ataque Adicional",
-    "description": "Puedes atacar dos veces, en lugar de una, siempre que realices la acción de Atacar en tu turno."
+    "name": "Ataque adicional",
+    "description": "Das dos golpes cada vez que atacas."
+  },
+  "barbarian.rage-uses-5": {
+    "name": "Más Furia",
+    "description": "Usas la Furia 4 veces por descanso en vez de 3."
   },
   "barbarian.asi-6": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "barbarian.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "barbarian.brutal-critical": {
-    "name": "Crítico Brutal",
-    "description": "Cuando logras un golpe crítico, tiras un dado de arma adicional sobre los dados doblados —el pico salvaje que termina los combates antes de tiempo."
+    "name": "Crítico brutal",
+    "description": "Tus críticos tiran un dado de arma más."
   },
   "barbarian.relentless-rage": {
-    "name": "Furia Implacable",
-    "description": "La furia ya no se consume rápido —tu Furia ahora se sostiene dos asaltos más, llevándote a través de los largos combates que antes la sobrevivían."
+    "name": "Furia implacable",
+    "description": "La Furia dura 7 rondas en vez de 5, y tienes 5 usos por descanso."
   },
   "barbarian.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "barbarian.persistent-rage": {
-    "name": "Furia Persistente",
-    "description": "Los pozos de tu ira corren más hondos que nunca —mientras enfureces, cada impacto cuerpo a cuerpo inflige +2 de daño adicional."
+    "name": "Furia persistente",
+    "description": "+2 más de daño cuerpo a cuerpo con la Furia."
   },
   "barbarian.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "barbarian.rage-uses-17": {
+    "name": "Enfado sin fin",
+    "description": "Usas la Furia 6 veces por descanso en vez de 5."
   },
   "barbarian.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "barbarian.primal-champion": {
-    "name": "Campeón Primigenio",
-    "description": "Te conviertes en la cima de la senda primigenia —mientras enfureces, tus impactos cuerpo a cuerpo infligen otros +3 de daño. La furia ya no es un estado en el que entras; es lo que eres."
+    "name": "Campeón primigenio",
+    "description": "+3 más de daño cuerpo a cuerpo con la Furia, y la Furia ya no se agota."
   },
   "barbarian.berserker": {
-    "name": "Senda del Berserker",
-    "description": "La furia como medio para un fin —siendo ese fin la violencia. Mejor con equipo de robo de vida y agresivo que convierte el daño extra en aguante.",
-    "archetype": "Dos Filos",
-    "lever0": "En Furia, cada impacto cuerpo a cuerpo asesta 1d6 extra, en cada tajo.",
-    "lever1": "Una segunda arma a dos manos ocupa la otra mano — cada Ataque va seguido de un tajo de gran arma de la mano izquierda.",
-    "lever2": "Nivel 10: entrar en Furia aterroriza al enemigo más letal durante 2 rondas."
+    "name": "Berserker",
+    "description": "Un arma enorme en cada mano y ningún plan B.",
+    "archetype": "Dos filos",
+    "lever0": "+2 más de daño cuerpo a cuerpo con la Furia.",
+    "lever1": "Otra arma a dos manos en la mano libre da un golpe más, más flojo, cada vez que atacas.",
+    "lever2": "Nivel 10: al entrar en Furia asustas 2 rondas al enemigo más duro."
   },
   "barbarian.berserker.frenzy": {
-    "name": "Senda Primigenia: Berserker",
-    "description": "Mientras enfureces, cada impacto cuerpo a cuerpo inflige 1d6 adicional. Premia el equipo de robo de vida y efecto al impactar: cuanto más golpeas, más devuelve la furia."
+    "name": "Frenesí",
+    "description": "+2 más de daño cuerpo a cuerpo con la Furia."
   },
   "barbarian.berserker.twin-fury": {
-    "name": "Furia Gemela",
-    "description": "Ni escudo ni segunda hoja —una SEGUNDA gran arma, una en cada puño. Empuñas un arma a dos manos en ambas manos a la vez, y cada turno tu primer golpe arrastra detrás la gran arma de la otra mano: su propia tirada de ataque, su dado completo más la mitad de tu modificador de característica, y con la mitad del filo de su equipo. La Furia no cuenta manos —cabalga ambas grandes armas."
+    "name": "Furia gemela",
+    "description": "Con otra arma a dos manos en la mano libre das un golpe más, más flojo, cada vez que atacas. Ese golpe nunca es crítico. Te llevas una gran hacha para empezar."
   },
   "barbarian.berserker.intimidating-presence": {
-    "name": "Presencia Intimidante",
-    "description": "La furia tiene rostro. En el momento en que entras en Furia, lo más letal que aún se yergue contra ti queda preso del pavor —asustado durante dos rondas, sus golpes lanzados salvajes y desviados mientras dura el terror."
+    "name": "Presencia intimidante",
+    "description": "Al entrar en Furia asustas 2 rondas al enemigo más duro: ataca con desventaja."
   },
   "barbarian.totem-warrior": {
-    "name": "Senda del Guerrero Tótem (Oso)",
-    "description": "El espíritu del oso presta su pellejo a quienes se meten en lo peor. Mejor con equipo de tanque que se apila sobre la guardia endurecida.",
+    "name": "Tótem del oso",
+    "description": "Pellejo grueso y PG de sobra. Aguantas más que casi cualquiera.",
     "archetype": "Muralla",
-    "lever0": "Empiezas cada combate con 2 + nivel puntos de golpe temporales.",
-    "lever1": "Nivel 10: la Furia también reduce a la mitad fuego, frío y rayo — y entrar en ella otorga puntos de golpe temporales iguales a tu nivel."
+    "lever0": "Empiezas cada pelea con 2 + tu nivel en PG temporales.",
+    "lever1": "Nivel 10: la Furia también reduce a la mitad el daño de fuego, frío y rayo, y te da PG temporales iguales a tu nivel."
   },
   "barbarian.totem-warrior.totem-warrior": {
-    "name": "Senda Primigenia: Guerrero Tótem",
-    "description": "La resistencia del oso es tuya: comienzas cada combate con puntos de golpe temporales iguales a 2 + tu nivel, absorbiendo los primeros golpes. Premia el equipo de tanque de CON y máxima vida —el oso dura más de lo que el Berserker golpea."
+    "name": "Pellejo de oso",
+    "description": "Empiezas cada pelea con 2 + tu nivel en PG temporales."
   },
   "barbarian.totem-warrior.aspect-of-the-bear": {
-    "name": "Aspecto del Oso",
-    "description": "El espíritu del oso se asienta del todo en tu piel. Mientras te enfureces, te sacudes no solo el acero sino la llama, la escarcha y la tormenta —fuego, frío y rayo se reducen a la mitad junto al daño físico. Y entrar en Furia te envuelve ahora en puntos de golpe temporales iguales a tu nivel, una piel nueva para cada furia nueva."
+    "name": "Aspecto del oso",
+    "description": "La Furia también reduce a la mitad el daño de fuego, frío y rayo, y al empezarla ganas PG temporales iguales a tu nivel."
   },
   "ranger": {
     "name": "Explorador",
     "characterName": "Faelar Pluma",
-    "flavorBlurb": "Abre cada sala desde el otro extremo. Marca lo más peligroso a la vista y lo alimenta con flechas hasta que deja de moverse."
+    "flavorBlurb": "Eliges un enemigo, lo marcas y lo llenas de flechas antes de que llegue a ti."
   },
   "ranger.hunters-mark": {
-    "name": "Marca del Cazador",
-    "description": "Una acción adicional marca a un enemigo como tu presa. Cada impacto que aterrices sobre un objetivo marcado muerde más hondo, hasta que cae —entonces marcas al siguiente."
+    "name": "Marca del cazador",
+    "description": "Acción adicional: marcas a un enemigo y cada golpe tuyo le hace +1d6 de daño. Con otra acción adicional cambias la marca de enemigo."
   },
   "ranger.aimed-shot": {
-    "name": "Disparo Apuntado",
-    "description": "Tu Foco —tres puntos de puntería firme que se renuevan en cada combate, gastados como mucho uno por turno. El Disparo Apuntado es la ofensiva: toma aire y coloca el tiro, y cada golpe de este turno cala más hondo. Cuesta 2 de Foco."
+    "name": "Disparo certero",
+    "description": "+3 de daño en cada golpe de este turno, y más al subir de nivel. Cuesta 1 punto de Concentración; empiezas cada pelea con 3."
   },
   "ranger.archery": {
-    "name": "Estilo de Combate: Arquería",
-    "description": "Has entrenado el arco hasta que el disparo es una segunda naturaleza. Obtienes un bonificador de +2 a las tiradas de ataque que hagas con armas a distancia."
+    "name": "Arquería",
+    "description": "+2 para acertar con armas a distancia."
   },
   "ranger.set-stance": {
-    "name": "Postura Firme",
-    "description": "Planta los pies y lee la carga. Gasta 1 de Foco para mitigar el siguiente impacto que recibas en 4 más la mitad de tu nivel —un instante de apoyo para cuando la presa acorta la distancia."
+    "name": "Postura firme",
+    "description": "El próximo golpe que recibas hace 4 + la mitad de tu nivel menos de daño. Cuesta 1 punto de Concentración."
   },
   "ranger.crippling-shot": {
-    "name": "Disparo Lisiante",
-    "description": "Clava una flecha en una rodilla o un ala. Gasta 1 de Foco para armar un disparo lisiante —el siguiente impacto desjarreta a su objetivo y le cuesta su siguiente turno. La caza es paciencia, y luego un único instante ruinoso."
+    "name": "Disparo a las piernas",
+    "description": "Tu próximo golpe de este turno le quita un turno al enemigo. Cuesta 2 puntos de Concentración, y si fallas se pierde."
   },
   "ranger.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "ranger.extra-attack": {
-    "name": "Ataque Adicional",
-    "description": "Puedes atacar dos veces, en lugar de una, siempre que realices la acción de Atacar en tu turno."
+    "name": "Ataque adicional",
+    "description": "Das dos golpes cada vez que atacas."
   },
   "ranger.asi-6": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "ranger.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "ranger.improved-mark": {
-    "name": "Marca Mejorada",
-    "description": "La marca muerde más hondo —cada impacto que aterrices sobre tu presa de la Marca del Cazador inflige un dado de daño adicional sobre la marca."
+    "name": "Marca mejorada",
+    "description": "La Marca del cazador hace +2d6 de daño en vez de +1d6."
   },
   "ranger.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "ranger.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "ranger.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "ranger.foe-slayer": {
-    "name": "Matador de Enemigos",
-    "description": "Ninguna presa sobrevive a tu foco —tu Marca del Cazador ahora incrusta dos dados adicionales en cada impacto contra el enemigo marcado. La caza siempre termina de una sola manera."
+    "name": "Matador de enemigos",
+    "description": "La Marca del cazador hace +4d6 de daño en vez de +2d6."
   },
   "ranger.hunter": {
-    "name": "Cazador — Matacolosos",
-    "description": "Aprendes la matanza de presas mayores: termina lo que la marca empieza. Mejor con equipo de un solo objetivo y alto crítico que amontona daño sobre un único enemigo herido.",
+    "name": "Matacolosos",
+    "description": "Rinde más contra un solo enemigo duro.",
     "archetype": "Atacante",
-    "lever0": "Una vez por turno, un impacto sobre un enemigo herido muerde 1d8 extra.",
-    "lever1": "Nivel 10: la herida se ahonda — 2d8."
+    "lever0": "Una vez por turno, +1d8 de daño a un enemigo que ya haya perdido PG.",
+    "lever1": "Nivel 10: +2d8 en vez de +1d8."
   },
   "ranger.hunter.colossus-slayer": {
-    "name": "Presa del Cazador: Matacolosos",
-    "description": "Una vez por turno, un impacto contra un enemigo herido (por debajo de su salud plena) inflige 1d8 de daño adicional. Premia una construcción de un solo objetivo, inclinada al crítico, que abate a una presa."
+    "name": "Matacolosos",
+    "description": "Una vez por turno, +1d8 de daño a un enemigo que ya haya perdido PG."
   },
   "ranger.hunter.deeper-wound": {
-    "name": "Herida Profunda",
-    "description": "Has aprendido dónde sangran los grandes. Tu golpe de Matacolosos tira ahora dos dados en la herida en vez de uno —una vez por turno un enemigo herido recibe 2d8 más, y la muerte de una sola presa llega mucho antes."
+    "name": "Herida profunda",
+    "description": "Matacolosos hace +2d8 de daño en vez de +1d8."
   },
   "ranger.horde-breaker": {
-    "name": "Cazador — Rompehordas",
-    "description": "Aprendes a disparar contra una marea, no contra una sola garganta. Mejor con equipo de daño fijo y efecto al impactar que rinde el doble cuando tu disparo continúa.",
-    "archetype": "Segador",
-    "lever0": "Una vez por turno, tu impacto se prolonga a un segundo enemigo — dados de arma + tus bonificadores planos.",
-    "lever1": "Nivel 10: se prolonga hasta a dos enemigos más."
+    "name": "Rompehordas",
+    "description": "Para salas con demasiados enemigos.",
+    "archetype": "Barredor",
+    "lever0": "Si aciertas el primer ataque del turno, también golpea a un segundo enemigo con el daño del arma.",
+    "lever1": "Nivel 10: golpea a 2 enemigos más."
   },
   "ranger.horde-breaker.horde-breaker": {
-    "name": "Presa del Cazador: Rompehordas",
-    "description": "Una vez por turno, tras impactar, tu disparo continúa hacia un segundo enemigo —un golpe de refilón por los dados de tu arma más tus bonificadores de daño fijo. Premia el equipo de daño fijo y efecto al impactar que se beneficia de objetivos adicionales."
+    "name": "Rompehordas",
+    "description": "Si aciertas el primer ataque del turno, también golpea a un segundo enemigo con el daño del arma."
   },
   "ranger.horde-breaker.whirling-hunter": {
-    "name": "Cazador Giratorio",
-    "description": "Un disparo, y todo un rango responde. Tu golpe de arrastre alcanza ahora hasta dos enemigos más en vez de uno —contra una sala atestada, la única flecha disparada paga tres veces."
+    "name": "Cazador giratorio",
+    "description": "Rompehordas golpea a 2 enemigos más en vez de a 1."
   },
   "ranger.giant-killer": {
-    "name": "Cazador — Matagigantes",
-    "description": "Cazas las cosas que se alzan sobre las presas menores. Mejor con una construcción mata-jefes equipada para la élite y el monstruo con nombre.",
+    "name": "Matagigantes",
+    "description": "Letal contra élites y jefes, y normal contra el resto.",
     "archetype": "Matajefes",
-    "lever0": "Cada impacto sobre una élite o un jefe muerde 1d10 extra.",
-    "lever1": "Nivel 10: 2d10 — el monstruo con nombre sangra el doble de rápido."
+    "lever0": "+1d10 de daño en cada golpe contra élites y jefes.",
+    "lever1": "Nivel 10: +2d10 en vez de +1d10."
   },
   "ranger.giant-killer.giant-killer": {
-    "name": "Presa del Cazador: Matagigantes",
-    "description": "Tus impactos contra élites y jefes muerden 1d10 adicional. Premia una construcción mata-jefes que vive o muere por la mayor amenaza de la sala."
+    "name": "Matagigantes",
+    "description": "+1d10 de daño en cada golpe contra élites y jefes."
   },
   "ranger.giant-killer.giantsbane": {
-    "name": "Azote de Gigantes",
-    "description": "Has hecho un estudio de derribar a los seres descomunales. Tu azote contra élites y jefes se duplica —cada impacto sobre la gran amenaza de la sala clava 2d10 en vez de uno, y el monstruo nombrado se desangra el doble de rápido."
+    "name": "Azote de gigantes",
+    "description": "+2d10 de daño en cada golpe contra élites y jefes, en vez de +1d10."
   },
   "ranger.blade-dancer": {
-    "name": "Danzante de Cuchillas",
-    "description": "La inclinación cuerpo a cuerpo —un explorador que tira el arco y toma una cuchilla en cada mano. Mejor con dos armas ligeras (colmillos pareados) y equipo de afijos al impacto/robo de vida: marcas a una presa y la haces jirones de cerca, y cada Marca del Cazador muerde dos veces porque ambas hojas llevan el sello. Un atacante de dos filos —la pelea cercana que los cónclaves del arco largo nunca quisieron.",
-    "archetype": "Dos Filos",
-    "lever0": "Cambia el arco por dos hojas — cada turno cae un golpe automático con la mano izquierda.",
-    "lever1": "Tu Marca del Cazador sella a través de AMBAS hojas, así que una presa marcada sangra por partida doble.",
-    "lever2": "Nivel 10: tus hojas muerden a tu presa marcada por +3 más cada una — la tromba de colmillos gemelos que acaba con el enemigo sellado."
+    "name": "Danzante de hojas",
+    "description": "Deja el arco en casa y pelea de cerca con dos hojas ligeras.",
+    "archetype": "Dos filos",
+    "lever0": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas.",
+    "lever1": "La Marca del cazador vale para las dos hojas.",
+    "lever2": "Nivel 10: +3 de daño en cada golpe de hoja contra tu enemigo marcado."
   },
   "ranger.blade-dancer.blade-dancer": {
-    "name": "Cónclave de Explorador: Danzante de Cuchillas",
-    "description": "Renuncias al arco y peleas con una hoja en cada puño —un par de colmillos pareados. Cada turno tu mano izquierda sigue a la diestra con un golpe propio, y tu Marca del Cazador sella a través de ambas, de modo que la presa que marcas sangra por el doble de hojas. La pelea cercana, veloz y de dos filos que los Cazadores del arco largo jamás aprendieron."
+    "name": "Hojas gemelas",
+    "description": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas, y la Marca del cazador vale para las dos. Te llevas una segunda espada corta."
   },
   "ranger.blade-dancer.twin-rend": {
-    "name": "Desgarro Gemelo",
-    "description": "Has aprendido por dónde se deshace lo marcado. Cada hoja que clavas en tu presa de la Marca del Cazador muerde más hondo ahora —ambos colmillos hurgando en la misma herida, desgarrando al enemigo sellado mucho más rápido que la marca por sí sola hasta que cede."
+    "name": "Desgarro gemelo",
+    "description": "+3 de daño en cada golpe de hoja contra tu enemigo marcado."
+  },
+  "rogue": {
+    "name": "Pícaro",
+    "flavorBlurb": "Esperas el momento, das un golpe enorme y procuras no estar ahí cuando lo devuelvan."
+  },
+  "rogue.sneak-attack": {
+    "name": "Ataque furtivo",
+    "description": "+1d6 de daño una vez por turno cuando ves un hueco: tu primer ataque de la pelea, ventaja, un enemigo a la mitad de sus PG o menos, o una daga en la mano. Crece 1d6 cada 2 niveles."
+  },
+  "rogue.nimble-dodge": {
+    "name": "Esquiva ágil",
+    "description": "El primer ataque contra ti en cada ronda tiene desventaja. En el nivel 5 la reemplaza Esquiva asombrosa."
+  },
+  "rogue.cunning-action": {
+    "name": "Acción astuta",
+    "description": "Acción adicional: te escondes, das otro golpe, preparas un Ataque furtivo o te preparas para una salvación. Un uso por pelea, que vuelve en las rondas 3, 5 y 7."
+  },
+  "rogue.sneak-3": {
+    "name": "Ataque furtivo 2d6",
+    "description": "El Ataque furtivo hace 2d6 de daño en vez de 1d6."
+  },
+  "rogue.assassinate": {
+    "name": "Asesinar",
+    "description": "Tu primer ataque de cada pelea tiene ventaja y hace +2d6 de daño furtivo."
+  },
+  "rogue.sneak-5": {
+    "name": "Ataque furtivo 3d6",
+    "description": "El Ataque furtivo hace 3d6 de daño en vez de 2d6."
+  },
+  "rogue.uncanny-dodge": {
+    "name": "Esquiva asombrosa",
+    "description": "El primer golpe que recibes en cada ronda hace la mitad de daño."
+  },
+  "rogue.asi-6": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "rogue.sneak-7": {
+    "name": "Ataque furtivo 4d6",
+    "description": "El Ataque furtivo hace 4d6 de daño en vez de 3d6."
+  },
+  "rogue.envenom": {
+    "name": "Emponzoñar",
+    "description": "El Ataque furtivo también envenena la herida: 2 de daño por turno durante 2 turnos."
+  },
+  "rogue.sneak-9": {
+    "name": "Ataque furtivo 5d6",
+    "description": "El Ataque furtivo hace 5d6 de daño en vez de 4d6."
+  },
+  "rogue.cunning-mastery": {
+    "name": "Maestría astuta",
+    "description": "+1 Acción astuta por pelea."
+  },
+  "rogue.evasion": {
+    "name": "Evasión",
+    "description": "Los ataques grandes que un enemigo prepara durante un turno te hacen la mitad de daño."
+  },
+  "rogue.sneak-11": {
+    "name": "Ataque furtivo 6d6",
+    "description": "El Ataque furtivo hace 6d6 de daño en vez de 5d6."
+  },
+  "rogue.opportunist": {
+    "name": "Oportunista",
+    "description": "Una vez por ronda, un enemigo que falla contra ti recibe la mitad de tus dados de Ataque furtivo."
+  },
+  "rogue.sneak-13": {
+    "name": "Ataque furtivo 7d6",
+    "description": "El Ataque furtivo hace 7d6 de daño en vez de 6d6."
+  },
+  "rogue.deadly-finesse": {
+    "name": "Sutileza mortal",
+    "description": "Tus ataques con arma son críticos con 19-20."
+  },
+  "rogue.sneak-15": {
+    "name": "Ataque furtivo 8d6",
+    "description": "El Ataque furtivo hace 8d6 de daño en vez de 7d6."
+  },
+  "rogue.asi-16": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "rogue.sneak-17": {
+    "name": "Ataque furtivo 9d6",
+    "description": "El Ataque furtivo hace 9d6 de daño en vez de 8d6."
+  },
+  "rogue.sneak-19": {
+    "name": "Ataque furtivo 10d6",
+    "description": "El Ataque furtivo hace 10d6 de daño en vez de 9d6."
+  },
+  "rogue.death-strike": {
+    "name": "Golpe de gracia",
+    "description": "+2d6 de daño de Ataque furtivo."
+  },
+  "rogue.thief": {
+    "name": "Ladrón",
+    "description": "Dos dagas y más trucos por pelea que nadie.",
+    "archetype": "Dos filos",
+    "lever0": "2 Acciones astutas por pelea en vez de 1 (nivel 9: 3, nivel 11: 4).",
+    "lever1": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas."
+  },
+  "rogue.thief.fast-hands": {
+    "name": "Manos rápidas",
+    "description": "2 Acciones astutas por pelea en vez de 1."
+  },
+  "rogue.thief.second-knife": {
+    "name": "Segunda daga",
+    "description": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas, y otra oportunidad de Ataque furtivo si falla el primero."
+  },
+  "rogue.thief.deft-hands": {
+    "name": "Manos diestras",
+    "description": "+1 Acción astuta por pelea."
+  },
+  "rogue.assassin": {
+    "name": "Asesino",
+    "description": "Termina las peleas antes de que el otro esté listo.",
+    "archetype": "Emboscador",
+    "lever0": "Todo golpe a un enemigo con los PG completos es un Ataque furtivo, con +2d6 de daño.",
+    "lever1": "Nivel 11: tu primer ataque de la pelea siempre es crítico si el enemigo tiene los PG completos."
+  },
+  "rogue.assassin.assassin": {
+    "name": "Primera sangre",
+    "description": "Todo golpe a un enemigo con los PG completos es un Ataque furtivo, con +2d6 de daño."
+  },
+  "rogue.assassin.mortal-strike": {
+    "name": "Golpe mortal",
+    "description": "Tu primer ataque de la pelea siempre es crítico si el enemigo tiene los PG completos."
+  },
+  "rogue.swashbuckler": {
+    "name": "Espadachín",
+    "description": "Pelea a la vista de todos y no necesita esconderse.",
+    "archetype": "Duelista",
+    "lever0": "Ataque furtivo todos los turnos, sin buscar ningún hueco.",
+    "lever1": "Nivel 11: +2 para acertar cuando solo queda un enemigo."
+  },
+  "rogue.swashbuckler.swashbuckler": {
+    "name": "Hoja audaz",
+    "description": "Haces Ataque furtivo todos los turnos, sin buscar ningún hueco."
+  },
+  "rogue.swashbuckler.rakish-duelist": {
+    "name": "Duelista galante",
+    "description": "+2 para acertar cuando solo queda un enemigo."
+  },
+  "wizard": {
+    "name": "Mago",
+    "characterName": "Veyra Ceniza",
+    "flavorBlurb": "Lanzas fuego desde atrás y puedes vaciar una sala en un turno, siempre que nada se acerque a tocarte."
+  },
+  "wizard.spellcasting": {
+    "name": "Lanzar conjuros",
+    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. La Armadura de mago siempre está activa: +3 a la CA sin armadura."
+  },
+  "wizard.arcane-cantrips": {
+    "name": "Rayo de fuego",
+    "description": "1d10 de daño de fuego + Inteligencia, todas las veces que quieras. Crece con cada nivel."
+  },
+  "wizard.second-level-slots": {
+    "name": "Conjuros de nivel 2",
+    "description": "2 espacios de nivel 2 por descanso. Ya tienes Inmovilizar persona en tu libro."
+  },
+  "wizard.learn-second-level-spell": {
+    "name": "Conjuro nuevo",
+    "description": "Aprendes un conjuro de nivel 2."
+  },
+  "wizard.asi-4": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "wizard.third-level-slots": {
+    "name": "Conjuros de nivel 3",
+    "description": "2 espacios de nivel 3 por descanso, y un conjuro nuevo para usarlos."
+  },
+  "wizard.learn-fireball": {
+    "name": "Bola de fuego",
+    "description": "8d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza."
+  },
+  "wizard.learn-lightning-bolt": {
+    "name": "Relámpago",
+    "description": "10d6 de daño de rayo a un enemigo y la mitad a un segundo. Una salvación de Destreza lo reduce a la mitad."
+  },
+  "wizard.asi-6": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "wizard.fourth-level-slots": {
+    "name": "Conjuros de nivel 4",
+    "description": "1 espacio de nivel 4 por descanso, y un conjuro nuevo para usarlo."
+  },
+  "wizard.asi-8": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "wizard.fifth-level-slots": {
+    "name": "Conjuros de nivel 5",
+    "description": "1 espacio de nivel 5 por descanso, y un conjuro nuevo para usarlo."
+  },
+  "wizard.sixth-level-slots": {
+    "name": "Conjuros de nivel 6",
+    "description": "1 espacio de nivel 6 por descanso, y un conjuro nuevo para usarlo."
+  },
+  "wizard.asi-12": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "wizard.seventh-level-slots": {
+    "name": "Conjuros de nivel 7",
+    "description": "1 espacio de nivel 7 por descanso, y un conjuro nuevo para usarlo."
+  },
+  "wizard.eighth-level-slots": {
+    "name": "Conjuros de nivel 8",
+    "description": "1 espacio de nivel 8 por descanso, y un conjuro nuevo para usarlo."
+  },
+  "wizard.asi-16": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "wizard.ninth-level-slots": {
+    "name": "Conjuros de nivel 9",
+    "description": "1 espacio de nivel 9 por descanso, y un conjuro nuevo para usarlo."
+  },
+  "wizard.asi-19": {
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "wizard.evocation": {
+    "name": "Escuela de Evocación",
+    "description": "Más fuego, más dados, más daño.",
+    "archetype": "Devastador",
+    "lever0": "+1 dado de daño en Manos ardientes, Bola de fuego y Relámpago.",
+    "lever1": "Nivel 10: tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel."
+  },
+  "wizard.evocation.sculpt-spells": {
+    "name": "Más potencia",
+    "description": "+1 dado de daño en Manos ardientes, Bola de fuego y Relámpago."
+  },
+  "wizard.evocation.empowered-evocation": {
+    "name": "Evocación potenciada",
+    "description": "Tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel."
+  },
+  "wizard.abjuration": {
+    "name": "Escuela de Abjuración",
+    "description": "Un escudo mágico recibe los primeros golpes y te da tiempo para otro conjuro.",
+    "archetype": "Guardián",
+    "lever0": "Empiezas cada pelea con 2 + tu nivel en PG temporales.",
+    "lever1": "Nivel 10: 5 + tu nivel."
+  },
+  "wizard.abjuration.abjurer": {
+    "name": "Guarda arcana",
+    "description": "Empiezas cada pelea con 2 + tu nivel en PG temporales."
+  },
+  "wizard.abjuration.arcane-ward": {
+    "name": "Gran guarda",
+    "description": "Empiezas cada pelea con 5 + tu nivel en PG temporales, en vez de 2 + tu nivel."
+  },
+  "wizard.illusion": {
+    "name": "Escuela de Ilusión",
+    "description": "No pueden herirte si no saben cuál eres tú.",
+    "archetype": "Espejismo",
+    "lever0": "Los ataques contra ti tienen desventaja toda la pelea.",
+    "lever1": "Empiezas con una imagen que tiene un 60% de recibir un golpe por ti (nivel 10: 2 imágenes)."
+  },
+  "wizard.illusion.illusionist": {
+    "name": "Imágenes falsas",
+    "description": "Los ataques contra ti tienen desventaja toda la pelea. Además empiezas con una imagen que tiene un 60% de recibir un golpe por ti."
+  },
+  "wizard.illusion.layered-veils": {
+    "name": "Velos superpuestos",
+    "description": "Empiezas cada pelea con 2 imágenes en vez de 1."
+  },
+  "wizard.necromancy": {
+    "name": "Escuela de Nigromancia",
+    "description": "Tus conjuros te curan mientras matan.",
+    "archetype": "Segador",
+    "lever0": "Tus conjuros de daño te curan el 20% del daño que hacen.",
+    "lever1": "Nivel 10: el 35%."
+  },
+  "wizard.necromancy.grim-harvest": {
+    "name": "Cosecha macabra",
+    "description": "Tus conjuros de daño te curan el 20% del daño que hacen."
+  },
+  "wizard.necromancy.undying-husk": {
+    "name": "Cáscara inmortal",
+    "description": "Tus conjuros de daño te curan el 35% del daño que hacen."
   },
   "druid": {
     "name": "Druida",
     "characterName": "Lureth Sombra de Roble",
-    "flavorBlurb": "Guarda la antigua fe allá donde los nuevos dioses fueron a la guerra. Le habla con suavidad a la tormenta, y viste sus colmillos cuando las palabras suaves se agotan."
+    "flavorBlurb": "Lanzas fuego de lejos, y cuando algo se acerca demasiado te conviertes en oso y lo muerdes."
   },
   "druid.spellcasting": {
-    "name": "Lanzamiento de Conjuros",
-    "description": "Tomas el antiguo poder a través de trabajos preparados y un pequeño caudal de espacios, ligados a tu Sabiduría. Producir Llama responde a voluntad —d10 de fuego desde el cuenco de la mano, creciendo conforme tú lo haces. Un descanso largo rellena el pozo."
+    "name": "Lanzar conjuros",
+    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. Producir llama es gratis: 1d10 de daño de fuego + Sabiduría."
   },
   "druid.druidic": {
     "name": "Druídico",
-    "description": "Conoces el Druídico, la lengua secreta de la antigua fe —el habla de la raíz y el nubarrón, el signo de la hoja y el augurio del tiempo. Lo silvestre responde a una voz que reconoce."
+    "description": "Conoces la lengua secreta de los druidas. En una pelea no sirve de nada."
   },
   "druid.wild-shape": {
-    "name": "Forma Salvaje",
-    "description": "Una acción adicional desprende el cuerpo por la forma de una bestia —ganas la vitalidad de la bestia como puntos de golpe temporales y luchas con diente y garra hasta que la forma se agota o se desvanece. Una vez por combate (el Círculo de la Luna concede un segundo cambio y una bestia más recia). La vitalidad escala a medida que creces."
+    "name": "Forma salvaje",
+    "description": "Acción adicional: te conviertes en un oso con 4 + 2 por nivel en PG temporales y garras que usan Sabiduría. Dura 5 rondas o hasta que se acaben esos PG, una vez por pelea."
   },
   "druid.second-circle-workings": {
-    "name": "Trabajos de Segundo Círculo",
-    "description": "El libro se ahonda —ahora puedes anclar trabajos de 2.º círculo como Raíces Enredaderas, que sujeta a un enemigo donde está."
+    "name": "Conjuros de nivel 2",
+    "description": "2 espacios de nivel 2 por descanso, para Raíces enredaderas o Rebrote."
   },
   "druid.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "druid.third-circle-workings": {
-    "name": "Trabajos de Tercer Círculo",
-    "description": "Puedes anclar trabajos de 3.er círculo —Fuego Salvaje para barrer una sala, Convocar Relámpago para martillear al único enemigo que importa. Producir Llama, además, arde más brillante de aquí en adelante."
+    "name": "Conjuros de nivel 3",
+    "description": "2 espacios de nivel 3 por descanso, para Fuego salvaje o Convocar relámpago."
   },
   "druid.asi-6": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "druid.fourth-circle-workings": {
-    "name": "Trabajos de Cuarto Círculo",
-    "description": "El tiempo más hondo se te abre —trabajos de 4.º círculo como la Tormenta de Hielo, una borrasca de granizo letal por toda la sala."
+    "name": "Conjuros de nivel 4",
+    "description": "1 espacio de nivel 4 por descanso, para Tormenta de hielo."
   },
   "druid.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "druid.fifth-circle-workings": {
-    "name": "Trabajos de Quinto Círculo",
-    "description": "Puedes invocar trabajos de 5.º círculo —la Avalancha, la montaña misma respondiendo a tu palabra."
+    "name": "Conjuros de nivel 5",
+    "description": "1 espacio de nivel 5 por descanso, para Avalancha."
   },
   "druid.sixth-circle-workings": {
-    "name": "Trabajos de Sexto Círculo",
-    "description": "Las tormentas mayores acuden a tu mano —trabajos de 6.º círculo como la Tormenta de Fuego."
+    "name": "Conjuros de nivel 6",
+    "description": "1 espacio de nivel 6 por descanso, para Tormenta de fuego."
   },
   "druid.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "druid.seventh-circle-workings": {
-    "name": "Trabajos de Séptimo Círculo",
-    "description": "Puedes hacer descender una tempestad bajo techo —trabajos de 7.º círculo, el cielo cayendo donde ningún cielo debería alcanzar."
+    "name": "Conjuros de nivel 7",
+    "description": "1 espacio de nivel 7 por descanso, para Bestia espiritual."
   },
   "druid.eighth-circle-workings": {
-    "name": "Trabajos de Octavo Círculo",
-    "description": "La plena Ira de Silvanus es tuya para gastarla —trabajos de 8.º círculo, la ruina del Padre Roble llamada sobre una sala entera."
+    "name": "Conjuros de nivel 8",
+    "description": "1 espacio de nivel 8 por descanso, para Ira de Silvano."
   },
   "druid.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "druid.ninth-circle-workings": {
-    "name": "Trabajos de Noveno Círculo",
-    "description": "El trabajo más profundo de todos: el Avatar de lo Silvestre. Te alzas como el Gran Oso —una Forma Salvaje más allá de toda bestia que hayas vestido— 90 puntos de golpe temporales, +3 a la CA, y dos pesados zarpazos cada turno que aciertan y dañan con tu Sabiduría. Una metamorfosis mejorada, la respuesta del druida a que el mago se vuelva dragón."
+    "name": "Conjuros de nivel 9",
+    "description": "1 espacio de nivel 9 por descanso, para Gran oso."
   },
   "druid.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "druid.archdruid": {
     "name": "Archidruida",
-    "description": "Te has convertido en guardián de la antigua fe entera. Lo silvestre nunca se te cierra —obtienes una Forma Salvaje adicional cada combate, y la vitalidad de la bestia corre más honda que ninguna. La culminación del largo camino del Círculo."
+    "description": "+1 Forma salvaje por pelea."
   },
   "druid.circle-of-the-moon": {
-    "name": "Círculo de la Luna",
-    "description": "El Círculo que se mete en el combate vistiendo la bestia. Mejor con una construcción que se apoya en la Forma Salvaje —una forma más recia, un segundo cambio cada combate y las más pesadas Garras Atroces.",
+    "name": "Círculo lunar",
+    "description": "Un oso más grande, dos veces por pelea. Para pelear en primera fila.",
     "archetype": "Cambiaformas",
-    "lever0": "Forma Salvaje dos veces por combate en lugar de una.",
-    "lever1": "La bestia carga 8 + 3 por nivel de puntos de golpe temporales —un escudo hondo tras el que pelear.",
-    "lever2": "Garras Atroces — una escalera de golpes más pesada (1d10, luego 2d6, luego 2d8).",
-    "lever3": "Nivel 6: en forma de bestia, tus garras golpean con +2 al ataque y +2 al daño (Golpe Primigenio)."
+    "lever0": "Forma salvaje dos veces por pelea en vez de una.",
+    "lever1": "Tu oso tiene 8 + 3 por nivel en PG temporales, en vez de 4 + 2 por nivel.",
+    "lever2": "Garras más grandes: 1d10, luego 2d6 en el nivel 9 y 2d8 en el nivel 17.",
+    "lever3": "Nivel 6: +2 para acertar y +2 de daño con tus garras."
   },
   "druid.circle-of-the-moon.circle-of-the-moon": {
-    "name": "Círculo Druídico: Círculo de la Luna",
-    "description": "Forma Salvaje de combate: puedes cambiar una segunda vez cada combate, la bestia que vistes lleva una vitalidad mucho más honda, y desgarras con las más pesadas Garras Atroces. Premia una construcción de primera línea que vive en la forma de bestia."
+    "name": "Forma lunar",
+    "description": "Forma salvaje dos veces por pelea, con un oso más grande: 8 + 3 por nivel en PG temporales y garras que empiezan en 1d10."
   },
   "druid.circle-of-the-moon.primal-strike": {
-    "name": "Golpe Primigenio",
-    "description": "Las garras de tu forma de bestia muerden más allá del pellejo y la guarda por igual —nada se sacude de encima al depredador en que te has convertido. Cada golpe en la forma acierta más certero y desgarra más hondo."
+    "name": "Golpe primigenio",
+    "description": "+2 para acertar y +2 de daño con tus garras."
   },
   "druid.circle-of-the-moon.moonbound": {
-    "name": "Vitalidad Sellada por la Luna",
-    "description": "Las formas que vistes se vuelven más viejas y fuertes aún —la vitalidad de la bestia se ahonda con cada nivel de tu propio poder."
+    "name": "Vigor lunar",
+    "description": "Tu oso ya tiene 38 PG temporales, y gana 3 más con cada nivel."
   },
   "druid.circle-of-the-tempest": {
-    "name": "Círculo de la Tempestad",
-    "description": "El Círculo que nunca viste la bestia —se convierte en la tormenta de la que la bestia huye. Mejor con una construcción de lanzador: el orbe en la otra mano, las túnicas, y el equipo de CD de conjuro y de daño de conjuro que afila cada trabajo que sueltas.",
-    "archetype": "Tempestuario",
-    "lever0": "+1 a la CD de salvación de tus conjuros —la llamada de lo silvestre cuesta más sacudirse.",
-    "lever1": "Nivel 6: cada conjuro dañino acierta por la mitad de tu nivel de más, encima de sus dados.",
-    "lever2": "Nivel 10: +1 más a la CD de salvación (+2 en total) —nadie capea la tormenta."
+    "name": "Círculo de tormenta",
+    "description": "Se queda en dos piernas y deja que la tormenta trabaje.",
+    "archetype": "Tormenta",
+    "lever0": "+1 a la CD de tus conjuros: cuesta más resistirlos.",
+    "lever1": "Nivel 6: tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel.",
+    "lever2": "Nivel 10: +1 más a la CD de tus conjuros."
   },
   "druid.circle-of-the-tempest.circle-of-the-tempest": {
-    "name": "Círculo Druídico: Círculo de la Tempestad",
-    "description": "Le das a la vieja furia una voz en lugar de un cuerpo. Tu CD de salvación de conjuro sube en 1, así que las salvaciones que exigen tus trabajos muerden más fuerte. Premia una construcción de lanzador —equipo de CD y de daño de conjuro, el orbe en la otra mano— por encima de la forma de bestia."
+    "name": "Voz de tormenta",
+    "description": "+1 a la CD de tus conjuros: cuesta más resistirlos."
   },
   "druid.circle-of-the-tempest.gathering-storm": {
-    "name": "Tormenta Creciente",
-    "description": "Cuanto más habla lo silvestre a través de ti, más fuerte golpea —cada conjuro dañino que sueltas acierta por un daño adicional igual a la mitad de tu nivel, sumado encima de cada dado que ya tira."
+    "name": "Tormenta creciente",
+    "description": "Tus conjuros de daño hacen un daño extra igual a la mitad de tu nivel."
   },
   "druid.circle-of-the-tempest.eye-of-the-storm": {
-    "name": "Ojo de la Tormenta",
-    "description": "Te yergues intacto en el corazón de la ruina que haces descender, y nada que se te oponga la capea —tu CD de salvación de conjuro sube en 1 otra vez, dos en total, y nadie capea la tormenta en que te has convertido."
+    "name": "Ojo de tormenta",
+    "description": "+1 más a la CD de tus conjuros (+2 en total)."
   },
   "monk": {
     "name": "Monje",
     "characterName": "Shen Raíz de Hierro",
-    "flavorBlurb": "No lleva hoja y no la necesita. Lee el aliento de una sala, y luego la llena de puños más rápido de lo que un enemigo puede responder."
+    "flavorBlurb": "Peleas con las manos vacías, das más golpes que nadie y de vez en cuando dejas a un enemigo aturdido."
   },
   "monk.martial-arts": {
-    "name": "Artes Marciales",
-    "description": "Tus puños son el arma. Los golpes sin armas caen como un d6 y cabalgan tu Destreza, y el dado crece conforme tú lo haces —d8 a nivel 5, d10 a nivel 11, d12 a nivel 17. Toda la escuela está construida para gastar Ki y sepultar a un enemigo bajo una lluvia de golpes. Las armas del templo —bastón, kama, guja— fluyen con las formas: el Ki no pierde pie mientras el arma blande su propio acero, pero el dado creciente pertenece solo a la mano vacía."
+    "name": "Artes marciales",
+    "description": "Tus puños hacen 1d6 + 3 de daño + Destreza, y crecen en los niveles 5, 11 y 17. Un arma de monje usa su propio daño."
   },
   "monk.unarmored-defense-monk": {
-    "name": "Defensa sin Armadura",
-    "description": "Vestido ligero y de lectura cercana —sin armadura, tu guardia es aliento e instinto: la CA pasa a ser 10 + tu Destreza + tu Sabiduría. El acero solo te costaría la postura."
+    "name": "Defensa sin armadura",
+    "description": "Sin armadura, tu CA es 12 + Destreza + Sabiduría."
   },
   "monk.ki": {
     "name": "Ki",
-    "description": "Cargas un pozo de fuerza interior —puntos de Ki iguales a tu nivel, gastados en la Lluvia de Golpes, la Defensa Paciente y los golpes que siguen. El pozo se rellena al comenzar cada combate."
+    "description": "1 punto de Ki por nivel, que vuelve al empezar cada pelea. Lo gastas en golpes especiales, con las manos vacías o con un arma de monje."
   },
   "monk.flurry-of-blows": {
-    "name": "Lluvia de Golpes",
-    "description": "Una acción adicional y 1 de Ki descargan dos golpes sin armas adicionales este turno —el diluvio característico que convierte una sola apertura en una tormenta de puños."
+    "name": "Ráfaga de golpes",
+    "description": "Acción adicional, 1 Ki: 2 golpes más este turno."
   },
   "monk.patient-defense": {
-    "name": "Defensa Paciente",
-    "description": "Una acción adicional y 1 de Ki te asientan en una guardia fluida —todo ataque contra ti hasta tu siguiente turno se tira con desventaja. La respuesta a un turno que esperas capear."
+    "name": "Defensa paciente",
+    "description": "Acción adicional, 1 Ki: los ataques contra ti tienen desventaja hasta tu próximo turno."
   },
   "monk.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "monk.extra-attack": {
-    "name": "Ataque Adicional",
-    "description": "Puedes golpear dos veces, en lugar de una, siempre que realices la acción de Atacar —y tu dado de Artes Marciales crece a un d8."
+    "name": "Ataque adicional",
+    "description": "Das dos golpes cada vez que atacas. Tus puños ya hacen 1d8 + 4."
   },
   "monk.stunning-strike": {
-    "name": "Golpe Aturdidor",
-    "description": "Arma el golpe con 2 de Ki: el siguiente impacto sin armas que aterrice obliga al objetivo a salvarse contra tu Ki o quedar aturdido, perdiendo su siguiente turno. La jugada de tempo que abre una ventana por la que el diluvio se vierte."
+    "name": "Golpe aturdidor",
+    "description": "3 Ki: tu próximo golpe le quita el turno al enemigo si no supera una salvación de Constitución."
   },
   "monk.ki-empowered-strikes": {
-    "name": "Golpes Imbuidos de Ki",
-    "description": "Tus golpes sin armas cargan el peso del Ki canalizado —cada puño inflige +1 de daño de aquí en adelante."
+    "name": "Golpes de Ki",
+    "description": "+1 de daño con los puños."
   },
   "monk.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "monk.relentless-flurry": {
-    "name": "Lluvia Implacable",
-    "description": "El diluvio se ahonda —la Lluvia de Golpes lanza ahora tres golpes adicionales por su único Ki en lugar de dos. Pocas aperturas sobreviven al recuento completo."
+    "name": "Ráfaga implacable",
+    "description": "La Ráfaga de golpes da 3 golpes en vez de 2."
   },
   "monk.martial-arts-die-d10": {
-    "name": "Puños Afilados",
-    "description": "Años de la forma afilan cada movimiento —tu dado de Artes Marciales crece a un d10."
+    "name": "Puños afilados",
+    "description": "Tus puños ya hacen 1d10 + 5."
   },
   "monk.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "monk.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "monk.martial-arts-die-d12": {
-    "name": "Puños de Hierro",
-    "description": "El cuerpo mismo se convierte en el arma maestra —tu dado de Artes Marciales crece a un d12."
+    "name": "Puños de hierro",
+    "description": "Tus puños ya hacen 1d12 + 6."
   },
   "monk.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "monk.perfect-self": {
-    "name": "Ser Perfecto",
-    "description": "El pozo nunca se seca del todo. Tu reserva de Ki se ahonda, y la Lluvia de Golpes lanza un cuarto golpe —un turno entero de puños que ningún cuerpo capea. La culminación del largo camino de la mano vacía."
+    "name": "Ser perfecto",
+    "description": "+2 de Ki, y la Ráfaga de golpes da 4 golpes."
   },
   "monk.way-of-the-open-hand": {
-    "name": "Camino de la Mano Abierta",
-    "description": "La tradición del golpeador puro —cada diluvio puede quitarle el aliento a un enemigo. Mejor con una construcción que se inclina hacia el diluvio de golpes sin armas.",
+    "name": "Mano abierta",
+    "description": "El camino más simple: más golpes y más fuertes.",
     "archetype": "Atacante",
-    "lever0": "Mientras una Lluvia de Golpes se derrama, cada golpe sin armas pega +2 más fuerte (nivel 10: +4).",
-    "lever1": "Nivel 6: una vez por combate, te afianzas con puntos de golpe temporales iguales a tu nivel.",
-    "lever2": "Nivel 10: el Golpe Aturdidor se arma por 2 de Ki, en lugar de 3."
+    "lever0": "+2 de daño en cada golpe en los turnos en que usas Ráfaga de golpes (nivel 10: +4).",
+    "lever1": "Nivel 6: empiezas cada pelea con PG temporales iguales a tu nivel.",
+    "lever2": "Nivel 10: el Golpe aturdidor cuesta 2 Ki en vez de 3."
   },
   "monk.way-of-the-open-hand.open-hand-technique": {
-    "name": "Tradición Monástica: Mano Abierta",
-    "description": "Tu Lluvia de Golpes machaca la guardia abierta —mientras un diluvio está en juego, tus golpes sin armas muerden por daño adicional, convirtiendo el diluvio en un rematador."
-  },
-  "monk.way-of-the-open-hand.wholeness-of-body": {
-    "name": "Plenitud del Cuerpo",
-    "description": "Una vez por combate puedes cerrar tus propias heridas —al inicio del combate te afianzas con un colchón de PG temporales igual a tu nivel."
+    "name": "Mano abierta",
+    "description": "+2 de daño en cada golpe en los turnos en que usas Ráfaga de golpes."
   },
   "monk.way-of-the-open-hand.ki-focus": {
     "name": "Foco de Ki",
-    "description": "El pozo corre más cerca de la superficie. Golpe Aturdidor cuesta ahora solo un punto de Ki para armarse, y el mordisco extra que tu Lluvia de Golpes ya inflige se ahonda aún más —cada golpe mientras se derrama un diluvio pega más fuerte todavía."
+    "description": "El Golpe aturdidor cuesta 2 Ki en vez de 3, y la Ráfaga de golpes suma +4 de daño por golpe en vez de +2."
+  },
+  "monk.way-of-the-open-hand.wholeness-of-body": {
+    "name": "Cuerpo pleno",
+    "description": "Empiezas cada pelea con PG temporales iguales a tu nivel."
   },
   "monk.way-of-shadow": {
-    "name": "Camino de la Sombra",
-    "description": "La tradición de la sombra —el primer golpe de un combate es siempre uno mortal. Mejor con una construcción que quiere que su apertura aterrice con la mayor fuerza.",
+    "name": "Sombra",
+    "description": "El primer golpe es el que nadie ve venir.",
     "archetype": "Emboscador",
-    "lever0": "El primer golpe sin armas de cada combate cae con ventaja, +3 de daño.",
-    "lever1": "Nivel 10: la apertura clava +6 en su lugar."
+    "lever0": "Tu primer golpe de cada pelea tiene ventaja y hace +3 de daño.",
+    "lever1": "Nivel 10: +6 de daño."
   },
   "monk.way-of-shadow.shadow-strike": {
-    "name": "Tradición Monástica: Sombra",
-    "description": "Sales de la oscuridad sin ser visto —el primer golpe sin armas de cada combate aterriza con ventaja e incrusta daño adicional cargado de Ki."
+    "name": "Golpe sombrío",
+    "description": "Tu primer golpe de cada pelea tiene ventaja y hace +3 de daño."
   },
   "monk.way-of-shadow.cloak-of-shadows": {
-    "name": "Manto de Sombras",
-    "description": "Vistes la oscuridad como una segunda piel. El golpe de apertura que lanzas desde la sombra inflige aún más ruina cargada de Ki —el primer golpe invisible de cada combate pega más fuerte que nunca, la apertura más certera del camino de la mano vacía."
+    "name": "Manto de sombras",
+    "description": "Tu primer golpe de cada pelea hace +6 de daño en vez de +3."
   },
   "monk.way-of-the-four-elements": {
-    "name": "Senda de los Cuatro Elementos",
-    "description": "La tradición elemental —el monje que dobla el Ki en elemento puro y lo arroja a través de la sala. Mejor con una construcción de Sabiduría/Destreza que quiera alcance y multitudes: donde Mano Abierta y Sombra golpean a un solo enemigo, el monje de los Cuatro Elementos responde a una fila entera de una vez con una llamarada conjurada. Un lanzador de Ki —puños cuando se acercan, un estallido cuando no.",
+    "name": "Cuatro elementos",
+    "description": "Puños para uno y fuego para todos.",
     "archetype": "Elementalista",
-    "lever0": "Estallido Elemental (acción adicional, 1 Ki): cada enemigo recibe una llamarada de fuego elemental — salvación de Destreza para la mitad.",
-    "lever1": "Compite con la Ráfaga por la acción adicional y el Ki — diluvio a un objetivo O estallido en toda la sala.",
-    "lever2": "Nivel 10: el estallido gana un dado, y los elementos responden con más fuerza."
+    "lever0": "Estallido elemental (acción adicional, 1 Ki): 3d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza, y 3 más en cada uno de los 2 turnos siguientes.",
+    "lever1": "Usa la misma acción adicional que la Ráfaga de golpes, así que eliges una cada turno.",
+    "lever2": "Nivel 10: 1 dado más, y el fuego quema 1 más por turno."
   },
   "monk.way-of-the-four-elements.elemental-burst": {
-    "name": "Tradición Monástica: Cuatro Elementos",
-    "description": "Aprendes a gastar el Ki no en el puño sino en el elemento que hay tras él. Como acción adicional sueltas un Estallido Elemental —una llamarada de fuego conjurado por todo el campo, cada enemigo tirando una salvación de Destreza contra tu Ki o ardiendo por ello (mitad si salva). Es el diluvio vuelto hacia afuera: donde la Ráfaga vierte golpes en un solo enemigo, el Estallido responde a la sala entera. El monje que por fin tiene una respuesta para una multitud."
+    "name": "Estallido elemental",
+    "description": "Acción adicional, 1 Ki: 3d6 de daño de fuego a todos los enemigos, la mitad si superan una salvación de Destreza. Todos arden por 3 más en cada uno de los 2 turnos siguientes."
   },
   "monk.way-of-the-four-elements.elemental-mastery": {
-    "name": "Maestría Elemental",
-    "description": "Los elementos ya no se limitan a responder a tu llamada —la obedecen. Tu Estallido Elemental tira un dado más hondo, el fuego conjurado floreciendo más caliente por la sala de lo que cualquier adepto menor podría sostener. El campo entero arde a tu palabra, y la multitud que pensó rodearte es la yesca."
+    "name": "Maestría elemental",
+    "description": "El Estallido elemental hace 1 dado más de daño, y el fuego quema 1 más por turno."
   },
   "bard": {
     "name": "Bardo",
     "characterName": "Sylvaine Plañidera",
-    "flavorBlurb": "Habla para librarse de casi todo y canta para abatir lo que queda. Se sostiene sola cuando hace falta, y rara vez es la que cae."
+    "flavorBlurb": "Tocas durante toda la pelea: una canción hiere a tus enemigos, otra te protege, y tú decides cuándo cambiar."
   },
   "bard.spellcasting": {
-    "name": "Lanzamiento de Conjuros",
-    "description": "Tejes magia con música y palabra, ligada a tu Carisma: un repertorio de Colegio de control, sonido que rasga la mente y un poco de remiendo propio, canalizado por una pequeña reserva de espacios. La Burla Dañina responde a voluntad: un insulto fulminante que lancea daño psíquico, sacude a su blanco y se vuelve más cruel contigo — más dados cuanto más hondo llega la campaña, y más afilada aún mientras tu música suena. Un descanso largo rellena el pozo."
+    "name": "Lanzar conjuros",
+    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. Burla cruel es gratis: un insulto que duele y puede arruinar el próximo ataque."
   },
   "bard.bardic-inspiration": {
-    "name": "Canciones de Batalla",
-    "description": "Nunca dejas de tocar. Desde tu primer aliento en la lucha siempre suena una Canción: un aura que late su poder por sí sola, cada ronda, sin que nadie la empuje. Cambiar la música a otra Canción es una acción adicional y gasta un dado de tu pozo de inspiración (tantos como tu Carisma, renovados en cada lucha; el dado mismo crece d6 → d8 → d10 → d12 contigo, y cada Canción suena más fuerte con él). Dos melodías abren el libro: la CANCIÓN DEL DESDÉN, un aire burlón que roe a cada enemigo con daño psíquico ronda a ronda — y la CANCIÓN DEL ACERO, una marcha fortificante que amortigua cada golpe que te alcanza."
+    "name": "Canciones de batalla",
+    "description": "Siempre suena una canción. Desdén hace 2 de daño a todos los enemigos cada ronda, Acero le quita 2 a cada golpe contra ti, y cambiar de canción cuesta una acción adicional y 1 dado de Inspiración."
   },
   "bard.jack-of-all-trades": {
-    "name": "Versátil",
-    "description": "Algo de todo se te pega. Sumas la mitad de tu bonificador de competencia a cualquier prueba en la que no estés ya entrenado: la amplitud que te hace un generalista peligroso cuando el camino pone a prueba el ingenio, los nervios o una lengua de plata."
+    "name": "Aprendiz de todo",
+    "description": "Sumas la mitad de tu competencia a las pruebas en las que no tienes práctica."
   },
   "bard.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "bard.font-of-inspiration": {
-    "name": "Fuente de Inspiración",
-    "description": "El pozo corre más hondo y la música suena más fuerte: tu dado de canción crece a un d8. Cada Canción late con más fuerza, y tu Burla Dañina gana una segunda púa."
+    "name": "Fuente de inspiración",
+    "description": "Tus canciones son más fuertes: 3 en vez de 2. Tu dado de canción ya es un d8."
+  },
+  "bard.leaden-dirge": {
+    "name": "Endecha de plomo",
+    "description": "Canción nueva: mientras suena, los enemigos tienen -2 para acertar (-3 desde el nivel 10)."
   },
   "bard.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "bard.magical-secrets": {
-    "name": "Secretos Mágicos",
-    "description": "Robas las obras más profundas del arte ajeno: el repertorio se abre más allá del propio Colegio, y tu dado de canción crece a un d10. El bardo que todo lo toma prestado a todo responde."
+    "name": "Canciones potentes",
+    "description": "Tus canciones son más fuertes: 4 en vez de 3. Tu dado de canción ya es un d10."
   },
   "bard.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
+  },
+  "bard.quickstep-reel": {
+    "name": "Giga vertiginosa",
+    "description": "Canción nueva: mientras suena, tu primer ataque de cada ronda tiene ventaja."
   },
   "bard.superior-inspiration": {
-    "name": "Inspiración Superior",
-    "description": "La canción nunca se agota en el peor momento: tu dado de canción crece a un d12, lo más alto que suena la música. Cada aura que tocas late ahora a toda su hondura."
+    "name": "Inspiración superior",
+    "description": "Tus canciones son más fuertes: 5 en vez de 4. Tu dado de canción ya es un d12."
   },
   "bard.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "bard.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "bard.peerless-performer": {
-    "name": "Intérprete sin Igual",
-    "description": "Eres la canción entera: el pozo de inspiración corre dos dados más hondo que nunca, una reserva inagotable para cambiar la música y cortar los golpes que osen interrumpirla. La cima del largo camino del Colegio."
+    "name": "Intérprete sin igual",
+    "description": "+2 dados de Inspiración por pelea."
   },
   "bard.lore": {
     "name": "Colegio del Saber",
-    "description": "El verdadero lanzador: un bardo cuya música amplifica la obra. Mejor con equipo de lanzador (el Laúd de Guerra, un orbe de foco, afijos de CD de conjuro); la Canción que suena endurece cada maldición y afila cada estallido, y las Palabras Cortantes mantienen en pie al frágil apoyo.",
+    "description": "Para lanzar conjuros: tus canciones los hacen más fuertes.",
     "archetype": "Lanzador",
-    "lever0": "Mientras tu Canción suena (siempre suena): CD de salvación +1, cada conjuro +2 de daño, creciendo hasta +5.",
-    "lever1": "Palabras Cortantes: gasta un dado de Inspiración para restarlo del ataque de un enemigo.",
-    "lever2": "Nivel 10: DOS Canciones a la vez, +1 dado de Inspiración."
+    "lever0": "+1 a la CD de tus conjuros y +2 de daño con ellos (hasta +5).",
+    "lever1": "Palabras cortantes: gastas un dado de Inspiración para que un golpe contra ti falle.",
+    "lever2": "Nivel 10: dos canciones a la vez y +1 dado de Inspiración."
   },
   "bard.lore.cutting-words": {
-    "name": "Colegio de Bardo: Colegio del Saber",
-    "description": "Aprendes a clavar la grieta en la seguridad de un enemigo en el peor instante para él. Cuando un golpe enemigo fuera a conectar, gasta un dado de Inspiración Bárdica como reacción para restarlo del ataque — si basta, el golpe pasa silbando de largo. La guardia del lanzador frágil, pagada del mismo pozo que cambia la música."
+    "name": "Palabras cortantes",
+    "description": "Si 1 dado de Inspiración basta para que un golpe contra ti falle, lo gastas de forma automática. Usa tu reacción."
+  },
+  "bard.lore.resonant-lore": {
+    "name": "Saber resonante",
+    "description": "+1 a la CD de tus conjuros y +2 de daño con ellos. El daño crece con tus canciones, hasta +5."
+  },
+  "bard.lore.the-duet": {
+    "name": "El dueto",
+    "description": "Suenan dos canciones a la vez, y tienes +1 dado de Inspiración por pelea."
   },
   "bard.valor": {
     "name": "Colegio del Valor",
-    "description": "El verdadero marcial: un bardo que pelea en primera línea y deja que la música empuje la hoja. Mejor con equipo de arma (un estoque o un arma marcial más fina, armadura intermedia); cada golpe bajo una Canción lleva el dado de canción, el canto de guerra te protege ronda a ronda, y golpeas dos veces desde el nivel 6.",
+    "description": "Para pelear en primera fila, con el arma en la mano y sin dejar de cantar.",
     "archetype": "Atacante",
-    "lever0": "Armadura media, escudos y todo el arsenal marcial.",
-    "lever1": "Cada impacto de arma añade el dado de canción (d6, creciendo a d12) — y el canto te ciñe con puntos de golpe temporales cada ronda.",
-    "lever2": "Nivel 6: atacas dos veces por acción de Ataque."
+    "lever0": "Llevas armadura media, escudo y cualquier arma.",
+    "lever1": "+1 dado de canción de daño en cada golpe con arma (d6, hasta d12), y PG temporales cada ronda.",
+    "lever2": "Nivel 6: das dos golpes cada vez que atacas."
   },
   "bard.valor.martial-training": {
-    "name": "Colegio de Bardo: Colegio del Valor",
-    "description": "El entrenamiento del escaldo de guerra: tomas armadura intermedia, escudos y el arsenal marcial completo, el equipo de primera línea del que prescinde el bardo lanzador. Ahora entras en lo peor, no lo rodeas."
+    "name": "Entrenamiento marcial",
+    "description": "Puedes llevar armadura media, escudo y cualquier arma."
+  },
+  "bard.valor.war-song": {
+    "name": "Canto de guerra",
+    "description": "+1 dado de canción de daño en cada golpe con arma, y 2 PG temporales cada ronda. Los dos crecen con tus canciones."
   },
   "bard.valor.extra-attack": {
-    "name": "Ataque Adicional",
-    "description": "La hoja sigue el compás de la canción: puedes atacar dos veces, en lugar de una, siempre que realices la acción de Atacar en tu turno."
+    "name": "Ataque adicional",
+    "description": "Das dos golpes cada vez que atacas."
   },
   "bard.valor.combat-superiority": {
-    "name": "Magia de Batalla",
-    "description": "Curtido en primera línea, tu canto de guerra corre más hondo: el pozo de inspiración gana un dado, más música que cambiar según pida la marea."
+    "name": "Magia de batalla",
+    "description": "+1 dado de Inspiración por pelea."
   },
   "bard.whispers": {
     "name": "Colegio de los Susurros",
-    "description": "El cantor del pavor: un bardo que deshace al enemigo en vez de medirse con él. Mejor con equipo lanzador (un orbe de foco, afijos de CD de conjuro): mientras suena tu Canción, el terror que lleva dentro canta por sí solo, y un enemigo aterrado lanza sus golpes a ciegas. Ganas la sima profunda por control —haz que la sala tema golpearte, y castiga a los que tiemblan demasiado para defenderse.",
+    "description": "Asusta a los enemigos hasta que no aciertan ni una.",
     "archetype": "Controlador",
-    "lever0": "Mientras suena tu Canción (siempre suena): cada ronda el enemigo más letal debe salvar o quedar aterrado — su próximo golpe llega con desventaja.",
-    "lever1": "Un enemigo aterrado golpea a ciegas y errante; tú capeas la tormenta que no logra acertarte.",
-    "lever2": "Nivel 10: el pavor atrapa a TODOS los enemigos cada ronda, y los aterrados reciben +4 de todo lo que infliges — creciendo a +5."
+    "lever0": "Cada ronda, el enemigo con más PG debe superar una salvación de Sabiduría o ataca con desventaja.",
+    "lever1": "Nivel 10: funciona con todos los enemigos, y los asustados reciben +4 de daño de ti."
   },
   "bard.whispers.words-of-terror": {
-    "name": "Colegio de Bardo: Colegio de los Susurros",
-    "description": "Aprendes las melodías bajo las melodías —el pavor tejido en la música que solo el tuétano oye. Mientras suena una Canción, y la tuya nunca cesa, el terror canta por sí solo: cada ronda el enemigo más letal en pie debe armarse contra tu arte o quedar preso del miedo, y una cosa aterrada lanza su próximo golpe a ciegas. Sin acción, sin coste —el horror cabalga la canción que ya estás tocando."
+    "name": "Palabras de terror",
+    "description": "Cada ronda, el enemigo con más PG debe superar una salvación de Sabiduría o se asusta: ataca con desventaja."
   },
   "bard.whispers.mantle-of-dread": {
-    "name": "Manto del Pavor",
-    "description": "El pavor desborda al uno e inunda a los muchos —ahora cada enemigo del campo debe armarse contra el terror cada ronda, no solo el más letal. Y la siembra del miedo la cosechas: un enemigo aterrado recibe más hondo cada uno de tus golpes y conjuros, la guardia estremecida demasiado lenta para apartar el filo. Te yergues en el ojo de un pánico de tu propia hechura, y despedazas a la turba temblorosa."
+    "name": "Manto de pavor",
+    "description": "Tu canción puede asustar a todos los enemigos y no solo a uno. Los asustados reciben +4 de daño de ti (+5 desde el nivel 15)."
   },
   "paladin": {
     "name": "Paladín",
     "characterName": "Halvar (y Pip)",
-    "flavorBlurb": "Repartiendo justicia a patadas, con armadura completa, por orden de un hámster. Halvar cierra sus propias heridas, abrasa lo que golpea, y carga contra los malvados con la dicha de un berserker. Pip, montado en su hombro, lo ve todo y nunca lo ha guiado mal."
+    "flavorBlurb": "Vas delante con armadura pesada, te curas con las manos y pegas con luz sagrada, y un ratón llamado Pip te anima desde el hombro."
   },
   "paladin.lay-on-hands": {
-    "name": "Imposición de Manos",
-    "description": "Un caudal de gracia sanadora que llevas a cada combate, renovado en cada encuentro. Como acción adicional presionas la luz sobre tus propias heridas y un fragmento del pozo las cierra —el aguante que permite al guerrero sagrado sostenerse solo. La reserva se ahonda conforme creces y conforme se hincha tu Carisma."
+    "name": "Imponer manos",
+    "description": "Acción adicional: te curas la mitad de una reserva de 4 + 2 por nivel + Carisma PG. La reserva se llena en cada pelea."
   },
   "paladin.aura-of-protection": {
-    "name": "Aura de Protección",
-    "description": "El juramento te ciñe como una segunda piel. Sumas tu modificador de Carisma a cada tirada de salvación —la palabra de atadura, la garra paralizante, el miedo que quiebra voluntades menores te hallan a todos más difícil de retener."
+    "name": "Aura de protección",
+    "description": "Sumas tu Carisma a todas tus salvaciones."
   },
   "paladin.spellcasting": {
-    "name": "Lanzamiento de Conjuros",
-    "description": "Tu fe responde en obras —un pequeño repertorio divino ligado a tu Carisma, sacado de un caudal somero de espacios de medio lanzador: Reprensión para herir a un enemigo demasiado acorazado para cortarlo, Curar Heridas para sanar, una palabra de atadura para retener a un enemigo, y una lanza de luz abrasadora. Un descanso largo rellena el pozo."
+    "name": "Lanzar conjuros",
+    "description": "Tienes 2 espacios de conjuro por descanso, para conjuros como Reprensión o para el Castigo divino."
   },
   "paladin.divine-smite": {
-    "name": "Castigo Divino",
-    "description": "Aprendes a verter un espacio de conjuro en un golpe que aterriza. Arma un castigo como un acto gratuito; el próximo impacto de arma que conecte gasta tu espacio más bajo para abrasar al objetivo con fuego radiante sobre el acero —y cuanto más alto el espacio, más brillante arde."
+    "name": "Castigo divino",
+    "description": "Gratis: tu próximo golpe con arma gasta además tu espacio de conjuro más bajo y hace 2d8 de daño radiante. Los espacios más altos suman 1d8 por nivel, hasta 5d8."
   },
   "paladin.asi-4": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "paladin.extra-attack": {
-    "name": "Ataque Adicional",
-    "description": "Tu brazo armado lleva el paso de tu fe —puedes atacar dos veces, en lugar de una, siempre que realices la acción de Atacar en tu turno."
+    "name": "Ataque adicional",
+    "description": "Das dos golpes cada vez que atacas."
   },
   "paladin.asi-8": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "paladin.improved-divine-smite": {
-    "name": "Castigo Divino Mejorado",
-    "description": "El resplandor acude con más facilidad ahora —cada Castigo Divino que sueltas lleva un dado más de fuego sagrado. Cuanto más tiempo se sostiene el juramento, más pesada es la luz con que responde."
+    "name": "Castigo mejorado",
+    "description": "+1d8 de daño en cada Castigo divino."
   },
   "paladin.asi-12": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "paladin.asi-16": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "paladin.asi-19": {
-    "name": "Mejora de Puntuación de Característica",
-    "description": "Puedes aumentar una característica en 2, o dos características en 1 cada una."
+    "name": "Mejora de característica",
+    "description": "Tienes 2 puntos para subir tus características. Desde 18, cada paso cuesta los dos."
   },
   "paladin.oathkeeper": {
-    "name": "Juramento Inquebrantable",
-    "description": "El juramento está completo y el pozo de misericordia corre sin fondo —tu reserva de Imposición de Manos se ahonda en una medida plena de tu propio poder, una reserva inagotable de gracia que gastar en tu propia firmeza. La cúspide del largo camino de la fe."
+    "name": "Juramento inquebrantable",
+    "description": "+20 PG en tu reserva de Imponer manos."
   },
   "paladin.radiant": {
-    "name": "Juramento del Resplandor",
-    "description": "La inclinación lanzadora —un Paladín cuyos castigos arden más vivos y cuya fe responde en luz abrasadora. Mejor con equipo de Carisma (afijos de CD de conjuro, una mano secundaria de lanzador) para impulsar sus castigos mayores y su palabra de atadura. Más ligero con el arma, más pesado con el fuego sagrado.",
+    "name": "Juramento de luz",
+    "description": "Se apoya en el Carisma y pega más fuerte cuando gasta un espacio.",
     "archetype": "Lanzador",
-    "lever0": "Cada Castigo Divino arde +1d8 más fuerte.",
-    "lever1": "Nivel 10: +2d8 — dos dados más ardiente que cualquier otro juramento."
+    "lever0": "+1d8 de daño en cada Castigo divino.",
+    "lever1": "Nivel 10: +2d8 en vez de +1d8."
   },
   "paladin.radiant.radiant-smite": {
-    "name": "Juramento Sagrado: Juramento del Resplandor",
-    "description": "Juras el juramento del alba, y tus castigos responden más ardientes —cada Castigo Divino lleva un dado más de fuego radiante. El Paladín del Resplandor gasta sus espacios como luz, no solo como acero."
+    "name": "Castigo radiante",
+    "description": "+1d8 de daño en cada Castigo divino."
   },
   "paladin.radiant.sears-the-wicked": {
-    "name": "Juicio Abrasador",
-    "description": "La luz que portas ha crecido hasta algo que asusta a la oscuridad —cada Castigo Divino arde un dado más caliente todavía. Pocas cosas malvadas resisten mucho ante la medida plena de tu resplandor."
+    "name": "Juicio abrasador",
+    "description": "+2d8 de daño en cada Castigo divino, en vez de +1d8."
   },
   "paladin.bulwark": {
-    "name": "Juramento del Baluarte",
-    "description": "La inclinación marcial —un Paladín que se planta al frente y se niega a caer. Mejor con equipo de arma y de tanque: su aura lo ciñe con puntos de golpe temporales en cada combate, y sus castigos responden a cada crítico gratis. El muro autopotenciador que el juramento fue forjado para ser.",
+    "name": "Juramento del escudo",
+    "description": "Se planta delante y no se cae.",
     "archetype": "Muralla",
-    "lever0": "Empiezas cada combate envuelto en 4 + nivel puntos de golpe temporales.",
-    "lever1": "Cada crítico que asestas dispara un Castigo Divino gratuito.",
-    "lever2": "Nivel 10: la envoltura se ahonda a 6 + nivel, y cada golpe que recibes se rebaja en 3."
+    "lever0": "Empiezas cada pelea con 4 + tu nivel en PG temporales.",
+    "lever1": "Cada crítico se convierte solo en un Castigo divino. También gasta un espacio de conjuro.",
+    "lever2": "Nivel 10: 6 + tu nivel, y cada golpe que recibes hace 3 menos de daño."
   },
   "paladin.bulwark.aura-of-the-bulwark": {
-    "name": "Juramento Sagrado: Juramento del Baluarte",
-    "description": "Juras el juramento del muro de escudos, y el aura se vuelve hacia dentro para ceñirte. Al inicio de cada combate te envuelve en puntos de golpe temporales —un colchón de gracia que absorbe los primeros golpes antes que se gaste tu propia sangre."
+    "name": "Aura protectora",
+    "description": "Empiezas cada pelea con 4 + tu nivel en PG temporales."
   },
   "paladin.bulwark.crit-smite": {
-    "name": "Castigo del Cruzado",
-    "description": "Tu fe golpea más fuerte en la apertura perfecta —siempre que aterriza un golpe crítico, un Castigo Divino responde gratis, gastando un espacio para abrasar al objetivo aunque no hubieras armado nada. El muro contraataca."
+    "name": "Castigo crítico",
+    "description": "Cada crítico se convierte solo en un Castigo divino. También gasta un espacio de conjuro."
   },
   "paladin.bulwark.unbreakable-aura": {
-    "name": "Aura Inquebrantable",
-    "description": "El aura del muro de escudos corre más honda que nunca —sus puntos de golpe protectores se hinchan, y un colchón firme ahora resta algo de cada golpe que aterriza sobre ti. Cuanto más tiempo te sostienes, más difícil eres de derribar."
+    "name": "Aura inquebrantable",
+    "description": "Empiezas cada pelea con 6 + tu nivel en PG temporales, y cada golpe que recibes hace 3 menos de daño."
   },
   "paladin.vengeance": {
-    "name": "Juramento de Venganza",
-    "description": "La inclinación ofensiva —un Paladín que jura venganza sobre el enemigo más letal y lo caza hasta el final. Mejor con un arma y equipo de precisión/crítico: el voto golpea a su presa jurada con ventaja, lo que alimenta los críticos que avivan sus castigos. Un atacante implacable de un solo objetivo —forjado para quebrar al jefe, no para sostener el muro.",
+    "name": "Juramento de venganza",
+    "description": "Elige a un enemigo y no lo suelta.",
     "archetype": "Atacante",
-    "lever0": "Jura venganza sobre el enemigo más letal en cada combate — golpea a tu presa con ventaja.",
-    "lever1": "Tus golpes contra la presa jurada muerden por +3 de daño.",
-    "lever2": "Nivel 10: cuando la presa cae el voto salta a la siguiente, mordiendo por +6."
+    "lever0": "En cada pelea marcas al enemigo más duro: ventaja y +3 de daño contra él.",
+    "lever1": "Nivel 10: cuando cae, la marca salta al siguiente enemigo y da +6 de daño."
   },
   "paladin.vengeance.vow-of-enmity": {
-    "name": "Juramento Sagrado: Juramento de Venganza",
-    "description": "Juras el juramento del vengador, y al inicio de cada combate marcas al enemigo más letal del campo como tu presa jurada. Contra ese enemigo golpeas con foco implacable —cada ataque tira con ventaja, y cada golpe que aterriza muerde más hondo. La ventaja alimenta tus críticos, y tus críticos alimentan tus castigos."
+    "name": "Voto de enemistad",
+    "description": "Al empezar la pelea marcas al enemigo más duro. Contra él tienes ventaja y +3 de daño."
   },
   "paladin.vengeance.relentless-avenger": {
-    "name": "Vengador Implacable",
-    "description": "La caza ya no termina con una sola muerte. En el instante en que tu presa jurada cae, el voto salta de inmediato al siguiente enemigo más letal en pie —y la venganza que portas muerde más fuerte que nunca. Siempre hay otro que debe responder."
-  },
-  "bard.leaden-dirge": {
-    "name": "La Endecha de Plomo",
-    "description": "Una tercera Canción se suma al libro: una marcha fúnebre, lenta como la tumba, que cuelga de los miembros enemigos como soga mojada. Mientras la Endecha suena, toda hoja alzada contra ti llega pesada y tardía — sus tiradas de ataque lo sufren. Tócala cuando los enemigos que quedan golpean más fuerte."
-  },
-  "bard.quickstep-reel": {
-    "name": "La Giga Vertiginosa",
-    "description": "Una cuarta Canción se suma al libro: una giga arremolinada que pone relámpagos en tus talones. Cada ronda que suena, tu primer golpe llega acelerado — la tirada va con ventaja, más rápida de lo que guardia alguna puede asentarse."
-  },
-  "bard.lore.resonant-lore": {
-    "name": "Saber Resonante",
-    "description": "Tus obras cabalgan la música. Mientras una Canción suena — y la tuya nunca calla — la CD de salvación de tu arte sube en 1 y cada conjuro golpea más fuerte, la hondura del dado de canción vertida en cada obra. Inmovilizar Persona, la Burla Dañina, los estallidos concentrados: todo muerde más cruel puesto en música."
-  },
-  "bard.lore.the-duet": {
-    "name": "El Dueto",
-    "description": "La música se ahonda hasta que una sola garganta no puede contenerla: ahora suenan DOS Canciones a la vez, sus auras en capas (el acero bajo el desdén, la endecha bajo cualquiera). El pozo de inspiración corre además un dado más hondo: más música que cambiar y más Palabras Cortantes que gastar."
-  },
-  "bard.valor.war-song": {
-    "name": "El Canto de Guerra",
-    "description": "En tus manos toda melodía es un canto de guerra. Mientras suene cualquier Canción, cada golpe de arma que conectas lleva el dado de canción como daño extra — sin guardar nada, sin pensarlo: la música ES el filo. Y el canto de guerra protege a quien lo canta: cada ronda late vigor temporal fresco en ti, el aguante que la primera línea exige."
+    "name": "Vengador implacable",
+    "description": "Cuando cae tu enemigo marcado, la marca salta al siguiente, y da +6 de daño en vez de +3."
   }
 }

@@ -17,7 +17,7 @@ describe('Wizard class — arcane-tradition feature layout', () => {
     const l2 = evocation!.featuresByLevel['2'] ?? [];
     const sculpt = l2.find((f) => f.id === 'sculpt-spells');
     expect(sculpt).toBeDefined();
-    expect(sculpt!.name).toBe('Arcane Tradition: Evocation');
+    expect(sculpt!.name).toBe('Bigger Blasts');
     expect(sculpt!.mechanicKey).toBe('sculpt-spells');
   });
 });

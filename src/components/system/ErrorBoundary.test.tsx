@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
 
 const originalLocation = window.location;
@@ -50,8 +50,8 @@ describe('ErrorBoundary — stale-chunk auto-recovery', () => {
     expect(reload).toHaveBeenCalledTimes(1);
     expect(sessionStorage.getItem('godwake-chunk-reload')).toBe('1');
     // Reloading beat, NOT the alarm screen.
-    expect(container.textContent).toContain('The wheel turns');
-    expect(container.textContent).not.toContain('The Wheel Slipped');
+    expect(container.textContent).toContain('Getting the new version');
+    expect(container.textContent).not.toContain('Something broke');
   });
 
   it('treats a stale text/html MIME error as a recoverable chunk failure', () => {
@@ -75,7 +75,7 @@ describe('ErrorBoundary — stale-chunk auto-recovery', () => {
     );
 
     expect(reload).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('The Wheel Slipped');
+    expect(container.textContent).toContain('Something broke');
   });
 
   it('shows the manual screen (no reload) for an ordinary render error', () => {
@@ -87,8 +87,26 @@ describe('ErrorBoundary — stale-chunk auto-recovery', () => {
     );
 
     expect(reload).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('The Wheel Slipped');
+    expect(container.textContent).toContain('Something broke');
     expect(sessionStorage.getItem('godwake-chunk-reload')).toBeNull();
+  });
+
+  it('deletes only the game in progress, and only after asking', () => {
+    const reload = stubReload();
+    for (const key of ['godwake-save', 'godwake-save-slot-0', 'godwake-save-slot-1', 'godwake-eternal']) localStorage.setItem(key, 'x');
+    const { getByText } = render(
+      <ErrorBoundary>
+        <Boom error={new Error('broken save')} />
+      </ErrorBoundary>,
+    );
+    fireEvent.click(getByText(/delete the game in progress/i));
+    expect(localStorage.getItem('godwake-save')).toBe('x');
+    fireEvent.click(getByText('Delete'));
+    expect(localStorage.getItem('godwake-save')).toBeNull();
+    expect(localStorage.getItem('godwake-save-slot-0')).toBeNull();
+    expect(localStorage.getItem('godwake-save-slot-1')).toBe('x');
+    expect(localStorage.getItem('godwake-eternal')).toBe('x');
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('renders children untouched when nothing throws', () => {

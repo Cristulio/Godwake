@@ -19,18 +19,8 @@ export const GOBLIN: Monster = MonsterSchema.parse({
       damage: '1d6+2',
       damageType: 'slashing',
       reach: 5,
-      description: 'A short curved blade, kept sharp.',
-    },
-    {
-      kind: 'attack',
-      name: 'Shortbow',
-      attackBonus: 4,
-      damage: '1d6+2',
-      damageType: 'piercing',
-      range: [80, 320],
-      description: 'Stringy and ill-maintained but lethal at distance.',
     },
   ],
   flavorText:
-    'Small, vicious, and clever in packs. Most that work the Mage\'s Cells were dragged here in the dark and kept on by the bargain of a full belly.',
+    'Small, mean and always hungry. The mage pays his guards in food, and a goblin will do a lot for a second helping.',
 });

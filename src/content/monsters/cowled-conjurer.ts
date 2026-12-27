@@ -1,11 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Veiled Conjurer — Ch2 summoner. A Veiled Magus who fights from behind a
- * bound servitor. Once per fight it binds an imp to the field (`summon`, once),
- * then settles into ranged arcane bolts. Kill the imp and the conjurer is
- * exposed; kill the conjurer and the imp keeps coming.
- */
 export const COWLED_CONJURER: Monster = MonsterSchema.parse({
   id: 'cowled-conjurer',
   name: 'Veiled Conjurer',
@@ -20,14 +14,12 @@ export const COWLED_CONJURER: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'summon',
-      name: 'Bind Servitor',
+      name: 'Summon Imp',
       summonDefId: 'imp',
       count: 1,
       maxActive: 1,
       once: true,
       cooldownRounds: 1,
-      description:
-        'A circle of cold fire opens at chest height and something with wings folds itself out of it, already grinning.',
     },
     {
       kind: 'attack',
@@ -36,10 +28,8 @@ export const COWLED_CONJURER: Monster = MonsterSchema.parse({
       damage: '2d6+5',
       damageType: 'force',
       range: [60, 120],
-      description:
-        'A lance of grey-violet force, loosed underhand, almost dismissive — the gesture of a man who would rather you were already dead.',
     },
   ],
   flavorText:
-    'The silver collar of the Veiled Court, the mask polished blank. He does not duel; he delegates. Whatever he calls up answers to him only as long as he is interesting to it, which is to say only as long as he is alive.',
+    "He thinks fighting is for other people, so he starts by summoning an imp. He'll apologize later, to the imp.",
 });

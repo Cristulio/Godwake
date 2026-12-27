@@ -1,7 +1,7 @@
 import type { Character } from '../../types/character';
 import type { ItemRef } from '../../schemas/item';
 import type { EquipSlot } from '../character/equip';
-import { EQUIP_SLOTS } from '../character/equip';
+import { EQUIP_SLOTS, wornInventoryIndices } from '../character/equip';
 import { getItem } from '../../content/items';
 
 /**
@@ -102,25 +102,8 @@ export function honeItem(character: Character, slot: EquipSlot): Character {
 
   const equipped = { ...character.equipped, [slot]: honedRef };
 
-  // Re-point the backpack entry that backs this slot at the honed ref. Looted
-  // gear shares object identity between the slot and its bag entry; the starting
-  // kit (and a save reloaded mid-run) does not, so fall back to an itemId match
-  // not already claimed by another worn slot — mirroring equippedInventoryIndices.
-  let invIdx = character.inventory.indexOf(oldRef);
-  if (invIdx === -1) {
-    const claimedByOtherSlots = new Set(
-      EQUIP_SLOTS.filter((s) => s !== slot)
-        .map((s) => character.equipped[s])
-        .filter((r): r is ItemRef => r != null),
-    );
-    invIdx = character.inventory.findIndex(
-      (r) => r.itemId === oldRef.itemId && !claimedByOtherSlots.has(r),
-    );
-  }
-  const inventory =
-    invIdx === -1
-      ? character.inventory
-      : character.inventory.map((r, i) => (i === invIdx ? honedRef : r));
+  const invIdx = wornInventoryIndices(character).get(slot);
+  const inventory = character.inventory.map((r, i) => (i === invIdx ? honedRef : r));
 
   return { ...character, equipped, inventory };
 }

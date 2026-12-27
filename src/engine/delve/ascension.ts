@@ -38,9 +38,6 @@ export interface AscensionModifiers {
 
 export interface AscensionLevel extends AscensionModifiers {
   level: number;
-  name: string;
-  /** One-line description of the modifier this level introduces — for the selector UI. */
-  newModifier: string;
 }
 
 /** Highest ascension level the ladder defines. */
@@ -66,8 +63,6 @@ export const MAX_ASCENSION = 6;
 export const ASCENSION_LEVELS: AscensionLevel[] = [
   {
     level: 0,
-    name: 'Ascension 0',
-    newModifier: 'The chain as the world first knew it.',
     enemyHpMult: 1,
     enemyDamageMult: 1,
     bossHpMult: 1,
@@ -78,8 +73,6 @@ export const ASCENSION_LEVELS: AscensionLevel[] = [
   },
   {
     level: 1,
-    name: 'Ascension 1',
-    newModifier: 'Every enemy carries +15% HP.',
     enemyHpMult: 1.15,
     enemyDamageMult: 1,
     bossHpMult: 1,
@@ -90,8 +83,6 @@ export const ASCENSION_LEVELS: AscensionLevel[] = [
   },
   {
     level: 2,
-    name: 'Ascension 2',
-    newModifier: 'Enemy blows land 10% harder.',
     enemyHpMult: 1.15,
     enemyDamageMult: 1.1,
     bossHpMult: 1,
@@ -102,8 +93,6 @@ export const ASCENSION_LEVELS: AscensionLevel[] = [
   },
   {
     level: 3,
-    name: 'Ascension 3',
-    newModifier: 'Chapter bosses gain +25% HP.',
     enemyHpMult: 1.15,
     enemyDamageMult: 1.1,
     bossHpMult: 1.25,
@@ -114,8 +103,6 @@ export const ASCENSION_LEVELS: AscensionLevel[] = [
   },
   {
     level: 4,
-    name: 'Ascension 4',
-    newModifier: 'Enemies +25% HP; the road yields a quarter less gold.',
     enemyHpMult: 1.25,
     enemyDamageMult: 1.15,
     bossHpMult: 1.25,
@@ -126,8 +113,6 @@ export const ASCENSION_LEVELS: AscensionLevel[] = [
   },
   {
     level: 5,
-    name: 'Ascension 5',
-    newModifier: 'Enemy blows land 20% harder.',
     enemyHpMult: 1.25,
     enemyDamageMult: 1.2,
     bossHpMult: 1.25,
@@ -138,8 +123,6 @@ export const ASCENSION_LEVELS: AscensionLevel[] = [
   },
   {
     level: 6,
-    name: 'Ascension 6',
-    newModifier: 'Enemies +30% HP; bosses gain +50% HP; blows land 30% harder; half the gold.',
     enemyHpMult: 1.3,
     enemyDamageMult: 1.3,
     bossHpMult: 1.5,

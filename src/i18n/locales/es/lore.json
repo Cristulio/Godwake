@@ -1,92 +1,104 @@
 {
-  "lore-01-the-cage-held": {
-    "text": "Así pues. La jaula resistió, y el alma no se derramó con la sangre. He abierto a un millar de los de tu especie. Ninguno me sostuvo la mirada como lo haces tú. Comienza."
+  "lore-27-the-voice-is-gone": {
+    "text": "Salimos. Tomamos sopa. Después giró la rueda, y aquí estoy, otra vez detrás del vidrio, y él en su escritorio haciendo como que nunca se murió. Así que con matarlo no alcanza. Alguien tiene que llegar a ese Trono."
   },
-  "lore-02-not-alone": {
-    "text": "¿Puedes oírme? Oh… gracias a todos los dioses que haya. Creía que era lo único que quedaba despierto aquí abajo. Seas quien seas ahora, no te detengas. No dejes que se lo quede todo."
+  "lore-45-tell-it-again": {
+    "text": "¿Quieres contarla otra vez? Bueno. Desde la celda, entonces, y sin saltarnos las partes tristes. La voz de él la hago yo."
+  },
+  "lore-01-the-cage-held": {
+    "text": "Ahora tienes un hilo en la cabeza. Tú me oyes, y yo te oigo. Dejé la puerta abierta porque quiero ver hasta dónde llegas antes de que algo te mate. Eso no te preocupe. No dura."
   },
   "lore-03-he-took-the-strength": {
-    "text": "Te preguntas por qué despiertas entre harapos, débil como un recién nacido. Te saqué la fuerza y la aparté. Aún estoy midiendo cuánta había para tomar."
-  },
-  "lore-04-the-glass-cell": {
-    "text": "Me tiene tras un cristal, donde no me queda más que verlo trabajar. Cuchillos, velas, tu sangre en pequeños cuencos. Lo siento… no debería contártelo. Pero debes saber lo que es."
-  },
-  "lore-05-imoen-names-herself": {
-    "text": "Debí decírtelo hace ya varias vidas. Me llamo Inara. Crecimos juntos, tú y yo… una biblioteca junto al mar, antes de todo esto. No lo recuerdas. No pasa nada. Yo recuerdo lo suficiente por los dos."
+    "text": "Cada vez que mueres se te suelta un poco más de alma, y yo guardo lo que cae. Así que no hay apuro. Tengo una silla cómoda y muchísimos frascos vacíos."
   },
   "lore-06-a-vein-of-god": {
-    "text": "Hay un dios en tu sangre: viejo, asesinado, divino. Es eso lo que te extraigo, gota a gota, muerte a muerte. No eres una persona para mí. Eres una vena que aún no he terminado de abrir."
+    "text": "Te preguntarás por qué te elegí. Tu padre era el dios del asesinato. Alguien lo asesinó, cosa que siempre me hizo gracia. Lo que él era sigue en la sangre de sus hijos, y la tuya es la mejor que probé."
   },
   "lore-07-the-repetition": {
-    "text": "Mueres, la arboleda te devuelve, y empezamos de nuevo. ¿Lo comprendes ya? La repetición es el experimento. Cada muerte te destila un poco más puro. Soy paciente. No tengo más que tiempo, y tú, ahora, tampoco."
+    "text": "¿Notaste que todo lo que mataste está otra vez de pie? Cuando mueres gira la rueda, y nos devuelve a todos a donde estábamos. Solo tú, tu hermana y yo lo recordamos. Me ahorro una fortuna en guardias."
   },
-  "lore-08-the-place-shook": {
-    "text": "Lo venciste… al grande. Sentí temblar todo este lugar desde aquí dentro. Él también lo sintió. Se quedó muy, muy callado. Sigue haciéndolo callar."
+  "lore-31-three-hundred-years": {
+    "text": "Yo también tuve un alma. Quise ser un dios, y los elfos me la sacaron con un cuchillito de plata. Después escondieron la ciudad entera para que no pudiera volver a quejarme. Llevo trescientos años vacío. La tuya me va a quedar muy bien."
   },
-  "lore-09-the-godwake": {
-    "text": "Tienen una palabra para lo que se agita dentro de ti: el Despertar del Dios… el instante en que un dios muerto abre su ojo dentro de un huésped vivo. Pretendo ser la mano en las riendas cuando lo haga."
+  "lore-32-plays-with-her-food": {
+    "text": "Yo también tengo una hermana. Era sacerdotisa de tu padre, y juega con la comida. No le conté hasta dónde estás llegando. No esperes de mí nada más parecido a un favor."
+  },
+  "lore-02-not-alone": {
+    "text": "¿Me oyes? Ay, gracias a los dioses. Soy yo. La que gritaba tu nombre en aquel camino. Me tiene encerrada, pero ese hilo suyo también pasa por mi cabeza, así que puedo susurrarte. Sigue. Por favor, sigue."
+  },
+  "lore-05-imoen-names-herself": {
+    "text": "Soy Inara. No te lo dije, ¿no? Me olvido de que morir te revuelve la memoria. Crecimos en una biblioteca junto al mar, tú, yo y el viejo que nos crió. Todavía me debes un libro."
+  },
+  "lore-04-the-glass-cell": {
+    "text": "Me tiene en un tanque de vidrio al lado de su escritorio. Desde aquí le leo las notas. Cuando mueres escribe \"interesante\" y lo subraya. Le estoy agarrando odio a esa palabra."
   },
   "lore-10-the-kid-is-still-in-there": {
-    "text": "No dejo de recordar cosas. A ti, más pequeño, robando libros conmigo de los estantes altos. Sea lo que sea lo que ha hecho de ti aquí abajo… ese niño sigue ahí dentro. Me jugaría la vida en ello. En cierto modo, ya me la he jugado."
+    "text": "¿Te acuerdas de cuando robábamos libros del estante de arriba? Tú sostenías la escalera, yo subía, y el viejo hacía como que no nos oía. Murió en aquel camino, plantado entre esos hombres y tú. Pensé que ese recuerdo te hacía falta."
+  },
+  "lore-33-too-much-pepper": {
+    "text": "Cuando salgamos voy a hacer sopa. Sopa de verdad, con demasiada pimienta. Ya la tengo toda pensada, aquí no hay mucho que hacer. Los platos los lavas tú."
   },
   "lore-13-dont-spend-it-all": {
-    "text": "Estás sangrando y sigues en pie y sigues viniendo. Por los dioses, te quiero por ello. Solo no lo gastes todo antes de llegar hasta mí. Ya estoy cerca. Más cerca cada vez que despiertas."
+    "text": "Cada vez que mueres hago una raya en el vidrio. No me preguntes cuántas van. Eso sí, me estoy quedando sin vidrio, así que si pudieras apurarte, te lo agradecería."
   },
-  "lore-14-something-went-wrong": {
-    "text": "Algo ha salido mal con el experimento. He empezado a querer que vivas. Me digo que es solo porque la obra lo requiere. Siempre fui mal mentiroso… incluso conmigo mismo."
+  "lore-09-the-godwake": {
+    "text": "Así que Karzok no pudo contigo. Bien. Ahora puedo decirte para qué es todo esto. Cuando un dios muerto despierta dentro de sangre viva, los libros viejos lo llaman el Godwake. Nadie lo hizo nunca a propósito. Pienso ser el primero."
   },
-  "lore-15-come-find-me-first": {
-    "text": "Me escondió tras las últimas puertas… ahora estoy segura. Cuando llegue el Despertar del Dios, no dejes que se interponga entre ti y él. Ven a buscarme primero. Prométemelo. Ven a buscarme primero."
+  "lore-34-he-is-packing": {
+    "text": "Ese magistrado nos vendió. A ti y a mí, en un solo papel. Escucha, ahora me está empacando a mí, con los frascos, el tanque y todo. No para de decir \"la isla\". Si encuentras un manicomio, búscame ahí."
   },
-  "lore-16-the-last-door": {
-    "text": "La última puerta. Tras ella el dios muerto despierta, y uno de nosotros sostiene su correa. Te hice para este momento. Ya no sé si quiero ganarlo. Entra de todos modos. Veamos los dos en qué te has convertido."
+  "lore-35-she-has-a-window": {
+    "text": "Viniste hasta aquí por tu hermana. La mudé esta mañana. Me pidió una ventana, así que se la di. No soy un monstruo."
   },
-  "lore-17-my-own-machine": {
-    "text": "Crees que estas honduras son la propia oscuridad del mundo. Son mías. Cada piso bajo la jaula es un horno que construí para destilar al dios y sacarlo de ti: el alba que no rompe, la rueda, los estantes anegados. Te estoy paseando por mi propia máquina, y está casi terminada."
+  "lore-36-your-stupid-boots": {
+    "text": "Te pasamos por al lado. Te vi esas botas horribles. Golpeé el vidrio todo el camino hasta el barco, y no levantaste la vista. No pasa nada. Estoy bien. Ya estás muy cerca."
   },
-  "lore-18-up-is-me": {
-    "text": "Estamos más allá de cualquier lugar al que sepa poner nombre. Te lleva hacia abajo, a través de cosas que él HIZO… puedo sentir que las paredes recuerdan sus manos. No pierdas cuál es el camino hacia arriba. Arriba estoy yo. Sigue subiendo hacia mí, aunque él te arrastre hacia abajo."
+  "lore-37-not-much-of-a-city": {
+    "text": "La Matrona Madre olió lo que eres. Me ofreció su ciudad entera por ti. Me ofendí. Vales por lo menos tres."
   },
-  "lore-19-the-wheel-turns": {
-    "text": "¿Sientes la rueda girar bajo tus pies? Esa no la construí yo… pero aprendí a leerla, y gira sobre la misma sangre que te extraigo. La divinidad en su eje siempre estuvo destinada a una mano que se cerrara sobre ella. Será mía. Tú eres mi forma de alcanzarla."
+  "lore-38-he-wrote-your-name": {
+    "text": "Mataste a un dios. Uno cansado, pero un dios. Esta vez no escribió \"interesante\". Escribió tu nombre, y después se quedó ahí sentado, mirándolo."
   },
-  "lore-20-the-rope-pays-out": {
-    "text": "Ahogó una biblioteca entera aquí abajo antes que dejar que un alma leyera lo que él aprendió. Eso es lo que estamos atravesando: sus secretos, sostenidos bajo el agua negra. Y el lazo entre nosotros se estira fino como una cuerda soltada demasiado lejos. No sueltes tu extremo. Yo tengo el mío con ambas manos."
+  "lore-39-nobody-in-the-chair": {
+    "text": "Eso era la rueda. Se maneja desde el Trono de tu padre, y el Trono está vacío desde que él murió. Quien se siente ahí decide quién vuelve y quién se queda muerto. Pienso sentarme yo. Y tú eres el camino."
   },
-  "lore-21-never-stood-down": {
-    "text": "Un ejército que marcha cien años porque nadie le dijo que la guerra estaba ganada. Los entiendo mejor de lo que ellos creen. Yo tampoco aceptaré que me digan que la obra ha terminado… y no ha terminado, no hasta que el dios muerto de tu sangre se ponga en pie al fin y lleve mi rostro de vuelta a la luz."
+  "lore-40-the-page-he-copied": {
+    "text": "Leí la página que copió en esa biblioteca. Necesita tu alma entera, hasta la última miga, y un árbol de Tor Maladin que puede ponérsela a otro. Cuando llegues, no dejes que se te acerque."
+  },
+  "lore-41-if-you-were-about-to": {
+    "text": "Un hombre da órdenes durante cien años porque no puede admitir que perdió. Si estabas por compararnos, ni lo intentes."
   },
   "lore-22-no-seam": {
-    "text": "Esta fue mi casa una vez, antes de que los elfos me arrancaran el alma. Aquí aprendí que un rostro no es más que lo que la sala espera, bien llevado. Llevas el mío un poco más con cada muerte. Pronto no habrá costura entre captor y cautivo. Ese fue siempre el diseño, criatura."
+    "text": "Esa era la casa de mi madre. Ahí aprendimos, mi hermana y yo, qué cara poner en la cena. A ella siempre le salió mejor. Todavía le sale mejor."
   },
-  "lore-23-which-thoughts-are-mine": {
-    "text": "No siempre logro distinguir tus pensamientos de los suyos aquí abajo, y eso me asusta más que nada de lo que él haya hecho. Aférrate al que robaba libros conmigo de los estantes altos. Ese es nuestro. No dejes que sus máscaras lo tengan. No dejes que te tengan a ti."
-  },
-  "lore-24-the-vein-named": {
-    "text": "Ahora ves la totalidad de ello. El Árbol me devuelve el alma que los elfos me arrancaron… pero un alma no es una divinidad. Para eso necesito al dios asesinado de TU sangre, la esencia que he destilado de ti muerte a muerte. La cargaste todo el camino hasta aquí por mí. Te lo agradezco. De verdad."
+  "lore-42-one-bag": {
+    "text": "Le tiemblan las manos. Nunca lo había visto así. Hizo una sola valija, dejó los demás frascos, y esta noche sube a ese árbol. Te tiene miedo, y lo va a intentar igual. Apúrate."
   },
   "lore-11-his-name-is-irenicus": {
-    "text": "Por fin oí a los otros decirlo… su nombre, el del que nos hizo esto a los dos. Velnaris. Sabe a maldición en la boca. Bien. Ahora sabemos qué gritar cuando lo derribemos."
+    "text": "Los elfos lo conocen. Los oí gritárselo desde las murallas. Velnaris. Así se llama. Todo este tiempo él supo tu nombre, y ahora tú sabes el suyo."
   },
   "lore-12-the-hollow-they-made": {
-    "text": "Sí. Dilo, si un nombre te consuela. Fui expulsado de una ciudad de inmortales y dejado sin nada: sin alma, sin muerte, sin fin al ansia. Sacaré al dios de tu sangre y llenaré el hueco que hicieron de mí."
-  },
-  "lore-25-take-it-back": {
-    "text": "Necesita algo que vive DENTRO de ti… esta vez lo oí con claridad. Aquello por lo que te ha sangrado, vida tras vida. Sea lo que sea, es tuyo, ¿me oyes?, no suyo. Llega hasta mí primero. Lo recuperaremos juntos, antes de que pueda cerrar su mano."
+    "text": "Velnaris, sí. Podrías haber preguntado. Estoy bajo el Árbol, y lo único que me falta es tu alma. Me la subiste por todas esas escaleras. Gracias. Esto te va a doler."
   },
   "lore-26-end-what-the-cage-began": {
-    "text": "Abajo, por cada obra mía, y de vuelta arriba hasta mí. La cosa fría en tu mano es la única misericordia que dejé en todo mi Infierno… la única parte de ti que no puedo tomar. Así pues. No más medir. Quédate quieto para mí una última vez, hijo del Asesinato. O no lo hagas. Terminemos lo que la jaula empezó."
+    "text": "Así que esto es lo que se siente. Te vi hacerlo tantas veces. Que alguien tome nota."
   },
-  "lore-27-the-voice-is-gone": {
-    "text": "Ha caído. Ha CAÍDO… la Voz se ha ido, solo queda silencio donde habitó todo este tiempo. Bajaste todo el camino y lo arrastraste contigo. Y… oh. Oh, estás aquí de verdad. Tengo tu mano. La tengo. Jamás volveré a soltarla."
+  "lore-43-the-other-sister": {
+    "text": "¿Está muerto? Ay, sí. Era mi hermano, tesoro. No pongas esa cara, yo tampoco lo aguantaba. Soy Maevra. Más adelante hay una ciudad en llamas con tu familia adentro, y me encantaría ayudar."
   },
   "lore-28-child-of-bhaal": {
-    "text": "La Voz ha muerto, y la verdad que ocultaba se yergue en su lugar. Eres un Hijo del Dios Caído… el difunto dios de la matanza… y también lo es cada alma que arde en esa ciudad, todos vosotros cazados por el dios de vuestra sangre. Y algo susurra ahora donde antes lo hacía Velnaris. Quiere que descargues el golpe. No lo hagas."
+    "text": "Ese gigante tenía el mismo padre que tú. Eran cinco, y alguien le habló mal a cada uno de los otros y se sentó a esperar. Me encantaría saber quién."
+  },
+  "lore-44-one-brother-down": {
+    "text": "Un hermano menos. No te pongas triste, tesoro, se habrían llevado fatal. Y esa sangre tan linda no se desperdicia, ¿sabes? De eso me ocupo yo."
   },
   "lore-29-the-kind-womans-smile": {
-    "text": "La mujer amable que nos guía… Maevra… ha puesto a los Cinco a asesinarse entre sí. Llevo mucho viendo su sonrisa, y he empezado a temerla. Los quiere a todos muertos, y quiere que sea tu mano la que lo haga. Solo que aún no alcanzo a ver qué pretende tomar cuando caiga el último de ellos."
+    "text": "Es Maevra. Siempre fue Maevra. Era la sacerdotisa de tu padre, estuvo juntando la sangre de todos para comprarse el Trono, y la última parte la llevas tú. Nos fue señalando a cada uno, y encima le dimos las gracias."
+  },
+  "lore-46-clever-girl": {
+    "text": "Qué lista, tu hermana. Solo tardó el camino entero. Entra, tesoro, la puerta está abierta. Te prometo que casi no lo vas a sentir."
   },
   "lore-30-choose-it-as-yourself": {
-    "text": "Ahora tengo la forma entera de todo esto. Maevra… Maevra… era la propia sacerdotisa del Dios Caído, y la cosecha siempre fue suya: cada muerte, cada gota, reunidas para despertarla a ELLA como el dios del Asesinato renacido. Queda una puerta, un trono vacío tras ella. Acaba con ella. Después el asiento es tuyo… para tomarlo, o para apartarte de él. Elígelo como tú mismo. Estaré contigo junto a la rueda."
+    "text": "Cuando ella muera, esa silla va a quedar vacía, y es tuya si la quieres. No volverías a morir. Tampoco volverías a casa. No te voy a decir qué hacer. Pero a mí me gustaría que vuelvas."
   }
 }

@@ -26,7 +26,7 @@ import {
 import { maxAttacksPerAction, playerAttack } from '../attack/playerAttack';
 import { endTurn, currentCombatantId } from '../turn';
 import { availableWizardSpellsForLearn } from '../../character/leveling';
-import { wizardSpellSlotsForLevel } from '../../character/actions';
+import { withResetActionEconomy, wizardSpellSlotsForLevel } from '../../character/actions';
 import { getMonster } from '../../../content/monsters';
 import type { Character } from '../../../types/character';
 import type { CombatState, MonsterCombatant } from '../../../types/combat';
@@ -194,7 +194,7 @@ describe('Shape Change — the become-a-dragon capstone', () => {
 
     const monId = findMonster(cast.state).id;
     let s = cast.state;
-    let ch = cast.character;
+    let ch = withResetActionEconomy(cast.character);
     let swings = 0;
     for (let i = 0; i < DRAGON_CLAW_ATTACKS; i++) {
       const r = playerAttack({ roller, character: ch, state: s }, monId, DRAGON_CLAW_WEAPON_ID);
@@ -232,14 +232,14 @@ describe('Avatar of the Wilds — the become-the-Great-Bear capstone', () => {
   it('the bear mauls with two claw swings per Attack action', () => {
     const roller = createDiceRoller('bear-volley');
     const d = makeArchdruid('avatar-of-the-wilds');
-    const init = createCombat({ character: d, monsters: [{ def: getMonster('goblin') }] });
+    const init = createCombat({ character: d, monsters: [{ def: getMonster('fire-giant') }] });
     const cast = castSpell({ roller, character: init.character, state: init.state, spellId: 'avatar-of-the-wilds' });
 
     expect(maxAttacksPerAction(cast.character)).toBe(BEAR_CLAW_ATTACKS);
 
     const monId = findMonster(cast.state).id;
     let s = cast.state;
-    let ch = cast.character;
+    let ch = withResetActionEconomy(cast.character);
     let swings = 0;
     for (let i = 0; i < BEAR_CLAW_ATTACKS; i++) {
       const r = playerAttack({ roller, character: ch, state: s }, monId, BEAR_CLAW_WEAPON_ID);

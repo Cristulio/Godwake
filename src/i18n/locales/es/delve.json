@@ -55,7 +55,7 @@
     "leave": "Irte sin ninguna",
     "accepts": "Es tuya hasta que mueras",
     "empty": "Ya tienes todas las bendiciones que este altar puede darte",
-    "tithe": "Diezmo del Santuario: +{n} de oro."
+    "tithe": "Diezmo del santuario: +{n} de oro."
   },
   "treasure": {
     "gold": "+{n} de oro"
@@ -95,8 +95,7 @@
   },
   "intel": {
     "findWeakSpot": {
-      "label": "Buscar un punto débil",
-      "hint": "Ventaja en tu primer ataque contra el jefe, o en tu primera salvación si lanzas hechizos."
+      "label": "Buscar un punto débil"
     },
     "study": {
       "label": "Estudiar cómo pelea",
@@ -143,7 +142,6 @@
   "coach": {
     "copy": "Esa calavera es una élite: una pelea más dura con mejor botín. Siempre puedes tomar otro camino.",
     "gotIt": "Entendido",
-    "skip": "Omitir",
     "aria": "Sobre las élites"
   },
   "campScene": {

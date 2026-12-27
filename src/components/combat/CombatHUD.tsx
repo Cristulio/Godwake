@@ -1,16 +1,14 @@
 import { type ReactNode } from 'react';
-import type { Character } from '../../types/character';
-import { TouchTooltip } from '../ui/TouchTooltip';
+import type { Character, SpellSlotLevel } from '../../types/character';
+import { formatModifier } from '../../types/abilities';
+import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import type { CombatState } from '../../types/combat';
 import type { ConditionName } from '../../types/conditions';
 import { computeAC, critRange, characterHasMechanic } from '../../engine/character/derived';
 import { effectiveAC, AC_SOFTCAP } from '../../engine/character/effectiveAC';
-import {
-  rogueCunningActionMax,
-  wizardSpellSlotsForLevel,
-  rageChargesMax,
-  isRageUnlimited,
-} from '../../engine/character/actions';
+import { swingAffixMods } from '../../engine/items/affixMods';
+import { casterSpellSlots, rogueCunningActionMax } from '../../engine/character/actions';
 import {
   martialFlavor,
   martialPointsLeft,
@@ -19,45 +17,26 @@ import {
 import { turnsUntilCunningRegen } from '../../engine/combat/cunningAction';
 import { spellAttackBonus, spellSaveDC } from '../../engine/combat/spells';
 import { monkKiMax } from '../../engine/combat/monk';
-import { bardActiveSongs, bardInspirationMax, bardInspirationLeft, bardInspirationDieSize } from '../../engine/combat/bard';
-import { layOnHandsLeft, layOnHandsMax } from '../../engine/combat/paladin';
+import { bardInspirationMax, bardInspirationLeft, bardInspirationDieSize } from '../../engine/combat/bard';
 import { getBlessing } from '../../content/blessings';
 import { bossIntelBuffFor } from '../../content/bossIntel';
 import { baneQuirkCount } from '../../engine/character/quirks';
 import {
   BLESSING_GOD_GLYPH,
-  type Blessing,
   type BlessingModifiers,
 } from '../../schemas/blessing';
 import { PlayerPortrait } from './PlayerPortrait';
+import { SlotPips } from './SlotPips';
 import { t } from '../../i18n';
 import { useT } from '../../i18n/useT';
 
 const UNCANNY_DODGE_LEVEL = 5;
-const NIMBLE_DODGE_MAX_LEVEL = 4;
 const BLOODIED_RATIO = 0.5;
 
 interface CombatHUDProps {
   character: Character;
   state: CombatState;
   onToggleShieldAutoFire?: () => void;
-}
-
-function fighterActionSurgeMax(level: number): number {
-  if (level >= 17) return 2;
-  if (level >= 2) return 1;
-  return 0;
-}
-
-function conditionGlyph(name: string): string {
-  switch (name) {
-    case 'paralyzed': return '⛓';
-    case 'blinded': return '◐';
-    case 'poisoned': return '☣';
-    case 'frightened': return '!';
-    case 'restrained': return '⊠';
-    default: return '◇';
-  }
 }
 
 // A status pip's hover/tap tooltip should say what the condition DOES to the
@@ -75,27 +54,6 @@ function conditionEffect(name: ConditionName): string {
       return t(`combat.cond.effect.${name}`);
     default:
       return t('combat.cond.effect.default');
-  }
-}
-
-// Wizard buffs are tracked by their stable English id; these helpers localize the
-// HUD label + tooltip. Numbers mirror the wizard-buff branch in computeAC (Mage
-// Armor +3 over the 10+DEX base = 13+DEX while unarmored; Shield +5; Misty Step +2).
-function wizardBuffName(id: string): string {
-  switch (id) {
-    case 'Mage Armor': return t('combat.hud.mageArmorName');
-    case 'Shield': return t('combat.hud.shieldName');
-    case 'Misty Step': return t('combat.hud.mistyStepName');
-    default: return id;
-  }
-}
-
-function wizardBuffDescription(id: string): string {
-  switch (id) {
-    case 'Mage Armor': return t('combat.hud.mageArmorDesc');
-    case 'Shield': return t('combat.hud.shieldDesc');
-    case 'Misty Step': return t('combat.hud.mistyStepDesc');
-    default: return t('combat.hud.buffActive', { name: id });
   }
 }
 
@@ -169,248 +127,84 @@ function HpBar({
   );
 }
 
-function Dot({ on, title }: { on: boolean; title?: string }) {
-  return (
-    <span
-      title={title}
-      aria-label={title}
-      className={`hud-pip ${on ? 'hud-pip-on' : ''}`}
-    />
-  );
-}
+const CONDITION_ICON: Partial<Record<ConditionName, string>> = {
+  paralyzed: 'paralyze',
+  blinded: 'blind',
+  poisoned: 'poison',
+  frightened: 'taunt',
+  restrained: 'restrain',
+  weakened: 'debuff',
+};
 
-function Section({
-  title,
-  children,
-  className = '',
-}: {
-  title: string;
-  children: ReactNode;
-  className?: string;
-}) {
+/** One resource or state: a picture, its name, and how much is left. The note explains it. */
+function Row({ icon, name, note, tone, children }: { icon: string; name: string; note: ReactNode; tone?: 'on' | 'off' | 'blood'; children?: ReactNode }) {
   return (
-    <div className={`hud-row ${className}`}>
-      <span className="hud-label">{title}</span>
-      <div className="flex flex-wrap items-center gap-1.5">{children}</div>
-    </div>
-  );
-}
-
-function Pill({
-  text,
-  on,
-  title,
-  tone = 'amber',
-}: {
-  text: string;
-  on: boolean;
-  title?: string;
-  tone?: 'amber' | 'blood' | 'gold';
-}) {
-  const toneClass = on
-    ? tone === 'blood'
-      ? 'bg-[var(--color-accent-deep-blood)] border-[var(--color-accent-blood)] text-[var(--color-text-primary)]'
-      : tone === 'gold'
-        ? 'bg-[var(--color-bg-panel)] border-[var(--color-accent-gold)] text-[var(--color-accent-amber)]'
-        : 'bg-[var(--color-accent-amber)] border-[var(--color-accent-gold)] text-[var(--color-bg-base)]'
-    : 'bg-[var(--color-bg-panel)] border-[var(--color-border-dim)] text-[var(--color-text-dim)]';
-  const chipClass = `px-1.5 border-2 text-sm font-bold leading-snug ${toneClass}`;
-  // The chip's short label needs its tooltip to read the full effect/numbers —
-  // hover-locked text is invisible on touch, so make it tap-toggleable too.
-  if (title) {
-    return (
-      <TouchTooltip label={`${text}: ${title}`} content={title} className={chipClass}>
-        {text}
-      </TouchTooltip>
-    );
-  }
-  return <span className={chipClass}>{text}</span>;
-}
-
-function BlessingBadge({
-  name,
-  effect,
-  god,
-  runValue,
-}: {
-  name: string;
-  effect: string;
-  god: Blessing['god'];
-  /** Resolved per-run total for this run (e.g. "+4 temp HP"), or null when the
-   *  effect is a fixed number with nothing to compute. */
-  runValue: string | null;
-}) {
-  // Each blessing carries its OWN tooltip — hover on desktop, tap on touch
-  // (prior validation flagged title= as touch-inaccessible), focus for
-  // keyboard. The panel shows only this blessing's name + effect, never the
-  // whole concatenated strip. Run-scaling blessings lead with the COMPUTED
-  // total for this run; the formula stays as the secondary line.
-  const label = runValue ? `${name} — ${runValue}` : `${name} — ${effect}`;
-  return (
-    <TouchTooltip
-      label={label}
-      className="inline-flex items-center justify-center w-4 h-4 border border-[var(--color-accent-gold)] bg-[var(--color-bg-elevated)] text-[var(--color-accent-amber)] text-[14px] leading-none cursor-help"
+    <Tip
+      className={`hud-row ${tone ? `hud-row-${tone}` : ''}`}
       content={
         <>
-          <span className="block text-[var(--color-accent-amber)] font-bold text-[15px] leading-tight">
-            {name}
-          </span>
-          {runValue && (
-            <span className="block mt-0.5 text-[var(--color-accent-gold)] font-bold text-[14px] leading-snug tabular-nums">
-              {t('combat.hud.thisRun', { value: runValue })}
-            </span>
-          )}
-          <span className="block mt-0.5 text-[var(--color-text-secondary)] text-[14px] leading-snug">
-            {effect}
-          </span>
+          <b className="tip-title">{name}</b>
+          <span>{note}</span>
         </>
       }
     >
-      {BLESSING_GOD_GLYPH[god]}
-    </TouchTooltip>
+      <Icon name={icon} />
+      <span className="hud-label">{name}</span>
+      {children}
+    </Tip>
   );
 }
 
 export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHUDProps) {
   const { tc } = useT();
+  const { classId, resources } = character;
   const ac = computeAC(character);
-  const critBand = critRange(character);
-  // Surface the player's LIVE crit window — the stacked Champion + blessing +
-  // upgrade + affix + boon range — whenever it widens past the default 20-only,
-  // so they read their ACTUAL range here instead of a blessing's static "e.g."
-  // example. critBand[0] is the low end (e.g. 15 → a natural 15-20 crits).
-  const critRangeText = critBand.length > 1 ? `${critBand[0]}–20` : null;
+  const critBand = critRange(character, swingAffixMods(character, 'mainHand'));
+  const isRogue = classId === 'rogue';
 
-  const isFighter = character.classId === 'fighter';
-  const isRogue = character.classId === 'rogue';
-  const isWizard = character.classId === 'wizard';
-  const isBarbarian = character.classId === 'barbarian';
-  const isRanger = character.classId === 'ranger';
-  const isMonk = character.classId === 'monk';
-  const isBard = character.classId === 'bard';
-  const isPaladinClass = character.classId === 'paladin';
-
-  // --- Bard resources (the song well + what's playing) ---
-  const inspirationMax = bardInspirationMax(character);
-  const inspirationNow = bardInspirationLeft(character);
-  const inspirationDie = bardInspirationDieSize(character);
-  const activeSongs = bardActiveSongs(character);
-
-  // --- Paladin resources (Lay on Hands pool + Divine Smite armed) ---
-  const layPool = layOnHandsLeft(character);
-  const layMax = layOnHandsMax(character);
-  const hasLayOnHands = isPaladinClass && characterHasMechanic(character, 'lay-on-hands');
-  const hasDivineSmite = isPaladinClass && characterHasMechanic(character, 'divine-smite');
-  const smiteArmed = character.smiteArmed === true;
-
-  // --- Barbarian resources ---
-  const rageRounds = character.resources.rageRoundsRemaining ?? 0;
-  const raging = rageRounds > 0;
-  const rageUnlimited = isRageUnlimited(character);
-  const rageCharges = character.resources.rageChargesRemaining ?? 0;
-  const rageChargesCap = rageChargesMax(character);
-  const reckless = character.recklessActive === true;
-
-  // --- Ranger resources ---
-  const markId = state.huntersMarkTargetId;
-  const markTarget =
-    markId != null
-      ? state.combatants.find(
-          (c) => c.kind === 'monster' && c.id === markId && c.instance.hp.current > 0,
-        )
-      : undefined;
-  const markName =
-    markTarget && markTarget.kind === 'monster' ? markTarget.instance.displayName : null;
-
-  // --- Fighter resources ---
-  const secondWindAvailable = character.resources.secondWindAvailable === true;
-  const secondWindBonus = character.resources.secondWindBonusRemaining ?? 0;
-  const surgeMax = fighterActionSurgeMax(character.level);
-  const surgeRemaining = character.resources.actionSurgeRemaining ?? 0;
-
-  // --- Martial resource pool (Fighter Resolve / Barbarian Fury / Ranger Focus) ---
   const martial = martialFlavor(character);
-  const martialPoints = martialPointsLeft(character);
-  const martialMax = martialPoolMax(character);
-  const offenseUp = character.martialOffenseActive === true;
-  const disruptArmed = character.martialDisruptActive === true;
+  const slotsMax = casterSpellSlots(character) ?? {};
+  const slotLevels = (Object.keys(slotsMax).map(Number) as SpellSlotLevel[]).filter((l) => (slotsMax[l] ?? 0) > 0);
+  const casts = characterHasMechanic(character, 'spellcasting');
+  const knowsShield = resources.knownSpells?.includes('shield') === true;
+  const shieldAuto = resources.shieldAutoFire !== false;
+  const buffs = [
+    resources.mageArmorActive && 'mageArmor',
+    resources.shieldActive && 'shield',
+    resources.mistyStepActive && 'mistyStep',
+  ].filter((b): b is 'mageArmor' | 'shield' | 'mistyStep' => Boolean(b));
 
-  // --- Monk resources (Ki) ---
-  const kiMax = monkKiMax(character);
-  const kiNow = character.resources.kiPointsRemaining ?? 0;
+  const rageRounds = resources.rageRoundsRemaining ?? 0;
+  const quarry = state.combatants.find(
+    (c) => c.kind === 'monster' && c.id === state.huntersMarkTargetId && c.instance.hp.current > 0,
+  );
+  const quarryName = quarry?.kind === 'monster' ? quarry.instance.displayName : null;
 
-  // --- Rogue resources ---
-  const cunningMax = rogueCunningActionMax(character);
-  const cunningRemaining = character.resources.cunningActionUsesRemaining ?? 0;
-  const cunningRegenPending =
-    isRogue && state.status === 'active' && cunningRemaining < cunningMax;
-  const cunningRegenIn = turnsUntilCunningRegen(state.round);
-  const hasUncannyDodge = isRogue && character.level >= UNCANNY_DODGE_LEVEL;
-  const uncannyReady = hasUncannyDodge && !character.actionEconomy.reactionUsed;
-  const hasNimbleDodge = isRogue && character.level <= NIMBLE_DODGE_MAX_LEVEL;
-  const nimbleReady = hasNimbleDodge && !character.actionEconomy.reactionUsed;
+  const cunningMissing =
+    isRogue && state.status === 'active' && (resources.cunningActionUsesRemaining ?? 0) < rogueCunningActionMax(character);
+  const cunningIn = turnsUntilCunningRegen(state.round);
   const sneakUsed = state.sneakAttackUsedThisTurn === true;
-  const hasBloodiedLiveTarget = state.combatants.some((c) => {
-    if (c.kind !== 'monster') return false;
-    const hp = c.instance.hp;
-    return hp.current > 0 && hp.current <= hp.max * BLOODIED_RATIO;
-  });
-  const sneakArmed =
-    isRogue &&
-    !sneakUsed &&
-    (character.nextAttackAdvantage === true || hasBloodiedLiveTarget);
+  const bloodied = state.combatants.some(
+    (c) => c.kind === 'monster' && c.instance.hp.current > 0 && c.instance.hp.current <= c.instance.hp.max * BLOODIED_RATIO,
+  );
+  const sneakReady = !sneakUsed && (character.nextAttackAdvantage === true || bloodied);
+  const dodge = isRogue ? (character.level >= UNCANNY_DODGE_LEVEL ? 'ud' : 'nimble') : null;
+  const dodgeReady = !character.actionEconomy.reactionUsed;
 
-  // --- Wizard resources ---
-  const slotsMax = isWizard ? wizardSpellSlotsForLevel(character.level) : null;
-  const slotsNow = character.resources.spellSlots ?? {};
-  const wizardBuffs = isWizard
-    ? [
-        character.resources.mageArmorActive ? 'Mage Armor' : null,
-        character.resources.shieldActive ? 'Shield' : null,
-        character.resources.mistyStepActive ? 'Misty Step' : null,
-      ].filter((b): b is string => b !== null)
-    : [];
-  const shieldAutoFire = character.resources.shieldAutoFire !== false;
-  const hasShield = isWizard && character.resources.knownSpells?.includes('shield') === true;
-
-  // --- Active blessings (resolve glyphs + tooltips) ---
-  interface BlessingEntry {
-    id: string;
-    name: string;
-    god: Blessing['god'];
-    effect: string;
-    runValue: string | null;
-  }
-  const blessingEntries: BlessingEntry[] = [];
-  for (const id of character.blessings) {
+  const blessings = character.blessings.flatMap((id) => {
     try {
-      const b = getBlessing(id);
-      blessingEntries.push({
-        id,
-        name: b.name,
-        god: b.god,
-        effect: b.effect,
-        runValue: resolveBlessingRunValue(b.modifiers, character),
-      });
+      return [getBlessing(id)];
     } catch {
-      // Unknown blessing id — skip rather than crash the HUD.
+      return [];
     }
-  }
-  // --- Status conditions (skip duration noise — just the names) ---
-  const conditions = character.conditions;
+  });
 
-  // --- Boss-intel edge (readied in the pre-boss room; spent this fight) ---
-  // Surfaced only when a monster in this encounter is the very boss the edge
-  // was readied against. "Set" while the opener advantage is still live,
-  // "Spent" once it has been struck — honest, like the Sneak/Reaction pills.
+  // The edge readied before a boss shows only while that boss is on the field.
   const bossEdge = (() => {
-    const intel = character.bossIntel;
-    if (!intel) return null;
     for (const c of state.combatants) {
       if (c.kind !== 'monster') continue;
-      const tier = intel[c.instance.defId];
-      if (!tier) continue;
-      const buff = bossIntelBuffFor(c.instance.defId, tier, character);
+      const tier = character.bossIntel?.[c.instance.defId];
+      const buff = tier && bossIntelBuffFor(c.instance.defId, tier, character);
       if (!buff) continue;
       const live =
         (buff.firstStrikeAdvantage && character.nextAttackAdvantage === true) ||
@@ -420,418 +214,208 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
     return null;
   })();
 
-  const hpPct = character.hp.max > 0 ? character.hp.current / character.hp.max : 0;
-  const hpTone =
-    hpPct <= 0.25
-      ? 'text-[var(--color-accent-blood)]'
-      : hpPct <= 0.5
-        ? 'text-[var(--color-accent-amber)]'
-        : 'text-[var(--color-text-primary)]';
-
+  const { hp } = character;
   return (
     <div className="combat-hud" aria-label={t('combat.hud.label')}>
-      <div className="flex items-center gap-3 col-span-full">
+      <div className="flex items-center gap-3 w-full">
         <div className="hud-face">
-          <PlayerPortrait classId={character.classId} face className="w-full h-full" />
+          <PlayerPortrait classId={classId} face className="w-full h-full" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-base text-[var(--color-text-primary)] truncate">{character.name}</span>
-            <span
-              className="text-[var(--color-text-secondary)] whitespace-nowrap"
-              title={ac > AC_SOFTCAP ? t('combat.hud.acTitleSeam', { eff: effectiveAC(ac) }) : t('combat.hud.acTitle')}
-            >
-              {t('combat.hud.ac')} <b className="text-[var(--color-text-primary)]">{ac}</b>
-            </span>
+            <span className="font-display text-xl text-[var(--color-text-primary)] truncate">{character.name}</span>
+            <Tip className="whitespace-nowrap" content={ac > AC_SOFTCAP ? t('combat.hud.acTitleSeam', { eff: effectiveAC(ac) }) : t('combat.hud.acTitle')}>
+              <span className="text-[var(--color-text-secondary)]">{t('combat.hud.ac')} </span>
+              <b className="text-xl">{ac}</b>
+            </Tip>
           </div>
-          <div className="relative">
-            <HpBar current={character.hp.current} max={character.hp.max} temp={character.hp.temp} />
-            <span
-              className={`hud-hp-text ${hpTone}`}
-              title={character.hp.temp > 0 ? t('combat.hud.hpTitleTemp', { n: character.hp.temp }) : t('combat.hud.hpTitle')}
-            >
-              {t('combat.hud.hp')} {character.hp.current}/{character.hp.max}
-              {character.hp.temp > 0 && <span className="ml-1 text-[var(--color-accent-gold)]">+{character.hp.temp}</span>}
+          <Tip className="block" content={hp.temp > 0 ? t('combat.hud.hpTitleTemp', { n: hp.temp }) : t('combat.hud.hpTitle')}>
+            <HpBar current={hp.current} max={hp.max} temp={hp.temp} />
+            <span className="hud-hp-text">
+              {t('combat.hud.hp')} {hp.current}/{hp.max}
+              {hp.temp > 0 && <span className="ml-1 text-[var(--color-accent-gold)]">+{hp.temp}</span>}
             </span>
-          </div>
+          </Tip>
         </div>
       </div>
 
-      {critRangeText && (
-        <Section title={t('combat.hud.crit')}>
-          <Pill
-            text={t('combat.hud.critPill', { range: critRangeText })}
-            on
-            tone="amber"
-            title={t('combat.hud.critTitle', { range: critRangeText })}
-          />
-        </Section>
-      )}
+      {character.conditions.map((c, i) => (
+        <Row key={`${c.name}-${i}`} icon={CONDITION_ICON[c.name] ?? 'debuff'} name={t(`combat.cond.name.${c.name}`)} note={conditionEffect(c.name)} tone="blood" />
+      ))}
 
       {bossEdge && (
-        <Section title={bossEdge.buff.label}>
-          <Pill
-            text={bossEdge.live ? t('combat.hud.set') : t('combat.hud.spent')}
-            on={bossEdge.live}
-            tone="amber"
-            title={t('combat.hud.bossEdgeTitle', { desc: bossEdge.buff.description, boss: bossEdge.bossName })}
-          />
-        </Section>
+        <Row
+          icon="intel"
+          name={bossEdge.buff.label}
+          note={t('combat.hud.bossEdgeTitle', { desc: bossEdge.buff.description, boss: bossEdge.bossName })}
+          tone={bossEdge.live ? 'on' : 'off'}
+        >
+          <b>{bossEdge.live ? t('combat.hud.set') : t('combat.hud.spent')}</b>
+        </Row>
       )}
 
-      {isFighter && (
-        <Section title={t('combat.hud.secondWind')}>
-          <Dot
-            on={secondWindAvailable}
-            title={secondWindAvailable ? t('combat.hud.secondWindReady') : t('combat.hud.secondWindSpent')}
-          />
-          {Array.from({ length: secondWindBonus }).map((_, i) => (
-            <Dot key={`sw-bonus-${i}`} on title={t('combat.hud.wellspringBonus')} />
-          ))}
-        </Section>
+      {rageRounds > 0 && (
+        <Row icon="rage" name={t('combat.hud.rage')} note={t('combat.hud.ragingTitleMany')} tone="blood">
+          <b>{t('combat.hud.furyPill', { n: rageRounds })}</b>
+        </Row>
       )}
-
-      {isFighter && surgeMax > 0 && (
-        <Section title={t('combat.hud.actionSurge')}>
-          {Array.from({ length: surgeMax }).map((_, i) => (
-            <Dot
-              key={`as-${i}`}
-              on={i < surgeRemaining}
-              title={i < surgeRemaining ? t('combat.hud.actionSurgeReady') : t('combat.hud.actionSurgeSpent')}
-            />
-          ))}
-        </Section>
+      {character.recklessActive === true && (
+        <Row icon="taunt" name={t('combat.hud.reckless')} note={t('combat.hud.recklessTitle')} tone="blood" />
       )}
 
       {martial && (
-        <Section title={martial.pool}>
-          {Array.from({ length: martialMax }).map((_, i) => (
-            <Dot
-              key={`mp-${i}`}
-              on={i < martialPoints}
-              title={
-                i < martialPoints
-                  ? t('combat.hud.poolReady', { pool: martial.pool, offense: martial.offense, defense: martial.defense, disrupt: martial.disrupt })
-                  : t('combat.hud.poolSpent', { pool: martial.pool })
-              }
-            />
-          ))}
-          {offenseUp && (
-            <Pill
-              text={t('combat.hud.heavy')}
-              on
-              tone="amber"
-              title={t('combat.hud.offenseSet', { offense: martial.offense })}
-            />
-          )}
-          {disruptArmed && (
-            <Pill
-              text={t('combat.hud.armed')}
-              on
-              tone="amber"
-              title={t('combat.hud.disruptArmed', { disrupt: martial.disrupt })}
-            />
-          )}
-        </Section>
+        <Row
+          icon="surge"
+          name={martial.pool}
+          note={t('combat.hud.poolReady', { offense: martial.offense, defense: martial.defense, disrupt: martial.disrupt })}
+        >
+          <SlotPips left={martialPointsLeft(character)} max={martialPoolMax(character)} />
+        </Row>
       )}
 
-      {isMonk && kiMax > 0 && (
-        <Section title={t('combat.hud.ki')}>
-          {/* Ki = monk level, so a capstone monk carries 20+ pips — wrap them
-              (like the blessing strip) so the well never overflows the bar on a
-              narrow phone instead of marching off the edge. */}
-          <div className="flex flex-wrap items-center gap-1.5 max-w-[150px]">
-            {Array.from({ length: kiMax }).map((_, i) => (
-              <Dot
-                key={`ki-${i}`}
-                on={i < kiNow}
-                title={i < kiNow ? t('combat.hud.kiReady') : t('combat.hud.kiSpent')}
-              />
-            ))}
-          </div>
-        </Section>
+      {monkKiMax(character) > 0 && (
+        <Row icon="fists" name={t('combat.hud.ki')} note={t('combat.hud.kiReady')}>
+          <b>
+            {resources.kiPointsRemaining ?? 0}/{monkKiMax(character)}
+          </b>
+        </Row>
       )}
 
-      {isBard && inspirationMax > 0 && (
-        <Section title={t('combat.hud.songWell', { die: inspirationDie })}>
-          <div className="flex flex-wrap items-center gap-1.5 max-w-[170px]">
-            {Array.from({ length: Math.max(inspirationMax, inspirationNow) }).map((_, i) => (
-              <Dot
-                key={`insp-${i}`}
-                on={i < inspirationNow}
-                title={i < inspirationNow ? t('combat.hud.songWellReady') : t('combat.hud.songWellSpent')}
-              />
-            ))}
-            {activeSongs.length > 0
-              ? activeSongs.map((songId) => (
-                  <Pill
-                    key={songId}
-                    text={t('combat.hud.nowPlaying', { song: t(`combat.songs.${songId}.short`) })}
-                    on
-                    tone="amber"
-                    title={t(`combat.songs.${songId}.desc`)}
-                  />
-                ))
-              : (
-                  <Pill
-                    text={t('combat.hud.songSilent')}
-                    on={false}
-                    tone="amber"
-                    title={t('combat.hud.songSilentTitle')}
-                  />
-                )}
-          </div>
-        </Section>
+      {bardInspirationMax(character) > 0 && (
+        <Row icon="song" name={t('combat.hud.songWell', { die: bardInspirationDieSize(character) })} note={t('combat.hud.songWellReady')}>
+          <SlotPips left={bardInspirationLeft(character)} max={bardInspirationMax(character)} />
+        </Row>
       )}
 
-      {hasLayOnHands && layMax > 0 && (
-        <Section title={t('combat.hud.layOnHands')}>
-          <Pill
-            text={t('combat.hud.layOnHandsPool', { n: layPool, max: layMax })}
-            on={layPool > 0}
-            tone="gold"
-            title={t('combat.hud.layOnHandsTitle')}
-          />
-        </Section>
-      )}
-
-      {hasDivineSmite && (
-        <Section title={t('combat.hud.divineSmite')}>
-          <Pill
-            text={smiteArmed ? t('combat.hud.smiteArmed') : t('combat.hud.smiteIdle')}
-            on={smiteArmed}
-            tone="amber"
-            title={smiteArmed ? t('combat.hud.smiteArmedTitle') : t('combat.hud.smiteIdleTitle')}
-          />
-        </Section>
+      {classId === 'ranger' && characterHasMechanic(character, 'hunters-mark') && (
+        <Row
+          icon="hunters-mark"
+          name={t('combat.hud.quarry')}
+          note={quarryName ? t('combat.hud.quarryTitle', { name: quarryName }) : t('combat.hud.quarryNoneTitle')}
+          tone={quarryName ? 'on' : 'off'}
+        >
+          <b className="truncate">{quarryName ?? t('combat.hud.unmarked')}</b>
+        </Row>
       )}
 
       {isRogue && (
-        <Section title={t('combat.hud.cunningAction')}>
-          {Array.from({ length: Math.max(cunningMax, cunningRemaining) }).map((_, i) => (
-            <Dot
-              key={`ca-${i}`}
-              on={i < cunningRemaining}
-              title={i < cunningRemaining ? t('combat.hud.cunningReady') : t('combat.hud.cunningSpent')}
-            />
-          ))}
-          {cunningRegenPending && (
-            <Pill
-              text={t('combat.hud.cunningRegenPill', { n: cunningRegenIn })}
-              on={false}
-              tone="amber"
-              title={cunningRegenIn === 1 ? t('combat.hud.cunningRegenOne', { n: cunningRegenIn }) : t('combat.hud.cunningRegenMany', { n: cunningRegenIn })}
-            />
-          )}
-        </Section>
-      )}
-
-      {isRogue && (
-        <Section title={t('combat.hud.sneak')}>
-          <Pill
-            text={sneakArmed ? t('combat.hud.sneakArmed') : sneakUsed ? t('combat.hud.sneakSpent') : t('combat.hud.sneakIdle')}
-            on={sneakArmed}
-            tone="amber"
-            title={
-              sneakUsed
-                ? t('combat.hud.sneakUsedTitle')
-                : sneakArmed
-                  ? character.nextAttackAdvantage
-                    ? t('combat.hud.sneakAdvTitle')
-                    : t('combat.hud.sneakBloodiedTitle')
+        <Row
+          icon="dagger"
+          name={t('combat.hud.sneak')}
+          note={
+            sneakUsed
+              ? t('combat.hud.sneakUsedTitle')
+              : character.nextAttackAdvantage
+                ? t('combat.hud.sneakAdvTitle')
+                : bloodied
+                  ? t('combat.hud.sneakBloodiedTitle')
                   : t('combat.hud.sneakNeedTitle')
-            }
-          />
-        </Section>
+          }
+          tone={sneakReady ? 'on' : 'off'}
+        >
+          <b>{sneakReady ? t('combat.hud.sneakArmed') : sneakUsed ? t('combat.hud.sneakSpent') : t('combat.hud.sneakIdle')}</b>
+        </Row>
+      )}
+      {dodge && (
+        <Row
+          icon="dodge"
+          name={t(`combat.hud.${dodge}Ready`)}
+          note={t(dodgeReady ? `combat.hud.${dodge}ReadyTitle` : `combat.hud.${dodge}UsedTitle`)}
+          tone={dodgeReady ? 'on' : 'off'}
+        >
+          <b>{dodgeReady ? t('combat.hud.set') : t(`combat.hud.${dodge}Used`)}</b>
+        </Row>
+      )}
+      {cunningMissing && (
+        <Row
+          icon="cunning"
+          name={t('combat.hud.cunningBack')}
+          note={t(cunningIn === 1 ? 'combat.hud.cunningRegenOne' : 'combat.hud.cunningRegenMany', { n: cunningIn })}
+          tone="off"
+        >
+          <b>{t('combat.hud.cunningRegenPill', { n: cunningIn })}</b>
+        </Row>
       )}
 
-      {hasUncannyDodge && (
-        <Section title={t('combat.hud.reaction')}>
-          <Pill
-            text={uncannyReady ? t('combat.hud.udReady') : t('combat.hud.udUsed')}
-            on={uncannyReady}
-            tone="gold"
-            title={uncannyReady ? t('combat.hud.udReadyTitle') : t('combat.hud.udUsedTitle')}
-          />
-        </Section>
+      {critBand.length > 1 && (
+        <Row icon="precision" name={t('combat.hud.crit')} note={t('combat.hud.critTitle', { range: `${critBand[0]}-20` })} tone="on">
+          <b>{t('combat.hud.critPill', { range: `${critBand[0]}-20` })}</b>
+        </Row>
       )}
 
-      {hasNimbleDodge && (
-        <Section title={t('combat.hud.reaction')}>
-          <Pill
-            text={nimbleReady ? t('combat.hud.nimbleReady') : t('combat.hud.nimbleUsed')}
-            on={nimbleReady}
-            tone="gold"
-            title={nimbleReady ? t('combat.hud.nimbleReadyTitle') : t('combat.hud.nimbleUsedTitle')}
-          />
-        </Section>
-      )}
-
-
-      {hasShield && (
-        <Section title={t('combat.hud.reaction')}>
-          <button
-            type="button"
-            onClick={onToggleShieldAutoFire}
-            disabled={!onToggleShieldAutoFire}
-            title={shieldAutoFire ? t('combat.hud.shieldOnTitle') : t('combat.hud.shieldOffTitle')}
-            className={`px-1.5 py-0.5 border-2 text-sm font-bold cursor-pointer ${
-              shieldAutoFire
-                ? 'bg-[var(--color-bg-panel)] border-[var(--color-accent-gold)] text-[var(--color-accent-amber)]'
-                : 'bg-[var(--color-bg-panel)] border-[var(--color-border-dim)] text-[var(--color-text-dim)]'
-            }`}
-          >
-            {t('combat.hud.shield')} {shieldAutoFire ? t('combat.hud.shieldAuto') : t('combat.hud.shieldOff')}
-          </button>
-        </Section>
-      )}
-
-      {isBarbarian && (
-        <Section title={t('combat.hud.rage')}>
-          <div className="flex flex-wrap items-center gap-1.5 max-w-[150px]">
-            {rageUnlimited ? (
-              <Pill
-                text="∞"
-                on
-                tone="blood"
-                title={t('combat.hud.rageUnlimitedTitle')}
-              />
-            ) : (
-              Array.from({ length: Math.max(rageChargesCap, rageCharges) }).map((_, i) => (
-                <Dot
-                  key={`rage-${i}`}
-                  on={i < rageCharges}
-                  title={i < rageCharges ? t('combat.hud.rageChargeReady') : t('combat.hud.rageChargeSpent')}
-                />
-              ))
-            )}
-            {raging && (
-              <Pill
-                text={t('combat.hud.furyPill', { n: rageRounds })}
-                on
-                tone="blood"
-                title={rageRounds === 1 ? t('combat.hud.ragingTitleOne', { n: rageRounds }) : t('combat.hud.ragingTitleMany', { n: rageRounds })}
-              />
-            )}
-          </div>
-        </Section>
-      )}
-
-      {reckless && (
-        <Section title={t('combat.hud.stance')}>
-          <Pill
-            text={t('combat.hud.reckless')}
-            on
-            tone="blood"
-            title={t('combat.hud.recklessTitle')}
-          />
-        </Section>
-      )}
-
-      {isRanger && (
-        <Section title={t('combat.hud.quarry')}>
-          <Pill
-            text={markName ?? t('combat.hud.unmarked')}
-            on={markName != null}
-            tone="amber"
-            title={markName ? t('combat.hud.quarryTitle', { name: markName }) : t('combat.hud.quarryNoneTitle')}
-          />
-        </Section>
-      )}
-
-      {isWizard && slotsMax && (
-        <>
-          {([1, 2, 3, 4, 5, 6, 7, 8, 9] as const).map((lvl) => {
+      {casts && slotLevels.length > 0 && (
+        <div className="hud-slots">
+          <Icon name="spells" />
+          {slotLevels.map((lvl) => {
+            const left = resources.spellSlots?.[lvl] ?? 0;
             const max = slotsMax[lvl] ?? 0;
-            if (max <= 0) return null;
-            const now = slotsNow[lvl] ?? 0;
             return (
-              <Section key={`slot-${lvl}`} title={t('combat.hud.slot', { lvl })}>
-                {Array.from({ length: max }).map((_, i) => (
-                  <Dot
-                    key={`slot-${lvl}-${i}`}
-                    on={i < now}
-                    title={i < now ? t('combat.hud.slotAvailable', { lvl }) : t('combat.hud.slotSpent', { lvl })}
-                  />
-                ))}
-              </Section>
-            );
-          })}
-          <Section title={t('combat.hud.cast')}>
-            <span
-              className="tabular-nums text-[var(--color-accent-amber)]"
-              title={t('combat.hud.spellAtkTitle')}
-            >
-              {t('combat.hud.atk')} {spellAttackBonus(character) >= 0 ? '+' : ''}
-              {spellAttackBonus(character)}
-            </span>
-            <span
-              className="tabular-nums text-[var(--color-accent-amber)]"
-              title={t('combat.hud.spellDcTitle')}
-            >
-              {t('combat.hud.dc')} {spellSaveDC(character)}
-            </span>
-          </Section>
-        </>
-      )}
-
-      {wizardBuffs.length > 0 && (
-        <Section title={t('combat.hud.buffs')}>
-          {wizardBuffs.map((b) => (
-            <Pill key={b} text={wizardBuffName(b)} on tone="gold" title={wizardBuffDescription(b)} />
-          ))}
-        </Section>
-      )}
-
-      {blessingEntries.length > 0 && (
-        <Section title={t('combat.hud.blessings')}>
-          {/* Each blessing is its own badge wearing its god's mark, with its own
-              hover/tap tooltip — never the whole strip concatenated. Wrap to a
-              second row only when the marks run out of horizontal room. */}
-          <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
-            {blessingEntries.map((b) => (
-              <BlessingBadge
-                key={b.id}
-                name={tc('blessings', b.id, 'name', b.name)}
-                effect={tc('blessings', b.id, 'effect', b.effect)}
-                god={b.god}
-                runValue={b.runValue}
-              />
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {conditions.length > 0 && (
-        <Section title={t('combat.hud.status')}>
-          {conditions.map((c, i) => {
-            const condName = t(`combat.cond.name.${c.name}`);
-            const effect = conditionEffect(c.name);
-            // The pip's short label needs its tooltip to read what the condition
-            // DOES (not just the name) — hover on desktop, tap on touch, focus
-            // for keyboard, like the resource Pills above.
-            return (
-              <TouchTooltip
-                key={`${c.name}-${i}`}
-                label={`${condName} — ${effect}`}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 border-2 bg-[var(--color-accent-deep-blood)] border-[var(--color-accent-blood)] text-[var(--color-text-primary)] text-[13px] cursor-help"
+              <Tip
+                key={lvl}
+                className="hud-slot"
+                label={t('combat.hud.slot', { lvl })}
                 content={
                   <>
-                    <span className="block font-bold text-[var(--color-text-primary)] text-[14px] leading-tight">
-                      {condName}
-                    </span>
-                    <span className="block mt-0.5 text-[var(--color-text-secondary)] text-[14px] leading-snug">
-                      {effect}
-                    </span>
+                    <b className="tip-title">{t('combat.hud.slot', { lvl })}</b>
+                    <span>{t('combat.hud.slotAvailable', { lvl, n: left, max })}</span>
                   </>
                 }
               >
-                <span>{conditionGlyph(c.name)}</span>
-                <span className=" tracking-wide">{condName}</span>
-              </TouchTooltip>
+                <span className="hud-label">{lvl}</span>
+                <SlotPips left={left} max={max} />
+              </Tip>
             );
           })}
-        </Section>
+        </div>
+      )}
+      {casts && slotLevels.length > 0 && (
+        <Row icon="spellpower" name={t('combat.hud.cast')} note={`${t('combat.hud.spellDcTitle')} ${t('combat.hud.spellAtkTitle')}`}>
+          <b>
+            {t('combat.hud.dc')} {spellSaveDC(character)}, {formatModifier(spellAttackBonus(character))} {t('combat.hud.atk')}
+          </b>
+        </Row>
+      )}
+      {knowsShield && (
+        <Tip
+          mode="wrap"
+          className="hud-row"
+          content={shieldAuto ? t('combat.hud.shieldOnTitle') : t('combat.hud.shieldOffTitle')}
+        >
+          <button type="button" className="hud-toggle" aria-pressed={shieldAuto} onClick={onToggleShieldAutoFire} disabled={!onToggleShieldAutoFire}>
+            <Icon name="shield" />
+            {t('combat.hud.shield')} <b>{shieldAuto ? t('combat.hud.shieldAuto') : t('combat.hud.shieldOff')}</b>
+          </button>
+        </Tip>
+      )}
+      {buffs.map((b) => (
+        <Row key={b} icon={b === 'mistyStep' ? 'misty-step' : 'ward'} name={t(`combat.hud.${b}Name`)} note={t(`combat.hud.${b}Desc`)} tone="on" />
+      ))}
+
+      {blessings.length > 0 && (
+        <div className="hud-blessings">
+          <span className="hud-label">{t('combat.hud.blessings')}</span>
+          {blessings.map((b) => {
+            const name = tc('blessings', b.id, 'name', b.name);
+            const effect = tc('blessings', b.id, 'effect', b.effect);
+            const now = resolveBlessingRunValue(b.modifiers, character);
+            return (
+              <Tip
+                key={b.id}
+                className="hud-blessing"
+                label={`${name}: ${now ?? effect}`}
+                content={
+                  <>
+                    <b className="tip-title">{name}</b>
+                    {now && <b className="tip-now">{t('combat.hud.thisRun', { value: now })}</b>}
+                    <span>{effect}</span>
+                  </>
+                }
+              >
+                <span aria-hidden="true">{BLESSING_GOD_GLYPH[b.god]}</span>
+              </Tip>
+            );
+          })}
+        </div>
       )}
     </div>
   );

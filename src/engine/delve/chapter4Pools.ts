@@ -21,49 +21,49 @@ export interface EncounterEntry {
 
 export const WARMUP_POOL: EncounterEntry[] = [
   {
-    title: 'The Tunnel-Watcher',
+    title: 'The Lookout',
     flavorText:
-      "A drow scout has been waiting at the mouth of the side-tunnel since the deepglow shifted three bells ago. He sees you the moment you crest the rise. He does not lift the crossbow yet — he is checking your house-trim first, to see whose problem you are.",
+      "A drow sentry is aiming a crossbow at you from a ledge. He hasn't fired yet. He's trying to work out which house you serve.",
     monsters: [{ defId: 'drow-crossbowman', count: 1 }],
     xpReward: 300,
     goldReward: 30,
   },
   {
-    title: 'The Lone House-Guard',
+    title: 'The Polite Guard',
     flavorText:
-      "A drow warrior in the mithral of one of the lesser houses steps out from a wall-niche, scimitar already cleared and held low. He greets you in formal Drow Sign. The greeting is also a kill order.",
+      "A drow guard steps out, bows and wishes you a quick death. Down here that's good manners.",
     monsters: [{ defId: 'drow-warrior', count: 1 }],
     xpReward: 310,
     goldReward: 34,
   },
   {
-    title: 'A Brood Underfoot',
+    title: 'The Moving Web',
     flavorText:
-      "The corridor floor is webbed at ankle height and the web is moving. Two driderlings come out of the wall-cracks, fangs already in front of them, eyes catching the deepglow like dropped beads.",
+      'The web on the floor is moving. Two driderlings crawl out of the cracks, spiders the size of dogs.',
     monsters: [{ defId: 'driderling', count: 2, displayPrefix: 'Driderling' }],
     xpReward: 320,
     goldReward: 22,
   },
   {
-    title: 'The Cull-Brood',
+    title: 'First Hunt',
     flavorText:
-      "A driderling pair rounds the corner abreast and stops dead — they have been hunting in formation since they hatched and they have just found something larger than the usual quarry. They confer with their forelegs, briefly. Then they come.",
+      "Two young driderlings are out on their first hunt. So far they've only caught rats.",
     monsters: [{ defId: 'driderling', count: 2, displayPrefix: 'Driderling' }],
     xpReward: 290,
     goldReward: 20,
   },
   {
-    title: "The Crossbow at the Turn",
+    title: 'The Corner',
     flavorText:
-      "A drow crossbowman has set the corner since the last bell, mithral catching the deepglow. He has not yet decided whether to fire — he is reading your stride for slave-house or freelance.",
+      "A crossbowman has been aiming at this corner since breakfast. You're the first person to come around it.",
     monsters: [{ defId: 'drow-crossbowman', count: 1 }],
     xpReward: 290,
     goldReward: 28,
   },
   {
-    title: 'A Brood and a Bowman',
+    title: 'The Hunting Pair',
     flavorText:
-      "A drow crossbowman is leaning on a niche-pillar while two driderlings work the floor at his boots. He gives them the corridor-warmth they want; they give him the kill.",
+      'This crossbowman hunts with a driderling. He shoots, and it brings back the pieces.',
     monsters: [
       { defId: 'drow-crossbowman', count: 1 },
       { defId: 'driderling', count: 1 },
@@ -72,9 +72,9 @@ export const WARMUP_POOL: EncounterEntry[] = [
     goldReward: 32,
   },
   {
-    title: 'The Web-Mouth',
+    title: 'The Low Ceiling',
     flavorText:
-      "A cavern hunting-spider drops from a ceiling-slit and lands square in the corridor, big as a war-hound. A jet of grey silk hits your legs before you have finished drawing — and then both sets of fangs come at once.",
+      'You look up too late. A spider as big as a wolf drops from the ceiling, and your legs are already stuck.',
     monsters: [{ defId: 'cavern-hunting-spider', count: 1 }],
     xpReward: 340,
     goldReward: 22,
@@ -83,9 +83,9 @@ export const WARMUP_POOL: EncounterEntry[] = [
 
 export const EARLY_MID_POOL: EncounterEntry[] = [
   {
-    title: 'A Patrol of Two Houses',
+    title: 'The House Patrol',
     flavorText:
-      "A drow warrior and a crossbowman from the same lesser house turn the corner together, the warrior a half-step ahead. The bowman already has a bolt on the string. The warrior has not yet drawn — that is the warning. He thinks he will not need to.",
+      "Two drow guards are walking their house's street. One asks for your pass. The other is already aiming.",
     monsters: [
       { defId: 'drow-warrior', count: 1 },
       { defId: 'drow-crossbowman', count: 1 },
@@ -94,25 +94,24 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 44,
   },
   {
-    title: 'The Web-Mouth',
+    title: 'The Nursery',
     flavorText:
-      "The corridor opens out into a side-cavern strung floor-to-ceiling with silk. A driderling drops from the rafters; a larger one crawls up out of a hole in the floor between you. Arachne's children hunt best in matched pairs.",
+      'The cave is full of silk and empty eggs. Two driderlings are still at home, and nobody has fed them.',
     monsters: [{ defId: 'driderling', count: 2, displayPrefix: 'Driderling' }],
     xpReward: 460,
     goldReward: 26,
   },
   {
-    title: 'The Crossbow Pair',
+    title: 'The Bet',
     flavorText:
-      "Two crossbowmen of the same kit — same house-trim, same quiver-cut — at opposite sides of the corridor. The bolt-tips are wet. They have already nocked. They are choosing which of you fires first by hand-sign.",
+      'Two crossbowmen have a bet on who hits you first. They wave you closer, to keep it fair.',
     monsters: [{ defId: 'drow-crossbowman', count: 2, displayPrefix: 'Crossbowman' }],
     xpReward: 580,
     goldReward: 46,
   },
   {
-    title: 'The Brood and Their Handler',
-    flavorText:
-      "A drow warrior steps into the corridor with a driderling at his heel — bred from the egg-sac he tends in the lower kennels. He whistles once and the spider-thing fans out.",
+    title: 'The Trainer',
+    flavorText: 'A drow guard has trained a driderling to attack when he whistles. He whistles.',
     monsters: [
       { defId: 'drow-warrior', count: 1 },
       { defId: 'driderling', count: 1 },
@@ -121,9 +120,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 36,
   },
   {
-    title: 'A Mind-Touched Drow',
+    title: 'The Borrowed Guard',
     flavorText:
-      "A drow warrior stands in the corridor with the slack-jaw of a thing that has been emptied and refilled. Behind him, half in the wall, the grey-skinned thing that did the refilling has not yet looked away from your face.",
+      "This guard's sword follows you, but his eyes don't. The thing with tentacles behind him is doing his thinking.",
     monsters: [
       { defId: 'mind-flayer-fragment', count: 1 },
       { defId: 'drow-warrior', count: 1 },
@@ -132,17 +131,17 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 48,
   },
   {
-    title: 'Two Warriors at the Arch',
+    title: 'The Slave Arch',
     flavorText:
-      "Two drow warriors of the same House at the archway, scimitars drawn at parade-rest, mithral catching the deepglow. Their hand-sign agrees that you are not a guest.",
+      'Two drow guards cross their swords in front of the arch. Slaves come in this way. Nobody goes out.',
     monsters: [{ defId: 'drow-warrior', count: 2, displayPrefix: 'Warrior' }],
     xpReward: 580,
     goldReward: 40,
   },
   {
-    title: 'The Web and the Brood',
+    title: 'The Larder',
     flavorText:
-      "A cavern hunting-spider has strung the gallery ankle-high and a driderling waits in the silk beside it. The big spider webs; the small one feeds on whatever stops moving.",
+      'Everything in this cave is hanging up in silk. A big spider does the wrapping, and a driderling does the eating.',
     monsters: [
       { defId: 'cavern-hunting-spider', count: 1 },
       { defId: 'driderling', count: 1 },
@@ -151,9 +150,9 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
     goldReward: 30,
   },
   {
-    title: 'The Priestess and Her Blade',
+    title: 'The Bodyguard',
     flavorText:
-      "A drow war-priestess walks a step behind a House-warrior, the spider-sigil already in her hand. Every wound you open on the warrior closes around a skin of black webbing. Arachne is not finished with him.",
+      'A priestess of Arachne, the spider goddess, walks behind her bodyguard. When you cut him, she closes the wound.',
     monsters: [
       { defId: 'drow-war-priestess', count: 1 },
       { defId: 'drow-warrior', count: 1 },
@@ -165,25 +164,25 @@ export const EARLY_MID_POOL: EncounterEntry[] = [
 
 export const MID_POOL: EncounterEntry[] = [
   {
-    title: 'The Lone Drider in the Rafters',
+    title: 'The Failed Priestess',
     flavorText:
-      "A drider drops from a ceiling-web slit and lands on the corridor floor in the obscene crouch-stance Arachne-touched things adopt. The drow face above the spider's body is still wearing a priestess's tabard, though the tabard has not been clean in some years.",
+      "This drider was a priestess until she failed Arachne's test. The goddess gave her eight legs, and she's still angry about it.",
     monsters: [{ defId: 'drider', count: 1 }],
     xpReward: 680,
     goldReward: 52,
   },
   {
-    title: 'A Fragment from the Higher Tunnels',
+    title: 'The Quiet Visitor',
     flavorText:
-      "Something the colour of wet grey clay unfolds out of an alcove. The face is a mouth surrounded by tentacles, and behind the mouth there is a brightness you do not have a name for. It does not bother with hand-sign.",
+      'A young mindrender has wandered up from the deep caves. It asks who you are without opening its mouth.',
     monsters: [{ defId: 'mind-flayer-fragment', count: 1 }],
     xpReward: 720,
     goldReward: 60,
   },
   {
-    title: 'The Spider-Watch',
+    title: 'The Replacements',
     flavorText:
-      "A drow warrior and a driderling — the standard temple-watch composition for this stretch of corridor. They are not the ones who patrol it. They are the ones who replace the patrol when the patrol fails to return.",
+      'The last patrol on this road never came back. This guard and his driderling are the replacements, and they blame you.',
     monsters: [
       { defId: 'drow-warrior', count: 1 },
       { defId: 'driderling', count: 1 },
@@ -192,9 +191,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 42,
   },
   {
-    title: "The Drider's Brood",
+    title: 'The Hunting Lesson',
     flavorText:
-      "A drider stands in the centre of the next chamber, and one of its own brood-driderlings clings to the wall at its foreleg. The drider is not pleased to be acknowledged as a mother. She is also not denying it.",
+      'A drider is teaching her young one to hunt. She pushes it toward you and stays close, in case you win.',
     monsters: [
       { defId: 'drider', count: 1 },
       { defId: 'driderling', count: 1 },
@@ -203,17 +202,17 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 42,
   },
   {
-    title: 'The Twin Crossbowmen',
+    title: 'The Long Gallery',
     flavorText:
-      "Two drow crossbowmen at opposite ends of a long gallery, bolts already nocked, neither facing the other. They have done this corridor before. Their volley is already plotted.",
+      "The gallery is long and straight, with nowhere to hide. There's a crossbowman at each end.",
     monsters: [{ defId: 'drow-crossbowman', count: 2, displayPrefix: 'Crossbowman' }],
     xpReward: 720,
     goldReward: 54,
   },
   {
-    title: 'A Web in the Audience-Hall',
+    title: 'The Waiting Room',
     flavorText:
-      "A drider perched in the corner of a low-ceilinged audience-hall, a drow warrior at the door — the warrior to drive prey, the drider to bind and feed. The web is already strung, ankle to ankle.",
+      'A guard asks you to wait here for the Matron. The web in the corner belongs to the drider who eats the visitors.',
     monsters: [
       { defId: 'drider', count: 1 },
       { defId: 'drow-warrior', count: 1 },
@@ -222,9 +221,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 56,
   },
   {
-    title: 'The Priestess and Her Bow',
+    title: 'The Temple Road',
     flavorText:
-      "A drow war-priestess holds the centre of the gallery with a crossbowman at her flank. She heals and shields him faster than the bolts you take in return; the math only resolves when she falls.",
+      'A priestess and her crossbowman are blocking the road to the temple. He shoots, and she keeps him on his feet.',
     monsters: [
       { defId: 'drow-war-priestess', count: 1 },
       { defId: 'drow-crossbowman', count: 1 },
@@ -233,9 +232,9 @@ export const MID_POOL: EncounterEntry[] = [
     goldReward: 50,
   },
   {
-    title: 'The Stalker in the Gallery',
+    title: 'The Sticky Floor',
     flavorText:
-      "A cavern hunting-spider works one end of a long gallery and a House-warrior the other. The spider webs you to the floor; the warrior walks up at his leisure to finish what the silk started.",
+      'A big spider glues your feet to the floor. A drow guard walks over to finish the job. He takes his time.',
     monsters: [
       { defId: 'cavern-hunting-spider', count: 1 },
       { defId: 'drow-warrior', count: 1 },
@@ -247,9 +246,9 @@ export const MID_POOL: EncounterEntry[] = [
 
 export const ELITE_POOL: EncounterEntry[] = [
   {
-    title: 'The Drider and the Bowman',
+    title: 'The Temple Steps',
     flavorText:
-      "A drider has woven a perch in the corner of the temple antechamber and a drow crossbowman has set up below it with the easy stance of someone who has been told he will not be needed for long. He is also wrong.",
+      "A crossbowman stands alone on the temple steps. He's the bait, and nobody has told him about the drider overhead.",
     monsters: [
       { defId: 'drider', count: 1 },
       { defId: 'drow-crossbowman', count: 1 },
@@ -258,9 +257,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 70,
   },
   {
-    title: 'The Fragment and Its Kept Drow',
+    title: 'The Puppet',
     flavorText:
-      "A mindrender fragment has a drow warrior at heel, glassy-eyed, the scimitar in his hand held loose like a leash he has forgotten he is wearing. The fragment is not breathing. The drow is breathing too quickly.",
+      'A mindrender is steering a drow warrior by the mind. The warrior mouths the word "please" and lifts his sword.',
     monsters: [
       { defId: 'mind-flayer-fragment', count: 1 },
       { defId: 'drow-warrior', count: 1 },
@@ -269,9 +268,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 74,
   },
   {
-    title: 'The Temple-Watch Pair',
+    title: 'The Silver Leash',
     flavorText:
-      "A drow warrior at the temple gate, scimitar drawn, mithral catching the bone-light. Behind him, a single drider that the priestesses keep on a silver leash that is not, on closer look, actually attached to anything.",
+      "The temple guard has a drider on a silver leash. The leash isn't tied to anything, and they both know it.",
     monsters: [
       { defId: 'drow-warrior', count: 1 },
       { defId: 'drider', count: 1 },
@@ -282,7 +281,7 @@ export const ELITE_POOL: EncounterEntry[] = [
   {
     title: 'The Crossfire',
     flavorText:
-      "A drider in the rafters, a crossbowman with a bolt already wet and nocked at floor-level — the standard ambush composition for the corridor leading to the inner temple. They have done this before. The corridor has fresh bolt-scars on the walls from the last time.",
+      'There are old bolts in the walls and old webs overhead. The crossbowman and the drider who left them are still here.',
     monsters: [
       { defId: 'drider', count: 1 },
       { defId: 'drow-crossbowman', count: 1 },
@@ -291,9 +290,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 68,
   },
   {
-    title: 'The Fragment Among the Brood',
+    title: 'The Experiment',
     flavorText:
-      "A mindrender fragment stands at the head of a side-chamber, a single driderling arranged below it in the obscene attentive crouch of a thing being studied. It looks up at you. The fragment does not need to.",
+      'A mindrender is teaching a driderling to talk. So far it knows one word, and the word is "food."',
     monsters: [
       { defId: 'mind-flayer-fragment', count: 1 },
       { defId: 'driderling', count: 1 },
@@ -302,9 +301,9 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 60,
   },
   {
-    title: "The House-Watch in Full",
+    title: "The Matron's Door",
     flavorText:
-      "A drow crossbowman and a drider at the audience-arch — the lean watch the Matron leaves on this corridor between full patrols. The crossbowman has been polishing his bolts for hours.",
+      "The Matron keeps two guards at her door, a crossbowman and a drider. She's never needed a third.",
     monsters: [
       { defId: 'drow-crossbowman', count: 1 },
       { defId: 'drider', count: 1 },
@@ -313,17 +312,17 @@ export const ELITE_POOL: EncounterEntry[] = [
     goldReward: 72,
   },
   {
-    title: 'The Brood-Warren',
+    title: 'The Brood Mother',
     flavorText:
-      "The corridor opens into a low warren and the smell hits first. An Arachne-blessed broodmother fills the far wall, her abdomen the size of a wine-tun and never still. She convulses, and a clutch of half-formed driderlings pours out already running. There will always be more until she stops.",
+      "A spider the size of a wagon fills this cave, and she's laying eggs. The first ones are already hatching.",
     monsters: [{ defId: 'spider-broodmother', count: 1 }],
     xpReward: 1000,
     goldReward: 76,
   },
   {
-    title: 'The Priestess and Her Drider',
+    title: 'Two Sisters',
     flavorText:
-      "A drow war-priestess at the temple gate with a drider coiled above the arch. The priestess mends and shields the spider-thing between strikes; the drider does not need much help. Drop the priestess, or the drider never tires.",
+      "One of them passed Arachne's test. The other has eight legs. The priestess still heals her sister.",
     monsters: [
       { defId: 'drow-war-priestess', count: 1 },
       { defId: 'drider', count: 1 },

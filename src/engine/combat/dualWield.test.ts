@@ -1,3 +1,4 @@
+import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCharacter } from '../character/initialize';
 import { presetCreationInput } from '../character/defaultCharacter';
@@ -10,6 +11,7 @@ import {
 } from '../character/equip';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { playerAttack } from './attack';
+import { endTurn } from './turn';
 import { createDiceRoller } from '../dice';
 import { getMonster } from '../../content/monsters';
 import type { CombatState, CombatLogEntry, MonsterCombatant } from '../../types/combat';
@@ -73,7 +75,7 @@ function rollLines(state: CombatState): CombatLogEntry[] {
 }
 
 function offhandLine(state: CombatState): CombatLogEntry | undefined {
-  return state.log.find((l) => l.text.includes('off-hand follows'));
+  return state.log.find((l) => logLine('offhandRoll').test(l.text));
 }
 
 /** The first damage-kind entry after the given log entry (its own hit's line). */
@@ -268,7 +270,7 @@ describe('dual wield — the off-hand swing', () => {
       { toughenTo: 200 },
     );
     expect(pair.mainLine.text).toContain('with Longsword');
-    expect(pair.offLine.text).toContain('off-hand follows — Shortsword');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { weapon: 'Shortsword' }));
     // The pair commits as one state: both events batched so the UI floats each.
     expect(pair.state.attackEvents?.length).toBe(2);
     // One Attack-action swing spent — the follow costs nothing.
@@ -299,7 +301,7 @@ describe('dual wield — the off-hand swing', () => {
     );
     expect(pair.mainLine.text).toContain('with Greataxe');
     // The off-hand follow is the second great weapon, not a light blade.
-    expect(pair.offLine.text).toContain('off-hand follows — Greatsword');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { weapon: 'Greatsword' }));
     const strOf = (entry: CombatLogEntry): number => {
       const m = entry.text.match(/\+ (\d+) STR/);
       return m ? Number(m[1]) : 0;
@@ -332,7 +334,7 @@ describe('dual wield — the off-hand swing', () => {
       const targetId = monsterByName(state, 'Goblin A').id;
       const r = playerAttack({ roller, character: init.character, state }, targetId, 'greataxe');
       for (const l of rollLines(r.state)) {
-        if (/off-hand follows/.test(l.text)) {
+        if (logLine('offhandRoll').test(l.text)) {
           offLines++;
           if (/CRITICAL HIT\.$/.test(l.text)) offCrits++;
         } else if (/CRITICAL HIT\.$/.test(l.text)) {
@@ -408,7 +410,7 @@ describe('dual wield — the off-hand swing', () => {
       },
     );
     expect(monsterByName(pair.state, 'Goblin A').instance.hp.current).toBe(0);
-    expect(pair.offLine.text).toContain('at Goblin B');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { target: 'Goblin B' }));
   });
 
   it('once per Attack action — Extra Attack does not multiply the follow', () => {
@@ -430,7 +432,7 @@ describe('dual wield — the off-hand swing', () => {
       expect(c.actionEconomy.actionUsed).toBe(false); // swing 1 of 2
       ({ state, character: c } = playerAttack({ roller, character: c, state }, targetId, 'longsword'));
       expect(c.actionEconomy.actionUsed).toBe(true);
-      const follows = state.log.filter((l) => l.text.includes('off-hand follows'));
+      const follows = state.log.filter((l) => logLine('offhandRoll').test(l.text));
       expect(follows.length).toBe(1);
       expect(state.playerAttacksThisTurn).toBe(2);
       return;
@@ -526,7 +528,7 @@ describe('ranger Blade Dancer — the two-blade conclave', () => {
       { toughenTo: 200 },
     );
     expect(pair.mainLine.text).toContain('with Shortsword');
-    expect(pair.offLine.text).toContain('off-hand follows — Dagger');
+    expect(pair.offLine.text).toMatch(logLine('offhandRoll', { weapon: 'Dagger' }));
     expect(pair.state.attackEvents?.length).toBe(2);
   });
 
@@ -615,5 +617,68 @@ describe('dual wield — Paired affix (off-hand-reward gear)', () => {
     // No off-hand follow at all → the affix pays nothing, no "off-hand" line.
     expect(offhandLine(r.state)).toBeUndefined();
     expect(r.state.log.some((l) => l.kind === 'damage' && l.text.includes('off-hand'))).toBe(false);
+  });
+});
+
+describe('dual wield: each weapon keeps its own affixes', () => {
+  const blade = (itemId: string, affix: string): ItemRef => ({
+    itemId,
+    rolled: { baseId: itemId, rarity: 'green', affixes: [affix], name: affix },
+  });
+  const holding = (main: ItemRef, off: ItemRef): Character => {
+    const c = makeSchooled('fighter', 'battle-master', 5, null, null);
+    return { ...c, inventory: [main, off], equipped: { mainHand: main, offHand: off, armor: null } };
+  };
+  /** The faces that crit, per hand, over many opening pairs. */
+  function critFaces(c: Character): { main: Set<number>; off: Set<number> } {
+    const faces = { main: new Set<number>(), off: new Set<number>() };
+    for (let seed = 1; seed <= 500; seed++) {
+      _resetMonsterInstanceCounter();
+      const roller = createDiceRoller(seed);
+      const naturals: number[] = [];
+      const spy = { ...roller, d20: (...a: Parameters<typeof roller.d20>) => {
+        const r = roller.d20(...a);
+        naturals.push(r.rolls[0]);
+        return r;
+      } };
+      const init = createCombat({ roller, character: c, monsters: [{ def: getMonster('goblin'), displayName: 'Goblin A' }] });
+      const target = monsterByName(init.state, 'Goblin A').id;
+      naturals.length = 0;
+      const r = playerAttack(
+        { roller: spy, character: init.character, state: toughen(init.state, target, 500) },
+        target,
+        c.equipped.mainHand!.itemId,
+      );
+      const off = offhandLine(r.state);
+      if (naturals.length !== 2 || !off) continue;
+      if (/CRITICAL HIT/.test(rollLines(r.state)[0].text)) faces.main.add(naturals[0]);
+      if (/CRITICAL HIT/.test(off.text)) faces.off.add(naturals[1]);
+    }
+    return faces;
+  }
+
+  it('Keen widens only the crits of the weapon that carries it', () => {
+    const offKeen = critFaces(holding({ itemId: 'shortsword' }, blade('dagger', 'keen')));
+    expect(offKeen.main).toEqual(new Set([20]));
+    expect(offKeen.off).toEqual(new Set([19, 20]));
+    const mainKeen = critFaces(holding(blade('shortsword', 'keen'), { itemId: 'dagger' }));
+    expect(mainKeen.main).toEqual(new Set([19, 20]));
+    expect(mainKeen.off).toEqual(new Set([20]));
+  });
+
+  it('Mending announces the healing that comes', () => {
+    const { state, character } = findOpeningPair(
+      () => holding(blade('shortsword', 'mending'), blade('dagger', 'mending')),
+      { mainHit: true, offHit: true },
+      { toughenTo: 500 },
+    );
+    const kindled = state.log.filter((l) => logLine('mendKindled').test(l.text));
+    expect(kindled.length).toBeGreaterThan(0);
+    for (const line of kindled) expect(line.text).toMatch(logLine('mendKindled', { n: 8 }));
+
+    const hurt = { ...character, hp: { ...character.hp, current: 1, max: 60 } };
+    const foesTurn = endTurn({ ...state, combatants: state.combatants }, hurt);
+    const back = endTurn(foesTurn.state, { ...foesTurn.character, hp: hurt.hp });
+    expect(back.character.hp.current).toBe(9);
   });
 });

@@ -1,174 +1,174 @@
 {
   "the-wheel-turns": {
-    "name": "La Rueda Gira",
-    "description": "Cae en la oscuridad y despierta de nuevo: tu primera muerte, tu primer renacer."
+    "name": "La rueda gira",
+    "description": "Despierta por primera vez en un cuerpo nuevo."
   },
   "first-door": {
-    "name": "La Primera Puerta",
-    "description": "Abate al guardián de un capítulo e irrumpe en la oscuridad más profunda."
+    "name": "La primera puerta",
+    "description": "Supera el capítulo 1."
   },
   "deeper-in": {
-    "name": "Más Adentro",
-    "description": "Supera tres capítulos del largo descenso."
+    "name": "Más adentro",
+    "description": "Supera el capítulo 3."
   },
   "the-long-road": {
-    "name": "El Largo Camino",
-    "description": "Supera cinco capítulos del largo descenso."
+    "name": "El camino largo",
+    "description": "Supera el capítulo 5."
   },
   "into-the-deep-dark": {
-    "name": "Hacia la Oscuridad Profunda",
-    "description": "Supera ocho capítulos del largo descenso."
+    "name": "Hacia lo más hondo",
+    "description": "Supera el capítulo 8."
   },
   "the-mage-unmade": {
-    "name": "El Mago Deshecho",
-    "description": "Asciende hasta el corazón de la obra y abate al propio Velnaris."
+    "name": "Que alguien tome nota",
+    "description": "Mata a Velnaris al final del capítulo 11."
   },
   "beyond-the-cells": {
-    "name": "Más Allá de las Celdas",
-    "description": "Deja atrás al mago que te hizo y asciende al Trono del Dios Caído."
+    "name": "Más allá de las celdas",
+    "description": "Sigue más allá de Velnaris y supera el capítulo 12."
   },
   "godwake": {
     "name": "Godwake",
-    "description": "Deshaz a Maevra en el Trono y deja que la cosecha se derrame de vuelta a la oscuridad."
+    "description": "Mata a Maevra ante el Trono, al final del capítulo 14."
   },
   "a-second-skin": {
-    "name": "Una Segunda Piel",
-    "description": "Lleva una segunda alma de clase a la oscuridad."
+    "name": "Una segunda piel",
+    "description": "Empieza incursiones con 2 clases distintas."
   },
   "relic-bound": {
-    "name": "Ligado a la Reliquia",
-    "description": "Gana tu primera reliquia legendaria y lígala al alma."
+    "name": "La primera reliquia",
+    "description": "Consigue tu primera reliquia legendaria."
   },
   "a-matched-thread": {
-    "name": "Un Hilo a Juego",
-    "description": "Recupera tu primera pieza de un gran conjunto."
+    "name": "Hilo del mismo color",
+    "description": "Encuentra una pieza de conjunto, que desbloquea el conjunto entero."
   },
   "into-deeper-dark": {
-    "name": "Hacia una Oscuridad Mayor",
-    "description": "Supera la cadena y desbloquea el primer peldaño de la Ascensión."
+    "name": "Más oscuro todavía",
+    "description": "Gana una incursión, con lo que se abre la Ascensión 1."
   },
   "bard-debut": {
-    "name": "Canción en la Oscuridad",
-    "description": "Supera un capítulo como Bardo, laúd contra el silencio."
+    "name": "Una canción a oscuras",
+    "description": "Supera el capítulo 1 con un bardo."
   },
   "ascendant-i": {
     "name": "Ascendente I",
-    "description": "Vence una partida en Ascensión 1 o más profunda."
+    "description": "Gana una incursión en Ascensión 1 o más."
   },
   "ascendant-ii": {
     "name": "Ascendente II",
-    "description": "Vence una partida en Ascensión 2 o más profunda."
+    "description": "Gana una incursión en Ascensión 2 o más."
   },
   "ascendant-iii": {
     "name": "Ascendente III",
-    "description": "Vence una partida en Ascensión 3 o más profunda."
+    "description": "Gana una incursión en Ascensión 3 o más."
   },
   "ascendant-iv": {
     "name": "Ascendente IV",
-    "description": "Vence una partida en Ascensión 4 o más profunda."
+    "description": "Gana una incursión en Ascensión 4 o más."
   },
   "ascendant-v": {
     "name": "Ascendente V",
-    "description": "Vence una partida en Ascensión 5 o más profunda."
+    "description": "Gana una incursión en Ascensión 5 o más."
   },
   "ascendant-vi": {
     "name": "Ascendente VI",
-    "description": "Vence una partida en Ascensión 6, la oscuridad más profunda que existe."
+    "description": "Gana una incursión en Ascensión 6."
   },
   "throne-of-the-deepest-dark": {
-    "name": "Trono de la Oscuridad Más Profunda",
-    "description": "Deshaz a Maevra en el Trono cargando con el peso de la Ascensión 6."
+    "name": "La silla más dura",
+    "description": "Mata a Maevra en Ascensión 6."
   },
   "a-single-heartbeat": {
-    "name": "Un Solo Latido",
-    "description": "Gana una batalla con exactamente un punto de golpe (PG) restante."
+    "name": "Un solo latido",
+    "description": "Gana una pelea con exactamente 1 PG."
   },
   "edge-walker": {
-    "name": "Caminante del Filo",
-    "description": "Gana tres batallas, cada una terminando con un solo punto de golpe."
+    "name": "Al filo",
+    "description": "Gana 3 peleas con exactamente 1 PG."
   },
   "sword-and-spell": {
-    "name": "Espada y Hechizo",
-    "description": "Supera un capítulo con un alma lanzadora y con un alma marcial."
+    "name": "Espada y hechizo",
+    "description": "Supera el capítulo 1 con un mago, un druida o un bardo, y también con cualquier otra clase."
   },
   "toll-refused": {
-    "name": "Peaje Rechazado",
-    "description": "Planta cara y abate a una élite en batalla abierta en vez de comprar tu paso."
+    "name": "Sin peaje",
+    "description": "Vence a un enemigo de élite en una pelea."
   },
   "elite-hunter": {
-    "name": "Cazador de Élites",
-    "description": "Abate a diez élites en batalla abierta."
+    "name": "Caza mayor",
+    "description": "Vence a 10 enemigos de élite en peleas."
   },
   "bard-last-verse": {
-    "name": "El Último Verso",
-    "description": "Abate a Velnaris con nada más que un Bardo y una canción."
+    "name": "La última estrofa",
+    "description": "Mata a Velnaris con un bardo."
   },
   "bard-the-show-goes-on": {
-    "name": "El Espectáculo Continúa",
-    "description": "Lleva al Bardo más allá de Velnaris, hasta el Trono del Dios Caído."
+    "name": "El show continúa",
+    "description": "Supera el capítulo 12 con un bardo."
   },
   "the-dark-answered": {
-    "name": "La Oscuridad Respondió",
-    "description": "Lanza los huesos en la hoguera y haz que la oscuridad responda a tu favor."
+    "name": "La oscuridad respondió",
+    "description": "Tira los huesos en un campamento y gana."
   },
   "fortunes-fool": {
-    "name": "Bufón de la Fortuna",
-    "description": "Gana la apuesta de la hoguera cinco veces. La oscuridad siempre cobra, tarde o temprano."
+    "name": "Suerte de tonto",
+    "description": "Tira los huesos en un campamento y gana, 5 veces."
   },
   "the-cowards-tithe": {
-    "name": "El Diezmo del Cobarde",
-    "description": "Compra tu paso ante una élite diez veces. Prudencia, repetida."
+    "name": "Manotazo y a correr",
+    "description": "Agarra el oro de un enemigo de élite y corre, 10 veces."
   },
   "inglorious-end": {
-    "name": "Final Sin Gloria",
-    "description": "Que te abata un goblin común. La rueda no se preocupa por la dignidad."
+    "name": "Final sin gloria",
+    "description": "Muere a manos de un goblin."
   },
   "matched": {
-    "name": "A Juego",
-    "description": "Reúne todas las piezas de un único gran conjunto."
+    "name": "Todo combina",
+    "description": "Desbloquea 3 conjuntos."
   },
   "the-wheel-grinds-on": {
-    "name": "La Rueda Sigue Girando",
-    "description": "Muere veinticinco veces a lo largo de todas tus vidas."
+    "name": "La rueda sigue girando",
+    "description": "Muere 25 veces."
   },
   "many-masks": {
-    "name": "Muchas Máscaras",
-    "description": "Lleva cuatro almas de clase distintas a la oscuridad."
+    "name": "Muchas máscaras",
+    "description": "Empieza incursiones con 4 clases distintas."
   },
   "tireless": {
-    "name": "Incansable",
-    "description": "Comienza cincuenta descensos. La oscuridad nunca anda escasa de puertas."
+    "name": "Sin descanso",
+    "description": "Empieza 50 incursiones."
   },
   "the-whole-bestiary": {
-    "name": "El Bestiario Completo",
-    "description": "Registra a toda criatura que camina, repta o se pudre en la oscuridad."
+    "name": "El bestiario completo",
+    "description": "Encuéntrate con todas las criaturas del bestiario."
   },
   "every-relic": {
-    "name": "Todas las Reliquias",
-    "description": "Liga al alma cada reliquia legendaria."
+    "name": "Todas las reliquias",
+    "description": "Consigue todas las reliquias legendarias."
   },
   "every-set": {
-    "name": "Todos los Conjuntos",
-    "description": "Completa cada gran conjunto, hilo a hilo a juego."
+    "name": "Todos los conjuntos",
+    "description": "Desbloquea todos los conjuntos."
   },
   "every-soul": {
-    "name": "Cada Alma",
-    "description": "Supera un capítulo con las ocho almas de clase."
+    "name": "Todas las clases",
+    "description": "Supera el capítulo 1 con todas las clases."
   },
   "eight-masters": {
-    "name": "Ocho Maestros",
-    "description": "Abate a Velnaris con las ocho almas de clase, una tras otra."
+    "name": "De todas las maneras",
+    "description": "Mata a Velnaris con todas las clases."
   },
   "the-whole-truth": {
-    "name": "Toda la Verdad",
-    "description": "Escucha cada susurro del lazo del alma, de principio a fin."
+    "name": "Toda la verdad",
+    "description": "Escucha todas las partes de la historia. La última llega después de matar a Maevra."
   },
   "the-deepest-dark": {
-    "name": "La Oscuridad Más Profunda",
-    "description": "Abre cada peldaño de la escalera de la Ascensión."
+    "name": "La oscuridad más honda",
+    "description": "Abre la Ascensión 6 ganando una incursión en Ascensión 5."
   },
   "godwake-eternal": {
-    "name": "Godwake Eterno",
-    "description": "Gana toda otra marca que la rueda puede dar. No queda nada que demostrarle a la oscuridad."
+    "name": "Godwake eterno",
+    "description": "Consigue todas las demás hazañas."
   }
 }

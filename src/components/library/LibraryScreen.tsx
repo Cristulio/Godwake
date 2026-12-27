@@ -20,15 +20,20 @@ type Page = 'bestiary' | 'glossary' | 'deeds';
 /** The sage's tower: everything the soul has written down. A chosen creature steps into the painting. */
 export function LibraryScreen() {
   const { t, tc } = useT();
-  const goToHub = useGameStore((s) => s.goToHub);
+  // From the death screen the tower leads back to it: the soul hasn't woken yet.
+  const dead = useGameStore((s) => s.delve?.phase === 'failed');
+  const leave = useGameStore((s) => (dead ? s.goToDelve : s.goToHub));
   const classId = useGameStore((s) => s.character?.classId);
   const [page, setPage] = useState<Page>('bestiary');
-  const [openId, setOpenId] = useState<string | null>(null);
+  const killer = useGameStore((s) => (dead ? s.postmortem?.killerDefId : undefined));
+  const [openId, setOpenId] = useState<string | null>(killer ?? null);
   const [homes] = useState(monsterHomes);
   const monster = openId ? getMonster(openId) : null;
   const home = openId ? homes.get(openId) : undefined;
 
-  useEscape(() => (monster ? setOpenId(null) : goToHub()));
+  const back = () => (openId && openId !== killer ? setOpenId(null) : leave());
+
+  useEscape(back);
 
   return (
     <Stage
@@ -61,11 +66,9 @@ export function LibraryScreen() {
         />
       }
       actions={
-        monster ? (
-          <Button onClick={() => setOpenId(null)}>{t('screens.codex.backToList')}</Button>
-        ) : (
-          <Button onClick={goToHub}>{t('hub.backWakeford')}</Button>
-        )
+        <Button onClick={back}>
+          {t(monster && openId !== killer ? 'screens.codex.backToList' : dead ? 'ui.common.back' : 'hub.backWakeford')}
+        </Button>
       }
     >
       {monster ? <MonsterEntry monster={monster} /> : page === 'bestiary' ? <Bestiary homes={homes} onOpen={setOpenId} /> : page === 'glossary' ? <Glossary /> : <Deeds />}

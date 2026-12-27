@@ -1,11 +1,5 @@
 import { MonsterSchema, type Monster } from '../../schemas/monster';
 
-/**
- * Cell Wight — Ch1 debuff bruiser. A prisoner who died in the deep cells and
- * got back up wrong. Its withering grip (CON save) leaves the player 'weakened'
- * — every weapon hit lands for 3 less for the duration. The reference user of
- * the new 'weakened' condition.
- */
 export const CELL_WIGHT: Monster = MonsterSchema.parse({
   id: 'cell-wight',
   name: 'Cell Wight',
@@ -22,13 +16,11 @@ export const CELL_WIGHT: Monster = MonsterSchema.parse({
   actions: [
     {
       kind: 'attack',
-      name: 'Grave-Iron Claw',
+      name: 'Iron Claw',
       attackBonus: 6,
       damage: '2d6+3',
       damageType: 'slashing',
       reach: 5,
-      description:
-        'Nails gone to black iron rake down in a single grinding stroke.',
     },
     {
       kind: 'debuff',
@@ -38,10 +30,8 @@ export const CELL_WIGHT: Monster = MonsterSchema.parse({
       saveAbility: 'con',
       durationRounds: 3,
       amount: 3,
-      description:
-        'A cold hand closes on your wrist and something leaves you through it — not blood, but the strength behind the blow.',
     },
   ],
   flavorText:
-    'It still wears the manacle that killed it, fused now into the bone of one wrist. Whatever it was sentenced for, the sentence has not ended; it works the corridor it died in, and it resents anything still warm enough to leave.',
+    'He died chained in this corridor and still walks it. The shackle has grown into his wrist, and his grip leaves your arms weak.',
 });

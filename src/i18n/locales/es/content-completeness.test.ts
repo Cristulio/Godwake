@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import type { Character } from '../../../types/character';
 import { listSpells } from '../../../content/spells';
 import { listClasses } from '../../../content/classes';
 import { listItems, listAffixes } from '../../../content/items';
@@ -7,12 +6,10 @@ import { listBlessings } from '../../../content/blessings';
 import { listAllQuirks } from '../../../content/quirks';
 import { listRaces } from '../../../content/races';
 import { listAchievements } from '../../../content/achievements';
-import { martialFlavor } from '../../../engine/combat/martialResource';
 
 import racesEs from './races.json';
 import spellsEs from './spells.json';
 import classesEs from './classes.json';
-import abilitiesEs from './abilities.json';
 import itemsEs from './items.json';
 import blessingsEs from './blessings.json';
 import quirksEs from './quirks.json';
@@ -85,22 +82,6 @@ describe('es/classes.json completeness', () => {
 
   it('covers every class, feature, subclass and subclass-feature with no orphans', () => {
     const { missing, orphans } = audit(classesEs as Overlay, expected);
-    expect(missing).toEqual([]);
-    expect(orphans).toEqual([]);
-  });
-});
-
-describe('es/abilities.json completeness', () => {
-  // Martial pool flavor (pool + the three spend names) for every class the
-  // engine flags as martial, keyed by class id.
-  const expected: Expected = {};
-  for (const c of listClasses()) {
-    const flavor = martialFlavor({ classId: c.id } as Character);
-    if (flavor) expected[c.id] = ['pool', 'offense', 'defense', 'disrupt'];
-  }
-
-  it('covers every martial class pool flavor with no orphans', () => {
-    const { missing, orphans } = audit(abilitiesEs as Overlay, expected);
     expect(missing).toEqual([]);
     expect(orphans).toEqual([]);
   });

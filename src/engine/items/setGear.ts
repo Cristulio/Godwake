@@ -47,10 +47,17 @@ export function injectSetPieces(character: Character, pieces: SetPiece[]): Chara
   };
 }
 
-/** The set-piece ids the character is currently WEARING (equipped slots). */
-export function equippedSetIds(character: Character): string[] {
+/**
+ * The set-piece ids the character is currently WEARING (equipped slots).
+ * `restingHand` leaves out the weapon that is not swinging.
+ */
+export function equippedSetIds(
+  character: Character,
+  restingHand?: 'mainHand' | 'offHand',
+): string[] {
   const ids: string[] = [];
   for (const slot of EQUIP_SLOTS) {
+    if (slot === restingHand) continue;
     const ref = character.equipped[slot];
     if (ref?.rolled?.setId) ids.push(ref.itemId);
   }
@@ -63,8 +70,12 @@ export function equippedSetIds(character: Character): string[] {
  * up to the full set). Computed live from the equipped slots — no baked field — so
  * the bonuses track the moment a piece is equipped or removed. The pieces' base
  * stats / `+N` / any rolled affixes ride the normal equipment path; only these
- * effects fold here (characterAffixMods).
+ * effects fold here (characterAffixMods). The weapon in `restingHand` lends no
+ * signature effect, but it counts toward the set.
  */
-export function equippedSetMods(character: Character): AffixModifiers[] {
-  return aggregateSetEffects(equippedSetIds(character));
+export function equippedSetMods(
+  character: Character,
+  restingHand?: 'mainHand' | 'offHand',
+): AffixModifiers[] {
+  return aggregateSetEffects(equippedSetIds(character, restingHand), equippedSetIds(character));
 }

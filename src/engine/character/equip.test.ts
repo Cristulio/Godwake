@@ -10,13 +10,15 @@ import {
   equipDenialReason,
   isWeaponProficient,
   weaponStatRequirement,
+  equippedInventoryIndices,
+  wornInventoryIndices,
 } from './equip';
 import { computeAC } from './derived';
 import { createCharacter, STANDARD_ARRAY } from './initialize';
 import { getItem } from '../../content/items';
 import type { Character } from '../../types/character';
 import type { ClassId } from '../../schemas/ids';
-import type { Weapon } from '../../schemas/item';
+import type { ItemRef, Weapon } from '../../schemas/item';
 
 function baseChar(): Character {
   return {
@@ -434,5 +436,51 @@ describe('two ring slots', () => {
     expect(computeAC(c)).toBe(baseAc + 1);
     c = equipItem(c, 1);
     expect(computeAC(c)).toBe(baseAc + 2);
+  });
+});
+
+describe('which bag entry is worn', () => {
+  const band = (affix: string): ItemRef => ({
+    itemId: 'iron-ring',
+    rolled: { baseId: 'iron-ring', rarity: 'green', affixes: [affix], name: affix },
+  });
+  const bare = (inventory: ItemRef[]): Character => ({
+    ...baseChar(),
+    inventory,
+    equipped: { mainHand: null, offHand: null, armor: null },
+  });
+  const reload = (c: Character): Character => JSON.parse(JSON.stringify(c)) as Character;
+
+  it('tells two rings of one base apart after a reload', () => {
+    const c = reload(equipItem(bare([band('warding'), band('savage')]), 1));
+    expect([...equippedInventoryIndices(c)]).toEqual([1]);
+  });
+
+  it('gives each hand its own weapon even when the first slot has drifted from the bag', () => {
+    const sword = (affix: string): ItemRef => ({
+      itemId: 'shortsword',
+      rolled: { baseId: 'shortsword', rarity: 'green', affixes: [affix], name: affix },
+    });
+    const c: Character = {
+      ...bare([sword('keen'), sword('cruel')]),
+      equipped: { mainHand: { itemId: 'shortsword' }, offHand: sword('keen'), armor: null },
+    };
+    expect(wornInventoryIndices(c)).toEqual(new Map([['offHand', 0], ['mainHand', 1]]));
+  });
+
+  it('never puts on a ring that is already worn, before or after a reload', () => {
+    const live = equipItem(bare([band('warding'), band('savage')]), 1);
+    for (const c of [live, reload(live)]) {
+      expect(equipItem(c, 1)).toBe(c);
+      expect(equipItemToSlot(c, 1, 'ring2')).toBe(c);
+      expect(equipItem(c, 0).equipped.ring2?.rolled?.affixes).toEqual(['warding']);
+    }
+  });
+
+  it('lets two identical rings be worn together', () => {
+    const c = reload(equipItem(bare([band('warding'), band('warding')]), 0));
+    const both = equipItem(c, 1);
+    expect(both.equipped.ring2).toEqual(band('warding'));
+    expect([...equippedInventoryIndices(both)].sort()).toEqual([0, 1]);
   });
 });
