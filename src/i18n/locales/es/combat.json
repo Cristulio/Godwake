@@ -179,7 +179,7 @@
     "disrupt": "{name} prepara {disrupt}. El próximo impacto le quita un turno a su objetivo.",
     "rageBlockedArmor": "{name} no puede entrar en Furia con armadura pesada.",
     "rageEnter": "{name} entra en Furia por {rounds} rondas: mitad de daño físico, golpes más fuertes y mitad de curación.",
-    "secondWind": "{name} usa Segundo aliento. 1d10+{bonus} = {roll}, +{healed} PG.",
+    "secondWind": "{name} usa Segundo aliento. 2d10+{bonus} = {roll}, +{healed} PG.",
     "actionSurge": "{name} usa Acción súbita y puede actuar otra vez.",
     "cunningHide": "{name} se esconde. Ventaja en el próximo ataque.",
     "cunningFeint": "{name} amaga. El próximo golpe es un Ataque furtivo.",
@@ -563,7 +563,7 @@
     }
   },
   "bar": {
-    "secondWind": "Cura 1d10+{n}. Una vez por pelea.",
+    "secondWind": "Cura 2d10+{n}. Una vez por pelea.",
     "actionSurge": "Actúa otra vez este turno. Vuelve cuando descansas.",
     "offenseFighter": "+{hit} para acertar y +{dmg} de daño en los ataques de este turno.",
     "offenseOther": "+{dmg} de daño en los ataques de este turno.",

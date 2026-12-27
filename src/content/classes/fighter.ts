@@ -22,7 +22,7 @@ export const FIGHTER: Class = ClassSchema.parse({
       {
         id: 'second-wind',
         name: 'Second Wind',
-        description: 'Bonus action: heal 1d10 + your level. Once per fight.',
+        description: 'Bonus action: heal 2d10 + your level. Once per fight.',
         mechanicKey: 'second-wind',
       },
       {

@@ -17,7 +17,7 @@ export const IRENICUS: Monster = MonsterSchema.parse({
     {
       kind: 'paralyze',
       name: 'Binding Word',
-      damage: '6d10+12',
+      damage: '5d10+12',
       damageType: 'force',
       saveDC: 22,
       saveAbility: 'wis',
@@ -45,7 +45,7 @@ export const IRENICUS: Monster = MonsterSchema.parse({
       kind: 'attack',
       name: 'Stolen Sun',
       attackBonus: 15,
-      damage: '2d12+10',
+      damage: '2d12+8',
       damageType: 'force',
       reach: 10,
     },
