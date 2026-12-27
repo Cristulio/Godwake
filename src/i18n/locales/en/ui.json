@@ -209,5 +209,15 @@
     "kept": "You keep {n} renown.",
     "bestiary": "Bestiary",
     "wake": "Wake up"
+  },
+  "crash": {
+    "updating": "Getting the new version",
+    "title": "Something broke",
+    "text": "Your game is saved. Reload to go on from there.",
+    "reload": "Reload",
+    "copy": "Copy the error and my save",
+    "copied": "Copied",
+    "deleteOffer": "Reloading doesn't help? Delete the game in progress",
+    "deleteAsk": "This deletes the game in progress. Copies 1 and 2 stay."
   }
 }

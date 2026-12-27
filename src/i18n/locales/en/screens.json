@@ -16,14 +16,14 @@
       "paladin": "longsword, shield, chain mail, 2 healing potions, 25 gold"
     },
     "how": {
-      "fighter": "Hard to kill and simple to play. Second Wind heals, Action Surge gives a second attack, and crits land on 19 and 20.",
+      "fighter": "Second Wind heals you, and Action Surge gives you one more action in the same turn.",
       "wizard": "Magic Missile never misses, and Fireball at level 5 clears a room. Almost anything that reaches you will hurt.",
       "ranger": "Shoots from the back and seldom misses. Hunter's Mark adds damage to every shot at one target.",
-      "barbarian": "Rage cuts the damage you take in half. Later on, reckless attacks hit more often and leave you open.",
+      "barbarian": "Rage halves the damage of every blow against you and makes yours harder. Later on, reckless attacks hit more often and leave you open.",
       "rogue": "Sneak Attack lands one huge hit a turn when you have the edge. Hide with Cunning Action to get it.",
-      "druid": "Throws fire from a distance, then turns into a beast when they get close. The beast has its own HP.",
-      "monk": "Fists, and plenty of them. Spend ki on Flurry of Blows for more hits, or on Stunning Strike to take away an enemy turn.",
-      "bard": "Keep a song going and everything you do gets better. Change the song when the fight changes.",
+      "druid": "Throws fire from a distance, then turns into a bear when they get close. The bear has its own HP.",
+      "monk": "Fists, and plenty of them. Spend Ki on Flurry of Blows for more hits, or on Stunning Strike to take away an enemy turn.",
+      "bard": "A song is always playing. One hurts your enemies, another protects you, and you change it when the fight changes.",
       "paladin": "Heavy armor, a healing touch, and Divine Smite: your next hit burns a spell slot and hurts a lot more."
     },
     "heading": "Choose your hero",

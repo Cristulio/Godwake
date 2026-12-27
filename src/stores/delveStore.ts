@@ -582,21 +582,21 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       boldApproachBosses: [],
     };
     const unlocked = meta.unlockedUpgrades;
-    const withUpgrades = applyDelveStartUpgrades(
-      withResetActionEconomy(freshlyDescended),
+    // Quirks first: they write the run's reroll budget that Tyche's Wager adds to.
+    let hero = applyDelveStartUpgrades(
+      applyDelveStartQuirks(withResetActionEconomy(freshlyDescended)),
       unlocked,
     );
-    let withQuirkBudgets = applyDelveStartQuirks(withUpgrades);
 
     // Pilgrim's Step: seed N random blessings at delve start. Done here
     // because the upgrade's apply() is pure and can't reach the active
     // dice roller — this is the natural seam.
     const pilgrimRank = unlocked['pilgrims-step'] ?? 0;
     if (pilgrimRank > 0) {
-      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, withQuirkBudgets);
-      withQuirkBudgets = {
-        ...withQuirkBudgets,
-        blessings: [...withQuirkBudgets.blessings, ...rolled],
+      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, hero);
+      hero = {
+        ...hero,
+        blessings: [...hero.blessings, ...rolled],
       };
     }
 
@@ -604,7 +604,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // sold-state would carry one run's purchases onto the next run's shops.
     set({ delve, purchasedShopKeys: {} });
     useCombatStore.getState().setCombat(null);
-    charSlice.setCharacter(withQuirkBudgets);
+    charSlice.setCharacter(hero);
     // Account-level: every descent is one delve started. Drives the
     // progressive-unlock ladder (engine/progression/unlocks.ts).
     const prevDelveCount = meta.delveCount;

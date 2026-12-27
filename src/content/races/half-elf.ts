@@ -16,9 +16,8 @@ export const HALF_ELF: Race = RaceSchema.parse({
   features: [
     {
       id: 'half-elf-versatility',
-      name: 'Two-World Walker',
-      description:
-        "+2 Charisma (always). At character creation, +1 to your class's primary ability and +1 to a secondary stat (Dexterity for martials, Constitution for casters) — the half-blood adapts to whatever calling claims it.",
+      name: 'Two Worlds',
+      description: "+2 Charisma, +1 to your class's main ability and +1 to a second one.",
     },
   ],
 });

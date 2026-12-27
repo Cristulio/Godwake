@@ -742,6 +742,16 @@ describe('delveStore — ascension ladder', () => {
     expect(char().goldInPocket).toBe(expected);
     expect(expected).toBeLessThan(100);
   });
+
+  it("startDelve adds Tyche's Wager rerolls to the ones a quirk gives", () => {
+    useMetaStore.setState({ unlockedUpgrades: { 'tymoras-wager': 2 } });
+    for (const [quirks, rerolls] of [[[], 2], [['tymoras-eye'], 3]] as const) {
+      const character = makeFighter({ quirks: [...quirks], delveBudgets: { quirkRerollMissesRemaining: 9 } });
+      useCharacterStore.setState({ character, saveSeed: null });
+      useDelveStore.getState().startDelve(createGodwakeDelve(1));
+      expect(char().delveBudgets?.quirkRerollMissesRemaining).toBe(rerolls);
+    }
+  });
 });
 
 describe('delveStore — ASI gains do not persist across lives', () => {

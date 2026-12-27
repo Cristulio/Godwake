@@ -101,7 +101,7 @@
     "lostText": "Te sientas en la oscuridad y te detienes. No tarda mucho. Los druidas te estarán esperando.",
     "rooms": "Salas superadas: {n}",
     "gold": "Oro ganado: {n}",
-    "banes": "Tus lastres sumaron {pct}% de oro, XP y renombre",
+    "banes": "Tus maldiciones sumaron {pct}% de oro, XP y renombre",
     "opens": "Se abrió la Ascensión {n}. Los enemigos son más duros y el renombre rinde más.",
     "mobs": "Enemigos vencidos: {n}",
     "bosses": "Jefes vencidos: {n}"
@@ -201,13 +201,23 @@
     "save": "{source} te tenía: sacaste {rolled} en una salvación de {ability} y hacían falta {dc}.",
     "unspent": "Aún te quedaba: {list}.",
     "left": {
-      "secondWind": "Segundo Aliento",
-      "actionSurge": "Oleada de Acción",
+      "secondWind": "Segundo aliento",
+      "actionSurge": "Acción súbita",
       "spellSlots": "espacios de conjuro",
       "potions": "pociones"
     },
     "kept": "Conservas {n} de renombre.",
     "bestiary": "Bestiario",
     "wake": "Despertar"
+  },
+  "crash": {
+    "updating": "Trayendo la versión nueva",
+    "title": "Algo se rompió",
+    "text": "Tu partida está guardada. Recarga para seguir desde ahí.",
+    "reload": "Recargar",
+    "copy": "Copiar el error y mi partida",
+    "copied": "Copiado",
+    "deleteOffer": "¿Recargar no sirve? Borra la partida en curso",
+    "deleteAsk": "Esto borra la partida en curso. Las copias 1 y 2 se quedan."
   }
 }

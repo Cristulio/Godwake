@@ -774,6 +774,7 @@ export function CombatScreen({
               scene={scene}
               chapter={chapter}
               width={field}
+              scale={bfScale}
               selectingTarget={selectingTarget && !rolling}
               onSelectTarget={(id) => doAttack(id)}
             />

@@ -16,16 +16,16 @@ const ALL_BOONS: CampBoon[] = [
   {
     id: 'vigor-of-the-road',
     tier: 1,
-    name: 'Vigor of the Road',
-    description: '+5% maximum HP (rounded down, minimum +1). Current HP rises with it.',
-    flavor: 'Three days on a road that does not end teaches the back where to be.',
+    name: 'Road Legs',
+    description: '+5% max HP, at least +1. You get those HP now, too.',
+    flavor: 'Three days of walking. Your legs have stopped complaining.',
   },
   {
     id: 'eye-of-the-hawk',
     tier: 1,
-    name: 'Eye of the Hawk',
-    description: '+1 to all attack rolls for the rest of the delve.',
-    flavor: 'A breath. A fixed star. The world narrowed to a single straight line.',
+    name: "Hawk's Eye",
+    description: '+1 to hit with weapons for the rest of the run.',
+    flavor: 'You watch one star until everything else goes away.',
   },
   {
     // Caster-side parallel to Eye of the Hawk (offered to the full casters).
@@ -33,62 +33,64 @@ const ALL_BOONS: CampBoon[] = [
     // weapon-attack is dead; the matched-power swap is +1 to spell attacks.
     id: 'eye-of-the-mind',
     tier: 1,
-    name: 'Eye of the Mind',
-    description: '+1 to all spell attack rolls for the rest of the delve.',
-    flavor: 'A breath. A glyph held steady in the mind. The Weft threads tauter for it.',
+    name: "Mind's Eye",
+    description: '+1 to hit with spells for the rest of the run.',
+    flavor: 'You draw a glyph in your head and hold it still all night.',
   },
   {
     id: 'stillness-of-the-mind',
     tier: 1,
-    name: 'Stillness of the Mind',
-    description: '+1 to Wisdom saving throws for the rest of the delve.',
-    flavor: 'A name you keep in the centre of yourself. The dark cannot move it.',
+    name: 'Quiet Mind',
+    description: '+1 to Wisdom saves for the rest of the run.',
+    flavor: "There's a name you think of when the dark gets loud.",
   },
 
   // Tier 2 — Ch2 → Ch3 seam.
   {
     id: 'steel-of-the-brave',
     tier: 2,
-    name: 'Steel of the Brave',
-    description: '+1 Armour Class for the rest of the delve.',
-    flavor: 'The shield learns where to be a beat before the blow.',
+    name: 'Steady Shield',
+    description: '+1 AC for the rest of the run.',
+    flavor: "You practice against your own shadow by the fire. It's good.",
   },
   {
     id: 'surge-of-the-storm',
     tier: 2,
-    name: 'Surge of the Storm',
-    description: '+1 to spell save DC for the rest of the delve.',
-    flavor: 'The Weft bends a fraction closer to the hand that called.',
+    name: 'Storm Surge',
+    description:
+      '+1 to your spell save DC for the rest of the run: your spells are harder to resist.',
+    flavor: "Your hair stands up. There isn't a cloud in the sky.",
   },
   {
     id: 'might-of-the-mountain',
     tier: 2,
-    name: 'Might of the Mountain',
-    description: '+1 damage on every weapon hit for the rest of the delve.',
-    flavor: 'The blow falls a hairsbreadth deeper. The mountain remembers.',
+    name: "Mountain's Might",
+    description: '+1 damage on every weapon hit for the rest of the run.',
+    flavor: 'You spent the evening splitting logs. With one hand.',
   },
   {
     id: 'patience-of-ilmater',
     tier: 2,
-    name: 'Patience of Atlas',
-    description: '+1 stabilise charge — one more time the red knot holds when you fall.',
-    flavor: 'A red-knotted bandage, blessed in the basin. Carry it under the breastplate.',
+    name: "Atlas's Bandage",
+    description: 'One more time this run, a killing blow leaves you at 1 HP.',
+    flavor: 'A bandage with a red knot, blessed in a bowl of rainwater.',
   },
 
   // Tier 3 — Ch3 → Ch4 seam. The Deepdark and the final boss.
   {
     id: 'mantle-of-the-slain',
     tier: 3,
-    name: 'Mantle of the Slain',
-    description: '+1 maximum HP per character level. Current HP rises with it.',
-    flavor: 'The names of the dead you carry stiffen into a quiet armour.',
+    name: 'Mantle of Names',
+    description: '+1 max HP for each level you have now. You get those HP now, too.',
+    flavor: 'You say the names of the dead you carry. It takes a while.',
   },
   {
     id: 'blade-of-the-vow',
     tier: 3,
-    name: 'Blade of the Vow',
-    description: 'Re-roll your lowest weapon damage die up to three times per combat. Keep the better roll each time.',
-    flavor: 'A vow muttered to long-dead saints. The blade does not forget.',
+    name: 'Blade Vow',
+    description:
+      'Up to 3 times per fight, reroll your lowest weapon die and keep the better result.',
+    flavor: 'You whisper a promise to your blade. Good thing nobody can hear you.',
   },
   {
     // Caster-side parallel. A casting hand rarely rolls weapon damage, so
@@ -96,16 +98,17 @@ const ALL_BOONS: CampBoon[] = [
     // +1 spell damage on every spell that deals damage.
     id: 'vow-of-the-tome',
     tier: 3,
-    name: 'Vow of the Tome',
-    description: '+1 damage on every spell that deals damage, for the rest of the delve.',
-    flavor: 'A vow muttered into the spine of an open book. The Weft reads back.',
+    name: 'Tome Vow',
+    description: '+1 damage on every damaging spell for the rest of the run.',
+    flavor: 'You whisper a promise into an open book. The page turns by itself.',
   },
   {
     id: 'eyes-of-the-lich',
     tier: 3,
-    name: 'Eyes of the Lich',
-    description: '+1 to all weapon attack rolls and crits land on 19-20 for the rest of the delve.',
-    flavor: 'A glance behind eyes that have long ceased to blink. You see where the living are weak.',
+    name: "Lich's Eyes",
+    description:
+      '+1 to hit with weapons for the rest of the run, and your crits start one number earlier: 19-20 instead of only 20.',
+    flavor: 'For a moment you see as the dead do. The living are full of holes.',
   },
   {
     // Caster-side parallel to Eyes of the Lich. Weapon attack bonus / physical
@@ -113,9 +116,10 @@ const ALL_BOONS: CampBoon[] = [
     // bonus + widen spell-attack crit range.
     id: 'gaze-of-the-lich',
     tier: 3,
-    name: 'Gaze of the Lich',
-    description: '+1 to all spell attack rolls and crits on spell attacks land on 19–20 for the rest of the delve.',
-    flavor: 'A borrowed blink, cold and lidless. Through those eyes the gaps in the mortal weave are obvious.',
+    name: "Lich's Gaze",
+    description:
+      '+1 to hit with spells for the rest of the run, and your spell crits start one number earlier: 19-20 instead of only 20.',
+    flavor: "You haven't blinked in an hour. It's starting to help.",
   },
 ];
 

@@ -59,9 +59,9 @@ describe('LevelUpScreen — school chooser bottom lines', () => {
     expect(screen.getByText('Tank')).toBeInTheDocument();
     // One lever per school, numbers intact through the highlighter.
     expect(screen.getByText(/Crits land on/)).toBeInTheDocument();
-    expect(screen.getByText(/followed by an off-hand swing/)).toBeInTheDocument();
+    expect(screen.getByText(/adds one strike each time you Attack/)).toBeInTheDocument();
     // (the leading "3" sits in its own highlight span, so match the plain tail)
-    expect(screen.getByText(/\+ level temporary HP/)).toBeInTheDocument();
+    expect(screen.getByText(/\+ your level in temporary HP/)).toBeInTheDocument();
     // All schools share the martial lean — no contrast header.
     expect(screen.queryByText(/fights with weapons, the other with spells/)).not.toBeInTheDocument();
   });
@@ -73,7 +73,7 @@ describe('LevelUpScreen — school chooser bottom lines', () => {
     expect(screen.getByText('Caster')).toBeInTheDocument();
     expect(screen.getByText('Striker')).toBeInTheDocument();
     expect(screen.getByText(/Cutting Words: spend an Inspiration die/)).toBeInTheDocument();
-    expect(screen.getByText(/attack twice per Attack action/)).toBeInTheDocument();
+    expect(screen.getByText(/strike twice each time you Attack/)).toBeInTheDocument();
     expect(screen.getByText(/fights with weapons, the other with spells/)).toBeInTheDocument();
   });
 
