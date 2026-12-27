@@ -23,7 +23,7 @@ import { getItem } from '../../content/items';
 import { stunningStrikeKiCost, monkKitActive, ELEMENTAL_BURST_KI_COST } from '../../engine/combat/monk';
 import { bardActiveSongs, bardInspirationLeft, bardKnownSongs } from '../../engine/combat/bard';
 import { isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from '../../engine/combat/paladin';
-import { slotsAt, canCastSpell } from '../../engine/combat/spells';
+import { canCastSpell } from '../../engine/combat/spells';
 import { useT } from '../../i18n/useT';
 
 type Cost = 'action' | 'bonus' | 'free';
@@ -360,11 +360,7 @@ export function ActionBar({
   // The Paladin is a half-caster — surface the spell menu for it too (the engine
   // already drives its CHA-based casting through the shared slot ladder).
   const isCasterClass = isFullCasterClass || isPal;
-  const totalSlots =
-    slotsAt(character, 1) +
-    slotsAt(character, 2) +
-    slotsAt(character, 3) +
-    (isPal ? slotsAt(character, 4) + slotsAt(character, 5) : 0);
+  const totalSlots = Object.values(character.resources.spellSlots ?? {}).reduce((sum, n) => sum + n, 0);
   // Button stays open as long as at least one known spell (action, bonus, or
   // reaction) can be cast right now — SpellPicker greys out individual entries.
   // The Druid's Entangling Roots is one of those spells (a bonus-action cast),

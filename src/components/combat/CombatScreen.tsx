@@ -177,6 +177,7 @@ export function CombatScreen({
   const frameRef = useRef<HTMLDivElement>(null);
   const [{ field, scale: bfScale }, setStage] = useState(() => stageSize(0));
   useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
     const el = frameRef.current;
     if (!el) return;
     const measure = () => setStage(stageSize(el.clientWidth));
@@ -755,7 +756,7 @@ export function CombatScreen({
         : null;
 
   return (
-    <div className="combat-screen animate-room-enter">
+    <div className="combat-screen animate-room-enter" data-title={roomTitle}>
       {screenFlash && (
         <div
           className="fixed inset-0 pointer-events-none z-30 animate-screen-flash"
@@ -846,7 +847,7 @@ export function CombatScreen({
         </div>
       </div>
 
-      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1000) }}>
+      <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1240) }}>
         <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={handleToggleShieldAutoFire} />
         <fieldset className="combat-actions" disabled={rolling || isResolved}>
           <ActionBar
