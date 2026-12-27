@@ -1923,6 +1923,9 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
   .hub-go { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px 12px 12px; background: #160f0c; box-shadow: 0 -2px 0 #000, 0 -4px 0 var(--color-border-warm); }
   .hub-go > .btn-chunky { flex: 1; }
   .tab { height: 38px; font-size: 16px; padding: 0 9px 0 5px; }
+  [role='dialog'] .tab { padding: 0 9px; }
+  [role='dialog'] .tab .icon { display: none; }
+  .set-row > span:first-child { flex-basis: 84px; }
   .abilities { grid-template-columns: repeat(3, 1fr); }
 }
 
