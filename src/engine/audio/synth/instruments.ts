@@ -223,7 +223,6 @@ function box(big: Array<[number, number, number]>, seed: string, cutoff: number)
 const celloBox = box([[105, 3, 3], [195, 4, 3], [370, 3, 3], [620, 2, 3], [1000, -4, 2], [2200, 1.5, 2]], 'cello', 2100);
 const violinBox = box([[280, 4, 4], [470, 4, 4], [560, 3, 4], [820, -3, 3], [1150, 1, 2], [2300, 2, 1.6]], 'violin', 3000);
 const sectionBox = box([[120, 2, 2], [240, 3, 3], [480, 3, 2.5], [900, -2, 2], [2000, 1, 1.5]], 'section', 2000);
-const shortBox = box([[120, 3, 2], [240, 4, 3], [480, 3, 2.5], [900, -1, 2], [2100, 3, 1.5]], 'short', 2700);
 
 /** A vowel: the throat's resonances over a soft glottal slope. */
 function vowel(formants: Array<[number, number, number]>, slope: number): (f: number, k: number) => number {
@@ -467,48 +466,6 @@ export const INSTRUMENTS = {
     tone: { cutoff: 6500, octaves: 1.8 },
     render: (m, rng) =>
       sustained(m, rng, { sr: 28000, players: 7, detune: 8, width: 0.85, vib: { hz: 5.5, cents: 4, onset: 0.2 }, drift: 5, lead: 0.4, loop: 2.6, level: sectionBox, size: 0.05, breath: { db: -28, lo: 1500, hi: 8000 }, trem: 6.2 }),
-  },
-  /** Short bows: the engine of a fight. */
-  spic: {
-    step: 3,
-    lo: 28,
-    hi: 86,
-    takes: 3,
-    attack: 0,
-    release: 0.07,
-    tone: { cutoff: 8000, octaves: 1.8 },
-    render: (m, rng) => {
-      const sr = 26000;
-      const f = hz(m);
-      const n = Math.floor(0.55 * sr);
-      const count = Math.min(40, Math.floor((sr * 0.42) / f));
-      const left = new Float32Array(n);
-      const right = new Float32Array(n);
-      const hold = 0.075 + 0.05 * 2 ** (-(m - 48) / 24);
-      const table = cycle(Array.from({ length: count }, (_, k) => shortBox(f * (k + 1), k + 1)), Array.from({ length: count }, () => (rng() - 0.5) * 1.4));
-      for (let p = 0; p < 6; p++) {
-        const pan = (((p / 5) * 1.5 + 0.25) * Math.PI) / 4;
-        const step = (f * cents(spread(rng) * 9) * TABLE) / sr;
-        const late = Math.floor((0.002 + rng() * 0.012) * sr);
-        let phase = rng() * TABLE;
-        for (let i = late; i < n; i++) {
-          const t = (i - late) / sr;
-          const env = Math.min(1, t / 0.014) * Math.exp(-Math.max(0, t - 0.03) / hold);
-          phase += step;
-          while (phase >= TABLE) phase -= TABLE;
-          const j = phase | 0;
-          const y = (table[j] + (table[j + 1] - table[j]) * (phase - j)) * env;
-          left[i] += y * Math.cos(pan);
-          right[i] += y * Math.sin(pan);
-        }
-      }
-      const ref = heardLevel([left, right], sr);
-      burst(left, sr, rng, ref * 0.32, 1500, 0.7, 0.012, 0.004);
-      burst(right, sr, rng, ref * 0.32, 1700, 0.7, 0.012, 0.004);
-      for (const ch of [left, right]) fadeEdges(ch, sr, 0.001, 0.15);
-      scale([left, right], (ZONE_LEVEL * 1.25) / Math.max(1e-6, heardLevel([left, right], sr)));
-      return { channels: [left, right], sampleRate: sr };
-    },
   },
   cello: {
     step: 3,
