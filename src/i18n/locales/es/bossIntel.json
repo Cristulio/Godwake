@@ -38,49 +38,49 @@
     "roomTitle": "Un aviso en el borde",
     "roomFlavor": "Alguien que llegó hasta aquí grabó un aviso en la rueda: \"Primero te paraliza. Después pone una mota en el suelo. ROMPE LA MOTA.\"",
     "weakSpotResolution": "Pasa todo su primer turno estirando la mano hacia ti. Ese turno es tuyo.",
-    "battlePlanResolution": "Toma impulso durante un turno y después intenta paralizarte: salvación de Sabiduría CD 18, o pierdes hasta 2 turnos. Luego deja en el suelo una mota testigo, y mientras la mota viva, el deshecho recibe un quinto del daño. Pega dos veces por turno, y 2 más fuerte con menos de la mitad de los PG.",
+    "battlePlanResolution": "Toma impulso durante un turno y después intenta paralizarte: salvación de Sabiduría CD 18, o pierdes hasta 2 turnos. Además duele, la mitad si la superas. Luego deja en el suelo una mota testigo, y mientras la mota viva, el deshecho recibe un quinto del daño. Pega dos veces por turno, y 2 más fuerte con menos de la mitad de los PG.",
     "walkPastResolution": "Pasas por encima del aviso. Si lo vences sin ayuda, soltará un 10% más de oro."
   },
   "drowned-custodian": {
     "roomTitle": "La nota de un bibliotecario",
     "roomFlavor": "Un bibliotecario dejó esta nota antes de que el agua llegara al estante: \"Va a leer tu nombre y no podrás moverte. Cuando el agua se retire, agárrate de algo. Si lo hieres, bebe.\"",
     "weakSpotResolution": "Siempre empieza por buscar tu nombre en su libro. Es un libro muy largo.",
-    "battlePlanResolution": "Oír tu nombre te paraliza: salvación de Sabiduría CD 19, o pierdes hasta 2 turnos. Desde la ronda 2 llama acólitos ahogados, de a uno. Cuando el agua se retira, en su turno siguiente cae una ola que te inmoviliza (salvación de Fuerza CD 17). Con menos de la mitad de los PG se cura y pega 2 más fuerte.",
+    "battlePlanResolution": "Oír tu nombre te paraliza: salvación de Sabiduría CD 19, o pierdes hasta 2 turnos. Desde la ronda 2 llama acólitos ahogados, de a uno. Cuando el agua se retira, en su turno siguiente cae una ola: daño de frío, y te inmoviliza (salvación de Fuerza CD 17 para recibir la mitad y soltarte). Con menos de la mitad de los PG se cura y pega 2 más fuerte.",
     "walkPastResolution": "Dejas la nota en su estante. Si lo vences sin ayuda, soltará un 10% más de oro."
   },
   "ashen-marshal": {
     "roomTitle": "El mapa del mariscal",
     "roomFlavor": "Un oficial escribió en este mapa antes de quemarse: \"Cuando grite '¡Alto!', te vas a parar. Cuando levante el cuerno te queda un turno. Y siempre guarda dos hombres de reserva.\"",
     "weakSpotResolution": "Empieza todas las batallas gritando una orden. La espada viene después. Piensas llegar antes que la espada.",
-    "battlePlanResolution": "Actúa dos veces por turno. \"¡Alto!\" te paraliza: salvación de Sabiduría CD 19, o pierdes hasta 2 turnos. Un turno después de levantar el cuerno, te asusta (salvación de Sabiduría CD 18). Con menos de la mitad de los PG llama a dos legionarios, su marca te debilita (salvación de Constitución CD 18), pega 2 más fuerte y pierde 2 de CA.",
+    "battlePlanResolution": "Actúa dos veces por turno. \"¡Alto!\" te paraliza: salvación de Sabiduría CD 18, o pierdes hasta 2 turnos. Un turno después de levantar el cuerno, el estruendo te hace daño y te asusta (salvación de Sabiduría CD 18 para recibir la mitad y no tener miedo). Con menos de la mitad de los PG llama a dos legionarios, su marca te debilita (salvación de Constitución CD 18), pega 2 más fuerte y pierde 2 de CA.",
     "walkPastResolution": "Dejas el mapa clavado en la mesa. Si lo vences sin ayuda, soltará un 10% más de oro."
   },
   "the-hollow-pretender": {
     "roomTitle": "Los retratos tachados",
     "roomFlavor": "Tacharon todos los retratos de esta sala. Entre ellos, alguien escribió en la pared: \"No le mires la cara verdadera. Después mata a tu reflejo. Se esconde detrás.\"",
     "weakSpotResolution": "Siempre empieza por levantarse la máscara, porque quiere que mires. Piensas tener las manos ocupadas.",
-    "battlePlanResolution": "Actúa dos veces por turno. Su cara verdadera te paraliza: salvación de Sabiduría CD 20, o pierdes hasta 2 turnos. Después llama a un doble de espejo, y mientras el doble siga en pie, él recibe un 40% del daño. Un turno después de agarrarse el borde de la máscara, te asusta (salvación de Sabiduría CD 17). Con menos de la mitad de los PG pega 2 más fuerte y llama a otro doble.",
+    "battlePlanResolution": "Actúa dos veces por turno. Su cara verdadera te paraliza: salvación de Sabiduría CD 20, o pierdes hasta 2 turnos. Después llama a un doble de espejo, y mientras el doble siga en pie, él recibe un 40% del daño. Un turno después de agarrarse el borde de la máscara, lo que ves te hace daño y te asusta (salvación de Sabiduría CD 17 para recibir la mitad y no tener miedo). Con menos de la mitad de los PG pega 2 más fuerte y llama a otro doble.",
     "walkPastResolution": "Dejas la pared sin leer. Si lo vences sin ayuda, soltará un 10% más de oro."
   },
   "nizidramaniiyt": {
     "roomTitle": "La pizarra del druida",
     "roomFlavor": "Un druida dejó notas sobre el dragón antes de morir. Primero toma aire, luego veneno, alas y dientes. Malherido pega más fuerte, pero baja la guardia.",
     "weakSpotResolution": "El dragón pasa un turno entero llenándose los pulmones antes de soltar el veneno. Ese turno es tuyo.",
-    "battlePlanResolution": "Te aprendes la pizarra de memoria. Actúa dos veces por turno: veneno para arruinarte la puntería, alas para quitarte fuerza y después dientes. Con menos de media vida pega más fuerte y se cubre peor.",
+    "battlePlanResolution": "Te aprendes la pizarra de memoria. Actúa dos veces por turno: un aliento de veneno que duele y te arruina la puntería (salvación de Constitución para recibir la mitad y seguir apuntando bien), alas para quitarte fuerza y después dientes. Con menos de media vida pega más fuerte y se cubre peor.",
     "walkPastResolution": "Dejas la pizarra colgada en su clavo. Si vences al dragón sin leerla, te llevas un 10% más de oro."
   },
   "irenicus": {
     "roomTitle": "Rayado en la pared",
     "roomFlavor": "Alguien llegó hasta aquí antes que tú y dejó un aviso: \"Cuando empiece a hablar, no te quedes ahí. Pasada la mitad, ya no es él.\"",
     "weakSpotResolution": "Siempre abre con la misma palabra, la que te paraliza, y tarda un turno entero en decirla. Vas a actuar antes de que termine.",
-    "battlePlanResolution": "Gasta su primer turno en una palabra que paraliza (salvación de Sabiduría). Después debilita tus golpes (salvación de Constitución) y pega de a dos. Con menos de la mitad de los PG se vuelve el Verdugo: tres acciones por turno, golpes que lo curan y 2 menos de CA.",
+    "battlePlanResolution": "Gasta su primer turno en una palabra que duele y paraliza (salvación de Sabiduría para recibir la mitad y seguir en movimiento). Después debilita tus golpes (salvación de Constitución) y pega de a dos. Con menos de la mitad de los PG se vuelve el Verdugo: tres acciones por turno, golpes que lo curan y 2 menos de CA.",
     "walkPastResolution": "Pasas sin leerlo. Si lo vences sin ayuda, soltará un 10% más de oro."
   },
   "yaga-shura": {
     "roomTitle": "El corazón del gigante",
     "roomFlavor": "Los capitanes del asedio dejaron sus mapas en esta tienda. Uno es un dibujo de Hargan-Vor con un hueco en el pecho y una flecha hacia afuera.",
     "weakSpotResolution": "Nunca se cubre, porque cree que nada puede herirlo. Te va a dejar acercarte antes de mover un dedo.",
-    "battlePlanResolution": "Su corazón flota a su lado como una brasa roja. Mientras arda, él recibe una décima parte del daño: apágala primero. Tarda un turno entero en levantar un pedazo de muralla y lo tira en el siguiente. Con menos de la mitad de los PG pega 2 más fuerte y pierde 2 de CA. El fuego no le hace nada.",
+    "battlePlanResolution": "Su corazón flota a su lado como una brasa roja. Mientras arda, él recibe una décima parte del daño: apágala primero. Tarda un turno entero en levantar un pedazo de muralla y lo tira en el siguiente. Con menos de la mitad de los PG pega 2 más fuerte y pierde 2 de CA. El fuego le hace solo la mitad.",
     "walkPastResolution": "Dejas la tienda como estaba. Si lo vences sin ayuda, soltará un 10% más de oro."
   },
   "abazigal": {

@@ -358,6 +358,7 @@
     "intimidate": "{name} terrifies {target}. Its attacks have disadvantage.",
     "fearLifts": "{name} gets over the fear.",
     "blessingRecover": "A blessing heals {name} for {amount} HP.",
+    "coalsRecover": "{name} warms up by the coals: +{amount} HP.",
     "girdNote": " (+{n} temporary HP)",
     "readyBuff": "{name} came prepared: {label}{gird}.",
     "openingVolley": "{name} shoots first, before anyone gets close.",
@@ -443,6 +444,7 @@
     "ward": "Gives itself or an ally temporary HP.",
     "windupImminent": "{action} lands on its next turn. Kill it, stun it or get your guard up.",
     "windupCharging": "Charging {action}. It lands next turn.",
+    "windupDamage": "{dmg} damage.",
     "unknown": "?",
     "effect": {
       "poisoned": "poisoned (your attacks have disadvantage)",

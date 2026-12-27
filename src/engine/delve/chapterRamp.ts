@@ -54,6 +54,7 @@ const TOB_FIRST_CHAPTER = 13;
  * deliberately the steepest step in the game: the Throne is the cliff.
  */
 const TOB_KICKER_PER_CHAPTER = 1.18;
+const TOB_DAMAGE_KICKER = 1.39;
 /**
  * Safety clamp so a stray/legacy chapter index can't produce a degenerate fight.
  * At the provisional constants the deepest chapter (Ch14) lands well inside this
@@ -78,9 +79,8 @@ export function chapterRamp(chapter: number): ChapterRamp {
   let dmg = DAMAGE_GROWTH_PER_CHAPTER ** steps;
   if (chapter >= TOB_FIRST_CHAPTER) {
     const tobSteps = chapter - (TOB_FIRST_CHAPTER - 1); // Ch13 → 1, Ch14 → 2
-    const kicker = TOB_KICKER_PER_CHAPTER ** tobSteps;
-    hp *= kicker;
-    dmg *= kicker;
+    hp *= TOB_KICKER_PER_CHAPTER ** tobSteps;
+    dmg *= TOB_DAMAGE_KICKER;
   }
   return {
     hpMult: Math.min(MAX_HP_MULT, Math.max(1, hp)),

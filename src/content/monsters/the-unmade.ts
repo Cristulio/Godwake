@@ -16,6 +16,8 @@ export const THE_UNMADE: Monster = MonsterSchema.parse({
     {
       kind: 'paralyze',
       name: 'Unmaking',
+      damage: '4d10+10',
+      damageType: 'force',
       saveDC: 18,
       saveAbility: 'wis',
       durationRounds: 2,

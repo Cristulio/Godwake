@@ -192,7 +192,8 @@
     },
     "attack": "{bonus} to hit, {damage} {type} damage",
     "debuff": "Leaves you {condition} for up to {n} rounds ({save})",
-    "multi": "Attacks {n} times in one turn"
+    "multi": "Attacks {n} times in one turn",
+    "saveDamage": "{damage} {type} damage, half if you pass."
   },
   "spoils": {
     "victory": "Victory",

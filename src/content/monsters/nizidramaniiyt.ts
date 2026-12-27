@@ -19,6 +19,8 @@ export const NIZIDRAMANIIYT: Monster = MonsterSchema.parse({
       kind: 'debuff',
       name: 'Poison Breath',
       condition: 'poisoned',
+      damage: '8d8+12',
+      damageType: 'poison',
       saveDC: 20,
       saveAbility: 'con',
       durationRounds: 2,

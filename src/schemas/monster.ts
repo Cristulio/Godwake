@@ -39,9 +39,16 @@ const MonsterAttackSchema = z.object({
   telegraph: TelegraphSchema.optional(),
 });
 
+/** Some holds and debuffs also hurt: in full on a failed save, half on a passed one. */
+const saveDamage = {
+  damage: DiceExpressionStringSchema.optional(),
+  damageType: DamageTypeSchema.optional(),
+};
+
 const MonsterParalyzeSchema = z.object({
   kind: z.literal('paralyze'),
   name: z.string(),
+  ...saveDamage,
   saveDC: z.number().int().positive(),
   saveAbility: AbilitySchema,
   /** Max rounds the condition persists if no save succeeds. */
@@ -70,6 +77,7 @@ const MonsterDebuffSchema = z.object({
   kind: z.literal('debuff'),
   name: z.string(),
   condition: DebuffConditionSchema,
+  ...saveDamage,
   saveDC: z.number().int().positive(),
   saveAbility: AbilitySchema,
   /** Rounds the condition lasts on a failed save. */

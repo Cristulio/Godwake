@@ -32,8 +32,8 @@ export const MASK_CHAMBERLAIN: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Staff of Office',
-      attackBonus: 11,
-      damage: '2d10+7',
+      attackBonus: 13,
+      damage: '2d12+8',
       damageType: 'bludgeoning',
       reach: 10,
     },

@@ -22,6 +22,10 @@ export function MonsterEntry({ monster }: { monster: Monster }) {
 
   function describe(a: MonsterAction): { icon: string; text: string } {
     const save = 'saveDC' in a ? t('screens.monsterDetail.save', { ability: t(`ui.level.ability.${a.saveAbility}`), dc: a.saveDC }) : '';
+    const hurts = (text: string) =>
+      (a.kind === 'paralyze' || a.kind === 'debuff') && a.damage && a.damageType
+        ? `${text}. ${t('screens.monsterDetail.saveDamage', { damage: a.damage, type: localizedDamageType(a.damageType) })}`
+        : text;
     switch (a.kind) {
       case 'attack':
         return {
@@ -29,9 +33,9 @@ export function MonsterEntry({ monster }: { monster: Monster }) {
           text: t('screens.monsterDetail.attack', { bonus: formatModifier(a.attackBonus), damage: a.damage, type: localizedDamageType(a.damageType) }),
         };
       case 'paralyze':
-        return { icon: 'paralyze', text: t('screens.monsterDetail.paralyze', { save, n: a.durationRounds }) };
+        return { icon: 'paralyze', text: hurts(t('screens.monsterDetail.paralyze', { save, n: a.durationRounds })) };
       case 'debuff':
-        return { icon: 'debuff', text: t('screens.monsterDetail.debuff', { save, n: a.durationRounds, condition: t(`combat.cond.name.${a.condition}`) }) };
+        return { icon: 'debuff', text: hurts(t('screens.monsterDetail.debuff', { save, n: a.durationRounds, condition: t(`combat.cond.name.${a.condition}`) })) };
       case 'summon': {
         const def = getMonster(a.summonDefId);
         return { icon: 'summon', text: t('screens.monsterDetail.summons', { n: a.count ?? 1, name: tc('monsters', def.id, 'name', def.name) }) };

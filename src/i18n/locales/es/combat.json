@@ -358,6 +358,7 @@
     "intimidate": "{name} aterra a {target}. Sus ataques tienen desventaja.",
     "fearLifts": "A {name} se le pasa el miedo.",
     "blessingRecover": "Una bendición le cura {amount} PG a {name}.",
+    "coalsRecover": "{name} se calienta con las brasas: +{amount} PG.",
     "girdNote": " (+{n} PG temporales)",
     "readyBuff": "{name} venía con algo preparado: {label}{gird}.",
     "openingVolley": "{name} dispara primero, antes de que nadie se acerque.",
@@ -443,6 +444,7 @@
     "ward": "Se da PG temporales o se los da a un aliado.",
     "windupImminent": "{action} cae en su próximo turno. Mátalo, atúrdelo o ponte en guardia.",
     "windupCharging": "Está cargando {action}. Cae el próximo turno.",
+    "windupDamage": "{dmg} de daño.",
     "unknown": "?",
     "effect": {
       "poisoned": "con veneno (tus ataques tienen desventaja)",

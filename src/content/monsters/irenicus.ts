@@ -17,6 +17,8 @@ export const IRENICUS: Monster = MonsterSchema.parse({
     {
       kind: 'paralyze',
       name: 'Binding Word',
+      damage: '6d10+12',
+      damageType: 'force',
       saveDC: 22,
       saveAbility: 'wis',
       durationRounds: 2,

@@ -21,8 +21,8 @@ export const EMBER_CONSCRIPT: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Burning Sword',
-      attackBonus: 8,
-      damage: '1d10+5',
+      attackBonus: 10,
+      damage: '2d8+5',
       damageType: 'fire',
       reach: 5,
     },

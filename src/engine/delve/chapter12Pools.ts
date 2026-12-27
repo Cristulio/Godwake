@@ -365,7 +365,7 @@ export const CHAPTER12_BOSS_INTEL = {
   weakSpotResolution:
     "He never guards himself, because he thinks nothing can hurt him. He'll let you get close before he lifts a finger.",
   battlePlanResolution:
-    'His heart floats beside him as a red ember. While it burns he takes a tenth of the damage, so put it out first. He needs a whole turn to lift a block of wall, and throws it on the next. Below half health he hits for 2 more and loses 2 AC. Fire does nothing to him.',
+    'His heart floats beside him as a red ember. While it burns he takes a tenth of the damage, so put it out first. He needs a whole turn to lift a block of wall, and throws it on the next. Below half health he hits for 2 more and loses 2 AC. Fire only does half to him.',
   walkPastResolution:
     "You leave the tent as it was. Beat him with no help and he'll drop 10% more gold.",
   coinCost: 5 * 144 + 20 * 12,

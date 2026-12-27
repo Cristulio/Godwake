@@ -24,8 +24,8 @@ export const MASQUERADE_WARDEN: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: "Master's Staff",
-      attackBonus: 9,
-      damage: '2d8+6',
+      attackBonus: 12,
+      damage: '2d12+7',
       damageType: 'psychic',
       reach: 10,
     },

@@ -336,7 +336,7 @@ export const CHAPTER10_BOSS_INTEL: Omit<BossIntelCard, 'chapter'> & { chapter: 1
   weakSpotResolution:
     'The dragon spends a whole turn filling its lungs before the poison comes. That turn is yours.',
   battlePlanResolution:
-    'You learn the slate by heart. It acts twice a turn: poison to spoil your aim, wings to sap your strength, then teeth. Below half health it hits harder and guards itself worse.',
+    'You learn the slate by heart. It acts twice a turn: a breath of poison that hurts and spoils your aim (Constitution save for half and a steady hand), wings to sap your strength, then teeth. Below half health it hits harder and guards itself worse.',
   walkPastResolution:
     "You leave the slate on its nail. Beat the dragon without reading it and you'll carry off 10% more gold.",
   coinCost: 5 * 10 * 10 + 20 * 10,

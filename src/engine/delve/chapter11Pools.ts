@@ -371,7 +371,7 @@ export const CHAPTER11_BOSS_INTEL: Omit<BossIntelCard, 'chapter'> & { chapter: 1
   weakSpotResolution:
     "He always opens with the same word, the one that paralyzes you, and he needs a whole turn to say it. You'll be ready before he finishes.",
   battlePlanResolution:
-    'He spends his first turn on a word that paralyzes (Wisdom save). Then he weakens your blows (Constitution save) and strikes twice at a time. Below half health he becomes the Slayer: three actions a turn, blows that heal him, and 2 less AC.',
+    'He spends his first turn on a word that hurts and paralyzes (Wisdom save for half and no paralysis). Then he weakens your blows (Constitution save) and strikes twice at a time. Below half health he becomes the Slayer: three actions a turn, blows that heal him, and 2 less AC.',
   walkPastResolution:
     "You walk past without reading it. Beat him with no help and he'll drop 10% more gold.",
   coinCost: 5 * 11 * 11 + 20 * 11,

@@ -192,7 +192,8 @@
     },
     "attack": "{bonus} al ataque, {damage} de daño {type}",
     "debuff": "Te deja {condition} hasta {n} rondas ({save})",
-    "multi": "Ataca {n} veces en un turno"
+    "multi": "Ataca {n} veces en un turno",
+    "saveDamage": "{damage} de daño {type}, la mitad si la superas."
   },
   "spoils": {
     "victory": "Victoria",

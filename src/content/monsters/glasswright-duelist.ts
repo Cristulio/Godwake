@@ -24,8 +24,8 @@ export const GLASSWRIGHT_DUELIST: Monster = MonsterSchema.parse({
     {
       kind: 'attack',
       name: 'Glass Rapier',
-      attackBonus: 10,
-      damage: '2d8+6',
+      attackBonus: 12,
+      damage: '2d10+8',
       damageType: 'piercing',
       reach: 5,
     },
