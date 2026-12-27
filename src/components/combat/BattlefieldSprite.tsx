@@ -654,10 +654,8 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
     );
   }
   if (prev.kind === 'monster' && next.kind === 'monster') {
-    // onSelect intentionally NOT compared — Battlefield re-creates an
-    // arrow each render (`() => onSelectTarget(c.id)`). Including it here
-    // would defeat the memo. The closure captures the monster id, which
-    // doesn't change for a given combatant.
+    // onSelect intentionally NOT compared: Battlefield re-creates it each
+    // render, and any of them reaches the newest handler through a ref.
     return (
       prev.selectable === next.selectable &&
       prev.marked === next.marked &&

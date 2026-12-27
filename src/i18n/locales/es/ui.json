@@ -11,8 +11,8 @@
   "title": {
     "tagline": "El alma recuerda. La carne olvida.",
     "continue": "Continuar",
-    "newGamePlus": "Nueva Partida+",
-    "newGame": "Nueva Partida",
+    "newGamePlus": "Nueva partida+",
+    "newGame": "Nueva partida",
     "saveSummary": "{name}, nivel {level}",
     "srdAttribution": "Includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, available under CC-BY-4.0",
     "confirmNewTitle": "¿Empezar de cero?",

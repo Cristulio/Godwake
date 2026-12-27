@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
 import { getMonster } from '../../content/monsters';
@@ -33,6 +34,12 @@ interface BattlefieldProps {
 }
 
 export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width, scale }: BattlefieldProps) {
+  // The sprites are memoized and keep an old click handler, one that would act
+  // with the hero, the fight and the choice of an earlier moment.
+  const pick = useRef(onSelectTarget);
+  useEffect(() => {
+    pick.current = onSelectTarget;
+  });
   const currentTurnId = state.turnOrder[state.currentTurnIndex];
   const monsterCombatants = state.combatants.filter((c) => c.kind === 'monster') as MonsterCombatant[];
   const slots = layoutMonsterSprites(monsterCombatants, width);
@@ -85,7 +92,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
             plate={plate}
             plateDrop={GROUND_Y - ground}
             selectable={selectingTarget}
-            onSelect={() => onSelectTarget(c.id)}
+            onSelect={() => pick.current(c.id)}
             attackPulse={monsterAttackPulseFor(c)}
             marked={state.huntersMarkTargetId === c.id}
             wardLabel={wardLabel(state, c.instance)}
