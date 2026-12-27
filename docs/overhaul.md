@@ -77,7 +77,7 @@ Feel
 28. **Weaknesses and resistances work.** Weak takes half again, resistant takes half, immune takes none, and the log says so. No class is fully blocked at any level.
 29. **Fight effects are drawn on the sprites' pixels.** A filter snaps them to the grid and turns soft edges into dither. A machine that can't keep up drops the filter by itself.
 30. **The d20 is a solid that turns.** Five tumbling frames, gold on a natural 20 or a crit, grey on a miss.
-31. **A crash never costs a save by accident.** The crash screen can copy the error and the save. Deleting asks first and leaves the copies alone.
+31. **A crash never costs a save by accident.** The crash screen can copy the error and the save. A run that breaks on every reload can be left behind, soul intact. Deleting asks first and leaves the copies alone.
 32. **The ascension screen lists everything a level changes.** Numbers, Grove prices, new elites, room twists and new loot.
 33. **The story fits on one page** (`docs/story.md`), and every line has to agree with it.
 34. **The wheel puts everyone back when you die.** Only you, Inara, Velnaris and Maevra remember.
@@ -87,3 +87,4 @@ Feel
 38. **Events belong to places.** Late chapters mostly draw their own.
 39. **A weapon's bonuses belong to that weapon.** Keen on one hand doesn't sharpen the other.
 40. **Gear is offered to classes that can use it.**
+41. **An ambush in an event is a fight of its chapter.** Same gold, XP, renown and drops, minus the gold the event already gave.
