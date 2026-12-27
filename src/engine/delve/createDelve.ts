@@ -1949,6 +1949,7 @@ export function createGodwakeDelve(
   return {
     dungeonName: 'Godwake',
     chapterId: 'godwake',
+    seed,
     chapterCount,
     rooms,
     currentRoomIdx: 0,

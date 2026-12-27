@@ -89,3 +89,4 @@ Feel
 40. **Gear is offered to classes that can use it.**
 41. **An ambush in an event is a fight of its chapter.** Same gold, XP, renown and drops, minus the gold the event already gave.
 42. **If an event is about somebody, they stand in the scene.** The words match what the figure looks like.
+43. **Merchants sell different goods each run.** Within a run, the same shop always shows the same shelf.

@@ -94,6 +94,8 @@ export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | '
 export interface DelveState {
   dungeonName: string;
   chapterId: string;
+  /** What this descent was drawn from. Room ids repeat every run, so merchants mix it in. Absent on older saves. */
+  seed?: number;
   rooms: RoomSpec[];
   currentRoomIdx: number;
   /**
