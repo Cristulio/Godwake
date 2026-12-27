@@ -1758,6 +1758,10 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 /* Story screen: the painting fills everything, words sit at its foot */
 .story { position: relative; height: 100dvh; overflow: hidden; }
 .story::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, transparent 46%, rgba(4, 2, 3, 0.86) 82%); }
+/* The people in these paintings stand low, so the words get a strip of their own. */
+.story-ending .scene { bottom: 26%; }
+.story-ending .scene-plate { top: calc((100cqh - var(--w) * 210 / 412) * 0.68); }
+.story-ending::after { background: linear-gradient(to bottom, transparent 60%, #07050a 74%); }
 .story-words { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 5vh; width: min(860px, 92vw); text-align: center; }
 .story-text { font-family: var(--font-narrative); font-size: clamp(21px, 1.9vw, 28px); line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 14px #000, 0 0 30px #000; }
 .scene-enter { animation: scene-enter 900ms ease-out both; }
