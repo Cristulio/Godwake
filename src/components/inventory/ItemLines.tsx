@@ -26,7 +26,17 @@ export function ItemLines({ itemRef, character }: { itemRef: ItemRef; character?
       dim: dimReason(piece.effects, character, itemRef),
     });
   }
-  const enhancement = enhancementLine(base, rolled?.enhancement ?? 0, character?.classId);
+  // Plain AC from the +N and from an affix is one number to the player.
+  const plainAc = new Map(
+    base.kind === 'armor' && rolled?.enhancement
+      ? rolled.affixes.flatMap((id) => {
+          const { acBonus, ...rest } = getAffix(id).modifiers;
+          return acBonus && Object.keys(rest).length === 0 ? [[id, acBonus] as const] : [];
+        })
+      : [],
+  );
+  const plus = (rolled?.enhancement ?? 0) + [...plainAc.values()].reduce((a, b) => a + b, 0);
+  const enhancement = enhancementLine(base, plus, character?.classId);
   if (enhancement) lines.push({ text: enhancement });
   if (base.kind === 'weapon' && character && base.affinity === character.classId) {
     const name = tc('classes', character.classId, 'name', getClass(character.classId).name);
@@ -34,6 +44,7 @@ export function ItemLines({ itemRef, character }: { itemRef: ItemRef; character?
   }
   const scale = affixScaleForRef(itemRef);
   for (const id of rolled?.affixes ?? []) {
+    if (enhancement && plainAc.has(id)) continue;
     lines.push({
       text: localizedAffixEffect(id, scale),
       dim: dimReason(getAffix(id).modifiers, character, itemRef),
