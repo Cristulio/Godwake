@@ -12,13 +12,13 @@ import {
   type CharacterCreationInput,
 } from '../engine/character/defaultCharacter';
 import { type ClassId } from '../schemas/ids';
-import { getClass } from '../content/classes';
+import { getClass, listClasses } from '../content/classes';
 import type { RelicSlot } from '../content/legendaries';
 import type { ItemRef } from '../schemas/item';
 import { type UnlockedUpgrades } from '../engine/character/upgrades';
 import { type EquipSlot } from '../engine/character/equip';
 import { useCharacterStore } from './characterStore';
-import { useDelveStore, type LootSummary } from './delveStore';
+import { NOTHING_CARRIED, useDelveStore, type LootSummary } from './delveStore';
 import { useCombatStore } from './combatStore';
 import { useMetaStore, type UpgradePurchaseError } from './metaStore';
 import { useScreenStore, type Screen } from './screenStore';
@@ -424,6 +424,19 @@ function isValidCombat(c: CombatState | null | undefined): c is CombatState {
   );
 }
 
+/** Structural guard: a snapshot whose hero, if it has one, can be rebuilt. */
+function isLoadableState(state: unknown): boolean {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
+  const { character } = state as { character?: Partial<Character> | null };
+  if (character == null) return true;
+  return (
+    typeof character === 'object' &&
+    listClasses().some((c) => c.id === character.classId) &&
+    typeof character.hp?.max === 'number' &&
+    typeof character.baseAbilityScores === 'object'
+  );
+}
+
 /** Apply a (post-migration) snapshot to the focused stores. */
 function scatterSnapshot(s: PersistedSnapshot) {
   // Settings/audio stores have their own persistence and are not touched by
@@ -547,7 +560,8 @@ function scatterSnapshot(s: PersistedSnapshot) {
     }
     restoredDelve = delve;
     restoredCombat = combat;
-    restoredLastLoot = s.lastLoot && typeof s.lastLoot === 'object' ? s.lastLoot : null;
+    restoredLastLoot =
+      restoredScreen === 'spoils' && s.lastLoot && typeof s.lastLoot === 'object' ? s.lastLoot : null;
     restoredShopKeys =
       s.purchasedShopKeys &&
       typeof s.purchasedShopKeys === 'object' &&
@@ -568,6 +582,7 @@ function scatterSnapshot(s: PersistedSnapshot) {
     quirksTutorialSeen: !!s.quirksTutorialSeen,
     newGamePlusFlow: false,
     taunt: null,
+    tauntQueue: [],
     tutorialQueue: [],
     hubUnlockQueue: [],
     pendingDescent: false,
@@ -578,7 +593,10 @@ function scatterSnapshot(s: PersistedSnapshot) {
     delve: restoredDelve,
     lastLoot: restoredLastLoot,
     purchasedShopKeys: restoredShopKeys,
-    pendingSpoilsRoom: null,
+    pendingSpoilsRoom:
+      restoredScreen === 'spoils' && restoredDelve
+        ? restoredDelve.rooms[restoredDelve.currentRoomIdx]
+        : null,
   });
   useCombatStore.setState({ combat: restoredCombat });
   // Resume the exact dice cursor when present (no replay/exploit on the resumed
@@ -593,6 +611,15 @@ function scatterSnapshot(s: PersistedSnapshot) {
   // for current saves; for pre-v10 saves it converts the stripped stat field to
   // the new effect form so equipped relics actually apply.
   useMetaStore.getState().applyRelicLoadout();
+  // The hub never holds a run. One found there was cut short by closing the page
+  // on the ending, on the rebirth, or on a card shown before the descent.
+  if (restoredScreen === 'hub' && restoredDelve) {
+    if (restoredDelve.phase === 'completed' || restoredDelve.phase === 'failed') {
+      useDelveStore.getState().finishDelve();
+    } else {
+      useScreenStore.getState().setScreen('delve');
+    }
+  }
 }
 
 /**
@@ -810,7 +837,7 @@ export const useGameStore = create<GameState>()(
           // it carries across a New Game, reset only by deleting the save.
           const { gameCompleted, ascensionUnlocked, throneCompleted, unlockedAchievements } = prevMeta;
           useCharacterStore.setState({ character: null, saveSeed: seed });
-          useDelveStore.setState({ delve: null });
+          useDelveStore.setState({ delve: null, ...NOTHING_CARRIED });
           useCombatStore.setState({ combat: null });
           prevMeta.resetMeta();
           useMetaStore.setState({ gameCompleted, ascensionUnlocked, throneCompleted, unlockedAchievements });
@@ -1041,7 +1068,7 @@ export const useGameStore = create<GameState>()(
           }
           if (slot === 0) {
             useCharacterStore.setState({ character: null, saveSeed: null });
-            useDelveStore.setState({ delve: null });
+            useDelveStore.setState({ delve: null, ...NOTHING_CARRIED });
             useCombatStore.setState({ combat: null });
             useMetaStore.getState().resetMeta();
             useScreenStore.setState({
@@ -1075,7 +1102,7 @@ export const useGameStore = create<GameState>()(
             return { ok: false, reason: 'Not valid JSON.' };
           }
           const candidate = parsed as Partial<SlotWrapper>;
-          if (!candidate || typeof candidate !== 'object' || !candidate.state) {
+          if (!candidate || typeof candidate !== 'object' || !isLoadableState(candidate.state)) {
             return { ok: false, reason: 'Missing save payload.' };
           }
           try {
