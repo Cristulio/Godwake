@@ -155,10 +155,23 @@ fix it manually, set:
 - React 19 + TypeScript + Vite 8
 - Tailwind CSS v4 (no postcss config; the vite plugin handles it)
 - Zustand for state (persisted via `zustand/middleware`)
-- Pixi.js available but most visuals are inline SVG
 - Zod for content schemas
 - Vitest for tests
 - Deployed to Cloudflare Pages
+
+## Where the look, the words and the sound come from
+
+- `docs/overhaul.md` holds the numbered design decisions. `docs/story.md` is the
+  story on one page: every line a character says has to agree with it.
+- Art is generated. Edit the specs in `tools/art/` and run the script; never touch
+  the PNGs in `src/assets` by hand. One art pixel is 2 board units.
+- Every text ships in English and Spanish together. Interface text lives in
+  `src/i18n/locales/{en,es}`. Content is written in English in `src/content` and
+  translated in the matching `es` file. Tests fail when one is missing.
+- Tests look up combat log lines by key with `src/test/logLine.ts`, so rewording a
+  line doesn't break them. `src/test/fight.ts` opens a fight in one call.
+- Sound is computed in `src/engine/audio` (instruments, scores, effects), with no
+  recordings. `scripts/render-audio-preview.ts` writes WAV files to listen to.
 
 ## Commit author
 

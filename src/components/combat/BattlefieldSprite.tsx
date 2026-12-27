@@ -576,11 +576,32 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
   );
 }
 
+/** Every art pixel of the ring, front half lit, with a gap every few degrees. */
+const RING = [
+  ...new Map(
+    Array.from({ length: 360 }, (_, deg) => {
+      const a = (deg * Math.PI) / 180;
+      const [x, y] = [Math.round(Math.cos(a) * 21), Math.round(Math.sin(a) * 6)];
+      return [`${x},${y}`, { x, y, on: deg % 30 < 22, front: y >= 0 }] as const;
+    }),
+  ).values(),
+].filter((p) => p.on);
+
 /** A paralyzed creature wears an arcane ring at the waist while the hold lasts. */
 function BindRing({ left }: { left: number }) {
   return (
-    <svg width="96" height="36" viewBox="-48 -18 96 36" className="absolute pointer-events-none" style={{ left: left - 48, bottom: 48 }} aria-hidden="true">
-      <ellipse rx="42" ry="13" fill="none" stroke="#9b6fcf" strokeWidth="4" opacity="0.8" strokeDasharray="8 4" />
+    <svg
+      width="96"
+      height="36"
+      viewBox="-24 -9 48 18"
+      shapeRendering="crispEdges"
+      className="absolute pointer-events-none"
+      style={{ left: left - 48, bottom: 48 }}
+      aria-hidden="true"
+    >
+      {RING.map(({ x, y, front }) => (
+        <rect key={`${x},${y}`} x={x} y={y} width="1" height="2" fill={front ? '#c79bff' : '#7a4fb0'} />
+      ))}
     </svg>
   );
 }

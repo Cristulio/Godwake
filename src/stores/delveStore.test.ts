@@ -1223,6 +1223,7 @@ describe('delveStore.resolveRoomVictory: a fight started by an event', () => {
   /** Win the room as the same soul with the same dice, and report what it paid. */
   function win(room: RoomSpec, goldGained = 0) {
     seedRun({ quirks: ['glass-jaw'], xp: 0 });
+    useDelveStore.setState({ pendingSpoilsRoom: null, lastLoot: null });
     setDelve({
       ascensionLevel: 3,
       eventPick: {
