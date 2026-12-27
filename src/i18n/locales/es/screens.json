@@ -42,7 +42,11 @@
     "label": "Ascensión {n}",
     "noModifiers": "Los enemigos de siempre.",
     "renownReward": "{pct}% más de renombre",
-    "chooseSoul": "Elegir héroe"
+    "chooseSoul": "Elegir héroe",
+    "grovePrices": "Las mejoras de la Arboleda cuestan {pct}% más de renombre",
+    "loot": "Hay conjuntos y legendarios nuevos por encontrar",
+    "elites": "Élites que todavía no conoces",
+    "twists": "Algunas salas cambian las reglas de la pelea"
   },
   "intro": {
     "voiceSpeaker": "El hombre que no parpadea",

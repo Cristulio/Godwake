@@ -4,7 +4,7 @@ import { Icon } from '../ui/Icon';
 import { Stage } from '../ui/Stage';
 import { useEscape } from '../ui/useEscape';
 import { useGameStore } from '../../stores/gameStore';
-import { getAscensionLevel } from '../../engine/delve';
+import { ascensionDungeonTwists, ascensionEliteVariants, ascensionExclusiveLoot, getAscensionLevel } from '../../engine/delve';
 import { useT } from '../../i18n/useT';
 
 /** New Game+, step one: how much harder the next run hits. */
@@ -17,13 +17,20 @@ export function AscensionSelectScreen() {
   const [selected, setSelected] = useState(() => Math.max(0, Math.min(storedAscension || ascensionUnlocked, ascensionUnlocked)));
   const level = getAscensionLevel(selected);
   const over = (mult: number) => Math.round((mult - 1) * 100);
-  const lines = [
+  const numbers = [
     { icon: 'hp', key: 'enemyHp', pct: over(level.enemyHpMult) },
     { icon: 'attack', key: 'enemyDamage', pct: over(level.enemyDamageMult) },
     { icon: 'boss', key: 'bossHp', pct: over(level.bossHpMult) },
     { icon: 'gold', key: 'lessGold', pct: -over(level.goldFindMult) },
     { icon: 'renown', key: 'renownReward', pct: over(level.renownMult) },
+    { icon: 'grove', key: 'grovePrices', pct: over(level.upgradeCostMult) },
   ].filter((l) => l.pct > 0);
+  const news = [
+    { icon: 'elite', key: 'elites', pct: 0, on: ascensionEliteVariants(selected) },
+    { icon: 'event', key: 'twists', pct: 0, on: ascensionDungeonTwists(selected) },
+    { icon: 'treasure', key: 'loot', pct: 0, on: ascensionExclusiveLoot(selected) },
+  ].filter((l) => l.on);
+  const lines = [...numbers, ...news];
 
   useEscape(goToTitle);
 
