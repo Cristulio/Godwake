@@ -533,17 +533,15 @@ function telegraphsControl(m: MonsterCombatant): boolean {
   return kind === 'paralyze' || kind === 'summon' || kind === 'debuff';
 }
 
-/** Auto guards against a charged round that would take at least this much of the life it has left. */
-const GUARD_AT = 0.5;
-
-/** Is a charged blow about to land that is worth the action, and out of reach of a quick kill? */
+/** Is a charged blow about to land that would likely kill the hero, from a foe too healthy to finish first? */
 function chargeWorthGuarding(character: Character, live: MonsterCombatant[]): boolean {
   const chargers = live.filter((m) => m.instance.intent?.imminent);
-  if (chargers.length === 0) return false;
+  // A foe already off balance is the moment to strike, not to guard again.
+  if (chargers.length === 0 || live.some((m) => m.instance.offBalance)) return false;
   const oneTurn = 5 + 3 * character.level;
   if (chargers.length === 1 && chargers[0].instance.hp.current <= oneTurn) return false;
   const incoming = live.reduce((sum, m) => sum + telegraphedDamage(m), 0);
-  return incoming >= GUARD_AT * character.hp.current;
+  return incoming >= character.hp.current;
 }
 
 /** A telegraphed hit of at least this much is "big" — worth spending a martial
