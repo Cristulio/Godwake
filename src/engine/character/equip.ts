@@ -416,11 +416,11 @@ export function canEquip(character: Character, itemId: string): boolean {
  * blocked — UI uses identity to detect failure.
  *
  * Equipped slots reference items that remain in inventory — nothing is added
- * or removed from `inventory` here.
+ * or removed from `inventory` here. An item already worn stays where it is.
  */
 export function equipItem(character: Character, inventoryIdx: number): Character {
   const ref = character.inventory[inventoryIdx];
-  if (!ref) return character;
+  if (!ref || equippedInventoryIndices(character).has(inventoryIdx)) return character;
   const item = getItem(ref.itemId);
   const setPiece = getSetPiece(ref.itemId);
   if (setPiece?.classGate && setPiece.classGate !== character.classId) return character;
@@ -518,7 +518,7 @@ export function equipItemToSlot(
   targetSlot: EquipSlot,
 ): Character {
   const ref = character.inventory[inventoryIdx];
-  if (!ref) return character;
+  if (!ref || equippedInventoryIndices(character).has(inventoryIdx)) return character;
   const item = getItem(ref.itemId);
   const ringToBand =
     item.kind === 'accessory' &&
@@ -555,28 +555,36 @@ export function equipItemToSlot(
 }
 
 /**
- * The set of inventory indices that are currently equipped. Object identity
- * between an equipped slot and its inventory entry breaks across a JSON
- * persist/rehydrate (a reload) AND for the starting kit (slots are separate
- * literals from the bag), so resolution falls back to matching `itemId` —
- * each slot claims a distinct unclaimed entry. This is the authoritative
- * "is this bag item worn" check for the inventory UI and the sell guard;
- * an identity-only test would let a worn item be sold after a reload.
+ * The bag entry behind each worn slot. A slot and its bag entry stop being the
+ * same object after a JSON reload and in the starting kit, so what identity
+ * can't settle goes by equal contents, and only then by `itemId`. Every slot is
+ * tried at one level before any drops to the next: two rings of one base must
+ * not swap places. Each entry backs one slot at most.
  */
-export function equippedInventoryIndices(character: Character): Set<number> {
-  const indices = new Set<number>();
-  for (const slot of EQUIP_SLOTS) {
-    const ref = character.equipped[slot];
-    if (!ref) continue;
-    let idx = character.inventory.indexOf(ref);
-    if (idx === -1) {
-      idx = character.inventory.findIndex(
-        (inv, i) => !indices.has(i) && inv.itemId === ref.itemId,
-      );
+export function wornInventoryIndices(character: Character): Map<EquipSlot, number> {
+  const worn = new Map<EquipSlot, number>();
+  const claimed = new Set<number>();
+  const levels: Array<(entry: ItemRef, ref: ItemRef) => boolean> = [
+    (entry, ref) => entry === ref,
+    (entry, ref) => JSON.stringify(entry) === JSON.stringify(ref),
+    (entry, ref) => entry.itemId === ref.itemId,
+  ];
+  for (const matches of levels) {
+    for (const slot of EQUIP_SLOTS) {
+      const ref = character.equipped[slot];
+      if (!ref || worn.has(slot)) continue;
+      const idx = character.inventory.findIndex((entry, i) => !claimed.has(i) && matches(entry, ref));
+      if (idx === -1) continue;
+      worn.set(slot, idx);
+      claimed.add(idx);
     }
-    if (idx !== -1) indices.add(idx);
   }
-  return indices;
+  return worn;
+}
+
+/** The bag entries currently worn: what the pack hides and the merchant won't buy. */
+export function equippedInventoryIndices(character: Character): Set<number> {
+  return new Set(wornInventoryIndices(character).values());
 }
 
 /** Clear a single equipment slot. The item stays in inventory. */
