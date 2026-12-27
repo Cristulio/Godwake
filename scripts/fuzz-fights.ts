@@ -8,7 +8,10 @@
  *   FIGHTS=20000 FIRST=5000 npx tsx scripts/fuzz-fights.ts
  *   SEED=1234 PLAYER=auto npx tsx scripts/fuzz-fights.ts     (one fight, in full)
  */
+import { useSettingsStore } from '../src/stores/settingsStore';
 import { MAX_ROUNDS, playRandomFight, type Player } from '../src/test/sim/randomFights';
+
+useSettingsStore.setState({ locale: 'en' });
 
 const FIGHTS = Number(process.env.FIGHTS ?? 3000);
 const FIRST = Number(process.env.FIRST ?? 1);
