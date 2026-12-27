@@ -32,7 +32,7 @@ At chapter C the eligible pool is every event with `minChapter ≤ C ≤ maxChap
 | 3 | 12 | 31g | 1.31× | 37g | 110g | 24g | ⚠ ≥ a fight |
 | 4 | 7 | 30g | 0.72× | 33g | 50g | 41g | ~ rich |
 | 5 | 4 | 49g | 0.70× | 47g | 60g | 70g | ✓ a slice |
-| 6 | 5 | 65g | 0.76× | 56g | 69g | 85g | ~ rich |
+| 6 | 4 | 56g | 0.65× | 53g | 67g | 85g | ✓ a slice |
 | 7 | 5 | 75g | 0.74× | 76g | 110g | 101g | ~ rich |
 | 8 | 5 | 60g | 0.54× | 64g | 84g | 110g | ✓ a slice |
 | 9 | 5 | 65g | 0.50× | 71g | 100g | 131g | ✓ a slice |

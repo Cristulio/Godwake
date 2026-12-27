@@ -55,19 +55,6 @@ export const EventOutcomeSchema = z.object({
 });
 export type EventOutcome = z.infer<typeof EventOutcomeSchema>;
 
-export const EventChoiceOutcomeSchema = z.union([
-  EventOutcomeSchema,
-  z.object({
-    random: z.array(
-      z.object({
-        weight: z.number().positive(),
-        outcome: EventOutcomeSchema,
-      }),
-    ),
-  }),
-]);
-export type EventChoiceOutcome = z.infer<typeof EventChoiceOutcomeSchema>;
-
 export const EventChoiceSchema = z.object({
   id: z.string(),
   label: z.string(),
@@ -94,8 +81,8 @@ export const EventChoiceSchema = z.object({
       dc: z.number().int().positive(),
     })
     .optional(),
-  outcome: EventChoiceOutcomeSchema,
-  failureOutcome: EventChoiceOutcomeSchema.optional(),
+  outcome: EventOutcomeSchema,
+  failureOutcome: EventOutcomeSchema.optional(),
 });
 export type EventChoice = z.infer<typeof EventChoiceSchema>;
 

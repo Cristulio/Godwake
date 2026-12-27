@@ -16,9 +16,9 @@ const ENGLISH: Line[] = listEvents().flatMap((ev) => [
     const lines = [
       { where: `${at}.label`, text: c.label },
       { where: `${at}.hint`, text: c.hint ?? '' },
+      { where: `${at}.resolution`, text: c.outcome.resolution },
     ];
-    if ('resolution' in c.outcome) lines.push({ where: `${at}.resolution`, text: c.outcome.resolution });
-    if (c.failureOutcome && 'resolution' in c.failureOutcome) {
+    if (c.failureOutcome) {
       lines.push({ where: `${at}.failureResolution`, text: c.failureOutcome.resolution });
     }
     return lines;
@@ -85,7 +85,7 @@ describe('event hints say what the option does', () => {
     it(`mentions ${name} exactly when there is one, in both languages`, () => {
       for (const ev of listEvents()) {
         for (const c of ev.choices) {
-          const effects = [c.outcome, c.failureOutcome].flatMap((o) => (o && 'effects' in o ? o.effects : []));
+          const effects = [c.outcome, c.failureOutcome].flatMap((o) => o?.effects ?? []);
           const expected = effects.some(does);
           const at = `${ev.id}/${c.id}`;
           expect(en.test(c.hint ?? ''), `${at}: ${c.hint}`).toBe(expected);

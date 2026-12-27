@@ -27,7 +27,7 @@ describe('EventRoom', () => {
     useCharacterStore.setState({
       character: { ...fighter, goldInPocket: 0, hp: { current: 30, max: 40, temp: 0 } },
     });
-    useDelveStore.setState({ delve: {} as unknown as DelveState });
+    useDelveStore.setState({ delve: { goldEarned: 0 } as unknown as DelveState });
   });
   afterEach(() => useSettingsStore.setState({ locale: 'en' }));
 
@@ -44,6 +44,21 @@ describe('EventRoom', () => {
     expect(second.onAmbush).toHaveBeenCalledWith(['drow-warrior', 'drow-crossbowman']);
     expect(second.onContinue).not.toHaveBeenCalled();
     expect(purse()).toBe(50);
+  });
+
+  it('gold from an event counts in the run summary, gold spent there does not', () => {
+    const earned = () => useDelveStore.getState().delve!.goldEarned;
+    const first = enter(eventRoom('drow-priestess-test', 4));
+    fireEvent.click(screen.getByRole('button', { name: /refuse to pay/i }));
+    expect(earned()).toBe(50);
+    first.leave();
+
+    const { character } = useCharacterStore.getState();
+    useCharacterStore.setState({ character: { ...character!, goldInPocket: 60 } });
+    enter({ ...eventRoom('drow-priestess-test', 4), id: 'later' });
+    fireEvent.click(screen.getByRole('button', { name: /pay in gold/i }));
+    expect(purse()).toBe(0);
+    expect(earned()).toBe(50);
   });
 
   it('the next event room starts fresh', () => {

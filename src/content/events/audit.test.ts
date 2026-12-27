@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { listEvents, eventsForChapter } from './index';
 import { canDoNothing, dominatedChoices, goldAtRisk, riskFreeGambles, successOdds } from './audit';
 import { listClasses } from '../classes';
+import { getMonster } from '../monsters';
+import { normalFights } from '../../engine/delve/createDelve';
 import { createCharacter } from '../../engine/character/initialize';
 import { presetCreationInput } from '../../engine/character/defaultCharacter';
 import { canTakeChoice } from '../../engine/delve/applyEventOutcome';
@@ -33,12 +35,6 @@ describe('events: every choice is a real one', () => {
       dominatedChoices(ev, HEROES).map((c) => `${ev.id}/${c.id}`),
     );
     expect(dominated).toEqual([]);
-  });
-
-  it('every gamble shows its odds: a check or a chance, never a hidden weighted draw', () => {
-    expect(
-      offenders((c) => 'random' in c.outcome || (c.failureOutcome !== undefined && 'random' in c.failureOutcome)),
-    ).toEqual([]);
   });
 
   it('nobody can be charged gold they were never asked for', () => {
@@ -93,6 +89,24 @@ describe('events: the right place', () => {
     for (let chapter = 1; chapter <= 14; chapter += 1) {
       expect(eventsForChapter(chapter).length, `Ch${chapter}`).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('an ambush is as tough as the fights of every chapter it can happen in', () => {
+    const health = (ids: string[]) => ids.reduce((sum, id) => sum + getMonster(id).maxHp, 0);
+    const tooWeak = listEvents().flatMap((ev) => {
+      const ambushes = ev.choices
+        .flatMap((c) => [c.outcome, c.failureOutcome])
+        .flatMap((o) => o?.effects ?? [])
+        .filter((e) => e.kind === 'spawn_ambush');
+      const chapters = Array.from({ length: 14 }, (_, i) => i + 1).filter((c) => eventsForChapter(c).includes(ev));
+      return chapters.flatMap((chapter) => {
+        const weakest = Math.min(
+          ...normalFights(chapter).map((f) => health(f.monsters.flatMap((m) => Array<string>(m.count).fill(m.defId)))),
+        );
+        return ambushes.filter((a) => health(a.monsterDefIds) < weakest).map(() => `${ev.id} in Ch${chapter}`);
+      });
+    });
+    expect([...new Set(tooWeak)]).toEqual([]);
   });
 
   it('no event ends before it starts', () => {

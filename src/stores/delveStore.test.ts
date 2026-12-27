@@ -16,6 +16,8 @@ import {
   MAX_ASCENSION,
   TOTAL_CHAPTERS,
 } from '../engine/delve';
+import type { EncounterEntry } from '../engine/delve/chapter1Pools';
+import { WARMUP_POOL, EARLY_MID_POOL, MID_POOL } from '../engine/delve/chapter6Pools';
 import { isFeatureUnlocked } from '../engine/progression/unlocks';
 import { setActiveRoller } from '../engine/dice';
 import type { RoomSpec } from '../types/delve';
@@ -1160,5 +1162,74 @@ describe('death settles renown with the DYING soul (bane marks pay on deaths)', 
     const settled = useDelveStore.getState().delve;
     expect(settled?.renownSettled).toBe(true);
     expect(settled?.renownSettledBreakdown?.total).toBe(expected.total);
+  });
+});
+
+describe('delveStore.resolveRoomVictory: a fight started by an event', () => {
+  const CHAPTER = 6;
+  const MOBS = ['loom-apostle', 'threadbare-penitent'];
+  const average = (pay: (e: EncounterEntry) => number | undefined) => {
+    const fights = [...WARMUP_POOL, ...EARLY_MID_POOL, ...MID_POOL];
+    return Math.round(fights.reduce((sum, e) => sum + (pay(e) ?? 0), 0) / fights.length);
+  };
+  const NORMAL: RoomSpec = {
+    id: 'normal',
+    kind: 'combat',
+    title: '',
+    flavorText: '',
+    chapter: CHAPTER,
+    monsters: MOBS.map((defId) => ({ defId, count: 1 })),
+    goldReward: average((e) => e.goldReward),
+    xpReward: average((e) => e.xpReward),
+  };
+  const EVENT: RoomSpec = { id: 'event', kind: 'event', title: '', flavorText: '', chapter: CHAPTER };
+
+  /** Win the room as the same soul with the same dice, and report what it paid. */
+  function win(room: RoomSpec, goldGained = 0) {
+    seedRun({ quirks: ['glass-jaw'], xp: 0 });
+    setDelve({
+      ascensionLevel: 3,
+      eventPick: {
+        roomId: EVENT.id,
+        choiceId: 'any',
+        resolution: '',
+        effectsApplied: [],
+        ambush: { monsterDefIds: MOBS },
+        goldGained,
+      },
+    });
+    setActiveRoller('ambush-seed');
+    const purse = char().goldInPocket;
+    useDelveStore.getState().resolveRoomVictory(room);
+    const { lastLoot, delve } = useDelveStore.getState();
+    return {
+      gold: lastLoot!.gold,
+      xp: lastLoot!.xp,
+      purse: char().goldInPocket - purse,
+      heroXp: char().xp,
+      ledger: delve!.goldEarned,
+    };
+  }
+
+  it('pays the gold and XP of a normal fight of the chapter, with the same multipliers', () => {
+    const normal = win(NORMAL);
+    expect(normal.gold).toBeGreaterThan(0);
+    expect(normal.xp).toBeGreaterThan(0);
+    expect(win(EVENT)).toEqual(normal);
+  });
+
+  it('gold the event already handed over is not paid again', () => {
+    setActiveRoller('ambush-seed');
+    seedRun({ quirks: [] });
+    const full = win(EVENT);
+    const topUp = win(EVENT, 100);
+    expect(topUp.xp).toBe(full.xp);
+    expect(topUp.gold).toBeLessThan(full.gold);
+    expect(topUp.gold).toBeGreaterThan(0);
+    expect(win(EVENT, 100_000).gold).toBe(0);
+  });
+
+  it("another room's event leaves no reward behind", () => {
+    expect(win({ ...EVENT, id: 'elsewhere' })).toMatchObject({ gold: 0, xp: 0 });
   });
 });

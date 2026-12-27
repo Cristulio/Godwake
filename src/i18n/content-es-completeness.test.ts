@@ -17,7 +17,6 @@ import { LEGENDARIES, RELIC_SLOTS } from '../content/legendaries';
 import { DUNGEON_TWISTS } from '../engine/delve';
 import { TUTORIALS, CLASS_TUTORIALS, STANDALONE_TUTORIALS } from '../content/tutorials';
 import type { TutorialContent } from '../content/tutorials';
-import type { EventChoiceOutcome } from '../schemas/event';
 import type { Monster, MonsterAction } from '../schemas/monster';
 
 import esMonsters from './locales/es/monsters.json';
@@ -56,12 +55,6 @@ const campBoons = esCampBoons as Overlay;
 function covered(row: Record<string, string> | undefined, field: string): boolean {
   const v = row?.[field];
   return typeof v === 'string' && v.trim().length > 0;
-}
-
-/** The `resolution` of a choice outcome, or undefined for random-outcome choices. */
-function resolutionOf(outcome: EventChoiceOutcome | undefined): string | undefined {
-  if (outcome && 'resolution' in outcome) return outcome.resolution;
-  return undefined;
 }
 
 type MonsterRow = {
@@ -195,9 +188,9 @@ describe('es/events.json completeness', () => {
         const base = `${e.id}.choice.${c.id}`;
         if (!covered(row, `choice.${c.id}.label`)) missing.push(`${base}.label`);
         if (c.hint && !covered(row, `choice.${c.id}.hint`)) missing.push(`${base}.hint`);
-        if (resolutionOf(c.outcome) && !covered(row, `choice.${c.id}.resolution`))
+        if (!covered(row, `choice.${c.id}.resolution`))
           missing.push(`${base}.resolution`);
-        if (resolutionOf(c.failureOutcome) && !covered(row, `choice.${c.id}.failureResolution`))
+        if (c.failureOutcome && !covered(row, `choice.${c.id}.failureResolution`))
           missing.push(`${base}.failureResolution`);
       }
     }

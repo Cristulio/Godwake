@@ -12,7 +12,6 @@ import {
   choiceHpPrice,
   eventGoldScale,
   eventHpScale,
-  resolveChoiceOutcome,
   rollChoiceCheck,
   scaleGold,
   type AppliedEffect,
@@ -154,7 +153,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     if (!character || pick) return;
     const roller = getActiveRoller();
     const checked = rollChoiceCheck(choice, roller, character);
-    const outcome = resolveChoiceOutcome(checked.outcome, roller);
+    const { outcome } = checked;
     const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale, room.chapter ?? 1);
     setCharacter(result.character);
     const made: EventPick = {
@@ -163,10 +162,15 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       succeeded: checked.succeeded,
       resolution: outcome.resolution,
       effectsApplied: result.effectsApplied,
+      goldGained: result.goldGained,
       ambush: result.ambush,
       check: checked.skillCheck,
     };
-    useDelveStore.setState((s) => (s.delve ? { delve: { ...s.delve, eventPick: made } } : s));
+    useDelveStore.setState((s) =>
+      s.delve
+        ? { delve: { ...s.delve, eventPick: made, goldEarned: s.delve.goldEarned + made.goldGained } }
+        : s,
+    );
     playSfx('ui_click');
     // A contested choice shows the die first (BG3-style); the resolution panel
     // commits when the roll finishes. Uncontested choices resolve immediately.

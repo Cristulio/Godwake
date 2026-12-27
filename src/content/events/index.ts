@@ -195,7 +195,7 @@ const POOL: EventTemplate[] = [
     flavor:
       "There's a black door where no door should be. Something behind it is whispering, and something else keeps telling it to shush.",
     minChapter: 1,
-    maxChapter: 2,
+    maxChapter: 1,
     choices: [
       {
         id: 'lift-latch',
@@ -1368,7 +1368,7 @@ const POOL: EventTemplate[] = [
     flavor:
       'A pilgrim sits on a white step, sorting his luggage. "I got to the top," he says. "The god said my name and I woke up down here. That\'s eleven times now."',
     minChapter: 5,
-    maxChapter: 6,
+    maxChapter: 5,
     choices: [
       {
         id: 'hear-the-climb',

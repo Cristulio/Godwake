@@ -21,7 +21,7 @@ import { writeFileSync } from 'node:fs';
 import { listEvents } from '../src/content/events';
 import { chapterGoldRamp, chapterHpRamp, eventGoldScale } from '../src/engine/delve/eventGoldScale';
 import { proficiencyBonus } from '../src/engine/character/derived';
-import type { EventTemplate, EventChoice, EventEffect, EventChoiceOutcome } from '../src/schemas/event';
+import type { EventTemplate, EventChoice, EventEffect, EventOutcome } from '../src/schemas/event';
 
 // ─── Valuation model (gold-equivalent). PROVISIONAL — these are the knobs the
 //     tuning pass calibrates; they encode "how much is one HP / blessing / run-
@@ -98,19 +98,9 @@ function valueEffect(e: EventEffect, goldScale: number): Valued {
   }
 }
 
-/** Value an outcome (a flat effect list, or a weighted-random bag of outcomes). */
-function valueOutcome(outcome: EventChoiceOutcome, goldScale: number): Valued {
-  if ('random' in outcome) {
-    const total = outcome.random.reduce((s, r) => s + r.weight, 0) || 1;
-    return outcome.random.reduce<Valued>((acc, r) => {
-      const v = (r.outcome.effects ?? []).reduce<Valued>(
-        (a, e) => add(a, valueEffect(e, goldScale)),
-        ZERO,
-      );
-      return add(acc, { gold: (v.gold * r.weight) / total, flat: (v.flat * r.weight) / total });
-    }, ZERO);
-  }
-  return (outcome.effects ?? []).reduce<Valued>((a, e) => add(a, valueEffect(e, goldScale)), ZERO);
+/** Value an outcome: the sum of its effects. */
+function valueOutcome(outcome: EventOutcome, goldScale: number): Valued {
+  return outcome.effects.reduce<Valued>((a, e) => add(a, valueEffect(e, goldScale)), ZERO);
 }
 
 interface ChoiceEV {

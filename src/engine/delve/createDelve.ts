@@ -1783,6 +1783,23 @@ export interface MonsterHome {
   kind: 'combat' | 'elite' | 'boss';
 }
 
+/** Every ordinary fight a chapter can draw: no elites, no boss. */
+export function normalFights(chapter: number): EncounterEntry[] {
+  const { warmup, earlyMid, mid } = GODWAKE_CHAPTERS[chapter - 1].pools;
+  return [...warmup, ...earlyMid, ...mid];
+}
+
+/**
+ * What a chapter's ordinary fights pay on average, before the enemies' own gold.
+ * A fight started by an event has no pay of its own written down, so it uses this.
+ */
+export function normalFightReward(chapter: number): { goldReward: number; xpReward: number } {
+  const fights = normalFights(chapter);
+  const average = (pay: (fight: EncounterEntry) => number) =>
+    Math.round(fights.reduce((sum, fight) => sum + pay(fight), 0) / fights.length);
+  return { goldReward: average((f) => f.goldReward ?? 0), xpReward: average((f) => f.xpReward) };
+}
+
 /** The first chapter each creature shows up in, and in which kind of room. */
 export function monsterHomes(): Map<string, MonsterHome> {
   const homes = new Map<string, MonsterHome>();
@@ -1791,7 +1808,7 @@ export function monsterHomes(): Map<string, MonsterHome> {
   };
   for (const { chapter, pools, bossDefId } of GODWAKE_CHAPTERS) {
     add(bossDefId, { chapter, kind: 'boss' });
-    for (const e of [...pools.warmup, ...pools.earlyMid, ...pools.mid]) for (const m of e.monsters) add(m.defId, { chapter, kind: 'combat' });
+    for (const e of normalFights(chapter)) for (const m of e.monsters) add(m.defId, { chapter, kind: 'combat' });
     for (const e of pools.elite) for (const m of e.monsters) add(m.defId, { chapter, kind: 'elite' });
   }
   return homes;

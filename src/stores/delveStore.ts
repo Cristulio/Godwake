@@ -31,6 +31,7 @@ import {
   ascensionGoldFindMult,
 } from '../engine/delve/ascension';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
+import { normalFightReward } from '../engine/delve/createDelve';
 import { getItem } from '../content/items';
 import { getCampBoon } from '../content/campBoons';
 import { nextLoreBeat } from '../content/loreBeats';
@@ -748,12 +749,20 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const isBossRoom = room.kind === 'boss';
     const isRegularCombat = room.kind === 'combat' || room.kind === 'elite' || isBossRoom;
 
-    let goldGained = 0;
-    let xpGained = 0;
+    const pick = s.delve.eventPick?.roomId === room.id ? s.delve.eventPick : undefined;
+
+    const goldBefore = character.goldInPocket;
+    const xpBefore = character.xp ?? 0;
     const droppedItems: LootSummary['items'] = [];
     let bankedLegendaryId: string | undefined;
     let foundSetPieceId: string | undefined;
 
+    if (pick?.ambush) {
+      const { goldReward, xpReward } = normalFightReward(room.chapter ?? 1);
+      const gold = goldReward + rollRoomGoldDrops(getActiveRoller(), pick.ambush.monsterDefIds);
+      // Gold the event handed over up front is part of this fight's pay.
+      get().addDelveReward(Math.max(0, gold - pick.goldGained), xpReward, true);
+    }
     if (isRegularCombat) {
       const roomGold = room.goldReward ?? 0;
       const xpDrop = room.xpReward ?? 0;
@@ -770,8 +779,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           goldDrop = Math.floor(goldDrop * 1.10);
         }
       }
-      const goldBefore = character.goldInPocket;
-      const xpBefore = character.xp ?? 0;
       // Skip level-up routing — acceptSpoils handles that after the room advances.
       if (goldDrop || xpDrop) get().addDelveReward(goldDrop, xpDrop, true);
       // Gear drop: a low-chance rolled item from the combat-room clear. Re-read
@@ -837,15 +844,15 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           }
         }
       }
-      // Tally actual deltas (quirk multipliers applied by addDelveReward).
-      const after = useCharacterStore.getState().character;
-      goldGained = (after?.goldInPocket ?? character.goldInPocket) - goldBefore;
-      xpGained = (after?.xp ?? character.xp ?? xpBefore) - xpBefore;
       // Achievement counters: a win ending on a single hit point, and elites
       // felled in open battle (the fight path — the toll path never reaches here).
-      if ((after?.hp.current ?? 0) === 1) meta.recordLowHpWin();
+      if (useCharacterStore.getState().character?.hp.current === 1) meta.recordLowHpWin();
       if (room.kind === 'elite') meta.recordEliteFightWin();
     }
+    // Tally actual deltas (quirk multipliers applied by addDelveReward).
+    const after = useCharacterStore.getState().character ?? character;
+    const goldGained = after.goldInPocket - goldBefore;
+    const xpGained = (after.xp ?? xpBefore) - xpBefore;
 
     useCombatStore.getState().setCombat(null);
     // Progress-renown: every mob this room held is now dead. Tally them onto the

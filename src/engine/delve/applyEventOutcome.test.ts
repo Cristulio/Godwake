@@ -1,10 +1,10 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { createDiceRoller } from '../dice';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
-import { applyEventOutcome, canTakeChoice, resolveChoiceOutcome } from './applyEventOutcome';
+import { applyEventOutcome, canTakeChoice } from './applyEventOutcome';
 import { modifierFor } from '../character/derived';
 import type { Character } from '../../types/character';
-import type { EventChoice, EventOutcome, EventChoiceOutcome } from '../../schemas/event';
+import type { EventChoice, EventOutcome } from '../../schemas/event';
 import { listBlessings } from '../../content/blessings';
 import { getQuirk, listQuirks } from '../../content/quirks';
 import { getItem } from '../../content/items';
@@ -377,46 +377,6 @@ describe('applyEventOutcome — effect kinds', () => {
     );
     expect(r.character).not.toBe(char);
     expect(char.goldInPocket).toBe(10);
-  });
-});
-
-describe('resolveChoiceOutcome — weighted random selection', () => {
-  it('single outcome: returned as-is', () => {
-    const single: EventChoiceOutcome = outcome({
-      effects: [{ kind: 'gold_delta', amount: 1 }],
-    });
-    const r = resolveChoiceOutcome(single, createDiceRoller(1));
-    expect(r.resolution).toBe('test resolution');
-  });
-
-  it('weighted: deterministic for a given seed', () => {
-    const choice: EventChoiceOutcome = {
-      random: [
-        { weight: 50, outcome: outcome({ resolution: 'A', effects: [] }) },
-        { weight: 50, outcome: outcome({ resolution: 'B', effects: [] }) },
-      ],
-    };
-    const a = resolveChoiceOutcome(choice, createDiceRoller(1));
-    const b = resolveChoiceOutcome(choice, createDiceRoller(1));
-    expect(a.resolution).toBe(b.resolution);
-  });
-
-  it('weighted: extreme weight bias gates the rare branch', () => {
-    const choice: EventChoiceOutcome = {
-      random: [
-        { weight: 99, outcome: outcome({ resolution: 'common', effects: [] }) },
-        { weight: 1, outcome: outcome({ resolution: 'rare', effects: [] }) },
-      ],
-    };
-    let common = 0;
-    let rare = 0;
-    for (let seed = 1; seed <= 100; seed += 1) {
-      const r = resolveChoiceOutcome(choice, createDiceRoller(seed));
-      if (r.resolution === 'common') common += 1;
-      else rare += 1;
-    }
-    expect(common).toBeGreaterThan(rare);
-    expect(common).toBeGreaterThan(80);
   });
 });
 

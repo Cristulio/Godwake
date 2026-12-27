@@ -1,8 +1,8 @@
 import type {
   EventTemplate,
   EventChoice,
-  EventChoiceOutcome,
   EventEffect,
+  EventOutcome,
 } from '../../schemas/event';
 import type { Character } from '../../types/character';
 import { skillBonus } from '../../engine/character/skillCheck';
@@ -49,11 +49,6 @@ function isRewardEffect(e: EventEffect): boolean {
   }
 }
 
-function outcomeEffects(o: EventChoiceOutcome): EventEffect[] {
-  if ('random' in o) return o.random.flatMap((r) => r.outcome.effects ?? []);
-  return o.effects ?? [];
-}
-
 /** A reward with no cost/risk in the same bundle. */
 function isPositiveOnly(effects: EventEffect[]): boolean {
   return effects.some(isRewardEffect) && !effects.some(isCostEffect);
@@ -65,7 +60,7 @@ export function isRiskFreeGamble(choice: EventChoice): boolean {
   const gated = choice.skillCheck != null || choice.successChance != null;
   if (!gated) return false;
   // An absent failureOutcome means "nothing happens on failure" — the no-risk case.
-  const fail = choice.failureOutcome ? outcomeEffects(choice.failureOutcome) : [];
+  const fail = choice.failureOutcome ? choice.failureOutcome.effects : [];
   if (fail.length === 0) return true;
   return !fail.some(isCostEffect);
 }
@@ -79,19 +74,19 @@ export function riskFreeGambles(ev: EventTemplate): EventChoice[] {
  *  hand-curated loot/theft-vs-decline judgment, not an automatable gate). */
 export function isPositiveOnlyDeterministic(choice: EventChoice): boolean {
   const gated = choice.skillCheck != null || choice.successChance != null;
-  return !gated && isPositiveOnly(outcomeEffects(choice.outcome));
+  return !gated && isPositiveOnly(choice.outcome.effects);
 }
 
 /** Some way this option can go leaves the character exactly as it was. */
 export function canDoNothing(choice: EventChoice): boolean {
   const outcomes = [choice.outcome, ...(choice.failureOutcome ? [choice.failureOutcome] : [])];
-  return outcomes.some((o) => outcomeEffects(o).length === 0);
+  return outcomes.some((o) => o.effects.length === 0);
 }
 
 /** Most gold this option can take, on any branch. */
 export function goldAtRisk(choice: EventChoice): number {
-  const lost = (o: EventChoiceOutcome) =>
-    outcomeEffects(o).reduce((sum, e) => (e.kind === 'gold_delta' && e.amount < 0 ? sum - e.amount : sum), 0);
+  const lost = (o: EventOutcome) =>
+    o.effects.reduce((sum, e) => (e.kind === 'gold_delta' && e.amount < 0 ? sum - e.amount : sum), 0);
   return Math.max(lost(choice.outcome), choice.failureOutcome ? lost(choice.failureOutcome) : 0);
 }
 
@@ -137,8 +132,8 @@ function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
 function expectedWorth(choice: EventChoice, character: Character): Worth {
   const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0 };
   const chance = successOdds(choice, character);
-  worthOf(outcomeEffects(choice.outcome), chance, worth);
-  if (choice.failureOutcome) worthOf(outcomeEffects(choice.failureOutcome), 1 - chance, worth);
+  worthOf(choice.outcome.effects, chance, worth);
+  if (choice.failureOutcome) worthOf(choice.failureOutcome.effects, 1 - chance, worth);
   return worth;
 }
 

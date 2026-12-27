@@ -82,7 +82,7 @@ export interface CampRiskResult {
   damage: number;
 }
 
-export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'ambush'> {
+export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush'> {
   roomId: string;
   choiceId: string;
   /** Undefined when nothing was rolled. */

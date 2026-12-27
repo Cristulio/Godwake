@@ -1,11 +1,6 @@
 import type { Character } from '../../types/character';
 import type { DiceRoller } from '../dice';
-import type {
-  EventChoice,
-  EventChoiceOutcome,
-  EventEffect,
-  EventOutcome,
-} from '../../schemas/event';
+import type { EventChoice, EventEffect, EventOutcome } from '../../schemas/event';
 import type { ItemRef } from '../../schemas/item';
 import type { QuirkModifiers } from '../../schemas/quirk';
 import { getBlessing } from '../../content/blessings';
@@ -32,6 +27,8 @@ export interface EventOutcomeResult {
   character: Character;
   /** What landed, in order. UI surfaces these as a tidy list. */
   effectsApplied: AppliedEffect[];
+  /** Gold handed over. A price paid in the same outcome isn't taken off. */
+  goldGained: number;
   /**
    * If set, DelveScreen must spawn a combat with these monsters instead of
    * advancing the room. Created by `spawn_ambush` effects.
@@ -50,7 +47,7 @@ export type ChoiceAvailability =
 
 /** HP this choice always takes. A gamble has no price, only a risk. */
 export function choiceHpPrice(choice: EventChoice, hpScale = 1): number {
-  if (choice.skillCheck || choice.successChance !== undefined || 'random' in choice.outcome) return 0;
+  if (choice.skillCheck || choice.successChance !== undefined) return 0;
   return choice.outcome.effects.reduce(
     (sum, e) => (e.kind === 'hp_delta' && e.amount < 0 ? sum - scaleGold(e.amount, hpScale) : sum),
     0,
@@ -98,7 +95,7 @@ export function canTakeChoice(
 export interface ChoiceCheckResult {
   /** Undefined when the choice was deterministic (no roll happened). */
   succeeded?: boolean;
-  outcome: EventChoiceOutcome;
+  outcome: EventOutcome;
   /** Present when a `skillCheck` choice was rolled — for UI to show the tally. */
   skillCheck?: SkillCheckResult;
 }
@@ -119,7 +116,7 @@ export function rollChoiceCheck(
   roller: DiceRoller,
   character?: Character,
 ): ChoiceCheckResult {
-  const emptyFallback: EventChoiceOutcome = { resolution: t('delve.outcome.miss'), effects: [] };
+  const emptyFallback: EventOutcome = { resolution: t('delve.outcome.miss'), effects: [] };
 
   if (choice.skillCheck && character) {
     const result = skillCheck(character, choice.skillCheck.skill, choice.skillCheck.dc, roller);
@@ -135,29 +132,6 @@ export function rollChoiceCheck(
   const succeeded = roll <= threshold;
   if (succeeded) return { succeeded: true, outcome: choice.outcome };
   return { succeeded: false, outcome: choice.failureOutcome ?? emptyFallback };
-}
-
-/**
- * Resolve a choice outcome — single or weighted-random — into a concrete
- * outcome via the roller. Random branches are picked by rolling 1-100 and
- * walking the cumulative-weight ladder.
- */
-export function resolveChoiceOutcome(
-  outcome: EventChoiceOutcome,
-  roller: DiceRoller,
-): EventOutcome {
-  if ('resolution' in outcome) return outcome;
-  const entries = outcome.random;
-  const total = entries.reduce((sum, e) => sum + e.weight, 0);
-  const roll = roller.roll('1d100').total;
-  // Map d100 (1-100) into [0, total).
-  const pick = ((roll - 1) % total) + 0.5;
-  let cursor = 0;
-  for (const e of entries) {
-    cursor += e.weight;
-    if (pick <= cursor) return e.outcome;
-  }
-  return entries[entries.length - 1].outcome;
 }
 
 /** What a quirk reroll pays a character with no bane to trade. Scales with the chapter like all event gold. */
@@ -244,7 +218,12 @@ export function applyEventOutcome(
 ): EventOutcomeResult {
   let next: Character = { ...character };
   const effectsApplied: AppliedEffect[] = [];
+  let goldGained = 0;
   let ambush: EventOutcomeResult['ambush'];
+  const earn = (gold: number) => {
+    next = { ...next, goldInPocket: next.goldInPocket + gold };
+    goldGained += gold;
+  };
   const report = (kind: EventEffect['kind'], detail: string) => effectsApplied.push({ kind, detail });
 
   for (const effect of outcome.effects) {
@@ -284,15 +263,16 @@ export function applyEventOutcome(
       }
       case 'gold_delta': {
         const before = next.goldInPocket;
-        const after = Math.max(0, before + scaleGold(effect.amount, goldScale));
-        next = { ...next, goldInPocket: after };
-        report(effect.kind, t('delve.outcome.gold', { n: signed(after - before) }));
+        const amount = scaleGold(effect.amount, goldScale);
+        if (amount > 0) earn(amount);
+        else next = { ...next, goldInPocket: Math.max(0, before + amount) };
+        report(effect.kind, t('delve.outcome.gold', { n: signed(next.goldInPocket - before) }));
         break;
       }
       case 'cha_scaled_gold': {
         const bonus = scaleGold(Math.max(0, modifierFor(next, 'cha')) * effect.perPoint, goldScale);
         if (bonus > 0) {
-          next = { ...next, goldInPocket: next.goldInPocket + bonus };
+          earn(bonus);
           report(effect.kind, t('delve.outcome.goldCharisma', { n: bonus }));
         }
         break;
@@ -327,7 +307,7 @@ export function applyEventOutcome(
         const baneIndex = firstBaneIndex(next);
         if (baneIndex === -1) {
           const gold = scaleGold(NO_BANE_GOLD, goldScale);
-          next = { ...next, goldInPocket: next.goldInPocket + gold };
+          earn(gold);
           report('gold_delta', t('delve.outcome.noBane', { n: gold }));
           break;
         }
@@ -404,5 +384,5 @@ export function applyEventOutcome(
     }
   }
 
-  return { character: next, effectsApplied, ambush };
+  return { character: next, effectsApplied, goldGained, ambush };
 }
