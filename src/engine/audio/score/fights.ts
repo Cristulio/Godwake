@@ -9,7 +9,7 @@ const THREE_THREE_TWO = 'r:.5 r:.5 -:.5 8:.5 r:.5 -:.5 r:.5 r:.5';
 
 /** The everyday fight. D minor, a heavy walk, a cello that expects the worst. */
 export function combat(): Track {
-  const s = new Song({ bpm: 110, meter: 4, space: 'crypt', trim: 0, cues: [0, 20, 36] });
+  const s = new Song({ bpm: 110, meter: 4, space: 'crypt', trim: -1.5, cues: [0, 20, 36] });
   const intro = s.harmony('Dm | % | % | %');
   const a = s.harmony('Dm | Dm/C | Bb^7 | Gm7 | Dm/F | Gm7:2 A7sus4:2 | Dm:2 A/C#:2 | Am7/C:2 Bb:2');
   const b = s.harmony('Gm | Gm | Dm/F | Dm | Eb | Eb/Bb | A7sus4 | A7');
@@ -50,7 +50,7 @@ export function combat(): Track {
 
 /** Something is following you. G minor, plucked and hollow, long looks over the shoulder. */
 export function prowl(): Track {
-  const s = new Song({ bpm: 112, meter: 4, space: 'crypt', trim: 0, cues: [0, 20, 28] });
+  const s = new Song({ bpm: 112, meter: 4, space: 'crypt', trim: 0.6, cues: [0, 20, 28] });
   const intro = s.harmony('Gm | % | % | %');
   const a = s.harmony('Gm | Gm/F | Bb | Cm7 | Dm7 | Eb^7 | F7/A | Gm');
   const b = s.harmony('Gm | Ab^7/G | Gm | Cm6/G | Eb^7 | Ab^7 | D7sus4 | D7');
@@ -89,7 +89,7 @@ export function prowl(): Track {
 
 /** The body is tired and the arm still lifts. C minor, a tread under one voice. */
 export function rally(): Track {
-  const s = new Song({ bpm: 124, meter: 4, space: 'hall', trim: 0, cues: [0, 20, 28] });
+  const s = new Song({ bpm: 124, meter: 4, space: 'hall', trim: -2.4, cues: [0, 20, 28] });
   const intro = s.harmony('Cm | Cm | Ab | G');
   const a = s.harmony('Cm | Cm/Bb | Ab^7 | G7 | Cm/Eb | Fm7 | Db^7 | G7');
   const b = s.harmony('Ab^7 | Bb | Gm7 | Cm | Ab^7 | Bb | G7sus4 | G7');
@@ -127,7 +127,7 @@ export function rally(): Track {
 
 /** The dead marshal still drills his men. B minor, field drum and iron. */
 export function march(): Track {
-  const s = new Song({ bpm: 102, meter: 4, space: 'hall', trim: 0, cues: [0, 20, 28] });
+  const s = new Song({ bpm: 102, meter: 4, space: 'hall', trim: -0.4, cues: [0, 20, 28] });
   const intro = s.harmony('Bm | % | % | %');
   const a = s.harmony('Bm | Bm/A | G^7 | G^7 | Em7 | Em7 | F#7sus4 | F#7');
   const b = s.harmony('G | D/F# | Em7 | Bm/D | C^7 | Em/B | F#7sus4 | F#7');
@@ -167,7 +167,7 @@ export function march(): Track {
 
 /** Seven beats, so the floor is never where the foot expects it. E minor with the flat second leaning in. */
 export function tense(): Track {
-  const s = new Song({ bpm: 232, meter: 7, space: 'crypt', trim: 0, cues: [0, 20, 36] });
+  const s = new Song({ bpm: 232, meter: 7, space: 'crypt', trim: -0.8, cues: [0, 20, 36] });
   const intro = s.harmony('Em | % | % | %');
   const a = s.harmony('Em | Em | F^7/E | Em | Em/G | Am | F^7 | B7');
   const b = s.harmony('C^7 | C^7 | Am7 | Am7 | F^7 | F^7 | B7sus4 | B7');
@@ -205,7 +205,7 @@ export function tense(): Track {
 
 /** Late chapters. F# minor, slow and very heavy: the room is bigger than you are. */
 export function grim(): Track {
-  const s = new Song({ bpm: 90, meter: 4, space: 'nave', trim: 0, cues: [0, 16, 24] });
+  const s = new Song({ bpm: 90, meter: 4, space: 'nave', trim: -0.6, cues: [0, 16, 24] });
   const a = s.harmony('F#m | F#m/E | D^7 | D^7 | Bm7 | G^7 | C#7sus4 | C#7');
   const b = s.harmony('F#m | C#7/E# | C#m7/E | D#m7b5 | D^7 | G^7 | C#7sus4 | C#7');
   const lead = 'C#4:3 A3:1 | F#3:3 -:1 | A3:2 F#3:2 | C#4:3 -:1 | D4:2 B3:1 A3:1 | B3:2 F#3:1.5 -:.5 | G#3:2 F#3:2 | F3:3 -:1';
@@ -240,7 +240,7 @@ export function grim(): Track {
 
 /** Late chapters, blood up. C# minor in five, short bows that don't stop to breathe. */
 export function frenzy(): Track {
-  const s = new Song({ bpm: 158, meter: 5, space: 'crypt', trim: 0, cues: [0, 20, 36] });
+  const s = new Song({ bpm: 158, meter: 5, space: 'crypt', trim: -2.4, cues: [0, 20, 36] });
   const intro = s.harmony('C#m | % | % | %');
   const a = s.harmony('C#m | C#m/B | A^7 | A^7 | F#m7 | F#m7 | D^7 | G#7');
   const b = s.harmony('A^7 | B | G#m7 | C#m | F#m7 | D^7 | G#7sus4 | G#7');
@@ -275,7 +275,7 @@ export function frenzy(): Track {
 
 /** One that has a name. C minor, double strokes, the theme turned upside down in the horns and then thrown back. */
 export function elite(): Track {
-  const s = new Song({ bpm: 134, meter: 4, space: 'hall', trim: 0, cues: [0, 20, 36] });
+  const s = new Song({ bpm: 134, meter: 4, space: 'hall', trim: -4.4, cues: [0, 20, 36] });
   const intro = s.harmony('Cm | % | Cm | Db');
   const a = s.harmony('Cm | Cm | Ab^7 | Bb | Cm | Ab^7 | G7sus4 | G7');
   const claim = s.harmony('Cm:2 Fm/Ab:2 | Bb7sus4:2 G7sus4:2 | Ab^7 | G7 | Cm:2 Fm/Ab:2 | Bb7sus4:2 G7sus4:2 | Db^7 | G7');

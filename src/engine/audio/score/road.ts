@@ -3,7 +3,7 @@ import { Song, type Track } from './song';
 
 /** Chapters 1 to 6. Walking down with a lantern: plucked steps, a cello that says little. */
 export function map(): Track {
-  const s = new Song({ bpm: 84, meter: 4, space: 'hall', trim: 0, cues: [0, 10, 18, 34], breathe: [8, 0.07] });
+  const s = new Song({ bpm: 84, meter: 4, space: 'hall', trim: 2.5, cues: [0, 10, 18, 34], breathe: [8, 0.07] });
   const intro = s.harmony('Dm | Dm/C');
   const a = s.harmony('Dm:2 A/C#:2 | Am7/C:2 Bm7b5:2 | Bb^7 | Gm7 | Dm/A | A7sus4:2 A7:2 | Bb^7 | Gm6:2 A7:2 | Dm | Dm/C | Bb^7 | F/A | Gm7 | Dm/F | Em7b5 | A7');
   const b = s.harmony('Bb^7 | C/Bb | Am7 | Dm | Gm7 | C7 | F^7 | A7/E | Dm:2 A/C#:2 | Am7/C:2 Bm7b5:2 | Bb^7 | Gm7 | Em7b5 | A7 | Bb^7 | A7sus4');
@@ -38,7 +38,7 @@ export function map(): Track {
 
 /** Chapters 7 on. No path any more, only depth: choir, a bell far below, single piano notes. */
 export function mapDeep(): Track {
-  const s = new Song({ bpm: 63, meter: 4, space: 'nave', trim: 0, cues: [0, 8, 16, 24], breathe: [4, 0.08] });
+  const s = new Song({ bpm: 63, meter: 4, space: 'nave', trim: 1.8, cues: [0, 8, 16, 24], breathe: [4, 0.08] });
   const a = s.harmony('Fm | Fm/Eb | Db^7 | Db^7 | Bbm9 | Gb^7 | C7sus4 | C7');
   const b = s.harmony('Fm | C7/E | Cm7/Eb | Dm7b5 | Db^7 | Gb^7 | C7sus4 | C7');
 
@@ -66,7 +66,7 @@ export function mapDeep(): Track {
 
 /** Dead again. The theme loses its breath before the last note; the Grove is already calling. */
 export function death(): Track {
-  const s = new Song({ bpm: 58, meter: 3, space: 'nave', trim: 0, cues: [0], breathe: [4, 0.16] });
+  const s = new Song({ bpm: 58, meter: 3, space: 'nave', trim: 0.9, cues: [0], breathe: [4, 0.16] });
   const a = s.harmony('Fm | C/E | Cm7/Eb | Dm7b5 | Dbm | Fm/C | Gm7b5 | C7sus4:2 C7:1');
   const b = s.harmony('Db^7 | Ab/C | Bbm7 | Fm/Ab | Gm7b5 | C7 | Db^7 | C7sus4:2 C7:1');
 

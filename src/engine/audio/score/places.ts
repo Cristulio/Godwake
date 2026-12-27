@@ -9,7 +9,7 @@ import { Song, type Track } from './song';
 
 /** Felt piano and one voice. The bass sinks by half steps under the theme. */
 export function title(): Track {
-  const s = new Song({ bpm: 72, meter: 3, space: 'hall', trim: 0, cues: [0], breathe: [4, 0.14] });
+  const s = new Song({ bpm: 72, meter: 3, space: 'hall', trim: 0.4, cues: [0], breathe: [4, 0.14] });
   const intro = s.harmony('Amadd9 | % | F^7 | %');
   const a = s.harmony('Am | E/G# | Em7/G | F#m7b5 | F^7 | Dm7 | E7sus4 | E7 | Am | E/G# | Em7/G | F#m7b5 | Dm9/F | E7sus4:2 E7:1 | Am | Am/G');
   const b = s.harmony('F^7 | C/E | Dm7 | Am/C | Bm7b5 | E7 | Am | Am/G | F^7 | C/E | Dm9 | G7sus4:2 G7:1 | C | E7/B | F^7 | E7sus4:2 E7:1');
@@ -54,7 +54,7 @@ export function title(): Track {
 
 /** Wakeford. A guitar by a fire, a cello that knew better days. The middle is the memory of the library by the sea. */
 export function hub(): Track {
-  const s = new Song({ bpm: 76, meter: 4, space: 'hall', trim: 0, cues: [0, 18, 34], breathe: [4, 0.09] });
+  const s = new Song({ bpm: 76, meter: 4, space: 'hall', trim: 1.5, cues: [0, 18, 34], breathe: [4, 0.09] });
   const intro = s.harmony('Amadd9 | %');
   const a = s.harmony('Amadd9 | F^7 | Dm9 | E7 | Am | F^9 | Dm7 | Am/E:1.5 E7:2.5 | Am | F^7 | Dm7 | E7 | Am:2 E/G#:2 | Em7/G:2 F^7:2 | Dm7 | E7sus4:2 E7:2');
   const c = s.harmony('C | G/B | Am7 | Em7 | F^7 | C/E | Dm7 | G7sus4:2 G7:2 | C | G/B | C7/Bb | F/A | Fm/Ab | C/G | D7/F# | E7sus4:2 E7:2');
@@ -96,7 +96,7 @@ export function hub(): Track {
 
 /** The Grove. Harp under old trees, the theme on glass at half speed, a wooden flute that finds one bright chord. */
 export function grove(): Track {
-  const s = new Song({ bpm: 72, meter: 4, space: 'forest', trim: 0, cues: [0, 8, 16, 32], breathe: [4, 0.08] });
+  const s = new Song({ bpm: 72, meter: 4, space: 'forest', trim: 2.2, cues: [0, 8, 16, 32], breathe: [4, 0.08] });
   const still = s.harmony('Em | Emadd9 | Am | Amadd9 | Em | C^7 | B7 | Em');
   const wide = s.harmony('Em | Bm/F# | G:2 D/F#:2 | C^7 | Am7 | Em/G | F#m7b5 | B7sus4:2 B7:2');
   const song = s.harmony('Em | A/C# | C^7 | G/B | Am7 | Em/G | F#m7b5 | B7 | Em | A/C# | C^7 | G/B | Am7 | B7sus4:2 B7:2 | C^7 | B7sus4');
@@ -135,7 +135,7 @@ export function grove(): Track {
 
 /** The Sage's tower. A music box over old paper; the middle recalls the town's memory theme in three. */
 export function library(): Track {
-  const s = new Song({ bpm: 150, meter: 6, space: 'parlour', trim: 0, cues: [0, 16, 32], breathe: [4, 0.1] });
+  const s = new Song({ bpm: 150, meter: 6, space: 'parlour', trim: 4.6, cues: [0, 16, 32], breathe: [4, 0.1] });
   const a = s.harmony('Bm:4 F#/A#:2 | F#m7/A | G^7 | D/F# | Em9 | Bm/D | C#m7b5 | F#7sus4:3 F#7:3');
   const b = s.harmony('D | A/C# | Bm7 | F#m7 | G^7 | D/F# | Em7 | A7sus4:3 A7:3 | D | A/C# | D7/C | G/B | Gm/Bb | D/A | E7/G# | F#7sus4:3 F#7:3');
   const end = s.harmony('G^7 | D/F# | Em9 | F#7sus4:3 F#7:3');
@@ -175,7 +175,7 @@ export function library(): Track {
 
 /** The merchant: a squeezebox waltz in a cellar. Friendly, and counting your coins. */
 export function shop(): Track {
-  const s = new Song({ bpm: 116, meter: 3, space: 'parlour', trim: 0, cues: [0, 20, 36], breathe: [8, 0.05] });
+  const s = new Song({ bpm: 116, meter: 3, space: 'parlour', trim: 2.4, cues: [0, 20, 36], breathe: [8, 0.05] });
   const vamp = s.harmony('Gm | Gm/F | Eb^7 | D7');
   const a = s.harmony('Gm | Gm/F | Eb^7 | D7 | Gm | Cm6 | D7 | Gm | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm | D7sus4:2 D7:1');
   const b = s.harmony('Bb^7 | F/A | Gm7 | Dm/F | Eb^7 | Bb/D | Cm7 | F7sus4:2 F7:1 | Bb | D7/A | Gm | Gm/F | Eb^7 | Cm6 | D7sus4 | D7');
@@ -206,7 +206,7 @@ export function shop(): Track {
 
 /** Something is on offer and the price isn't written down. The theme starts, and stops one note short, every time. */
 export function event(): Track {
-  const s = new Song({ bpm: 58, meter: 4, space: 'crypt', trim: 0, cues: [0, 8, 16] });
+  const s = new Song({ bpm: 58, meter: 4, space: 'crypt', trim: 5, cues: [0, 8, 16] });
   const a = s.harmony('Asus2 | Asus2 | F^7#11/A | F^7#11/A | Em7/A | Bb^7/A | Dm9/A | E7sus4');
   const b = s.harmony('Dm9 | Bb^7 | Am/C | F^7#11 | Dm/F | Bm7b5 | E7sus4 | E7b9');
 

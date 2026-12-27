@@ -3,7 +3,7 @@ import { Song, type Track } from './song';
 
 /** Out of the Pit. It is over and nobody cheers; then the town's memory tune, because your sister is here to hum it. */
 export function victory(): Track {
-  const s = new Song({ bpm: 74, meter: 4, space: 'hall', trim: 0, cues: [0], breathe: [4, 0.1] });
+  const s = new Song({ bpm: 74, meter: 4, space: 'hall', trim: 1.3, cues: [0], breathe: [4, 0.1] });
   const intro = s.harmony('Fadd9 | C/E | Dm9 | G7sus4');
   const a = s.harmony('Am:2 E/G#:2 | Em7/G:2 F^7:2 | F^7 | G7sus4:2 G7:2 | Am:2 E/G#:2 | Em7/G:2 F^7:2 | Dm9 | G7sus4:2 G7:2');
   const c = s.harmony('C | G/B | Am7 | Em7 | F^7 | C/E | Dm7 | G7sus4:2 G7:2 | C | G/B | C7/Bb | F/A | Fm/Ab | C/G | D7/F# | G7sus4:2 G7:2');
@@ -32,7 +32,7 @@ export function victory(): Track {
 
 /** Going home. The title theme in the major, and its sixth note finally comes down on the ground. */
 export function ending(): Track {
-  const s = new Song({ bpm: 72, meter: 3, space: 'hall', trim: 0, cues: [0], breathe: [4, 0.13] });
+  const s = new Song({ bpm: 72, meter: 3, space: 'hall', trim: -0.6, cues: [0], breathe: [4, 0.13] });
   const intro = s.harmony('Aadd9 | % | D^7 | %');
   const a = s.harmony('A | E/G# | F#m7 | D^7 | Bm7 | A/C# | Bm7/D | E7sus4:2 E7:1 | A | E/G# | F#m7 | D^7 | Bm7 | E7sus4:2 E7:1 | A | A/G#');
   const b = s.harmony('A | E/G# | A7/G | D/F# | Dm/F | A/E | B7/D# | E7sus4:2 E7:1 | A | E/G# | F#m7 | C#m7 | D^7 | A/C# | Bm7 | E7sus4:2 E7:1');

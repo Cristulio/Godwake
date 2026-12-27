@@ -35,7 +35,7 @@ export function screenMusic({ screen, delve, combat, character, newGamePlusFlow 
   }
 }
 
-/** Mount once, at the root: the music goes on while screens come and go. */
+/** Mount once, beside the screens: the music goes on while they come and go. */
 export function useScreenMusic(): void {
   const id = useGameStore(screenMusic);
   useEffect(() => {

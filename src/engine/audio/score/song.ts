@@ -142,7 +142,7 @@ export class Part {
   }
 
   /** Chords in held, voice-led parts. A voice that keeps its note keeps sounding. */
-  pad(bar: number, h: Harmony, o: { voices?: number; lo: string; hi: string; vel?: number; bass?: string; again?: boolean }): this {
+  pad(bar: number, h: Harmony, o: { voices?: number; lo: string; hi: string; vel?: number; bass?: string }): this {
     const from = bar * this.meter;
     const low = o.bass ? bassLine(h.chords, note(o.bass), note(o.bass) + 14) : undefined;
     const seats = voiceLead(h.chords, o.voices ?? 3, note(o.lo), note(o.hi), low);
@@ -151,7 +151,7 @@ export class Part {
       let open: Note | null = null;
       h.chords.forEach((c, i) => {
         const midi = rows[i][v];
-        if (open && !o.again && open.midi === midi && open.len < 12) open.len += c.len;
+        if (open && open.midi === midi && open.len < 12) open.len += c.len;
         else this.notes.push((open = { at: from + c.at, len: c.len, midi, vel: o.vel ?? 0.5 }));
       });
     }
@@ -223,17 +223,6 @@ export class Part {
         if (!loud[row[i]]) throw new Error(`Can't play "${row[i]}"`);
         this.notes.push({ at: (bar + b + i / row.length) * this.meter, len: 1, midi: 60, vel: loud[row[i]] * vel });
       }
-    }
-    return this;
-  }
-
-  /** Repeat bars already written, elsewhere. */
-  again(from: number, bars: number, to: number, o: { vel?: number; shift?: number } = {}): this {
-    const a = from * this.meter;
-    const z = a + bars * this.meter;
-    for (const n of this.notes.filter((x) => x.at >= a - 1e-6 && x.at < z - 1e-6)) {
-      const up = o.shift ?? 0;
-      this.notes.push({ ...n, at: n.at + (to - from) * this.meter, vel: Math.min(1, n.vel * (o.vel ?? 1)), midi: n.midi + up, slide: n.slide === undefined ? undefined : n.slide + up });
     }
     return this;
   }

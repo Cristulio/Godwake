@@ -105,6 +105,11 @@ function ScreenFallback() {
   );
 }
 
+function ScreenMusic() {
+  useScreenMusic();
+  return null;
+}
+
 function App() {
   const screen = useGameStore((s) => s.screen);
   const taunt = useGameStore((s) => s.taunt);
@@ -132,7 +137,6 @@ function App() {
   // Combat SFX reaction — fires spell/ability/enemy sounds off the combat
   // event stream regardless of which screen is mounted.
   useCombatAudio();
-  useScreenMusic();
 
   // Prefetch the chunks for the screens likely to follow this one, on idle, so
   // navigation lands on a warm cache instead of the loading fallback.
@@ -211,6 +215,8 @@ function App() {
         <div key={screen} className="animate-scene-in">
           {content}
         </div>
+        {/* In here with the screens: while the next one loads, the last one is still up and hasn't stopped its music yet. */}
+        <ScreenMusic />
       </Suspense>
       {taunt && (
         <Suspense fallback={null}>

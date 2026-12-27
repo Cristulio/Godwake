@@ -7,7 +7,7 @@ import { Song, type Track } from './song';
 
 /** D minor with a flat second. A slow machine that has already decided. */
 export function boss(): Track {
-  const s = new Song({ bpm: 96, meter: 4, space: 'crypt', trim: 0, cues: [0, 20] });
+  const s = new Song({ bpm: 96, meter: 4, space: 'crypt', trim: -3.2, cues: [0, 20] });
   const intro = s.harmony('Dm | Dm | Eb/D | Dm');
   const a = s.harmony('Dm:2 Eb:2 | Gm/D:2 Dm:2 | F:2 C#dim7/E:2 | Dm | Dm:2 Eb:2 | Gm/D:2 Bb/D:2 | F:2 C#dim7/E:2 | Dm');
   const claim = s.harmony('Dm:3 Bb:1 | C:2 A7/G:2 | A7/G:2 A7:2 | Dm | Dm:3 Bb:1 | C:2 A7/G:2 | A7/G:2 A7:2 | Bb^7');
@@ -33,24 +33,24 @@ export function boss(): Track {
   s.part('taiko', { db: -9, wet: 0.22 }).hits(4, 16, 'X.......x...o...|X.......x.....o.').hits(28, 16, 'X.....o.x...o...|X.......x...x.o.');
   s.part('gran', { db: -8, wet: 0.36 }).hits(0, 4, 'x...............').hits(20, 8, 'x.........o.....');
 
-  const war = s.part('taiko', { db: -10, pan: 0.16, wet: 0.24, layer: 1 });
+  const war = s.part('taiko', { db: -11, pan: 0.16, wet: 0.24, layer: 1 });
   war.hits(0, 44, '..o...o.x.o...o.|..o...o.x.o.x.o.');
   s.part('snare', { db: -15, pan: -0.18, wet: 0.3, layer: 1 }).hits(0, 44, '....x..,....x..,|....x..,....x,o,');
-  const shake = s.part('tremolo', { db: -11, wet: 0.36, layer: 1 });
+  const shake = s.part('tremolo', { db: -12.5, wet: 0.36, layer: 1 });
   shake.pad(0, intro, { lo: 'A3', hi: 'D5', vel: 0.5 }).pad(4, a, { lo: 'A3', hi: 'D5', vel: 0.54 }).pad(12, claim, { lo: 'A3', hi: 'D5', vel: 0.58 }).pad(20, c, { lo: 'A3', hi: 'D5', vel: 0.5 }).pad(28, a, { lo: 'A3', hi: 'D5', vel: 0.58 }).pad(36, claim, { lo: 'A3', hi: 'D5', vel: 0.62 });
 
-  const voice = s.part('voice', { db: 1, pan: 0.04, wet: 0.55, layer: 2 });
+  const voice = s.part('voice', { db: 0, pan: 0.04, wet: 0.55, layer: 2 });
   voice.line(4, '-:4 | -:4 | A4:2 G4:2 | F4:3 -:1 | -:4 | -:4 | A4:2 Bb4:2 | A4:3 -:1', { vel: 0.6 }).line(12, yours, { vel: 0.72 }).line(16, yours, { vel: 0.74 }).line(28, '-:4 | -:4 | A4:2 G4:2 | F4:3 -:1 | -:4 | -:4 | A4:2 Bb4:2 | A4:3 -:1', { vel: 0.62 }).line(36, yours, { vel: 0.76 }).line(40, yours, { vel: 0.78 });
-  const violin = s.part('violin', { db: -3, pan: 0.2, wet: 0.4, layer: 2 });
+  const violin = s.part('violin', { db: -5, pan: 0.2, wet: 0.4, layer: 2 });
   violin.line(12, yours, { vel: 0.66 }).line(16, yours, { vel: 0.7 }).line(20, 'G4:4 | D5:3 -:1 | G4:4 | Bb4:3 -:1 | D5:4 | G5:2 Eb5:2 | E5:4 | _:3 -:1', { vel: 0.6 }).line(36, yours, { vel: 0.72 }).line(40, yours, { vel: 0.74 });
-  const upper = s.part('spic', { db: -4, pan: 0.24, wet: 0.24, layer: 2 });
+  const upper = s.part('spic', { db: -6, pan: 0.24, wet: 0.24, layer: 2 });
   for (const [bar, h] of [[4, a], [12, claim], [28, a], [36, claim]] as const) upper.figure(bar, h, '0 1 2 1', { unit: 0.5, lo: 'A3', hi: 'D5', voices: 3, vel: 0.58 });
   return s.compile('boss_theme', 44);
 }
 
 /** A masked ball. Bb minor in three, polite until the floor drops. */
 export function dire(): Track {
-  const s = new Song({ bpm: 122, meter: 3, space: 'nave', trim: 0, cues: [0, 36] });
+  const s = new Song({ bpm: 122, meter: 3, space: 'nave', trim: -3, cues: [0, 36] });
   const intro = s.harmony('Bbm | Bbm | B^7/Bb | F7');
   const a = s.harmony('Bbm | Bbm | F7/A | F7 | Bbm/Ab | Gm7b5 | Gb^7 | F7 | Bbm | Bbm | F7/A | F7 | Ebm7 | Bbm/Db | C7b9 | F7');
   const claim = s.harmony('Bbm:2 Gb:1 | Ab | Ebmadd9:2 F7:1 | Gb^7 | Bbm:2 Gb:1 | Ab | Ebmadd9:2 F7:1 | Bbm');
@@ -83,21 +83,21 @@ export function dire(): Track {
   s.part('gran', { db: -8, wet: 0.4 }).hits(0, 4, 'x..').hits(28, 8, 'x..|...');
   s.part('timpani', { db: -7, wet: 0.3 }).bass(20, claim, 'r:1 r:1 r:1', { lo: 'F2', vel: 0.6 }).bass(52, claim, 'r:1 r:1 r:1', { lo: 'F2', vel: 0.66 });
 
-  s.part('taiko', { db: -10, pan: -0.16, wet: 0.24, layer: 1 }).hits(0, 60, '..x.xo|..x.oo');
+  s.part('taiko', { db: -11, pan: -0.16, wet: 0.24, layer: 1 }).hits(0, 60, '..x.xo|..x.oo');
   s.part('snare', { db: -15, pan: 0.18, wet: 0.32, layer: 1 }).hits(0, 60, '..x.x,');
-  const shake = s.part('tremolo', { db: -10, wet: 0.36, layer: 1 });
+  const shake = s.part('tremolo', { db: -11.5, wet: 0.36, layer: 1 });
   shake.pad(0, intro, { lo: 'A3', hi: 'F5', vel: 0.48 });
   for (const [bar, h] of plan) shake.pad(bar, h, { lo: 'A3', hi: 'F5', vel: 0.56 });
-  const voice = s.part('voice', { db: 1, pan: 0.02, wet: 0.56, layer: 2 });
+  const voice = s.part('voice', { db: 0, pan: 0.02, wet: 0.56, layer: 2 });
   voice.line(12, 'Bb4:3 | Db5:2 -:1 | C5:3 | A4:2 -:1 | Gb4:3 | F4:2 -:1 | E4:3 | F4:2 -:1', { vel: 0.6 }).line(20, yours, { vel: 0.72 }).line(24, yours, { vel: 0.74 }).line(28, 'Bb4:3 | Ab4:2 -:1 | Db5:3 | F5:2 -:1 | Eb5:3 | Db5:2 -:1 | Bb4:3 | A4:2 -:1', { vel: 0.62 }).line(52, yours, { vel: 0.78 }).line(56, yours, { vel: 0.8 });
-  const upper = s.part('spic', { db: -4, pan: 0.28, wet: 0.24, layer: 2 });
+  const upper = s.part('spic', { db: -6, pan: 0.28, wet: 0.24, layer: 2 });
   for (const [bar, h] of plan) upper.figure(bar, h, '0 1 2 1 2 1', { unit: 0.5, lo: 'A3', hi: 'F5', voices: 3, vel: 0.58 });
   return s.compile('boss_theme_dire', 60);
 }
 
 /** F minor in triplets. Whatever it was, it isn't thinking any more. */
 export function wrath(): Track {
-  const s = new Song({ bpm: 104, meter: 4, space: 'hall', trim: 0, cues: [0, 20] });
+  const s = new Song({ bpm: 104, meter: 4, space: 'hall', trim: -3.6, cues: [0, 20] });
   const intro = s.harmony('Fm | Fm | Gb/F | Fm');
   const a = s.harmony('Fm | Fm | Db^7 | Gb | Ab | Db^7 | Gm7b5 | C7');
   const claim = s.harmony('Fm:3 Db:1 | Eb:2 C7/Bb:2 | C7/Bb:2 C7:2 | Fm | Fm:3 Db:1 | Eb:2 C7/Bb:2 | C7/Bb:2 C7:2 | Db^7');
@@ -124,23 +124,23 @@ export function wrath(): Track {
   s.part('taiko', { db: -9, wet: 0.2 }).hits(0, 20, 'X.....x..o..|X.....x..o.o').hits(28, 16, 'X..o..x..o..|X.....x.ox.o');
   s.part('gran', { db: -9, wet: 0.34 }).hits(20, 8, 'x..........o|x...........');
 
-  s.part('taiko', { db: -10, pan: 0.18, wet: 0.22, layer: 1 }).hits(0, 44, '..o.xo..o.xo');
+  s.part('taiko', { db: -11, pan: 0.18, wet: 0.22, layer: 1 }).hits(0, 44, '..o.xo..o.xo');
   s.part('snare', { db: -15, pan: -0.16, wet: 0.28, layer: 1 }).hits(0, 44, '...x..,..x..|...x..,..x,o');
   s.part('anvil', { db: -20, pan: 0.36, wet: 0.44, layer: 1 }).hits(0, 44, '.........o..|............');
-  const shake = s.part('tremolo', { db: -11, wet: 0.34, layer: 1 });
+  const shake = s.part('tremolo', { db: -12.5, wet: 0.34, layer: 1 });
   for (const [bar, h] of [[0, intro], [4, a], [12, claim], [20, c], [28, a], [36, claim]] as const) shake.pad(bar, h, { lo: 'Ab3', hi: 'E5', vel: 0.56 });
-  const voice = s.part('voice', { db: 1, pan: 0.02, wet: 0.5, layer: 2 });
+  const voice = s.part('voice', { db: 0, pan: 0.02, wet: 0.5, layer: 2 });
   voice.line(12, yours, { vel: 0.74, shift: 12 }).line(16, yours, { vel: 0.76, shift: 12 }).line(20, 'F5:4 | Db5:3 -:1 | Bb4:4 | F5:3 -:1 | Ab4:2 Db5:2 | Gb5:2 Eb5:2 | F5:4 | E5:3 -:1', { vel: 0.66 }).line(36, yours, { vel: 0.78, shift: 12 }).line(40, yours, { vel: 0.8, shift: 12 });
-  const violin = s.part('violin', { db: 0, pan: 0.2, wet: 0.36, layer: 2 });
+  const violin = s.part('violin', { db: -2, pan: 0.2, wet: 0.36, layer: 2 });
   violin.line(4, lead, { vel: 0.62, shift: 12 }).line(12, yours, { vel: 0.66, shift: 12 }).line(16, yours, { vel: 0.68, shift: 12 }).line(28, lead, { vel: 0.66, shift: 12 }).line(36, yours, { vel: 0.7, shift: 12 }).line(40, yours, { vel: 0.72, shift: 12 });
-  const upper = s.part('spic', { db: -5, pan: 0.26, wet: 0.24, layer: 2 });
+  const upper = s.part('spic', { db: -7, pan: 0.26, wet: 0.24, layer: 2 });
   for (const [bar, h] of [[4, a], [12, claim], [28, a], [36, claim]] as const) upper.figure(bar, h, '2 1 0 2 1 0 2 1 0 2 1 0', { unit: third, lo: 'Ab3', hi: 'E5', voices: 3, vel: 0.52 });
   return s.compile('boss_theme_wrath', 44);
 }
 
 /** The road to the Throne, chapters 13 and 14. C minor and its flat second; a bell keeps the count of the dead. */
 export function throneRoad(): Track {
-  const s = new Song({ bpm: 118, meter: 4, space: 'nave', trim: 0, cues: [0, 20, 36] });
+  const s = new Song({ bpm: 118, meter: 4, space: 'nave', trim: -3.4, cues: [0, 20, 36] });
   const intro = s.harmony('Cm | Cm | Db/C | Cm');
   const a = s.harmony('Cm | Db/C | Cm | Bbm7 | Cm | Db^7 | G7b9 | Cm');
   const claim = s.harmony('Cm:2 Ab:2 | Bb:2 G7/F:2 | G7/F:1 G7:1 Ab^7:2 | Db^7 | Cm:2 Ab:2 | Bb:2 G7/F:2 | G7/F:1 G7:1 Ab^7:2 | G7');
@@ -179,7 +179,7 @@ export function throneRoad(): Track {
 
 /** The Throne itself. An organ for a dead god; the claim comes slow enough to walk under. */
 export function throne(): Track {
-  const s = new Song({ bpm: 80, meter: 4, space: 'nave', trim: 0, cues: [0, 20] });
+  const s = new Song({ bpm: 80, meter: 4, space: 'nave', trim: -3.6, cues: [0, 20] });
   const intro = s.harmony('Cm | Cm | Db/C | Cm');
   const a = s.harmony('Cm | Cm | Db^7 | Db^7 | Ab/C | Db^7 | G7b9 | Cm');
   const claim = s.harmony('Cm:3 Ab:1 | Bb:2 G7/F:2 | G7/F:2 G7:2 | Ab^7 | Cm:3 Ab:1 | Bb:2 G7/F:2 | G7/F:2 G7:2 | Cm');
@@ -210,17 +210,17 @@ export function throne(): Track {
   s.part('taiko', { db: -9, wet: 0.3 }).hits(4, 16, '........x...o.o.').hits(28, 16, '........x...o.xo');
   s.part('tamtam', { db: -10, wet: 0.5 }).hits(0, 1, 'x...').hits(12, 1, 'x...').hits(36, 1, 'x...');
 
-  const choir = s.part('choir', { db: -4, wet: 0.5, layer: 1 });
+  const choir = s.part('choir', { db: -7.5, wet: 0.5, layer: 1 });
   choir.pad(0, intro, { lo: 'G3', hi: 'Eb5', vel: 0.5 });
   for (const [bar, h, vel] of plan) choir.pad(bar, h, { lo: 'G3', hi: 'Eb5', voices: 4, vel });
-  s.part('taiko', { db: -8, pan: -0.14, wet: 0.28, layer: 1 }).hits(0, 44, 'X...o.o.x...o...|X...o.o.x...x.o.');
+  s.part('taiko', { db: -10, pan: -0.14, wet: 0.28, layer: 1 }).hits(0, 44, 'X...o.o.x...o...|X...o.o.x...x.o.');
   s.part('snare', { db: -15, pan: 0.14, wet: 0.36, layer: 1 }).hits(0, 44, '....x.......x..,|....x..,....x,o,');
 
-  const voice = s.part('voice', { db: 2, pan: 0.03, wet: 0.56, layer: 2 });
+  const voice = s.part('voice', { db: 0.5, pan: 0.03, wet: 0.56, layer: 2 });
   voice.line(4, 'G4:4 | Eb4:3 -:1 | F4:4 | Ab4:3 -:1 | C5:4 | Ab4:3 -:1 | B4:2 Ab4:2 | G4:3 -:1', { vel: 0.62 }).line(12, yours, { vel: 0.74 }).line(16, yours, { vel: 0.78 }).line(20, 'Eb5:3 C5:1 | Bb4:3 -:1 | C5:2 Ab4:2 | Eb5:3 -:1 | F5:2 C5:2 | Eb5:3 C5:1 | C5:4 | B4:3 -:1', { vel: 0.66 }).line(28, 'G4:4 | Eb4:3 -:1 | F4:4 | Ab4:3 -:1 | C5:4 | Ab4:3 -:1 | B4:2 Ab4:2 | G4:3 -:1', { vel: 0.66 }).line(36, yours, { vel: 0.8 }).line(40, yours, { vel: 0.84 });
-  const violin = s.part('violin', { db: -2, pan: 0.2, wet: 0.44, layer: 2 });
+  const violin = s.part('violin', { db: -5, pan: 0.2, wet: 0.44, layer: 2 });
   violin.line(12, yours, { vel: 0.66 }).line(16, yours, { vel: 0.7 }).line(36, yours, { vel: 0.74 }).line(40, yours, { vel: 0.78 });
-  const engine = s.part('spic', { db: -2, pan: -0.16, wet: 0.24, layer: 2 });
+  const engine = s.part('spic', { db: -5, pan: -0.16, wet: 0.24, layer: 2 });
   for (const [bar, h, vel] of plan) engine.figure(bar, h, '0 1 2 1 3 1 2 1', { unit: 0.5, bass: 'C2', lo: 'Eb3', hi: 'C5', voices: 3, vel });
   return s.compile('boss_throne', 44);
 }

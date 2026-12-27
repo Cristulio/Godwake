@@ -182,17 +182,11 @@ function pluck(out: Float32Array, sr: number, rng: Rng, f: number, o: { t60: num
   const line = new Float32Array(n);
   const lp = new Biquad('lp', sr, o.soft, 0.6);
   const top = Math.max(1, Math.floor(n * o.at));
-  let mean = 0;
-  for (let r = 0; r < 2; r++) {
-    for (let i = 0; i < n; i++) {
-      const tri = i < top ? i / top : 1 - (i - top) / (n - top);
-      const v = lp.run(tri - 0.5 + (rng() - 0.5) * 0.35);
-      if (r === 1) {
-        line[i] = v;
-        mean += v / n;
-      }
-    }
-  }
+  const finger = Float32Array.from(line, (_, i) => (i < top ? i / top : 1 - (i - top) / (n - top)) - 0.5 + (rng() - 0.5) * 0.35);
+  // Filtered twice round, so that the wave meets its own beginning without a step.
+  for (const v of finger) lp.run(v);
+  for (let i = 0; i < n; i++) line[i] = lp.run(finger[i]);
+  const mean = line.reduce((a, b) => a + b, 0) / n;
   for (let i = 0; i < n; i++) line[i] -= mean;
   const loss = 0.001 ** (1 / (f * o.t60));
   let prev = 0;
