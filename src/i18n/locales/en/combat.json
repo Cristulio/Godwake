@@ -701,5 +701,17 @@
   "favour": {
     "title": "Call in a favour",
     "cost": "Free, one a turn"
+  },
+  "aim": {
+    "range": "{a} to {b}",
+    "hit": "{n}% to hit",
+    "land": "{n}% it can't resist",
+    "sure": "Can't miss",
+    "damage": "{dmg} damage",
+    "crit": "Critical, {n}%: {dmg}",
+    "resisted": "If it resists: {dmg}",
+    "left": "Leaves it with {hp} HP",
+    "kills": "It dies",
+    "canKill": "It can die. At most it keeps {n} HP."
   }
 }

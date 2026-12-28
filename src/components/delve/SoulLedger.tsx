@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BlessingCard } from '../ui/BlessingCard';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
+import { Tip } from '../ui/Tip';
 import { QuirkCard } from '../ui/QuirkCard';
 import { baneQuirkCount } from '../../engine/character/quirks';
 import { useGameStore } from '../../stores/gameStore';
@@ -18,10 +19,12 @@ export function SoulLedger({ className = 'chip' }: { className?: string }) {
 
   return (
     <>
-      <button type="button" className={className} title={t('delve.header.soulLedgerTitle')} aria-label={t('delve.header.soulLedger')} onClick={() => setOpen(true)}>
-        <Icon name="ledger" />
-        {quirks.length + blessings.length}
-      </button>
+      <Tip mode="wrap" content={t('delve.header.soulLedgerTitle')}>
+        <button type="button" className={className} aria-label={t('delve.header.soulLedger')} onClick={() => setOpen(true)}>
+          <Icon name="ledger" />
+          {quirks.length + blessings.length}
+        </button>
+      </Tip>
       {open && (
         <Modal title={t('delve.header.soulLedger')} icon="ledger" size="lg" onClose={() => setOpen(false)}>
           {quirks.length > 0 && (

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { EventPick, RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { useGameStore } from '../../stores/gameStore';
 import { useDelveStore } from '../../stores/delveStore';
 import { getActiveRoller } from '../../engine/dice';
@@ -20,7 +21,6 @@ import {
 import { skillBonus, type SkillCheckResult } from '../../engine/character/skillCheck';
 import { bossIntelBuffFor } from '../../content/bossIntel';
 import { SKILL_TO_ABILITY } from '../../types/skills';
-import { ABILITY_FULL_NAMES } from '../../types/abilities';
 import type { SkillName } from '../../types/skills';
 import type { Character } from '../../types/character';
 import { playMusic, playSfx, stopMusic } from '../../engine/audio';
@@ -286,19 +286,20 @@ function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossD
       <span className="card-title">{label}</span>
       <span className="card-side">
         {skillTag && (
-          <span
-            data-testid="skillcheck-badge"
-            title={t('delve.event.checkTitle', {
+          <Tip
+            mode="wrap"
+            content={t('delve.event.checkTitle', {
               skill: skillLabel(skillTag.skill, t),
-              ability: ABILITY_FULL_NAMES[SKILL_TO_ABILITY[skillTag.skill]],
+              ability: t(`ui.level.ability.${SKILL_TO_ABILITY[skillTag.skill]}`),
               bonus: signed!,
               proficient: skillTag.proficient ? t('delve.event.proficientSuffix') : '',
             })}
-            className={`event-tag ${skillTag.proficient ? 'text-[var(--color-accent-amber)]' : ''}`}
           >
-            <Icon name="dice" />
-            {t('delve.event.dcBadge', { skill: skillLabel(skillTag.skill, t), dc: skillTag.dc, bonus: signed! })}
-          </span>
+            <span data-testid="skillcheck-badge" className={`event-tag ${skillTag.proficient ? 'text-[var(--color-accent-amber)]' : ''}`}>
+              <Icon name="dice" />
+              {t('delve.event.dcBadge', { skill: skillLabel(skillTag.skill, t), dc: skillTag.dc, bonus: signed! })}
+            </span>
+          </Tip>
         )}
         {choice.successChance !== undefined && (
           <span data-testid="chance-badge" className="event-tag">

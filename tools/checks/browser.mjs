@@ -11,6 +11,8 @@ export async function check(name, job) {
   const browser = await chromium.launch({ args: ['--mute-audio'] });
   let problems;
   try {
+    // The first visit makes the dev server prepare every file. Done alone, the pages that follow all start alike.
+    await (await openGame(browser, url)).close();
     problems = await job({ browser, url });
   } finally {
     await browser.close();
@@ -29,7 +31,10 @@ export async function openGame(browser, url, { width = 1920, height = 950, ratio
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/cloudflareinsights/, (r) => r.abort());
   await page.goto(url);
-  await page.waitForSelector('#root > *');
+  await page.waitForSelector('#root > *', { state: 'attached', timeout: 10000 }).catch(async () => {
+    await page.reload();
+    await page.waitForSelector('#root > *', { state: 'attached' });
+  });
   await page.evaluate(async ([cls, lang, level]) => {
     window.__screens = await import('/tools/checks/screens.ts');
     window.__screens.begin(cls, lang, level);

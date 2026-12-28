@@ -8,6 +8,8 @@ import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 
 const handlers = {
+  onAimAttack: () => {},
+  aiming: false,
   onAttack: () => {},
   onGuard: () => {},
   onSecondWind: () => {},

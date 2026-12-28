@@ -35,6 +35,12 @@ function measure() {
     const box = e.getBoundingClientRect();
     if (box.width && (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) out.push(`"${(e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30)}" is cut off by the window`);
   }
+  for (const a of document.querySelectorAll('.corner button')) {
+    for (const b of document.querySelectorAll('.combat-top button, .split-bar > *, .hub-deck button')) {
+      const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+      if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) out.push(`"${b.textContent.trim().slice(0, 30)}" is under the corner buttons`);
+    }
+  }
   return [...new Set(out)];
 }
 
@@ -92,6 +98,17 @@ await check('whole pixels', async ({ browser, url }) => {
       if (scroll > 0) problems.push(`${where}, ${name}: ${scroll}px wider than the window`);
     }
     for (const e of errors) problems.push(`${where}: ${e}`);
+    await close();
+  });
+  // The tightest windows, in the longer language, with every move a hero can have.
+  const heroes = ['fighter', 'barbarian', 'wizard', 'rogue', 'druid', 'paladin', 'monk', 'bard', 'ranger'].flatMap((cls) => [[cls, 5], [cls, 14]]);
+  await inParallel(only.length ? [] : heroes, 6, async ([cls, level]) => {
+    const { page, close } = await openGame(browser, url, { width: 1280, height: 720, lang: 'es', cls, level });
+    for (const [width, height] of [[1280, 720], [1280, 800], [1440, 840]]) {
+      await page.setViewportSize({ width, height });
+      await show(page, 'fight');
+      for (const p of await page.evaluate(measure)) problems.push(`${width}x${height}, ${cls} at level ${level}: ${p}`);
+    }
     await close();
   });
   return problems.sort();

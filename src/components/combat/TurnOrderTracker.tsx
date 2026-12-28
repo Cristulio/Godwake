@@ -1,6 +1,7 @@
 import type { CombatState } from '../../types/combat';
 import type { Character } from '../../types/character';
 import { useT } from '../../i18n/useT';
+import { Tip } from '../ui/Tip';
 import { MonsterPortrait } from './MonsterPortrait';
 import { PlayerPortrait } from './PlayerPortrait';
 
@@ -24,15 +25,12 @@ export function TurnOrderTracker({ state, character }: TurnOrderTrackerProps) {
         return (
           <li
             key={id}
-            title={isPlayer ? character.name : c.instance.displayName}
             aria-current={active ? 'step' : undefined}
             className={`turn-face ${active ? 'turn-face-active' : ''} ${isPlayer ? 'turn-face-hero' : ''}`}
           >
-            {isPlayer ? (
-              <PlayerPortrait classId={character.classId} face={34} />
-            ) : (
-              <MonsterPortrait defId={c.instance.defId} face={34} />
-            )}
+            <Tip mode="wrap" content={isPlayer ? character.name : c.instance.displayName}>
+              {isPlayer ? <PlayerPortrait classId={character.classId} face={34} /> : <MonsterPortrait defId={c.instance.defId} face={34} />}
+            </Tip>
           </li>
         );
       })}

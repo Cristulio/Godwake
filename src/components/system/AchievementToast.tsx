@@ -33,11 +33,12 @@ export function AchievementToast({ id, onDismiss }: AchievementToastProps) {
   if (!achievement || held) return null;
 
   return (
-    <button type="button" role="status" aria-live="polite" onClick={onDismiss} className={`toast ${leaving ? 'toast-out' : ''}`} title={tc('achievements', achievement.id, 'description', achievement.description)}>
+    <button type="button" role="status" aria-live="polite" onClick={onDismiss} className={`toast ${leaving ? 'toast-out' : ''}`}>
       <Icon name="deeds" size={48} />
       <span>
         <small>{t('screens.achievements.toastTitle')}</small>
         <b>{tc('achievements', achievement.id, 'name', achievement.name)}</b>
+        <small>{tc('achievements', achievement.id, 'description', achievement.description)}</small>
       </span>
     </button>
   );

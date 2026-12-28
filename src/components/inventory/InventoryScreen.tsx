@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { SceneActor } from '../ui/Scene';
 import { Stage } from '../ui/Stage';
 import { useEscape } from '../ui/useEscape';
@@ -103,22 +104,22 @@ export function InventoryScreen() {
       kicker={character.name}
       bar={
         <>
-          <span className="chip" title={t('ui.map.hpTitle')}>
+          <Tip className="chip" content={t('ui.map.hpTitle')}>
             <Icon name="hp" />
             {character.hp.current}/{character.hp.max}
-          </span>
-          <span className="chip" title={t('screens.inventory.acTitle')}>
+          </Tip>
+          <Tip className="chip" content={t('screens.inventory.acTitle')}>
             <Icon name="ac" />
             {computeAC(character)}
-          </span>
-          <span className="chip" title={t('screens.inventory.critTitle')}>
+          </Tip>
+          <Tip className="chip" content={t('screens.inventory.critTitle')}>
             <Icon name="precision" />
             {crit < 20 ? `${crit}-20` : 20}
-          </span>
-          <span className="chip" title={t('ui.map.goldTitle')}>
+          </Tip>
+          <Tip className="chip" content={t('ui.map.goldTitle')}>
             <Icon name="gold" />
             {character.goldInPocket}
-          </span>
+          </Tip>
         </>
       }
       actions={

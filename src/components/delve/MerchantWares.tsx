@@ -1,9 +1,9 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import type { ReactNode } from 'react';
 import type { Item, ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { getItem } from '../../content/items';
 import { getLegendary } from '../../content/legendaries';
 import { getSetPiece, setForPiece } from '../../content/sets';
@@ -87,15 +87,9 @@ function buyProps(t: TFn, { bought, gold, onBuy }: BuyProps, cost: number, done 
   };
 }
 
-/** Width of the ItemTooltip, used to place the floating comparison. */
-const COMPARE_TIP_WIDTH = 288;
-
 /** One rolled piece on the arms rack; hovering shows what you're wearing in that slot. */
 export function GearWareRow({ stock, character, ...buy }: BuyProps & { stock: GearStock; character?: Character }) {
   const { t } = useT();
-  const rowRef = useRef<HTMLDivElement>(null);
-  // In viewport coordinates and portalled to the body, so the scrolling shelf can't clip it.
-  const [tipPos, setTipPos] = useState<{ top: number; left: number; anchorBottom: boolean } | null>(null);
   const rolled = stock.ref.rolled;
   const base = getItem(stock.ref.itemId);
   const rarity = rolled?.rarity ?? 'white';
@@ -103,33 +97,18 @@ export function GearWareRow({ stock, character, ...buy }: BuyProps & { stock: Ge
   // Rings come in pairs: both worn rings are shown.
   const equippedRefs: ItemRef[] = character ? equippedRefsForItemSlot(character, stock.ref.itemId) : [];
 
-  function showCompare() {
-    const el = rowRef.current;
-    if (!el || equippedRefs.length === 0) return;
-    const r = el.getBoundingClientRect();
-    const margin = 8;
-    let left = r.left - COMPARE_TIP_WIDTH - margin;
-    if (left < margin) left = Math.min(r.right + margin, window.innerWidth - COMPARE_TIP_WIDTH - margin);
-    // Low rows grow their comparison upward so it never spills past the floor.
-    const anchorBottom = r.top > window.innerHeight / 2;
-    setTipPos({ top: anchorBottom ? r.bottom : r.top, left, anchorBottom });
-  }
-
   return (
-    <div ref={rowRef} onMouseEnter={showCompare} onMouseLeave={() => setTipPos(null)}>
-      {tipPos &&
+    <Tip
+      mode="wrap"
+      bare
+      className="contents"
+      content={
         equippedRefs.length > 0 &&
-        createPortal(
-          <div
-            className="fixed z-50 hidden md:block pointer-events-none overflow-y-auto space-y-1"
-            style={{ top: tipPos.top, left: tipPos.left, maxHeight: 'calc(100vh - 16px)', transform: tipPos.anchorBottom ? 'translateY(-100%)' : undefined }}
-          >
-            {equippedRefs.map((ref, i) => (
-              <ItemTooltip key={`${ref.itemId}-${i}`} item={getItem(ref.itemId)} rolled={ref.rolled} rolledCost={rolledItemCost(ref)} hint={t('delve.wares.currentlyEquipped')} />
-            ))}
-          </div>,
-          document.body,
-        )}
+        equippedRefs.map((ref, i) => (
+          <ItemTooltip key={`${ref.itemId}-${i}`} item={getItem(ref.itemId)} rolled={ref.rolled} rolledCost={rolledItemCost(ref)} hint={t('delve.wares.currentlyEquipped')} />
+        ))
+      }
+    >
       <WareCard
         picture={<ItemIcon item={base} gearRarity={rarity} />}
         name={localizedItemName(stock.ref)}
@@ -141,7 +120,7 @@ export function GearWareRow({ stock, character, ...buy }: BuyProps & { stock: Ge
       >
         <ItemLines itemRef={stock.ref} character={character} />
       </WareCard>
-    </div>
+    </Tip>
   );
 }
 

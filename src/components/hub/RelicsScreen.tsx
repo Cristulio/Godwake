@@ -3,6 +3,7 @@ import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { SceneActor } from '../ui/Scene';
 import { Stage } from '../ui/Stage';
+import { Tip } from '../ui/Tip';
 import { useEscape } from '../ui/useEscape';
 import { useGameStore } from '../../stores/gameStore';
 import { LEGENDARIES, RELIC_SLOTS, RELIC_SLOT_META, relicsInSlot, getLegendary, canEquipLegendary, type RelicSlot } from '../../content/legendaries';
@@ -72,22 +73,22 @@ export function RelicsScreen({ onBack }: { onBack: () => void }) {
                     const on = bound?.id === r.id;
                     const fits = !classId || canEquipLegendary(r.id, classId);
                     return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        className={`card ${on ? 'card-gold' : ''}`}
-                        aria-pressed={on}
-                        disabled={!fits}
-                        title={tc('legendaries', r.id, 'flavor', r.flavor)}
-                        onClick={() => (on ? unequip(slot) : equipRelic(r.id))}
-                      >
-                        <span className="flex flex-col gap-1 min-w-0">
-                          <span className="card-title">{tc('legendaries', r.id, 'name', r.name)}</span>
-                          <span className="card-text">{tc('legendaries', r.id, 'effect', r.effect)}</span>
-                          {r.classGate && <span className="card-note">{t('hub.relicsScreen.onlyFor', { name: tc('classes', r.classGate, 'name', getClass(r.classGate).name) })}</span>}
-                        </span>
-                        <span className="card-side card-note">{on ? t('hub.relicsScreen.unbind') : fits ? t('hub.relicsScreen.bind') : ''}</span>
-                      </button>
+                      <Tip key={r.id} mode="wrap" className="contents" content={tc('legendaries', r.id, 'flavor', r.flavor)}>
+                        <button
+                          type="button"
+                          className={`card ${on ? 'card-gold' : ''}`}
+                          aria-pressed={on}
+                          disabled={!fits}
+                          onClick={() => (on ? unequip(slot) : equipRelic(r.id))}
+                        >
+                          <span className="flex flex-col gap-1 min-w-0">
+                            <span className="card-title">{tc('legendaries', r.id, 'name', r.name)}</span>
+                            <span className="card-text">{tc('legendaries', r.id, 'effect', r.effect)}</span>
+                            {r.classGate && <span className="card-note">{t('hub.relicsScreen.onlyFor', { name: tc('classes', r.classGate, 'name', getClass(r.classGate).name) })}</span>}
+                          </span>
+                          <span className="card-side card-note">{on ? t('hub.relicsScreen.unbind') : fits ? t('hub.relicsScreen.bind') : ''}</span>
+                        </button>
+                      </Tip>
                     );
                   })}
                 </div>

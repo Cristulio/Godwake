@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { SceneActor } from '../ui/Scene';
 import { Stage } from '../ui/Stage';
 import { playSfx } from '../../engine/audio';
@@ -93,10 +94,10 @@ function LevelUp({ character: c }: { character: Character }) {
       title={t('ui.level.title', { n: level })}
       kicker={c.name}
       bar={
-        <span className="chip" title={t('ui.map.hpTitle')}>
+        <Tip className="chip" content={t('ui.map.hpTitle')}>
           <Icon name="hp" />
           {c.hp.max} → {c.hp.max + gain}
-        </span>
+        </Tip>
       }
       actions={
         <Button variant="primary" size="lg" onClick={confirm} disabled={todo !== null}>
@@ -114,15 +115,17 @@ function LevelUp({ character: c }: { character: Character }) {
               const color = archetypeAccent(sub.bottomLine.archetype);
               const on = pathId === sub.id;
               return (
-                <button key={sub.id} type="button" className="card card-pick flex-col gap-2" aria-pressed={on} title={tc('classes', key, 'description', sub.description)} onClick={() => setPathId(sub.id)}>
-                  <span className="card-title">{tc('classes', key, 'name', sub.name)}</span>
-                  <span className="path-tag" style={{ color }}>{tc('classes', key, 'archetype', sub.bottomLine.archetype)}</span>
-                  {sub.bottomLine.levers.map((lever, i) => (
-                    <span key={i} className="card-text">
-                      <Numbers text={tc('classes', key, `lever${i}`, lever)} color={color} />
-                    </span>
-                  ))}
-                </button>
+                <Tip key={sub.id} mode="wrap" className="contents" content={tc('classes', key, 'description', sub.description)}>
+                  <button type="button" className="card card-pick flex-col gap-2" aria-pressed={on} onClick={() => setPathId(sub.id)}>
+                    <span className="card-title">{tc('classes', key, 'name', sub.name)}</span>
+                    <span className="path-tag" style={{ color }}>{tc('classes', key, 'archetype', sub.bottomLine.archetype)}</span>
+                    {sub.bottomLine.levers.map((lever, i) => (
+                      <span key={i} className="card-text">
+                        <Numbers text={tc('classes', key, `lever${i}`, lever)} color={color} />
+                      </span>
+                    ))}
+                  </button>
+                </Tip>
               );
             })}
           </div>

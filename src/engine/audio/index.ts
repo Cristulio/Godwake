@@ -29,6 +29,18 @@ export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number): T
   return result;
 }
 
+let silent = false;
+
+/** Resolve something only to see what it would do. */
+export function withoutSfx<T>(act: () => T): T {
+  silent = true;
+  try {
+    return act();
+  } finally {
+    silent = false;
+  }
+}
+
 /** Play now, or with the impact of the attack still on the table. */
 export function playImpactSfx(id: SfxId): void {
   const wait = impactAt - Date.now();
@@ -50,6 +62,7 @@ const SWING_MS = 2500;
 let swing: { lands: SfxId; at: number } | null = null;
 
 export function playSfx(id: SfxId): void {
+  if (silent) return;
   if (heldQueue && IMPACT_SFX.has(id)) {
     heldQueue.push(id);
     return;

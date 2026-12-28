@@ -47,9 +47,12 @@ interface BattlefieldProps {
   width: number;
   /** How much the stage enlarges the board. */
   scale: number;
+  /** The foe being pointed at, and the health it would keep. */
+  aim?: { id: string; left?: [number, number] };
+  onAim: (id: string | null) => void;
 }
 
-export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width, scale }: BattlefieldProps) {
+export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width, scale, aim, onAim }: BattlefieldProps) {
   // The sprites are memoized and keep an old click handler, one that would act
   // with the hero, the fight and the choice of an earlier moment.
   const pick = useRef(onSelectTarget);
@@ -101,6 +104,10 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
           data-tutorial="targets"
           className="foe-slot"
           style={{ left: x, top: ground, zIndex: depth }}
+          onPointerEnter={(e) => e.pointerType !== 'touch' && c.instance.hp.current > 0 && onAim(c.id)}
+          onPointerLeave={() => onAim(null)}
+          onFocus={() => onAim(c.id)}
+          onBlur={() => onAim(null)}
         >
           <BattlefieldSprite
             kind="monster"
@@ -115,6 +122,9 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
             marked={state.huntersMarkTargetId === c.id}
             wardLabel={wardLabel(state, c.instance)}
             phaseLabel={phaseLabel(c.instance)}
+            aimedAt={aim?.id === c.id}
+            leftLow={aim?.id === c.id ? aim.left?.[0] : undefined}
+            leftHigh={aim?.id === c.id ? aim.left?.[1] : undefined}
             {...shared}
           />
         </div>

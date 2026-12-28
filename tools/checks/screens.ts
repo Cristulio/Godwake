@@ -9,6 +9,7 @@ import { presetCreationInput } from '../../src/engine/character/defaultCharacter
 import { applyLevelUp, xpForLevel } from '../../src/engine/character/leveling';
 import { createGodwakeDelve } from '../../src/engine/delve';
 import { setActiveRoller } from '../../src/engine/dice';
+import { getLocalized } from '../../src/i18n';
 import type { ClassId } from '../../src/schemas/ids';
 import type { RoomSpec } from '../../src/types/delve';
 import { useCharacterStore } from '../../src/stores/characterStore';
@@ -70,7 +71,7 @@ export function fight(chapter: number, monsters: string[], kind: 'combat' | 'eli
     useCharacterStore.setState({ character: { ...hero, hp: { ...hero.hp, current: 9999, max: 9999 } } });
   }
   const roller = setActiveRoller(seed);
-  const names = monsters.map((id) => getMonster(id).name);
+  const names = monsters.map((id) => getLocalized('monsters', id, 'name', getMonster(id).name));
   const combat = createCombat({
     roller,
     character: withResetActionEconomy(useCharacterStore.getState().character!),
