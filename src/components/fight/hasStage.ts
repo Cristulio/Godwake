@@ -3,7 +3,7 @@ import type { CombatState } from '../../types/combat';
 import { foeOutfit, heroOutfit } from './wardrobe';
 
 /** The game keeps the fights it has until the owner approves the new ones, tried apart in `Trial`. While developing, `?stage` puts them in a run. */
-export const STAGE = import.meta.env.DEV && new URLSearchParams(window.location.search).has('stage');
+const STAGE = import.meta.env.DEV && new URLSearchParams(window.location.search).has('stage');
 let card: boolean | null = null;
 
 /** Whether everyone in this fight has a body for the new stage, and this computer can draw it. */

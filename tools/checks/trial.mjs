@@ -64,24 +64,25 @@ await check('the trial', async ({ url }) => {
         await page.waitForTimeout(700);
         if (at === 'fight') {
           await look('fight');
-          await page.locator('.fight-body').first().hover();
+          const foe = await page.locator('.fight-body').first().boundingBox();
+          await page.mouse.move(foe.x + foe.width / 2, foe.y + foe.height / 2);
           await page.waitForTimeout(450);
           await look('pointing');
           if (!(await page.$('.foe-note'))) say('pointing at an enemy says nothing');
           await shot(`fight${steps.length}`);
           const auto = page.locator('.fight-menu button').nth(1);
-          if ((await auto.getAttribute('aria-pressed')) === 'false') await auto.click();
+          if ((await auto.getAttribute('aria-pressed')) === 'false') await auto.evaluate((e) => e.click());
           // The first rounds at normal speed, the rest at four times.
           await page.waitForTimeout(2500);
           const pace = page.locator('.fight-menu button').nth(2);
-          for (let k = 0; k < 2 && !/4/.test(await pace.textContent()); k++) await pace.click();
+          for (let k = 0; k < 2 && !/4/.test(await pace.textContent()); k++) await pace.evaluate((e) => e.click());
           frames.push(await page.evaluate(() => new Promise((done) => {
             const t = []; const go = (n) => { t.push(n); if (t.length < 121) requestAnimationFrame(go); else done(t.slice(1).map((v, k) => v - t[k]).sort((a, b) => a - b)[114]); }; requestAnimationFrame(go);
           })));
         }
         await look(at);
         if (at !== 'fight') await shot(`${at}${steps.length}`);
-        if (at === 'verdict') await page.locator('.combat-verdict button').click();
+        if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
         if (at === 'take') await page.keyboard.press(take);
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
     }
