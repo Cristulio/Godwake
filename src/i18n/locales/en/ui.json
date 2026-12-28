@@ -81,7 +81,11 @@
     "overwriteConfirm": "Save over this copy?",
     "copyOut": "Copy as text",
     "pasteIn": "Paste from text",
-    "pasteOver": "There's already a save in this copy. This replaces it."
+    "pasteOver": "There's already a save in this copy. This replaces it.",
+    "toFile": "Save to a file",
+    "fromFile": "Load from a file",
+    "savedToFile": "Saved as {name} in your downloads.",
+    "fileConfirm": "Load this file? It replaces your current game."
   },
   "combat": {
     "castSpell": "Spells",

@@ -1871,6 +1871,9 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 .title-menu nav { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 330px; max-width: 100%; margin-top: 20px; }
 .title-menu nav .btn-chunky { font-family: var(--font-display); font-size: 26px; font-weight: 400; padding: 12px 20px; }
 .title-save { margin: -6px 0 8px; font-size: 18px; color: #ffe2a8; text-shadow: 0 2px 0 #000; }
+.title-version { position: absolute; z-index: 3; right: 14px; bottom: 12px; font-size: 14px; color: #d6c3a4; opacity: 0.75; text-shadow: 0 1px 0 #000; }
+@media (max-width: 1023px) { .title-version { bottom: 58px; } }
+.set-version { margin-top: 10px; font-size: 15px; color: var(--color-text-dim); }
 .title-credit { position: absolute; z-index: 3; left: 0; right: 0; bottom: 12px; padding: 0 20px; font-size: 14px; text-align: center; color: #d6c3a4; opacity: 0.75; text-shadow: 0 1px 0 #000; }
 
 /* --- Story and voices --- */

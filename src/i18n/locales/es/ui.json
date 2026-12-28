@@ -81,7 +81,11 @@
     "overwriteConfirm": "¿Guardar encima de esta copia?",
     "copyOut": "Copiar como texto",
     "pasteIn": "Pegar desde texto",
-    "pasteOver": "Ya hay una partida en esta copia. Esto la reemplaza."
+    "pasteOver": "Ya hay una partida en esta copia. Esto la reemplaza.",
+    "toFile": "Guardar en un archivo",
+    "fromFile": "Cargar un archivo",
+    "savedToFile": "Guardado como {name} en tus descargas.",
+    "fileConfirm": "¿Cargar este archivo? Sustituye tu partida actual."
   },
   "combat": {
     "castSpell": "Conjuros",

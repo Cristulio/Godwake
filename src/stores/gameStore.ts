@@ -264,7 +264,7 @@ interface GameState {
   loadFromSlot: (slot: SaveSlotId) => { ok: boolean; reason?: string };
   deleteSlot: (slot: SaveSlotId) => void;
   exportSlot: (slot: SaveSlotId) => string | null;
-  importToSlot: (slot: 1 | 2, json: string) => { ok: boolean; reason?: string };
+  importToSlot: (slot: SaveSlotId, json: string) => { ok: boolean; reason?: string };
 }
 
 interface PersistedSnapshot {
