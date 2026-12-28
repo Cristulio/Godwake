@@ -129,6 +129,12 @@ const SHOW = {
     useCharacterStore.setState({ character: { ...hero, level: 3, xp: xpForLevel(4) } });
     go('level-up');
   },
+  path: () => {
+    enter('combat', 1);
+    const hero = useCharacterStore.getState().character!;
+    useCharacterStore.setState({ character: { ...hero, level: 1, subclassId: undefined, xp: xpForLevel(2) } });
+    go('level-up');
+  },
   spoils: () => {
     enter('elite', 3);
     wearGear();

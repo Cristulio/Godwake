@@ -117,7 +117,7 @@ export function DelveScreen() {
 
   if (!character || !delve) {
     return (
-      <div className="h-dvh grid place-content-center justify-items-center gap-4">
+      <div className="h-[calc(100*var(--vh))] grid place-content-center justify-items-center gap-4">
         <p className="card-text">{t('delve.screen.noDelve')}</p>
         <Button onClick={goToHub}>{t('hub.backWakeford')}</Button>
       </div>

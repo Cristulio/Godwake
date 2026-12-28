@@ -63,7 +63,7 @@ await check('notes and promises', async ({ browser, url }) => {
       for (const { i, name: what } of await page.evaluate(spots)) {
         await page.mouse.move(2, height - 2);
         await page.mouse.move(...(await page.evaluate(place, i)));
-        const opened = await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: 900 }).catch(() => null);
+        const opened = await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: name === 'shop' ? 900 : 3000 }).catch(() => null);
         if (!opened && ['shop'].includes(name)) continue; // nothing worn there, nothing to compare
         notes++;
         for (const p of await page.evaluate(judge, i)) problems.push(`${where}: "${what}" ${p}`);
@@ -172,7 +172,11 @@ await check('notes and promises', async ({ browser, url }) => {
   };
 
   const jobs = WINDOWS.flatMap((size, k) => [0, 1, 2].map((part) => () => point({ size, lang: k % 2 ? 'es' : 'en', screens: SCREENS.filter((_, i) => i % 3 === part) })));
-  jobs.push(restless, letGo, ...['fighter', 'wizard', 'rogue', 'monk'].map((cls) => () => strike(cls)));
+  // An enlarged page: the browser measures in the window's units, the game in its own.
+  const large = [['town', 'fight'], ['shop', 'spoils'], ['map', 'pack']].map((screens) => () => point({ size: [3440, 1440, 1], lang: 'en', screens }));
+  if (process.argv[2] === 'large') jobs.length = 0;
+  jobs.push(...large);
+  if (process.argv[2] !== 'large') jobs.push(restless, letGo, ...['fighter', 'wizard', 'rogue', 'monk'].map((cls) => () => strike(cls)));
   await inParallel(process.argv[2] === 'blows' ? jobs.slice(-6) : jobs, 8, (job) => job());
   console.log(`  ${notes} notes read, ${blows} blows compared with their promise`);
   return [...new Set(problems)].sort();

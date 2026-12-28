@@ -3,7 +3,7 @@ import { check, inParallel, openGame, show } from './browser.mjs';
 
 const WINDOWS = [
   [1280, 720, 1], [1280, 800, 1], [1366, 768, 1], [1440, 840, 1], [1920, 950, 1], [1920, 1080, 1], [2560, 1440, 1],
-  [1536, 816, 1.25], [1280, 672, 1.5],
+  [3440, 1440, 1], [3840, 2160, 1, ['fight', 'camp', 'map', 'event', 'path', 'title']], [1536, 816, 1.25], [1280, 672, 1.5], [1707, 960, 1.5],
 ];
 const only = process.argv.slice(2);
 
@@ -83,10 +83,9 @@ async function flatSquares(page) {
 
 await check('whole pixels', async ({ browser, url }) => {
   const problems = [];
-  await inParallel(WINDOWS, 5, async ([width, height, ratio]) => {
+  const windows = async ([width, height, ratio, names]) => {
     const { page, errors, close } = await openGame(browser, url, { width, height, ratio });
     const where = `${width}x${height}${ratio === 1 ? '' : ` at ${ratio * 100}%`}`;
-    const names = only.length ? only : await page.evaluate(() => window.__screens.SCREENS);
     for (const name of names) {
       await show(page, name);
       for (const p of await page.evaluate(measure)) problems.push(`${where}, ${name}: ${p}`);
@@ -99,10 +98,10 @@ await check('whole pixels', async ({ browser, url }) => {
     }
     for (const e of errors) problems.push(`${where}: ${e}`);
     await close();
-  });
+  };
   // The tightest windows, in the longer language, with every move a hero can have.
   const heroes = ['fighter', 'barbarian', 'wizard', 'rogue', 'druid', 'paladin', 'monk', 'bard', 'ranger'].flatMap((cls) => [[cls, 5], [cls, 14]]);
-  await inParallel(only.length ? [] : heroes, 6, async ([cls, level]) => {
+  const tightest = async ([cls, level]) => {
     const { page, close } = await openGame(browser, url, { width: 1280, height: 720, lang: 'es', cls, level });
     for (const [width, height] of [[1280, 720], [1280, 800], [1440, 840]]) {
       await page.setViewportSize({ width, height });
@@ -110,6 +109,11 @@ await check('whole pixels', async ({ browser, url }) => {
       for (const p of await page.evaluate(measure)) problems.push(`${width}x${height}, ${cls} at level ${level}: ${p}`);
     }
     await close();
-  });
+  };
+  const { page: first, close: done } = await openGame(browser, url);
+  const all = only.length ? only : await first.evaluate(() => window.__screens.SCREENS);
+  await done();
+  const parts = WINDOWS.flatMap(([w, h, ratio, names = all]) => [0, 1].map((k) => [w, h, ratio, names.filter((_, i) => i % 2 === k)]));
+  await inParallel([...parts.filter((p) => p[3].length).map((p) => () => windows(p)), ...(only.length ? [] : heroes.map((h) => () => tightest(h)))], 9, (job) => job());
   return problems.sort();
 });
