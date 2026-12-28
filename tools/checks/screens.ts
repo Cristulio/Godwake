@@ -147,6 +147,25 @@ const SHOW = {
   inara: () => go('hub', { speaker: 'imoen', context: 'rest', seed: 1 }),
 } satisfies Record<string, () => void>;
 
+/** The parts of the game that load on demand, loaded now, so no picture is taken halfway. */
+export const ready = Promise.all([
+  import('../../src/components/creation/CharacterCreationScreen'),
+  import('../../src/components/delve/DelveScreen'),
+  import('../../src/components/hub/DruidGroveScreen'),
+  import('../../src/components/inventory/InventoryScreen'),
+  import('../../src/components/level/LevelUpScreen'),
+  import('../../src/components/library/LibraryScreen'),
+  import('../../src/components/lore/EndingScreen'),
+  import('../../src/components/lore/QuirksTutorial'),
+  import('../../src/components/lore/ReincarnationReveal'),
+  import('../../src/components/lore/SoulVoice'),
+  import('../../src/components/spoils/SpoilsScreen'),
+  import('../../src/components/system/AchievementToast'),
+  import('../../src/components/system/UnlockTutorialCard'),
+  import('../../src/components/title/AscensionSelectScreen'),
+  import('../../src/components/title/IntroScreen'),
+]).then(() => document.fonts.ready).then(() => undefined);
+
 export type ScreenName = keyof typeof SHOW;
 export const SCREENS = Object.keys(SHOW) as ScreenName[];
 

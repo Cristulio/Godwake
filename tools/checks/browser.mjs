@@ -37,6 +37,7 @@ export async function openGame(browser, url, { width = 1920, height = 950, ratio
   });
   await page.evaluate(async ([cls, lang, level]) => {
     window.__screens = await import('/tools/checks/screens.ts');
+    await window.__screens.ready;
     window.__screens.begin(cls, lang, level);
   }, [cls, lang, level]);
   return { page, errors, close: () => context.close() };
@@ -44,7 +45,12 @@ export async function openGame(browser, url, { width = 1920, height = 950, ratio
 
 export async function show(page, name) {
   await page.evaluate((n) => window.__screens.show(n), name);
-  await page.waitForFunction(() => document.querySelector('.scene-plate > img')?.complete && !document.querySelector('.section-title.animate-pulse'));
+  // A frame for the new screen to replace the old one, then until its pictures are up and nobody is still talking.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction(() => {
+    const voice = document.querySelector('.voice');
+    return document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse') && (!voice || window.__said === voice.innerText || void (window.__said = voice.innerText));
+  }, null, { polling: 250 });
   await page.waitForTimeout(400);
 }
 
