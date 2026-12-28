@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { Director } from './director';
 import type { Figure, Frame } from './figures';
-import type { SheetOnCard } from './painter';
+import type { Picture, SheetOnCard } from './painter';
 import { roomPlan } from './rooms';
 import { placeCast } from './places';
 
 const still = (n: number, go: (k: number) => number = () => 0): Frame[] => Array.from({ length: n }, (_, k) => ({ go: go(k), head: [104, 80], chest: [104, 100], hand: [120, 110], off: [90, 110] }));
-const MOVES = { idle: still(14), attack: still(18, (k) => (k < 6 ? -0.2 : k < 9 ? 0.5 : k < 13 ? 1 : 0)), hurt: still(9), blocked: still(9), guard: still(6), death: still(20), victory: still(20) };
+/** The fighter's own charge. */
+const CHARGE = [0, -0.025, -0.08, -0.135, -0.16, -0.18, -0.2, 0.35, 0.85, 1, 1.013, 1.027, 1.04, 0.9, 0.64, 0.5, 0.37, 0.13, 0];
+const MOVES = { idle: still(14), attack: still(CHARGE.length, (k) => CHARGE[k]), hurt: still(9), blocked: still(9), guard: still(6), death: still(20), victory: still(20) };
 const body = (): Figure => {
   let at = 0;
   const moves = Object.fromEntries(Object.entries(MOVES).map(([m, frames]) => { const it = { at, frames }; at += frames.length; return [m, it]; }));
@@ -16,13 +18,13 @@ const body = (): Figure => {
 
 function stage() {
   const director = new Director(roomPlan('ch1-combat')!);
-  const add = (id: string, x: number, side: 1 | -1) => director.add({ id, figure: body(), sheet: {} as SheetOnCard, weapon: 'x', x, ground: 184, side, gain: 1, bones: false });
+  const add = (id: string, x: number, side: 1 | -1, wide = 40) => director.add({ id, figure: body(), sheet: { color: id } as unknown as SheetOnCard, weapon: 'x', x, ground: 184, side, wide, gain: 1, bones: false });
   add('hero', 250, 1);
   add('foe', 450, -1);
   const run = (ms: number) => { let last = director.tick(0, 1, 500, 200); for (let t = 0; t < ms; t += 16) last = director.tick(16, 1, 500, 200); return last; };
   /** Left edge of each body, the nearest last. */
   const xs = (p: ReturnType<typeof run>) => p.figures.map((f) => Math.round(f.x)).sort((a, b) => a - b);
-  return { director, run, xs };
+  return { director, add, run, xs };
 }
 
 describe('the director', () => {
@@ -63,6 +65,60 @@ describe('the director', () => {
     expect(director.cast('spell-bolt', 'hero', 'foe', 'fire')).toBeGreaterThan(300);
     expect(director.cast('second-wind', 'hero', undefined)).toBe(0);
     expect(director.cast('slash', 'hero', 'foe')).toBeNull();
+  });
+
+  /** Where somebody's body starts right now. */
+  const leftOf = (d: Director, p: Picture, id: string) => p.figures.find((f) => f.sheet === d.actors.get(id)!.sheet)!.x;
+
+  it('makes room for the blow: nobody stands inside the attacker, and everyone goes home after', () => {
+    const { director, add, run } = stage();
+    add('near', 405, -1);
+    add('nearer', 370, -1);
+    const home = ['near', 'nearer'].map((id) => leftOf(director, run(16), id));
+    director.swing('hero', 'foe', 460);
+    const then = run(470), hero = leftOf(director, then, 'hero');
+    for (const id of ['near', 'nearer']) expect(leftOf(director, then, id) + 40).toBeLessThanOrEqual(hero + 4);
+    run(1600);
+    expect(['near', 'nearer'].map((id) => leftOf(director, run(16), id))).toEqual(home);
+  });
+
+  it('whoever is not in the way stays put, and so do the fallen', () => {
+    const { director, add, run } = stage();
+    add('behind', 520, -1);
+    add('body', 405, -1);
+    director.lie('body');
+    const at = ['behind', 'body'].map((id) => leftOf(director, run(16), id));
+    director.swing('hero', 'foe', 460);
+    expect(['behind', 'body'].map((id) => leftOf(director, run(470), id))).toEqual(at);
+  });
+
+  it('charges across the room without leaps', () => {
+    const { director, run } = stage();
+    let before = leftOf(director, run(16), 'hero'), leap = 0;
+    director.swing('hero', 'foe', 460);
+    for (let t = 0; t < 1600; t += 16) {
+      const x = leftOf(director, run(16), 'hero');
+      leap = Math.max(leap, Math.abs(x - before));
+      before = x;
+    }
+    expect(leap).toBeLessThan(24);
+  });
+
+  it('gives more light to whoever is pointed at or about to strike, and takes it back', () => {
+    const { director, run } = stage();
+    const gain = (p: Picture) => p.figures.find((f) => f.sheet === director.actors.get('foe')!.sheet)!.gain;
+    const dark = run(16);
+    director.heed('foe', null);
+    const first = gain(run(16)), lit = run(400);
+    expect(first).toBeLessThan(1.15);
+    expect(gain(lit)).toBeGreaterThan(1.3);
+    expect(lit.lights.length).toBe(dark.lights.length + 1);
+    director.heed(null, 'foe');
+    expect(gain(run(400))).toBeGreaterThan(1.15);
+    director.heed(null, null);
+    const after = run(400);
+    expect(gain(after)).toBe(1);
+    expect(after.lights.length).toBe(dark.lights.length);
   });
 
   it('a heavy blow stops everyone for a moment, but not forever', () => {

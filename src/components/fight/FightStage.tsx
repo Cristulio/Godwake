@@ -12,14 +12,12 @@ import { Icon } from '../ui/Icon';
 import { useT } from '../../i18n/useT';
 import { Director } from './director';
 import { loadFigure } from './figures';
-import { foeOutfit, heroOutfit, type Outfit } from './wardrobe';
+import { foeOutfit, gainOf, heroOutfit, type Outfit } from './wardrobe';
 import { Painter, type SheetOnCard } from './painter';
 import { loadRoom, roomPlan } from './rooms';
 import { placeCast, type Place } from './places';
 
 const HERO = 'player';
-/** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
-const GAIN: Record<string, number> = { fighter: 1.45, ranger: 1.7, wizard: 2.3, goblin: 1.9, skeleton: 1.25, karzok: 1.8, cur: 2.1 };
 const ROWS = 210;
 
 interface Size { width: number; height: number; cell: number }
@@ -120,7 +118,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
       const weapon = outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure';
       if (here.director.actors.has(id)) here.director.dress(id, figure, sheet, weapon);
       else {
-        here.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, side: id === HERO ? 1 : -1, gain: GAIN[outfit.name] ?? 1.5, bones: outfit.name === 'skeleton' });
+        here.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, wide: place.wide, side: id === HERO ? 1 : -1, gain: gainOf(outfit), bones: outfit.name === 'skeleton' });
         if (dead) here.director.lie(id);
         else if (id === HERO) here.director.moveTo(id, place.x, place.ground, place.x - 150);
       }
@@ -247,6 +245,9 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
     director.setIdle(HERO, hero.guarding ? 'guard' : hero.hp.current <= hero.hp.max * 0.3 ? 'weak' : 'idle');
     for (const c of foes) director.setIdle(c.id, c.instance.intent?.kind === 'windup' ? 'charge' : c.instance.hp.current <= c.instance.hp.max * 0.25 ? 'weak' : 'idle');
   });
+
+  const turn = shown.state.turnOrder[shown.state.currentTurnIndex], next = shown.state.status === 'active' && turn !== HERO ? turn : null;
+  useEffect(() => stage.current?.director.heed(aimedAt, next), [aimedAt, next, ready, life]);
 
   const { cell } = size;
   const left = (x: number) => (x - Math.round((plan.width - size.width) / 2)) * cell;

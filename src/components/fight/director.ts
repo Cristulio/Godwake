@@ -47,6 +47,8 @@ export interface Actor {
   x: number;
   ground: number;
   side: 1 | -1;
+  /** Room the body takes, in room pixels. */
+  wide: number;
   gain: number;
   bones: boolean;
   idle: string;
@@ -56,6 +58,10 @@ export interface Actor {
   beat: number;
   play: Play | null;
   walk: { from: number; at: number; ms: number } | null;
+  /** Out of the way of a blow meant for somebody else. */
+  aside: { from: number; to: number; at: number; ms: number; until: number };
+  /** 0 to 1: how much of the extra light it has. */
+  glow: number;
   dead: boolean;
   diedAt: number;
   flashUntil: number;
@@ -65,6 +71,10 @@ export interface Actor {
 interface Dot { x: number; y: number; vx: number; vy: number; age: number; life: number; hue: Rgb; cool: Rgb; size: number; pull: number; drag: number; floor: number; kind: number; grow: number }
 interface Flare { x: number; y: number; reach: number; hue: Rgb; power: number; at: number; ms: number }
 interface Shot { from: [number, number]; to: [number, number]; at: number; ms: number; hue: Rgb; how: 'orb' | 'arrow'; arc: number; big?: number; land: () => void }
+
+/** Where an attacker stops, from the middle of its target. */
+const ARM = 52;
+const WARM: Rgb = [1, 0.9, 0.74];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const bell = (s: number) => (Math.random() + Math.random() + Math.random() - 1.5) * s;
@@ -84,6 +94,7 @@ export class Director {
   private flameDots: number[] = [];
   /** 0 is black. It opens from there. */
   private dim = 0;
+  private heeded: { aimed: string | null; next: string | null } = { aimed: null, next: null };
 
   private plan: RoomPlan;
   private calm: boolean;
@@ -95,8 +106,8 @@ export class Director {
 
   wait(ms: number, run: () => void) { this.later.push({ at: this.now + ms, run }); }
 
-  add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle' | 'since'>) {
-    this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9 });
+  add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle' | 'since' | 'aside' | 'glow'>) {
+    this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9, aside: { from: 0, to: 0, at: 0, ms: 1, until: 0 }, glow: 0 });
   }
 
   dress(id: string, figure: Figure, sheet: SheetOnCard, weapon: string) {
@@ -119,6 +130,9 @@ export class Director {
     if (a && a.idle !== idle && a.figure.book.moves[idle]) Object.assign(a, { idle, since: this.now });
   }
 
+  /** More light for whoever the player points at, and for whoever strikes next. */
+  heed(aimed: string | null, next: string | null) { this.heeded = { aimed, next }; }
+
   private start(a: Actor, move: string, more: Partial<Play> = {}) {
     if (a.figure.book.moves[move]) a.play = { move, from: this.now, travel: 0, ...more };
   }
@@ -132,12 +146,36 @@ export class Director {
     const frames = moves[move].frames;
     const reaches = frames.some((f) => f.go > 0.5);
     const frame = reaches ? frames.findIndex((f) => f.go >= 0.9) : 9;
-    this.start(a, move, { contact: { frame, ms }, travel: reaches ? Math.max(0, Math.abs(target.x - a.x) - 52) : 0, drop: reaches ? target.ground - a.ground + 1 : 0, trail: STEEL });
+    const travel = reaches ? Math.max(0, Math.abs(target.x - a.x) - ARM) : 0;
+    if (travel) this.makeRoom(a, target, a.x + a.side * travel, ms);
+    this.start(a, move, { contact: { frame, ms }, travel, drop: reaches ? target.ground - a.ground + 1 : 0, trail: STEEL });
     if (reaches) this.wait(ms * 0.75, () => this.puff(a.x + a.side * 20, a.ground, 6, a.side));
     else {
       const t = Math.max(90, ms * 0.3);
       this.wait(ms - t, () => this.shots.push({ from: this.spot(a, 'off'), to: this.heart(target), at: this.now, ms: t, hue: [0.8, 0.7, 0.5], how: 'arrow', arc: 4, land: () => {} }));
     }
+  }
+
+  /** Whoever stands where the attacker will stop slips past it, and comes back when it leaves. */
+  private makeRoom(a: Actor, target: Actor, stop: number, ms: number) {
+    let edge = stop - a.side * (a.wide / 2);
+    const between = [...this.actors.values()].filter((q) => q !== a && q !== target && !q.dead && (target.x - q.x) * a.side > 0 && (q.x - a.x) * a.side > 0);
+    for (const q of between.sort((p, r) => (r.x - p.x) * a.side)) {
+      const over = (q.x + a.side * (q.wide / 2) - edge) * a.side;
+      if (over <= 0) continue;
+      this.slide(q, -a.side * over, ms * 0.62, this.now + ms + 380);
+      // Those behind may stand half hidden: they are a step further back.
+      edge -= a.side * q.wide * 0.55;
+    }
+  }
+
+  private slide(a: Actor, to: number, ms: number, until = 0) {
+    a.aside = { from: this.asideOf(a), to: Math.round(to), at: this.now, ms, until };
+  }
+
+  private asideOf({ aside }: Actor): number {
+    const u = Math.min(1, (this.now - aside.at) / aside.ms);
+    return aside.from + (aside.to - aside.from) * u * u * (3 - 2 * u);
   }
 
   /** The die has settled. */
@@ -267,38 +305,43 @@ export class Director {
   }
 
   // ---- where things are
-  private frameOf(a: Actor): { index: number; frame: Frame; travel: number; done: boolean } {
+  private frameOf(a: Actor): { index: number; frame: Frame; go: number; travel: number; done: boolean } {
     const book = a.figure.book;
     const play = a.play;
-    const { at, frames } = book.moves[a.walk && !play && book.moves.run ? 'run' : (play?.move ?? a.idle)];
-    let k: number;
+    const stepping = this.now - a.aside.at < a.aside.ms;
+    const { at, frames } = book.moves[(a.walk || stepping) && !play && book.moves.run ? 'run' : (play?.move ?? a.idle)];
+    let k: number, part = 0;
     // A shield goes up once and stays up, breathing.
-    if (!play && a.idle === 'guard' && !a.walk) {
+    if (!play && a.idle === 'guard' && !a.walk && !stepping) {
       const up = Math.floor(((this.now - a.since) / 1000) * FPS), last = frames.length - 1;
       k = up < last ? up : last - (Math.floor(this.now / 620) % 2);
-    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.walk ? 20 : a.idle === 'charge' ? 18 : 12)) % frames.length;
+    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.walk || stepping ? 20 : a.idle === 'charge' ? 18 : 12)) % frames.length;
     else {
       const t = this.now - play.from, c = play.contact;
       // A swing gathers slowly and falls fast.
-      k = c && t < c.ms ? Math.floor(Math.pow(t / c.ms, 0.8) * c.frame) : Math.floor((c ? c.frame : 0) + ((t - (c?.ms ?? 0)) / 1000) * FPS);
+      const at = c && t < c.ms ? Math.pow(t / c.ms, 0.8) * c.frame : (c ? c.frame : 0) + ((t - (c?.ms ?? 0)) / 1000) * FPS;
+      k = Math.floor(at);
+      part = at - k;
     }
     const last = frames.length - 1;
-    return { index: at + Math.min(k, last), frame: frames[Math.min(k, last)], travel: play?.travel ?? 0, done: !!play && !play.hold && k > last };
+    // The pose jumps; the ground covered doesn't.
+    const frame = frames[Math.min(k, last)], next = frames[Math.min(k + 1, last)];
+    return { index: at + Math.min(k, last), frame, go: frame.go + (next.go - frame.go) * part, travel: play?.travel ?? 0, done: !!play && !play.hold && k > last };
   }
 
-  private offset(a: Actor, frame: Frame, travel: number): number {
+  private offset(a: Actor, go: number, travel: number): number {
     const since = this.now - a.dodge;
     const step = since < 320 ? Math.sin((since / 320) * Math.PI) * -11 : 0;
     const walk = a.walk ? (a.walk.from - a.x) * (1 - Math.min(1, (this.now - a.walk.at) / a.walk.ms)) : 0;
-    return walk + a.side * (step + (frame.go < 0 ? frame.go * 40 : frame.go * travel));
+    return walk + this.asideOf(a) + a.side * (step + (go < 0 ? go * 40 : go * travel));
   }
 
-  private drop(a: Actor, frame: Frame): number { return Math.round((a.play?.drop ?? 0) * Math.max(0, Math.min(1, frame.go))); }
+  private drop(a: Actor, go: number): number { return Math.round((a.play?.drop ?? 0) * Math.max(0, Math.min(1, go))); }
 
   private mark(a: Actor, p: [number, number] | undefined): [number, number] {
-    const { frame, travel } = this.frameOf(a);
+    const { frame, go, travel } = this.frameOf(a);
     const [x, y] = p ?? frame.chest ?? frame.head;
-    return [a.x + this.offset(a, frame, travel) + x - a.figure.book.side / 2, a.ground + this.drop(a, frame) + y - SOLE];
+    return [a.x + this.offset(a, go, travel) + x - a.figure.book.side / 2, a.ground + this.drop(a, go) + y - SOLE];
   }
 
   private spot(a: Actor, what: 'off' | 'cast'): [number, number] {
@@ -374,14 +417,14 @@ export class Director {
   private trail(a: Actor, out: number[]) {
     const play = a.play;
     if (!play?.trail || !play.contact) return;
-    const { index, travel } = this.frameOf(a), { at, frames } = a.figure.book.moves[play.move];
+    const { index, go, travel } = this.frameOf(a), { at, frames } = a.figure.book.moves[play.move];
     const k = index - at;
     // Only the blow leaves a mark in the air, not the arm going back.
-    if (k < play.contact.frame - 2 || k > play.contact.frame + 2) return;
+    if (k < play.contact.frame - 1 || k > play.contact.frame + 2) return;
     const path: [number, number, number, number][] = [];
     for (let i = Math.max(0, k - 1); i <= k; i++)
       for (const [tx, ty, bx, by] of frames[i].blade?.[a.weapon] ?? []) {
-        const dx = a.x + this.offset(a, frames[k], travel) - a.figure.book.side / 2, dy = a.ground + this.drop(a, frames[k]) - SOLE;
+        const dx = a.x + this.offset(a, go, travel) - a.figure.book.side / 2, dy = a.ground + this.drop(a, go) - SOLE;
         path.push([tx + dx, ty + dy, bx + dx, by + dy]);
       }
     for (let i = 0; i + 1 < path.length; i++) {
@@ -477,15 +520,19 @@ export class Director {
     for (const a of order) {
       if (a.walk && this.now - a.walk.at >= a.walk.ms) a.walk = null;
       if (this.frameOf(a).done) a.play = null;
-      const { index, frame, travel } = this.frameOf(a), spot = a.figure.spots[index];
+      if (a.aside.to && this.now > a.aside.until && !a.dead) this.slide(a, 0, 260);
+      const { index, go, travel } = this.frameOf(a), spot = a.figure.spots[index];
+      const wanted = a.dead ? 0 : a.id === this.heeded.aimed ? 1 : a.id === this.heeded.next || a.play?.contact ? 0.75 : 0;
+      a.glow += Math.sign(wanted - a.glow) * Math.min(Math.abs(wanted - a.glow), dt / 200);
       if (spot === 0) continue;
-      const side = a.figure.book.side, ground = a.ground + this.drop(a, frame), x = a.x + this.offset(a, frame, travel) - side / 2, y = ground - SOLE, [mid, wide] = a.figure.feet[index];
+      const side = a.figure.book.side, ground = a.ground + this.drop(a, go), x = a.x + this.offset(a, go, travel) - side / 2, y = ground - SOLE, [mid, wide] = a.figure.feet[index];
       const cold = a.dead ? Math.min(1, Math.max(0, this.now - a.diedAt - 900) / 1800) : 0;
       figures.push({
         sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: x + spot[4], y: y + spot[5], flip: false,
-        gain: a.gain * (1 - cold * 0.45), flash: this.now < a.flashUntil ? 0.65 : 0,
+        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.4), flash: this.now < a.flashUntil ? 0.65 : 0,
         shadow: { x: x + mid, y: ground - 1, w: wide + 9, h: 6, much: 1 },
       });
+      if (a.glow) lights.push({ x: x + mid, y: ground - 64, z: 64, reach: 46, color: WARM, power: 0.5 * a.glow });
       if (!a.dead) this.trail(a, trails);
     }
     for (const d of this.dots) {
