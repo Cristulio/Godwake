@@ -376,7 +376,8 @@
        17,
        0
       ]
-     }
+     },
+     "swing": true
     },
     "sweep": {
      "frames": 16,
@@ -430,7 +431,8 @@
        17,
        0
       ]
-     }
+     },
+     "swing": true
     },
     "guard": {
      "frames": 5,
@@ -1480,7 +1482,8 @@
        0,
        "io"
       ]
-     ]
+     ],
+     "swing": true
     },
     "cast": {
      "frames": 20,
@@ -2054,7 +2057,8 @@
        0,
        "io"
       ]
-     ]
+     ],
+     "swing": true
     }
    }
   },
@@ -2153,7 +2157,8 @@
        0,
        "io"
       ]
-     ]
+     ],
+     "swing": true
     },
     "hurt": {
      "frames": 9,
@@ -2748,7 +2753,8 @@
        0,
        "io"
       ]
-     ]
+     ],
+     "swing": true
     },
     "charge": {
      "frames": 14,
@@ -2818,7 +2824,8 @@
        0,
        "io"
       ]
-     ]
+     ],
+     "swing": true
     }
    }
   },

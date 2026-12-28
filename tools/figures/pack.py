@@ -1,0 +1,73 @@
+"""python tools/figures/pack.py [figure ...]: turns the renders into the game's files.
+
+src/assets/figures/<figure>/<piece>.webp is every frame of a piece in color; <piece>.way.webp is the same sheet with
+where each pixel looks (red, green) and how far it is (blue, 0 is nearest). <figure>.json says where each frame sits.
+"""
+import json, pathlib, sys, time
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+from PIL import Image
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from pixels import DATA, SIDE, small
+
+OUT = pathlib.Path('src/assets/figures')
+SHEET, COLORS = 1024, 40
+
+
+def frames_of(moves): return [(m, k) for m in moves for k in range(len(moves[m]))]
+
+
+def tidy(mask):
+    """A pixel with no neighbour is dirt."""
+    near = sum(np.roll(mask, s, a).astype(int) for s, a in ((1, 0), (-1, 0), (1, 1), (-1, 1)))
+    return mask & (near > 0)
+
+
+def pack(job):
+    figure, piece, moves = job; cells = []
+    for m, k in frames_of(moves):
+        c, w, d, mask = small(f'.figures/{figure}', piece, m, k); mask = tidy(mask)
+        if not mask.any(): cells.append(None); continue
+        ys, xs = np.nonzero(mask); box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        way = np.dstack([np.round((w[..., :2] + 1) * 15.5) * 8 + 3.5, np.clip(d * 255, 0, 255)])
+        cells.append((int(xs.min()), int(ys.min()), c[box], way[box], mask[box]))
+    lit = np.concatenate([c[mask] for q in cells if q for c, mask in [(q[2], q[4])]]); lit = lit[:: max(1, len(lit) // 60000)]; side = int(len(lit) ** .5)
+    pal = Image.fromarray(lit[:side * side].reshape(side, side, 3).clip(0, 255).astype('uint8')).quantize(COLORS, method=Image.MEDIANCUT, dither=0)
+    order = sorted((i for i, q in enumerate(cells) if q), key=lambda i: -cells[i][4].shape[0]); spots = [None] * len(cells); known = {}; x = y = row = 0
+    for i in order:
+        h, w = cells[i][4].shape; key = (cells[i][2].tobytes(), cells[i][3].tobytes())
+        if key in known: spots[i] = known[key]; continue
+        if x + w > SHEET: x, y, row = 0, y + row, 0
+        spots[i] = known[key] = (x, y); x += w; row = max(row, h)
+    tall = y + row; color = np.zeros((tall, SHEET, 4), 'uint8'); ways = np.zeros((tall, SHEET, 3), 'uint8'); where = []
+    for q, spot in zip(cells, spots):
+        if not q: where.append(0); continue
+        ox, oy, c, w, mask = q; h, wd = mask.shape; sx, sy = spot
+        flat = np.asarray(Image.fromarray(c.clip(0, 255).astype('uint8')).quantize(palette=pal, dither=0).convert('RGB'))
+        color[sy:sy + h, sx:sx + wd] = np.dstack([flat * mask[..., None], mask * 255]); ways[sy:sy + h, sx:sx + wd] = w * mask[..., None]; where.append([sx, sy, wd, h, ox, oy])
+    folder = OUT / figure; folder.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(color, 'RGBA').save(folder / f'{piece}.webp', lossless=True, quality=90, method=5); Image.fromarray(ways, 'RGB').save(folder / f'{piece}.way.webp', lossless=True, quality=90, method=5)
+    return figure, piece, where
+
+
+def marks_only(names):
+    """Where the hands, heads and blades are, without touching the pictures. Needs `MARKS=1` runs of render.py first."""
+    for f in names or DATA['figures']:
+        path = OUT / f / 'figure.json'; book = json.loads(path.read_text())
+        for m, ks in json.load(open(f'.figures/{f}/marks.json')).items(): book['moves'][m]['frames'] = ks
+        path.write_text(json.dumps(book, separators=(',', ':')) + '\n')
+
+
+if __name__ == '__main__':
+    if '--marks' in sys.argv: marks_only([a for a in sys.argv[1:] if a != '--marks']); sys.exit()
+    began = time.time(); jobs = []; books = {}
+    for f in sys.argv[1:] or DATA['figures']:
+        moves = json.load(open(f'.figures/{f}/moves.json')); at = 0; marks = {}
+        for m, ks in moves.items(): marks[m] = {'at': at, 'frames': ks}; at += len(ks)
+        books[f] = {'side': SIDE, 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]
+    with ProcessPoolExecutor(10) as pool:
+        for f, p, where in pool.map(pack, jobs): books[f]['pieces'][p] = where
+    for f, book in books.items():
+        (OUT / f / 'figure.json').write_text(json.dumps(book, separators=(',', ':')) + '\n')
+        print(f, len(book['pieces']), 'pieces', sum(p.stat().st_size for p in (OUT / f).iterdir()) // 1024, 'KB')
+    print(f'{time.time() - began:.0f} s')

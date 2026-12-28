@@ -185,22 +185,43 @@ S.update()
 beast = next((p for p in parts.values() if isinstance(p, Beast)), None)
 capes = [c for c in parts.values() if isinstance(c, Cape)]
 things = {p: v if isinstance(v, list) else v.objects for p, v in parts.items()}
+ONLY_MARKS = bool(os.environ.get('MARKS'))
+
+
+def blade(objs):
+    """The point of a weapon and the middle of its length: what draws the trail of a swing."""
+    held = [o for o in objs if o.parent_bone == 'Hand.Right']
+    if not held: return None
+    grip = at('Hand.Right', True); far = max(((o, v.co) for o in held for v in o.data.vertices), key=lambda q: (q[0].matrix_world * q[1] - grip).length)
+    return far[0], far[1].copy()
+
+
+pose(FIG['rest'], 0) if not beast else None
+blades = {p: b for p, b in ((p, blade(o)) for p, o in things.items()) if b}
 info = {}
 for move in MOVES:
     m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') or m.get('loop') else m['frames'] + 1; info[move] = []
-    for cape in capes:
+    for cape in [] if ONLY_MARKS else capes:
         cape.x = None
         for k in range(42): pose(FIG['rest'], k % 14); cape.fall(0, k / 14.)
     for k in range(frames):
         go = beast.pose(move, k) if beast else pose(move, k)
-        for cape in capes: cape.fall(go, k / 14., m.get('wind', 1))
+        for cape in [] if ONLY_MARKS else capes: cape.fall(go, k / 14., m.get('wind', 1))
         marks = {'head': beast.head} if beast else {'head': at('Head'), 'hand': at('Hand.Right'), 'off': at('Hand.Left'), 'chest': at('Back', True)}
         info[move].append(dict({n: seen(p) for n, p in marks.items()}, go=round(go, 3)))
+        if blades and m.get('swing'):
+            path = {p: [] for p in blades}
+            for part4 in range(4):
+                pose(move, max(0, k - .75 + part4 * .25))
+                for p, (o, co) in blades.items(): tip = o.matrix_world * co; path[p].append(seen(tip) + seen(tip.lerp(at('Hand.Right', True), .55)))
+            info[move][-1]['blade'] = path
+            if not ONLY_MARKS: pose(move, k)
+        if ONLY_MARKS: continue
         for p in PIECES:
             for q, objs in things.items():
                 for o in objs: o.hide_render = q != p
             for i, name in enumerate(('color', 'way', 'far')): slots.file_slots[i].path = '%s/%s_%s_%02d_%s_' % (args[0], p, move, k, name)
             S.frame_current = 0
             bpy.ops.render.render()
-json.dump(info, open('%s/%s/%s.json' % (OUT, args[0], 'moves' if len(args) < 4 else 'moves_' + '_'.join(MOVES)), 'w'))
+json.dump(info, open('%s/%s/%s.json' % (OUT, args[0], 'marks' if ONLY_MARKS else 'moves'), 'w'))
 print('FIGURE DONE', args[0], PIECES, MOVES)
