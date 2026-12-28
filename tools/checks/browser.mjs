@@ -24,8 +24,8 @@ export async function check(name, job) {
 }
 
 /** A page with the game open. `errors` fills up with whatever breaks while it runs. */
-export async function openGame(browser, url, { width = 1920, height = 950, ratio = 1, lang = 'en', cls = 'fighter', level = 1 } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: ratio });
+export async function openGame(browser, url, { width = 1920, height = 950, ratio = 1, lang = 'en', cls = 'fighter', level = 1, touch = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: ratio, hasTouch: touch });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -45,11 +45,13 @@ export async function openGame(browser, url, { width = 1920, height = 950, ratio
 
 export async function show(page, name) {
   await page.evaluate((n) => window.__screens.show(n), name);
-  // A frame for the new screen to replace the old one, then until its pictures are up and nobody is still talking.
+  // A frame for the new screen to replace the old one, then until its pictures are up and no text is still being typed.
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForFunction(() => {
-    const voice = document.querySelector('.voice');
-    return document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse') && (!voice || window.__said === voice.innerText || void (window.__said = voice.innerText));
+    const words = document.body.innerText;
+    const settled = window.__words === words;
+    window.__words = words;
+    return settled && document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse');
   }, null, { polling: 250 });
   await page.waitForTimeout(400);
 }

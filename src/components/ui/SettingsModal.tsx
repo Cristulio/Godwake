@@ -160,7 +160,7 @@ interface Question {
 
 function SaveSection() {
   const { t } = useT();
-  const { saveToSlot, loadFromSlot, deleteSlot, exportSlot, importToSlot } = useGameStore();
+  const { saveToSlot, loadFromSlot, deleteSlot, exportSlot, importToSlot, loadFromFile: loadGame } = useGameStore();
   const hasHero = useGameStore((s) => s.character !== null);
   const [said, setSaid] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
@@ -209,7 +209,10 @@ function SaveSection() {
   async function loadFromFile(file: File | undefined) {
     if (!file) return;
     const json = await file.text();
-    const run = () => setSaid(importToSlot(0, json).ok && loadFromSlot(0).ok ? t('ui.settings.loadedSlot') : t('ui.settings.importFailed'));
+    const run = () => {
+      const { ok, reason } = loadGame(json);
+      setSaid(t(ok ? 'ui.settings.loadedSlot' : reason === 'newer' ? 'ui.settings.fileNewer' : 'ui.settings.importFailed'));
+    };
     if (getSlotMetadata(0)) setQuestion({ text: t('ui.settings.fileConfirm'), yes: t('ui.common.load'), run });
     else run();
   }
@@ -255,7 +258,7 @@ function SaveSection() {
                   {t('ui.settings.saveHere')}
                 </Button>
               )}
-              {own && meta && (
+              {own && meta && hasHero && (
                 <Button size="sm" variant="primary" onClick={saveToFile}>
                   {t('ui.settings.toFile')}
                 </Button>

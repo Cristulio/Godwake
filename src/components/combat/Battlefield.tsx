@@ -49,7 +49,8 @@ interface BattlefieldProps {
   scale: number;
   /** The foe being pointed at, and the health it would keep. */
   aim?: { id: string; left?: [number, number] };
-  onAim: (id: string | null) => void;
+  /** `byKey`: it was reached with the keyboard, not pointed at. */
+  onAim: (id: string | null, byKey?: boolean) => void;
 }
 
 export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width, scale, aim, onAim }: BattlefieldProps) {
@@ -106,7 +107,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
           style={{ left: x, top: ground, zIndex: depth }}
           onPointerEnter={(e) => e.pointerType !== 'touch' && c.instance.hp.current > 0 && onAim(c.id)}
           onPointerLeave={() => onAim(null)}
-          onFocus={() => onAim(c.id)}
+          onFocus={(e) => e.target.matches(':focus-visible') && onAim(c.id, true)}
           onBlur={() => onAim(null)}
         >
           <BattlefieldSprite

@@ -94,7 +94,7 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
       onPointerDown={(e) => {
         touching.current = e.pointerType === 'touch';
         held.current = false;
-        if (!touching.current) return;
+        if (!touching.current || !content) return;
         if (mode === 'chip') setOpen((o) => !o);
         else
           timer.current = setTimeout(() => {

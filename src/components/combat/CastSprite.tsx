@@ -38,8 +38,8 @@ function CastCrop({ id, label, face, fit, zoom, className }: { id: string; label
       <i
         data-w={f.w}
         style={{
-          left: `round(50% - ${px(fit && f.w * size <= width ? f.w / 2 : x)}, var(--dp))`,
-          top: `round(${top}, var(--dp))`,
+          ['--x' as string]: `calc(50% - ${px(fit && f.w * size <= width ? f.w / 2 : x)})`,
+          ['--y' as string]: `calc(${top})`,
           width: px(f.w),
           height: px(f.h),
           backgroundImage: `url(${castUrl(id)})`,

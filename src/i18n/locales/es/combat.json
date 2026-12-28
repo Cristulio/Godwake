@@ -712,6 +712,7 @@
     "resisted": "Si resiste: {dmg}",
     "left": "Le quedan {hp} PG",
     "kills": "Muere",
-    "canKill": "Puede morir. Como mucho le quedan {n} PG."
+    "canKill": "Puede morir. Como mucho le quedan {n} PG.",
+    "missed": "Si falla: {dmg}"
   }
 }

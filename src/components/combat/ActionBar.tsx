@@ -51,7 +51,7 @@ interface ActionBarProps {
   state: CombatState;
   onAttack: () => void;
   /** Pointing at Attack: who would take it, when there's no doubt. */
-  onAimAttack: (on: boolean) => void;
+  onAimAttack: (on: boolean, byKey?: boolean) => void;
   /** The enemy panel is already telling what the attack would do. */
   aiming: boolean;
   onGuard: () => void;
@@ -549,7 +549,7 @@ export function ActionBar({
   return (
     <div className="actions">
       <div className="move-lead">
-        <span className="contents" onPointerEnter={() => onAimAttack(true)} onPointerLeave={() => onAimAttack(false)} onFocus={() => onAimAttack(true)} onBlur={() => onAimAttack(false)}>
+        <span className="contents" onPointerEnter={(e) => e.pointerType !== 'touch' && onAimAttack(true)} onPointerLeave={() => onAimAttack(false)} onFocus={(e) => e.target.matches(':focus-visible') && onAimAttack(true, true)} onBlur={() => onAimAttack(false)}>
           <Tip mode="wrap" content={!aiming && <MoveNote label={attackLabel} cost="action" text={weaponLine(character, t, tc)} />}>
             <button type="button" data-tutorial="attack" className="move move-attack" disabled={!canAttack} onClick={() => press(onAttack)}>
               <Icon name="attack" size={48} />

@@ -236,6 +236,15 @@ export function CombatScreen({
   const { rolling, shown, settle } = useStagedCombat(character, state);
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const [aimedAt, setAimedAt] = useState<string | null>(null);
+  const aimedByKey = useRef(false);
+  function aim(id: string | null, byKey = false) {
+    aimedByKey.current = byKey;
+    setAimedAt(id);
+  }
+  // A key press can disable the button it used, and then nothing says the focus left.
+  function acted() {
+    if (aimedByKey.current) aim(null);
+  }
   const aimed = shown.state.combatants.find((c) => c.id === aimedAt);
   const foe = aimed?.kind === 'monster' && aimed.instance.hp.current > 0 ? aimed.instance : null;
   const canPromise = foe !== null && !rolling && !markingTarget && isPlayerTurn(state);
@@ -589,6 +598,7 @@ export function CombatScreen({
     const weaponId = attackWeaponId(character);
     if (!weaponId) return;
     const result = struck(state, () => playerAttack({ roller, character, state }, targetId, weaponId));
+    acted();
     setSelectingTarget(false);
     setCharacter(result.character);
     setCombat(result.state);
@@ -623,6 +633,7 @@ export function CombatScreen({
   function doCastSpell(spellId: string, targetId?: string) {
     const roller = getActiveRoller();
     const result = struck(state, () => castSpell({ roller, character, state, spellId, targetId }));
+    acted();
     cancelTargeting();
     setCharacter(result.character);
     if (result.cast) setCombat(result.state);
@@ -859,7 +870,7 @@ export function CombatScreen({
               selectingTarget={selectingTarget && !rolling}
               onSelectTarget={handleTargetPicked}
               aim={foe && aimedAt ? { id: aimedAt, left: forecast && forecast.damage[1] > 0 ? forecast.left : undefined } : undefined}
-              onAim={setAimedAt}
+              onAim={aim}
             />
           </div>
 
@@ -937,7 +948,7 @@ export function CombatScreen({
             state={state}
             onGuard={handleGuard}
             onAttack={handleAttackClick}
-            onAimAttack={(on) => setAimedAt(on ? obviousTarget() : null)}
+            onAimAttack={(on, byKey) => aim(on ? obviousTarget() : null, byKey)}
             aiming={wide && foe !== null}
             onSecondWind={handleSecondWind}
             onActionSurge={handleActionSurge}

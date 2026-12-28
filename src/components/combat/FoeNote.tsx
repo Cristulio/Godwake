@@ -35,7 +35,7 @@ export function FoeNote({ foe, means, forecast }: FoeNoteProps) {
           {forecast.crit && forecast.crit.chance < forecast.chance && (
             <span>{t('combat.aim.crit', { n: percent(forecast.crit.chance), dmg: range(forecast.crit.damage) })}</span>
           )}
-          {forecast.kind === 'save' && forecast.otherwise[1] > 0 && <span>{t('combat.aim.resisted', { dmg: range(forecast.otherwise) })}</span>}
+          {forecast.otherwise[1] > 0 && <span>{t(forecast.kind === 'save' ? 'combat.aim.resisted' : 'combat.aim.missed', { dmg: range(forecast.otherwise) })}</span>}
           {left && forecast.damage[1] > 0 && (
             <span className="tip-now">
               {left[1] === 0 ? t('combat.aim.kills') : left[0] === 0 ? t('combat.aim.canKill', { n: left[1] }) : t('combat.aim.left', { hp: range(left) })}

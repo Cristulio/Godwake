@@ -12,6 +12,7 @@ import { characterBlessingMods } from '../../character/blessings';
 import { characterHasMechanic } from '../../character/derived';
 import { getMonster } from '../../../content/monsters';
 import { playSfx } from '../../audio';
+import { isRehearsal } from '../rehearsal';
 import { OFF_BALANCE_MULT } from '../guard';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchDelveBudgets, patchHp } from '../types';
@@ -186,7 +187,7 @@ export function applyDamage(
       // try/catch so engine tests that don't instantiate the meta store
       // (none today, but future ones may) don't fall over.
       try {
-        useMetaStore.getState().recordMonsterDefeat(mc.instance.defId);
+        if (!isRehearsal()) useMetaStore.getState().recordMonsterDefeat(mc.instance.defId);
       } catch {
         /* meta store unavailable — non-fatal */
       }

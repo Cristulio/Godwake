@@ -122,7 +122,7 @@ export function castVoidRay(ctx: CastSpellContext): CastResult {
 
   nextCharacter = markActionUsed(nextCharacter);
   const ended = evaluateCombatEndFull(nextState, nextCharacter);
-  return { state: ended.state, character: ended.character, cast: true };
+  return { state: ended.state, character: ended.character, cast: true, verdict: { landed: hit, crit, attack: true } };
 }
 
 /**
@@ -317,5 +317,5 @@ export function castSoulSnare(ctx: CastSpellContext): CastResult {
   }
 
   nextCharacter = markActionUsed(nextCharacter);
-  return { state: nextState, character: nextCharacter, cast: true };
+  return { state: nextState, character: nextCharacter, cast: true, verdict: { landed: !success } };
 }

@@ -85,7 +85,8 @@
     "toFile": "Guardar en un archivo",
     "fromFile": "Cargar un archivo",
     "savedToFile": "Guardado como {name} en tus descargas.",
-    "fileConfirm": "¿Cargar este archivo? Sustituye tu partida actual."
+    "fileConfirm": "¿Cargar este archivo? Sustituye tu partida actual.",
+    "fileNewer": "Esa partida es de una versión más nueva del juego. La tuya sigue igual."
   },
   "combat": {
     "castSpell": "Conjuros",

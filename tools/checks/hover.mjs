@@ -103,9 +103,33 @@ await check('notes and promises', async ({ browser, url }) => {
     await close();
   };
 
+  /** An enemy reached by key or finger must not stay lit once the blow is struck. */
+  const letGo = async () => {
+    const keys = await openGame(browser, url, { cls: 'fighter' });
+    await keys.page.evaluate(() => window.__screens.fight(1, ['skeleton'], 'combat', 'keys'));
+    await keys.page.waitForSelector('.move-attack:not(:disabled)');
+    for (let i = 0; i < 40 && !(await keys.page.evaluate(() => document.activeElement?.matches('.move-attack'))); i++) await keys.page.keyboard.press('Tab');
+    if (!(await keys.page.waitForSelector('.foe-note [data-damage]', { timeout: 2000 }).catch(() => null))) problems.push('keyboard: reaching Attack shows no promise');
+    await keys.page.keyboard.press('Enter');
+    await keys.page.waitForTimeout(500);
+    if (await keys.page.$('.foe-note, .cast-aimed')) problems.push('keyboard: the enemy stays lit after the attack');
+    await keys.close();
+
+    const finger = await openGame(browser, url, { cls: 'fighter', width: 1280, height: 800, touch: true });
+    await finger.page.evaluate(() => window.__screens.fight(1, ['skeleton', 'goblin'], 'combat', 'touch'));
+    await finger.page.waitForSelector('.move-attack:not(:disabled)');
+    await finger.page.tap('.move-attack');
+    await finger.page.waitForSelector('.cast-selectable .cast-body');
+    const foe = await finger.page.locator('.cast-selectable .cast-body').first().boundingBox();
+    await finger.page.touchscreen.tap(foe.x + foe.width / 2, foe.y + foe.height / 2);
+    await finger.page.waitForTimeout(500);
+    if (await finger.page.$('.foe-note, .cast-aimed')) problems.push('touch: the enemy stays lit after the attack');
+    await finger.close();
+  };
+
   const jobs = WINDOWS.flatMap((size, k) => [0, 1, 2].map((part) => () => point({ size, lang: k % 2 ? 'es' : 'en', screens: SCREENS.filter((_, i) => i % 3 === part) })));
-  jobs.push(...['fighter', 'wizard', 'rogue', 'monk'].map((cls) => () => strike(cls)));
-  await inParallel(process.argv[2] === 'blows' ? jobs.slice(-4) : jobs, 8, (job) => job());
+  jobs.push(letGo, ...['fighter', 'wizard', 'rogue', 'monk'].map((cls) => () => strike(cls)));
+  await inParallel(process.argv[2] === 'blows' ? jobs.slice(-5) : jobs, 8, (job) => job());
   console.log(`  ${notes} notes read, ${blows} blows compared with their promise`);
   return [...new Set(problems)].sort();
 });

@@ -712,6 +712,7 @@
     "resisted": "If it resists: {dmg}",
     "left": "Leaves it with {hp} HP",
     "kills": "It dies",
-    "canKill": "It can die. At most it keeps {n} HP."
+    "canKill": "It can die. At most it keeps {n} HP.",
+    "missed": "On a miss: {dmg}"
   }
 }

@@ -1,10 +1,11 @@
 import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 import type { RollAdvantage, RollResult } from '../../types/dice';
-import { withoutSfx } from '../audio';
 import { parseDiceExpression, type DiceRoller } from '../dice';
 import { attackWeaponId, playerAttack } from './attack/playerAttack';
+import { rehearse } from './rehearsal';
 import { castSpell } from './spells';
+import type { CastResult } from './spells/helpers';
 
 type Range = [low: number, high: number];
 
@@ -12,18 +13,18 @@ type Range = [low: number, high: number];
 export interface Forecast {
   /** `roll`: the hero rolls to hit. `save`: the foe rolls to resist. `sure`: it can't be avoided. `many`: several parts, each with its own roll. */
   kind: 'roll' | 'save' | 'sure' | 'many';
-  /** How likely it is to land in full, from 0 to 1. Always 1 when there are many parts. */
+  /** How likely it is to land in full, from 0 to 1. With two weapons, the main hand's. Always 1 when there are many parts. */
   chance: number;
   /** Damage when it lands, critical hits left out. */
   damage: Range;
-  /** Damage when it doesn't: usually nothing, or half after a save. */
+  /** Damage when it doesn't: nothing, half after a save, or whatever the off hand does. */
   otherwise: Range;
   crit?: { chance: number; damage: Range };
   /** Health the foe is left with after a blow that lands, critical hits left out. */
   left: Range;
 }
 
-type Act = (roller: DiceRoller) => { state: CombatState } | null;
+type Act = (roller: DiceRoller) => { state: CombatState; verdict?: CastResult['verdict'] } | null;
 
 /** Dice that fall as told. Every d20 shows the next of `faces`; the rest all come up lowest or highest. */
 function loadedDice(faces: number[], high: boolean): DiceRoller & { asked: RollAdvantage[] } {
@@ -97,16 +98,16 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
     const dice = loadedDice(faces, high);
     const result = act(dice);
     if (!result) return null;
-    const { state } = result;
+    const { state, verdict } = result;
     const fresh = state.lastAttack && state.lastAttack.id !== before.lastAttack?.id;
     const swings = !fresh ? [] : state.attackEvents && state.attackEvents !== before.attackEvents && state.attackEvents.length > 1 ? state.attackEvents : [state.lastAttack!];
     const cast = state.spellEffectEvent && state.spellEffectEvent.id !== before.spellEffectEvent?.id ? state.spellEffectEvent : undefined;
     const told = swings.filter((s) => s.targetName === swings[0].targetName).reduce((sum, s) => sum + (s.damageDealt ?? 0), 0) || (cast?.targetId === targetId ? (cast.damage ?? 0) : 0);
     return {
       asked: dice.asked,
-      attacked: swings.length > 0,
-      landed: swings.length > 0 ? swings[0].hit : cast?.outcome ? cast.outcome === 'landed' : null,
-      crit: swings[0]?.crit === true,
+      attacked: swings.length > 0 || verdict?.attack === true,
+      landed: swings.length > 0 ? swings[0].hit : verdict ? verdict.landed : cast?.outcome ? cast.outcome === 'landed' : null,
+      crit: swings.some((s) => s.crit) || verdict?.crit === true,
       damage: Math.max(told, health(before) - health(state)),
       left: current(state),
       hold: holdOn(state),
@@ -158,7 +159,7 @@ const span = (ranges: Range[]): Range => (ranges.length ? [Math.min(...ranges.ma
 const total = (list: Outcome[]) => Math.min(1, list.reduce((sum, o) => sum + o.weight, 0));
 
 function forecast(act: Act, state: CombatState, targetId: string): Forecast | null {
-  const seen = withoutSfx(() => outcomes(act, state, targetId));
+  const seen = rehearse(() => outcomes(act, state, targetId));
   if (!seen) return null;
   const { list, kind } = seen;
   const best = [...list].sort((a, b) => a.left[0] + a.left[1] - b.left[0] - b.left[1] || b.damage[1] - a.damage[1] || b.hold - a.hold)[0];

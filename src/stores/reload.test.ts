@@ -208,3 +208,44 @@ describe('a pasted save', () => {
     expect(game().importToSlot(SLOT, '{"state":{"screen":"title","character":null}}').ok).toBe(true);
   });
 });
+
+describe('a save file', () => {
+  const asFile = (change: (save: { version: number; state: Record<string, never> }) => void) => {
+    const save = JSON.parse(game().exportSlot(0)!);
+    change(save);
+    return JSON.stringify(save);
+  };
+
+  beforeEach(() => {
+    useCharacterStore.setState({ character: makeHero('fighter', 3) });
+    useScreenStore.setState({ screen: 'hub' });
+    game().saveToSlot(0);
+  });
+
+  it('brings its game back over the current one', () => {
+    const file = game().exportSlot(0)!;
+    useCharacterStore.setState({ character: makeHero('wizard', 1) });
+    game().saveToSlot(0);
+    expect(game().loadFromFile(file)).toEqual({ ok: true });
+    expect(hero().classId).toBe('fighter');
+  });
+
+  it.each([
+    ['something else', () => 'a shopping list', 'broken'],
+    ['nobody in it', () => '{"state":{}}', 'broken'],
+    ['a hero without gear slots', () => asFile((s) => delete (s.state.character as Record<string, unknown>).equipped), 'broken'],
+    ['a newer version', () => asFile((s) => (s.version = 999)), 'newer'],
+    [
+      'a fight with a creature this version has never seen',
+      () => asFile((s) => Object.assign(s.state, { combat: { combatants: [{ kind: 'player', id: 'player' }, { kind: 'monster', id: 'm', instance: { defId: 'moon-eater' } }], turnOrder: ['player', 'm'] } })),
+      'newer',
+    ],
+    ['a road with a creature this version has never seen', () => asFile((s) => Object.assign(s.state, { delve: { currentRoomIdx: 0, phase: 'in-room', rooms: [{ id: 'a', kind: 'combat', monsters: [{ defId: 'moon-eater', count: 1 }] }] } })), 'newer'],
+  ])('with %s is refused, and the current game stays', (_name, file, reason) => {
+    const text = file();
+    const before = localStorage.getItem('godwake-save-slot-0');
+    expect(game().loadFromFile(text)).toEqual({ ok: false, reason });
+    expect(localStorage.getItem('godwake-save-slot-0')).toBe(before);
+    expect(hero().classId).toBe('fighter');
+  });
+});

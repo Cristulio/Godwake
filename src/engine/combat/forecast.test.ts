@@ -8,7 +8,11 @@ import { createDiceRoller } from '../dice';
 import { playerAttack } from './attack';
 import { attackWeaponId } from './attack/playerAttack';
 import { forecastAttack, forecastSpell, type Forecast } from './forecast';
-import { castSpell } from './spells';
+import { castSpell, spellAttackBonus, spellSaveDC } from './spells';
+import { useMetaStore } from '../../stores/metaStore';
+import { critRange } from '../character/derived';
+import { getMonster } from '../../content/monsters';
+import { abilityModifier } from '../../types/abilities';
 
 const TRIES = 1500;
 
@@ -50,7 +54,7 @@ function tryAttack(character: Character, state: CombatState, label: string) {
     const swings = after.attackEvents && after.attackEvents !== state.attackEvents && after.attackEvents.length > 1 ? after.attackEvents : [after.lastAttack!];
     const lost = hpOf(state, id).current + hpOf(state, id).temp - Math.max(0, hpOf(after, id).current) - hpOf(after, id).temp;
     const told = swings.filter((s) => s.targetName === swings[0].targetName).reduce((n, s) => n + (s.damageDealt ?? 0), 0);
-    return { landed: swings[0].hit, crit: swings[0].crit, damage: Math.max(told, lost), left: Math.max(0, hpOf(after, id).current) };
+    return { landed: swings[0].hit, crit: swings.some((s) => s.crit), damage: Math.max(told, lost), left: Math.max(0, hpOf(after, id).current) };
   }, promise, label);
 }
 
@@ -82,6 +86,30 @@ describe('the attack preview keeps its promises', () => {
     tryAttack(rage.character, rage.state, 'rage');
     const sneak = open(makeHero('rogue', 7, { nextAttackForceSneak: true }));
     tryAttack(sneak.character, sneak.state, 'sneak attack');
+  });
+
+  it.each([
+    ['fighter', 'battle-master', 'longsword', 'shortsword'],
+    ['rogue', 'thief', 'rapier', 'dagger'],
+    ['barbarian', 'berserker', 'greataxe', 'greataxe'],
+  ] as const)('%s with two weapons', (classId, subclassId, main, off) => {
+    const hero = makeHero(classId, 7, { subclassId, equipped: { mainHand: { itemId: main }, offHand: { itemId: off }, armor: null } });
+    const { character, state } = openFight(hero, ['drow-warrior', 'shadow']);
+    const strong = patchFoe(state, 0, { hp: { current: 300, max: 300, temp: 0 } });
+    const after = playerAttack({ roller: createDiceRoller(3), character, state: strong }, foes(strong)[0].id, main).state;
+    expect(after.attackEvents, 'the off hand has to follow').toHaveLength(2);
+    tryAttack(character, strong, 'both hands');
+    tryAttack(character, { ...state, playerHasAttacked: true }, 'both hands, a frailer foe');
+  });
+
+  it('counts no kills and plays no sound', () => {
+    const { character, state } = openFight(makeHero('fighter', 5), ['goblin', 'skeleton']);
+    const weak = patchFoe(state, 0, { hp: { current: 1, max: 14, temp: 0 } });
+    const before = useMetaStore.getState();
+    forecastAttack(character, weak, foes(weak)[0].id);
+    expect(useMetaStore.getState()).toBe(before);
+    playerAttack({ roller: createDiceRoller(2), character: { ...character, nextAttackBonus: 50 }, state: weak }, foes(weak)[0].id, attackWeaponId(character)!);
+    expect(useMetaStore.getState().monsterDefeats.goblin).toBe((before.monsterDefeats.goblin ?? 0) + 1);
   });
 
   it('says nothing when there is no swing left', () => {
@@ -118,6 +146,33 @@ describe('the spell preview keeps its promises', () => {
       const verdict = after.spellEffectEvent?.outcome;
       if (verdict ? verdict === 'landed' : false) lands++;
     }
+    if (promise.crit) expect(promise.damage[1]).toBeLessThan(promise.crit.damage[1]);
     if (lands > 0) expect(Math.abs(lands / TRIES - promise.chance), `${spellId}: ${lands / TRIES} against ${promise.chance}`).toBeLessThan(0.07);
+  });
+
+  const caster = (spellId: string) => openFight(makeHero('wizard', 18, { resources: { knownSpells: [spellId], spellSlots: { 5: 3, 7: 2 } } }), ['drow-warrior', 'shadow']);
+
+  it.each(['void-ray', 'dirge-of-despair'])('%s rolls to hit, and its critical is not the usual blow', (spellId) => {
+    const { character, state: opened } = caster(spellId);
+    const state = patchFoe(opened, 0, { hp: { current: 400, max: 400, temp: 0 } });
+    const [foe] = foes(state);
+    const bonus = spellAttackBonus(character);
+    const crits = critRange(character);
+    const hits = Array.from({ length: 20 }, (_, i) => i + 1).filter((face) => crits.includes(face) || (face !== 1 && face + bonus >= foe.instance.ac));
+    const promise = forecastSpell(character, state, spellId, foe.id)!;
+    expect(promise.kind).toBe('roll');
+    expect(promise.chance).toBeCloseTo(hits.length / 20, 6);
+    expect(promise.crit?.chance).toBeCloseTo(crits.length / 20, 6);
+    expect(promise.damage[0]).toBeGreaterThan(promise.otherwise[0]);
+  });
+
+  it.each(['soul-snare', 'power-word-bind'])('%s still has to beat the save of a foe already held', (spellId) => {
+    const { character, state: opened } = caster(spellId);
+    const held = patchFoe(opened, 0, { conditions: [{ name: 'paralyzed', duration: { kind: 'rounds', value: 1 }, source: 'x' }] });
+    const wis = abilityModifier(getMonster('drow-warrior').abilityScores.wis ?? 10);
+    const fails = Array.from({ length: 20 }, (_, i) => i + 1).filter((face) => face + wis < spellSaveDC(character));
+    const promise = forecastSpell(character, held, spellId, foes(held)[0].id)!;
+    expect(promise.kind).toBe('save');
+    expect(promise.chance).toBeCloseTo(fails.length / 20, 6);
   });
 });

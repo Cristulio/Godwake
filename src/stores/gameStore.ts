@@ -23,6 +23,8 @@ import { useCombatStore } from './combatStore';
 import { useMetaStore, type UpgradePurchaseError } from './metaStore';
 import { useScreenStore, type Screen } from './screenStore';
 import { migrateV1ToV2, SAVE_VERSION } from './persistMigration';
+import { getMonster } from '../content/monsters';
+import { getEvent } from '../content/events';
 import { newlyUnlockedClasses } from '../engine/progression/unlocks';
 import { getTutorial } from '../content/tutorials';
 import { loadDelveFactory } from '../engine/delve/loadDelveFactory';
@@ -264,7 +266,9 @@ interface GameState {
   loadFromSlot: (slot: SaveSlotId) => { ok: boolean; reason?: string };
   deleteSlot: (slot: SaveSlotId) => void;
   exportSlot: (slot: SaveSlotId) => string | null;
-  importToSlot: (slot: SaveSlotId, json: string) => { ok: boolean; reason?: string };
+  importToSlot: (slot: 1 | 2, json: string) => { ok: boolean; reason?: string };
+  /** Replaces the current game with a saved file, or changes nothing at all. */
+  loadFromFile: (json: string) => { ok: boolean; reason?: 'broken' | 'newer' };
 }
 
 interface PersistedSnapshot {
@@ -424,6 +428,20 @@ function isLoadableState(state: unknown): boolean {
     typeof character.hp?.max === 'number' &&
     typeof character.baseAbilityScores === 'object'
   );
+}
+
+/** Whether this build has every creature and event a run in progress needs. An older build may not. */
+function knowsTheRoad({ delve, combat }: Partial<PersistedSnapshot>): boolean {
+  try {
+    for (const c of combat?.combatants ?? []) if (c.kind === 'monster') getMonster(c.instance.defId);
+    for (const room of delve?.rooms ?? []) {
+      for (const m of room.monsters ?? []) getMonster(m.defId);
+      if (room.eventTemplateId) getEvent(room.eventTemplateId);
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Apply a (post-migration) snapshot to the focused stores. */
@@ -1079,6 +1097,32 @@ export const useGameStore = create<GameState>()(
           const wrapper = readSlotWrapper(slot);
           if (!wrapper) return null;
           return JSON.stringify(wrapper, null, 2);
+        },
+
+        loadFromFile: (json) => {
+          const key = slotKey(0);
+          let save: Partial<SlotWrapper>;
+          try {
+            save = JSON.parse(json);
+            if (!save?.state?.character?.equipped || !isLoadableState(save.state)) return { ok: false, reason: 'broken' };
+            if ((save.version ?? 1) > SAVE_VERSION || !knowsTheRoad(save.state)) return { ok: false, reason: 'newer' };
+            migrateV1ToV2(structuredClone(save.state) as unknown as Record<string, unknown>);
+          } catch {
+            return { ok: false, reason: 'broken' };
+          }
+          const before = localStorage.getItem(key);
+          try {
+            localStorage.setItem(key, JSON.stringify({ state: save.state, version: save.version ?? 1 }));
+            if (useGameStore.getState().loadFromSlot(0).ok) return { ok: true };
+          } catch {
+            /* put the old game back below */
+          }
+          if (before === null) localStorage.removeItem(key);
+          else {
+            localStorage.setItem(key, before);
+            useGameStore.getState().loadFromSlot(0);
+          }
+          return { ok: false, reason: 'broken' };
         },
 
         importToSlot: (slot, json) => {

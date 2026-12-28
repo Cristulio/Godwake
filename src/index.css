@@ -1489,7 +1489,8 @@ img, svg.pixel {
 @keyframes cast-breathe { 0% { transform: translateX(0); } 50% { transform: translateX(var(--frame)); } }
 .cast-breathe { animation: cast-breathe 1.6s step-end infinite; }
 .cast-crop { position: relative; display: block; flex-shrink: 0; overflow: hidden; }
-.cast-crop > i { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+.cast-crop > i { position: absolute; left: var(--x); top: var(--y); background-repeat: no-repeat; image-rendering: pixelated; }
+@supports (width: round(up, 1px, 1px)) { .cast-crop > i { left: round(var(--x), var(--dp)); top: round(var(--y), var(--dp)); } }
 
 /* When someone joins or leaves, the others walk to their new place. */
 .foe-slot { position: absolute; transition: left 280ms ease-in-out, top 280ms ease-in-out; }
@@ -1625,6 +1626,7 @@ img, svg.pixel {
 .tip-anchor.block { position: relative; }
 .tip-anchor:focus-visible { box-shadow: 0 0 0 2px var(--color-accent-amber); }
 .tip-wrap { cursor: inherit; display: inline-flex; }
+.tip-wrap.contents { display: contents; }
 .tip-wrap > :disabled { pointer-events: none; }
 .tip { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 14px 12px; font-size: 17px; line-height: 1.34; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 10px 26px rgba(0, 0, 0, 0.75); }
 .tip-bare { padding: 0; gap: 4px; background: none; border: 0; box-shadow: none; }
@@ -2048,3 +2050,11 @@ button.hero-tile:hover, button.hero-tile:focus-visible { border-color: var(--col
 .toast small { font-size: 16px; line-height: 1.2; color: var(--color-text-secondary); }
 .toast b { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.05; color: #ffe2a8; }
 @media (max-width: 1023px) { .toast { left: 10px; right: 10px; bottom: auto; top: 58px; } }
+
+/* Browsers from before mid 2024 can't round a length. They get the rooms at any size, as before. */
+@supports not (width: round(up, 1px, 1px)) {
+  .combat-stage { margin-inline: auto; }
+  .scene-plate, .hub .scene-plate { --w: max(100cqw, 100cqh * 412 / 210); left: calc((100cqw - var(--w)) * var(--fx, 0.5)); top: calc((100cqh - var(--w) * 210 / 412) * 0.6); }
+  .scene-look { left: clamp(100cqw - var(--w), 50cqw - var(--w) * var(--look), 0px); }
+  .story-ending .scene-plate { top: calc((100cqh - var(--w) * 210 / 412) * 0.68); }
+}
