@@ -1,4 +1,4 @@
-"""python tools/figures/pack.py [figure ...]: turns the renders into the game's files.
+"""python tools/figures/pack.py [figure[:piece] ...]: turns the renders into the game's files.
 
 src/assets/figures/<figure>/<piece>.webp is every frame of a piece in color; <piece>.way.webp is the same sheet with
 where each pixel looks (red, green) and how far it is (blue, 0 is nearest). <figure>.json says where each frame sits.
@@ -61,7 +61,10 @@ def marks_only(names):
 if __name__ == '__main__':
     if '--marks' in sys.argv: marks_only([a for a in sys.argv[1:] if a != '--marks']); sys.exit()
     began = time.time(); jobs = []; books = {}
-    for f in sys.argv[1:] or DATA['figures']:
+    for name in sys.argv[1:] or DATA['figures']:
+        f, _, piece = name.partition(':')
+        if piece:  # One piece again: everything else stays as it was.
+            books[f] = json.loads((OUT / f / 'figure.json').read_text()); jobs.append((f, piece, {m: v['frames'] for m, v in books[f]['moves'].items()})); continue
         moves = json.load(open(f'.figures/{f}/moves.json')); at = 0; marks = {}
         for m, ks in moves.items(): marks[m] = {'at': at, 'frames': ks}; at += len(ks)
         books[f] = {'side': SIDE, 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]

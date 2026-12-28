@@ -260,7 +260,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
             </button>
             {intent && (
               <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={describeIntent(intent, t, c.instance.defId)}>
-                {rangeText(intent) ? t(intent.kind === 'windup' ? 'fight.plan.charged' : intent.kind === 'multiattack' ? 'fight.plan.many' : 'fight.plan.hits', { dmg: rangeText(intent)!, n: intent.hits ?? 1 }) : t(`fight.plan.${intent.kind}`)}
+                {rangeText(intent) ? t(intent.kind === 'windup' ? 'fight.plan.charged' : intent.kind === 'multiattack' ? 'fight.plan.many' : 'fight.plan.hits', { dmg: rangeText(intent)!, n: intent.hits ?? 1 }) : t(`fight.plan.${intent.condition ?? intent.kind}`)}
               </Tip>
             )}
             <div className="fight-plate">

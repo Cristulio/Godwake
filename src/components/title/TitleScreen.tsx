@@ -74,7 +74,10 @@ export function TitleScreen() {
         </nav>
       </div>
       {/* CC-BY-4.0 requires this credit for SRD 5.1 mechanics on every distributed build. */}
-      <p className="title-credit">{t('ui.title.srdAttribution')}</p>
+      <p className="title-credit">
+        {t('ui.title.srdAttribution')}
+        {IN_WINDOW && <><br />{t('fight.trial.credit')}</>}
+      </p>
       <p className="title-version">{import.meta.env.VITE_APP_VERSION}</p>
 
       {confirming && (

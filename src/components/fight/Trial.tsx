@@ -18,6 +18,7 @@ import type { Character } from '../../types/character';
 import { press } from '../combat/ActionBar';
 import { Button } from '../ui/Button';
 import { SettingsButton } from '../ui/SettingsButton';
+import { pageSize } from '../ui/pixels';
 import { FightScreen } from './FightScreen';
 import { FigureView } from './FigureView';
 import { TakeOne } from './TakeOne';
@@ -25,6 +26,8 @@ import { heroOutfit } from './wardrobe';
 import './fight.css';
 
 const LEVEL = 3, GOLD = 60;
+/** Rested heroes of level 3 beat the usual Karzok every time. This one lasts 8 to 11 rounds and wins about one in ten on Auto. */
+const BOSS = { health: 64, strength: 1.5 };
 const HEROES: ClassId[] = ['fighter', 'ranger', 'wizard'];
 const FIGHTS = [
   { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first' },
@@ -47,16 +50,18 @@ export function Trial() {
   const locale = useSettingsStore((s) => s.locale);
   useCombatAudio();
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
-  useEffect(() => { useMetaStore.getState().markTutorialSeen(COMBAT_INTRO_TUTORIAL_ID); }, []);
+  // Seen the lesson, and every speed is open.
+  useEffect(() => { useMetaStore.getState().markTutorialSeen(COMBAT_INTRO_TUTORIAL_ID); useMetaStore.setState({ unlockedUpgrades: { 'wheel-quickened': 1, 'wheel-unbound': 1 } }); }, []);
 
   const [heroes] = useState(() => HEROES.map((id) => ({ id, body: hero(id) })));
 
   function begin(c: Character, n: 0 | 1) {
     const rested = withResetActionEconomy(longRest(c));
     const { foes, scene } = FIGHTS[n];
-    const opened = createCombat({ roller: setActiveRoller(`trial-${Date.now()}`), character: rested, monsters: foes.map((id) => ({ def: getMonster(id) })), chapter: 1, isBoss: scene === 'boss' });
+    const opened = createCombat({ roller: setActiveRoller(`trial-${Date.now()}`), character: rested, monsters: foes.map((id) => ({ def: getMonster(id), displayName: tc('monsters', id, 'name', getMonster(id).name) })), chapter: 1, isBoss: scene === 'boss' });
+    const combatants = scene !== 'boss' ? opened.state.combatants : opened.state.combatants.map((q) => (q.kind === 'monster' ? { ...q, instance: { ...q.instance, hp: { max: BOSS.health, current: BOSS.health, temp: 0 }, damageMult: BOSS.strength } } : q));
     useGameStore.getState().setCharacter(opened.character);
-    useGameStore.getState().setCombat(opened.state);
+    useGameStore.getState().setCombat({ ...opened.state, combatants });
     setStep({ at: 'fight', n });
   }
   function stop(next: Step) {
@@ -108,7 +113,7 @@ export function Trial() {
           {heroes.map(({ id, body }, i) => (
             <button key={id} type="button" className="take-card" onClick={() => choose(i)}>
               <kbd>{i + 1}</kbd>
-              <FigureView outfit={heroOutfit(body)!} width={124} height={124} gain={id === 'wizard' ? 2.3 : 1.6} />
+              <FigureView outfit={heroOutfit(body)!} width={124} height={pageSize().height < 780 ? 92 : 124} gain={id === 'wizard' ? 2.3 : 1.6} />
               <span className="take-words">
                 <b>{tc('classes', id, 'name', getClass(id).name)}</b>
                 <span>{t(`fight.trial.${id}`)}</span>
@@ -117,6 +122,7 @@ export function Trial() {
           ))}
         </div>
         <Button size="lg" onClick={leaveTrial}>{t('fight.trial.leave')}</Button>
+        <p className="take-credit">{t('fight.trial.credit')}</p>
       </div>
     );
   }

@@ -210,7 +210,19 @@
       {
        "file": "zweihander",
        "bone": "Hand.Right",
-       "scale": 0.78
+       "scale": 0.82,
+       "tint": {
+        "Steel": [
+         0.62,
+         0.62,
+         0.66
+        ],
+        "Iron": [
+         0.3,
+         0.27,
+         0.25
+        ]
+       }
       }
      ]
     }

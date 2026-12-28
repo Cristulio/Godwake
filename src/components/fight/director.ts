@@ -160,7 +160,7 @@ export class Director {
       this.shaking = { until: this.now + (crit ? 260 : 130), much: crit ? 3 : 1 };
     }
     if (dead) this.die(targetId);
-    else this.start(a, guarded ? 'blocked' : 'hurt');
+    else if (!a.dead) this.start(a, guarded ? 'blocked' : 'hurt');
   }
 
   /** Bleeding, poison and the like: no blow, only the pain. */
@@ -475,7 +475,7 @@ export class Director {
       const cold = a.dead ? Math.min(1, Math.max(0, this.now - a.diedAt - 900) / 1800) : 0;
       figures.push({
         sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: x + spot[4], y: y + spot[5], flip: false,
-        gain: a.gain * (1 - cold * 0.45), flash: this.now < a.flashUntil ? 0.85 : 0,
+        gain: a.gain * (1 - cold * 0.45), flash: this.now < a.flashUntil ? 0.65 : 0,
         shadow: { x: x + mid, y: ground - 1, w: wide + 9, h: 6, much: 1 },
       });
       if (!a.dead) this.trail(a, trails);

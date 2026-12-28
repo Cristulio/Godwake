@@ -25,7 +25,7 @@ export function FigureView({ outfit, width, height, gain = 1.6 }: { outfit: Outf
     void Promise.all([loadRoom(ROOM), loadFigure(JSON.parse(key) as Outfit)]).then(([art, figure]) => {
       if (gone) return;
       painter.setRoom(art);
-      director.add({ id: 'who', figure, sheet: painter.sheet(figure.color, figure.way), weapon: '', x: plan.width / 2, ground: 190, side: 1, gain, bones: false });
+      director.add({ id: 'who', figure, sheet: painter.sheet(figure.color, figure.way), weapon: '', x: plan.width / 2, ground: plan.height - Math.max(6, Math.round((height - 92) / 2)), side: 1, gain, bones: false });
       const loop = (now: number) => {
         painter.draw(director.tick(last ? now - last : 0, 1, width, height));
         last = now;

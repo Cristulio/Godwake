@@ -6,6 +6,6 @@ export const HEADSMAN: Weapon = WeaponSchema.parse({
   properties: ['heavy', 'two-handed'], damageMod: 4, cost: 400, rarity: 'legendary',
 });
 export const TOLLGATE: Armor = ArmorSchema.parse({ id: 'tollgate', kind: 'armor', name: 'Tollgate', category: 'shield', baseAC: 3, cost: 400, rarity: 'legendary' });
-export const WIDOWS_PLATE: Armor = ArmorSchema.parse({ id: 'widows-plate', kind: 'armor', name: "Widow's Plate", category: 'heavy', baseAC: 17, cost: 400, rarity: 'legendary' });
+export const WIDOWS_PLATE: Armor = ArmorSchema.parse({ id: 'widows-plate', kind: 'armor', name: "Widow's Plate", category: 'heavy', baseAC: 16, cost: 400, rarity: 'legendary' });
 
 export const NAMED_GEAR = [HEADSMAN, TOLLGATE, WIDOWS_PLATE] as const;

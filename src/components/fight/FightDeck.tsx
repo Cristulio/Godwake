@@ -39,27 +39,32 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
 
   useEscape(() => setPickingSpell(false), pickingSpell);
 
-  const costOf = (m: Move) => m.price ?? (m.cost === 'bonus' ? t('fight.fast') : t('fight.free'));
+  const costOf = (m: Move) => m.price ?? (m.cost === 'bonus' ? t('fight.fast') : m.cost === 'free' ? t('fight.free') : undefined);
   const plain = (m: Move): Key => ({ ...m, line: costOf(m) });
   const range = attack.tip;
   let rows: [Key[], Key[]];
-  if (pickingSpell) {
-    const max = casterSpellSlots(character) ?? {};
+  const max = casterSpellSlots(character) ?? {};
+  const book = (): Key[] => {
     const spells = (character.resources.knownSpells ?? []).map(getSpell).filter((s) => s.level === 0 || (max[s.level as SpellSlotLevel] ?? 0) > 0).sort((a, b) => a.level - b.level);
-    const all = spells.map((s): Key => {
+    return spells.map((s): Key => {
       const check = canCastSpell(character, s.id);
       return {
         id: s.id, icon: SPELL_ICON[s.id] ?? s.damageType ?? 'spells', label: tc('spells', s.id, 'name', s.name), cost: s.castTime === 'bonus' ? 'bonus' : 'action', can: check.ok, run: () => fight.handleSpellPicked(s.id),
-        line: check.ok ? (s.level === 0 ? t('fight.cantrip') : t('fight.slots', { n: slotsAt(character, s.level as SpellSlotLevel), max: max[s.level as SpellSlotLevel] ?? 0 })) : t(`combat.spellBlocked.${check.reason}`),
-        tip: tc('spells', s.id, 'description', s.description), note: t(SCOPE[s.target]),
+        left: s.level === 0 ? undefined : slotsAt(character, s.level as SpellSlotLevel),
+        tip: tc('spells', s.id, 'description', s.description), note: check.ok ? t(SCOPE[s.target]) : t(`combat.spellBlocked.${check.reason}`),
       };
     });
+  };
+  if (pickingSpell) {
+    const all = book();
     const back: Key = { id: 'back', icon: 'back', label: t('fight.back'), cost: 'free', can: true, run: () => setPickingSpell(false), tip: '' };
     const wide = Math.max(4, Math.ceil((all.length + 1) / 2));
     rows = [all.slice(0, wide), [...all.slice(wide), back]];
   } else {
     const first: Key = { ...attack, line: attack.left ? `${attack.left}` : undefined, left: undefined, note: undefined };
-    const rest = [...moves.map(plain), ...(favour ? [plain(favour)] : [])];
+    // A thin spell book needs no page of its own: each spell gets a key.
+    const direct = moves.some((m) => m.id === 'spells') && moves.length + (character.resources.knownSpells?.length ?? 0) <= 8;
+    const rest = [...moves.flatMap((m) => (m.id === 'spells' && direct ? book() : [plain(m)])), ...(favour ? [plain(favour)] : [])];
     const wide = Math.max(4, Math.ceil((rest.length + 4) / 2));
     rows = [[first, ...rest.slice(0, wide - 1)], [{ ...guard, line: undefined }, ...rest.slice(wide - 1), { ...item }, { ...end }]];
   }
@@ -91,7 +96,7 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
       <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={fight.handleToggleShieldAutoFire} />
       <fieldset className="fight-keys" disabled={rolling || isResolved}>
         {rows.map((row, r) => (
-          <div key={r} className="fight-row" style={{ ['--keys' as string]: Math.max(4, row.length) }}>
+          <div key={r} className={`fight-row ${row.length > 4 ? 'fight-row-full' : ''}`} style={{ ['--keys' as string]: row.length }}>
             {row.map((m, i) => (
               <Tip key={m.id} mode="wrap" className="contents" content={(m.tip || m.note) && !(pointAt(m) && obviousTarget()) && <MoveNote label={m.label} cost={m.cost} price={m.price ?? m.note} text={m.tip} />}>
                 <button type="button" data-tutorial={m.tutorial} disabled={!m.can} aria-pressed={m.on} className={`fight-key ${m.id === 'attack' ? 'fight-key-main' : ''} ${m.on ? 'fight-key-on' : ''}`} onClick={() => press(m.run)}

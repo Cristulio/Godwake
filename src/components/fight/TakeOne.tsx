@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { getItem } from '../../content/items';
 import { NAMED_GEAR } from '../../content/items/named';
+import { withResetActionEconomy } from '../../engine/character/actions';
 import { createCombat } from '../../engine/combat';
 import { forecastAttack } from '../../engine/combat/forecast';
 import { computeAC } from '../../engine/character/derived';
@@ -10,6 +11,7 @@ import type { Character } from '../../types/character';
 import { useT } from '../../i18n/useT';
 import { press } from '../combat/ActionBar';
 import { Button } from '../ui/Button';
+import { pageSize } from '../ui/pixels';
 import { FigureView } from './FigureView';
 import { heroOutfit } from './wardrobe';
 
@@ -24,9 +26,9 @@ export function wear(c: Character, item: Gear): Character {
 
 /** What a blow of theirs does, asked to the rules themselves. */
 function blowOf(c: Character): [number, number] {
-  const { state, character } = createCombat({ roller: createDiceRoller('blow'), character: c, monsters: [{ def: getMonster('goblin') }] });
+  const { state, character } = createCombat({ roller: createDiceRoller('blow'), character: withResetActionEconomy(c), monsters: [{ def: getMonster('goblin') }] });
   const foe = state.combatants.find((q) => q.kind === 'monster')!;
-  return forecastAttack(character, state, foe.id)?.damage ?? [0, 0];
+  return forecastAttack(character, { ...state, currentTurnIndex: state.turnOrder.indexOf('player') }, foe.id)?.damage ?? [0, 0];
 }
 
 /** Three things on the floor and two hands. The hero is shown wearing each one. */
@@ -63,7 +65,7 @@ export function TakeOne({ character, gold, onTake, onLeave }: { character: Chara
           return (
             <button key={item.id} type="button" className="take-card" onClick={() => press(() => onTake(worn))}>
               <kbd>{i + 1}</kbd>
-              <FigureView outfit={heroOutfit(worn)!} width={124} height={104} />
+              <FigureView outfit={heroOutfit(worn)!} width={124} height={pageSize().height < 780 ? 80 : 104} />
               <span className="take-words">
                 <b>{t(`fight.gear.${item.id}.name`)}</b>
                 <small>{slot ? t('fight.gear.replaces', { slot: t(slot === 'offHand' ? 'fight.gear.shield' : 'fight.gear.body'), old: nameOf(slot) }) : t('fight.gear.twoHanded')}</small>

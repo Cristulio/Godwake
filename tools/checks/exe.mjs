@@ -22,6 +22,38 @@ async function leaver() {
   return { problems: exit ? [] : ['there is no way out on the title screen'], visited: [], kept };
 }
 
+/** Runs inside the game, twice: on the title, where it opens the trial of the new fight, and in the trial, which it plays to the end. */
+async function challenger() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const until = async (find) => { for (let i = 0; i < 480; i++) { const e = find(); if (e) return e; await wait(125); } return null; };
+  const button = (words) => [...document.querySelectorAll('button')].find((e) => words.test(e.textContent.trim()));
+  if (!/trial/.test(location.search)) {
+    (await until(() => button(/^(Try the new fight|Prueba la pelea nueva)$/)))?.click();
+    return new Promise(() => {});
+  }
+  const problems = [], visited = [];
+  window.addEventListener('error', (e) => problems.push(e.message ?? 'something did not load'), true);
+  window.addEventListener('unhandledrejection', (e) => problems.push(String(e.reason)));
+  (await until(() => document.querySelector('.take-card canvas') && document.querySelector('.take-card')))?.click();
+  let frame = 0;
+  for (let i = 0; i < 900; i++) {
+    await wait(125);
+    const menu = [...document.querySelectorAll('.fight-menu button')];
+    if (document.querySelector('.fight-ready') && !visited.includes('fight')) {
+      visited.push('fight');
+      frame = await new Promise((done) => { const t = []; const go = (n) => { t.push(n); if (t.length < 121) requestAnimationFrame(go); else done(Math.round(t.slice(1).map((v, k) => v - t[k]).sort((a, b) => a - b)[114])); }; requestAnimationFrame(go); });
+    }
+    if (menu[1]?.getAttribute('aria-pressed') === 'false') menu[1].click();
+    if (menu[2] && !/4/.test(menu[2].textContent)) menu[2].click();
+    document.querySelector('.combat-verdict button')?.click();
+    if (document.querySelector('.take-stats')) { visited.push('take one'); document.querySelector('.take-card').click(); }
+    if (document.querySelector('.take .flex')) { visited.push(document.querySelector('.take h1').textContent); break; }
+  }
+  if (visited.length < 2) problems.push(`the trial stopped at ${visited}`);
+  if (frame > 34) problems.push(`the new fight is slow: ${frame} ms a frame`);
+  return { problems, visited, frame, save: localStorage.getItem('godwake-save-slot-0') };
+}
+
 /** Runs inside the game. Presses what a player would, then says how it went. */
 async function player(seconds) {
   const wait = (ms) => new Promise((r) => later(r, ms));
@@ -35,7 +67,7 @@ async function player(seconds) {
   const version = document.querySelector('.title-version')?.textContent;
 
   const FORWARD = /^(Continue|Got it|Skip|Play as|Descend|Go deeper|Leave|Break camp|Wake|Next|Begin|New Game|Start|Onward|Walk|Equip|Fight|Close your eyes)\b/i;
-  const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|ledger|×$|Caravan|Delete|Settings|Español/i;
+  const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|ledger|×$|Caravan|Delete|Settings|Español|new fight/i;
   const words = (e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent}`.replace(/\s+/g, ' ').trim();
   const visited = new Set();
   let last = '', still = 0, fights = 0, wasFight = false;
@@ -103,6 +135,10 @@ async function session(seconds) {
 
 const first = await session(SECONDS);
 const again = await session(0);
+script = challenger;
+const trial = await session(90);
+script = player;
+const after = await session(0);
 const clean = () => rmSync(data, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 });
 clean();
 data = mkdtempSync(join(tmpdir(), 'godwake-exe-'));
@@ -112,13 +148,15 @@ const back = await session(0);
 server.close();
 clean();
 
-const problems = [...first.problems, ...again.problems, ...out.problems, ...back.problems];
+const problems = [...first.problems, ...again.problems, ...trial.problems, ...after.problems, ...out.problems, ...back.problems];
 if (back.kept !== 'written just before leaving') problems.push('Exit game loses what was saved last');
 if (!first.fights) problems.push('it never got to a fight');
 if (!first.saved) problems.push('nothing was saved after playing');
 if (first.saved !== again.saved) problems.push(`before closing: ${first.saved}. After opening again: ${again.saved}`);
+if (after.saved !== first.saved) problems.push(`the trial changed the save: ${after.saved}`);
 for (const p of problems) console.log(`  ${p}`);
 console.log(`  version ${first.version}, window ${first.window}, ${first.home}`);
 console.log(`  ${first.fights} fights; saw ${first.visited.join(', ')}; kept ${again.saved}`);
+console.log(`  the new fight: ${trial.visited.join(', ')}, ${trial.frame} ms a frame`);
 console.log(`${problems.length ? 'FAIL' : 'ok  '} Windows file`);
 process.exit(problems.length ? 1 : 0);

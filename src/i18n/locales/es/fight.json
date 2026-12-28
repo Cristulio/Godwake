@@ -18,10 +18,14 @@
     "summon": "Pide ayuda",
     "sustain-heal": "Se cura",
     "ward": "Se protege",
-    "windup": "Toma impulso"
+    "windup": "Toma impulso",
+    "poisoned": "Envenena",
+    "blinded": "Ciega",
+    "frightened": "Asusta",
+    "restrained": "Te sujeta",
+    "weakened": "Debilita",
+    "paralyzed": "Paraliza"
   },
-  "slots": "Espacios {n} de {max}",
-  "cantrip": "Gratis, cada turno",
   "gear": {
     "title": "Llévate una",
     "line": "A los muertos ya no les hace falta.",
@@ -60,6 +64,7 @@
     "lost": "Te quedas en las celdas",
     "ask": "¿Es este el juego que quieres? Cuéntame qué te gustó y qué no.",
     "again": "Entrar otra vez",
-    "leave": "Volver al juego"
+    "leave": "Volver al juego",
+    "credit": "Figuras hechas con el arte de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0."
   }
 }

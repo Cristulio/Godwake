@@ -36,7 +36,7 @@
 .fight-bar > .fight-maybe { background: #ffe2a8; transition: none; }
 .fight-bar > b { position: absolute; inset: 0; text-align: center; font-size: 16px; line-height: 16px; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
 .fight-name { font-size: 17px; font-weight: 700; line-height: 1.1; color: #efe0c4; text-shadow: 0 2px 0 #000, 0 0 8px #000; white-space: nowrap; }
-.fight-marks { display: flex; gap: 4px; pointer-events: auto; }
+.fight-marks { position: absolute; left: calc(100% + 6px); top: -2px; display: flex; gap: 4px; pointer-events: auto; }
 .fight-float { position: absolute; z-index: 260; transform: translateX(-50%); pointer-events: none; font-family: var(--font-display); font-size: 44px; line-height: 1; color: #fff1d6; text-shadow: 0 3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 -3px 0 #000; animation: fight-float 1.25s steps(14) forwards; }
 .fight-float-crit { font-size: 66px; color: #ffc25e; }
 .fight-float-miss { font-size: 28px; color: #b8a88c; }
@@ -49,12 +49,14 @@
 .fight-deck .hud-hp { height: 30px; }
 .fight-deck .hud-hp-text { font-family: var(--font-display); font-size: 22px; line-height: 27px; }
 .fight-deck .hud-name { font-size: 25px; }
-.fight-keys { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
+.fight-keys { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fight-row { display: grid; grid-template-columns: repeat(var(--keys), minmax(0, 1fr)); gap: 10px; min-height: 0; }
 .fight kbd { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; font-family: var(--font-display); font-size: 20px; line-height: 1; color: #ffd890; background: #3a2618; }
 .fight-key { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; text-align: left; color: #f0dcb8; background: rgba(28, 19, 15, 0.95); border: 2px solid var(--color-border-warm); }
 .fight-key > span { min-width: 0; display: grid; gap: 1px; }
-.fight-key b { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1; }
+.fight-key b { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.02; }
+.fight-row-full .fight-key { gap: 8px; padding: 4px 8px; }
+.fight-row-full b { font-size: 20px; }
 .fight-key small { font-size: 16px; line-height: 1.1; color: #bca484; }
 .fight-key em { margin-left: auto; font-style: normal; font-family: var(--font-display); font-size: 22px; color: #ffd890; }
 .fight-key:hover:not(:disabled), .fight-key:focus-visible { border-color: #ffd890; background: #3a271a; outline: none; }
@@ -73,11 +75,27 @@
 .fight .dice-overlay { z-index: 302; top: 58px; }
 .fight .combat-prompt { z-index: 302; }
 .fight .combat-verdict { z-index: 320; }
+.fight-key em { padding-left: 2px; }
+@media (max-width: 1500px) {
+  .fight-deck { grid-template-columns: 218px minmax(0, 1fr) 244px; gap: 10px; padding: 10px 12px; }
+  .fight-keys, .fight-row { gap: 8px; }
+  .fight-key { gap: 7px; padding: 4px 7px; }
+  .fight-key b { font-size: 20px; }
+  .fight-row-full b { font-size: 18px; }
+  .fight-key small { font-size: 15px; }
+  .fight kbd { width: 24px; height: 24px; font-size: 18px; }
+  .fight-turns li { padding: 4px 8px; font-size: 17px; }
+  .fight-top h1 { font-size: 26px; }
+  .take { gap: 14px; padding: 12px; }
+  .take-cards { gap: 18px; }
+  .take h1 { font-size: 42px; }
+}
 
 .take { min-height: calc(100 * var(--vh)); display: grid; align-content: center; justify-items: center; gap: 24px; padding: 28px; background: radial-gradient(ellipse at 50% 30%, #2a1a12, #0a0605 70%); }
 .take header { text-align: center; }
 .take h1 { font-family: var(--font-display); font-weight: 400; font-size: 52px; line-height: 1; color: #ffd890; text-shadow: 0 3px 0 #000; }
 .take header p { margin-top: 6px; font-size: 20px; color: #cdb48c; }
+.take-credit { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 14px; color: #8f7a60; }
 .take-cards { display: grid; grid-template-columns: repeat(3, 378px); gap: 28px; }
 .take-card { position: relative; display: flex; flex-direction: column; text-align: left; color: #f0dcb8; background: #17100d; border: 3px solid var(--color-border-warm); }
 .take-card:hover, .take-card:focus-visible { border-color: #ffd890; outline: none; transform: translateY(-4px); }

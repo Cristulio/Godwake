@@ -18,10 +18,14 @@
     "summon": "Calls for help",
     "sustain-heal": "Heals",
     "ward": "Protects itself",
-    "windup": "Winding up"
+    "windup": "Winding up",
+    "poisoned": "Poisons",
+    "blinded": "Blinds",
+    "frightened": "Frightens",
+    "restrained": "Holds you",
+    "weakened": "Weakens",
+    "paralyzed": "Paralyzes"
   },
-  "slots": "Slots {n} of {max}",
-  "cantrip": "Free, every turn",
   "gear": {
     "title": "Take one",
     "line": "The dead won't need any of it.",
@@ -60,6 +64,7 @@
     "lost": "The cells keep you",
     "ask": "Is this the game you want? Tell me what you liked and what you didn't.",
     "again": "Go in again",
-    "leave": "Back to the game"
+    "leave": "Back to the game",
+    "credit": "Figures made from the art of Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0."
   }
 }
