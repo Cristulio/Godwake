@@ -4,6 +4,7 @@
   "strike": "Attack {name}",
   "log": "Log",
   "back": "Back",
+  "endNote": "The enemies go next. An action you haven't used is lost.",
   "free": "Free",
   "fast": "Bonus",
   "plan": {

@@ -66,7 +66,7 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
     const direct = moves.some((m) => m.id === 'spells') && moves.length + (character.resources.knownSpells?.length ?? 0) <= 8;
     const rest = [...moves.flatMap((m) => (m.id === 'spells' && direct ? book() : [plain(m)])), ...(favour ? [plain(favour)] : [])];
     const wide = Math.max(4, Math.ceil((rest.length + 4) / 2));
-    rows = [[first, ...rest.slice(0, wide - 1)], [{ ...guard, line: undefined }, ...rest.slice(wide - 1), { ...item }, { ...end }]];
+    rows = [[first, ...rest.slice(0, wide - 1)], [{ ...guard, line: undefined }, ...rest.slice(wide - 1), { ...item }, { ...end, tip: t('fight.endNote') }]];
   }
 
   // One key per place. While a target is being chosen, the numbers belong to the enemies.

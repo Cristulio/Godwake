@@ -60,6 +60,8 @@ export interface Actor {
   walk: { from: number; at: number; ms: number } | null;
   /** Out of the way of a blow meant for somebody else. */
   aside: { from: number; to: number; at: number; ms: number; until: number };
+  /** How far from home it was when something cut its last move short, and how long it takes to walk that back. */
+  carry: { x: number; y: number; at: number; ms: number };
   /** 0 to 1: how much of the extra light it has. */
   glow: number;
   dead: boolean;
@@ -94,6 +96,8 @@ export class Director {
   private flameDots: number[] = [];
   /** 0 is black. It opens from there. */
   private dim = 0;
+  /** Blows come thick at four times the speed, so each one lights the room less. */
+  private bright = 1;
   private heeded: { aimed: string | null; next: string | null } = { aimed: null, next: null };
 
   private plan: RoomPlan;
@@ -106,8 +110,8 @@ export class Director {
 
   wait(ms: number, run: () => void) { this.later.push({ at: this.now + ms, run }); }
 
-  add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle' | 'since' | 'aside' | 'glow'>) {
-    this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9, aside: { from: 0, to: 0, at: 0, ms: 1, until: 0 }, glow: 0 });
+  add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle' | 'since' | 'aside' | 'carry' | 'glow'>) {
+    this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9, aside: { from: 0, to: 0, at: 0, ms: 1, until: 0 }, carry: { x: 0, y: 0, at: 0, ms: 1 }, glow: 0 });
   }
 
   dress(id: string, figure: Figure, sheet: SheetOnCard, weapon: string) {
@@ -134,7 +138,13 @@ export class Director {
   heed(aimed: string | null, next: string | null) { this.heeded = { aimed, next }; }
 
   private start(a: Actor, move: string, more: Partial<Play> = {}) {
-    if (a.figure.book.moves[move]) a.play = { move, from: this.now, travel: 0, ...more };
+    if (!a.figure.book.moves[move]) return;
+    if (a.play) {
+      const { go, travel } = this.frameOf(a), x = this.carried(a, 'x') + a.side * (go < 0 ? go * 40 : go * travel);
+      // The dead stay where they fall.
+      a.carry = { x, y: this.drop(a, go), at: this.now, ms: move === 'death' ? Infinity : Math.max(120, Math.abs(x) * 1.5) };
+    }
+    a.play = { move, from: this.now, travel: 0, ...more };
   }
 
   /** The attacker goes, so that the blow lands in `ms`. */
@@ -167,6 +177,11 @@ export class Director {
       // Those behind may stand half hidden: they are a step further back.
       edge -= a.side * q.wide * 0.55;
     }
+  }
+
+  private carried({ carry }: Actor, way: 'x' | 'y'): number {
+    const u = Math.min(1, (this.now - carry.at) / carry.ms);
+    return carry[way] * (1 - u * u * (3 - 2 * u));
   }
 
   private slide(a: Actor, to: number, ms: number, until = 0) {
@@ -333,10 +348,10 @@ export class Director {
     const since = this.now - a.dodge;
     const step = since < 320 ? Math.sin((since / 320) * Math.PI) * -11 : 0;
     const walk = a.walk ? (a.walk.from - a.x) * (1 - Math.min(1, (this.now - a.walk.at) / a.walk.ms)) : 0;
-    return walk + this.asideOf(a) + a.side * (step + (go < 0 ? go * 40 : go * travel));
+    return walk + this.asideOf(a) + this.carried(a, 'x') + a.side * (step + (go < 0 ? go * 40 : go * travel));
   }
 
-  private drop(a: Actor, go: number): number { return Math.round((a.play?.drop ?? 0) * Math.max(0, Math.min(1, go))); }
+  private drop(a: Actor, go: number): number { return Math.round(this.carried(a, 'y') + (a.play?.drop ?? 0) * Math.max(0, Math.min(1, go))); }
 
   private mark(a: Actor, p: [number, number] | undefined): [number, number] {
     const { frame, go, travel } = this.frameOf(a);
@@ -479,10 +494,12 @@ export class Director {
 
   /** Moves time on by `ms` and says what to paint. `width` and `height` are the stage in room pixels. */
   tick(ms: number, speed: number, width: number, height: number): Picture {
-    ms = Math.min(ms, 100);
+    // The page's first frame can be stamped earlier than the moment it was asked for.
+    ms = Math.max(0, Math.min(ms, 100));
     const held = Math.min(this.stopped, ms);
     this.stopped -= held;
     const dt = (ms - held) * speed;
+    this.bright = speed > 2 ? 0.55 : 1;
     this.now += dt;
     this.dim = Math.min(1, this.dim + ms / 420);
     // Sparks live on a clock of their own, 30 beats a second.
@@ -511,7 +528,7 @@ export class Director {
     }
     this.shots = this.shots.filter((s) => this.now - s.at < s.ms);
 
-    for (const f of this.flares) lights.push({ x: f.x, y: f.y, z: 54, reach: f.reach, color: f.hue, power: f.power * Math.max(0, 1 - (this.now - f.at) / f.ms) });
+    for (const f of this.flares) lights.push({ x: f.x, y: f.y, z: 54, reach: f.reach, color: f.hue, power: f.power * this.bright * Math.max(0, 1 - (this.now - f.at) / f.ms) });
     this.flares = this.flares.filter((f) => this.now - f.at < f.ms);
 
     const figures: Drawn[] = [];
@@ -529,10 +546,10 @@ export class Director {
       const cold = a.dead ? Math.min(1, Math.max(0, this.now - a.diedAt - 900) / 1800) : 0;
       figures.push({
         sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: x + spot[4], y: y + spot[5], flip: false,
-        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.4), flash: this.now < a.flashUntil ? 0.65 : 0,
+        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.4), flash: this.now < a.flashUntil ? 0.65 * this.bright : 0,
         shadow: { x: x + mid, y: ground - 1, w: wide + 9, h: 6, much: 1 },
       });
-      if (a.glow) lights.push({ x: x + mid, y: ground - 64, z: 64, reach: 46, color: WARM, power: 0.5 * a.glow });
+      if (a.glow) lights.push({ x: x + mid, y: ground - 64, z: 64, reach: 46, color: WARM, power: 0.4 * a.glow });
       if (!a.dead) this.trail(a, trails);
     }
     for (const d of this.dots) {

@@ -104,6 +104,34 @@ describe('the director', () => {
     expect(leap).toBeLessThan(24);
   });
 
+  it.each([
+    ['is hit', (d: Director) => d.land({ targetId: 'hero', hit: true, damage: 3 })],
+    ['strikes again', (d: Director) => d.swing('hero', 'foe', 460)],
+    ['casts', (d: Director) => void d.cast('spell-bolt', 'hero', 'foe', 'fire')],
+  ])('walks home without a leap when it %s far from home', (_, interrupt) => {
+    const { director, run } = stage();
+    const home = leftOf(director, run(16), 'hero');
+    director.swing('hero', 'foe', 460);
+    let before = leftOf(director, run(560), 'hero'), leap = 0;
+    expect(before - home).toBeGreaterThan(100);
+    interrupt(director);
+    for (let t = 0; t < 2400; t += 16) {
+      const x = leftOf(director, run(16), 'hero');
+      leap = Math.max(leap, Math.abs(x - before));
+      before = x;
+    }
+    expect(leap).toBeLessThan(24);
+    expect(before).toBe(home);
+  });
+
+  it('falls where the blow finds it, not back at home', () => {
+    const { director, run } = stage();
+    director.swing('hero', 'foe', 460);
+    const away = leftOf(director, run(520), 'hero');
+    director.land({ targetId: 'hero', hit: true, dead: true, damage: 30 });
+    expect(Math.abs(leftOf(director, run(3000), 'hero') - away)).toBeLessThan(12);
+  });
+
   it('gives more light to whoever is pointed at or about to strike, and takes it back', () => {
     const { director, run } = stage();
     const gain = (p: Picture) => p.figures.find((f) => f.sheet === director.actors.get('foe')!.sheet)!.gain;
@@ -119,6 +147,13 @@ describe('the director', () => {
     const after = run(400);
     expect(gain(after)).toBe(1);
     expect(after.lights.length).toBe(dark.lights.length);
+  });
+
+  it('never runs backwards, whatever the clock of the page says', () => {
+    const { director } = stage();
+    director.tick(90, 1, 500, 200);
+    const before = director.tick(90, 1, 500, 200).dim;
+    expect(director.tick(-90, 1, 500, 200).dim).toBeGreaterThanOrEqual(before);
   });
 
   it('a heavy blow stops everyone for a moment, but not forever', () => {
