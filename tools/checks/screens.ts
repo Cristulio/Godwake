@@ -61,9 +61,14 @@ function enter(kind: RoomSpec['kind'], chapter: number, phase: 'in-room' | 'betw
   throw new Error(`no ${kind} in chapter ${chapter}`);
 }
 
-/** A fight against exactly these creatures. */
-export function fight(chapter: number, monsters: string[], kind: 'combat' | 'elite' | 'boss' = 'combat', seed = 'checks') {
+/** A fight against exactly these creatures. With `auto` it plays itself, and nobody can die. */
+export function fight(chapter: number, monsters: string[], kind: 'combat' | 'elite' | 'boss' = 'combat', seed = 'checks', auto = false) {
   enter(kind, chapter);
+  useSettingsStore.setState({ autoBattle: auto });
+  if (auto) {
+    const hero = useCharacterStore.getState().character!;
+    useCharacterStore.setState({ character: { ...hero, hp: { ...hero.hp, current: 9999, max: 9999 } } });
+  }
   const roller = setActiveRoller(seed);
   const names = monsters.map((id) => getMonster(id).name);
   const combat = createCombat({

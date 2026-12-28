@@ -99,7 +99,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
         <div
           key={c.id}
           data-tutorial="targets"
-          className="absolute"
+          className="foe-slot"
           style={{ left: x, top: ground, zIndex: depth }}
         >
           <BattlefieldSprite

@@ -1491,6 +1491,8 @@ img, svg.pixel {
 .cast-crop { position: relative; display: block; flex-shrink: 0; overflow: hidden; }
 .cast-crop > i { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
 
+/* When someone joins or leaves, the others walk to their new place. */
+.foe-slot { position: absolute; transition: left 280ms ease-in-out, top 280ms ease-in-out; }
 .cast-slot { position: absolute; display: block; cursor: default; font: inherit; color: inherit; }
 .cast-slot > * { position: absolute; }
 .cast-body { display: block; }
@@ -1723,6 +1725,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 @keyframes air-drift { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 0.55; } 70% { opacity: 0.4; } 100% { transform: translate(50px, -44px); opacity: 0; } }
 @keyframes air-fall { 0% { transform: translate(0, -120px); opacity: 0; } 15% { opacity: 0.6; } 100% { transform: translate(-50px, 240px); opacity: 0; } }
 @keyframes air-rain { 0% { transform: translate(20px, -160px); } 100% { transform: translate(-20px, 260px); } }
+[data-curtain] .screen { visibility: hidden; }
 .icon { display: inline-block; flex-shrink: 0; image-rendering: pixelated; background-repeat: no-repeat; vertical-align: middle; }
 
 /* ------------------------------------------------------------------ */

@@ -29,6 +29,10 @@ export function hasCastSprite(id: string): boolean {
   return id in FRAMES;
 }
 
+export function castIds(): string[] {
+  return Object.keys(FRAMES);
+}
+
 export function castFrame(id: string): CastFrame {
   return FRAMES[id] ?? FRAMES.goblin;
 }
