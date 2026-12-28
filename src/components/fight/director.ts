@@ -141,8 +141,8 @@ export class Director {
     if (!a.figure.book.moves[move]) return;
     if (a.play) {
       const { go, travel } = this.frameOf(a), x = this.carried(a, 'x') + a.side * (go < 0 ? go * 40 : go * travel);
-      // The dead stay where they fall.
-      a.carry = { x, y: this.drop(a, go), at: this.now, ms: move === 'death' ? Infinity : Math.max(120, Math.abs(x) * 1.5) };
+      // The dead stay where they fall. A new blow has to land in its place, so by then nothing may be left to walk.
+      a.carry = { x, y: this.drop(a, go), at: this.now, ms: move === 'death' ? Infinity : Math.min(more.contact?.ms ?? Infinity, Math.max(120, Math.abs(x) * 1.5)) };
     }
     a.play = { move, from: this.now, travel: 0, ...more };
   }

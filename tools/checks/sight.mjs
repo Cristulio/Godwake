@@ -11,7 +11,7 @@ const CASES = [
   ...['goblin', 'skeleton', 'plaguebound-cur'].map((foe) => ({ room: 'ch1-combat', hero: 'fighter', foes: [foe, foe, foe] })),
   { room: 'ch1-combat', hero: 'ranger', foes: ['goblin', 'skeleton', 'plaguebound-cur'] }, { room: 'ch1-combat', hero: 'wizard', foes: ['goblin'] },
   ...['fighter', 'ranger', 'wizard'].map((hero) => ({ room: 'ch1-boss', hero, foes: ['duergar-ilyich'] })),
-  ...['body-leather', 'body-plate', 'body-widow'].flatMap((body) => ['ch1-combat', 'ch1-boss'].map((room) => ({ room, hero: 'fighter', pieces: [body, ...KNIGHT], foes: ['duergar-ilyich'] }))),
+  ...['body-leather', 'body-plate', 'body-widow'].flatMap((body) => [['ch1-combat', 'skeleton'], ['ch1-boss', 'duergar-ilyich']].map(([room, foe]) => ({ room, hero: 'fighter', pieces: [body, ...KNIGHT], foes: [foe] }))),
 ];
 
 await check('everyone can be seen', async ({ url }) => {
@@ -57,7 +57,7 @@ await check('everyone can be seen', async ({ url }) => {
   }
   await browser.close();
   all.sort((a, b) => a.share - b.share);
-  all.slice(0, process.argv[2] === 'show' ? 12 : 0).forEach((f, i) => { writeFileSync(`.screens/sight-${i}.png`, Buffer.from(f.picture, 'base64')); console.log(`  ${i}: ${f.name} ${Math.round(f.share * 100)}%`); });
+  all.slice(0, process.argv[2] === 'show' ? 12 : all.filter((f) => f.share < ENOUGH).length).forEach((f, i) => { writeFileSync(`.screens/sight-${i}.png`, Buffer.from(f.picture, 'base64')); console.log(`  ${i}: ${f.name} ${Math.round(f.share * 100)}%`); });
   if (process.argv[2] === 'show') for (const f of all) console.log(`    ${Math.round(f.share * 100)}% ${f.name}`);
   for (const f of all.filter((f) => f.share < ENOUGH)) problems.push(`${f.name}: only ${Math.round(f.share * 100)}% of the outline stands out`);
   console.log(`  ${all.length} poses looked at, the hardest at ${Math.round(all[0].share * 100)}%: ${all[0].name}`);

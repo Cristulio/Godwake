@@ -124,6 +124,15 @@ describe('the director', () => {
     expect(before).toBe(home);
   });
 
+  it('lands a quick second blow in the same place as the first', () => {
+    const { director, add, run } = stage();
+    add('far', 575, -1);
+    const at = (ms: number) => { director.swing('hero', 'far', ms); return leftOf(director, run(ms + 4), 'hero'); };
+    const first = at(460);
+    run(100);
+    expect(Math.abs(at(260) - first)).toBeLessThan(6);
+  });
+
   it('falls where the blow finds it, not back at home', () => {
     const { director, run } = stage();
     director.swing('hero', 'foe', 460);

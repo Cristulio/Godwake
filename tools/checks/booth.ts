@@ -24,6 +24,9 @@ export async function booth({ room, hero, pieces, foes, width = 528, height = 20
   await join('player', pieces ? { ...own, pieces } : own, cast.hero, 1);
   for (const [i, name] of foes.entries()) await join(`foe${i}`, foeOutfit(name)!, cast.foes.get(`foe${i}`)!, -1);
 
+  // Everybody breathes on a fixed beat, so the same question always gets the same answer.
+  [...director.actors.values()].forEach((a, i) => (a.beat = i * 230));
+
   let last: Picture = director.tick(0, 1, width, height);
   const tick = (ms: number, step = 16) => {
     for (let t = 0; t < ms; t += step) last = director.tick(step, 1, width, height);

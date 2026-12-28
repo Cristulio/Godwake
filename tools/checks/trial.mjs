@@ -48,7 +48,7 @@ async function watch() {
       if (!body) { note(`${who} vanished`); continue; }
       const x = a.x + this.offset(a, go, travel), before = was.bodies.get(id);
       if (before && Math.abs(x - before.x) > 10 + 2.4 * Math.min(ms, 100) * speed) note(`${who} leaped`);
-      if (before && !a.dead && Math.max(body.gain / before.gain, before.gain / body.gain) > 1.2) note(`the light on ${who} popped`);
+      if (before && !a.dead && Math.max(body.gain / before.gain, before.gain / body.gain) > 1.08 + 0.4 * Math.min(1, (ms * speed) / 200)) note(`the light on ${who} popped`);
       bodies.set(id, { x, gain: body.gain });
     }
     if (picture.dim < was.dim) note('the room went dark');
@@ -96,6 +96,7 @@ await check('the trial', async ({ url }) => {
   // The other checks draw without a graphics card. This one needs it.
   const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const problems = [];
+  let struck = 0;
   const runs = only ? [{ who: only, size: [1584, 861, 1], lang: 'en', take: take ?? '1' }] : RUNS;
   await inParallel(runs, 6, async ({ who, size: [width, height, ratio], lang, take }) => {
     const where = `${who} ${width}x${height} ${lang}`, say = (p) => problems.push(`${where}: ${p}`);
@@ -118,7 +119,7 @@ await check('the trial', async ({ url }) => {
     await shot('who');
     await page.keyboard.press(KEY[who]);
     const steps = [], frames = [];
-    let notes = 0, blows = 0;
+    let notes = 0, blows = 0, hits = 0;
     for (let i = 0; i < 420 && steps.at(-1) !== 'end'; i++) {
       await page.waitForTimeout(160);
       const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.take-stats') ? 'take' : document.querySelector('.take .flex') ? 'end' : null));
@@ -152,6 +153,7 @@ await check('the trial', async ({ url }) => {
           else if (promise) {
             blows++;
             const [low, high] = promise;
+            if (real.hit) hits++;
             if (real.hit && !real.crit && (real.lost < Math.min(low, real.before) || real.lost > high)) say(`promised ${low} to ${high}, did ${real.lost}`);
           }
           const auto = page.locator('.fight-menu button').nth(1);
@@ -166,8 +168,8 @@ await check('the trial', async ({ url }) => {
         }
         await look(at);
         if (at !== 'fight') await shot(`${at}${steps.length}`);
-        // The next fight begins by hand, like the first.
-        if (at === 'verdict') await page.evaluate(async () => (await import('/src/stores/settingsStore.ts')).useSettingsStore.getState().setAutoBattle(false));
+        // The next fight begins by hand and at normal speed, like the first: at four times, a leap looks like a run.
+        if (at === 'verdict') await page.evaluate(async () => { const { useSettingsStore } = await import('/src/stores/settingsStore.ts'); useSettingsStore.getState().setAutoBattle(false); useSettingsStore.getState().setSpeed(1); });
         if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
         if (at === 'take') await page.keyboard.press(take);
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
@@ -177,11 +179,15 @@ await check('the trial', async ({ url }) => {
     if ((await page.evaluate(() => localStorage.getItem('godwake-save-slot-0'))) !== '{"state":{"mine":1},"version":1}') say("it touched the player's save");
     const seen = await page.evaluate(() => window.__seen);
     for (const [what, times] of Object.entries(seen.wrong)) say(`${what} (${times} frames of ${seen.frames})`);
+    if (seen.frames < 300) say(`only ${seen.frames} pictures watched`);
+    if (notes < 10) say(`only ${notes} notes read`);
+    struck += hits;
     if (seen.flashes > 0.25) say(`${Math.round(seen.flashes * 100)}% of the picture flashes more than three times in a second`);
-    console.log(`  ${where}: ${steps.join(' > ')}, ${seen.frames} pictures, ${notes} notes, ${blows} blows, flashing ${Math.round(seen.flashes * 100)}%, slowest frames ${frames.map((f) => Math.round(f)).join(' and ')} ms`);
+    console.log(`  ${where}: ${steps.join(' > ')}, ${seen.frames} pictures, ${notes} notes, ${hits} of ${blows} blows hit, flashing ${Math.round(seen.flashes * 100)}%, slowest frames ${frames.map((f) => Math.round(f)).join(' and ')} ms`);
     await page.close();
   });
   await browser.close();
+  if (!only && !struck) problems.push('no blow hit, so no promise was tested');
   // The same words are looked at many times. Once is enough to know.
   return [...new Set(problems.map((p) => p.replace(/: (choosing|fight|pointing|fighting|verdict|take|end): /, ': ')))].sort();
 });

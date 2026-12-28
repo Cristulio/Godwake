@@ -21,6 +21,8 @@ await check('notes and promises', async ({ browser, url }) => {
       for (const { i, name: what } of await page.evaluate(spots)) {
         await page.mouse.move(2, height - 2);
         await page.mouse.move(...(await page.evaluate(place, i)));
+        // The note before it may still be closing.
+        await page.waitForTimeout(260);
         const opened = await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: name === 'shop' ? 900 : 3000 }).catch(() => null);
         if (!opened && ['shop'].includes(name)) continue; // nothing worn there, nothing to compare
         notes++;
