@@ -106,3 +106,17 @@ Feel
 57. **Seven events only happen because of something you did earlier in the same run.**
 58. **The road gets darker the further down it goes.** `DEPTH` in `tools/art/paint.py` sinks the shadows and leaves the flames alone. Chapter 5 is the breather.
 59. **Fights sound like the rest of the game.** The owner liked the slow tracks (title, town, deep map, death) and heard the battle ones as a synth. The computed short bows that drove them are gone. A low felt piano, choir, one voice and a bell carry the fights now, with more echo and a tempo that breathes. No track is driven by short computed strings again.
+
+## The rework, step 1 (December 28, 2026)
+
+The plan and its progress live outside the repo, in `godwake-rework-2026-12`. Decisions 1, 5 and 19 change with the later steps.
+
+60. **An art pixel is always a whole number of screen pixels,** at every window size and Windows scaling. It replaces the quarter steps of decision 1. The stage gives up to 22 rows of ceiling for a bigger picture. `src/components/ui/pixels.ts` keeps `--dp`, `--snap` and `--px1` to `--px4`; anything drawn in pixels gets its size from them, and nothing is scaled while it moves.
+61. **Two poses have nothing between them.** Idle animations jump. When someone joins or leaves the fight, the others walk to their new place.
+62. **A screen opens whole.** `useArtAhead` loads the chapter before it's needed, and `Curtain` holds a new screen until its pictures can be drawn.
+63. **The television stripes are off.** Settings has a switch.
+64. **A note never covers a choice.** In a fight, every note opens in the panel beside the actions. Elsewhere it waits a third of a second and takes the nearest free spot. The browser's own `title` notes are gone.
+65. **Pointing at an enemy says what the blow would do:** the odds, the damage, the critical, the health it keeps, and what it plans. `forecast.ts` runs the real attack against loaded dice, so the numbers can't disagree with the rules. Never write a second copy of a rule for a preview.
+66. **The title shows the wheel sinking into the sunset.** The owner likes the letters and rejected the stone head and the hooded traveler.
+67. **Testing happens on one small Windows file.** `npm run lite` makes `release/Godwake.exe`. Its name and port never change, because the saves depend on both. Saves can go to a file and back.
+68. **Checks look at the picture before the owner does.** `npm run check` watches fights frame by frame, measures every pixel, reads every note and compares every screen with the approved set. `node tools/checks/exe.mjs` plays the Windows file itself.

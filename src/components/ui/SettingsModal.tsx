@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAudioStore } from '../../stores/audioStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useGameStore, getSlotMetadata, SAVE_SLOT_IDS, type SaveSlotId } from '../../stores/gameStore';
@@ -34,6 +34,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         {section === 'language' && <LanguageSection />}
         {section === 'save' && <SaveSection />}
       </div>
+      <p className="set-version">Godwake {import.meta.env.VITE_APP_VERSION}</p>
     </Modal>
   );
 }
@@ -78,7 +79,7 @@ function AudioSection() {
 
 function GameplaySection() {
   const { t } = useT();
-  const { speedMultiplier, setSpeed, autoEndTurnDelayMs, setAutoEndTurnDelay } = useSettingsStore();
+  const { speedMultiplier, setSpeed, autoEndTurnDelayMs, setAutoEndTurnDelay, stripes, setStripes } = useSettingsStore();
   const ceiling = maxUnlockedSpeed(useGameStore((s) => s.unlockedUpgrades) ?? {});
   return (
     <div className="flex flex-col gap-3">
@@ -113,6 +114,14 @@ function GameplaySection() {
           />
           <output>{t('ui.settings.seconds', { n: (autoEndTurnDelayMs / 1000).toFixed(1) })}</output>
         </label>
+      </div>
+      <div className="set-row">
+        <span>{t('ui.settings.stripes')}</span>
+        {[false, true].map((on) => (
+          <Button key={String(on)} className="set-choice" variant={stripes === on ? 'primary' : 'secondary'} aria-pressed={stripes === on} onClick={() => setStripes(on)}>
+            {t(on ? 'ui.settings.on' : 'ui.settings.off')}
+          </Button>
+        ))}
       </div>
     </div>
   );
@@ -151,13 +160,14 @@ interface Question {
 
 function SaveSection() {
   const { t } = useT();
-  const { saveToSlot, loadFromSlot, deleteSlot, exportSlot, importToSlot } = useGameStore();
+  const { saveToSlot, loadFromSlot, deleteSlot, exportSlot, importToSlot, loadFromFile: loadGame } = useGameStore();
   const hasHero = useGameStore((s) => s.character !== null);
   const [said, setSaid] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [pasteInto, setPasteInto] = useState<1 | 2 | null>(null);
   const [pasted, setPasted] = useState('');
   const [refused, setRefused] = useState(false);
+  const filePicker = useRef<HTMLInputElement>(null);
 
   async function copyOut(slot: SaveSlotId) {
     const json = exportSlot(slot);
@@ -183,6 +193,28 @@ function SaveSection() {
     if (!importToSlot(pasteInto, pasted).ok) return setRefused(true);
     setSaid(t('ui.settings.importedInto', { n: pasteInto }));
     closePaste();
+  }
+
+  function saveToFile() {
+    const json = exportSlot(0);
+    if (!json) return setSaid(t('ui.settings.slotEmpty'));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    link.download = `godwake-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    setSaid(t('ui.settings.savedToFile', { name: link.download }));
+  }
+
+  async function loadFromFile(file: File | undefined) {
+    if (!file) return;
+    const json = await file.text();
+    const run = () => {
+      const { ok, reason } = loadGame(json);
+      setSaid(t(ok ? 'ui.settings.loadedSlot' : reason === 'newer' ? 'ui.settings.fileNewer' : 'ui.settings.importFailed'));
+    };
+    if (getSlotMetadata(0)) setQuestion({ text: t('ui.settings.fileConfirm'), yes: t('ui.common.load'), run });
+    else run();
   }
 
   function closePaste() {
@@ -224,6 +256,16 @@ function SaveSection() {
                   }
                 >
                   {t('ui.settings.saveHere')}
+                </Button>
+              )}
+              {own && meta && hasHero && (
+                <Button size="sm" variant="primary" onClick={saveToFile}>
+                  {t('ui.settings.toFile')}
+                </Button>
+              )}
+              {own && (
+                <Button size="sm" onClick={() => filePicker.current?.click()}>
+                  {t('ui.settings.fromFile')}
                 </Button>
               )}
               {id !== 0 && meta && (
@@ -268,6 +310,18 @@ function SaveSection() {
           </section>
         );
       })}
+
+      <input
+        ref={filePicker}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        aria-label={t('ui.settings.fromFile')}
+        onChange={(e) => {
+          void loadFromFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
 
       {question && (
         <Modal

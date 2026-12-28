@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Tip } from '../ui/Tip';
 import { SceneActor } from '../ui/Scene';
 import { Stage } from '../ui/Stage';
 import { getItem } from '../../content/items';
@@ -63,10 +64,10 @@ export function SpoilsScreen() {
       title={t('screens.spoils.victory')}
       kicker={room ? roomTitle(room) : undefined}
       bar={
-        <span className="chip" title={t('ui.map.hpTitle')}>
+        <Tip className="chip" content={t('ui.map.hpTitle')}>
           <Icon name="hp" />
           {character.hp.current}/{character.hp.max}
-        </span>
+        </Tip>
       }
       actions={
         !undecided && (

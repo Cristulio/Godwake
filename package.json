@@ -1,7 +1,7 @@
 {
   "name": "godwake",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,13 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "sim:viability": "SOULS_PER_CLASS=120 MAX_LIVES=120 node --max-old-space-size=10240 --import tsx scripts/sim-class-viability.ts"
+    "sim:viability": "SOULS_PER_CLASS=120 MAX_LIVES=120 node --max-old-space-size=10240 --import tsx scripts/sim-class-viability.ts",
+    "lite": "tsc -b && node tools/lite.mjs",
+    "check": "node tools/checks/all.mjs",
+    "check:flicker": "node tools/checks/flicker.mjs",
+    "check:pixels": "node tools/checks/pixels.mjs",
+    "check:hover": "node tools/checks/hover.mjs",
+    "check:look": "node tools/checks/look.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^6.0.0",
@@ -23,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@neutralinojs/neu": "^11.8.0",
     "@tailwindcss/vite": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -36,6 +43,7 @@
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "node-web-audio-api": "^2.0.0",
+    "playwright": "^1.64.1",
     "tailwindcss": "^4.3.0",
     "tsx": "^4.22.3",
     "typescript": "~6.0.2",

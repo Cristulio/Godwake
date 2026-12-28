@@ -38,3 +38,16 @@ coverage/
 
 # Python bytecode from tools/art
 __pycache__/
+
+# Pictures taken by tools/checks
+.screens/
+.approved-screens/
+
+# The Windows file and what it is made from
+dist-lite/
+dist-check/
+bin/
+release/
+neutralino.build.json
+neutralinojs.log
+.tmp/

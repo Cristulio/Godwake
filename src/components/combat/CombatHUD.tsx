@@ -221,7 +221,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
     <div className="combat-hud" aria-label={t('combat.hud.label')}>
       <div className="flex items-center gap-3 w-full">
         <div className="hud-face">
-          <PlayerPortrait classId={classId} face className="w-full h-full" />
+          <PlayerPortrait classId={classId} face={50} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">

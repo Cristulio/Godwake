@@ -155,7 +155,7 @@ export function HubScreen() {
 
       <div className="hub-deck">
         <div className="hub-hero">
-          <CastSprite id={`hero-${character.classId}`} label="" face className="hub-face" />
+          <CastSprite id={`hero-${character.classId}`} label="" face={92} className="hub-face" />
           <div className="min-w-0">
             <h2 className="card-title">{character.name}</h2>
             <p className="card-note">

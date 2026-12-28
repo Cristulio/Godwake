@@ -1,0 +1,115 @@
+// Every drawing must cover a whole number of screen pixels per art pixel, at every window size and Windows scaling.
+import { check, inParallel, openGame, show } from './browser.mjs';
+
+const WINDOWS = [
+  [1280, 720, 1], [1280, 800, 1], [1366, 768, 1], [1440, 840, 1], [1920, 950, 1], [1920, 1080, 1], [2560, 1440, 1],
+  [1536, 816, 1.25], [1280, 672, 1.5],
+];
+const only = process.argv.slice(2);
+
+/** Size and position of every drawing on the page, in screen pixels per art pixel. */
+function measure() {
+  const ratio = devicePixelRatio;
+  const art = [
+    ['.scene-plate > img', () => 412],
+    ['.cast-sprite', (e) => e.viewBox.baseVal.width],
+    ['.icon', () => 24],
+    ['.cast-crop > i', (e) => e.dataset.w],
+    ['.bust', () => 96],
+    ['.title-logo', () => 318],
+    ['.die', () => 44],
+  ];
+  const out = [];
+  for (const [selector, width] of art) {
+    for (const e of document.querySelectorAll(selector)) {
+      const box = e.getBoundingClientRect();
+      if (!box.width || e.closest('.scene-actor')?.style.transform) continue;
+      const cell = (box.width * ratio) / width(e);
+      const off = Math.abs(box.left * ratio - Math.round(box.left * ratio));
+      const inBoard = selector.startsWith('.cast-sprite') || selector.startsWith('.scene');
+      if (Math.abs(cell - Math.round(cell)) > 0.01 || cell < 0.99) out.push(`${selector} draws each pixel at ${cell.toFixed(2)}`);
+      else if (inBoard && off > 0.05) out.push(`${selector} sits ${off.toFixed(2)} of a pixel off`);
+    }
+  }
+  for (const e of document.querySelectorAll('.place-sign, .combat-screen button, .split-actions button, .hub-deck button, .title-menu button, .split-bar > *, .turn-face')) {
+    const box = e.getBoundingClientRect();
+    if (box.width && (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) out.push(`"${(e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30)}" is cut off by the window`);
+  }
+  for (const a of document.querySelectorAll('.corner button')) {
+    for (const b of document.querySelectorAll('.combat-top button, .split-bar > *, .hub-deck button')) {
+      const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+      if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) out.push(`"${b.textContent.trim().slice(0, 30)}" is under the corner buttons`);
+    }
+  }
+  return [...new Set(out)];
+}
+
+/** Looks at the picture itself: with the lights off, each art pixel of the room must be one flat square. */
+async function flatSquares(page) {
+  await page.addStyleTag({ content: '.scene-light,.scene-air,.split-view::after,.hub-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
+  const png = await page.screenshot({ animations: 'disabled' });
+  const bad = await page.evaluate(async (src) => {
+    const img = document.querySelector('.scene-plate > img');
+    const box = img.getBoundingClientRect();
+    const ratio = devicePixelRatio;
+    const cell = Math.round((box.width * ratio) / 412);
+    const shot = await createImageBitmap(await (await fetch(src)).blob());
+    const canvas = new OffscreenCanvas(shot.width, shot.height);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(shot, 0, 0);
+    const clip = img.closest('.scene').getBoundingClientRect();
+    const covers = [...document.querySelectorAll('.cast-slot *, .split-title, .split-caption, .combat-top, .corner, .scene-actor, .scene-actor *, .split-panel, .chip')].map((e) => e.getBoundingClientRect());
+    const free = (x, y) => !covers.some((r) => (x + cell) / ratio > r.left - 4 && x / ratio < r.right + 4 && (y + cell) / ratio > r.top - 4 && y / ratio < r.bottom + 4);
+    // The browser may round the picture's corner either way, so the best of the nine offsets counts.
+    let best = { seen: 0, broken: Infinity };
+    for (const [dx, dy] of [0, -1, 1].flatMap((a) => [0, -1, 1].map((b) => [a, b]))) {
+      let seen = 0, broken = 0;
+      for (let row = 60; row < 150; row += 4) {
+        for (let col = 4; col < 408; col += 5) {
+          const x = Math.round(box.left * ratio) + col * cell + dx, y = Math.round(box.top * ratio) + row * cell + dy;
+          if (x < clip.left * ratio || x + cell > clip.right * ratio || y < 0 || y + cell > shot.height || !free(x, y)) continue;
+          const d = ctx.getImageData(x, y, cell, cell).data;
+          seen++;
+          for (let i = 4; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 6) { broken++; break; }
+        }
+      }
+      if (broken < best.broken) best = { seen, broken };
+    }
+    return best;
+  }, `data:image/png;base64,${png.toString('base64')}`);
+  await page.evaluate(() => document.getElementById('lights-off').remove());
+  return bad;
+}
+
+await check('whole pixels', async ({ browser, url }) => {
+  const problems = [];
+  await inParallel(WINDOWS, 5, async ([width, height, ratio]) => {
+    const { page, errors, close } = await openGame(browser, url, { width, height, ratio });
+    const where = `${width}x${height}${ratio === 1 ? '' : ` at ${ratio * 100}%`}`;
+    const names = only.length ? only : await page.evaluate(() => window.__screens.SCREENS);
+    for (const name of names) {
+      await show(page, name);
+      for (const p of await page.evaluate(measure)) problems.push(`${where}, ${name}: ${p}`);
+      if (name === 'fight' || name === 'camp') {
+        const { seen, broken } = await flatSquares(page);
+        if (!seen || broken / seen > 0.02) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
+      }
+      const scroll = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (scroll > 0) problems.push(`${where}, ${name}: ${scroll}px wider than the window`);
+    }
+    for (const e of errors) problems.push(`${where}: ${e}`);
+    await close();
+  });
+  // The tightest windows, in the longer language, with every move a hero can have.
+  const heroes = ['fighter', 'barbarian', 'wizard', 'rogue', 'druid', 'paladin', 'monk', 'bard', 'ranger'].flatMap((cls) => [[cls, 5], [cls, 14]]);
+  await inParallel(only.length ? [] : heroes, 6, async ([cls, level]) => {
+    const { page, close } = await openGame(browser, url, { width: 1280, height: 720, lang: 'es', cls, level });
+    for (const [width, height] of [[1280, 720], [1280, 800], [1440, 840]]) {
+      await page.setViewportSize({ width, height });
+      await show(page, 'fight');
+      for (const p of await page.evaluate(measure)) problems.push(`${width}x${height}, ${cls} at level ${level}: ${p}`);
+    }
+    await close();
+  });
+  return problems.sort();
+});

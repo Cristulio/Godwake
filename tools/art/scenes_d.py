@@ -48,15 +48,11 @@ def seated(s, x, y, k=1., m='leather', f=1, hood=True, skin='skin'):
 @scene('title')
 def _():
     s = Scene(201, amb=.21, tint='#4a5a98', fog='#a8522e'); s.sky(['#0a0a1c', '#1c1838', '#4c2a44', '#a84e30', '#f0a050'], 158, stars=.004, clouds=('#1a1228', '#b8583a'), cloudy=(20, 140), cs=(64, 14)); s.glow(272, 128, 170, '#ffa050', .5)
-    s.air = .5; wheel(s, 276, 78, 70, 'bronze', 12, 4, 0, 24, .1, .12); s.air = .28; s.ridge(154, 26, '#4a2430', 7, 60); s.air = .16; s.up(); s.at = 6
-    m = Mat('#8a7a74', dither=.6); s.ball(276, 116, 44, 52, m, 0, rz=22); s.limb([(276, 96, 5, 22), (276, 118, 8, 25)], m); s.limb([(248, 98, 4, 17), (262, 94, 5, 20), (272, 98, 4, 21)], m); s.limb([(304, 98, 4, 17), (290, 94, 5, 20), (280, 98, 4, 21)], m); [s.ball(276 + d * 17, 106, 9, 5, m, 18, rz=3) for d in (-1, 1)]; s.line(250, 109, 268, 109, INK, .9); s.line(284, 107, 302, 107, '#ffcf6a'); s.line(287, 106, 299, 106, '#fff4d0'); s.line(287, 108, 299, 108, '#ff8a30'); s.glow(293, 107, 26, '#ffa030', .75); s.ball(276, 136, 15, 4, m, 20, rz=3)
-    q = rnd(s, 3); cx, cy = 262, 66
-    for i in range(46): cx += q.uniform(-1.5, 1.3); cy += 1.1; s.px(cx, cy, INK, .8); s.px(cx + 1, cy, INK, .5)
-    [s.limb([(226 + i * 7 - 6, 152, 6, 8), (222 + i * 5, 140 - i * 5, 5, 10), (228 + i * 4, 130 - i * 4, 3, 12)], m) for i in range(0)]
-    s.air = .1; spikes(s, 176, 250, 158, 34, Mat('#4a3236'), False, 7, 3); spikes(s, 306, 420, 158, 46, Mat('#4a3236'), False, 9, 3, 4); hand(s, 352, 158, .8, m, 10); s.air = 0
+    s.glow(276, 140, 70, '#ffd080', .7); s.air = .3; s.ridge(154, 26, '#4a2430', 7, 60); s.air = .3; wheel(s, 276, 122, 84, 'bronze', 12, 5, 4, 24, .1, .12); s.air = .16
+    s.air = .1; spikes(s, 150, 236, 158, 30, Mat('#4a3236'), False, 7, 3); spikes(s, 330, 420, 158, 46, Mat('#4a3236'), False, 9, 3, 4); s.air = 0
     s.floor(Mat('#5a4038', dither=.6), earth(9, 201, 5), 150, k=.6); rd = np.abs(s.X - 206 - (s.Y - 150) * -.9 - 26 * np.sin((s.Y - 150) / 15)) < 3 + (s.Y - 150) * .34; s.at = 0; s.lay += 2; s.area(rd & (s.Y > 152), Mat('#a07858', dither=.6), earth(7, 9, 2)); s.at = 30
     [s.up(2) and block(s, x, y, w, h, STONE, 30) for x, y, w, h in ((52, 170, 12, 22), (86, 160, 8, 14), (330, 176, 13, 20))]; tree(s, 28, 184, 120, 9, 'dark', None, 14, 34, 3, True); tree(s, 398, 190, 150, 11, 'dark', None, -20, 40, 5, True)
-    grass(s, 0, 180, 178, 60, 8, ('#4a3424', '#6a4a2c', '#2c2018')); grass(s, 250, 412, 186, 60, 9, ('#4a3424', '#6a4a2c', '#2c2018')); traveller(s, 150, 194, 46, 'red', lamp=90, staff=True); s.light(276, 100, 60, 150, '#ff9a50', .55); return embers(s, 40)
+    grass(s, 0, 180, 178, 60, 8, ('#4a3424', '#6a4a2c', '#2c2018')); grass(s, 250, 412, 186, 60, 9, ('#4a3424', '#6a4a2c', '#2c2018')); s.light(276, 120, 60, 170, '#ff9a50', .7); return embers(s, 40)
 
 
 # ================================================================ intro

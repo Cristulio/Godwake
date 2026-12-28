@@ -13,6 +13,8 @@ npm install
 npm run dev        # dev server
 npm run test:run   # all tests once
 npm run build      # type-check and production build
+npm run check      # look at the running game: flicker, pixels, notes, every screen
+npm run lite       # release/Godwake.exe, one small Windows file for testing
 ```
 
 `main` deploys itself to Cloudflare Pages. It's a static site with no backend.

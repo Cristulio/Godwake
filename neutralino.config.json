@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
+  "applicationId": "dev.pages.godwake",
+  "version": "0.1.0",
+  "defaultMode": "window",
+  "port": 48622,
+  "documentRoot": "/dist-lite/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": false,
+  "tokenSecurity": "one-time",
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "modes": {
+    "window": {
+      "title": "Godwake",
+      "width": 1600,
+      "height": 900,
+      "minWidth": 1280,
+      "minHeight": 720,
+      "center": true,
+      "icon": "/dist-lite/favicon.png",
+      "enableInspector": false,
+      "borderless": false,
+      "maximize": false,
+      "hidden": false,
+      "resizable": true,
+      "exitProcessOnClose": true
+    }
+  },
+  "cli": {
+    "binaryName": "Godwake",
+    "resourcesPath": "/dist-lite/",
+    "extensionsPath": "/extensions/",
+    "binaryVersion": "6.10.0",
+    "clientVersion": "6.10.0",
+    "distributionPath": "/release/lite"
+  }
+}

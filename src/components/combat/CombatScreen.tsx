@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 import { useGameStore } from '../../stores/gameStore';
@@ -51,13 +51,18 @@ import { CombatHUD } from './CombatHUD';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Tip } from '../ui/Tip';
+import { TipDock } from '../ui/tipDock';
+import { FoeNote } from './FoeNote';
+import { forecastAttack, forecastSpell } from '../../engine/combat/forecast';
+import { getItem } from '../../content/items';
 import { Modal } from '../ui/Modal';
 import { SoulLedger } from '../delve/SoulLedger';
 import { getTwist } from '../../engine/delve/twists';
 import { DiceRollOverlay } from './DiceRollOverlay';
 import { Battlefield } from './Battlefield';
 import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
-import { FIELD_HEIGHT, FIELD_WIDTH, FIELD_WIDTH_COMPACT } from './battlefieldLayout';
+import { wholePixel } from '../ui/pixels';
+import { FIELD_HEIGHT, compactStageSize, stageSize, type StageSize } from './battlefieldLayout';
 import { TurnOrderTracker } from './TurnOrderTracker';
 import {
   playMusic,
@@ -91,8 +96,6 @@ interface CombatScreenProps {
   chapter?: number;
 }
 
-/** Height kept for the controls under the stage on a desktop window. */
-const DECK_HEIGHT = 236;
 /** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */
 const ENEMY_LEAD_MS = 250;
 const ENEMY_READ_MS = 1150;
@@ -100,14 +103,16 @@ const CROWD_PACE = 1.3;
 const HURRY = 3;
 const DESKTOP = '(min-width: 1024px)';
 
-/** The stage grows with the window in quarter steps, so art pixels stay even. */
-function stageSize(width: number): { field: number; scale: number } {
-  if (typeof window === 'undefined' || !window.matchMedia?.(DESKTOP).matches) {
-    const field = width > 0 && width < 640 ? FIELD_WIDTH_COMPACT : FIELD_WIDTH;
-    return { field, scale: width > 0 ? width / field : 1 };
-  }
-  const fit = Math.min(width / FIELD_WIDTH, (window.innerHeight - DECK_HEIGHT) / FIELD_HEIGHT);
-  return { field: FIELD_WIDTH, scale: Math.max(1, Math.floor(fit * 4) / 4) };
+function measureStage(width: number): StageSize & { wide: boolean } {
+  const wide = window.matchMedia?.(DESKTOP).matches ?? false;
+  return { wide, ...(wide ? stageSize(width, window.innerHeight, window.devicePixelRatio || 1) : compactStageSize(width)) };
+}
+
+/** On the board, lengths are enlarged by the stage, so whole pixels need their own sizes. */
+function boardPixels(scale: number): CSSProperties {
+  const ratio = (window.devicePixelRatio || 1) * scale;
+  const size = (n: number) => `${wholePixel(n, ratio)}px`;
+  return { '--dp': `${1 / ratio}px`, '--px1': size(1), '--px2': size(2), '--px3': size(3), '--px4': size(4) } as CSSProperties;
 }
 
 export function CombatScreen({
@@ -212,12 +217,12 @@ export function CombatScreen({
   }, [coachActive]);
 
   const frameRef = useRef<HTMLDivElement>(null);
-  const [{ field, scale: bfScale }, setStage] = useState(() => stageSize(0));
+  const [{ field, scale: bfScale, crop, wide }, setStage] = useState(() => measureStage(0));
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
     const el = frameRef.current;
     if (!el) return;
-    const measure = () => setStage(stageSize(el.clientWidth));
+    const measure = () => setStage(measureStage(el.clientWidth));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -229,6 +234,24 @@ export function CombatScreen({
   }, []);
 
   const { rolling, shown, settle } = useStagedCombat(character, state);
+  const [dock, setDock] = useState<HTMLElement | null>(null);
+  const [aimedAt, setAimedAt] = useState<string | null>(null);
+  const aimedByKey = useRef(false);
+  function aim(id: string | null, byKey = false) {
+    aimedByKey.current = byKey;
+    setAimedAt(id);
+  }
+  // A key press can disable the button it used, and then nothing says the focus left.
+  function acted() {
+    if (aimedByKey.current) aim(null);
+  }
+  const aimed = shown.state.combatants.find((c) => c.id === aimedAt);
+  const foe = aimed?.kind === 'monster' && aimed.instance.hp.current > 0 ? aimed.instance : null;
+  const canPromise = foe !== null && !rolling && !markingTarget && isPlayerTurn(state);
+  const forecast = useMemo(
+    () => (canPromise && aimedAt ? (castingSpellId ? forecastSpell(character, state, castingSpellId, aimedAt) : forecastAttack(character, state, aimedAt)) : null),
+    [canPromise, aimedAt, castingSpellId, character, state],
+  );
 
   useEffect(() => {
     // If the last attack ever clears while the dice are up, nothing would lower
@@ -538,23 +561,20 @@ export function CombatScreen({
     speed,
   ]);
 
+  /** Whoever an attack goes to without asking: the ranger's quarry, or the last one standing. */
+  function obviousTarget(): string | null {
+    const alive = liveMonstersOf(state);
+    if (character.classId === 'ranger' && alive.some((c) => c.id === state.huntersMarkTargetId)) return state.huntersMarkTargetId!;
+    return alive.length === 1 ? alive[0].id : null;
+  }
+
   function handleAttackClick() {
     setCastingSpellId(null);
     setMarkingTarget(false);
-    const aliveMonsters = state.combatants.filter(
-      (c) => c.kind === 'monster' && c.instance.hp.current > 0,
-    );
-    if (aliveMonsters.length === 0) return;
-    // Ranger with a live mark: lock to the quarry — no target-picker.
-    if (character.classId === 'ranger' && state.huntersMarkTargetId != null) {
-      const quarryAlive = aliveMonsters.some((c) => c.id === state.huntersMarkTargetId);
-      if (quarryAlive) {
-        doAttack(state.huntersMarkTargetId);
-        return;
-      }
-    }
-    if (aliveMonsters.length === 1) {
-      doAttack(aliveMonsters[0].id);
+    if (liveMonstersOf(state).length === 0) return;
+    const target = obviousTarget();
+    if (target) {
+      doAttack(target);
     } else {
       // Coach: tapping Attack with multiple foes opens target-selection. (The
       // Wizard's lesson is to CAST, not swing — its coach doesn't ride this path.)
@@ -578,6 +598,7 @@ export function CombatScreen({
     const weaponId = attackWeaponId(character);
     if (!weaponId) return;
     const result = struck(state, () => playerAttack({ roller, character, state }, targetId, weaponId));
+    acted();
     setSelectingTarget(false);
     setCharacter(result.character);
     setCombat(result.state);
@@ -612,6 +633,7 @@ export function CombatScreen({
   function doCastSpell(spellId: string, targetId?: string) {
     const roller = getActiveRoller();
     const result = struck(state, () => castSpell({ roller, character, state, spellId, targetId }));
+    acted();
     cancelTargeting();
     setCharacter(result.character);
     if (result.cast) setCombat(result.state);
@@ -819,7 +841,11 @@ export function CombatScreen({
         ? t('combat.screen.autoEndNotice')
         : null;
 
-  return (
+  const spell = castingSpellId ? getSpell(castingSpellId) : null;
+  const weaponId = attackWeaponId(character);
+  const means = spell ? tc('spells', spell.id, 'name', spell.name) : weaponId ? tc('items', weaponId, 'name', getItem(weaponId).name) : undefined;
+
+  const screen = (
     <div className="combat-screen animate-room-enter" data-title={roomTitle}>
       {screenFlash && (
         <div
@@ -827,13 +853,13 @@ export function CombatScreen({
           style={{ backgroundColor: screenFlash === 'player-crit' ? 'rgba(244, 167, 66, 0.5)' : 'rgba(200, 51, 46, 0.6)' }}
         />
       )}
-      <div ref={frameRef} className="w-full flex justify-center">
+      <div ref={frameRef} className="stage-frame">
         <div
           onClick={hurryEnemies}
           className={`combat-stage ${shake === 'hard' ? 'animate-shake' : shake === 'soft' ? 'animate-shake-soft' : ''}`}
-          style={{ width: field * bfScale, height: FIELD_HEIGHT * bfScale, ['--bf-scale' as string]: bfScale }}
+          style={{ width: field * bfScale, height: (FIELD_HEIGHT - crop) * bfScale, ['--bf-scale' as string]: bfScale, ['--stage-w' as string]: `${field * bfScale}px`, ['--crop' as string]: `${crop}px` }}
         >
-          <div style={{ width: field, height: FIELD_HEIGHT, transform: `scale(${bfScale})`, transformOrigin: 'top left' }}>
+          <div style={{ ...boardPixels(bfScale), width: field, height: FIELD_HEIGHT, marginTop: -crop * bfScale, transform: `scale(${bfScale})`, transformOrigin: 'top left' }}>
             <Battlefield
               character={shown.character}
               state={shown.state}
@@ -843,6 +869,8 @@ export function CombatScreen({
               scale={bfScale}
               selectingTarget={selectingTarget && !rolling}
               onSelectTarget={handleTargetPicked}
+              aim={foe && aimedAt ? { id: aimedAt, left: forecast && forecast.damage[1] > 0 ? forecast.left : undefined } : undefined}
+              onAim={aim}
             />
           </div>
 
@@ -920,6 +948,8 @@ export function CombatScreen({
             state={state}
             onGuard={handleGuard}
             onAttack={handleAttackClick}
+            onAimAttack={(on, byKey) => aim(on ? obviousTarget() : null, byKey)}
+            aiming={wide && foe !== null}
             onSecondWind={handleSecondWind}
             onActionSurge={handleActionSurge}
             onMartialOffense={handleMartialOffense}
@@ -942,7 +972,15 @@ export function CombatScreen({
             onEndTurn={handleEndTurn}
           />
         </fieldset>
-        <CombatLog entries={shown.state.log} caption={caption} />
+        <div className="combat-side">
+          <CombatLog entries={shown.state.log} caption={caption} />
+          {wide && foe && (
+            <div className="combat-detail">
+              <FoeNote foe={foe} means={means} forecast={forecast} />
+            </div>
+          )}
+          <div ref={setDock} className="combat-dock" />
+        </div>
       </div>
 
       {pickingFavour && <FavourPicker favours={state.favours ?? []} onPick={handleFavour} onCancel={() => setPickingFavour(false)} />}
@@ -1028,4 +1066,5 @@ export function CombatScreen({
       )}
     </div>
   );
+  return <TipDock.Provider value={wide ? dock : null}>{screen}</TipDock.Provider>;
 }

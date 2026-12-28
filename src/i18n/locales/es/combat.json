@@ -701,5 +701,18 @@
   "favour": {
     "title": "Cobrar un favor",
     "cost": "Gratis, uno por turno"
+  },
+  "aim": {
+    "range": "{a} a {b}",
+    "hit": "{n}% de acertar",
+    "land": "{n}% de que no resista",
+    "sure": "No puede fallar",
+    "damage": "{dmg} de daño",
+    "crit": "Crítico, {n}%: {dmg}",
+    "resisted": "Si resiste: {dmg}",
+    "left": "Le quedan {hp} PG",
+    "kills": "Muere",
+    "canKill": "Puede morir. Como mucho le quedan {n} PG.",
+    "missed": "Si falla: {dmg}"
   }
 }

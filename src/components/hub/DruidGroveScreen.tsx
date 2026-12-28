@@ -4,6 +4,7 @@ import { Icon } from '../ui/Icon';
 import { SceneActor } from '../ui/Scene';
 import { Stage } from '../ui/Stage';
 import { Tabs } from '../ui/Tabs';
+import { Tip } from '../ui/Tip';
 import { useEscape } from '../ui/useEscape';
 import { useGameStore } from '../../stores/gameStore';
 import {
@@ -95,40 +96,42 @@ export function DruidGroveScreen() {
             const locked = isLocked(u);
             const cost = nextCost(u);
             return (
-              <div key={u.id} className={`card ${maxed ? 'card-gold' : ''} ${locked ? 'card-off' : ''}`} title={tc('upgrades', u.id, 'flavor', u.flavor)}>
-                <span className="flex flex-col gap-1 min-w-0">
-                  <span className="card-title">{tc('upgrades', u.id, 'name', u.name)}</span>
-                  <span className="pips" aria-label={t('hub.grove.rank', { rank, max: u.maxRank })}>
-                    {Array.from({ length: u.maxRank }, (_, i) => (
-                      <i key={i} className={i < rank ? 'pip-on' : undefined} />
-                    ))}
-                  </span>
-                  {rank > 0 && <span className={maxed ? 'card-text' : 'card-note'}>{maxed ? u.effectAtRank(rank) : t('hub.grove.now', { effect: u.effectAtRank(rank) })}</span>}
-                  {!maxed && <span className="card-text">{rank > 0 ? t('hub.grove.next', { effect: u.effectAtRank(rank + 1) }) : u.effectAtRank(rank + 1)}</span>}
-                  {locked && u.unlock && <span className="card-note">{tc('upgrades', u.id, 'unlockLabel', u.unlock.label)}</span>}
-                </span>
-                {!maxed && !locked && (
-                  <span className="card-side">
-                    <span className="ware-price">
-                      <Icon name="renown" />
-                      {cost}
+              <Tip key={u.id} mode="wrap" className="contents" content={tc('upgrades', u.id, 'flavor', u.flavor)}>
+                <div className={`card ${maxed ? 'card-gold' : ''} ${locked ? 'card-off' : ''}`}>
+                  <span className="flex flex-col gap-1 min-w-0">
+                    <span className="card-title">{tc('upgrades', u.id, 'name', u.name)}</span>
+                    <span className="pips" aria-label={t('hub.grove.rank', { rank, max: u.maxRank })}>
+                      {Array.from({ length: u.maxRank }, (_, i) => (
+                        <i key={i} className={i < rank ? 'pip-on' : undefined} />
+                      ))}
                     </span>
-                    <Button
-                      size="sm"
-                      variant={renown < cost ? 'secondary' : 'primary'}
-                      clickSound={false}
-                      disabled={renown < cost}
-                      aria-label={t('hub.grove.buyAria', { name: tc('upgrades', u.id, 'name', u.name), cost })}
-                      onClick={() => {
-                        setPicked(tab);
-                        if (purchase(u.id).ok) playSfx('shrine_chime');
-                      }}
-                    >
-                      {renown < cost ? t('hub.grove.short', { n: cost - renown }) : t('hub.grove.buy')}
-                    </Button>
+                    {rank > 0 && <span className={maxed ? 'card-text' : 'card-note'}>{maxed ? u.effectAtRank(rank) : t('hub.grove.now', { effect: u.effectAtRank(rank) })}</span>}
+                    {!maxed && <span className="card-text">{rank > 0 ? t('hub.grove.next', { effect: u.effectAtRank(rank + 1) }) : u.effectAtRank(rank + 1)}</span>}
+                    {locked && u.unlock && <span className="card-note">{tc('upgrades', u.id, 'unlockLabel', u.unlock.label)}</span>}
                   </span>
-                )}
-              </div>
+                  {!maxed && !locked && (
+                    <span className="card-side">
+                      <span className="ware-price">
+                        <Icon name="renown" />
+                        {cost}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant={renown < cost ? 'secondary' : 'primary'}
+                        clickSound={false}
+                        disabled={renown < cost}
+                        aria-label={t('hub.grove.buyAria', { name: tc('upgrades', u.id, 'name', u.name), cost })}
+                        onClick={() => {
+                          setPicked(tab);
+                          if (purchase(u.id).ok) playSfx('shrine_chime');
+                        }}
+                      >
+                        {renown < cost ? t('hub.grove.short', { n: cost - renown }) : t('hub.grove.buy')}
+                      </Button>
+                    </span>
+                  )}
+                </div>
+              </Tip>
             );
           })}
       </div>

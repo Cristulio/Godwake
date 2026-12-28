@@ -42,6 +42,8 @@ export interface CastResult {
   character: Character;
   /** True if the spell actually cast. False = invalid (no slot, bad target, etc.) — state returned unchanged. */
   cast: boolean;
+  /** How its one roll fell, for the spells whose damage alone doesn't tell. `attack`: the caster rolled to hit. */
+  verdict?: { landed: boolean; crit?: boolean; attack?: boolean };
 }
 
 export function nextLogId(state: CombatState): number {

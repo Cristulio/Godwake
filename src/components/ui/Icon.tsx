@@ -9,14 +9,14 @@ export function hasIcon(name: string): boolean {
 
 interface IconProps {
   name: string;
-  /** Pixels on screen; multiples of 24 keep the pixels square. */
-  size?: number;
+  size?: 24 | 48;
   label?: string;
   className?: string;
 }
 
 export function Icon({ name, size = 24, label, className = '' }: IconProps) {
   const i = INDEX.get(name) ?? INDEX.get('event')!;
+  const px = (n: number) => `calc(${n * atlas.size} * var(--px${size / atlas.size}))`;
   return (
     <span
       className={`icon ${className}`}
@@ -24,11 +24,11 @@ export function Icon({ name, size = 24, label, className = '' }: IconProps) {
       aria-label={label}
       aria-hidden={label ? undefined : true}
       style={{
-        width: size,
-        height: size,
+        width: px(1),
+        height: px(1),
         backgroundImage: `url(${atlasUrl})`,
-        backgroundSize: `${atlas.cols * size}px ${atlas.rows * size}px`,
-        backgroundPosition: `${-(i % atlas.cols) * size}px ${-Math.floor(i / atlas.cols) * size}px`,
+        backgroundSize: `${px(atlas.cols)} ${px(atlas.rows)}`,
+        backgroundPosition: `${px(-(i % atlas.cols))} ${px(-Math.floor(i / atlas.cols))}`,
       }}
     />
   );

@@ -69,6 +69,10 @@ type MonsterProps = CommonProps & {
    *  amber reticle on the sprite so the mark reads on the battlefield, not
    *  only in the FOCUS row. */
   marked?: boolean;
+  aimedAt?: boolean;
+  /** The least and the most health it would keep after the hero's next blow lands. */
+  leftLow?: number;
+  leftHigh?: number;
 };
 
 export type BattlefieldSpriteProps = PlayerProps | MonsterProps;
@@ -472,9 +476,10 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
   return (
     <button
       type="button"
-      disabled={!selectable}
-      onClick={props.kind === 'monster' ? props.onSelect : undefined}
-      className={`cast-slot ${selectable ? 'cast-selectable' : ''}`}
+      aria-disabled={!selectable}
+      tabIndex={selectable ? 0 : -1}
+      onClick={selectable && props.kind === 'monster' ? props.onSelect : undefined}
+      className={`cast-slot ${selectable ? 'cast-selectable' : ''} ${props.kind === 'monster' && props.aimedAt && !dead ? 'cast-aimed' : ''}`}
       style={{ width: 0, height: 0 }}
     >
       <span
@@ -516,7 +521,7 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
       </span>
 
       {!dead && (
-        <span className="cast-overhead" style={{ bottom: Math.min(height + lift, 262) + 4 }}>
+        <span className="cast-overhead" style={{ bottom: `min(${height + lift + 4}px, 266px - var(--crop, 0px))` }}>
           {props.kind === 'monster' && props.instance.offBalance && (
             <Tip className="cast-open" content={t('combat.offBalance.tip')}>
               {t('combat.offBalance.chip')} ×{OFF_BALANCE_MULT}
@@ -541,6 +546,12 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
             <span className={`h-full transition-[width] duration-500 ease-out ${barColor}`} style={{ width: `${hpPercent}%` }} />
             {hpTemp > 0 && (
               <span className="h-full bg-[var(--color-accent-gold)]" style={{ width: `${tempPercent}%` }} />
+            )}
+            {props.kind === 'monster' && props.leftLow !== undefined && props.leftHigh !== undefined && (
+              <>
+                <i className="cast-hp-sure" style={{ left: `${(props.leftHigh / hpScale) * 100}%`, width: `${((hpCurrent - props.leftHigh) / hpScale) * 100}%` }} />
+                <i className="cast-hp-maybe" style={{ left: `${(props.leftLow / hpScale) * 100}%`, width: `${((props.leftHigh - props.leftLow) / hpScale) * 100}%` }} />
+              </>
             )}
             <span className="cast-hp-text">
               {hpCurrent}/{hpMax}
@@ -665,6 +676,9 @@ export const BattlefieldSprite = memo(BattlefieldSpriteImpl, (prev, next) => {
     return (
       prev.selectable === next.selectable &&
       prev.marked === next.marked &&
+      prev.aimedAt === next.aimedAt &&
+      prev.leftLow === next.leftLow &&
+      prev.leftHigh === next.leftHigh &&
       // boss-framework: ward/phase chips flip on field changes (add dies, boss
       // shifts) without the instance identity necessarily moving — compare them.
       prev.wardLabel === next.wardLabel &&

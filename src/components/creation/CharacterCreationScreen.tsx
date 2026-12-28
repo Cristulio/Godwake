@@ -71,13 +71,13 @@ export function CharacterCreationScreen() {
       <div className="heroes">
         {open.map((id) => (
           <button key={id} type="button" className="hero-tile" aria-pressed={id === picked} onClick={() => setPicked(id)}>
-            <CastSprite id={`hero-${id}`} label="" still={id !== picked} />
+            <CastSprite id={`hero-${id}`} label="" fit={[112, 112]} zoom={2} />
             <b>{className(id)}</b>
           </button>
         ))}
         {sealed.map((id, i) => (
           <div key={id} className="hero-tile hero-sealed" role="img" aria-label={i === 0 ? className(id) : t('screens.charCreation.sealed')}>
-            <CastSprite id={`hero-${id}`} label="" still />
+            <CastSprite id={`hero-${id}`} label="" fit={[112, 112]} zoom={2} />
             {i === 0 && <b>{className(id)}</b>}
           </div>
         ))}

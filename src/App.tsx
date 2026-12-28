@@ -8,6 +8,8 @@ import { FirstRunModal } from './components/ui/FirstRunModal';
 import { useSettingsStore } from './stores/settingsStore';
 import { useCombatAudio } from './hooks/useCombatAudio';
 import { useScreenMusic } from './hooks/useScreenMusic';
+import { useArtAhead } from './hooks/useArtAhead';
+import { Curtain } from './components/ui/Curtain';
 import { useT } from './i18n/useT';
 
 // Lazy-load screens that aren't on the critical path. Cuts the initial bundle
@@ -126,6 +128,7 @@ function App() {
   const dismissAchievementToast = useGameStore((s) => s.dismissAchievementToast);
   const firstRunSeen = useSettingsStore((s) => s.firstRunSeen);
   const locale = useSettingsStore((s) => s.locale);
+  const stripes = useSettingsStore((s) => s.stripes);
 
   // Keep <html lang> in step with the active locale: correct for screen readers,
   // and it stops the browser offering to machine-translate a page it thinks is in
@@ -137,6 +140,7 @@ function App() {
   // Combat SFX reaction — fires spell/ability/enemy sounds off the combat
   // event stream regardless of which screen is mounted.
   useCombatAudio();
+  useArtAhead();
 
   // Prefetch the chunks for the screens likely to follow this one, on idle, so
   // navigation lands on a warm cache instead of the loading fallback.
@@ -208,15 +212,16 @@ function App() {
   }
 
   return (
-    <div className="crt-scanlines" data-screen={screen}>
+    <div className={stripes ? 'app app-stripes' : 'app'} data-screen={screen}>
       <Suspense fallback={<ScreenFallback />}>
         {/* Keyed on `screen` so each route change remounts and replays the
             scene fade. */}
-        <div key={screen} className="animate-scene-in">
+        <div key={screen} className="screen animate-scene-in">
           {content}
         </div>
         {/* In here with the screens: while the next one loads, the last one is still up and hasn't stopped its music yet. */}
         <ScreenMusic />
+        <Curtain />
       </Suspense>
       {taunt && (
         <Suspense fallback={null}>

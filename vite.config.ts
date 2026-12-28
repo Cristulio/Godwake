@@ -1,9 +1,31 @@
+import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
+
+/** Cloudflare builds from a shallow copy, and a zip has no history at all. */
+function commit(): string {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return 'local'
+  }
+}
+
+export default defineConfig(({ mode }) => ({
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(`${version} (${commit()})`) },
+  plugins: [
+    react(),
+    tailwindcss(),
+    // The Windows file plays offline and counts no visits.
+    mode === 'lite' && {
+      name: 'no-analytics',
+      transformIndexHtml: (html: string) => html.replace(/<!-- Cloudflare Web Analytics[\s\S]*?<\/script>/, ''),
+    },
+  ],
   build: {
     // Sprite + illustration SVGs (src/assets/sprites|illustrations/**) must
     // externalize, not inline as base64 — otherwise they end up back in the JS
@@ -29,4 +51,4 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
   },
-})
+}))

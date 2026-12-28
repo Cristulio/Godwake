@@ -45,6 +45,9 @@
     "speedSuffix": "{n}×",
     "speedLockedHint": "La Arboleda druídica del pueblo puede enseñarte 2× y 4×.",
     "turnEnd": "Pausa antes de que tu turno termine solo",
+    "stripes": "Rayas de tele antigua",
+    "on": "Sí",
+    "off": "No",
     "langEnglish": "English",
     "langSpanish": "Español",
     "slot": "Copia {n}",
@@ -78,7 +81,12 @@
     "overwriteConfirm": "¿Guardar encima de esta copia?",
     "copyOut": "Copiar como texto",
     "pasteIn": "Pegar desde texto",
-    "pasteOver": "Ya hay una partida en esta copia. Esto la reemplaza."
+    "pasteOver": "Ya hay una partida en esta copia. Esto la reemplaza.",
+    "toFile": "Guardar en un archivo",
+    "fromFile": "Cargar un archivo",
+    "savedToFile": "Guardado como {name} en tus descargas.",
+    "fileConfirm": "¿Cargar este archivo? Sustituye tu partida actual.",
+    "fileNewer": "Esa partida es de una versión más nueva del juego. La tuya sigue igual."
   },
   "combat": {
     "castSpell": "Conjuros",

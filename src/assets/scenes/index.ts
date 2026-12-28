@@ -15,6 +15,10 @@ export function hasScene(id: string): boolean {
   return id in LIGHTS;
 }
 
+export function sceneIds(): string[] {
+  return Object.keys(LIGHTS);
+}
+
 export function sceneUrl(id: string): string {
   return URLS[`./${id}.webp`];
 }

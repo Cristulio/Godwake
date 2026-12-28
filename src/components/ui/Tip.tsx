@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { placeNote } from './placeNote';
+import { TipDock } from './tipDock';
 
 const HOLD_MS = 350;
-const MARGIN = 8;
+/** A floating note waits this long, so crossing the screen doesn't open a trail of them. */
+const PAUSE_MS = 330;
+
+/** What a note must never cover: anything you could choose or point at. */
+const CHOICES = 'button:not(.place), a[href], input, select, .card, .tip-anchor, .place-sign';
 
 interface TipProps {
+  /** Nothing opens while this is empty. */
   content: ReactNode;
   children: ReactNode;
-  /** Classes for the thing you point at. */
+  /** Classes for the thing you point at. `contents` leaves no trace in the layout. */
   className?: string;
   /** Accessible name when the children are only a picture. */
   label?: string;
@@ -17,19 +24,38 @@ interface TipProps {
    * and a plain tap still does what the control does. Using the control closes the note.
    */
   mode?: 'chip' | 'wrap';
+  /** The content brings its own frame. */
+  bare?: boolean;
 }
 
-/** A note that opens on hover, keyboard focus, tap or hold, and never leaves the screen. */
-export function Tip({ content, children, className = '', label, mode = 'chip' }: TipProps) {
+function boxOf(anchor: Element): DOMRect {
+  const own = anchor.getBoundingClientRect();
+  return own.width === 0 && anchor.firstElementChild ? anchor.firstElementChild.getBoundingClientRect() : own;
+}
+
+function choicesAround(anchor: Element): DOMRect[] {
+  const layer = anchor.closest('.modal') ?? document;
+  return [...layer.querySelectorAll(CHOICES)]
+    .filter((e) => !e.contains(anchor) && !anchor.contains(e))
+    .map((e) => e.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.bottom > 0 && r.top < window.innerHeight);
+}
+
+/** A note that opens on hover, keyboard focus, tap or hold. In a fight it goes to the panel; elsewhere, to the nearest free spot. */
+export function Tip({ content, children, className = '', label, mode = 'chip', bare }: TipProps) {
+  const dock = useContext(TipDock);
   const anchor = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touching = useRef(false);
   const held = useRef(false);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    clearTimeout(timer.current);
+    setOpen(false);
+  }, []);
 
-  useEffect(() => () => clearTimeout(hold.current), []);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
     if (!open) return;
@@ -37,22 +63,19 @@ export function Tip({ content, children, className = '', label, mode = 'chip' }:
       if (!anchor.current?.contains(e.target as Node)) close();
     };
     document.addEventListener('pointerdown', outside);
-    window.addEventListener('scroll', close, true);
+    if (!dock) window.addEventListener('scroll', close, true);
     return () => {
       document.removeEventListener('pointerdown', outside);
       window.removeEventListener('scroll', close, true);
     };
-  }, [open, close]);
+  }, [open, close, dock]);
 
   useLayoutEffect(() => {
-    if (!open || !box.current || !anchor.current) return;
-    const a = anchor.current.getBoundingClientRect();
-    const b = box.current.getBoundingClientRect();
-    const left = Math.max(MARGIN, Math.min(window.innerWidth - b.width - MARGIN, a.left + a.width / 2 - b.width / 2));
-    const above = a.top - b.height - MARGIN;
-    const top = above >= MARGIN ? above : Math.min(window.innerHeight - b.height - MARGIN, a.bottom + MARGIN);
-    box.current.style.left = `${Math.round(left)}px`;
-    box.current.style.top = `${Math.round(top)}px`;
+    if (!open || dock || !box.current || !anchor.current) return;
+    const { width, height } = box.current.getBoundingClientRect();
+    const spot = placeNote(boxOf(anchor.current), width, height, choicesAround(anchor.current), { width: window.innerWidth, height: window.innerHeight });
+    box.current.style.left = `${spot.left}px`;
+    box.current.style.top = `${spot.top}px`;
   });
 
   return (
@@ -61,7 +84,9 @@ export function Tip({ content, children, className = '', label, mode = 'chip' }:
       className={`tip-anchor ${mode === 'wrap' ? 'tip-wrap' : ''} ${className}`}
       {...(mode === 'chip' ? { tabIndex: 0, role: 'note', 'aria-label': label } : {})}
       onPointerEnter={(e) => {
-        if (e.pointerType !== 'touch') setOpen(true);
+        if (e.pointerType === 'touch') return;
+        if (dock) setOpen(true);
+        else timer.current = setTimeout(() => setOpen(true), PAUSE_MS);
       }}
       onPointerLeave={(e) => {
         if (e.pointerType !== 'touch') close();
@@ -69,16 +94,16 @@ export function Tip({ content, children, className = '', label, mode = 'chip' }:
       onPointerDown={(e) => {
         touching.current = e.pointerType === 'touch';
         held.current = false;
-        if (!touching.current) return;
+        if (!touching.current || !content) return;
         if (mode === 'chip') setOpen((o) => !o);
         else
-          hold.current = setTimeout(() => {
+          timer.current = setTimeout(() => {
             held.current = true;
             setOpen(true);
           }, HOLD_MS);
       }}
-      onPointerUp={() => clearTimeout(hold.current)}
-      onPointerCancel={() => clearTimeout(hold.current)}
+      onPointerUp={() => clearTimeout(timer.current)}
+      onPointerCancel={() => clearTimeout(timer.current)}
       onContextMenu={(e) => {
         if (touching.current) e.preventDefault();
       }}
@@ -91,18 +116,19 @@ export function Tip({ content, children, className = '', label, mode = 'chip' }:
         e.preventDefault();
         e.stopPropagation();
       }}
-      onFocus={() => {
-        if (!touching.current) setOpen(true);
+      onFocus={(e) => {
+        if (!touching.current && e.target.matches(':focus-visible')) setOpen(true);
       }}
       onBlur={close}
     >
       {children}
       {open &&
+        content &&
         createPortal(
-          <div ref={box} role="tooltip" className="tip">
+          <div ref={box} role="tooltip" className={dock ? 'tip-docked' : bare ? 'tip tip-bare' : 'tip'}>
             {content}
           </div>,
-          document.body,
+          dock ?? document.body,
         )}
     </span>
   );

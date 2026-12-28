@@ -28,7 +28,7 @@ export function ItemIcon({ item, size = 56, className = '', gearRarity }: ItemIc
       className={`item-icon ${className}`}
       style={{ width: size, height: size, borderColor: color, background: `radial-gradient(circle at 50% 60%, color-mix(in oklab, ${color} 34%, #0d0807), #0d0807 78%)` }}
     >
-      <Icon name={itemIconName(item)} size={Math.floor((size - 6) / 24) * 24 || 24} />
+      <Icon name={itemIconName(item)} size={size >= 54 ? 48 : 24} />
     </span>
   );
 }

@@ -14,6 +14,34 @@ export const FIELD_HEIGHT = 420;
 export const PIXEL = 2;
 export const GROUND_Y = 366;
 
+/** Art rows of the room that always show. A shorter window loses rows from the ceiling. */
+const MIN_ROWS = 188;
+/** Height kept for the controls under the stage on a desktop window. */
+const DECK_HEIGHT = 236;
+
+export interface StageSize {
+  /** Width of the board, in board units. */
+  field: number;
+  /** How much the stage enlarges the board. */
+  scale: number;
+  /** Board units hidden at the top. */
+  crop: number;
+}
+
+/** The biggest stage where every art pixel covers a whole number of screen pixels. */
+export function stageSize(width: number, windowHeight: number, ratio: number): StageSize {
+  const room = (windowHeight - DECK_HEIGHT) * ratio;
+  const cell = Math.max(1, Math.floor(Math.min((width * ratio) / (FIELD_WIDTH / PIXEL), room / MIN_ROWS)));
+  const rows = Math.min(FIELD_HEIGHT / PIXEL, Math.max(MIN_ROWS, Math.floor(room / cell)));
+  return { field: FIELD_WIDTH, scale: cell / PIXEL / ratio, crop: FIELD_HEIGHT - rows * PIXEL };
+}
+
+/** Phones fill their width; they get whole pixels with their own layout. */
+export function compactStageSize(width: number): StageSize {
+  const field = width > 0 && width < 640 ? FIELD_WIDTH_COMPACT : FIELD_WIDTH;
+  return { field, scale: width > 0 ? width / field : 1, crop: 0 };
+}
+
 export function heroX(fieldWidth: number): number {
   return fieldWidth < FIELD_WIDTH ? 84 : 128;
 }
@@ -59,7 +87,7 @@ export function layoutMonsterSprites(monsters: MonsterCombatant[], fieldWidth = 
 
   const placed = shown.map((combatant, i) => {
     const w = widths[i] * (i === 0 ? 1 : squeeze);
-    const x = Math.round(cursor - w / 2);
+    const x = Math.round((cursor - w / 2) / PIXEL) * PIXEL;
     cursor -= w;
     const back = crowded && i % 2 === 1;
     return { combatant, x, ground: GROUND_Y - (back ? BACK_ROW : 0), depth: back ? 1 : 2 };
