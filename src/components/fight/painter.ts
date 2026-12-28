@@ -68,7 +68,10 @@ export class Painter {
   private room: { what: WebGLTexture; way: WebGLTexture; ramps: WebGLTexture; size: [number, number]; floor: number } | null = null;
   private size: [number, number] = [0, 0];
 
-  constructor(private canvas: HTMLCanvasElement) {
+  private canvas: HTMLCanvasElement;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     if (!gl) throw new Error('no WebGL2');
     this.gl = gl;

@@ -1,0 +1,28 @@
+{
+  "miss": "Miss",
+  "resisted": "Resisted",
+  "strike": "Attack {name}",
+  "log": "Log",
+  "back": "Back",
+  "menu": "Menu",
+  "pick": "Choose who",
+  "free": "Free",
+  "fast": "Bonus",
+  "keep": "Keep what's left",
+  "plan": {
+    "hits": "Hits for {dmg}",
+    "many": "Hits {n} times for {dmg}",
+    "charged": "Heavy blow: {dmg}",
+    "attack": "Attacks",
+    "multiattack": "Attacks",
+    "drain": "Drains life",
+    "paralyze": "Paralyzes",
+    "debuff": "Weakens",
+    "summon": "Calls for help",
+    "sustain-heal": "Heals",
+    "ward": "Protects itself",
+    "windup": "Winding up"
+  },
+  "slots": "Slots {n} of {max}",
+  "cantrip": "Free, every turn"
+}

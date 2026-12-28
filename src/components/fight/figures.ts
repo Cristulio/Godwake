@@ -1,6 +1,4 @@
-import type { Character } from '../../types/character';
-import { attackWeaponId } from '../../engine/combat/attack/playerAttack';
-import { getItem } from '../../content/items';
+import type { Outfit } from './wardrobe';
 
 export type Point = [x: number, y: number];
 
@@ -9,6 +7,8 @@ export interface Frame {
   go: number;
   head: Point;
   hand?: Point;
+  /** Four moments of a swing for each weapon: its point and the middle of its blade. */
+  blade?: Record<string, [number, number, number, number][]>;
   off?: Point;
   chest?: Point;
 }
@@ -27,12 +27,12 @@ export interface Figure {
   color: OffscreenCanvas;
   way: OffscreenCanvas;
   spots: Spot[];
+  /** Middle and half width of what touches the ground in each frame. */
+  feet: Point[];
 }
 
 const BOOKS = import.meta.glob<Book>('../../assets/figures/*/figure.json', { import: 'default' });
 const SHEETS = import.meta.glob<string>('../../assets/figures/*/*.webp', { query: '?url', import: 'default', eager: true });
-
-export const FIGURES = new Set(Object.keys(BOOKS).map((p) => p.split('/').at(-2)!));
 
 /** Numbers, not colors: nothing may be blended or corrected on the way in. */
 async function pixels(url: string): Promise<ImageData> {
@@ -85,12 +85,20 @@ async function dress(name: string, pieces: string[]): Promise<Figure> {
       }
     });
   });
+  const feet = spots.map((s): Point => {
+    if (s === 0) return [book.side / 2, 12];
+    let low = book.side, high = 0;
+    for (let j = Math.max(0, s[3] - 14); j < s[3]; j++)
+      for (let k = 0; k < s[2]; k++)
+        if (to[((s[1] + j) * SHEET_WIDTH + s[0] + k) * 4 + 2] < 255) [low, high] = [Math.min(low, k), Math.max(high, k)];
+    return [s[4] + (low + high) / 2, Math.max(9, (high - low) / 2)];
+  });
   const sheet = (data: ImageData) => {
     const canvas = new OffscreenCanvas(data.width, data.height);
     canvas.getContext('2d')!.putImageData(data, 0, 0);
     return canvas;
   };
-  return { book, color: sheet(color), way: sheet(way), spots };
+  return { book, color: sheet(color), way: sheet(way), spots, feet };
 }
 
 const ready = new Map<string, Promise<Figure>>();
@@ -100,44 +108,3 @@ export function loadFigure({ name, pieces }: Outfit): Promise<Figure> {
   if (!ready.has(key)) ready.set(key, dress(name, pieces));
   return ready.get(key)!;
 }
-
-export interface Outfit {
-  name: string;
-  pieces: string[];
-}
-
-const HEAVY = /plate|splint/;
-const CHAIN = /chain|scale|ring|half/;
-
-/** What the hero wears, as pieces. Classes without a wardrobe yet wear their one outfit. */
-export function heroOutfit(c: Character): Outfit | null {
-  if (c.classId === 'ranger') return { name: 'ranger', pieces: ['figure', 'cape'] };
-  if (c.classId === 'wizard') return { name: 'wizard', pieces: ['figure'] };
-  if (c.classId !== 'fighter') return null;
-  const worn = (slot: keyof Character['equipped']) => c.equipped[slot]?.itemId ?? '';
-  const armor = worn('armor'), off = worn('offHand'), weapon = attackWeaponId(c) ?? '';
-  const body = armor === 'widows-plate' ? 'body-widow' : HEAVY.test(armor) ? 'body-plate' : CHAIN.test(armor) ? 'body-chain' : 'body-leather';
-  const plated = body === 'body-plate' || body === 'body-widow';
-  const item = weapon ? getItem(weapon) : null;
-  const both = item?.kind === 'weapon' && item.properties.includes('two-handed');
-  return {
-    name: 'fighter',
-    pieces: [
-      body,
-      plated ? 'boots-plate' : 'boots-leather',
-      worn('helm') ? 'head-helm' : body === 'body-chain' ? 'head-coif' : 'head-bare',
-      ...(off === 'tollgate' ? ['off-tollgate'] : off.includes('buckler') ? ['off-buckler'] : off.includes('shield') && !both ? ['off-shield'] : []),
-      weapon === 'headsman' ? 'main-headsman' : both ? 'main-zweihander' : 'main-longsword',
-      'cape-red',
-    ],
-  };
-}
-
-const FOES: Record<string, Outfit> = {
-  goblin: { name: 'goblin', pieces: ['figure'] },
-  skeleton: { name: 'skeleton', pieces: ['figure'] },
-  'plaguebound-cur': { name: 'cur', pieces: ['figure'] },
-  'duergar-ilyich': { name: 'karzok', pieces: ['figure', 'cape'] },
-};
-
-export const foeOutfit = (defId: string): Outfit | null => FOES[defId] ?? null;

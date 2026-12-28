@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { currentRoom, grudgeIn, readyFavours, roomFoes } from '../../engine/delve';
 import { createCombat } from '../../engine/combat';
@@ -7,6 +7,7 @@ import { withResetActionEconomy } from '../../engine/character/actions';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
+import { STAGE, hasStage } from '../fight/hasStage';
 import { combatShouldSpawn } from './combatSpawn';
 import { roomScene } from './roomScene';
 import { roomTitle } from './roomTitle';
@@ -23,6 +24,9 @@ import { DeathScreen } from './DeathScreen';
 import { Button } from '../ui/Button';
 import { Scene } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
+
+// Only the Windows version carries the new fights, so the website doesn't download them.
+const FightScreen = STAGE ? lazy(() => import('../fight/FightScreen').then((m) => ({ default: m.FightScreen }))) : CombatScreen;
 
 export function DelveScreen() {
   const { t, tc, lr, locale } = useT();
@@ -182,8 +186,10 @@ export function DelveScreen() {
   if (combat) {
     const isBossRoom = room.kind === 'boss';
     const isEliteRoom = room.kind === 'elite';
+    const Fight = hasStage(room.chapter ?? 0, character, combat) ? FightScreen : CombatScreen;
     return (
-        <CombatScreen
+      <Suspense fallback={<div className="h-[calc(100*var(--vh))] bg-black" />}>
+        <Fight
           character={character}
           state={combat}
           scene={isBossRoom ? 'boss' : isEliteRoom ? 'elite' : 'combat'}
@@ -202,6 +208,7 @@ export function DelveScreen() {
             }
           }}
         />
+      </Suspense>
     );
   }
 

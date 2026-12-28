@@ -1,0 +1,28 @@
+{
+  "miss": "Falla",
+  "resisted": "Resiste",
+  "strike": "Atacar a {name}",
+  "log": "Registro",
+  "back": "Volver",
+  "menu": "Menú",
+  "pick": "Elige a quién",
+  "free": "Gratis",
+  "fast": "Adicional",
+  "keep": "Guardas lo que quede",
+  "plan": {
+    "hits": "Pega por {dmg}",
+    "many": "Pega {n} veces por {dmg}",
+    "charged": "Golpe brutal: {dmg}",
+    "attack": "Ataca",
+    "multiattack": "Ataca",
+    "drain": "Roba vida",
+    "paralyze": "Paraliza",
+    "debuff": "Debilita",
+    "summon": "Pide ayuda",
+    "sustain-heal": "Se cura",
+    "ward": "Se protege",
+    "windup": "Toma impulso"
+  },
+  "slots": "Espacios {n} de {max}",
+  "cantrip": "Gratis, cada turno"
+}
