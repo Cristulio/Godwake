@@ -25,7 +25,7 @@ arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
 OWN = {n for p in FIG['pieces'].values() for n in p.get('own', [])}
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and o.name not in OWN: bpy.data.objects.remove(o, True)
-    elif o.type == 'LAMP': o.hide_render = True
+    elif o.type not in ('ARMATURE', 'CAMERA', 'MESH'): o.hide_render = True
 
 
 def camera(yaw, pitch):
@@ -84,7 +84,7 @@ def bring(spec):
         for m in o.material_slots:
             for key, col in spec.get('tint', {}).items():
                 if m.material and m.material.name.split('.')[0].lower() == key.lower():
-                    m.material.diffuse_color = col
+                    m.material.diffuse_color = col; m.material.specular_intensity *= spec.get('shine', 1)
                     # A picture on the surface would hide the new color. Bumps can stay.
                     m.material.use_textures = [not (t and t.use_map_color_diffuse) for t in m.material.texture_slots]
         got.append(o)
@@ -92,19 +92,22 @@ def bring(spec):
 
 
 def extra(spec):
-    """A simple shape fixed to a bone: an ear, a nose, a beard. Placed from the bone, in lengths of the head."""
-    base, tip = at(spec['bone']), at(spec['bone'], True); long = (tip - base).length
-    face, side, up = Vector((0, -1, 0)), Vector((1, 0, 0)), Vector((0, 0, 1))
-    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=spec['wide'] * long, radius2=spec.get('end', .02) * long, depth=1); o = bpy.context.object
-    a, z = base + (side * spec['from'][0] + face * spec['from'][1] + up * spec['from'][2]) * long, base + (side * spec['to'][0] + face * spec['to'][1] + up * spec['to'][2]) * long
-    flat = spec.get('flat', 1); turn = (z - a).to_track_quat('Z', 'Y').to_matrix().to_4x4()
-    o.matrix_world = Matrix.Translation((a + z) / 2) * turn * Matrix.Scale((z - a).length, 4, (0, 0, 1)) * Matrix.Scale(flat, 4, (0, 1, 0))
-    m = bpy.data.materials.new('extra'); m.diffuse_color = spec['color']; m.specular_intensity = .05; o.data.materials.append(m); o.layers = [True] * 20
+    """A simple shape that is part of a bone: an ear, a horn, a beard, an eye. Placed on the resting body, which looks along -y, in lengths of that bone."""
+    bone = arm.data.bones[spec['bone']]; base = arm.matrix_world * bone.head_local; long = bone.length
+    spot = lambda v: base + Vector((v[0], -v[1], v[2])) * long
+    if 'at' in spec:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, size=spec['wide'] * long); o = bpy.context.object; place = Matrix.Translation(spot(spec['at']))
+    else:
+        a, z = spot(spec['from']), spot(spec['to']); bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=spec['wide'] * long, radius2=spec.get('end', .02) * long, depth=1); o = bpy.context.object
+        place = Matrix.Translation((a + z) / 2) * (z - a).to_track_quat('Z', 'Y').to_matrix().to_4x4() * Matrix.Scale((z - a).length, 4, (0, 0, 1)) * Matrix.Scale(spec.get('flat', 1), 4, (0, 1, 0))
+    o.matrix_world = Matrix(); o.data.transform(place); o.layers = [True] * 20
+    m = bpy.data.materials.new('extra'); m.diffuse_color = spec['color']; m.specular_intensity = .05; m.emit = spec.get('glow', 0); o.data.materials.append(m)
     for q in o.data.polygons: q.use_smooth = True
-    world = o.matrix_world.copy(); o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = spec['bone']; S.update(); o.matrix_world = world; S.update()
+    o.vertex_groups.new(spec['bone']).add(range(len(o.data.vertices)), 1, 'REPLACE'); o.modifiers.new('a', 'ARMATURE').object = arm
     return [o]
 
 
+SIZE = [1, 1, 1]
 POSES = {}
 for f in range(1, 33):
     S.frame_set(f); POSES[f] = {b.name: b.matrix_basis.decompose() for b in arm.pose.bones}
@@ -156,7 +159,7 @@ def pose(move, k):
     for n, k2 in FIG.get('grow', {}).items(): b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Matrix.Scale(k2, 4)
     S.update()
     if m.get('ground', True):
-        low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += .09 - low; S.update()
+        low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
     return go
 
 
@@ -167,7 +170,6 @@ def seen(p):
 
 exec(open(HERE + '/cape.py').read())
 exec(open(HERE + '/beast.py').read())
-arm.scale = [a * b for a, b in zip(arm.scale, FIG.get('size', [1, 1, 1]))]
 camera(FIG['yaw'], DATA['pitch']); slots = outputs()
 if 'keys' in FIG['moves'][FIG['rest']] or 'stand' in FIG['moves'][FIG['rest']]: pose(FIG['rest'], 0)
 parts = {}
@@ -175,6 +177,11 @@ for p in PIECES:
     spec = FIG['pieces'][p]
     parts[p] = Cape(spec['cape']) if 'cape' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
 for o in S.objects: o.layers = [True] * 20
+# A bigger or smaller body: everything hangs from one scaled point, so skin and skeleton shrink together.
+SIZE = FIG.get('size', [1, 1, 1]); root = bpy.data.objects.new('root', None); S.objects.link(root); root.scale = SIZE
+loose = [arm] + [o for v in parts.values() if isinstance(v, list) for o in v if o.parent is None]
+for o in loose: o.parent = root
+S.update()
 beast = next((p for p in parts.values() if isinstance(p, Beast)), None)
 capes = [c for c in parts.values() if isinstance(c, Cape)]
 things = {p: v if isinstance(v, list) else v.objects for p, v in parts.items()}
