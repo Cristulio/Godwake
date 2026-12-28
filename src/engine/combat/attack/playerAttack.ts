@@ -601,7 +601,7 @@ function resolveSwing(
     attackerName: nextCharacter.name,
     targetName: displayName(target, nextCharacter),
     attackerKind: 'player',
-    weaponName: weapon.name,
+    weaponName,
     attackBonus,
     natural: toHit.rolls[0],
     total: toHit.total,

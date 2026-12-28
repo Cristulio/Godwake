@@ -28,7 +28,11 @@ async function challenger() {
   const until = async (find) => { for (let i = 0; i < 480; i++) { const e = find(); if (e) return e; await wait(125); } return null; };
   const button = (words) => [...document.querySelectorAll('button')].find((e) => words.test(e.textContent.trim()));
   if (!/trial/.test(location.search)) {
-    (await until(() => button(/^(Try the new fight|Prueba la pelea nueva)$/)))?.click();
+    // A saved game opens where it was left, and the button is only on the title.
+    await wait(2500);
+    const door = button(/^(Try the new fight|Prueba la pelea nueva)$/);
+    if (door) door.click();
+    else location.assign(`${location.pathname}?windowed&trial`);
     return new Promise(() => {});
   }
   const problems = [], visited = [];

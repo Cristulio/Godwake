@@ -51,7 +51,9 @@ export async function show(page, name) {
     const words = document.body.innerText;
     window.__still = window.__words === words ? (window.__still ?? 0) + 1 : 0;
     window.__words = words;
-    return window.__still >= 3 && document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse');
+    // A typed line is all there from the start; what hasn't been typed yet is see-through.
+    const typing = [...document.querySelectorAll('[aria-hidden] > .opacity-0')].some((e) => e.textContent);
+    return !typing && window.__still >= 3 && document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse');
   }, null, { polling: 120 });
   await page.waitForTimeout(400);
 }
