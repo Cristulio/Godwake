@@ -16,6 +16,9 @@ import { presetCreationInput } from '../../src/engine/character/defaultCharacter
 import { getMonster } from '../../src/content/monsters';
 import { useGameStore } from '../../src/stores/gameStore';
 import { useSettingsStore } from '../../src/stores/settingsStore';
+import { watchPixelRatio } from '../../src/components/ui/pixels';
+
+watchPixelRatio();
 
 const q = new URLSearchParams(location.search);
 const scene = (q.get('scene') ?? 'combat') as 'combat' | 'elite' | 'boss';

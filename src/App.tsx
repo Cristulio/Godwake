@@ -126,6 +126,7 @@ function App() {
   const dismissAchievementToast = useGameStore((s) => s.dismissAchievementToast);
   const firstRunSeen = useSettingsStore((s) => s.firstRunSeen);
   const locale = useSettingsStore((s) => s.locale);
+  const stripes = useSettingsStore((s) => s.stripes);
 
   // Keep <html lang> in step with the active locale: correct for screen readers,
   // and it stops the browser offering to machine-translate a page it thinks is in
@@ -208,7 +209,7 @@ function App() {
   }
 
   return (
-    <div className="crt-scanlines" data-screen={screen}>
+    <div className={stripes ? 'app app-stripes' : 'app'} data-screen={screen}>
       <Suspense fallback={<ScreenFallback />}>
         {/* Keyed on `screen` so each route change remounts and replays the
             scene fade. */}

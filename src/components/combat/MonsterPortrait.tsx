@@ -7,7 +7,7 @@ interface MonsterPortraitProps {
   defId: string;
   pose?: CastPose;
   still?: boolean;
-  face?: boolean;
+  face?: number;
   className?: string;
 }
 

@@ -1,0 +1,149 @@
+// Dev only: opens any screen of the game in a known state. The checks import it into the running page.
+import { ACHIEVEMENTS } from '../../src/content/achievements';
+import { getMonster, listMonsters } from '../../src/content/monsters';
+import { LEGENDARIES } from '../../src/content/legendaries';
+import { rollGearStock } from '../../src/components/delve/shopStock';
+import { createCombat } from '../../src/engine/combat';
+import { withResetActionEconomy } from '../../src/engine/character/actions';
+import { presetCreationInput } from '../../src/engine/character/defaultCharacter';
+import { applyLevelUp, xpForLevel } from '../../src/engine/character/leveling';
+import { createGodwakeDelve } from '../../src/engine/delve';
+import { setActiveRoller } from '../../src/engine/dice';
+import type { ClassId } from '../../src/schemas/ids';
+import type { RoomSpec } from '../../src/types/delve';
+import { useCharacterStore } from '../../src/stores/characterStore';
+import { useDelveStore } from '../../src/stores/delveStore';
+import { useGameStore } from '../../src/stores/gameStore';
+import { useMetaStore } from '../../src/stores/metaStore';
+import { useScreenStore } from '../../src/stores/screenStore';
+import { useSettingsStore } from '../../src/stores/settingsStore';
+
+type Screen = ReturnType<typeof useScreenStore.getState>['screen'];
+
+const TUTORIALS = ['combat-intro', 'elite-intro', 'grove', 'first-gear', 'guard-intro', 'boss-intel', 'legendaries', 'sets', 'grove-deep'];
+const BEATS = ['imoen-rest-whisper', 'imoen-camp-whisper'];
+
+/** A soul that has seen everything once, in the body of `classId`. */
+export function begin(classId: ClassId, locale: 'en' | 'es', level = 1) {
+  useSettingsStore.setState({ firstRunSeen: true, locale, autoBattle: false, speedMultiplier: 1 });
+  setActiveRoller('checks');
+  const game = useGameStore.getState();
+  game.startNewGame('checks');
+  game.commitCharacterCreation(presetCreationInput(classId));
+  const seen = listMonsters().map((m) => m.id);
+  useMetaStore.setState({
+    hasReincarnated: true, quirksTutorialSeen: true, seenTutorials: TUTORIALS, seenDialogueBeats: BEATS,
+    delveCount: 9, deathCount: 6, renownSpent: 260, chaptersCleared: 6, ascensionUnlocked: 4,
+    discoveredMonsters: seen, ownedLegendaries: LEGENDARIES.slice(0, 9).map((l) => l.id),
+    unlockedAchievements: ACHIEVEMENTS.map((a) => a.id),
+  });
+  useScreenStore.setState({ quirksTutorialSeen: true, introSeen: true });
+  let hero = useCharacterStore.getState().character!;
+  while (hero.level < level) hero = applyLevelUp(hero);
+  useCharacterStore.setState({ character: { ...hero, name: 'Aldric', renown: 137, goldInPocket: 240, quirks: ['wheelturner'] } });
+}
+
+function go(screen: Screen, taunt: ReturnType<typeof useScreenStore.getState>['taunt'] = null) {
+  useScreenStore.setState({ screen, taunt, tutorialQueue: [], hubUnlockQueue: [], achievementToasts: [] });
+}
+
+function enter(kind: RoomSpec['kind'], chapter: number, phase: 'in-room' | 'between-rooms' = 'in-room') {
+  for (let seed = 1; seed < 200; seed++) {
+    const delve = createGodwakeDelve({ seed, elitesEnabled: true, fullChain: true });
+    const at = delve.rooms.findIndex((r) => r.kind === kind && r.chapter === chapter);
+    if (at < 0) continue;
+    const id = delve.rooms[at].id;
+    useScreenStore.setState({ postmortem: null });
+    useGameStore.getState().setCombat(null);
+    useDelveStore.setState({ delve: { ...delve, currentRoomIdx: at, currentRoomId: id, visitedRoomIds: [id], phase, startedAt: 1 } });
+    return;
+  }
+  throw new Error(`no ${kind} in chapter ${chapter}`);
+}
+
+/** A fight against exactly these creatures. */
+export function fight(chapter: number, monsters: string[], kind: 'combat' | 'elite' | 'boss' = 'combat', seed = 'checks') {
+  enter(kind, chapter);
+  const roller = setActiveRoller(seed);
+  const names = monsters.map((id) => getMonster(id).name);
+  const combat = createCombat({
+    roller,
+    character: withResetActionEconomy(useCharacterStore.getState().character!),
+    monsters: monsters.map((id, i) => ({
+      def: getMonster(id),
+      displayName: names.filter((n) => n === names[i]).length > 1 ? `${names[i]} ${String.fromCharCode(65 + names.slice(0, i).filter((n) => n === names[i]).length)}` : names[i],
+    })),
+    chapter,
+    isBoss: kind === 'boss',
+    isElite: kind === 'elite',
+  });
+  useDelveStore.setState((s) => ({ delve: { ...s.delve!, eliteEngaged: true } }));
+  useGameStore.getState().setCharacter(combat.character);
+  useGameStore.getState().setCombat(combat.state);
+  go('delve');
+}
+
+function room(kind: RoomSpec['kind'], chapter: number) {
+  enter(kind, chapter);
+  go('delve');
+}
+
+function wearGear() {
+  const store = useCharacterStore.getState();
+  const hero = store.character!;
+  const stock = [1, 2, 3, 4].flatMap((k) => rollGearStock(`checks${k}`, 6, hero.classId, 3).map((s) => s.ref));
+  const first = hero.inventory.length;
+  useCharacterStore.setState({ character: { ...hero, inventory: [...hero.inventory, ...stock] } });
+  for (let i = first; i < first + 6; i++) useCharacterStore.getState().equipFromInventory(i);
+}
+
+const SHOW = {
+  title: () => go('title'),
+  intro: () => go('intro'),
+  creation: () => go('character-creation'),
+  ascension: () => go('ascension-select'),
+  town: () => go('hub'),
+  grove: () => go('druid-grove'),
+  library: () => go('codex'),
+  map: () => { enter('combat', 1, 'between-rooms'); go('delve'); },
+  fight: () => fight(1, ['goblin', 'skeleton', 'goblin']),
+  crowd: () => fight(6, ['drow-warrior', 'drow-crossbowman', 'spider-broodmother', 'driderling', 'driderling', 'shadow'], 'elite'),
+  boss: () => fight(1, ['duergar-ilyich'], 'boss'),
+  giant: () => fight(12, ['yaga-shura'], 'boss'),
+  elite: () => room('elite', 2),
+  event: () => room('event', 1),
+  rest: () => room('rest', 1),
+  shrine: () => room('shrine', 1),
+  shop: () => { wearGear(); room('shop', 3); },
+  camp: () => { wearGear(); room('camp', 2); },
+  pack: () => { enter('combat', 4); wearGear(); go('inventory'); },
+  levelup: () => {
+    enter('combat', 3);
+    const hero = useCharacterStore.getState().character!;
+    useCharacterStore.setState({ character: { ...hero, level: 3, xp: xpForLevel(4) } });
+    go('level-up');
+  },
+  spoils: () => {
+    enter('elite', 3);
+    wearGear();
+    const items = useCharacterStore.getState().character!.inventory.slice(-2);
+    useDelveStore.setState({ lastLoot: { gold: 38, xp: 120, renown: 3, items } });
+    go('spoils');
+  },
+  death: () => {
+    enter('boss', 1);
+    useDelveStore.setState((s) => ({ delve: { ...s.delve!, phase: 'failed' } }));
+    useScreenStore.setState({ postmortem: { killerName: 'Karzok the Duergar', killerDefId: 'duergar-ilyich', attackName: 'War Pick', damageDealt: 14, damageType: 'piercing', crit: true, unspent: [] } });
+    go('delve');
+  },
+  rebirth: () => go('reincarnation'),
+  ending: () => go('ending'),
+  inara: () => go('hub', { speaker: 'imoen', context: 'rest', seed: 1 }),
+} satisfies Record<string, () => void>;
+
+export type ScreenName = keyof typeof SHOW;
+export const SCREENS = Object.keys(SHOW) as ScreenName[];
+
+export function show(name: ScreenName) {
+  SHOW[name]();
+}

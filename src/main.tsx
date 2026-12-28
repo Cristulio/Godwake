@@ -10,9 +10,11 @@ import '@fontsource/alegreya/700.css'
 import './index.css'
 import App from './App.tsx'
 import { initAudio } from './stores/audioStore'
+import { watchPixelRatio } from './components/ui/pixels'
 import { ErrorBoundary } from './components/system/ErrorBoundary'
 
 initAudio();
+watchPixelRatio();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

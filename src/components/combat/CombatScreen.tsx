@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 import { useGameStore } from '../../stores/gameStore';
@@ -57,7 +57,8 @@ import { getTwist } from '../../engine/delve/twists';
 import { DiceRollOverlay } from './DiceRollOverlay';
 import { Battlefield } from './Battlefield';
 import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
-import { FIELD_HEIGHT, FIELD_WIDTH, FIELD_WIDTH_COMPACT } from './battlefieldLayout';
+import { wholePixel } from '../ui/pixels';
+import { FIELD_HEIGHT, compactStageSize, stageSize, type StageSize } from './battlefieldLayout';
 import { TurnOrderTracker } from './TurnOrderTracker';
 import {
   playMusic,
@@ -91,8 +92,6 @@ interface CombatScreenProps {
   chapter?: number;
 }
 
-/** Height kept for the controls under the stage on a desktop window. */
-const DECK_HEIGHT = 236;
 /** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */
 const ENEMY_LEAD_MS = 250;
 const ENEMY_READ_MS = 1150;
@@ -100,14 +99,15 @@ const CROWD_PACE = 1.3;
 const HURRY = 3;
 const DESKTOP = '(min-width: 1024px)';
 
-/** The stage grows with the window in quarter steps, so art pixels stay even. */
-function stageSize(width: number): { field: number; scale: number } {
-  if (typeof window === 'undefined' || !window.matchMedia?.(DESKTOP).matches) {
-    const field = width > 0 && width < 640 ? FIELD_WIDTH_COMPACT : FIELD_WIDTH;
-    return { field, scale: width > 0 ? width / field : 1 };
-  }
-  const fit = Math.min(width / FIELD_WIDTH, (window.innerHeight - DECK_HEIGHT) / FIELD_HEIGHT);
-  return { field: FIELD_WIDTH, scale: Math.max(1, Math.floor(fit * 4) / 4) };
+function measureStage(width: number): StageSize {
+  return window.matchMedia?.(DESKTOP).matches ? stageSize(width, window.innerHeight, window.devicePixelRatio || 1) : compactStageSize(width);
+}
+
+/** On the board, lengths are enlarged by the stage, so whole pixels need their own sizes. */
+function boardPixels(scale: number): CSSProperties {
+  const ratio = (window.devicePixelRatio || 1) * scale;
+  const size = (n: number) => `${wholePixel(n, ratio)}px`;
+  return { '--dp': `${1 / ratio}px`, '--px1': size(1), '--px2': size(2), '--px3': size(3), '--px4': size(4) } as CSSProperties;
 }
 
 export function CombatScreen({
@@ -212,12 +212,12 @@ export function CombatScreen({
   }, [coachActive]);
 
   const frameRef = useRef<HTMLDivElement>(null);
-  const [{ field, scale: bfScale }, setStage] = useState(() => stageSize(0));
+  const [{ field, scale: bfScale, crop }, setStage] = useState(() => measureStage(0));
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
     const el = frameRef.current;
     if (!el) return;
-    const measure = () => setStage(stageSize(el.clientWidth));
+    const measure = () => setStage(measureStage(el.clientWidth));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -827,13 +827,13 @@ export function CombatScreen({
           style={{ backgroundColor: screenFlash === 'player-crit' ? 'rgba(244, 167, 66, 0.5)' : 'rgba(200, 51, 46, 0.6)' }}
         />
       )}
-      <div ref={frameRef} className="w-full flex justify-center">
+      <div ref={frameRef} className="stage-frame">
         <div
           onClick={hurryEnemies}
           className={`combat-stage ${shake === 'hard' ? 'animate-shake' : shake === 'soft' ? 'animate-shake-soft' : ''}`}
-          style={{ width: field * bfScale, height: FIELD_HEIGHT * bfScale, ['--bf-scale' as string]: bfScale }}
+          style={{ width: field * bfScale, height: (FIELD_HEIGHT - crop) * bfScale, ['--bf-scale' as string]: bfScale, ['--stage-w' as string]: `${field * bfScale}px`, ['--crop' as string]: `${crop}px` }}
         >
-          <div style={{ width: field, height: FIELD_HEIGHT, transform: `scale(${bfScale})`, transformOrigin: 'top left' }}>
+          <div style={{ ...boardPixels(bfScale), width: field, height: FIELD_HEIGHT, marginTop: -crop * bfScale, transform: `scale(${bfScale})`, transformOrigin: 'top left' }}>
             <Battlefield
               character={shown.character}
               state={shown.state}

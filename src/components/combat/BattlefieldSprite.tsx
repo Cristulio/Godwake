@@ -516,7 +516,7 @@ function BattlefieldSpriteImpl(props: BattlefieldSpriteProps) {
       </span>
 
       {!dead && (
-        <span className="cast-overhead" style={{ bottom: Math.min(height + lift, 262) + 4 }}>
+        <span className="cast-overhead" style={{ bottom: `min(${height + lift + 4}px, 266px - var(--crop, 0px))` }}>
           {props.kind === 'monster' && props.instance.offBalance && (
             <Tip className="cast-open" content={t('combat.offBalance.tip')}>
               {t('combat.offBalance.chip')} ×{OFF_BALANCE_MULT}

@@ -38,3 +38,7 @@ coverage/
 
 # Python bytecode from tools/art
 __pycache__/
+
+# Pictures taken by tools/checks
+.screens/
+.approved-screens/

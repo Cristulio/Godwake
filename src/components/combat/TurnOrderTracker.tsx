@@ -29,9 +29,9 @@ export function TurnOrderTracker({ state, character }: TurnOrderTrackerProps) {
             className={`turn-face ${active ? 'turn-face-active' : ''} ${isPlayer ? 'turn-face-hero' : ''}`}
           >
             {isPlayer ? (
-              <PlayerPortrait classId={character.classId} face className="w-full h-full" />
+              <PlayerPortrait classId={character.classId} face={34} />
             ) : (
-              <MonsterPortrait defId={c.instance.defId} face className="w-full h-full" />
+              <MonsterPortrait defId={c.instance.defId} face={34} />
             )}
           </li>
         );

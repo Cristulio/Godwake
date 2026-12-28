@@ -40,6 +40,8 @@ interface SettingsState {
   autoEndTurnDelayMs: number;
   /** When true, the player's combat turns are played automatically by the shared action policy. */
   autoBattle: boolean;
+  /** Old-television stripes over the picture. */
+  stripes: boolean;
   /** Display language for the whole game. */
   locale: Locale;
   /** True once the player has cleared the first-run welcome (language + alpha notice). */
@@ -48,6 +50,7 @@ interface SettingsState {
   setSpeed: (s: 1 | 2 | 4) => void;
   setAutoEndTurnDelay: (ms: number) => void;
   setAutoBattle: (on: boolean) => void;
+  setStripes: (on: boolean) => void;
   setLocale: (l: Locale) => void;
   markFirstRunSeen: () => void;
 }
@@ -62,12 +65,14 @@ export const useSettingsStore = create<SettingsState>()(
       speedMultiplier: 1,
       autoEndTurnDelayMs: AUTO_END_MS,
       autoBattle: false,
+      stripes: false,
       locale: detectInitialLocale(),
       firstRunSeen: false,
       setSpeed: (s) => set({ speedMultiplier: s }),
       setAutoEndTurnDelay: (ms) =>
         set({ autoEndTurnDelayMs: Math.max(200, Math.min(3000, Math.round(ms))) }),
       setAutoBattle: (on) => set({ autoBattle: on }),
+      setStripes: (on) => set({ stripes: on }),
       setLocale: (l) => set({ locale: l }),
       markFirstRunSeen: () => set({ firstRunSeen: true }),
     }),

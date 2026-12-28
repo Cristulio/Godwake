@@ -19,7 +19,7 @@ export function FavourPicker({ favours, onPick, onCancel }: FavourPickerProps) {
         const name = bondName(who);
         return (
           <button key={i} type="button" className="card card-pick" onClick={() => onPick(who)}>
-            <CastSprite id={bond.figure} label={name} face className="favour-face" />
+            <CastSprite id={bond.figure} label={name} face={64} />
             <span className="flex flex-col gap-0.5 min-w-0">
               <span className="card-title">{name}</span>
               <span className="card-text">{t(`delve.bonds.does.${bond.friend!.does}`)}</span>

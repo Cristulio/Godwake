@@ -8,7 +8,7 @@ interface PlayerPortraitProps {
   classId: ClassId;
   pose?: CastPose;
   still?: boolean;
-  face?: boolean;
+  face?: number;
   className?: string;
 }
 

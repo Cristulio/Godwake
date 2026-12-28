@@ -78,7 +78,7 @@ function AudioSection() {
 
 function GameplaySection() {
   const { t } = useT();
-  const { speedMultiplier, setSpeed, autoEndTurnDelayMs, setAutoEndTurnDelay } = useSettingsStore();
+  const { speedMultiplier, setSpeed, autoEndTurnDelayMs, setAutoEndTurnDelay, stripes, setStripes } = useSettingsStore();
   const ceiling = maxUnlockedSpeed(useGameStore((s) => s.unlockedUpgrades) ?? {});
   return (
     <div className="flex flex-col gap-3">
@@ -113,6 +113,14 @@ function GameplaySection() {
           />
           <output>{t('ui.settings.seconds', { n: (autoEndTurnDelayMs / 1000).toFixed(1) })}</output>
         </label>
+      </div>
+      <div className="set-row">
+        <span>{t('ui.settings.stripes')}</span>
+        {[false, true].map((on) => (
+          <Button key={String(on)} className="set-choice" variant={stripes === on ? 'primary' : 'secondary'} aria-pressed={stripes === on} onClick={() => setStripes(on)}>
+            {t(on ? 'ui.settings.on' : 'ui.settings.off')}
+          </Button>
+        ))}
       </div>
     </div>
   );

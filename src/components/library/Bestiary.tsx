@@ -37,7 +37,7 @@ export function Bestiary({ homes, onOpen }: { homes: Map<string, MonsterHome>; o
                 if (!known.has(m.id)) {
                   return (
                     <div key={m.id} className="beast beast-unknown" aria-label={t('screens.codex.unknownAria')}>
-                      <CastSprite id={m.id} label="" still className="beast-sprite" />
+                      <CastSprite id={m.id} label="" fit={[120, 100]} className="beast-sprite" />
                       <span className="beast-name">?</span>
                     </div>
                   );
@@ -45,7 +45,7 @@ export function Bestiary({ homes, onOpen }: { homes: Map<string, MonsterHome>; o
                 const unbeaten = (killedBy[m.id] ?? 0) > 0 && !defeats[m.id];
                 return (
                   <button key={m.id} type="button" className={`beast ${unbeaten ? 'beast-unbeaten' : ''}`} onClick={() => onOpen(m.id)} title={unbeaten ? t('screens.codex.unbeatenTitle') : undefined}>
-                    <CastSprite id={m.id} label="" still className="beast-sprite" />
+                    <CastSprite id={m.id} label="" fit={[120, 100]} className="beast-sprite" />
                     <span className="beast-name">{name}</span>
                   </button>
                 );

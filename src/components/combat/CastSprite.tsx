@@ -7,8 +7,12 @@ interface CastSpriteProps {
   pose?: CastPose;
   /** Stand still instead of breathing (portraits, disabled cards). */
   still?: boolean;
-  /** Show only the head and shoulders. */
-  face?: boolean;
+  /** Show only the head, in a square this wide. */
+  face?: number;
+  /** Fill a box this wide and tall as well as whole pixels allow. Whoever doesn't fit keeps the upper half. */
+  fit?: [number, number];
+  /** Pixel size inside the box, in place of the one that fits. */
+  zoom?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -20,18 +24,43 @@ function phase(id: string): number {
   return n / 1000;
 }
 
-export function CastSprite({ id, label, pose = 'idle', still, face, className = '', style }: CastSpriteProps) {
+/** A creature cropped to a box, at the whole pixel size that suits it best. */
+function CastCrop({ id, label, face, fit, zoom, className }: { id: string; label: string; face?: number; fit?: [number, number]; zoom?: number; className: string }) {
   const f = castFrame(id);
-  const [fx, fy, r] = f.face;
-  const viewBox = face ? `${fx - r} ${fy - r} ${r * 2} ${r * 2}` : `0 0 ${f.w} ${f.h}`;
-  const breathing = pose === 'idle' && !still && !face;
+  const [x, y, r] = f.face;
+  const [width, height] = fit ?? [face!, face!];
+  const best = zoom ?? (fit ? Math.floor(Math.min(width / f.w, height / f.h)) : Math.round(width / (r * 2)));
+  const size = Math.min(4, Math.max(1, best));
+  const px = (n: number) => `calc(${n} * var(--px${size}))`;
+  const top = !fit ? `50% - ${px(y)}` : f.h * size <= height ? `100% - ${px(f.h)}` : px(Math.min(0, r + 3 - y));
+  return (
+    <span role="img" aria-label={label} className={`cast-crop ${className}`} style={{ width, height }}>
+      <i
+        data-w={f.w}
+        style={{
+          left: `round(50% - ${px(fit && f.w * size <= width ? f.w / 2 : x)}, var(--dp))`,
+          top: `round(${top}, var(--dp))`,
+          width: px(f.w),
+          height: px(f.h),
+          backgroundImage: `url(${castUrl(id)})`,
+          backgroundSize: `${px(f.w * 4)} ${px(f.h)}`,
+        }}
+      />
+    </span>
+  );
+}
+
+export function CastSprite({ id, label, pose = 'idle', still, face, fit, zoom, className = '', style }: CastSpriteProps) {
+  const f = castFrame(id);
+  if (face || fit) return <CastCrop id={id} label={label} face={face} fit={fit} zoom={zoom} className={className} />;
+  const breathing = pose === 'idle' && !still;
   return (
     <svg
       role="img"
       aria-label={label}
-      viewBox={viewBox}
-      width={face ? r * 2 : f.w}
-      height={face ? r * 2 : f.h}
+      viewBox={`0 0 ${f.w} ${f.h}`}
+      width={f.w}
+      height={f.h}
       preserveAspectRatio="xMidYMax meet"
       className={`cast-sprite ${className}`}
       style={style}
