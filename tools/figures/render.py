@@ -1,0 +1,172 @@
+"""Runs inside Blender 2.79: renders one figure piece by piece, every frame as color, surface direction and distance.
+
+blender -b -Y <models>/plate_armor.blend -P tools/figures/render.py -- <figure> <out folder> [piece,piece] [move,move]
+
+A frame is SIDE x SIDE art pixels, rendered SS times larger without smoothing; `pack.py` brings it down to pixels.
+Which pieces exist, and how each figure moves, is in figures.json.
+"""
+import bpy, bmesh, json, math, os, random, sys
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+HERE = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])).replace('\\', '/')
+ART = os.path.dirname(bpy.data.filepath).replace('\\', '/')
+args = sys.argv[sys.argv.index('--') + 1:]
+DATA = json.load(open(HERE + '/figures.json'))
+FIG = DATA['figures'][args[0]]
+OUT = os.path.abspath(args[1]).replace('\\', '/')
+PIECES = args[2].split(',') if len(args) > 2 and args[2] != '-' else list(FIG['pieces'])
+MOVES = args[3].split(',') if len(args) > 3 else list(FIG['moves'])
+SIDE, SS, SPAN, FAR = DATA['side'], DATA['ss'], DATA['span'], DATA['far']
+S = bpy.context.scene
+S.layers = [True] * 20
+SKIP = ('Camera', 'RenderPlat', 'Shadow', 'Sun', 'Lamp', 'MaleArm', 'FemaleArm', 'UCord', 'HumanFemale', 'Plane')
+
+arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
+for o in list(bpy.data.objects):
+    if o.type == 'MESH': bpy.data.objects.remove(o, True)
+    elif o.type == 'LAMP': o.hide_render = True
+
+
+def camera(yaw, pitch):
+    r = S.render
+    r.engine = 'BLENDER_RENDER'; r.alpha_mode = 'TRANSPARENT'; r.resolution_x = r.resolution_y = SIDE * SS; r.resolution_percentage = 100
+    r.use_antialiasing = False; r.use_compositing = True; r.use_sequencer = False; r.threads_mode = 'FIXED'; r.threads = 3
+    c = S.camera; c.parent = None; c.data.type = 'ORTHO'; c.data.ortho_scale = SPAN; c.data.clip_end = 60
+    y, p = math.radians(yaw), math.radians(pitch); d = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
+    c.location = Vector(DATA['target']) + d * 12; c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    turn = c.rotation_euler.to_matrix()
+    # Soft, mostly from above and in front: the game's own torches do the rest.
+    for way, energy, shadow in (((-.25, .85, .6), .85, True), ((.2, .1, 1), .5, False), ((.8, -.1, .3), .12, False)):
+        data = bpy.data.lamps.new('soft', 'SUN'); data.energy = energy; data.shadow_method = 'RAY_SHADOW' if shadow else 'NOSHADOW'; data.shadow_soft_size = .08
+        o = bpy.data.objects.new('soft', data); S.objects.link(o); o.layers = [True] * 20; o.rotation_euler = (-(turn * Vector(way))).to_track_quat('-Z', 'Y').to_euler()
+
+
+def outputs():
+    """Color, direction and distance of every frame go to three pictures."""
+    layer = S.render.layers[0]; layer.use_pass_z = layer.use_pass_normal = layer.use_pass_combined = True
+    S.use_nodes = True; t = S.node_tree; t.nodes.clear(); src = t.nodes.new('CompositorNodeRLayers')
+    out = t.nodes.new('CompositorNodeOutputFile'); out.base_path = OUT; out.file_slots.clear()
+    for name in ('color', 'way', 'far'): out.file_slots.new(name)
+    for slot in out.file_slots: slot.use_node_format = False; slot.format.file_format = 'PNG'; slot.format.color_mode = 'RGBA'; slot.format.color_depth = '8'
+    out.file_slots[1].format.color_mode = 'RGB'; out.file_slots[1].format.color_depth = '16'; out.file_slots[2].format.color_mode = 'BW'; out.file_slots[2].format.color_depth = '16'
+    t.links.new(src.outputs['Image'], out.inputs[0])
+    half = t.nodes.new('CompositorNodeMixRGB'); half.blend_type = 'MULTIPLY'; half.inputs[0].default_value = 1; half.inputs[2].default_value = (.5, .5, .5, 1)
+    up = t.nodes.new('CompositorNodeMixRGB'); up.blend_type = 'ADD'; up.inputs[0].default_value = 1; up.inputs[2].default_value = (.5, .5, .5, 1)
+    t.links.new(src.outputs['Normal'], half.inputs[1]); t.links.new(half.outputs[0], up.inputs[1]); t.links.new(up.outputs[0], out.inputs[1])
+    near = t.nodes.new('CompositorNodeMapRange'); near.use_clamp = True
+    for i, v in enumerate((12 - FAR, 12 + FAR, 0, 1)): near.inputs[1 + i].default_value = v
+    t.links.new(src.outputs['Z' if 'Z' in src.outputs else 'Depth'], near.inputs[0]); t.links.new(near.outputs[0], out.inputs[2])
+    # Data, not a picture: no curve may bend these numbers.
+    S.view_settings.view_transform = 'Default'
+    return out
+
+
+def bring(spec):
+    """Load one model from its file, dress the skeleton with it, and return what came in."""
+    f, alt = spec['file'], spec.get('alt'); got = []
+    with bpy.data.libraries.load(ART + '/' + f + '.blend') as (s, t):
+        t.objects = [n for n in s.objects if not n.startswith(SKIP) and (('_alt' not in n) if alt is None else n.endswith('_alt%d' % alt) or '_alt' not in n) and (not spec.get('only') or n in spec['only'])]
+    for o in t.objects:
+        if o.type != 'MESH' or (spec.get('bone') and o.name.startswith('HumanMale')): continue
+        if f.startswith('cloth') and o.name.startswith('MaleHead'): continue
+        S.objects.link(o); o.layers = [True] * 20; o.hide_render = False
+        gone = [i for i, m in enumerate(o.material_slots) if m.material and m.material.name.startswith('Invis')]
+        if gone or all(m.material is None for m in o.material_slots):
+            b = bmesh.new(); b.from_mesh(o.data); faces = [q for q in b.faces if q.material_index in gone]
+            if faces: bmesh.ops.delete(b, geom=faces, context=5)
+            b.to_mesh(o.data); b.free()
+        for m in o.modifiers:
+            if m.type == 'ARMATURE': m.object = arm
+        if spec.get('bone'):
+            inv = o.matrix_parent_inverse.copy(); o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = spec['bone']; o.matrix_parent_inverse = inv; o.scale *= spec.get('scale', 1)
+            if spec.get('turn'): o.rotation_mode = 'XYZ'; o.rotation_euler = (o.rotation_euler.to_matrix() * Euler([math.radians(r) for r in spec['turn']]).to_matrix()).to_euler()
+        for m in o.material_slots:
+            for key, col in spec.get('tint', {}).items():
+                if m.material and m.material.name.split('.')[0].lower() == key.lower(): m.material.diffuse_color = col
+        got.append(o)
+    return got
+
+
+POSES = {}
+for f in range(1, 33):
+    S.frame_set(f); POSES[f] = {b.name: b.matrix_basis.decompose() for b in arm.pose.bones}
+arm.animation_data.action = None
+EASE = {'io': lambda t: t * t * (3 - 2 * t), 'in': lambda t: t * t, 'out': lambda t: 1 - (1 - t) ** 2.4, 'lin': lambda t: t}
+
+
+def between(a, b, t):
+    out = {}
+    for n in POSES[a]:
+        (la, qa, sa), (lb, qb, _) = POSES[a][n], POSES[b][n]
+        if qa.dot(qb) < 0: qb = -qb
+        out[n] = (la.lerp(lb, t), qa.slerp(qb, min(1, max(0, t))), sa)
+    return out
+
+
+def part(bone): return 'legs' if bone.startswith(('Hip', 'Thigh', 'Shin', 'Foot', 'Toes')) else 'right' if bone.endswith('Right') else 'left' if bone.endswith('Left') else 'core'
+
+
+def breathe(ps, phase, amp):
+    a, b = math.sin(phase * 2 * math.pi), math.sin(phase * 2 * math.pi - .9)
+    sway = {'Back': (2.2 * a, 0, b), 'Head': (-2.6 * b, 0, 0), 'Upperarm': (2.6 * b, 0, 1.6 * a), 'Forearm': (3 * math.sin(phase * 2 * math.pi - 1.5), 0, 0)}
+    for bone in arm.pose.bones:
+        l, q, _ = ps[bone.name]; e = sway.get(bone.name.split('.')[0])
+        if e: q = q * Euler([math.radians(v * amp) for v in e]).to_quaternion()
+        bone.matrix_basis = Matrix.Translation(l) * q.to_matrix().to_4x4()
+    S.update()
+
+
+def at(bone, tail=False): b = arm.pose.bones[bone]; return arm.matrix_world * (b.tail if tail else b.head)
+
+
+def pose(move, k):
+    """Put the skeleton where frame k of a move wants it. Returns how far the figure has traveled, in its own lengths."""
+    m = FIG['moves'][move]; go = 0
+    if m.get('stand'):
+        phase = k / float(m['frames']); u = .5 - .5 * math.cos(2 * math.pi * phase)
+        sets = {p: between(v[0], v[1], v[2] + (v[3] if len(v) > 3 else 0) * u) for p, v in m['stand'].items()}
+        breathe({b.name: sets.get(part(b.name), sets['core'])[b.name] for b in arm.pose.bones}, phase, m.get('amp', 1.4))
+    else:
+        for (t0, a, g0, _), (t1, b, g1, ease) in zip(m['keys'], m['keys'][1:]):
+            if k <= t1:
+                u = EASE[ease](max(0, (k - t0) / float(t1 - t0))); ps = between(a, b, u); go = g0 + (g1 - g0) * u
+                for p, v in m.get('hold', {}).items():
+                    fixed = between(*v); ps.update({n: fixed[n] for n in ps if part(n) == p})
+                breathe(ps, k / 14., .7); break
+    for n, e in FIG.get('bend', {}).items():
+        b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Euler([math.radians(x) for x in e]).to_matrix().to_4x4()
+    S.update()
+    if m.get('ground', True):
+        low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += .09 - low; S.update()
+    return go
+
+
+def seen(p):
+    from bpy_extras.object_utils import world_to_camera_view
+    q = world_to_camera_view(S, S.camera, p); return [round(q.x * SIDE, 2), round((1 - q.y) * SIDE, 2)]
+
+
+exec(open(HERE + '/cape.py').read())
+arm.scale = [a * b for a, b in zip(arm.scale, FIG.get('size', [1, 1, 1]))]
+camera(FIG['yaw'], DATA['pitch']); slots = outputs()
+parts = {}
+for p in PIECES:
+    spec = FIG['pieces'][p]
+    parts[p] = Cape(spec['cape']) if 'cape' in spec else [o for one in spec['models'] for o in bring(one)]
+info = {}
+for move in MOVES:
+    m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') else m['frames'] + 1; info[move] = []
+    for cape in (c for c in parts.values() if isinstance(c, Cape)):
+        for k in range(42): pose(FIG['rest'], k % 14); cape.fall(0, k / 14.)
+    for k in range(frames):
+        go = pose(move, k)
+        for cape in (c for c in parts.values() if isinstance(c, Cape)): cape.fall(go, k / 14.)
+        info[move].append({'go': round(go, 3), 'head': seen(at('Head')), 'hand': seen(at('Hand.Right')), 'off': seen(at('Hand.Left')), 'chest': seen(at('Back', True))})
+        for p in PIECES:
+            for q, objs in parts.items():
+                for o in (objs.objects if isinstance(objs, Cape) else objs): o.hide_render = q != p
+            for i, name in enumerate(('color', 'way', 'far')): slots.file_slots[i].path = '%s/%s_%s_%02d_%s_' % (args[0], p, move, k, name)
+            S.frame_current = 0
+            bpy.ops.render.render()
+json.dump(info, open('%s/%s/%s.json' % (OUT, args[0], 'moves' if len(args) < 4 else 'moves_' + '_'.join(MOVES)), 'w'))
+print('FIGURE DONE', args[0], PIECES, MOVES)
