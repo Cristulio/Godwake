@@ -64,6 +64,7 @@ import {
 } from '../types';
 import { appendLog } from '../log';
 import { applyDamage, evaluateCombatEnd, nextLogId, silentGuard } from './damage';
+import { secondBreath, strikeBack } from '../namedGear';
 import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
 import {
   t,
@@ -315,10 +316,11 @@ function loseBalance(state: CombatState, attackerId: string): CombatState {
  * (default 1 — identical to before); HP-threshold phases are evaluated up front;
  * a telegraphed action charges this turn and resolves on the next.
  */
-export function monsterAttack(
-  ctx: AttackContext,
-  attackerId: string,
-): CombatActionResult {
+export function monsterAttack(ctx: AttackContext, attackerId: string): CombatActionResult {
+  return secondBreath(ctx.character, takeMonsterTurn(ctx, attackerId));
+}
+
+function takeMonsterTurn(ctx: AttackContext, attackerId: string): CombatActionResult {
   const { roller, character, state } = ctx;
   const attacker = findCombatant(state, attackerId);
   if (!attacker || attacker.kind !== 'monster') return combatResult(state, character);
@@ -471,6 +473,7 @@ export function monsterAttack(
         character: chargedResolved.character,
       };
       if (result.character.guarding && charged.kind !== 'summon' && charged.kind !== 'sustain') {
+        result = strikeBack(result, attackerId);
         result = { ...result, state: loseBalance(result.state, attackerId) };
       }
       lastResolvedAction = charged;

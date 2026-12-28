@@ -1,4 +1,4 @@
-import { IN_WINDOW, setFullScreen } from './desktop';
+import { IN_WINDOW, keepKey, setFullScreen } from './desktop';
 import { useSettingsStore } from './stores/settingsStore';
 
 /** Where typing and copying still make sense. */
@@ -23,6 +23,7 @@ export function behaveLikeAGame(): void {
     if (e.button === 1) e.preventDefault();
   });
   if (!IN_WINDOW) return;
+  keepKey();
 
   window.addEventListener('wheel', (e) => e.ctrlKey && e.preventDefault(), { passive: false });
   window.addEventListener('keydown', (e) => {
@@ -33,7 +34,7 @@ export function behaveLikeAGame(): void {
     } else if (isBrowserKey(e)) e.preventDefault();
   });
   // The tests ask for a plain window, to keep out of the way.
-  if (location.search === '?windowed') return;
+  if (new URLSearchParams(location.search).has('windowed')) return;
   void setFullScreen(useSettingsStore.getState().fullScreen);
   useSettingsStore.subscribe((now, before) => {
     if (now.fullScreen !== before.fullScreen) void setFullScreen(now.fullScreen);

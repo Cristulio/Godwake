@@ -7,6 +7,7 @@ import { useGameStore, hasAnySave, hasAutosave, getSlotMetadata } from '../../st
 import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { IN_WINDOW, quitGame } from '../../desktop';
+import { openTrial } from '../../trial';
 import { saveLine } from './saveLine';
 
 export function TitleScreen() {
@@ -61,6 +62,11 @@ export function TitleScreen() {
             {t('ui.title.newGame')}
           </Button>
           {IN_WINDOW && (
+            <Button size="lg" onClick={openTrial}>
+              {t('fight.trial.open')}
+            </Button>
+          )}
+          {IN_WINDOW && (
             <Button size="lg" onClick={quitGame}>
               {t('ui.title.exit')}
             </Button>
@@ -68,7 +74,10 @@ export function TitleScreen() {
         </nav>
       </div>
       {/* CC-BY-4.0 requires this credit for SRD 5.1 mechanics on every distributed build. */}
-      <p className="title-credit">{t('ui.title.srdAttribution')}</p>
+      <p className="title-credit">
+        {t('ui.title.srdAttribution')}
+        {IN_WINDOW && <><br />{t('fight.trial.credit')}</>}
+      </p>
       <p className="title-version">{import.meta.env.VITE_APP_VERSION}</p>
 
       {confirming && (

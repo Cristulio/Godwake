@@ -9,14 +9,14 @@ import { localizedDamageType } from '../inventory/itemDisplay';
 import { useT } from '../../i18n/useT';
 import { SlotPips } from './SlotPips';
 
-const SCOPE: Record<Spell['target'], string> = {
+export const SCOPE: Record<Spell['target'], string> = {
   area: 'ui.combat.hitsAll',
   single: 'ui.combat.hitsOne',
   self: 'ui.combat.selfOnly',
 };
 
 /** Spells that deal no damage say what they do with their picture. */
-const SPELL_ICON: Record<string, string> = {
+export const SPELL_ICON: Record<string, string> = {
   shield: 'shield',
   'mage-armor': 'ward',
   'magic-missile': 'magic-missile',

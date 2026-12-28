@@ -1,0 +1,70 @@
+{
+  "miss": "Falla",
+  "resisted": "Resiste",
+  "strike": "Atacar a {name}",
+  "log": "Registro",
+  "back": "Volver",
+  "free": "Gratis",
+  "fast": "Adicional",
+  "plan": {
+    "hits": "Pega por {dmg}",
+    "many": "Pega {n} veces por {dmg}",
+    "charged": "Golpe brutal: {dmg}",
+    "attack": "Ataca",
+    "multiattack": "Ataca",
+    "drain": "Roba vida",
+    "paralyze": "Paraliza",
+    "debuff": "Debilita",
+    "summon": "Pide ayuda",
+    "sustain-heal": "Se cura",
+    "ward": "Se protege",
+    "windup": "Toma impulso",
+    "poisoned": "Envenena",
+    "blinded": "Ciega",
+    "frightened": "Asusta",
+    "restrained": "Te sujeta",
+    "weakened": "Debilita",
+    "paralyzed": "Paraliza"
+  },
+  "gear": {
+    "title": "Llévate una",
+    "line": "A los muertos ya no les hace falta.",
+    "leave": "Déjalas y toma {n} de oro",
+    "damage": "Daño",
+    "armor": "Armadura",
+    "replaces": "{slot}, reemplaza a {old}",
+    "twoHanded": "A dos manos, reemplaza espada y escudo",
+    "shield": "Escudo",
+    "body": "Cuerpo",
+    "headsman": {
+      "name": "Verdugo",
+      "power": "Si matas a un enemigo, el daño que sobra golpea al siguiente."
+    },
+    "tollgate": {
+      "name": "Portazgo",
+      "power": "Si te cubres de un golpe brutal, contraatacas al instante con todo el daño."
+    },
+    "widows-plate": {
+      "name": "Coraza de la viuda",
+      "power": "La primera vez que bajas de la mitad de la vida en una pelea, ganas un turno extra."
+    }
+  },
+  "trial": {
+    "open": "Prueba la pelea nueva",
+    "first": "Las Celdas",
+    "firstLine": "Algo se está comiendo a los prisioneros. Te oyó entrar.",
+    "second": "El salón de Karzok",
+    "secondLine": "Karzok manda en estas celdas. Solo hay una escalera hacia arriba y él está delante.",
+    "who": "¿Quién entra?",
+    "whoLine": "Dos peleas con el estilo nuevo. Tu partida guardada no se toca.",
+    "fighter": "Espada, escudo y paciencia. Después de la primera pelea eliges una pieza nueva.",
+    "ranger": "Un arco largo y una marca para el primero que caiga.",
+    "wizard": "Fuego para todos, dardos que nunca fallan y una túnica fina.",
+    "won": "Karzok cae",
+    "lost": "Te quedas en las celdas",
+    "ask": "¿Es este el juego que quieres? Cuéntame qué te gustó y qué no.",
+    "again": "Entrar otra vez",
+    "leave": "Volver al juego",
+    "credit": "Figuras hechas con el arte de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0."
+  }
+}

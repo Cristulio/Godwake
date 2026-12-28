@@ -51,3 +51,6 @@ release/
 neutralino.build.json
 neutralinojs.log
 .tmp/
+
+# Raw renders, before they become pixels
+.figures/

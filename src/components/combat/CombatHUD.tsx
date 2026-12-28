@@ -127,7 +127,7 @@ function HpBar({
   );
 }
 
-const CONDITION_ICON: Partial<Record<ConditionName, string>> = {
+export const CONDITION_ICON: Partial<Record<ConditionName, string>> = {
   paralyzed: 'paralyze',
   blinded: 'blind',
   poisoned: 'poison',

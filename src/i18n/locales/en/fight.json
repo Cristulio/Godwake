@@ -1,0 +1,70 @@
+{
+  "miss": "Miss",
+  "resisted": "Resisted",
+  "strike": "Attack {name}",
+  "log": "Log",
+  "back": "Back",
+  "free": "Free",
+  "fast": "Bonus",
+  "plan": {
+    "hits": "Hits for {dmg}",
+    "many": "Hits {n} times for {dmg}",
+    "charged": "Heavy blow: {dmg}",
+    "attack": "Attacks",
+    "multiattack": "Attacks",
+    "drain": "Drains life",
+    "paralyze": "Paralyzes",
+    "debuff": "Weakens",
+    "summon": "Calls for help",
+    "sustain-heal": "Heals",
+    "ward": "Protects itself",
+    "windup": "Winding up",
+    "poisoned": "Poisons",
+    "blinded": "Blinds",
+    "frightened": "Frightens",
+    "restrained": "Holds you",
+    "weakened": "Weakens",
+    "paralyzed": "Paralyzes"
+  },
+  "gear": {
+    "title": "Take one",
+    "line": "The dead won't need any of it.",
+    "leave": "Leave them, take {n} gold",
+    "damage": "Damage",
+    "armor": "Armor",
+    "replaces": "{slot}, replaces {old}",
+    "twoHanded": "Two-handed, replaces sword and shield",
+    "shield": "Shield",
+    "body": "Body",
+    "headsman": {
+      "name": "Headsman",
+      "power": "Kill an enemy and the damage left over hits the next one."
+    },
+    "tollgate": {
+      "name": "Tollgate",
+      "power": "Guard against a charged blow and you strike back at once for full damage."
+    },
+    "widows-plate": {
+      "name": "Widow's Plate",
+      "power": "The first time you fall below half health in a fight, you get an extra turn."
+    }
+  },
+  "trial": {
+    "open": "Try the new fight",
+    "first": "The Cells",
+    "firstLine": "Something is eating the prisoners. It heard you come in.",
+    "second": "Karzok's Hall",
+    "secondLine": "Karzok runs these cells. There's one stair up, and he's standing in front of it.",
+    "who": "Who goes in?",
+    "whoLine": "Two fights in the new style. Your saved game isn't touched.",
+    "fighter": "Sword, shield and patience. After the first fight you choose a new piece of gear.",
+    "ranger": "A longbow, and a mark on whoever goes first.",
+    "wizard": "Fire for everyone, darts that never miss, and thin robes.",
+    "won": "Karzok falls",
+    "lost": "The cells keep you",
+    "ask": "Is this the game you want? Tell me what you liked and what you didn't.",
+    "again": "Go in again",
+    "leave": "Back to the game",
+    "credit": "Figures made from the art of Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0."
+  }
+}

@@ -1,0 +1,68 @@
+# Part of render.py: an animal from a .glb file. Blender 2.79 can't read those, so this does it with numpy.
+import struct
+import numpy as np
+
+
+class Beast:
+    TYPE = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
+    WIDE = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+
+    def __init__(self, spec):
+        raw = open(ART + '/../' + spec['glb'], 'rb').read(); size = struct.unpack('<I', raw[12:16])[0]
+        self.j = json.loads(raw[20:20 + size].decode()); self.bin = raw[28 + size:]; self.spec = spec; j = self.j
+        self.clips = {a['name'].split('|')[-1]: [(c['target']['node'], c['target']['path'], self.read(a['samplers'][c['sampler']]['input'])[:, 0], self.read(a['samplers'][c['sampler']]['output'])) for c in a['channels'] if 'node' in c['target']] for a in j['animations']}
+        self.up = {kid: i for i, n in enumerate(j['nodes']) for kid in n.get('children', [])}
+        skin = j['skins'][0]; self.joints = skin['joints']; self.bind = self.read(skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)
+        self.parts, self.objects = [], []
+        for n, p in enumerate(j['meshes'][0]['primitives']):
+            a = {k: self.read(v) for k, v in p['attributes'].items()}; tri = self.read(p['indices']).reshape(-1, 3).astype(int)
+            seen_at, first, back = {}, [], []
+            for i, key in enumerate(map(tuple, np.round(a['POSITION'], 7))):
+                if key not in seen_at: seen_at[key] = len(first); first.append(i)
+                back.append(seen_at[key])
+            first, back = np.array(first), np.array(back)
+            self.parts.append((a['POSITION'][first], a['JOINTS_0'][first].astype(int), a['WEIGHTS_0'][first])); faces = [f for f in back[tri].tolist() if len(set(f)) == 3]
+            me = bpy.data.meshes.new('beast'); me.from_pydata([(0, 0, 0)] * len(first), [], faces); me.update()
+            o = bpy.data.objects.new('beast', me); S.objects.link(o); o.layers = [True] * 20
+            for q in me.polygons: q.use_smooth = True
+            me.materials.append(self.coat(spec['coats'][n])); o.modifiers.new('s', 'SUBSURF').render_levels = 1
+            if spec['coats'][n].get('shag'):
+                t = bpy.data.textures.new('shag', 'CLOUDS'); t.noise_scale = .07; t.noise_depth = 2; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = spec['coats'][n]['shag']; d.mid_level = .5
+            self.objects.append(o)
+
+    def coat(self, c):
+        m = bpy.data.materials.new('coat'); m.diffuse_color = c['color']; m.specular_intensity = c.get('shine', .04); m.diffuse_intensity = 1; m.emit = c.get('glow', 0)
+        for col, scale, much in c.get('patches', []):
+            t = bpy.data.textures.new('patch', 'CLOUDS'); t.noise_scale = scale; t.noise_depth = 2; t.contrast = 2.6; s = m.texture_slots.add(); s.texture = t; s.texture_coords = 'ORCO'; s.color = col; s.diffuse_color_factor = much; s.use_rgb_to_intensity = True
+        return m
+
+    def read(self, i):
+        a = self.j['accessors'][i]; v = self.j['bufferViews'][a['bufferView']]; n = self.WIDE[a['type']]; kind = np.dtype(self.TYPE[a['componentType']]); start = v.get('byteOffset', 0) + a.get('byteOffset', 0); step = v.get('byteStride', n * kind.itemsize)
+        return np.ndarray((a['count'], n), kind, self.bin, start, (step, kind.itemsize)).astype(np.float64)
+
+    def world(self, clip, t):
+        local = [{'translation': np.array(n.get('translation', [0, 0, 0]), float), 'rotation': np.array(n.get('rotation', [0, 0, 0, 1]), float), 'scale': np.array(n.get('scale', [1, 1, 1]), float)} for n in self.j['nodes']]
+        for node, path, times, values in self.clips[clip]:
+            k = int(np.clip(np.searchsorted(times, t) - 1, 0, len(times) - 2)) if len(times) > 1 else 0
+            if len(times) == 1: local[node][path] = values[0]; continue
+            u = np.clip((t - times[k]) / (times[k + 1] - times[k]), 0, 1); a, b = values[k], values[k + 1]
+            if path == 'rotation' and a.dot(b) < 0: b = -b
+            v = a + (b - a) * u; local[node][path] = v / np.linalg.norm(v) if path == 'rotation' else v
+        done = {}
+        def full(i):
+            if i in done: return done[i]
+            p = local[i]; x, y, z, w = p['rotation']; m = np.eye(4)
+            m[:3, :3] = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) * p['scale']
+            m[:3, 3] = p['translation']; done[i] = full(self.up[i]).dot(m) if i in self.up else m; return done[i]
+        return full
+
+    def pose(self, move, k):
+        m = FIG['moves'][move]; clip = m['clip']; long = max(c[2][-1] for c in self.clips[clip]); a, b = m.get('part', [0, 1]); full = self.world(clip, long * (a + (b - a) * k / float(m['frames'])))
+        bones = np.array([full(j).dot(self.bind[i]) for i, j in enumerate(self.joints)]); size = self.spec['size']
+        for (pos, who, much), o in zip(self.parts, self.objects):
+            p = np.c_[pos, np.ones(len(pos))]; v = (np.einsum('vkij,vj->vki', bones[who], p) * much[..., None]).sum(1)[:, :3]
+            # The file has y up; Blender has z up. The figure looks along -y, like the others.
+            for vert, (x, y, z) in zip(o.data.vertices, v): vert.co = (x * size, -z * size, y * size)
+            o.data.update()
+        head = full(next(i for i, n in enumerate(self.j['nodes']) if n.get('name') == 'Head')).dot([0, 0, 0, 1]); self.head = Vector((head[0] * size, -head[2] * size, head[1] * size))
+        keys = m.get('go'); return 0 if not keys else float(np.interp(k, [q[0] for q in keys], [q[1] for q in keys]))

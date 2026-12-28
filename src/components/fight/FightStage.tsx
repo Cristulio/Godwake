@@ -1,0 +1,298 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { AttackEvent, CombatState, MonsterCombatant } from '../../types/combat';
+import type { Character } from '../../types/character';
+import { chapterScene } from '../../assets/scenes';
+import { CONDITION_ICON } from '../combat/CombatHUD';
+import type { Fight } from '../combat/useFight';
+import { DIE_SETTLE_MS } from '../combat/useStagedCombat';
+import { describeIntent, rangeText } from '../combat/intentText';
+import { screenRatio } from '../ui/pixels';
+import { Tip } from '../ui/Tip';
+import { Icon } from '../ui/Icon';
+import { useT } from '../../i18n/useT';
+import { Director } from './director';
+import { loadFigure } from './figures';
+import { foeOutfit, heroOutfit, type Outfit } from './wardrobe';
+import { Painter, type SheetOnCard } from './painter';
+import { loadRoom, roomPlan } from './rooms';
+import { placeCast, type Place } from './places';
+
+const HERO = 'player';
+/** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
+const GAIN: Record<string, number> = { fighter: 1.45, ranger: 1.7, wizard: 2.3, goblin: 1.9, skeleton: 1.25, karzok: 1.8, cur: 2.1 };
+const ROWS = 210;
+
+interface Size { width: number; height: number; cell: number }
+
+/** Whole screen pixels per art pixel, never more rows than the room has. */
+function measure(box: HTMLElement): Size {
+  const ratio = screenRatio();
+  const w = box.clientWidth * ratio, h = box.clientHeight * ratio;
+  const cell = Math.max(Math.round(3 * ratio), Math.ceil(h / ROWS));
+  return { width: Math.ceil(w / cell), height: Math.min(ROWS, Math.ceil(h / cell)), cell: cell / ratio };
+}
+
+interface Float { id: number; who: string; text: string; kind: 'hurt' | 'crit' | 'miss' | 'heal' }
+
+const foesOf = (state: CombatState) => state.combatants.filter((c): c is MonsterCombatant => c.kind === 'monster');
+const healthOf = (character: Character, state: CombatState) => new Map([[HERO, character.hp.current + character.hp.temp] as const, ...foesOf(state).map((c) => [c.id, c.instance.hp.current + c.instance.hp.temp] as const)]);
+
+/** The room, everyone in it, and what is written over them. */
+export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number }) {
+  const { t } = useT();
+  const { shown, state, rolling, speed, aim, aimedAt, foe, forecast, selectingTarget, handleTargetPicked, hurryEnemies } = fight;
+  const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const box = useRef<HTMLDivElement>(null);
+  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }> } | null>(null);
+  const [size, setSize] = useState<Size>({ width: 0, height: 0, cell: 3 });
+  const [ready, setReady] = useState(false);
+  /** Goes up when Windows takes the graphics card away, and everything is drawn anew. */
+  const [life, setLife] = useState(0);
+  const [floats, setFloats] = useState<Float[]>([]);
+  /** Health as the stage has told it so far: a wound shows when the blow arrives, not when the rules decide it. */
+  const [told, setTold] = useState(() => healthOf(shown.character, shown.state));
+  const pace = useRef(speed);
+  const frame = useRef(size);
+  useEffect(() => { pace.current = speed; }, [speed]);
+  useEffect(() => { frame.current = size; }, [size]);
+
+  const room = roomPlan(chapterScene(chapter, scene)) ? chapterScene(chapter, scene) : 'ch1-combat';
+  const plan = roomPlan(room)!;
+  const foes = foesOf(shown.state);
+  const places = placeCast(foes.map((c) => ({ id: c.id, name: c.instance.defId, dead: c.instance.hp.current <= 0 })), plan.width, size.width || 480);
+
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const again = () => setSize(measure(el));
+    again();
+    const watch = new ResizeObserver(again);
+    watch.observe(el);
+    window.addEventListener('resize', again);
+    return () => { watch.disconnect(); window.removeEventListener('resize', again); };
+  }, []);
+
+  useEffect(() => {
+    let raf = 0, last = performance.now(), gone = false;
+    const canvas = document.createElement('canvas');
+    canvas.addEventListener('webglcontextlost', () => !gone && setLife((n) => n + 1));
+    box.current!.prepend(canvas);
+    const painter = new Painter(canvas);
+    const director = new Director(plan, calm);
+    const here = { painter, director, sheets: new Map() };
+    stage.current = here;
+    const loop = (now: number) => {
+      const { width, height, cell } = frame.current;
+      if (width) {
+        painter.resize(width, height);
+        Object.assign(canvas.style, { width: `${width * cell}px`, height: `${height * cell}px` });
+        painter.draw(director.tick(now - last, pace.current, width, height));
+      }
+      last = now;
+      raf = requestAnimationFrame(loop);
+    };
+    void loadRoom(room).then((art) => {
+      if (gone) return;
+      painter.setRoom(art);
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    });
+    return () => { gone = true; cancelAnimationFrame(raf); painter.dispose(); canvas.remove(); stage.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room, life]);
+
+  // Who is here and what they wear.
+  const outfits: (readonly [string, Outfit, Place, boolean])[] = [
+    [HERO, heroOutfit(shown.character)!, places.hero, shown.character.hp.current <= 0] as const,
+    ...foes.map((c) => [c.id, foeOutfit(c.instance.defId)!, places.foes.get(c.id)!, c.instance.hp.current <= 0] as const),
+  ];
+  const cast = JSON.stringify(outfits.map(([id, o]) => [id, o]));
+  const spots = JSON.stringify(outfits.map(([id, , p]) => [id, p]));
+  useEffect(() => {
+    let gone = false;
+    void Promise.all(outfits.map(async ([id, outfit, place, dead]) => {
+      const here = stage.current;
+      const key = JSON.stringify(outfit);
+      if (!here || here.sheets.get(id)?.key === key) return;
+      const figure = await loadFigure(outfit);
+      if (gone || stage.current !== here) return;
+      const old = here.sheets.get(id), sheet = here.painter.sheet(figure.color, figure.way);
+      here.sheets.set(id, { key, sheet });
+      const weapon = outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure';
+      if (here.director.actors.has(id)) here.director.dress(id, figure, sheet, weapon);
+      else {
+        here.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, side: id === HERO ? 1 : -1, gain: GAIN[outfit.name] ?? 1.5, bones: outfit.name === 'skeleton' });
+        if (dead) here.director.lie(id);
+        else if (id === HERO) here.director.moveTo(id, place.x, place.ground, place.x - 150);
+      }
+      if (old) here.painter.forget(old.sheet);
+    })).then(() => !gone && setReady(true));
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cast, room, life]);
+  useEffect(() => {
+    for (const [id, , p] of outfits) stage.current?.director.moveTo(id, p.x, p.ground);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spots]);
+
+  const say = useCallback((who: string, text: string, kind: Float['kind'], after = 0) => {
+    const director = stage.current?.director;
+    const show = () => {
+      const id = Math.random();
+      setFloats((all) => [...all, { id, who, text, kind }]);
+      setTimeout(() => setFloats((all) => all.filter((f) => f.id !== id)), 1300);
+    };
+    if (after > 0 && director) director.wait(after, show);
+    else show();
+  }, []);
+
+  const partiesOf = useCallback((e: AttackEvent, all: MonsterCombatant[]) => {
+    const named = (name: string) => all.find((c) => c.instance.displayName === name)?.id;
+    return e.attackerKind === 'player' ? [HERO, named(e.targetName)] : [e.attackerId ?? named(e.attackerName), HERO];
+  }, []);
+
+  // The die is in the air: the attacker goes now, so the blow lands when it stops.
+  const flying = rolling ? state.lastAttack : undefined;
+  useEffect(() => {
+    if (!flying) return;
+    const [from, to] = partiesOf(flying, foesOf(state));
+    const charged = flying.attackerKind === 'monster' && foesOf(shown.state).find((c) => c.id === from)?.instance.intent?.kind === 'windup';
+    if (from && to) stage.current?.director.swing(from, to, DIE_SETTLE_MS, charged);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flying?.id]);
+
+  // The die has stopped: everything that changed since the last look happens on stage.
+  const before = useRef({ health: healthOf(shown.character, shown.state), attack: shown.state.lastAttack?.id, spell: shown.state.spellEffectCounter ?? 0 });
+  useEffect(() => {
+    const director = stage.current?.director;
+    const health = healthOf(shown.character, shown.state), was = before.current, all = foesOf(shown.state);
+    const attack = shown.state.lastAttack, spells = shown.state.spellEffectCounter ?? 0;
+    before.current = { health, attack: attack?.id, spell: spells };
+    if (!director) return;
+    const lost = (id: string) => (was.health.get(id) ?? health.get(id) ?? 0) - (health.get(id) ?? 0);
+    const done = new Set<string>();
+    const reveal = (id: string) => setTold((all) => new Map(all).set(id, health.get(id) ?? 0));
+
+    if (attack && attack.id !== was.attack) {
+      const batch = shown.state.attackEvents?.some((e) => e.id === attack.id) ? shown.state.attackEvents : [attack];
+      batch.filter((e) => e.id > (was.attack ?? 0)).forEach((e, i, blows) => {
+        const [from, to] = partiesOf(e, all);
+        if (!to) return;
+        done.add(to);
+        const landing = () => {
+          if (i === blows.length - 1) reveal(to);
+          const dead = i === blows.length - 1 && (health.get(to) ?? 0) <= 0;
+          director.land({ targetId: to, hit: e.hit || !!e.graze, crit: e.crit, dead, damage: e.damageDealt, type: e.damageType, guarded: to === HERO && shown.character.guarding });
+          if (e.damageDealt) say(to, `${e.damageDealt}`, e.crit ? 'crit' : 'hurt');
+          else say(to, t('fight.miss'), 'miss');
+        };
+        if (i === 0) return landing();
+        if (from) director.wait(i * 420 - 260, () => director.swing(from, to, 260));
+        director.wait(i * 420, landing);
+      });
+    }
+
+    let arrival = 0, element: string | undefined;
+    if (spells > was.spell) {
+      const one = shown.state.spellEffectEvent, many = shown.state.spellEffectEvents ?? [];
+      const events = [...many.filter((e) => e.id > was.spell), ...(one && one.id > was.spell && !many.some((e) => e.id === one.id) ? [one] : [])];
+      events.forEach((e, i) => {
+        const after = director.cast(e.kind, e.attackerId, e.targetId, e.element, i === 0);
+        const who = e.targetId;
+        if (after !== null && after > arrival) [arrival, element] = [after, e.element ?? (e.kind === 'burning-hands' ? 'fire' : undefined)];
+        if (after === null && who && !done.has(who) && lost(who) > 0) {
+          // A blow outside anybody's turn: the answer to one that met the guard.
+          done.add(who);
+          const pain = lost(who);
+          director.wait(460, () => director.swing(e.attackerId, who, 300));
+          director.wait(760, () => { reveal(who); director.land({ targetId: who, hit: true, crit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain }); });
+          say(who, `${pain}`, 'crit', 760);
+          return;
+        }
+        if (after === null || !who) return;
+        const pain = e.damage ?? lost(who);
+        if (!done.has(who) && lost(who) > 0) {
+          done.add(who);
+          director.wait(after, () => { reveal(who); director.land({ targetId: who, hit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain, type: e.element }); });
+          say(who, `${pain}`, 'hurt', after);
+        } else if (e.outcome === 'resisted') say(who, t('fight.resisted'), 'miss', after);
+      });
+    }
+
+    for (const id of health.keys()) {
+      if (done.has(id)) continue;
+      const pain = lost(id);
+      if (pain > 0 && arrival) {
+        // The spell reached more than the one it was aimed at.
+        director.wait(arrival, () => { reveal(id); director.land({ targetId: id, hit: true, dead: (health.get(id) ?? 0) <= 0, damage: pain, type: element }); });
+        say(id, `${pain}`, 'hurt', arrival);
+        continue;
+      }
+      reveal(id);
+      if (pain > 0) {
+        director.suffer(id, (health.get(id) ?? 0) <= 0);
+        say(id, `${pain}`, 'hurt');
+      } else if (pain < 0 && was.health.has(id)) {
+        director.cast('second-wind', id, id);
+        say(id, `+${-pain}`, 'heal');
+      }
+    }
+    if (shown.state.status === 'player-victory') director.cheer(HERO);
+  }, [shown.state, shown.character, partiesOf, say, t]);
+
+  // How they stand between blows.
+  const hero = shown.character;
+  useEffect(() => {
+    const director = stage.current?.director;
+    if (!director) return;
+    director.setIdle(HERO, hero.guarding ? 'guard' : hero.hp.current <= hero.hp.max * 0.3 ? 'weak' : 'idle');
+    for (const c of foes) director.setIdle(c.id, c.instance.intent?.kind === 'windup' ? 'charge' : c.instance.hp.current <= c.instance.hp.max * 0.25 ? 'weak' : 'idle');
+  });
+
+  const { cell } = size;
+  const left = (x: number) => (x - Math.round((plan.width - size.width) / 2)) * cell;
+  const bottom = (y: number) => (plan.height - y) * cell;
+  const remains = (c: MonsterCombatant) => told.get(c.id) ?? c.instance.hp.current;
+  const live = foes.filter((c) => remains(c) > 0);
+
+  return (
+    <div ref={box} className={`fight-stage ${ready ? 'fight-ready' : ''}`} onClick={hurryEnemies}>
+      {live.map((c, i) => {
+        const place = places.foes.get(c.id)!, { intent } = c.instance, hp = { current: remains(c), max: c.instance.hp.max };
+        const lit = aimedAt === c.id, promise = lit && foe && forecast && forecast.damage[1] > 0 ? forecast.left : null;
+        const share = (n: number) => `${Math.max(0, Math.min(100, (n / hp.max) * 100))}%`;
+        return (
+          <div key={c.id} className="fight-foe" data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * cell, ['--tall' as string]: `${place.tall * cell}px`, zIndex: place.ground }}
+            onPointerOver={(e) => e.pointerType !== 'touch' && !(e.target as Element).closest('.tip-anchor') && aim(c.id)} onPointerLeave={() => aim(null)}>
+            <button type="button" className={`fight-body ${lit ? 'fight-lit' : ''} ${selectingTarget ? 'fight-pick' : ''}`} aria-label={selectingTarget ? t('fight.strike', { name: c.instance.displayName }) : c.instance.displayName} aria-disabled={!selectingTarget}
+              onFocus={(e) => e.target.matches(':focus-visible') && aim(c.id, true)} onBlur={() => aim(null)} onClick={(e) => { if (!selectingTarget) return; e.stopPropagation(); handleTargetPicked(c.id); }}>
+              {selectingTarget && <kbd>{i + 1}</kbd>}
+            </button>
+            {intent && (
+              <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={describeIntent(intent, t, c.instance.defId)}>
+                {rangeText(intent) ? t(intent.kind === 'windup' ? 'fight.plan.charged' : intent.kind === 'multiattack' ? 'fight.plan.many' : 'fight.plan.hits', { dmg: rangeText(intent)!, n: intent.hits ?? 1 }) : t(`fight.plan.${intent.condition ?? intent.kind}`)}
+              </Tip>
+            )}
+            <div className="fight-plate">
+              <div className="fight-bar fight-bar-foe" role="meter" aria-label={c.instance.displayName} aria-valuenow={hp.current} aria-valuemin={0} aria-valuemax={hp.max}>
+                <i style={{ width: share(hp.current) }} />
+                {promise && <i className="fight-loss" style={{ left: share(promise[0]), width: share(hp.current - promise[0]) }} />}
+                {promise && promise[1] > promise[0] && <i className="fight-maybe" style={{ left: share(promise[0]), width: share(promise[1] - promise[0]) }} />}
+                <b>{hp.current} / {hp.max}</b>
+              </div>
+              <span className="fight-name">{c.instance.displayName}</span>
+              <span className="fight-marks">
+                {state.huntersMarkTargetId === c.id && <Icon name="hunters-mark" />}
+                {c.instance.conditions.map((q) => <Tip key={q.name} label={q.name} content={t(`combat.cond.name.${q.name}`)}><Icon name={CONDITION_ICON[q.name] ?? 'debuff'} /></Tip>)}
+                {c.instance.offBalance && <Icon name="disrupt" />}
+              </span>
+            </div>
+          </div>
+        );
+      })}
+      {floats.map((f) => {
+        const at = f.who === HERO ? places.hero : places.foes.get(f.who);
+        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * cell }}>{f.text}</span>;
+      })}
+    </div>
+  );
+}

@@ -23,13 +23,13 @@ export default defineConfig([
     // Combat-engine actions follow a `useX` naming convention (useCunningAction,
     // useSecondWind, useRage…) and are plain functions, not React hooks. They only
     // share the "use" prefix, so rules-of-hooks misfires wherever they're called —
-    // in the engine, in the combat tests, and in CombatScreen's action handlers.
+    // in the engine, in the combat tests, and in useFight's action handlers.
     // None of these are React render paths, so the rule is meaningless here.
     files: [
       '**/*.test.ts',
       '**/*.test.tsx',
       'src/engine/**',
-      'src/components/combat/CombatScreen.tsx',
+      'src/components/combat/useFight.ts',
     ],
     rules: {
       'react-hooks/rules-of-hooks': 'off',

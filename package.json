@@ -1,11 +1,11 @@
 {
   "name": "godwake",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && tsc -p tsconfig.sim.json && vite build",
+    "build": "tsc -b && tsc -p tsconfig.sim.json && vite build && node tools/checks/website.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
