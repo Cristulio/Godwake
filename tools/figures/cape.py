@@ -3,7 +3,7 @@ class Cape:
     NX, NY = 9, 12
 
     def __init__(self, spec):
-        nx, ny = self.NX, self.NY; self.long = spec['long']; self.x = None; random.seed(5)
+        nx, ny = self.NX, self.NY; self.long = spec['long']; self.x = None; self.front = None; random.seed(5)
         cut = [ny - 1 - int(abs(random.gauss(0, spec.get('torn', 1)))) for _ in range(nx - 1)]
         faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1) if j < max(4, cut[i])]
         me = bpy.data.meshes.new('cape'); me.from_pydata([(0, 0, 0)] * (nx * ny), [], faces); me.update()
@@ -12,9 +12,12 @@ class Cape:
         for p in me.polygons: p.use_smooth = True
         o.modifiers.new('s', 'SUBSURF').render_levels = 1; self.objects = [o]
 
-    def fall(self, go, phase, steps=6):
+    def fall(self, go, phase, wind=1, steps=6):
         nx, ny, up = self.NX, self.NY, Vector((0, 0, 1))
-        L, R = at('Upperarm.Left').copy(), at('Upperarm.Right').copy(); side = R - L; side.z = 0; side.normalize(); front = up.cross(side); mid = (L + R) / 2; off = front * go * .55
+        L, R = at('Upperarm.Left').copy(), at('Upperarm.Right').copy(); side = R - L; side.z = 0; side.normalize()
+        # Where the body faces, not the shoulders: those twist with every swing.
+        if self.front is None: self.front = up.cross(side)
+        front = self.front; mid = (L + R) / 2; off = front * go * .55
         pins = [L.lerp(R, i / (nx - 1.) * .86 + .07) - front * (.13 + .05 * math.sin(math.pi * i / (nx - 1.))) + up * .05 + off for i in range(nx)]
         seg = self.long / (ny - 1)
         if self.x is None: self.x = [pins[i] - up * (seg * j) - front * .12 * j / (ny - 1) for j in range(ny) for i in range(nx)]; self.v = [p.copy() for p in self.x]
@@ -22,8 +25,8 @@ class Cape:
         body = [(at(n) + off, r) for n, r in (('Hip', .2), ('Thigh.Right', .19), ('Thigh.Left', .19), ('Shin.Right', .15), ('Shin.Left', .15), ('Foot.Right', .13), ('Foot.Left', .13), ('Back', .22), ('Upperarm.Right', .1), ('Upperarm.Left', .1))] + [((at('Back') + at('Back', True)) / 2 + off, .21)]
         for s in range(steps):
             for k in range(nx, nx * ny):
-                j, i = divmod(k, nx); wind = -front * (8.2 + 3.2 * math.sin(2 * math.pi * (phase + s / steps / 14.) - j * .42 + i * .35)) + Vector((-front.y, front.x, 0)) * .9 * math.sin(4 * math.pi * phase - j * .5 + i)
-                d = (x[k] - v[k]) * .94; d = d if d.length < .05 else d * (.05 / d.length); v[k] = x[k].copy(); x[k] = x[k] + d + (up * -8.5 + wind) * dt * dt
+                j, i = divmod(k, nx); blow = -front * (8.2 + 3.2 * math.sin(2 * math.pi * (phase + s / steps / 14.) - j * .42 + i * .35)) + Vector((-front.y, front.x, 0)) * .9 * math.sin(4 * math.pi * phase - j * .5 + i)
+                d = (x[k] - v[k]) * .94; d = d if d.length < .05 else d * (.05 / d.length); v[k] = x[k].copy(); x[k] = x[k] + d + (up * -8.5 + blow * wind) * dt * dt
             for _ in range(14):
                 for i in range(nx): x[i] = pins[i].copy(); v[i] = x[i].copy()
                 for j in range(ny):

@@ -22,8 +22,9 @@ S.layers = [True] * 20
 SKIP = ('Camera', 'RenderPlat', 'Shadow', 'Sun', 'Lamp', 'MaleArm', 'FemaleArm', 'UCord', 'HumanFemale', 'Plane')
 
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
+OWN = {n for p in FIG['pieces'].values() for n in p.get('own', [])}
 for o in list(bpy.data.objects):
-    if o.type == 'MESH': bpy.data.objects.remove(o, True)
+    if o.type == 'MESH' and o.name not in OWN: bpy.data.objects.remove(o, True)
     elif o.type == 'LAMP': o.hide_render = True
 
 
@@ -82,9 +83,26 @@ def bring(spec):
             if spec.get('turn'): o.rotation_mode = 'XYZ'; o.rotation_euler = (o.rotation_euler.to_matrix() * Euler([math.radians(r) for r in spec['turn']]).to_matrix()).to_euler()
         for m in o.material_slots:
             for key, col in spec.get('tint', {}).items():
-                if m.material and m.material.name.split('.')[0].lower() == key.lower(): m.material.diffuse_color = col
+                if m.material and m.material.name.split('.')[0].lower() == key.lower():
+                    m.material.diffuse_color = col
+                    # A picture on the surface would hide the new color. Bumps can stay.
+                    m.material.use_textures = [not (t and t.use_map_color_diffuse) for t in m.material.texture_slots]
         got.append(o)
     return got
+
+
+def extra(spec):
+    """A simple shape fixed to a bone: an ear, a nose, a beard. Placed from the bone, in lengths of the head."""
+    base, tip = at(spec['bone']), at(spec['bone'], True); long = (tip - base).length
+    face, side, up = Vector((0, -1, 0)), Vector((1, 0, 0)), Vector((0, 0, 1))
+    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=spec['wide'] * long, radius2=spec.get('end', .02) * long, depth=1); o = bpy.context.object
+    a, z = base + (side * spec['from'][0] + face * spec['from'][1] + up * spec['from'][2]) * long, base + (side * spec['to'][0] + face * spec['to'][1] + up * spec['to'][2]) * long
+    flat = spec.get('flat', 1); turn = (z - a).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    o.matrix_world = Matrix.Translation((a + z) / 2) * turn * Matrix.Scale((z - a).length, 4, (0, 0, 1)) * Matrix.Scale(flat, 4, (0, 1, 0))
+    m = bpy.data.materials.new('extra'); m.diffuse_color = spec['color']; m.specular_intensity = .05; o.data.materials.append(m); o.layers = [True] * 20
+    for q in o.data.polygons: q.use_smooth = True
+    world = o.matrix_world.copy(); o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = spec['bone']; S.update(); o.matrix_world = world; S.update()
+    return [o]
 
 
 POSES = {}
@@ -135,6 +153,7 @@ def pose(move, k):
                 breathe(ps, k / 14., .7); break
     for n, e in FIG.get('bend', {}).items():
         b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Euler([math.radians(x) for x in e]).to_matrix().to_4x4()
+    for n, k2 in FIG.get('grow', {}).items(): b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Matrix.Scale(k2, 4)
     S.update()
     if m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += .09 - low; S.update()
@@ -147,24 +166,32 @@ def seen(p):
 
 
 exec(open(HERE + '/cape.py').read())
+exec(open(HERE + '/beast.py').read())
 arm.scale = [a * b for a, b in zip(arm.scale, FIG.get('size', [1, 1, 1]))]
 camera(FIG['yaw'], DATA['pitch']); slots = outputs()
+if 'keys' in FIG['moves'][FIG['rest']] or 'stand' in FIG['moves'][FIG['rest']]: pose(FIG['rest'], 0)
 parts = {}
 for p in PIECES:
     spec = FIG['pieces'][p]
-    parts[p] = Cape(spec['cape']) if 'cape' in spec else [o for one in spec['models'] for o in bring(one)]
+    parts[p] = Cape(spec['cape']) if 'cape' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
+for o in S.objects: o.layers = [True] * 20
+beast = next((p for p in parts.values() if isinstance(p, Beast)), None)
+capes = [c for c in parts.values() if isinstance(c, Cape)]
+things = {p: v if isinstance(v, list) else v.objects for p, v in parts.items()}
 info = {}
 for move in MOVES:
-    m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') else m['frames'] + 1; info[move] = []
-    for cape in (c for c in parts.values() if isinstance(c, Cape)):
+    m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') or m.get('loop') else m['frames'] + 1; info[move] = []
+    for cape in capes:
+        cape.x = None
         for k in range(42): pose(FIG['rest'], k % 14); cape.fall(0, k / 14.)
     for k in range(frames):
-        go = pose(move, k)
-        for cape in (c for c in parts.values() if isinstance(c, Cape)): cape.fall(go, k / 14.)
-        info[move].append({'go': round(go, 3), 'head': seen(at('Head')), 'hand': seen(at('Hand.Right')), 'off': seen(at('Hand.Left')), 'chest': seen(at('Back', True))})
+        go = beast.pose(move, k) if beast else pose(move, k)
+        for cape in capes: cape.fall(go, k / 14., m.get('wind', 1))
+        marks = {'head': beast.head} if beast else {'head': at('Head'), 'hand': at('Hand.Right'), 'off': at('Hand.Left'), 'chest': at('Back', True)}
+        info[move].append(dict({n: seen(p) for n, p in marks.items()}, go=round(go, 3)))
         for p in PIECES:
-            for q, objs in parts.items():
-                for o in (objs.objects if isinstance(objs, Cape) else objs): o.hide_render = q != p
+            for q, objs in things.items():
+                for o in objs: o.hide_render = q != p
             for i, name in enumerate(('color', 'way', 'far')): slots.file_slots[i].path = '%s/%s_%s_%02d_%s_' % (args[0], p, move, k, name)
             S.frame_current = 0
             bpy.ops.render.render()
