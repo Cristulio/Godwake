@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { pageBox, pageSize } from './pixels';
 import { placeNote } from './placeNote';
 import { TipDock } from './tipDock';
 
@@ -29,16 +30,16 @@ interface TipProps {
 }
 
 function boxOf(anchor: Element): DOMRect {
-  const own = anchor.getBoundingClientRect();
-  return own.width === 0 && anchor.firstElementChild ? anchor.firstElementChild.getBoundingClientRect() : own;
+  const own = pageBox(anchor);
+  return own.width === 0 && anchor.firstElementChild ? pageBox(anchor.firstElementChild) : own;
 }
 
 function choicesAround(anchor: Element): DOMRect[] {
   const layer = anchor.closest('.modal') ?? document;
   return [...layer.querySelectorAll(CHOICES)]
     .filter((e) => !e.contains(anchor) && !anchor.contains(e))
-    .map((e) => e.getBoundingClientRect())
-    .filter((r) => r.width > 0 && r.bottom > 0 && r.top < window.innerHeight);
+    .map(pageBox)
+    .filter((r) => r.width > 0 && r.bottom > 0 && r.top < pageSize().height);
 }
 
 /** A note that opens on hover, keyboard focus, tap or hold. In a fight it goes to the panel; elsewhere, to the nearest free spot. */
@@ -90,8 +91,8 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
 
   useLayoutEffect(() => {
     if (!open || dock || !box.current || !anchor.current) return;
-    const { width, height } = box.current.getBoundingClientRect();
-    const spot = placeNote(boxOf(anchor.current), width, height, choicesAround(anchor.current), { width: window.innerWidth, height: window.innerHeight });
+    const { width, height } = pageBox(box.current);
+    const spot = placeNote(boxOf(anchor.current), width, height, choicesAround(anchor.current), pageSize());
     box.current.style.left = `${spot.left}px`;
     box.current.style.top = `${spot.top}px`;
   });

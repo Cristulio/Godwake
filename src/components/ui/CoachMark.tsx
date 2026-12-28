@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { pageBox, pageSize } from './pixels';
 
 export interface Box {
   top: number;
@@ -18,7 +19,7 @@ export function unionBox(els: Element[]): Box | null {
   let right = -Infinity;
   let bottom = -Infinity;
   for (const el of els) {
-    const r = el.getBoundingClientRect();
+    const r = pageBox(el);
     if (r.width === 0 && r.height === 0) continue;
     top = Math.min(top, r.top);
     left = Math.min(left, r.left);
@@ -108,8 +109,8 @@ export function CoachMark({ selector, text, label, blocking = false, tone = 'amb
     return () => cancelAnimationFrame(raf);
   }, [selector]);
 
-  const vh = window.innerHeight;
-  const spot = spotlightGeometry(box, window.innerWidth, vh);
+  const { width: vw, height: vh } = pageSize();
+  const spot = spotlightGeometry(box, vw, vh);
   if (!spot) return null;
   const { x0, y0, x1, y1, w, h } = spot;
   const shade = `coach-shade ${blocking ? 'coach-block' : ''}`;

@@ -62,7 +62,7 @@ import { getTwist } from '../../engine/delve/twists';
 import { DiceRollOverlay } from './DiceRollOverlay';
 import { Battlefield } from './Battlefield';
 import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
-import { wholePixel } from '../ui/pixels';
+import { pageSize, screenRatio, wholePixel } from '../ui/pixels';
 import { FIELD_HEIGHT, compactStageSize, stageSize, type StageSize } from './battlefieldLayout';
 import { TurnOrderTracker } from './TurnOrderTracker';
 import {
@@ -106,7 +106,7 @@ const DESKTOP = '(min-width: 1024px)';
 
 function measureStage(width: number): StageSize & { wide: boolean } {
   const wide = window.matchMedia?.(DESKTOP).matches ?? false;
-  return { wide, ...(wide ? stageSize(width, window.innerHeight, window.devicePixelRatio || 1) : compactStageSize(width)) };
+  return { wide, ...(wide ? stageSize(width, pageSize().height, screenRatio()) : compactStageSize(width)) };
 }
 
 /** Notes and enemies share one panel; this tells an enemy's id from a note's. */
@@ -115,7 +115,7 @@ const foeIn = (id: string | null) => (id?.startsWith(FOE) ? id.slice(FOE.length)
 
 /** On the board, lengths are enlarged by the stage, so whole pixels need their own sizes. */
 function boardPixels(scale: number): CSSProperties {
-  const ratio = (window.devicePixelRatio || 1) * scale;
+  const ratio = screenRatio() * scale;
   const size = (n: number) => `${wholePixel(n, ratio)}px`;
   return { '--dp': `${1 / ratio}px`, '--px1': size(1), '--px2': size(2), '--px3': size(3), '--px4': size(4) } as CSSProperties;
 }

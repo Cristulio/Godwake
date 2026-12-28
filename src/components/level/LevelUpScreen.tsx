@@ -20,6 +20,9 @@ import { useT } from '../../i18n/useT';
 
 type AsiPlan = Partial<Record<AbilityName, number>>;
 
+/** What a path only gives at a later level. */
+const LATER = /^Level \d+/;
+
 export function LevelUpScreen() {
   const character = useGameStore((s) => s.character);
   // Several levels can be owed at once: each gets its own fresh page.
@@ -109,18 +112,18 @@ function LevelUp({ character: c }: { character: Character }) {
         <section className="flex flex-col gap-2.5">
           <h2 className="section-title">{t('ui.level.pathTitle')}</h2>
           <p className="card-note">{t(mixedPaths ? 'ui.level.pathMixed' : 'ui.level.pathHint')}</p>
-          <div className="shelf">
+          <div className="paths">
             {paths.map((sub) => {
               const key = `${cls.id}.${sub.id}`;
               const color = archetypeAccent(sub.bottomLine.archetype);
               const on = pathId === sub.id;
               return (
                 <Tip key={sub.id} mode="wrap" className="contents" content={tc('classes', key, 'description', sub.description)}>
-                  <button type="button" className="card card-pick flex-col gap-2" aria-pressed={on} onClick={() => setPathId(sub.id)}>
+                  <button type="button" className="card card-pick" aria-pressed={on} onClick={() => setPathId(sub.id)}>
                     <span className="card-title">{tc('classes', key, 'name', sub.name)}</span>
                     <span className="path-tag" style={{ color }}>{tc('classes', key, 'archetype', sub.bottomLine.archetype)}</span>
                     {sub.bottomLine.levers.map((lever, i) => (
-                      <span key={i} className="card-text">
+                      <span key={i} className={`card-text ${LATER.test(lever) ? 'path-later' : ''}`}>
                         <Numbers text={tc('classes', key, `lever${i}`, lever)} color={color} />
                       </span>
                     ))}

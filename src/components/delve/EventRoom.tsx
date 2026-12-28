@@ -108,7 +108,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
           </Button>
         }
       >
-        <p className="card-text">{isBossIntelRoom ? t('delve.event.sealedNote') : t('delve.event.nothing')}</p>
+        <p className="font-narrative text-[24px] leading-[1.45] m-auto text-center">{isBossIntelRoom ? t('delve.event.sealedNote') : t('delve.event.nothing')}</p>
       </RoomStage>
     );
   }
