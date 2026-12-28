@@ -7,6 +7,7 @@ import { useGameStore, hasAnySave, hasAutosave, getSlotMetadata } from '../../st
 import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { IN_WINDOW, quitGame } from '../../desktop';
+import { openTrial } from '../../trial';
 import { saveLine } from './saveLine';
 
 export function TitleScreen() {
@@ -60,6 +61,11 @@ export function TitleScreen() {
           >
             {t('ui.title.newGame')}
           </Button>
+          {IN_WINDOW && (
+            <Button size="lg" onClick={openTrial}>
+              {t('fight.trial.open')}
+            </Button>
+          )}
           {IN_WINDOW && (
             <Button size="lg" onClick={quitGame}>
               {t('ui.title.exit')}

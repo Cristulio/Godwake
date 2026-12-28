@@ -481,6 +481,8 @@ export interface CombatState {
    * mark; combat starts unmarked. Optional so legacy saves rehydrate.
    */
   huntersMarkTargetId?: string;
+  /** The Widow's Plate already gave its turn in this fight. */
+  secondBreathSpent?: boolean;
   /**
    * Paladin Oath of Vengeance — Vow of Enmity: the combatant id of the sworn
    * quarry, set at combat start to the living monster with the highest max HP

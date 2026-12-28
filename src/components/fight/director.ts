@@ -31,6 +31,8 @@ interface Play {
   /** The frame where the blow lands, and how long after the start it should. */
   contact?: { frame: number; ms: number };
   travel: number;
+  /** How much lower the target stands. */
+  drop?: number;
   /** Stay on the last frame. */
   hold?: boolean;
   trail?: Rgb;
@@ -128,7 +130,7 @@ export class Director {
     const frames = moves[move].frames;
     const reaches = frames.some((f) => f.go > 0.5);
     const frame = reaches ? frames.findIndex((f) => f.go >= 0.9) : 9;
-    this.start(a, move, { contact: { frame, ms }, travel: reaches ? Math.max(0, Math.abs(target.x - a.x) - 52) : 0, trail: STEEL });
+    this.start(a, move, { contact: { frame, ms }, travel: reaches ? Math.max(0, Math.abs(target.x - a.x) - 52) : 0, drop: reaches ? target.ground - a.ground + 1 : 0, trail: STEEL });
     if (reaches) this.wait(ms * 0.75, () => this.puff(a.x + a.side * 20, a.ground, 6, a.side));
     else {
       const t = Math.max(90, ms * 0.3);
@@ -209,7 +211,7 @@ export class Director {
       return 120;
     }
     if (how === 'cloud') {
-      for (let i = 0; i < 16; i++) this.dot({ x: tx + bell(14), y: ty + bell(20), vx: bell(0.4), vy: -rand(0.05, 0.35), life: rand(26, 46), hue, cool: hue, size: rand(5, 11) | 0, kind: 3, pull: 0 });
+      for (let i = 0; i < 16; i++) this.dot({ x: tx + bell(14), y: ty + bell(20), vx: bell(0.4), vy: -rand(0.05, 0.35), life: rand(20, 38), hue: [hue[0] * 0.62, hue[1] * 0.62, hue[2] * 0.62], cool: [hue[0] * 0.25, hue[1] * 0.25, hue[2] * 0.25], size: rand(4, 10) | 0, kind: 3, pull: 0 });
       return 120;
     }
     const wind = first ? 300 : 0;
@@ -234,10 +236,10 @@ export class Director {
           const [x, y] = this.spot(from, 'cast');
           const aim = Math.atan2(ty - y, tx - x);
           for (let k = 0; k < 12; k++) {
-            const a = aim + bell(0.55), v = rand(3.4, 7);
-            this.dot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(16, 30), hue: k % 3 ? hue : [1, 0.85, 0.45], cool: [0.45, 0.1, 0.04], size: rand(2, 5) | 0, kind: k % 4 ? 0 : 3, pull: -0.03, drag: 0.95 });
+            const a = aim + bell(0.5), v = rand(5, 12);
+            this.dot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(12, 26), hue: k % 3 ? hue : [1, 0.85, 0.45], cool: [0.45, 0.1, 0.04], size: k % 4 ? rand(2, 5) | 0 : rand(8, 15) | 0, kind: k % 4 ? 0 : 3, pull: -0.04, drag: 0.92 });
           }
-          this.flare(x + from.side * 40, y, 120, hue, 1.1, 90);
+          this.flare(x + from.side * (30 + i * 14), y, 105, hue, 0.42, 70);
         });
       return wind + 220;
     } else {
@@ -283,10 +285,12 @@ export class Director {
     return walk + a.side * (step + (frame.go < 0 ? frame.go * 40 : frame.go * travel));
   }
 
+  private drop(a: Actor, frame: Frame): number { return Math.round((a.play?.drop ?? 0) * Math.max(0, Math.min(1, frame.go))); }
+
   private mark(a: Actor, p: [number, number] | undefined): [number, number] {
     const { frame, travel } = this.frameOf(a);
     const [x, y] = p ?? frame.chest ?? frame.head;
-    return [a.x + this.offset(a, frame, travel) + x - a.figure.book.side / 2, a.ground + y - SOLE];
+    return [a.x + this.offset(a, frame, travel) + x - a.figure.book.side / 2, a.ground + this.drop(a, frame) + y - SOLE];
   }
 
   private spot(a: Actor, what: 'off' | 'cast'): [number, number] {
@@ -361,12 +365,15 @@ export class Director {
 
   private trail(a: Actor, out: number[]) {
     const play = a.play;
-    if (!play?.trail) return;
+    if (!play?.trail || !play.contact) return;
     const { index, travel } = this.frameOf(a), { at, frames } = a.figure.book.moves[play.move];
-    const k = index - at, path: [number, number, number, number][] = [];
+    const k = index - at;
+    // Only the blow leaves a mark in the air, not the arm going back.
+    if (k < play.contact.frame - 2 || k > play.contact.frame + 2) return;
+    const path: [number, number, number, number][] = [];
     for (let i = Math.max(0, k - 1); i <= k; i++)
       for (const [tx, ty, bx, by] of frames[i].blade?.[a.weapon] ?? []) {
-        const dx = a.x + this.offset(a, frames[k], travel) - a.figure.book.side / 2, dy = a.ground - SOLE;
+        const dx = a.x + this.offset(a, frames[k], travel) - a.figure.book.side / 2, dy = a.ground + this.drop(a, frames[k]) - SOLE;
         path.push([tx + dx, ty + dy, bx + dx, by + dy]);
       }
     for (let i = 0; i + 1 < path.length; i++) {
@@ -464,12 +471,12 @@ export class Director {
       if (this.frameOf(a).done) a.play = null;
       const { index, frame, travel } = this.frameOf(a), spot = a.figure.spots[index];
       if (spot === 0) continue;
-      const side = a.figure.book.side, x = a.x + this.offset(a, frame, travel) - side / 2, y = a.ground - SOLE, [mid, wide] = a.figure.feet[index];
+      const side = a.figure.book.side, ground = a.ground + this.drop(a, frame), x = a.x + this.offset(a, frame, travel) - side / 2, y = ground - SOLE, [mid, wide] = a.figure.feet[index];
       const cold = a.dead ? Math.min(1, Math.max(0, this.now - a.diedAt - 900) / 1800) : 0;
       figures.push({
         sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: x + spot[4], y: y + spot[5], flip: false,
         gain: a.gain * (1 - cold * 0.45), flash: this.now < a.flashUntil ? 0.85 : 0,
-        shadow: { x: x + mid, y: a.ground - 1, w: wide + 9, h: 6, much: 1 },
+        shadow: { x: x + mid, y: ground - 1, w: wide + 9, h: 6, much: 1 },
       });
       if (!a.dead) this.trail(a, trails);
     }

@@ -879,5 +879,17 @@
     "name": "Laúd de guerra",
     "gender": "m",
     "description": "Los bardos atacan con Carisma. Pega como un garrote y sigue afinado."
+  },
+  "headsman": {
+    "name": "Verdugo",
+    "gender": "m"
+  },
+  "tollgate": {
+    "name": "Portazgo",
+    "gender": "m"
+  },
+  "widows-plate": {
+    "name": "Coraza de la viuda",
+    "gender": "f"
   }
 }

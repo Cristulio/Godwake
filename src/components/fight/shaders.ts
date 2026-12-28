@@ -104,7 +104,7 @@ vec3 bodyAt(vec2 p, vec4 base, vec3 way, float b) {
   vec2 xy = vec2(way.r * 2.0 - 1.0, 1.0 - way.g * 2.0);
   vec3 n = vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy))));
   float z = 46.0;
-  vec3 light = uAir * 0.30 + 0.16;
+  vec3 light = uAir * 0.40 + 0.22;
   vec3 edge = vec3(0.0);
   for (int i = 0; i < uLights; i++) {
     vec3 to = vec3(uLightAt[i].xy - p, (uLightAt[i].z - z) * 0.35 + 26.0);

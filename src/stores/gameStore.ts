@@ -1,5 +1,6 @@
 import { create, type StoreApi } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { TRIAL, passingStorage } from '../trial';
 import type { Character } from '../types/character';
 import type { CombatState } from '../types/combat';
 import type { SurvivorChoice, CampRiskResult, DelveState, RoomSpec } from '../types/delve';
@@ -57,6 +58,8 @@ export interface SaveSlotMetadata {
   characterLevel: number;
   chapterCleared: number;
 }
+
+const passing = passingStorage();
 
 /** Migrate the legacy single-key save into slot 0. Runs once on module load. */
 function migrateLegacySaveKey() {
@@ -1158,7 +1161,7 @@ export const useGameStore = create<GameState>()(
     },
     {
       name: slotKey(0),
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => (TRIAL ? passing : localStorage)),
       partialize: () => gatherSnapshot() as unknown as GameState,
       version: SAVE_VERSION,
       migrate: (persistedState, version) => {

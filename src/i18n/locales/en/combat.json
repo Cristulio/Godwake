@@ -406,7 +406,11 @@
     "favourHit": "{name} loses {dmg} HP.",
     "favourCover": "You have {n} temporary HP.",
     "favourMend": "You recover {n} HP.",
-    "favourStop": "{name} will lose its next turn."
+    "favourStop": "{name} will lose its next turn.",
+    "carriesOn": "The blow carries on into {target} for {dmg}.",
+    "strikesBack": "{name} stops the blow with the gate and answers {target} for {dmg}.",
+    "secondBreath": "The plate tightens. {name} will act twice.",
+    "goesAgain": "{name} goes again."
   },
   "screen": {
     "encounter": "Encounter",

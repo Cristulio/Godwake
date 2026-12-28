@@ -406,7 +406,11 @@
     "favourHit": "{name} pierde {dmg} PG.",
     "favourCover": "Tienes {n} PG temporales.",
     "favourMend": "Recuperas {n} PG.",
-    "favourStop": "{name} perderá su próximo turno."
+    "favourStop": "{name} perderá su próximo turno.",
+    "carriesOn": "El golpe sigue hasta {target}: {dmg} de daño.",
+    "strikesBack": "{name} para el golpe con el portón y le responde a {target}: {dmg} de daño.",
+    "secondBreath": "La coraza se cierra. {name} va a actuar dos veces.",
+    "goesAgain": "{name} actúa de nuevo."
   },
   "screen": {
     "encounter": "Encuentro",

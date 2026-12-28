@@ -78,6 +78,7 @@ import {
 import { appendLog, markPlayerLog } from '../log';
 import { attachCombatVfx, weaponVfxKind } from '../vfx';
 import { applyDamage, evaluateCombatEnd, nextLogId, type TypedDamage } from './damage';
+import { carryOn } from '../namedGear';
 import { t, getLocalized } from '../../../i18n';
 
 export interface AttackContext {
@@ -277,11 +278,11 @@ function isLiveFoe(state: CombatState, id: string): boolean {
  * (an Action Surge's fresh action earns a fresh follow, like everything else
  * it resets); bonus-action swings (Quick Strike) never trigger it.
  */
-export function playerAttack(
-  ctx: AttackContext,
-  targetId: string,
-  weaponItemId: string,
-): CombatActionResult {
+export function playerAttack(ctx: AttackContext, targetId: string, weaponItemId: string): CombatActionResult {
+  return carryOn(ctx.state, targetId, weaponItemId, swingWeapons(ctx, targetId, weaponItemId));
+}
+
+function swingWeapons(ctx: AttackContext, targetId: string, weaponItemId: string): CombatActionResult {
   const { roller, character, state } = ctx;
   if (!hasSwingLeft(character) || !isLiveFoe(state, targetId)) return combatResult(state, character);
   // Eligibility reads the PRE-swing state: an Attack-action swing (the action

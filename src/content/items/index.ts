@@ -5,6 +5,7 @@ import { ALL_ROBES } from './robes';
 import { ALL_CONSUMABLES } from './consumables';
 import { ALL_ACCESSORIES } from './accessories';
 import { SET_BASE_ITEMS } from './setBases';
+import { NAMED_GEAR } from './named';
 
 const ALL_ITEMS: Item[] = [
   ...ALL_WEAPONS,
@@ -15,7 +16,7 @@ const ALL_ITEMS: Item[] = [
   ...SET_BASE_ITEMS,
 ];
 
-const ITEM_BY_ID: Map<string, Item> = new Map(ALL_ITEMS.map((i) => [i.id, i]));
+const ITEM_BY_ID: Map<string, Item> = new Map([...ALL_ITEMS, ...NAMED_GEAR].map((i) => [i.id, i]));
 
 export function getItem(id: string): Item {
   const item = ITEM_BY_ID.get(id);

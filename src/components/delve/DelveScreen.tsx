@@ -25,7 +25,6 @@ import { Button } from '../ui/Button';
 import { Scene } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
 
-// Only the Windows version carries the new fights, so the website doesn't download them.
 const FightScreen = STAGE ? lazy(() => import('../fight/FightScreen').then((m) => ({ default: m.FightScreen }))) : CombatScreen;
 
 export function DelveScreen() {

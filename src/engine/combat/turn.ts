@@ -164,7 +164,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       {
         id: state.log.length + 1,
         kind: 'system',
-        text: t('combat.log.timeStopTurn', { name: nextCharacter.name, n: remaining }),
+        text: t(state.secondBreathSpent ? 'combat.log.goesAgain' : 'combat.log.timeStopTurn', { name: nextCharacter.name, n: remaining }),
       },
     );
     return combatResult(frozen, nextCharacter);

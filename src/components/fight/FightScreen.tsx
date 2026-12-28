@@ -32,7 +32,7 @@ export function FightScreen(props: FightProps) {
             <p>{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
             {twist && <Tip className="combat-twist" content={tc('twists', twist.id, 'flavorText', twist.flavorText)}><Icon name="death" />{tc('twists', twist.id, 'telegraph', twist.telegraph)}</Tip>}
           </div>
-          <ol className="fight-turns" aria-label={t('combat.turnOrder')}>
+          <ol className="fight-turns" aria-label={t('combat.order.label')}>
             {shown.state.turnOrder.map((id) => {
               const who = shown.state.combatants.find((c) => c.id === id);
               if (id !== 'player' && (who?.kind !== 'monster' || who.instance.hp.current <= 0)) return null;
@@ -42,7 +42,7 @@ export function FightScreen(props: FightProps) {
           <div className="fight-menu">
             <button type="button" className="stage-btn" aria-pressed={log} onClick={() => setLog(!log)}>{t('fight.log')}</button>
             <button type="button" className={`stage-btn ${autoBattle ? 'stage-btn-on' : ''}`} aria-pressed={autoBattle} onClick={() => setAutoBattle(!autoBattle)}>{t('combat.screen.auto')}</button>
-            <button type="button" className="stage-btn" disabled={speedCeiling < 2} onClick={() => setSpeed(speed >= speedCeiling ? 1 : ((speed * 2) as 1 | 2 | 4))}>{speed}×</button>
+            {speedCeiling > 1 && <button type="button" className="stage-btn" onClick={() => setSpeed(speed >= speedCeiling ? 1 : ((speed * 2) as 1 | 2 | 4))}>{speed}×</button>}
             <SoulLedger className="stage-btn stage-btn-icon" />
             {onAbandon && <button type="button" className="stage-btn" onClick={() => setConfirmAbandon(true)}>{t('combat.screen.abandon')}</button>}
           </div>

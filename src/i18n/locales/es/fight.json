@@ -4,11 +4,8 @@
   "strike": "Atacar a {name}",
   "log": "Registro",
   "back": "Volver",
-  "menu": "Menú",
-  "pick": "Elige a quién",
   "free": "Gratis",
   "fast": "Adicional",
-  "keep": "Guardas lo que quede",
   "plan": {
     "hits": "Pega por {dmg}",
     "many": "Pega {n} veces por {dmg}",
@@ -24,5 +21,45 @@
     "windup": "Toma impulso"
   },
   "slots": "Espacios {n} de {max}",
-  "cantrip": "Gratis, cada turno"
+  "cantrip": "Gratis, cada turno",
+  "gear": {
+    "title": "Llévate una",
+    "line": "A los muertos ya no les hace falta.",
+    "leave": "Déjalas y toma {n} de oro",
+    "damage": "Daño",
+    "armor": "Armadura",
+    "replaces": "{slot}, reemplaza a {old}",
+    "twoHanded": "A dos manos, reemplaza espada y escudo",
+    "shield": "Escudo",
+    "body": "Cuerpo",
+    "headsman": {
+      "name": "Verdugo",
+      "power": "Si matas a un enemigo, el daño que sobra golpea al siguiente."
+    },
+    "tollgate": {
+      "name": "Portazgo",
+      "power": "Si te cubres de un golpe brutal, contraatacas al instante con todo el daño."
+    },
+    "widows-plate": {
+      "name": "Coraza de la viuda",
+      "power": "La primera vez que bajas de la mitad de la vida en una pelea, ganas un turno extra."
+    }
+  },
+  "trial": {
+    "open": "Prueba la pelea nueva",
+    "first": "Las Celdas",
+    "firstLine": "Algo se está comiendo a los prisioneros. Te oyó entrar.",
+    "second": "El salón de Karzok",
+    "secondLine": "Karzok manda en estas celdas. Solo hay una escalera hacia arriba y él está delante.",
+    "who": "¿Quién entra?",
+    "whoLine": "Dos peleas con el estilo nuevo. Tu partida guardada no se toca.",
+    "fighter": "Espada, escudo y paciencia. Después de la primera pelea eliges una pieza nueva.",
+    "ranger": "Un arco largo y una marca para el primero que caiga.",
+    "wizard": "Fuego para todos, dardos que nunca fallan y una túnica fina.",
+    "won": "Karzok cae",
+    "lost": "Te quedas en las celdas",
+    "ask": "¿Es este el juego que quieres? Cuéntame qué te gustó y qué no.",
+    "again": "Entrar otra vez",
+    "leave": "Volver al juego"
+  }
 }

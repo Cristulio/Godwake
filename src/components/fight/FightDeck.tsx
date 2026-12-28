@@ -39,7 +39,7 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
 
   useEscape(() => setPickingSpell(false), pickingSpell);
 
-  const costOf = (m: Move) => [m.cost === 'bonus' ? t('fight.fast') : m.cost === 'free' ? t('fight.free') : '', m.price].filter(Boolean).join(', ');
+  const costOf = (m: Move) => m.price ?? (m.cost === 'bonus' ? t('fight.fast') : t('fight.free'));
   const plain = (m: Move): Key => ({ ...m, line: costOf(m) });
   const range = attack.tip;
   let rows: [Key[], Key[]];
@@ -63,7 +63,6 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
     const wide = Math.max(4, Math.ceil((rest.length + 4) / 2));
     rows = [[first, ...rest.slice(0, wide - 1)], [{ ...guard, line: undefined }, ...rest.slice(wide - 1), { ...item }, { ...end }]];
   }
-  const width = Math.max(4, rows[0].length, rows[1].length);
 
   // One key per place. While a target is being chosen, the numbers belong to the enemies.
   const live = { rows, targets: selectingTarget ? liveMonstersOf(state).map((c) => c.id) : null, off: rolling || isResolved || blockingModalOpen, handleTargetPicked };
@@ -90,9 +89,9 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
   return (
     <div className="fight-deck">
       <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={fight.handleToggleShieldAutoFire} />
-      <fieldset className="fight-keys" disabled={rolling || isResolved} style={{ ['--keys' as string]: width }}>
+      <fieldset className="fight-keys" disabled={rolling || isResolved}>
         {rows.map((row, r) => (
-          <div key={r} className="fight-row">
+          <div key={r} className="fight-row" style={{ ['--keys' as string]: Math.max(4, row.length) }}>
             {row.map((m, i) => (
               <Tip key={m.id} mode="wrap" className="contents" content={(m.tip || m.note) && !(pointAt(m) && obviousTarget()) && <MoveNote label={m.label} cost={m.cost} price={m.price ?? m.note} text={m.tip} />}>
                 <button type="button" data-tutorial={m.tutorial} disabled={!m.can} aria-pressed={m.on} className={`fight-key ${m.id === 'attack' ? 'fight-key-main' : ''} ${m.on ? 'fight-key-on' : ''}`} onClick={() => press(m.run)}
