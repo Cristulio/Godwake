@@ -11,6 +11,17 @@ const EXE = resolve('release/check.exe');
 const SECONDS = Number(process.argv[2] ?? 40);
 if (!existsSync(EXE)) throw new Error(`${EXE} isn't there: run "npm run lite" first`);
 
+/** Runs inside the game: writes something down and leaves through the game's own door. */
+async function leaver() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 60 && !document.querySelector('.title-logo'); i++) await wait(250);
+  const exit = [...document.querySelectorAll('.title-menu button')].find((e) => /^(Exit game|Salir del juego)$/.test(e.textContent.trim()));
+  const kept = localStorage.getItem('exe-check');
+  localStorage.setItem('exe-check', 'written just before leaving');
+  setTimeout(() => exit?.click(), 300);
+  return { problems: exit ? [] : ['there is no way out on the title screen'], visited: [], kept };
+}
+
 /** Runs inside the game. Presses what a player would, then says how it went. */
 async function player(seconds) {
   const wait = (ms) => new Promise((r) => later(r, ms));
@@ -53,9 +64,10 @@ async function player(seconds) {
   };
 }
 
-const data = mkdtempSync(join(tmpdir(), 'godwake-exe-'));
+let data = mkdtempSync(join(tmpdir(), 'godwake-exe-'));
 let heard = () => {};
 let play = SECONDS;
+let script = player;
 const server = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method === 'POST') {
@@ -63,7 +75,7 @@ const server = createServer((req, res) => {
     req.on('data', (d) => (body += d)).on('end', () => { res.end(); heard(JSON.parse(body)); });
   } else {
     res.setHeader('Content-Type', 'text/javascript');
-    res.end(`(${player})(${play}).catch((e) => ({ problems: [String(e)], visited: [] })).then((r) => fetch('http://127.0.0.1:9377/', { method: 'POST', body: JSON.stringify(r) }))`);
+    res.end(`(${script})(${play}).catch((e) => ({ problems: [String(e)], visited: [] })).then((r) => fetch('http://127.0.0.1:9377/', { method: 'POST', body: JSON.stringify(r) }))`);
   }
 }).listen(9377, '127.0.0.1');
 
@@ -74,21 +86,34 @@ async function session(seconds) {
     heard = done;
     setTimeout(() => fail(new Error('the game never answered')), (seconds + 30) * 1000).unref();
   }).catch((e) => ({ problems: [e.message], visited: [] }));
+  const gone = new Promise((r) => game.once('exit', r));
+  if (script === leaver) {
+    const left = await Promise.race([gone.then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
+    if (!left) said.problems.push('Exit game does not close the window');
+  }
   // Let the browser write its storage, then close the window the hard way.
   await new Promise((r) => setTimeout(r, 1500));
-  const gone = new Promise((r) => game.once('exit', r));
-  game.kill();
-  await gone;
+  if (game.exitCode === null) {
+    game.kill();
+    await gone;
+  }
   await new Promise((r) => setTimeout(r, 1000));
   return said;
 }
 
 const first = await session(SECONDS);
 const again = await session(0);
+const clean = () => rmSync(data, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 });
+clean();
+data = mkdtempSync(join(tmpdir(), 'godwake-exe-'));
+script = leaver;
+const out = await session(0);
+const back = await session(0);
 server.close();
-rmSync(data, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 });
+clean();
 
-const problems = [...first.problems, ...again.problems];
+const problems = [...first.problems, ...again.problems, ...out.problems, ...back.problems];
+if (back.kept !== 'written just before leaving') problems.push('Exit game loses what was saved last');
 if (!first.fights) problems.push('it never got to a fight');
 if (!first.saved) problems.push('nothing was saved after playing');
 if (first.saved !== again.saved) problems.push(`before closing: ${first.saved}. After opening again: ${again.saved}`);

@@ -7,7 +7,7 @@
   "documentRoot": "/dist-lite/",
   "url": "/",
   "enableServer": true,
-  "enableNativeAPI": false,
+  "enableNativeAPI": true,
   "tokenSecurity": "one-time",
   "logging": {
     "enabled": false,
@@ -37,5 +37,11 @@
     "binaryVersion": "6.10.0",
     "clientVersion": "6.10.0",
     "distributionPath": "/release/lite"
-  }
+  },
+  "nativeAllowList": [
+    "app.exit",
+    "window.isFullScreen",
+    "window.setFullScreen",
+    "window.exitFullScreen"
+  ]
 }

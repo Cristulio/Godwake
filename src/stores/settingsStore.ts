@@ -42,6 +42,8 @@ interface SettingsState {
   autoBattle: boolean;
   /** Old-television stripes over the picture. */
   stripes: boolean;
+  /** The Windows version fills the screen. The website ignores it. */
+  fullScreen: boolean;
   /** Display language for the whole game. */
   locale: Locale;
   /** True once the player has cleared the first-run welcome (language + alpha notice). */
@@ -51,6 +53,7 @@ interface SettingsState {
   setAutoEndTurnDelay: (ms: number) => void;
   setAutoBattle: (on: boolean) => void;
   setStripes: (on: boolean) => void;
+  setFullScreen: (on: boolean) => void;
   setLocale: (l: Locale) => void;
   markFirstRunSeen: () => void;
 }
@@ -66,6 +69,7 @@ export const useSettingsStore = create<SettingsState>()(
       autoEndTurnDelayMs: AUTO_END_MS,
       autoBattle: false,
       stripes: false,
+      fullScreen: true,
       locale: detectInitialLocale(),
       firstRunSeen: false,
       setSpeed: (s) => set({ speedMultiplier: s }),
@@ -73,6 +77,7 @@ export const useSettingsStore = create<SettingsState>()(
         set({ autoEndTurnDelayMs: Math.max(200, Math.min(3000, Math.round(ms))) }),
       setAutoBattle: (on) => set({ autoBattle: on }),
       setStripes: (on) => set({ stripes: on }),
+      setFullScreen: (on) => set({ fullScreen: on }),
       setLocale: (l) => set({ locale: l }),
       markFirstRunSeen: () => set({ firstRunSeen: true }),
     }),

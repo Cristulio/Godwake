@@ -6,6 +6,7 @@ import { Scene } from '../ui/Scene';
 import { useGameStore, hasAnySave, hasAutosave, getSlotMetadata } from '../../stores/gameStore';
 import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
+import { IN_WINDOW, quitGame } from '../../desktop';
 import { saveLine } from './saveLine';
 
 export function TitleScreen() {
@@ -59,6 +60,11 @@ export function TitleScreen() {
           >
             {t('ui.title.newGame')}
           </Button>
+          {IN_WINDOW && (
+            <Button size="lg" onClick={quitGame}>
+              {t('ui.title.exit')}
+            </Button>
+          )}
         </nav>
       </div>
       {/* CC-BY-4.0 requires this credit for SRD 5.1 mechanics on every distributed build. */}

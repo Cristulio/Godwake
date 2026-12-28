@@ -10,6 +10,7 @@ import { maxUnlockedSpeed } from '../../content/upgrades';
 import { useT } from '../../i18n/useT';
 import { saveLine } from '../title/saveLine';
 import { LOCALES } from '../../i18n';
+import { IN_WINDOW } from '../../desktop';
 
 type Section = 'audio' | 'gameplay' | 'language' | 'save';
 
@@ -59,6 +60,20 @@ function Slider({ label, value, onChange, min = 0, max = 1, step = 0.05, shown }
   );
 }
 
+function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  const { t } = useT();
+  return (
+    <div className="set-row" role="group" aria-label={label}>
+      <span>{label}</span>
+      {[false, true].map((v) => (
+        <Button key={String(v)} className="set-choice" variant={on === v ? 'primary' : 'secondary'} aria-pressed={on === v} onClick={() => onChange(v)}>
+          {t(v ? 'ui.settings.on' : 'ui.settings.off')}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 function AudioSection() {
   const { t } = useT();
   const { muted, masterVolume, sfxVolume, musicVolume, toggleMuted, setMasterVolume, setSfxVolume, setMusicVolume } = useAudioStore();
@@ -79,7 +94,7 @@ function AudioSection() {
 
 function GameplaySection() {
   const { t } = useT();
-  const { speedMultiplier, setSpeed, autoEndTurnDelayMs, setAutoEndTurnDelay, stripes, setStripes } = useSettingsStore();
+  const { speedMultiplier, setSpeed, autoEndTurnDelayMs, setAutoEndTurnDelay, stripes, setStripes, fullScreen, setFullScreen } = useSettingsStore();
   const ceiling = maxUnlockedSpeed(useGameStore((s) => s.unlockedUpgrades) ?? {});
   return (
     <div className="flex flex-col gap-3">
@@ -115,14 +130,8 @@ function GameplaySection() {
           <output>{t('ui.settings.seconds', { n: (autoEndTurnDelayMs / 1000).toFixed(1) })}</output>
         </label>
       </div>
-      <div className="set-row">
-        <span>{t('ui.settings.stripes')}</span>
-        {[false, true].map((on) => (
-          <Button key={String(on)} className="set-choice" variant={stripes === on ? 'primary' : 'secondary'} aria-pressed={stripes === on} onClick={() => setStripes(on)}>
-            {t(on ? 'ui.settings.on' : 'ui.settings.off')}
-          </Button>
-        ))}
-      </div>
+      {IN_WINDOW && <Switch label={t('ui.settings.fullScreen')} on={fullScreen} onChange={setFullScreen} />}
+      <Switch label={t('ui.settings.stripes')} on={stripes} onChange={setStripes} />
     </div>
   );
 }

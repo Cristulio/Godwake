@@ -19,7 +19,8 @@
     "confirmNewBody": "This erases your current game: every life, relic and Grove upgrade.",
     "confirmNewSoulFallback": "An old save",
     "begin": "Erase and start",
-    "saveBetween": "Between one body and the next"
+    "saveBetween": "Between one body and the next",
+    "exit": "Exit game"
   },
   "common": {
     "cancel": "Cancel",
@@ -86,7 +87,8 @@
     "fromFile": "Load from a file",
     "savedToFile": "Saved as {name} in your downloads.",
     "fileConfirm": "Load this file? It replaces your current game.",
-    "fileNewer": "That save is from a newer version of the game. Your current game is untouched."
+    "fileNewer": "That save is from a newer version of the game. Your current game is untouched.",
+    "fullScreen": "Full screen (F11)"
   },
   "combat": {
     "castSpell": "Spells",

@@ -1,11 +1,11 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { placeNote } from './placeNote';
 import { TipDock } from './tipDock';
 
 const HOLD_MS = 350;
 /** A floating note waits this long, so crossing the screen doesn't open a trail of them. */
-const PAUSE_MS = 330;
+const PAUSE_MS = 450;
 
 /** What a note must never cover: anything you could choose or point at. */
 const CHOICES = 'button:not(.place), a[href], input, select, .card, .tip-anchor, .place-sign';
@@ -46,16 +46,34 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
   const dock = useContext(TipDock);
   const anchor = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const id = useId();
+  const [floating, setFloating] = useState(false);
+  const open = dock ? dock.shown === id : floating;
+  const point = dock?.point;
+  const leave = dock?.leave;
+  const show = useCallback(
+    (now: boolean) => {
+      if (point) point(id, now);
+      else setFloating(true);
+    },
+    [point, id],
+  );
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touching = useRef(false);
   const held = useRef(false);
   const close = useCallback(() => {
     clearTimeout(timer.current);
-    setOpen(false);
-  }, []);
+    setFloating(false);
+    leave?.(id);
+  }, [leave, id]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      leave?.(id);
+    },
+    [leave, id],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -84,9 +102,9 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
       className={`tip-anchor ${mode === 'wrap' ? 'tip-wrap' : ''} ${className}`}
       {...(mode === 'chip' ? { tabIndex: 0, role: 'note', 'aria-label': label } : {})}
       onPointerEnter={(e) => {
-        if (e.pointerType === 'touch') return;
-        if (dock) setOpen(true);
-        else timer.current = setTimeout(() => setOpen(true), PAUSE_MS);
+        if (e.pointerType === 'touch' || !content) return;
+        if (dock) show(false);
+        else timer.current = setTimeout(() => show(true), PAUSE_MS);
       }}
       onPointerLeave={(e) => {
         if (e.pointerType !== 'touch') close();
@@ -95,11 +113,11 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
         touching.current = e.pointerType === 'touch';
         held.current = false;
         if (!touching.current || !content) return;
-        if (mode === 'chip') setOpen((o) => !o);
+        if (mode === 'chip') (open ? close : () => show(true))();
         else
           timer.current = setTimeout(() => {
             held.current = true;
-            setOpen(true);
+            show(true);
           }, HOLD_MS);
       }}
       onPointerUp={() => clearTimeout(timer.current)}
@@ -117,7 +135,7 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
         e.stopPropagation();
       }}
       onFocus={(e) => {
-        if (!touching.current && e.target.matches(':focus-visible')) setOpen(true);
+        if (!touching.current && content && e.target.matches(':focus-visible')) show(true);
       }}
       onBlur={close}
     >
@@ -126,9 +144,9 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
         content &&
         createPortal(
           <div ref={box} role="tooltip" className={dock ? 'tip-docked' : bare ? 'tip tip-bare' : 'tip'}>
-            {content}
+            {dock ? <div className="tip-words">{content}</div> : content}
           </div>,
-          dock ?? document.body,
+          dock?.panel ?? document.body,
         )}
     </span>
   );
