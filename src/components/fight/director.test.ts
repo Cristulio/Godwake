@@ -6,7 +6,7 @@ import { roomPlan } from './rooms';
 import { placeCast } from './places';
 
 const still = (n: number, go: (k: number) => number = () => 0): Frame[] => Array.from({ length: n }, (_, k) => ({ go: go(k), head: [104, 80], chest: [104, 100], hand: [120, 110], off: [90, 110] }));
-const MOVES = { idle: still(14), attack: still(18, (k) => (k < 6 ? -0.2 : k < 9 ? 0.5 : k < 13 ? 1 : 0)), hurt: still(9), blocked: still(9), death: still(20), victory: still(20) };
+const MOVES = { idle: still(14), attack: still(18, (k) => (k < 6 ? -0.2 : k < 9 ? 0.5 : k < 13 ? 1 : 0)), hurt: still(9), blocked: still(9), guard: still(6), death: still(20), victory: still(20) };
 const body = (): Figure => {
   let at = 0;
   const moves = Object.fromEntries(Object.entries(MOVES).map(([m, frames]) => { const it = { at, frames }; at += frames.length; return [m, it]; }));
@@ -41,11 +41,21 @@ describe('the director', () => {
     run(4000);
     const after = run(16);
     expect(after.figures).toHaveLength(2);
-    expect(after.figures[0].from[0]).toBe(MOVES.idle.length + MOVES.attack.length + 9 + 9 + 19);
+    expect(after.figures[0].from[0]).toBe(MOVES.idle.length + MOVES.attack.length + 9 + 9 + 6 + 19);
     director.land({ targetId: 'foe', hit: true, damage: 1 });
     expect(run(16).figures[0].from[0]).toBeGreaterThanOrEqual(50);
     director.swing('foe', 'hero', 100);
     expect(director.actors.get('foe')!.play!.move).toBe('death');
+  });
+
+  it('raises the shield once and keeps it up', () => {
+    const { director, run } = stage();
+    director.setIdle('hero', 'guard');
+    const at = Object.values(director.actors.get('hero')!.figure.book.moves).find((m) => m.frames === MOVES.guard)!.at;
+    const seen: number[] = [];
+    for (let i = 0; i < 200; i++) seen.push(run(16).figures.map((f) => f.from[0]).find((x) => x >= at && x < at + MOVES.guard.length)! - at);
+    expect(seen[0]).toBeLessThan(2);
+    expect(Math.min(...seen.slice(60))).toBe(MOVES.guard.length - 2);
   });
 
   it('a spell takes time to arrive, and a weapon says so itself', () => {

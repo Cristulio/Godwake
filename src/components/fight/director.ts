@@ -50,6 +50,8 @@ export interface Actor {
   gain: number;
   bones: boolean;
   idle: string;
+  /** When it began to stand that way. */
+  since: number;
   /** Its breathing starts here, so no two move together. */
   beat: number;
   play: Play | null;
@@ -62,7 +64,7 @@ export interface Actor {
 
 interface Dot { x: number; y: number; vx: number; vy: number; age: number; life: number; hue: Rgb; cool: Rgb; size: number; pull: number; drag: number; floor: number; kind: number; grow: number }
 interface Flare { x: number; y: number; reach: number; hue: Rgb; power: number; at: number; ms: number }
-interface Shot { from: [number, number]; to: [number, number]; at: number; ms: number; hue: Rgb; how: 'orb' | 'arrow'; arc: number; land: () => void }
+interface Shot { from: [number, number]; to: [number, number]; at: number; ms: number; hue: Rgb; how: 'orb' | 'arrow'; arc: number; big?: number; land: () => void }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const bell = (s: number) => (Math.random() + Math.random() + Math.random() - 1.5) * s;
@@ -93,8 +95,8 @@ export class Director {
 
   wait(ms: number, run: () => void) { this.later.push({ at: this.now + ms, run }); }
 
-  add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle'>) {
-    this.actors.set(actor.id, { ...actor, idle: 'idle', beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9 });
+  add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle' | 'since'>) {
+    this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9 });
   }
 
   dress(id: string, figure: Figure, sheet: SheetOnCard, weapon: string) {
@@ -114,7 +116,7 @@ export class Director {
 
   setIdle(id: string, idle: string) {
     const a = this.actors.get(id);
-    if (a && a.idle !== idle && a.figure.book.moves[idle]) a.idle = idle;
+    if (a && a.idle !== idle && a.figure.book.moves[idle]) Object.assign(a, { idle, since: this.now });
   }
 
   private start(a: Actor, move: string, more: Partial<Play> = {}) {
@@ -222,26 +224,28 @@ export class Director {
       const [x, y] = this.heart(target);
       this.sparks(x, y, 22 * big, hue, 0, 4 + big);
       this.ring(x, y, 34 * big + 14, hue, 1);
-      this.flare(x, y, 130 * big, hue, 1.3, 320);
+      this.flare(x, y, 120 * big, hue, 0.35 + 0.8 * big, 320);
       if (!this.calm) this.shaking = { until: this.now + 160, much: big > 1 ? 3 : 2 };
     };
     const shoot = (at: number, arc: number, big: number) =>
-      this.wait(at, () => this.shots.push({ from: this.spot(from, 'cast'), to: this.heart(target), at: this.now, ms, hue, how: 'orb', arc, land: burst(big) }));
+      this.wait(at, () => this.shots.push({ from: this.spot(from, 'cast'), to: this.heart(target), at: this.now, ms, hue, how: 'orb', arc, big, land: burst(big) }));
     if (how === 'bolt') shoot(wind, 12, 1);
     else if (how === 'burst') shoot(wind, 26, 1.7);
     else if (how === 'darts') [-16, 4, 22].forEach((arc, i) => shoot(wind + i * 70, arc, 0.7));
     else if (how === 'cone') {
-      for (let i = 0; i < 9; i++)
-        this.wait(wind + i * 28, () => {
+      // It has to reach whoever stands furthest back.
+      const reach = Math.max(...[...this.actors.values()].filter((a) => a.side !== from.side && !a.dead).map((a) => Math.abs(a.x - from.x)), 160) + 30;
+      for (let i = 0; i < 12; i++)
+        this.wait(wind + i * 26, () => {
           const [x, y] = this.spot(from, 'cast');
           const aim = Math.atan2(ty - y, tx - x);
           for (let k = 0; k < 12; k++) {
-            const a = aim + bell(0.5), v = rand(5, 12);
-            this.dot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(12, 26), hue: k % 3 ? hue : [1, 0.85, 0.45], cool: [0.45, 0.1, 0.04], size: k % 4 ? rand(2, 5) | 0 : rand(8, 15) | 0, kind: k % 4 ? 0 : 3, pull: -0.04, drag: 0.92 });
+            const a = aim + bell(0.34), v = (rand(0.35, 1) * reach) / 11;
+            this.dot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(14, 30), hue: k % 3 ? hue : [1, 0.85, 0.45], cool: [0.45, 0.1, 0.04], size: k % 4 ? rand(2, 5) | 0 : rand(8, 15) | 0, kind: k % 4 ? 0 : 3, pull: -0.04, drag: 0.93 });
           }
-          this.flare(x + from.side * (30 + i * 14), y, 105, hue, 0.42, 70);
+          this.flare(x + from.side * (30 + (i / 12) * reach), y, 110, hue, 0.45, 90);
         });
-      return wind + 220;
+      return wind + 330;
     } else {
       this.wait(wind, () => {
         const a = how === 'drain' ? this.heart(target) : this.spot(from, 'cast'), b = how === 'drain' ? this.heart(from) : this.heart(target);
@@ -268,7 +272,11 @@ export class Director {
     const play = a.play;
     const { at, frames } = book.moves[a.walk && !play && book.moves.run ? 'run' : (play?.move ?? a.idle)];
     let k: number;
-    if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.walk ? 20 : a.idle === 'charge' ? 18 : 12)) % frames.length;
+    // A shield goes up once and stays up, breathing.
+    if (!play && a.idle === 'guard' && !a.walk) {
+      const up = Math.floor(((this.now - a.since) / 1000) * FPS), last = frames.length - 1;
+      k = up < last ? up : last - (Math.floor(this.now / 620) % 2);
+    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.walk ? 20 : a.idle === 'charge' ? 18 : 12)) % frames.length;
     else {
       const t = this.now - play.from, c = play.contact;
       // A swing gathers slowly and falls fast.
@@ -449,9 +457,9 @@ export class Director {
       const u = Math.min(1, (this.now - s.at) / s.ms), at = (v: number): [number, number] => [s.from[0] + (s.to[0] - s.from[0]) * v, s.from[1] + (s.to[1] - s.from[1]) * v - Math.sin(v * Math.PI) * s.arc];
       const [x, y] = at(u);
       if (s.how === 'orb') {
-        dots.push(x, y, 11, 1, ...s.hue, 1);
+        dots.push(x, y, (s.big ?? 1) < 1 ? 8 : 11, 1, ...s.hue, 1);
         for (let i = 0; i < 3; i++) this.dot({ x: x + bell(3), y: y + bell(3), vx: bell(0.7), vy: bell(0.7), life: rand(6, 14), hue: s.hue, cool: [s.hue[0] * 0.4, s.hue[1] * 0.4, s.hue[2] * 0.4], size: i ? 1 : 2, pull: 0 });
-        lights.push({ x, y, z: 50, reach: 130, color: s.hue, power: 1.1, halo: 22 });
+        lights.push({ x, y, z: 50, reach: 60 + 60 * (s.big ?? 1), color: s.hue, power: 0.15 + 0.6 * (s.big ?? 1), halo: 20 });
       } else {
         const [px, py] = at(Math.max(0, u - 0.02)), long = Math.hypot(x - px, y - py) || 1, ux = (x - px) / long, uy = (y - py) / long;
         for (let i = 0; i < 15; i++) dots.push(x - ux * i, y - uy * i, 1, 0, ...(i < 3 ? STEEL : i > 11 ? ([0.75, 0.7, 0.62] as Rgb) : ([0.5, 0.36, 0.2] as Rgb)), 1);

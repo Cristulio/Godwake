@@ -199,6 +199,15 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
         const after = director.cast(e.kind, e.attackerId, e.targetId, e.element, i === 0);
         const who = e.targetId;
         if (after !== null && after > arrival) [arrival, element] = [after, e.element ?? (e.kind === 'burning-hands' ? 'fire' : undefined)];
+        if (after === null && who && !done.has(who) && lost(who) > 0) {
+          // A blow outside anybody's turn: the answer to one that met the guard.
+          done.add(who);
+          const pain = lost(who);
+          director.wait(460, () => director.swing(e.attackerId, who, 300));
+          director.wait(760, () => { reveal(who); director.land({ targetId: who, hit: true, crit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain }); });
+          say(who, `${pain}`, 'crit', 760);
+          return;
+        }
         if (after === null || !who) return;
         const pain = e.damage ?? lost(who);
         if (!done.has(who) && lost(who) > 0) {
