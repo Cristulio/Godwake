@@ -20,10 +20,10 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    // The Windows file plays offline and counts no visits.
+    // The Windows file plays offline, counts no visits, and talks to its own window.
     mode === 'lite' && {
-      name: 'no-analytics',
-      transformIndexHtml: (html: string) => html.replace(/<!-- Cloudflare Web Analytics[\s\S]*?<\/script>/, ''),
+      name: 'windows-file',
+      transformIndexHtml: (html: string) => html.replace(/<!-- Cloudflare Web Analytics[\s\S]*?<\/script>/, '').replace('<head>', '<head><script src="/__neutralino_globals.js"></script>'),
     },
   ],
   build: {

@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Tip } from './Tip';
 import { TipDock } from './tipDock';
+import { useRest } from './useRest';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -29,17 +31,35 @@ describe('a note', () => {
     pass(1000);
     expect(note()).toBeNull();
     fireEvent.pointerEnter(chip, { pointerType: 'mouse' });
-    pass(400);
+    pass(500);
     expect(note()).toHaveTextContent('Gold');
     fireEvent.pointerLeave(chip, { pointerType: 'mouse' });
     expect(note()).toBeNull();
   });
 
-  it('opens at once in the panel of a fight', () => {
+  it('goes to the panel of a fight, once the pointer has settled', () => {
     const panel = document.createElement('div');
-    render(<TipDock.Provider value={panel}><Tip content="Gold">240</Tip></TipDock.Provider>);
-    fireEvent.pointerEnter(screen.getByText('240'), { pointerType: 'mouse' });
+    function Fight() {
+      const { settled, point, leave } = useRest<string>({ rest: 200, linger: 400 });
+      const dock = useMemo(() => ({ panel, shown: settled, point, leave }), [settled, point, leave]);
+      return <TipDock.Provider value={dock}><Tip content="Gold">240</Tip><Tip content="Health">9/12</Tip></TipDock.Provider>;
+    }
+    render(<Fight />);
+    const [gold, health] = [screen.getByText('240'), screen.getByText('9/12')];
+    fireEvent.pointerEnter(gold, { pointerType: 'mouse' });
+    pass(100);
+    expect(panel).toBeEmptyDOMElement();
+    pass(100);
     expect(panel).toHaveTextContent('Gold');
+    fireEvent.pointerLeave(gold, { pointerType: 'mouse' });
+    fireEvent.pointerEnter(health, { pointerType: 'mouse' });
+    pass(100);
+    expect(panel).toHaveTextContent('Gold');
+    pass(100);
+    expect(panel).toHaveTextContent(/^Health$/);
+    fireEvent.pointerLeave(health, { pointerType: 'mouse' });
+    pass(400);
+    expect(panel).toBeEmptyDOMElement();
   });
 
   it('read by holding a button doesn’t press it', () => {

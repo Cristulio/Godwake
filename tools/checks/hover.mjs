@@ -1,3 +1,4 @@
+// Drags, right-clicks and sweeps the mouse the way a restless hand does: nothing may get selected or start switching.
 // Points at everything that has a note. Fails if the note covers something you could choose, doesn't fit, or never opens.
 // Then points at enemies, attacks them, and fails if what happened isn't what was promised.
 import { check, inParallel, openGame, show } from './browser.mjs';
@@ -127,9 +128,52 @@ await check('notes and promises', async ({ browser, url }) => {
     await finger.close();
   };
 
+  /** Crossing the screen changes nothing; stopping does. And it never feels like a web page. */
+  const restless = async () => {
+    const { page, errors, close } = await openGame(browser, url, { cls: 'fighter', level: 9 });
+    for (const name of await page.evaluate(() => window.__screens.SCREENS)) {
+      await show(page, name);
+      const web = await page.evaluate(() => {
+        const odd = [...document.querySelectorAll('.app *')].find((e) => e.getClientRects().length && !/^url\(|^text$/.test(getComputedStyle(e).cursor));
+        return odd ? `${getComputedStyle(odd).cursor} over ${odd.tagName.toLowerCase()}.${odd.getAttribute('class') ?? ''}` : null;
+      });
+      if (web) problems.push(`${name}: the browser's own pointer, ${web}`);
+      if (['title', 'intro', 'rebirth', 'ending'].includes(name)) continue; // a press moves these on
+      await page.mouse.move(12, 300);
+      await page.mouse.down();
+      await page.mouse.move(1880, 700, { steps: 12 });
+      const picked = await page.evaluate(() => getSelection().toString().trim());
+      await page.mouse.up();
+      if (picked) problems.push(`${name}: dragging selects "${picked.slice(0, 40)}"`);
+      const menu = await page.evaluate(() => document.querySelector('.app').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+      if (menu) problems.push(`${name}: the right button opens the browser's menu`);
+    }
+    const sweep = async (name, selector, watched) => {
+      await show(page, name);
+      const spots = [];
+      for (const e of await page.locator(selector).all()) spots.push(await e.boundingBox());
+      await page.evaluate((s) => {
+        window.__changes = 0;
+        new MutationObserver((all) => (window.__changes += all.length)).observe(document.querySelector(s), { childList: true, subtree: true });
+      }, watched);
+      for (const b of spots.slice(0, 8)) {
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await page.waitForTimeout(60);
+      }
+      const passing = await page.evaluate(() => window.__changes);
+      if (passing) problems.push(`${name}: ${passing} changes while the mouse was only passing`);
+      await page.waitForTimeout(1500);
+      if (!(await page.evaluate(() => window.__changes))) problems.push(`${name}: nothing happens when the mouse stops`);
+    };
+    await sweep('map', '.bm-node', '.split-view');
+    await sweep('fight', '.actions .tip-anchor', '.combat-side');
+    for (const e of errors) problems.push(`restless: ${e}`);
+    await close();
+  };
+
   const jobs = WINDOWS.flatMap((size, k) => [0, 1, 2].map((part) => () => point({ size, lang: k % 2 ? 'es' : 'en', screens: SCREENS.filter((_, i) => i % 3 === part) })));
-  jobs.push(letGo, ...['fighter', 'wizard', 'rogue', 'monk'].map((cls) => () => strike(cls)));
-  await inParallel(process.argv[2] === 'blows' ? jobs.slice(-5) : jobs, 8, (job) => job());
+  jobs.push(restless, letGo, ...['fighter', 'wizard', 'rogue', 'monk'].map((cls) => () => strike(cls)));
+  await inParallel(process.argv[2] === 'blows' ? jobs.slice(-6) : jobs, 8, (job) => job());
   console.log(`  ${notes} notes read, ${blows} blows compared with their promise`);
   return [...new Set(problems)].sort();
 });

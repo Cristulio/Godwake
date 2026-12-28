@@ -52,6 +52,7 @@ import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Tip } from '../ui/Tip';
 import { TipDock } from '../ui/tipDock';
+import { useRest } from '../ui/useRest';
 import { FoeNote } from './FoeNote';
 import { forecastAttack, forecastSpell } from '../../engine/combat/forecast';
 import { getItem } from '../../content/items';
@@ -107,6 +108,10 @@ function measureStage(width: number): StageSize & { wide: boolean } {
   const wide = window.matchMedia?.(DESKTOP).matches ?? false;
   return { wide, ...(wide ? stageSize(width, window.innerHeight, window.devicePixelRatio || 1) : compactStageSize(width)) };
 }
+
+/** Notes and enemies share one panel; this tells an enemy's id from a note's. */
+const FOE = 'foe:';
+const foeIn = (id: string | null) => (id?.startsWith(FOE) ? id.slice(FOE.length) : null);
 
 /** On the board, lengths are enlarged by the stage, so whole pixels need their own sizes. */
 function boardPixels(scale: number): CSSProperties {
@@ -234,12 +239,14 @@ export function CombatScreen({
   }, []);
 
   const { rolling, shown, settle } = useStagedCombat(character, state);
-  const [dock, setDock] = useState<HTMLElement | null>(null);
-  const [aimedAt, setAimedAt] = useState<string | null>(null);
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+  const { at: pointedAt, settled: noteOf, point, leave } = useRest<string>({ rest: 200, linger: 380 });
+  const dock = useMemo(() => (wide && panel ? { panel, shown: noteOf, point, leave } : null), [wide, panel, noteOf, point, leave]);
+  const aimedAt = foeIn(noteOf);
   const aimedByKey = useRef(false);
   function aim(id: string | null, byKey = false) {
     aimedByKey.current = byKey;
-    setAimedAt(id);
+    point(id && FOE + id, byKey);
   }
   // A key press can disable the button it used, and then nothing says the focus left.
   function acted() {
@@ -869,6 +876,7 @@ export function CombatScreen({
               scale={bfScale}
               selectingTarget={selectingTarget && !rolling}
               onSelectTarget={handleTargetPicked}
+              pointedAt={foeIn(pointedAt)}
               aim={foe && aimedAt ? { id: aimedAt, left: forecast && forecast.damage[1] > 0 ? forecast.left : undefined } : undefined}
               onAim={aim}
             />
@@ -949,7 +957,7 @@ export function CombatScreen({
             onGuard={handleGuard}
             onAttack={handleAttackClick}
             onAimAttack={(on, byKey) => aim(on ? obviousTarget() : null, byKey)}
-            aiming={wide && foe !== null}
+            aiming={wide && obviousTarget() !== null}
             onSecondWind={handleSecondWind}
             onActionSurge={handleActionSurge}
             onMartialOffense={handleMartialOffense}
@@ -976,10 +984,10 @@ export function CombatScreen({
           <CombatLog entries={shown.state.log} caption={caption} />
           {wide && foe && (
             <div className="combat-detail">
-              <FoeNote foe={foe} means={means} forecast={forecast} />
+              <FoeNote key={foe.id} foe={foe} means={means} forecast={forecast} />
             </div>
           )}
-          <div ref={setDock} className="combat-dock" />
+          <div ref={setPanel} className="combat-dock" />
         </div>
       </div>
 
@@ -1066,5 +1074,5 @@ export function CombatScreen({
       )}
     </div>
   );
-  return <TipDock.Provider value={wide ? dock : null}>{screen}</TipDock.Provider>;
+  return <TipDock.Provider value={dock}>{screen}</TipDock.Provider>;
 }

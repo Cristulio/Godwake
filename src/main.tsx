@@ -11,10 +11,12 @@ import './index.css'
 import App from './App.tsx'
 import { initAudio } from './stores/audioStore'
 import { watchPixelRatio } from './components/ui/pixels'
+import { behaveLikeAGame } from './gameFeel'
 import { ErrorBoundary } from './components/system/ErrorBoundary'
 
 initAudio();
 watchPixelRatio();
+behaveLikeAGame();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

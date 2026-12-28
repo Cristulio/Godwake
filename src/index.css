@@ -77,6 +77,21 @@ html, body, #root {
   margin: 0;
 }
 
+/* A game, not a page: nothing to select, drag or scroll past the end of, and a pointer of its own. */
+html {
+  --hand: url("./assets/ui/cursor.png") 2 2, default;
+  --hand-on: url("./assets/ui/cursor-on.png") 2 2, pointer;
+  cursor: var(--hand);
+  user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img, svg, a { -webkit-user-drag: none; }
+input, textarea, .crash-details { user-select: text; -webkit-user-select: text; }
+input, textarea { cursor: text; }
+button { cursor: var(--hand); }
+button:not(:disabled, [aria-disabled='true']), a[href], select, summary, label:has(input), .cursor-pointer { cursor: var(--hand-on); }
+
 body {
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
@@ -1019,7 +1034,7 @@ img, svg.pixel {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.55);
   line-height: 1;
   pointer-events: auto;
-  cursor: help;
+  cursor: inherit;
 }
 .enemy-intent-value {
   font-size: 15px;
@@ -1073,7 +1088,7 @@ img, svg.pixel {
   white-space: normal;
   overflow-wrap: anywhere;
   pointer-events: auto;
-  cursor: help;
+  cursor: inherit;
 }
 .boss-state-chip > span {
   min-width: 0;
@@ -1107,11 +1122,11 @@ img, svg.pixel {
 .bm-node-boss { width: 78px; height: 78px; border-color: var(--color-accent-blood); }
 .bm-node-locked { border-color: var(--color-border-dim); }
 .bm-node-locked .icon, .bm-node-blocked .icon:first-of-type { filter: saturate(0.6) brightness(0.86); }
-.bm-node-blocked { border-color: var(--color-border-dim); border-style: dashed; cursor: not-allowed; }
+.bm-node-blocked { border-color: var(--color-border-dim); border-style: dashed; }
 .bm-node-visited { border-color: #a8823e; }
 .bm-node-visited .icon { opacity: 0.55; }
 .bm-node-current { border-color: #ffe2a8; background: #3a2616; }
-.bm-node-reachable { cursor: pointer; border-color: #ffc25a; background: #3a2414; animation: bm-node-beckon 1.4s steps(6) infinite; }
+.bm-node-reachable { cursor: var(--hand-on); border-color: #ffc25a; background: #3a2414; animation: bm-node-beckon 1.4s steps(6) infinite; }
 .bm-node-reachable:hover, .bm-node-reachable:focus-visible { background: #6a401c; outline: none; transform: translateY(-3px); box-shadow: 0 0 0 3px #000, 0 8px 0 3px #000, 0 0 26px 6px rgba(255, 180, 80, 0.6); }
 @keyframes bm-node-beckon { 0%, 100% { box-shadow: 0 0 0 3px #000, 0 5px 0 3px #000; } 50% { box-shadow: 0 0 0 3px #000, 0 5px 0 3px #000, 0 0 20px 6px rgba(255, 180, 80, 0.45); } }
 .bm-node-tag { position: absolute; left: calc(100% + 11px); top: 50%; transform: translateY(-50%); font-family: var(--font-display); font-size: 19px; line-height: 1; color: #ffe2a8; white-space: nowrap; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 6px #000; pointer-events: none; }
@@ -1494,7 +1509,7 @@ img, svg.pixel {
 
 /* When someone joins or leaves, the others walk to their new place. */
 .foe-slot { position: absolute; transition: left 280ms ease-in-out, top 280ms ease-in-out; }
-.cast-slot { position: absolute; display: block; cursor: default; font: inherit; color: inherit; }
+.cast-slot { position: absolute; display: block; cursor: var(--hand); font: inherit; color: inherit; }
 .cast-slot > * { position: absolute; }
 .cast-body { display: block; }
 .cast-motion, .cast-art { display: block; width: 100%; height: 100%; }
@@ -1510,8 +1525,8 @@ img, svg.pixel {
 .cast-hit { animation: cast-hit 200ms steps(1) both; }
 .cast-hit-crit { animation: cast-hit-crit 320ms steps(1) both; }
 
-.cast-selectable { cursor: pointer; }
-.cast-selectable .cast-body { cursor: pointer; }
+.cast-selectable { cursor: var(--hand-on); }
+.cast-selectable .cast-body { cursor: var(--hand-on); }
 .cast-selectable:hover .cast-art, .cast-selectable:focus-visible .cast-art { filter: brightness(1.25) drop-shadow(0 0 6px var(--color-accent-amber)); }
 .cast-selectable:focus-visible { outline: none; }
 @keyframes cast-pick { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
@@ -1527,6 +1542,7 @@ img, svg.pixel {
 .cast-plate [title] { pointer-events: auto; }
 .cast-hp { position: relative; display: flex; width: 100%; max-width: 132px; height: 15px; background: #160c0a; border: 2px solid #050302; box-shadow: 0 0 0 1px var(--color-border-warm); }
 .cast-hp-sure, .cast-hp-maybe { position: absolute; top: 0; bottom: 0; }
+.cast-art { transition: filter 160ms ease-out; }
 .cast-hp-sure { background: #ffe2a8; animation: hp-promise 0.9s steps(4) infinite alternate; }
 .cast-hp-maybe { background: repeating-linear-gradient(90deg, #ffe2a8 0 2px, transparent 2px 6px); }
 @keyframes hp-promise { from { opacity: 0.95; } to { opacity: 0.55; } }
@@ -1622,21 +1638,25 @@ img, svg.pixel {
 @keyframes move-next { 50% { box-shadow: 0 0 14px rgba(244, 167, 66, 0.65), 0 3px 0 #0b0705; } }
 
 /* --- Notes that open when you point at something --- */
-.tip-anchor { cursor: help; outline: none; }
+.tip-anchor { cursor: inherit; outline: none; }
 .tip-anchor.block { position: relative; }
 .tip-anchor:focus-visible { box-shadow: 0 0 0 2px var(--color-accent-amber); }
 .tip-wrap { cursor: inherit; display: inline-flex; }
 .tip-wrap.contents { display: contents; }
 .tip-wrap > :disabled { pointer-events: none; }
 .tip { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 14px 12px; font-size: 17px; line-height: 1.34; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 10px 26px rgba(0, 0, 0, 0.75); }
+.tip { animation: dissolve-in 160ms ease-out both; }
 .tip-bare { padding: 0; gap: 4px; background: none; border: 0; box-shadow: none; }
 /* In a fight, notes and enemies share one panel beside the actions. */
-.combat-side { position: relative; min-width: 0; min-height: 0; }
+.combat-side { position: relative; min-width: 0; min-height: 0; background: linear-gradient(180deg, var(--color-bg-panel), var(--color-bg-elevated)); }
+.combat-side > .combat-log { transition: opacity 200ms ease-out; }
+.combat-side:has(.foe-note, .tip-docked) > .combat-log { opacity: 0; }
 @media (min-width: 1024px) { .combat-side > .combat-log { position: absolute; inset: 0; height: auto; } }
 .combat-detail, .combat-dock { position: absolute; inset: 0; pointer-events: none; }
 .combat-dock:empty { display: none; }
 .combat-detail:has(+ .combat-dock:not(:empty)) { display: none; }
-.tip-docked, .foe-note { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; overflow: hidden; padding: 8px 14px; font-size: 17px; line-height: 1.26; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-amber); }
+.tip-docked, .foe-note { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; overflow: hidden; padding: 8px 14px; font-size: 17px; line-height: 1.26; color: var(--color-text-primary); border: 2px solid var(--color-accent-amber); animation: dissolve-in 200ms ease-out both; }
+.tip-words { display: flex; flex-direction: column; gap: inherit; min-height: 0; }
 .foe-note { border-color: #a8442f; }
 .foe-note-odds { display: flex; flex-wrap: wrap; column-gap: 14px; font-family: var(--font-display); font-size: 23px; line-height: 1.05; color: #ffe2a8; }
 .foe-note-odds b { font-weight: 400; }
@@ -1667,7 +1687,7 @@ img, svg.pixel {
 .crash-last { padding: 8px; font-size: 16px; color: var(--color-text-secondary); text-decoration: underline; }
 
 /* --- A d20 thrown outside combat --- */
-.roll-scene { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: rgba(4, 2, 2, 0.82); cursor: pointer; outline: none; }
+.roll-scene { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: rgba(4, 2, 2, 0.82); cursor: var(--hand-on); outline: none; }
 .roll-sum { min-height: 38px; font-size: 22px; color: var(--color-text-secondary); }
 .roll-sum b { font-family: var(--font-display); font-size: 34px; font-weight: 400; color: #ffe2a8; }
 .roll-sum span, .roll-verdict span { display: inline-block; }
@@ -1687,7 +1707,7 @@ img, svg.pixel {
 .set-row input[type='range'] { flex: 1 1 90px; min-width: 60px; }
 .set-row output { width: 52px; text-align: right; font-family: var(--font-display); font-size: 20px; color: #ffe2a8; }
 .set-choice { min-width: 60px; }
-input[type='range'] { appearance: none; height: 12px; background: #120b08; border: 2px solid var(--color-border-warm); cursor: pointer; }
+input[type='range'] { appearance: none; height: 12px; background: #120b08; border: 2px solid var(--color-border-warm); cursor: var(--hand-on); }
 input[type='range']::-webkit-slider-thumb { appearance: none; width: 18px; height: 28px; background: linear-gradient(180deg, #ffc25e, #d07f28); border: 2px solid #ffe0a0; box-shadow: 0 2px 0 #000; }
 input[type='range']::-moz-range-thumb { width: 14px; height: 24px; border-radius: 0; background: #f4a742; border: 2px solid #ffe0a0; }
 input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber); outline-offset: 3px; }
@@ -1784,9 +1804,9 @@ button.chip:hover, button.chip:focus-visible { border-color: var(--color-accent-
 .card-title { font-family: var(--font-display); font-size: 23px; line-height: 1.1; color: #ffd890; }
 .card-text { font-size: 17px; line-height: 1.38; color: var(--color-text-primary); }
 .card-note { font-size: 16px; line-height: 1.36; color: var(--color-text-secondary); }
-button.card { cursor: pointer; }
+button.card { cursor: var(--hand-on); }
 button.card:hover:not(:disabled), button.card:focus-visible { background: rgba(62, 42, 27, 0.96); border-color: var(--color-accent-amber); outline: none; }
-button.card:disabled { cursor: not-allowed; opacity: 0.55; }
+button.card:disabled { opacity: 0.55; }
 .card-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; flex-shrink: 0; text-align: right; }
 .card.choice { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
 .choice > .card-text, .choice > .card-note { grid-column: 1 / -1; }
@@ -1823,6 +1843,17 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 .story-words { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 5vh; width: min(860px, 92vw); text-align: center; }
 .story-text { font-family: var(--font-narrative); font-size: clamp(21px, 1.9vw, 28px); line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 14px #000, 0 0 30px #000; }
 .scene-enter { animation: scene-enter 900ms ease-out both; }
+/* One picture melting into the next. The old one stays whole underneath. */
+.dissolve-scene, .dissolve-scene > .dissolve-layer { position: absolute; inset: 0; }
+.dissolve-in { animation: dissolve-in 900ms ease-in-out both; }
+@keyframes dissolve-in { from { opacity: 0; } to { opacity: 1; } }
+/* Words can't lie on top of each other: the old ones leave, then the new ones come. */
+.dissolve-words { display: grid; }
+.dissolve-words > .dissolve-layer { grid-area: 1 / 1; min-width: 0; }
+.split-caption.dissolve-words > .dissolve-layer { align-self: end; }
+.dissolve-words > .dissolve-out { animation: dissolve-out 320ms ease-out both; }
+.dissolve-words > .dissolve-in { animation-duration: 560ms; animation-delay: 300ms; }
+@keyframes dissolve-out { to { opacity: 0; } }
 @keyframes scene-enter { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 1023px) {
@@ -1841,6 +1872,7 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
   .chip { height: 34px; font-size: 16px; padding: 0 8px 0 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .dissolve-in, .dissolve-words > .dissolve-in, .dissolve-words > .dissolve-out { animation-duration: 1ms; animation-delay: 0ms; }
   .scene-light, .scene-air i, .cast-breathe { animation: none; }
   .scene-air { display: none; }
 }
@@ -1918,7 +1950,7 @@ button.card:disabled { cursor: not-allowed; opacity: 0.55; }
 .place-sign b { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.05; color: #ffd890; }
 .place-sign small { font-size: 16px; line-height: 1.2; color: var(--color-text-primary); }
 .place:hover .place-sign, .place:focus-visible .place-sign { transform: translateY(36%); border-color: #ffd38a; }
-.place:disabled { cursor: default; }
+.place:disabled { cursor: var(--hand); }
 .place:disabled::before { display: none; }
 .place:disabled .place-sign { opacity: 0.72; border-color: #54402e; }
 .place:disabled .place-sign b { color: var(--color-text-secondary); }

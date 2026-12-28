@@ -19,7 +19,8 @@
     "confirmNewBody": "Esto borra tu partida actual: todas las vidas, las reliquias y las mejoras de la Arboleda.",
     "confirmNewSoulFallback": "Una partida vieja",
     "begin": "Borrar y empezar",
-    "saveBetween": "Entre un cuerpo y el siguiente"
+    "saveBetween": "Entre un cuerpo y el siguiente",
+    "exit": "Salir del juego"
   },
   "common": {
     "cancel": "Cancelar",
@@ -86,7 +87,8 @@
     "fromFile": "Cargar un archivo",
     "savedToFile": "Guardado como {name} en tus descargas.",
     "fileConfirm": "¿Cargar este archivo? Sustituye tu partida actual.",
-    "fileNewer": "Esa partida es de una versión más nueva del juego. La tuya sigue igual."
+    "fileNewer": "Esa partida es de una versión más nueva del juego. La tuya sigue igual.",
+    "fullScreen": "Pantalla completa (F11)"
   },
   "combat": {
     "castSpell": "Conjuros",

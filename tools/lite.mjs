@@ -27,6 +27,7 @@ cpSync('dist-lite', 'dist-check', { recursive: true });
 writeFileSync('dist-check/index.html', readFileSync('dist-lite/index.html', 'utf8').replace('</body>', '<script src="http://127.0.0.1:9377/player.js"></script></body>'));
 const seat = structuredClone(config);
 seat.port += 1;
+seat.url = '/?windowed';
 seat.documentRoot = seat.cli.resourcesPath = '/dist-check/';
 Object.assign(seat.modes.window, { icon: '/dist-check/favicon.png', center: false, x: 12000, y: 12000 });
 pack(seat, 'release/check.exe');

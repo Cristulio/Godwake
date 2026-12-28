@@ -49,10 +49,10 @@ export async function show(page, name) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForFunction(() => {
     const words = document.body.innerText;
-    const settled = window.__words === words;
+    window.__still = window.__words === words ? (window.__still ?? 0) + 1 : 0;
     window.__words = words;
-    return settled && document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse');
-  }, null, { polling: 250 });
+    return window.__still >= 3 && document.querySelector('.scene-plate > img')?.complete && !document.documentElement.dataset.curtain && !document.querySelector('.section-title.animate-pulse');
+  }, null, { polling: 120 });
   await page.waitForTimeout(400);
 }
 

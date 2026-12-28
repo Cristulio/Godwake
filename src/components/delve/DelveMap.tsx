@@ -1,14 +1,16 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character } from '../../types/character';
 import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
-import { chapterMapNodes, getTwist, grudgeIn } from '../../engine/delve';
+import { chapterMapNodes, getTwist, grudgeIn, roomById } from '../../engine/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { Button } from '../ui/Button';
+import { Dissolve } from '../ui/Dissolve';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Scene, SceneActor } from '../ui/Scene';
+import { useRest } from '../ui/useRest';
 import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
 import { RunBar } from './RunBar';
 import { roomScene, sceneSpot } from './roomScene';
@@ -36,7 +38,9 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   const { t, tc } = useT();
   const chooseRoom = useGameStore((s) => s.chooseRoom);
   const abandonDelve = useGameStore((s) => s.abandonDelve);
-  const [looking, setLooking] = useState<RoomSpec | null>(null);
+  // The painting is big, so it only changes for a road someone stops to look at.
+  const { settled, point, leave } = useRest<string>({ rest: 260, linger: 700 });
+  const looking = settled ? (roomById(delve, settled) ?? null) : null;
   const [confirmAbandon, setConfirmAbandon] = useState(false);
   const here = useRef<HTMLSpanElement>(null);
 
@@ -100,16 +104,18 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   return (
     <div className="split">
       <div className="split-view">
-        <Scene key={scene} id={scene} focus={spot.focus} className="scene-enter">
-          {boss && <SceneActor id={boss} label={tc('monsters', boss, 'name', getMonster(boss).name)} x={260} still className="actor-shadowed" />}
-          {looking ? null : <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', character.classId)} x={spot.x} y={spot.y} />}
-        </Scene>
-        <div className="split-title">
+        <Dissolve id={scene + (boss ?? '')} className="dissolve-scene">
+          <Scene id={scene} focus={spot.focus}>
+            {boss && <SceneActor id={boss} label={tc('monsters', boss, 'name', getMonster(boss).name)} x={260} still className="actor-shadowed" />}
+            {looking ? null : <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', character.classId)} x={spot.x} y={spot.y} />}
+          </Scene>
+        </Dissolve>
+        <Dissolve id={looking?.id ?? ''} className="split-title dissolve-words">
           <h1>{looking ? roomTitle(looking) : t(`scenes.place.${chapter}`)}</h1>
           <p className="split-kicker">{looking ? t(`ui.map.tag.${isIntel(looking) ? 'intel' : looking.kind}`) : t('scenes.chapterBare', { n: chapter })}</p>
-        </div>
+        </Dissolve>
       </div>
-      <p className="split-caption">
+      <Dissolve id={looking?.id ?? ''} className="split-caption dissolve-words">
         {shown && looking ? t(`ui.map.blurb.${isIntel(looking) ? 'intel' : looking.kind}`) : t(`scenes.arrival.${chapter}`)}
         {looking?.locked && <span className="block text-[#ffb09a]">{t('ui.map.sealedHint')}</span>}
         {grudge && <span className="block text-[#ffb09a]">{t('ui.map.grudge', { name: bondName(grudge.id) })}</span>}
@@ -118,7 +124,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
             {tc('twists', twist.id, 'name', twist.name)}: {tc('twists', twist.id, 'telegraph', twist.telegraph)}
           </span>
         )}
-      </p>
+      </Dissolve>
 
       <div className="split-panel">
         <div className="split-bar">
@@ -142,13 +148,13 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
             const state = room.locked ? 'blocked' : open ? 'reachable' : isCurrent ? 'current' : visited.has(room.id) ? 'visited' : 'locked';
             const tag = t(`ui.map.tag.${isIntel(room) ? 'intel' : room.kind}`);
             return (
-              <span key={room.id} ref={isCurrent ? here : undefined} className="bm-node-anchor" style={{ left: `${x}%`, top: `${y}%` } as CSSProperties} onMouseEnter={() => setLooking(isCurrent ? null : room)} onMouseLeave={() => setLooking(null)}>
+              <span key={room.id} ref={isCurrent ? here : undefined} className="bm-node-anchor" style={{ left: `${x}%`, top: `${y}%` } as CSSProperties} onMouseEnter={() => !isCurrent && point(room.id)} onMouseLeave={() => leave(room.id)}>
                 <button
                   type="button"
                   disabled={!open}
                   data-tutorial={room.kind === 'elite' && open ? 'elite' : undefined}
-                  onFocus={() => setLooking(room)}
-                  onBlur={() => setLooking(null)}
+                  onFocus={(e) => e.target.matches(':focus-visible') && point(room.id)}
+                  onBlur={() => leave(room.id)}
                   onClick={() => {
                     playSfx('ui_click');
                     chooseRoom(room.id);
