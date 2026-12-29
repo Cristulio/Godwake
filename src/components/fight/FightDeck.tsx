@@ -12,6 +12,7 @@ import { SCOPE, SPELL_ICON } from '../combat/SpellPicker';
 import type { Fight } from '../combat/useFight';
 import { liveMonstersOf } from '../../engine/combat';
 import { Tip } from '../ui/Tip';
+import { endNote } from './endNote';
 import { useEscape } from '../ui/useEscape';
 
 const TOP = ['1', '2', '3', '4', '5', '6', '7'];
@@ -66,7 +67,7 @@ export function FightDeck({ fight, caption }: { fight: Fight; caption?: string }
     const direct = moves.some((m) => m.id === 'spells') && moves.length + (character.resources.knownSpells?.length ?? 0) <= 8;
     const rest = [...moves.flatMap((m) => (m.id === 'spells' && direct ? book() : [plain(m)])), ...(favour ? [plain(favour)] : [])];
     const wide = Math.max(4, Math.ceil((rest.length + 4) / 2));
-    rows = [[first, ...rest.slice(0, wide - 1)], [{ ...guard, line: undefined }, ...rest.slice(wide - 1), { ...item }, { ...end }]];
+    rows = [[first, ...rest.slice(0, wide - 1)], [{ ...guard, line: undefined }, ...rest.slice(wide - 1), { ...item }, { ...end, tip: t(endNote(character)) }]];
   }
 
   // One key per place. While a target is being chosen, the numbers belong to the enemies.

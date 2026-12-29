@@ -62,6 +62,21 @@ def outputs():
     return out
 
 
+def strip(o, low, high):
+    """Leave out the loose bits of a model that fit whole inside a box: spikes, rivets."""
+    b = bmesh.new(); b.from_mesh(o.data); seen, gone = set(), []
+    for v in b.verts:
+        if v in seen: continue
+        bit, todo = [], [v]; seen.add(v)
+        while todo:
+            q = todo.pop(); bit.append(q)
+            for e in q.link_edges:
+                w = e.other_vert(q)
+                if w not in seen: seen.add(w); todo.append(w)
+        if all(low[i] <= q.co[i] <= high[i] for q in bit for i in range(3)): gone += bit
+    bmesh.ops.delete(b, geom=gone, context=1); b.to_mesh(o.data); b.free()
+
+
 def bring(spec):
     """Load one model from its file, dress the skeleton with it, and return what came in."""
     f, alt = spec['file'], spec.get('alt'); got = []
@@ -76,6 +91,7 @@ def bring(spec):
             b = bmesh.new(); b.from_mesh(o.data); faces = [q for q in b.faces if q.material_index in gone]
             if faces: bmesh.ops.delete(b, geom=faces, context=5)
             b.to_mesh(o.data); b.free()
+        if spec.get('without'): strip(o, *spec['without'])
         for m in o.modifiers:
             if m.type == 'ARMATURE': m.object = arm
         if spec.get('bone'):

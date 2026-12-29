@@ -4,6 +4,8 @@
   "strike": "Atacar a {name}",
   "log": "Registro",
   "back": "Volver",
+  "endNote": "Les toca a los enemigos. La acción que no hayas usado se pierde.",
+  "endNoteAgain": "Después de este tienes otro turno. La acción que no hayas usado se pierde.",
   "free": "Gratis",
   "fast": "Adicional",
   "plan": {

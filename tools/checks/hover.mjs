@@ -2,52 +2,10 @@
 // Points at everything that has a note. Fails if the note covers something you could choose, doesn't fit, or never opens.
 // Then points at enemies, attacks them, and fails if what happened isn't what was promised.
 import { check, inParallel, openGame, show } from './browser.mjs';
+import { judge, place, spots } from './notes.mjs';
 
 const WINDOWS = [[1280, 720, 1], [1280, 800, 1], [1920, 950, 1], [1536, 816, 1.25]];
 const SCREENS = ['fight', 'crowd', 'boss', 'map', 'rest', 'shrine', 'shop', 'camp', 'event', 'pack', 'levelup', 'spoils', 'grove', 'town'];
-
-const spots = () => {
-  const seen = [];
-  document.querySelectorAll('.tip-anchor').forEach((e, i) => {
-    const target = e.getBoundingClientRect().width ? e : e.firstElementChild;
-    target?.scrollIntoView({ block: 'nearest' });
-    const box = target?.getBoundingClientRect();
-    if (!box?.width || box.top < 0 || box.bottom > innerHeight) return;
-    const at = [box.left + Math.min(box.width / 2, 60), box.top + Math.min(box.height / 2, 20)];
-    const top = document.elementFromPoint(...at);
-    if (top && e.contains(top)) seen.push({ i, name: (e.getAttribute('aria-label') ?? e.textContent).trim().replace(/\s+/g, ' ').slice(0, 40) });
-  });
-  return seen;
-};
-
-const place = (i) => {
-  const e = document.querySelectorAll('.tip-anchor')[i];
-  const target = e.getBoundingClientRect().width ? e : e.firstElementChild;
-  target.scrollIntoView({ block: 'nearest' });
-  const box = target.getBoundingClientRect();
-  return [box.left + Math.min(box.width / 2, 60), box.top + Math.min(box.height / 2, 20)];
-};
-
-/** What the open note covers, and whether its words fit. */
-const judge = (i) => {
-  const anchor = document.querySelectorAll('.tip-anchor')[i];
-  const note = document.querySelector('.tip, .tip-docked, .foe-note');
-  if (!note) return ['no note'];
-  const out = [];
-  const box = note.getBoundingClientRect();
-  if (note.scrollHeight > note.clientHeight + 1) out.push(`${note.scrollHeight - note.clientHeight}px of text don't fit`);
-  if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) out.push('the note leaves the window');
-  for (const e of document.querySelectorAll('button:not(.place), .card, .tip-anchor, .place-sign, .cast-body, .cast-plate')) {
-    if (e.contains(anchor) || anchor.contains(e) || note.contains(e)) continue;
-    const r = e.getBoundingClientRect();
-    const scroller = e.closest('.split-body');
-    const view = scroller?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
-    const w = Math.min(box.right, r.right) - Math.max(box.left, r.left);
-    const h = Math.min(box.bottom, r.bottom, view.bottom) - Math.max(box.top, r.top, view.top);
-    if (r.width && w > 2 && h > 2) { out.push(`covers "${e.textContent.trim().slice(0, 25)}"`); break; }
-  }
-  return out;
-};
 
 await check('notes and promises', async ({ browser, url }) => {
   const problems = [];
@@ -63,6 +21,8 @@ await check('notes and promises', async ({ browser, url }) => {
       for (const { i, name: what } of await page.evaluate(spots)) {
         await page.mouse.move(2, height - 2);
         await page.mouse.move(...(await page.evaluate(place, i)));
+        // The note before it may still be closing.
+        await page.waitForTimeout(260);
         const opened = await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: name === 'shop' ? 900 : 3000 }).catch(() => null);
         if (!opened && ['shop'].includes(name)) continue; // nothing worn there, nothing to compare
         notes++;

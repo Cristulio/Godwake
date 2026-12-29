@@ -1,7 +1,9 @@
 // Plays the trial of the new fight from choosing a hero to Karzok, with each hero, at several window sizes,
-// and looks for words that don't fit, uneven pixels, a slow picture and a touched save.
+// and looks for words that don't fit, uneven pixels, a slow picture, a touched save, bodies that leap or vanish,
+// too much flashing, notes that cover a choice, and blows that don't do what was promised.
 // `node tools/checks/trial.mjs [fighter|ranger|wizard] [take]` plays one. Pictures go to .screens/trial-*.png
 import { check, inParallel } from './browser.mjs';
+import { judge, place, spots } from './notes.mjs';
 import { chromium } from 'playwright';
 
 const RUNS = [
@@ -30,12 +32,73 @@ function fits() {
   return out;
 }
 
+/** Watches every picture the fight paints: `window.__seen` counts what no eye should meet. */
+async function watch() {
+  const { Director } = await import('/src/components/fight/director.ts');
+  const seen = (window.__seen = { frames: 0, wrong: {}, flashes: 0 });
+  const note = (what) => (seen.wrong[what] = (seen.wrong[what] ?? 0) + 1);
+  const past = new WeakMap(), { tick } = Director.prototype;
+  Director.prototype.tick = function (ms, speed, width, height) {
+    const picture = tick.call(this, ms, speed, width, height);
+    if (!this.actors.has('player')) return picture;
+    const was = past.get(this) ?? { bodies: new Map(), dim: 0 }, bodies = new Map();
+    seen.frames++;
+    for (const [id, a] of this.actors) {
+      const body = picture.figures.find((f) => f.sheet === a.sheet), { go, travel } = this.frameOf(a), who = id === 'player' ? 'the hero' : a.figure.book.moves.charge ? 'Karzok' : 'an enemy';
+      if (!body) { note(`${who} vanished`); continue; }
+      const x = a.x + this.offset(a, go, travel), before = was.bodies.get(id);
+      if (before && Math.abs(x - before.x) > 10 + 2.4 * Math.min(ms, 100) * speed) note(`${who} leaped`);
+      if (before && !a.dead && Math.max(body.gain / before.gain, before.gain / body.gain) > 1.08 + 0.4 * Math.min(1, (ms * speed) / 200)) note(`the light on ${who} popped`);
+      bodies.set(id, { x, gain: body.gain });
+    }
+    if (picture.dim < was.dim) note('the room went dark');
+    past.set(this, { bodies, dim: picture.dim });
+    return picture;
+  };
+  // More than three flashes a second over a quarter of the picture can hurt people (WCAG 2.3.1).
+  const [w, h] = [32, 13], small = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true });
+  const cells = Array.from({ length: w * h }, () => ({ top: 0, low: 1, up: true, turns: [] }));
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const look = (now) => {
+    const canvas = document.querySelector('.fight-ready canvas');
+    if (canvas) {
+      small.drawImage(canvas, 0, 0, w, h);
+      const { data } = small.getImageData(0, 0, w, h);
+      let many = 0;
+      cells.forEach((c, i) => {
+        const v = 0.2126 * lin(data[i * 4]) + 0.7152 * lin(data[i * 4 + 1]) + 0.0722 * lin(data[i * 4 + 2]);
+        if (c.up) c.top = Math.max(c.top, v); else c.low = Math.min(c.low, v);
+        if (c.up ? c.top - v >= 0.1 : v - c.low >= 0.1) { c.up = !c.up; c.top = c.low = v; c.turns.push(now); }
+        while (c.turns[0] < now - 1000) c.turns.shift();
+        if (c.turns.length > 6) many++;
+      });
+      seen.flashes = Math.max(seen.flashes, many / cells.length);
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
+
+/** The hero's plain blow on the first enemy, as the rules resolved it. */
+async function strike() {
+  const { useGameStore } = await import('/src/stores/gameStore.ts');
+  const press = (key) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const foe = () => useGameStore.getState().combat.combatants.find((c) => c.kind === 'monster').instance.hp.current, before = foe(), last = useGameStore.getState().combat.lastAttack?.id;
+  press('1');
+  await new Promise((r) => setTimeout(r, 120));
+  if (document.querySelector('.fight-pick')) press('1');
+  await new Promise((r) => setTimeout(r, 120));
+  const { lastAttack } = useGameStore.getState().combat;
+  return lastAttack && lastAttack.id !== last ? { lost: before - foe(), before, hit: lastAttack.hit, crit: lastAttack.crit } : null;
+}
+
 await check('the trial', async ({ url }) => {
   // The other checks draw without a graphics card. This one needs it.
   const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const problems = [];
+  let struck = 0;
   const runs = only ? [{ who: only, size: [1584, 861, 1], lang: 'en', take: take ?? '1' }] : RUNS;
-  await inParallel(runs, 3, async ({ who, size: [width, height, ratio], lang, take }) => {
+  await inParallel(runs, 6, async ({ who, size: [width, height, ratio], lang, take }) => {
     const where = `${who} ${width}x${height} ${lang}`, say = (p) => problems.push(`${where}: ${p}`);
     const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: ratio })).newPage();
     page.on('pageerror', (e) => say(e.message));
@@ -49,12 +112,14 @@ await check('the trial', async ({ url }) => {
     await page.goto(`${url}?trial`);
     const shot = (n) => page.screenshot({ path: `.screens/trial-${who}-${width}-${n}.png` });
     const look = async (at) => { for (const p of await page.evaluate(fits)) say(`${at}: ${p}`); };
+    await page.evaluate(watch);
     await page.waitForSelector('.take-card canvas');
     await page.waitForTimeout(900);
     await look('choosing');
     await shot('who');
     await page.keyboard.press(KEY[who]);
     const steps = [], frames = [];
+    let notes = 0, blows = 0, hits = 0;
     for (let i = 0; i < 420 && steps.at(-1) !== 'end'; i++) {
       await page.waitForTimeout(160);
       const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.take-stats') ? 'take' : document.querySelector('.take .flex') ? 'end' : null));
@@ -70,6 +135,27 @@ await check('the trial', async ({ url }) => {
           await look('pointing');
           if (!(await page.$('.foe-note'))) say('pointing at an enemy says nothing');
           await shot(`fight${steps.length}`);
+          const promise = await page.evaluate(() => document.querySelector('.foe-note [data-damage]')?.dataset.damage.split('-').map(Number));
+          if (!promise || !(await page.$('.fight-loss'))) say('pointing at an enemy promises nothing');
+          if (steps.length === 1)
+            for (const { i, name } of await page.evaluate(spots)) {
+              await page.mouse.move(2, 2);
+              await page.mouse.move(...(await page.evaluate(place, i)));
+              // The note before it may still be closing.
+              await page.waitForTimeout(260);
+              await page.waitForSelector('.tip, .tip-docked', { timeout: 2000 }).catch(() => null);
+              notes++;
+              for (const p of await page.evaluate(judge, i)) say(`the note of "${name}" ${p}`);
+            }
+          await page.mouse.move(2, 2);
+          const real = await page.evaluate(strike);
+          if (!real) say('the keys 1 and 1 strike nobody');
+          else if (promise) {
+            blows++;
+            const [low, high] = promise;
+            if (real.hit) hits++;
+            if (real.hit && !real.crit && (real.lost < Math.min(low, real.before) || real.lost > high)) say(`promised ${low} to ${high}, did ${real.lost}`);
+          }
           const auto = page.locator('.fight-menu button').nth(1);
           if ((await auto.getAttribute('aria-pressed')) === 'false') await auto.evaluate((e) => e.click());
           // The first rounds at normal speed, the rest at four times.
@@ -82,6 +168,8 @@ await check('the trial', async ({ url }) => {
         }
         await look(at);
         if (at !== 'fight') await shot(`${at}${steps.length}`);
+        // The next fight begins by hand and at normal speed, like the first: at four times, a leap looks like a run.
+        if (at === 'verdict') await page.evaluate(async () => { const { useSettingsStore } = await import('/src/stores/settingsStore.ts'); useSettingsStore.getState().setAutoBattle(false); useSettingsStore.getState().setSpeed(1); });
         if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
         if (at === 'take') await page.keyboard.press(take);
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
@@ -89,10 +177,17 @@ await check('the trial', async ({ url }) => {
     if (steps.at(-1) !== 'end') say(`never ended: ${steps.join(', ')}`);
     if (frames.some((ms) => ms > 34)) say(`one frame in twenty takes ${Math.round(Math.max(...frames))} ms`);
     if ((await page.evaluate(() => localStorage.getItem('godwake-save-slot-0'))) !== '{"state":{"mine":1},"version":1}') say("it touched the player's save");
-    console.log(`  ${where}: ${steps.join(' > ')}, slowest frames ${frames.map((f) => Math.round(f)).join(' and ')} ms`);
+    const seen = await page.evaluate(() => window.__seen);
+    for (const [what, times] of Object.entries(seen.wrong)) say(`${what} (${times} frames of ${seen.frames})`);
+    if (seen.frames < 300) say(`only ${seen.frames} pictures watched`);
+    if (notes < 10) say(`only ${notes} notes read`);
+    struck += hits;
+    if (seen.flashes > 0.25) say(`${Math.round(seen.flashes * 100)}% of the picture flashes more than three times in a second`);
+    console.log(`  ${where}: ${steps.join(' > ')}, ${seen.frames} pictures, ${notes} notes, ${hits} of ${blows} blows hit, flashing ${Math.round(seen.flashes * 100)}%, slowest frames ${frames.map((f) => Math.round(f)).join(' and ')} ms`);
     await page.close();
   });
   await browser.close();
+  if (!only && !struck) problems.push('no blow hit, so no promise was tested');
   // The same words are looked at many times. Once is enough to know.
   return [...new Set(problems.map((p) => p.replace(/: (choosing|fight|pointing|fighting|verdict|take|end): /, ': ')))].sort();
 });
