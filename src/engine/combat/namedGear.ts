@@ -17,6 +17,8 @@ const healthOf = (state: CombatState, id: string) => {
   return c?.kind === 'monster' ? c.instance.hp.current : 0;
 };
 
+const worked = (state: CombatState, itemId: string): CombatState => ({ ...state, powerEvent: { id: (state.powerEvent?.id ?? 0) + 1, itemId } });
+
 /** Headsman: what a killing blow has left over hits the next enemy, and goes on while it kills. */
 export function carryOn(before: CombatState, targetId: string, weaponId: string, after: CombatActionResult): CombatActionResult {
   const blow = after.state.lastAttack;
@@ -35,6 +37,7 @@ export function carryOn(before: CombatState, targetId: string, weaponId: string,
       text: t('combat.log.carriesOn', { target: next.instance.displayName, dmg: dealt.landed }) + dealt.note,
     });
     left -= health;
+    if (state.powerEvent === after.state.powerEvent) state = worked(state, HEADSMAN.id);
   }
   const ended = evaluateCombatEnd(state, character);
   return combatResult(ended.state, ended.character);
@@ -49,7 +52,7 @@ export function strikeBack(result: CombatActionResult, attackerId: string): Comb
   const scores = effectiveAbilityScores(character);
   const ability = weapon.properties.includes('finesse') ? Math.max(scores.str, scores.dex) : scores.str;
   const amount = count * die + modifier + (weapon.damageMod ?? 0) + abilityModifier(ability);
-  const dealt = applyDamage(attachCombatVfx(state, 'slash', 'player', attackerId), attackerId, [{ amount, type: weapon.damageType }], character);
+  const dealt = applyDamage(attachCombatVfx(worked(state, TOLLGATE.id), 'slash', 'player', attackerId), attackerId, [{ amount, type: weapon.damageType }], character);
   const foe = state.combatants.find((c) => c.id === attackerId);
   return {
     character: dealt.character,
@@ -67,7 +70,7 @@ export function secondBreath(before: Readonly<Character>, result: CombatActionRe
   if (character.equipped.armor?.itemId !== WIDOWS_PLATE.id || state.secondBreathSpent || state.status !== 'active') return result;
   if (before.hp.current < half || character.hp.current >= half || character.hp.current <= 0) return result;
   return combatResult(
-    appendLog({ ...attachCombatVfx(state, 'action-surge', 'player'), secondBreathSpent: true }, { id: nextLogId(state), kind: 'system', text: t('combat.log.secondBreath', { name: character.name }) }),
+    appendLog({ ...attachCombatVfx(worked(state, WIDOWS_PLATE.id), 'action-surge', 'player'), secondBreathSpent: true }, { id: nextLogId(state), kind: 'system', text: t('combat.log.secondBreath', { name: character.name }) }),
     patchResources(character, { extraTurnsRemaining: (character.resources.extraTurnsRemaining ?? 0) + 1 }),
   );
 }

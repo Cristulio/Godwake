@@ -471,6 +471,8 @@ export interface Character {
    * combat start.
    */
   patientDefenseActive?: boolean;
+  /** Features this hero has or lacks whatever their class and level say. */
+  mechanics?: Record<string, boolean>;
   /**
    * Guard, the move every class has: blows do half damage until the hero's next
    * turn. Set by guard(), cleared when that turn starts and on combat start.

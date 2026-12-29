@@ -482,7 +482,7 @@
     "hit": "IMPACTO",
     "miss": "FALLO",
     "graze": "ROCE",
-    "vsAc": "vs CA {ac}"
+    "vsAc": "necesita {ac}"
   },
   "float": {
     "miss": "FALLO",

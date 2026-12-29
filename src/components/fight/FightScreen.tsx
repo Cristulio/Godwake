@@ -11,16 +11,18 @@ import { TipDock } from '../ui/tipDock';
 import { useEscape } from '../ui/useEscape';
 import { FightDeck } from './FightDeck';
 import { FightStage } from './FightStage';
+import { Narrator } from './Narrator';
 import './fight.css';
 
 /** A fight with the room filling the window: light, bodies and blows above, one key per action below. */
 export function FightScreen(props: FightProps) {
   const { roomTitle, caption, roomLabel, scene = 'combat', chapter = 0, onAbandon } = props;
   const fight = useFight(props, true);
-  const { t, tc, twist, shown, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, dock, overlayActive, setOverlayActive, lastAttack, rolls, settle, prompt, isResolved, won, handleContinue, setConfirmAbandon } = fight;
+  const { t, tc, twist, shown, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, dock, overlayActive, setOverlayActive, lastAttack, rolls, settle, isResolved, won, handleContinue, setConfirmAbandon } = fight;
   const [log, setLog] = useState(false);
   useEscape(() => setLog(false), log);
-  const turn = shown.state.turnOrder[shown.state.currentTurnIndex];
+  const turn = shown.state.combatants.find((c) => c.id === shown.state.turnOrder[shown.state.currentTurnIndex]);
+  const foe = turn?.kind === 'monster' && !isResolved ? turn.instance.displayName : null;
 
   return (
     <TipDock.Provider value={dock}>
@@ -32,13 +34,7 @@ export function FightScreen(props: FightProps) {
             <p>{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
             {twist && <Tip className="combat-twist" content={tc('twists', twist.id, 'flavorText', twist.flavorText)}><Icon name="death" />{tc('twists', twist.id, 'telegraph', twist.telegraph)}</Tip>}
           </div>
-          <ol className="fight-turns" aria-label={t('combat.order.label')}>
-            {shown.state.turnOrder.map((id) => {
-              const who = shown.state.combatants.find((c) => c.id === id);
-              if (id !== 'player' && (who?.kind !== 'monster' || who.instance.hp.current <= 0)) return null;
-              return <li key={id} aria-current={id === turn || undefined}>{who?.kind === 'monster' ? who.instance.displayName : shown.character.name}</li>;
-            })}
-          </ol>
+          <p className={`fight-turn ${foe ? 'fight-turn-foe' : ''}`} aria-live="polite">{foe ? t('fight.turnTheirs', { name: foe }) : t('fight.turnMine')}</p>
           <div className="fight-menu">
             <button type="button" className="stage-btn" aria-pressed={log} onClick={() => setLog(!log)}>{t('fight.log')}</button>
             <button type="button" className={`stage-btn ${autoBattle ? 'stage-btn-on' : ''}`} aria-pressed={autoBattle} onClick={() => setAutoBattle(!autoBattle)}>{t('combat.screen.auto')}</button>
@@ -49,14 +45,14 @@ export function FightScreen(props: FightProps) {
         </header>
         {log && <div className="fight-log"><CombatLog entries={shown.state.log} caption={caption} /></div>}
         {overlayActive && lastAttack && <DiceRollOverlay key={lastAttack.id} rolls={rolls} speed={speed} onSettle={settle} onDismiss={() => setOverlayActive(false)} />}
-        {prompt && !isResolved && !overlayActive && <div className="combat-prompt">{prompt}</div>}
         {isResolved && !overlayActive && (
           <div className="combat-verdict animate-pop-in">
             <div className={`font-display text-4xl ${won ? 'text-[var(--color-accent-amber)]' : 'text-[var(--color-accent-blood)]'}`}>{won ? t('combat.screen.victory') : t('combat.screen.fallen')}</div>
             <Button variant="primary" size="lg" onClick={handleContinue}>{won ? t('combat.screen.continueDeeper') : t('combat.screen.wakeAtGrove')}</Button>
           </div>
         )}
-        <FightDeck fight={fight} caption={caption} />
+        <Narrator fight={fight} caption={caption} />
+        <FightDeck fight={fight} />
         <FightWindows fight={fight} onAbandon={onAbandon} deckHasSpells />
       </div>
     </TipDock.Provider>

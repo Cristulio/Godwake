@@ -2596,12 +2596,16 @@
    "yaw": 58,
    "rest": "idle",
    "size": [
-    1.52,
-    1.52,
-    1.04
+    1.42,
+    1.42,
+    0.92
    ],
    "grow": {
-    "Head": 1.15
+    "Head": 1.2,
+    "Thigh.Right": 0.72,
+    "Thigh.Left": 0.72,
+    "Foot.Right": 1.35,
+    "Foot.Left": 1.35
    },
    "pieces": {
     "figure": {
@@ -2691,7 +2695,7 @@
       {
        "file": "war_hammer",
        "bone": "Hand.Right",
-       "scale": 0.67
+       "scale": 0.78
       }
      ],
      "extras": [

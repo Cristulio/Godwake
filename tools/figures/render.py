@@ -22,6 +22,7 @@ S.layers = [True] * 20
 SKIP = ('Camera', 'RenderPlat', 'Shadow', 'Sun', 'Lamp', 'MaleArm', 'FemaleArm', 'UCord', 'HumanFemale', 'Plane')
 
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
+ARM_AT_REST = arm.matrix_world.copy()
 OWN = {n for p in FIG['pieces'].values() for n in p.get('own', [])}
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and o.name not in OWN: bpy.data.objects.remove(o, True)
@@ -221,7 +222,9 @@ for o in S.objects: o.layers = [True] * 20
 # A bigger or smaller body: everything hangs from one scaled point, so skin and skeleton shrink together.
 SIZE = FIG.get('size', [1, 1, 1]); root = bpy.data.objects.new('root', None); S.objects.link(root); root.scale = SIZE
 loose = [arm] + [o for v in parts.values() if isinstance(v, list) for o in v if o.parent is None]
-for o in loose: o.parent = root
+arm.parent = root
+# What is worn goes where the skeleton goes. Left behind, it tears as soon as the hips come down to a floor that isn't where it was.
+for o in loose[1:]: o.parent = arm; o.matrix_parent_inverse = ARM_AT_REST.inverted()
 S.update(); HOME.clear()
 beast = next((p for p in parts.values() if isinstance(p, Beast)), None)
 capes = [c for c in parts.values() if isinstance(c, Cape)]

@@ -389,7 +389,7 @@ export function useMoves({
   });
   const canUseItem = playersTurn && active && hasUsableConsumable && !midMultiattack;
 
-  const canEndTurn = playersTurn && active && !midMultiattack;
+  const canEndTurn = playersTurn && active;
 
   const quickStrikePending = hasBonusAttack && character.actionEconomy.actionUsed;
   const flurrySwingPending = hasFlurryStrike && character.actionEconomy.actionUsed;
