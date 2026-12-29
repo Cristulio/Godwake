@@ -55,10 +55,12 @@
 .fight-me .fight-bar > i { background: linear-gradient(180deg, #5fae4c, #2f7a33); }
 .fight-me .fight-bar { height: 24px; }
 .fight-me .fight-bar > b { font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 21px; }
-.fight-states { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 5px; width: max-content; max-width: 340px; margin: 2px 0 0; padding: 0; list-style: none; pointer-events: auto; }
+.fight-states { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 5px; width: max-content; max-width: 360px; margin: 2px 0 0; white-space: nowrap; padding: 0; list-style: none; pointer-events: auto; }
 .fight-states .tip-anchor { display: flex; align-items: center; gap: 5px; padding: 1px 8px 1px 4px; font-size: 16px; line-height: 1.1; color: #ffd0bc; background: rgba(38, 14, 10, 0.94); border: 1px solid #a5483a; }
 .fight-states .fight-good .tip-anchor { color: #d6efb8; background: rgba(18, 28, 14, 0.94); border-color: #54803c; }
 .fight-states small { margin-left: 6px; font-size: 15px; color: #d8c4a0; }
+/* Three things at once: their names, and what each one does when you point at it. */
+.fight-states:has(li:nth-child(3)) small { display: none; }
 
 .fight-tell { position: relative; z-index: 310; height: 60px; overflow: hidden; display: grid; align-items: center; padding: 7px 20px; font-size: 21px; line-height: 1.25; color: #f0dcb8; background: #1d130e; border-top: 2px solid var(--color-border-warm); text-align: center; }
 .fight-tell p { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 20px; margin: 0; }
@@ -149,7 +151,6 @@
   .fight-tell .tip-docked { font-size: 16px; }
   .fight-tell .tip-title { font-size: 20px; }
   .fight-top h1 { font-size: 26px; }
-  .fight-states { max-width: 260px; }
 }
 
 .take { min-height: calc(100 * var(--vh)); display: grid; align-content: center; justify-items: center; gap: 24px; padding: 28px; background: radial-gradient(ellipse at 50% 30%, #2a1a12, #0a0605 70%); }
