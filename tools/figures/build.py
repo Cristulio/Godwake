@@ -30,7 +30,9 @@ jobs = []
 for name in names:
     shutil.rmtree(f'.figures/{name}', ignore_errors=True)
     pieces = list(figures[name]['pieces'])
-    # A cape is cheap to draw and dear to simulate, so it shares a worker with the others.
-    jobs += [(name, i // GROUP, pieces[i:i + GROUP]) for i in range(0, len(pieces), GROUP)]
-with ThreadPoolExecutor(AT_ONCE) as pool: done = list(pool.map(render, jobs))
+    # A whole body takes minutes, so each has a worker of its own. A cape is cheap to draw and dear to simulate, so it shares one with the weapons.
+    whole = [p for p in pieces if any('body' in m for m in figures[name]['pieces'][p].get('models', []))]; rest = [p for p in pieces if p not in whole]
+    jobs += [(name, i, g) for i, g in enumerate([[p] for p in whole] + [rest[i:i + GROUP] for i in range(0, len(rest), GROUP)])]
+# This old Blender crashes now and then for no reason of ours, so whatever fails gets a second go.
+with ThreadPoolExecutor(AT_ONCE) as pool: done = list(pool.map(lambda job: render(job) or render(job), jobs))
 sys.exit(not all(done))

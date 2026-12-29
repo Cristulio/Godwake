@@ -8,7 +8,7 @@ export interface Outfit {
 }
 
 /** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
-const GAIN: Record<string, number> = { fighter: 1.75, ranger: 1.45, wizard: 2.3, goblin: 1.9, skeleton: 1.25, karzok: 1.5, cur: 2.6 };
+const GAIN: Record<string, number> = { fighter: 1, ranger: 1.5, wizard: 2.2, goblin: 1.05, skeleton: 1, karzok: 0.9, cur: 2.6 };
 export const gainOf = ({ name }: Outfit) => GAIN[name] ?? 1.5;
 
 const HEAVY = /plate|splint/;
@@ -22,15 +22,12 @@ export function heroOutfit(c: Character): Outfit | null {
   const worn = (slot: keyof Character['equipped']) => c.equipped[slot]?.itemId ?? '';
   const armor = worn('armor'), off = worn('offHand'), weapon = attackWeaponId(c) ?? '';
   const body = armor === 'widows-plate' ? 'body-widow' : HEAVY.test(armor) ? 'body-plate' : CHAIN.test(armor) ? 'body-chain' : 'body-leather';
-  const plated = body === 'body-plate' || body === 'body-widow';
   const item = weapon ? getItem(weapon) : null;
   const both = item?.kind === 'weapon' && item.properties.includes('two-handed');
   return {
     name: 'fighter',
     pieces: [
       body,
-      plated ? 'boots-plate' : 'boots-leather',
-      'head-helm',
       ...(off === 'tollgate' ? ['off-tollgate'] : off.includes('buckler') ? ['off-buckler'] : off.includes('shield') && !both ? ['off-shield'] : []),
       weapon === 'headsman' ? 'main-headsman' : both ? 'main-zweihander' : 'main-longsword',
       'cape-red',
