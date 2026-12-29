@@ -2,7 +2,7 @@
 // Points at everything that has a note. Fails if the note covers something you could choose, doesn't fit, or never opens.
 // Then points at enemies, attacks them, and fails if what happened isn't what was promised.
 import { check, inParallel, openGame, show } from './browser.mjs';
-import { judge, place, spots } from './notes.mjs';
+import { readNote, spots } from './notes.mjs';
 
 const WINDOWS = [[1280, 720, 1], [1280, 800, 1], [1920, 950, 1], [1536, 816, 1.25]];
 const SCREENS = ['fight', 'crowd', 'boss', 'map', 'rest', 'shrine', 'shop', 'camp', 'event', 'pack', 'levelup', 'spoils', 'grove', 'town'];
@@ -19,17 +19,10 @@ await check('notes and promises', async ({ browser, url }) => {
       const native = await page.evaluate(() => [...document.querySelectorAll('.app [title]')].map((e) => e.getAttribute('title')));
       if (native.length) problems.push(`${where}: still uses the browser's own note for "${native[0]}"`);
       for (const { i, name: what } of await page.evaluate(spots)) {
-        await page.mouse.move(2, height - 2);
-        await page.mouse.move(...(await page.evaluate(place, i)));
-        // The note before it may still be closing.
-        await page.waitForTimeout(260);
-        const opened = await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: name === 'shop' ? 900 : 3000 }).catch(() => null);
-        if (!opened && ['shop'].includes(name)) continue; // nothing worn there, nothing to compare
+        const wrong = await readNote(page, i, [2, height - 2], name === 'shop' ? 900 : 3000);
+        if (!wrong && name === 'shop') continue; // nothing worn there, nothing to compare
         notes++;
-        let wrong = await page.evaluate(judge, i);
-        // What we saw was the note before this one, on its way out.
-        if (wrong[0] === 'no note' && (await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: 3000 }).catch(() => null))) wrong = await page.evaluate(judge, i);
-        for (const p of wrong) problems.push(`${where}: "${what}" ${p}`);
+        for (const p of wrong ?? ['no note']) problems.push(`${where}: "${what}" ${p}`);
       }
     }
     for (const e of errors) problems.push(`${lang}: ${e}`);
