@@ -64,7 +64,7 @@ export function TakeOne({ character, gold, onTake, onLeave }: { character: Chara
           return (
             <button key={item.id} type="button" className="take-card" onClick={() => press(() => onTake(worn))}>
               <kbd>{i + 1}</kbd>
-              <FigureView outfit={heroOutfit(worn)!} width={124} height={pageSize().height < 780 ? 80 : 104} />
+              <FigureView outfit={heroOutfit(worn)!} width={124} height={pageSize().height < 780 ? 92 : 104} />
               <span className="take-words">
                 <b>{t(`fight.gear.${item.id}.name`)}</b>
                 <small>{slot ? t('fight.gear.replaces', { slot: t(slot === 'offHand' ? 'fight.gear.shield' : 'fight.gear.body'), old: nameOf(slot) }) : t('fight.gear.twoHanded')}</small>

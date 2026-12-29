@@ -54,6 +54,8 @@ def pack(job):
         if not q: where.append(0); continue
         ox, oy, c, w, mask = q; h, wd = mask.shape; sx, sy = spot
         flat = np.asarray(Image.fromarray(c.clip(0, 255).astype('uint8')).quantize(palette=pal, dither=0).convert('RGB'))
+        # A few bright pixels, an eye or a crystal, are too rare to get a color of their own in the palette. They keep theirs.
+        rare = np.abs(flat.astype(float) - c.clip(0, 255)).max(-1, keepdims=True) > 40; flat = np.where(rare, c.clip(0, 255) // 16 * 16, flat).astype('uint8')
         color[sy:sy + h, sx:sx + wd] = np.dstack([flat * mask[..., None], mask * 255]); ways[sy:sy + h, sx:sx + wd] = w * mask[..., None]; where.append([sx, sy, wd, h, ox, oy])
     folder = OUT / figure; folder.mkdir(parents=True, exist_ok=True)
     Image.fromarray(color, 'RGBA').save(folder / f'{piece}.webp', lossless=True, quality=90, method=5); Image.fromarray(ways, 'RGB').save(folder / f'{piece}.way.webp', lossless=True, quality=90, method=5)

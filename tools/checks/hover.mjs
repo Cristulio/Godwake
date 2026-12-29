@@ -26,7 +26,10 @@ await check('notes and promises', async ({ browser, url }) => {
         const opened = await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: name === 'shop' ? 900 : 3000 }).catch(() => null);
         if (!opened && ['shop'].includes(name)) continue; // nothing worn there, nothing to compare
         notes++;
-        for (const p of await page.evaluate(judge, i)) problems.push(`${where}: "${what}" ${p}`);
+        let wrong = await page.evaluate(judge, i);
+        // What we saw was the note before this one, on its way out.
+        if (wrong[0] === 'no note' && (await page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout: 3000 }).catch(() => null))) wrong = await page.evaluate(judge, i);
+        for (const p of wrong) problems.push(`${where}: "${what}" ${p}`);
       }
     }
     for (const e of errors) problems.push(`${lang}: ${e}`);
