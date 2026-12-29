@@ -12,24 +12,26 @@
   "slotsNote": "Cada conjuro gasta 1 espacio de su nivel. Los recuperas al descansar.",
   "left": "queda {n}",
   "turnsLeft": "Turnos que quedan: {n}.",
-  "coming": "Pueden hacerte hasta {n} de daño",
+  "coming": "{n} de daño si aciertan todos",
   "comingNone": "No viene ningún ataque",
   "aim": "{means} contra {foe}",
   "canKill": "Puede morir",
   "card": {
     "attack": "{dmg} de daño",
     "attackMany": "{n} golpes de {dmg}",
-    "guard": "Recibes la mitad de daño",
+    "guard": "Los ataques enemigos hacen la mitad de daño hasta tu próximo turno",
     "secondWind": "Recuperas {a} a {b} PG",
-    "surge": "Una acción más en este turno",
+    "surge": "1 Acción más en este turno",
     "offense": "+{dmg} de daño por golpe este turno",
-    "offenseHit": "+{dmg} de daño por golpe, y fallas menos",
-    "disrupt": "Tu próximo golpe aturde 1 turno",
-    "mark": "+1 a 6 de daño contra un enemigo",
-    "spells": "Elige un conjuro",
+    "offenseHit": "+{dmg} de daño y +{acc}% de acierto en este turno",
+    "disrupt": "Tu próximo golpe hace que el enemigo pierda 1 turno",
+    "mark": "Tus golpes a 1 enemigo hacen de 1 a 6 más de daño",
+    "spells": "Abre tu libro de conjuros",
     "spellAll": "{dmg} de daño a todos",
-    "shield": "Es más difícil golpearte",
-    "hold-person": "Le quita turnos a un enemigo"
+    "shield": "+5 de Armadura hasta tu próximo turno",
+    "hold-person": "{n}% de probabilidad: 1 enemigo pierde 2 turnos",
+    "spellHalf": "{says}, la mitad si resisten",
+    "sure": "{says}, nunca falla"
   },
   "state": {
     "poisoned": "Veneno",
@@ -45,49 +47,52 @@
     "extraTurn": "Turno extra",
     "offBalance": "Sin equilibrio",
     "losesTurn": "Aturdido",
-    "mark": "Marcado"
+    "mark": "Marcado",
+    "offenseHit": "Fuerza"
   },
   "why": {
     "you": {
-      "poisoned": "Fallas más",
-      "blinded": "Fallas más y es más fácil golpearte",
-      "frightened": "Fallas más",
-      "restrained": "Fallas más y es más fácil golpearte",
-      "weakened": "Tus golpes hacen menos daño",
-      "paralyzed": "No puedes moverte",
-      "guard": "Recibes la mitad de daño",
-      "offense": "+{n} de daño en cada golpe",
-      "disrupt": "Tu próximo golpe aturde",
-      "shield": "Es más difícil golpearte",
-      "extraTurn": "Juegas otra vez después de este turno"
+      "poisoned": "{now}% de dar a {foe}, no {was}%",
+      "blinded": "{now}% de dar a {foe}, no {was}%",
+      "frightened": "{now}% de dar a {foe}, no {was}%",
+      "restrained": "{now}% de dar a {foe}, no {was}%",
+      "weakened": "Tus golpes hacen {n} menos de daño",
+      "paralyzed": "No puedes hacer nada. Cada turno intentas soltarte",
+      "guard": "Los ataques te hacen la mitad de daño",
+      "offense": "+{n} de daño en cada golpe de este turno",
+      "disrupt": "A quien golpees pierde 1 turno",
+      "shield": "+5 de Armadura hasta tu próximo turno",
+      "extraTurn": "Juegas otra vez después de este turno",
+      "offenseHit": "+{n} de daño y +{acc}% de acierto en este turno"
     },
     "foe": {
-      "poisoned": "Falla más.",
-      "blinded": "Falla más y es más fácil golpearlo.",
-      "frightened": "Falla más.",
-      "restrained": "Falla más y es más fácil golpearlo.",
-      "weakened": "Sus golpes hacen menos daño.",
-      "paralyzed": "No puede moverse.",
+      "poisoned": "Tira dos veces para dar y se queda con la peor.",
+      "blinded": "Tira dos veces para dar y se queda con la peor. Tú tiras dos veces para darle y te quedas con la mejor.",
+      "frightened": "Tira dos veces para dar y se queda con la peor.",
+      "restrained": "Tira dos veces para dar y se queda con la peor. Tú tiras dos veces para darle y te quedas con la mejor.",
+      "weakened": "Sus golpes hacen {n} menos de daño.",
+      "paralyzed": "No puede hacer nada.",
       "offBalance": "Recibe el doble de daño de ti hasta que acabe tu turno.",
       "losesTurn": "Pierde su próximo turno.",
       "mark": "Tus golpes contra él hacen 1 a 6 más de daño."
-    }
+    },
+    "noDamage": "Por sí solo no hace daño.",
+    "rollTwice": "Los enemigos tiran dos veces para darte y se quedan con la mejor."
   },
   "planWhy": {
-    "poisoned": "Fallarías más",
-    "blinded": "Fallarías más",
-    "frightened": "Fallarías más",
-    "restrained": "Fallarías más",
-    "weakened": "Harías menos daño",
+    "poisoned": "Tu acierto: de {was}% a {now}%",
+    "blinded": "Tu acierto: de {was}% a {now}%",
+    "frightened": "Tu acierto: de {was}% a {now}%",
+    "restrained": "Tu acierto: de {was}% a {now}%",
+    "weakened": "Tus golpes harían {n} menos de daño",
     "paralyzed": "Perderías turnos",
     "paralyze": "Perderías turnos",
-    "debuff": "Te debilita",
     "summon": "Vienen más enemigos",
-    "sustain-heal": "Recupera PG",
-    "ward": "Recibe menos daño",
-    "drain": "Se cura con tus PG",
-    "windup": "Golpe enorme en 2 turnos",
-    "windupNow": "¡Golpe enorme! Usa Guardia"
+    "sustain-heal": "Se cura o cura a un aliado",
+    "ward": "Se da PG extra o se los da a un aliado",
+    "drain": "Se cura lo que te quita",
+    "windup": "Golpea en 2 turnos",
+    "windupNow": "Golpea ya. Guardia lo deja en la mitad"
   },
   "story": {
     "mine": {
@@ -128,10 +133,8 @@
     "leave": "No elegir, tomar {n} de oro",
     "damage": "Daño",
     "armor": "Armadura",
-    "replaces": "{slot}, reemplaza a {old}",
-    "twoHanded": "A dos manos, reemplaza espada y escudo",
-    "shield": "Escudo",
-    "body": "Cuerpo",
+    "replaces": "Va en tu hueco de {slot}. Tu {old} va a tu bolsa.",
+    "twoHanded": "Usa las dos manos. Tu {old} van a tu bolsa.",
     "headsman": {
       "name": "Verdugo",
       "power": "Cuando un golpe mata a un enemigo, el daño que sobra pasa al siguiente. Ejemplo: le quedaban 4 PG, le pegas por 10 y el siguiente recibe 6."
@@ -143,6 +146,25 @@
     "widows-plate": {
       "name": "Coraza de la viuda",
       "power": "Una vez por pelea, cuando bajas de la mitad de tus PG, juegas 2 turnos seguidos."
+    },
+    "fills": "Va en tu hueco de {slot}, que está vacío.",
+    "and": "{a} y tu {b}",
+    "wearing": "Llevas puesto",
+    "bag": "Tu bolsa",
+    "bagNote": "Haz clic en un objeto para ponértelo. Lo que llevabas vuelve a la bolsa. Puedes cambiar de objetos entre combates.",
+    "bagEmpty": "No hay nada más que ponerse.",
+    "emptySlot": "Vacío",
+    "next": "Siguiente combate",
+    "slot": {
+      "mainHand": "arma",
+      "offHand": "escudo",
+      "armor": "armadura",
+      "helm": "casco",
+      "amulet": "amuleto",
+      "ring1": "anillo",
+      "ring2": "anillo",
+      "belt": "cinturón",
+      "boots": "botas"
     }
   },
   "trial": {
@@ -155,12 +177,31 @@
     "whoLine": "Dos peleas de prueba. Tu partida guardada no cambia.",
     "fighter": "Espada y escudo. Después de la primera pelea, eliges 1 de 3 objetos nuevos.",
     "ranger": "Arco largo. La Marca del cazador suma daño a cada golpe contra un enemigo.",
-    "wizard": "Manos ardientes golpea a todos los enemigos y Proyectil mágico nunca falla. CA baja.",
+    "wizard": "Manos ardientes da a todos los enemigos y Proyectil mágico nunca falla. Es quien menos PG tiene.",
     "won": "Victoria",
     "lost": "Moriste",
     "again": "Jugar otra vez",
     "leave": "Volver al juego",
     "credit": "Las figuras usan armas y movimientos de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0."
   },
-  "armorNote": "Los enemigos necesitan sacar {n} o más para golpearte."
+  "armorNote": "Un enemigo te da si su tirada más su bono de ataque es {n} o más.",
+  "book": {
+    "title": "Conjuros",
+    "save": "Guardar en acceso rápido",
+    "saved": "Acceso rápido {n}",
+    "full": "Tus 3 accesos rápidos están llenos. Quita uno antes.",
+    "remove": "Quitar del acceso rápido",
+    "empty": "Acceso rápido vacío",
+    "emptySays": "Guarda un conjuro del libro"
+  },
+  "planTry": {
+    "poisoned": "{n}% de envenenarte",
+    "blinded": "{n}% de cegarte",
+    "frightened": "{n}% de asustarte",
+    "restrained": "{n}% de sujetarte",
+    "weakened": "{n}% de debilitarte",
+    "paralyzed": "{n}% de paralizarte",
+    "paralyze": "{n}% de paralizarte"
+  },
+  "lasts": "Dura {n} turnos."
 }

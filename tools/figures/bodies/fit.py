@@ -1,7 +1,7 @@
 """Puts a generated body on the game's own skeleton, so every move works as it is. fit.py <name> [cells per height]
 
 landmarks.json says where the joints are in the drawing, in pixels of models/<name>-cut.png, and what else a body needs:
-"drop" boxes of floor shadow, "head" boxes where light colors are a beard, "skin" and "green" to fix flesh, "ears" to sweep them back, "bones" for a skeleton that isn't the usual one. The body is taken from the
+"drop" boxes of floor shadow, "head" boxes where light colors are a beard, "skin", "green" and "fur" to fix colors, "ears" to sweep them back, "nod" to lift the face, "bones" for a skeleton that isn't the usual one. The body is taken from the
 pose of the drawing to the T pose of the skeleton, bone by bone, and each point gets the bones that move it.
 art/bodies/<name>.npz: points, faces, colors, bones and weights, in the skeleton's own space."""
 import json, os, pathlib, sys
@@ -45,11 +45,16 @@ def spot(p, front=False):
 if marks.get("skin"):  # The generator paints skin pink. Two rows of the drawing say where the skin is.
     height = ys.min() + (hi[2] - v[:, 2]) / (hi[2] - lo[2]) * (ys.max() - ys.min()); up, down = marks["skin"]
     flesh = (c[:, 0] > .5) & (c[:, 1] > .2) & (c[:, 1] < .75) & (c[:, 0] - c[:, 2] > .18) & (height > up) & (height < down); lum = c[flesh].mean(1, keepdims=True); c[flesh] = lum * np.array([1.32, .98, .76])
+if marks.get("fur"):  # Pale and colorless fur turns this color.
+    pale = (c.max(1) - c.min(1) < .13) & (c.mean(1) > .3); c[pale] = c[pale].mean(1, keepdims=True) * np.array(marks["fur"])
 if marks.get("green"):
     flesh = (c[:, 1] > c[:, 0] * .86) & (c.max(1) - c.min(1) > .1) | (c[:, 0] > .45) & (c[:, 1] > .3); lum = c[flesh].mean(1, keepdims=True); c[flesh] = lum * np.array(marks["green"])
 if marks.get("ears"):  # [where they start, how far back they sweep, how much longer]: straight out to the sides they vanish in a side view.
     start, sweep, longer = marks["ears"]; one = (hi[0] - lo[0]) / (xs.max() - xs.min()); mid0 = lo[0] + (marks["joints"]["neck"][0] - xs.min()) * one; dx = v[:, 0] - mid0; past = np.where(v[:, 2] > spot(marks["joints"]["chin"])[2], np.maximum(np.abs(dx) - start * one, 0), 0)
     v[:, 0] += np.sign(dx) * past * (longer - 1); v[:, 1] += past * sweep; v[:, 2] += past * .35
+if marks.get("nod"):  # Degrees the face looks up: a fighter's stance leans forward, and a head drawn straight ends up looking at the floor.
+    pin = spot(marks["joints"]["chin"]); up = np.radians(marks["nod"]) * np.clip((v[:, 2] - pin[2]) / (.03 * (hi[2] - lo[2])) + .5, 0, 1); dy, dz = v[:, 1] - pin[1], v[:, 2] - pin[2]
+    v[:, 1], v[:, 2] = pin[1] + dy * np.cos(up) + dz * np.sin(up), pin[2] + dz * np.cos(up) - dy * np.sin(up)
 J = {k: spot(p, k.startswith("toe")) for k, p in marks["joints"].items()}
 mid = lambda p, q, t=.5: p + (q - p) * t
 # The spine and the legs of the skeleton stand straight: depths read off pads and plumes would bend them.

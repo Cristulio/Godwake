@@ -110,7 +110,7 @@ def _(c): flame(c, 12, 20, 1.6, SOUL, Mat('#f0ffff', dither=.1)); c.px(10, 15, '
 
 
 # ---------------------------------------------------------------- weapons
-icon('longsword', 'attack', 'offense', 'power-attack')(lambda c: blade(c, 4.6, 19.6, 20.4, 3.6, 1.9)); icon('shortsword')(lambda c: blade(c, 6, 18.4, 18.4, 6, 2)); icon('dagger', 'cunning')(lambda c: blade(c, 7, 17.4, 17.6, 6.6, 1.5, 'steel', 'black', 2.8, 'iron')); icon('greatsword')(lambda c: blade(c, 3.4, 20.8, 21.6, 2.4, 2.8, guard=5)); icon('rapier', 'precision')(lambda c: (blade(c, 4.6, 19.4, 21, 3, .9, guard=0), c.ball(7.6, 16.4, 3.4, 3.4, 'gold', 0, rot=45)))
+icon('longsword', 'attack', 'offense')(lambda c: blade(c, 4.6, 19.6, 20.4, 3.6, 1.9)); icon('shortsword')(lambda c: blade(c, 6, 18.4, 18.4, 6, 2)); icon('dagger', 'cunning')(lambda c: blade(c, 7, 17.4, 17.6, 6.6, 1.5, 'steel', 'black', 2.8, 'iron')); icon('greatsword')(lambda c: blade(c, 3.4, 20.8, 21.6, 2.4, 2.8, guard=5)); icon('rapier', 'precision')(lambda c: (blade(c, 4.6, 19.4, 21, 3, .9, guard=0), c.ball(7.6, 16.4, 3.4, 3.4, 'gold', 0, rot=45)))
 
 
 def axe(c, two=False, m='steel'):
@@ -337,7 +337,11 @@ def _(c): c.ball(12, 12, 9, 9, FLAME, 0); c.ball(12, 12, 6, 6, HOT, 6); c.poly([
 
 
 @icon('disrupt', 'stun')
-def _(c): c.limb([(4, 20, 2, 0), (11, 13.4, 2.6, 0)], 'leather'); [star(c, x, y, r, HOT, 6) for x, y, r in ((14, 9, 6.6), (5.6, 6, 3.4), (20, 17.6, 3))]
+def _(c): [star(c, x, y, r, YEL, 5) for x, y, r in ((12, 7, 6.4), (5.4, 16.6, 5), (18.6, 16.6, 5))]
+
+
+@icon('power-attack')
+def _(c): star(c, 12, 17, 8, FLAME, 0, 8, .5); star(c, 12, 17, 4.8, HOT, 3, 8, .5); blade(c, 12, .8, 12, 18.6, 2.3, guard=5, z=6)
 
 
 @icon('hunters-mark', 'mark')

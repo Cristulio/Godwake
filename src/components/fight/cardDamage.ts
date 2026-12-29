@@ -1,7 +1,12 @@
+import { getMonster } from '../../content/monsters';
 import { casterSpellSlots, withResetActionEconomy } from '../../engine/character/actions';
-import { forecastAttack, forecastSpell } from '../../engine/combat/forecast';
+import { forecastAttack, forecastSpell, type Forecast } from '../../engine/combat/forecast';
+import { rollPlayerSave } from '../../engine/combat/holdPerson';
+import { applyPlayerCondition, DEFAULT_WEAKENED_AMOUNT } from '../../engine/combat/playerConditions';
+import { createDiceRoller } from '../../engine/dice';
 import type { Character } from '../../types/character';
-import type { CombatState } from '../../types/combat';
+import type { CombatState, MonsterInstance } from '../../types/combat';
+import type { ConditionName } from '../../types/conditions';
 
 type Range = [number, number];
 
@@ -31,14 +36,44 @@ export function attackDamage(character: Character, state: CombatState, target: s
   return last.damage;
 }
 
-/** Working out a spell means playing it hundreds of times, and it only changes with what the hero is and wears. */
-const known = new Map<string, Range | null>();
+/** Working out a spell means playing it hundreds of times, and it only changes with what the hero is and wears and who is in front. */
+const known = new Map<string, Forecast | null>();
 
-export function spellDamage(character: Character, state: CombatState, spellId: string, target: string): Range | null {
-  const key = [spellId, character.classId, character.subclassId, character.level, JSON.stringify(character.baseAbilityScores), JSON.stringify(character.equipped), character.blessings.join()].join('|');
+export function spellOutlook(character: Character, state: CombatState, spellId: string, target: string): Forecast | null {
+  const foe = state.combatants.find((c) => c.id === target);
+  const key = [spellId, foe?.kind === 'monster' && foe.instance.defId, character.classId, character.subclassId, character.level, JSON.stringify(character.baseAbilityScores), JSON.stringify(character.equipped), character.blessings.join()].join('|');
   if (!known.has(key)) {
-    const [c, s] = calm(character, state);
-    known.set(key, forecastSpell(c, s, spellId, target)?.damage ?? null);
+    // Alone with one enemy: with more, the range would mix who resists with who doesn't.
+    const [c, s] = calm(character, state), here = (id: string) => id === target || id === 'player';
+    known.set(key, forecastSpell(c, { ...s, combatants: s.combatants.filter((q) => here(q.id)), turnOrder: ['player', target], currentTurnIndex: 0 }, spellId, target));
   }
   return known.get(key)!;
+}
+
+const percent = (share: number) => Math.round(share * 100);
+
+const asked = new WeakMap<CombatState, Map<string, { character: Character; odds: { now: number; was: number } | null }>>();
+
+/** The hero's chance to hit somebody with a condition on them and without it, in percent. */
+export function accuracy(character: Character, state: CombatState, target: string, name: ConditionName): { now: number; was: number } | null {
+  const kept = asked.get(state) ?? new Map();
+  asked.set(state, kept);
+  const key = `${name}|${target}`;
+  if (kept.get(key)?.character !== character) {
+    const [c, s] = calm(character, state);
+    const chance = (who: Character) => forecastAttack(who, s, target)?.chance;
+    const without = { ...c, conditions: character.conditions.filter((q) => q.name !== name) };
+    const was = chance(without), now = chance(applyPlayerCondition(without, { name, rounds: 1 }));
+    kept.set(key, { character, odds: was === undefined || now === undefined ? null : { now: percent(now), was: percent(was) } });
+  }
+  return kept.get(key)!.odds;
+}
+
+/** What an enemy's plan to leave something on the hero would do: how likely it is to work, how much it takes away and for how many turns. */
+export function threat(character: Character, { defId, intent }: MonsterInstance): { chance: number; amount: number; turns: number } | null {
+  const action = intent && getMonster(defId).actions.find((a) => a.kind === intent.actionKind && a.name === intent.actionName);
+  if (!action || !('saveDC' in action) || !('saveAbility' in action) || action.saveDC === undefined || !action.saveAbility) return null;
+  const { mod, advantage } = rollPlayerSave(createDiceRoller('threat'), character, action.saveAbility, action.saveDC);
+  const fail = Math.min(1, Math.max(0, (action.saveDC - mod - 1) / 20));
+  return { chance: percent(advantage ? fail * fail : fail), amount: ('amount' in action && Number(action.amount)) || DEFAULT_WEAKENED_AMOUNT, turns: ('durationRounds' in action && Number(action.durationRounds)) || 1 };
 }

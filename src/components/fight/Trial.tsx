@@ -15,6 +15,7 @@ import { SettingsButton } from '../ui/SettingsButton';
 import { pageSize } from '../ui/pixels';
 import { FightScreen } from './FightScreen';
 import { FigureView } from './FigureView';
+import { Gear } from './Gear';
 import { TakeOne } from './TakeOne';
 import { FIGHTS, HEROES, openTrialFight, trialHero } from './trialFights';
 import { heroOutfit } from './wardrobe';
@@ -22,7 +23,7 @@ import './fight.css';
 
 const GOLD = 60;
 
-type Step = { at: 'who' } | { at: 'fight'; n: 0 | 1 } | { at: 'take' } | { at: 'end'; won: boolean };
+type Step = { at: 'who' } | { at: 'fight'; n: 0 | 1 } | { at: 'take' } | { at: 'gear' } | { at: 'end'; won: boolean };
 
 /** One finished fight, as the whole game would be: choose who goes, fight, take one of three, meet Karzok. */
 export function Trial() {
@@ -67,7 +68,8 @@ export function Trial() {
           begin(character, 1);
         }} />
     );
-  } else if (step.at === 'take' && character) page = <TakeOne character={character} gold={GOLD} onTake={(c) => begin(c, 1)} onLeave={() => begin(character, 1)} />;
+  } else if (step.at === 'take' && character) page = <TakeOne character={character} gold={GOLD} onTake={(c) => { useGameStore.getState().setCharacter(c); setStep({ at: 'gear' }); }} onLeave={() => begin(character, 1)} />;
+  else if (step.at === 'gear' && character) page = <Gear character={character} onChange={(c) => useGameStore.getState().setCharacter(c)} onNext={() => begin(character, 1)} />;
   else if (step.at === 'end') {
     page = (
       <div className="take">

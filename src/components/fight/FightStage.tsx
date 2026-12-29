@@ -3,6 +3,7 @@ import type { AttackEvent, CombatState, MonsterCombatant, MonsterIntentKind } fr
 import type { Character } from '../../types/character';
 import { chapterScene } from '../../assets/scenes';
 import { CONDITION_ICON } from '../combat/CombatHUD';
+import { accuracy, threat } from './cardDamage';
 import { foeStates, heroStates, type Lasting } from './states';
 import type { Fight } from '../combat/useFight';
 import { DIE_SETTLE_MS } from '../combat/useStagedCombat';
@@ -22,15 +23,17 @@ const HERO = 'player';
 /** What each plan looks like. An illness or a curse shows its own. */
 const PLAN_ICON: Partial<Record<MonsterIntentKind, string>> = { attack: 'attack', multiattack: 'multiattack', windup: 'windup', drain: 'drain', paralyze: 'paralyze', summon: 'summon', 'sustain-heal': 'sustain-heal', ward: 'ward' };
 const ROWS = 210;
+/** The column of moves and its margins, in page units (`--side` in fight.css). */
+const MENU = 346, MENU_NARROW = 306;
 
-interface Size { width: number; height: number; cell: number }
+interface Size { width: number; height: number; cell: number; menu: number }
 
 /** Whole screen pixels per art pixel, never more rows than the room has. */
 function measure(box: HTMLElement): Size {
   const ratio = screenRatio();
   const w = box.clientWidth * ratio, h = box.clientHeight * ratio;
   const cell = Math.max(Math.round(3 * ratio), Math.ceil(h / ROWS));
-  return { width: Math.ceil(w / cell), height: Math.min(ROWS, Math.ceil(h / cell)), cell: cell / ratio };
+  return { width: Math.ceil(w / cell), height: Math.min(ROWS, Math.ceil(h / cell)), cell: cell / ratio, menu: ((box.clientWidth > 1500 ? MENU : MENU_NARROW) * ratio) / cell };
 }
 
 interface Float { id: number; who: string; text: string; kind: 'hurt' | 'crit' | 'miss' | 'heal' | 'power' }
@@ -46,7 +49,7 @@ function States({ all, told }: { all: Lasting[]; told?: boolean }) {
     <ul className="fight-states">
       {all.map((s) => (
         <li key={s.id} className={s.good ? 'fight-good' : 'fight-bad'}>
-          <Tip content={<><b className="tip-title">{s.name}</b><span>{s.why}</span>{s.turns && <span>{t('fight.turnsLeft', { n: s.turns })}</span>}</>}>
+          <Tip content={<><b className="tip-title">{s.name}</b><span>{s.why}</span>{s.more && <span>{s.more}</span>}{s.turns && <span>{t('fight.turnsLeft', { n: s.turns })}</span>}</>}>
             <Icon name={s.icon} />
             <span><b>{s.name}{s.turns ? ` ${s.turns}` : ''}</b>{told && <small>{s.why}</small>}</span>
           </Tip>
@@ -63,7 +66,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }> } | null>(null);
-  const [size, setSize] = useState<Size>({ width: 0, height: 0, cell: 3 });
+  const [size, setSize] = useState<Size>({ width: 0, height: 0, cell: 3, menu: 0 });
   const [ready, setReady] = useState(false);
   /** Goes up when Windows takes the graphics card away, and everything is drawn anew. */
   const [life, setLife] = useState(0);
@@ -78,7 +81,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   const room = roomPlan(chapterScene(chapter, scene)) ? chapterScene(chapter, scene) : 'ch1-combat';
   const plan = roomPlan(room)!;
   const foes = foesOf(shown.state);
-  const places = placeCast(foes.map((c) => ({ id: c.id, name: c.instance.defId, dead: c.instance.hp.current <= 0 })), plan.width, size.width || 480);
+  const places = placeCast(foes.map((c) => ({ id: c.id, name: c.instance.defId, dead: c.instance.hp.current <= 0 })), plan.width, size.width || 480, size.menu);
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -126,24 +129,28 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   ];
   const cast = JSON.stringify(outfits.map(([id, o]) => [id, o]));
   const spots = JSON.stringify(outfits.map(([id, , p]) => [id, p]));
+  /** Bodies take a moment to load, and by then the window has been measured. */
+  const here = useRef(places);
+  useEffect(() => { here.current = places; });
   useEffect(() => {
     let gone = false;
-    void Promise.all(outfits.map(async ([id, outfit, place, dead]) => {
-      const here = stage.current;
+    void Promise.all(outfits.map(async ([id, outfit, , dead]) => {
+      const now = stage.current;
       const key = JSON.stringify(outfit);
-      if (!here || here.sheets.get(id)?.key === key) return;
+      if (!now || now.sheets.get(id)?.key === key) return;
       const figure = await loadFigure(outfit);
-      if (gone || stage.current !== here) return;
-      const old = here.sheets.get(id), sheet = here.painter.sheet(figure.color, figure.way);
-      here.sheets.set(id, { key, sheet });
+      if (gone || stage.current !== now) return;
+      const place = id === HERO ? here.current.hero : here.current.foes.get(id)!;
+      const old = now.sheets.get(id), sheet = now.painter.sheet(figure.color, figure.way);
+      now.sheets.set(id, { key, sheet });
       const weapon = outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure';
-      if (here.director.actors.has(id)) here.director.dress(id, figure, sheet, weapon);
+      if (now.director.actors.has(id)) now.director.dress(id, figure, sheet, weapon);
       else {
-        here.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, wide: place.wide, side: id === HERO ? 1 : -1, gain: gainOf(outfit), bones: outfit.name === 'skeleton' });
-        if (dead) here.director.lie(id);
-        else if (id === HERO) here.director.moveTo(id, place.x, place.ground, place.x - 150);
+        now.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, wide: place.wide, side: id === HERO ? 1 : -1, gain: gainOf(outfit), bones: outfit.name === 'skeleton' });
+        if (dead) now.director.lie(id);
+        else if (id === HERO) now.director.moveTo(id, place.x, place.ground, place.x - 150);
       }
-      if (old) here.painter.forget(old.sheet);
+      if (old) now.painter.forget(old.sheet);
     })).then(() => !gone && setReady(true));
     return () => { gone = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -284,6 +291,8 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
       {live.map((c, i) => {
         const place = places.foes.get(c.id)!, { intent } = c.instance, hp = { current: remains(c), max: c.instance.hp.max };
         const lit = aimedAt === c.id, promise = lit && foe && forecast && forecast.damage[1] > 0 ? forecast.left : null;
+        const what = intent && (intent.condition ?? intent.kind), risk = intent && !rangeText(intent) ? threat(hero, c.instance) : null;
+        const why = intent && t(`fight.planWhy.${intent.kind === 'windup' ? (intent.imminent ? 'windupNow' : 'windup') : what}`, { n: what === 'weakened' ? (risk?.amount ?? 0) : (risk?.chance ?? 0), ...(intent.condition && accuracy(hero, shown.state, c.id, intent.condition)) });
         const share = (n: number) => `${Math.max(0, Math.min(100, (n / hp.max) * 100))}%`;
         return (
           <div key={c.id} className="fight-foe" data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * cell, ['--tall' as string]: `${place.tall * cell}px`, zIndex: place.ground }}
@@ -293,10 +302,10 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
               {selectingTarget && <kbd>{i + 1}</kbd>}
             </button>
             {intent && (
-              <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={describeIntent(intent, t, c.instance.defId)}>
+              <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={risk ? <><b className="tip-title">{t(`fight.planTry.${what}`, { n: risk.chance })}</b><span>{why}.</span>{what === 'poisoned' && <span>{t('fight.why.noDamage')}</span>}{(what === 'blinded' || what === 'restrained') && <span>{t('fight.why.rollTwice')}</span>}<span>{t('fight.lasts', { n: risk.turns })}</span></> : describeIntent(intent, t, c.instance.defId)}>
                 <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} />
-                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{t(`fight.plan.${intent.condition ?? intent.kind}`)}</b>}
-                {(!rangeText(intent) || intent.kind === 'windup') && <small>{t(`fight.planWhy.${intent.kind === 'windup' ? (intent.imminent ? 'windupNow' : 'windup') : (intent.condition ?? intent.kind)}`)}</small>}
+                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? t(`fight.planTry.${what}`, { n: risk.chance }) : t(`fight.plan.${what}`)}</b>}
+                {(!rangeText(intent) || intent.kind === 'windup') && <small>{why}</small>}
               </Tip>
             )}
             <div className="fight-plate">
@@ -318,7 +327,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
             <i style={{ width: `${Math.max(0, Math.min(100, (mine / hero.hp.max) * 100))}%` }} />
             <b>{mine} / {hero.hp.max}{hero.hp.temp > 0 && <span> +{hero.hp.temp}</span>}</b>
           </div>
-          <States all={heroStates(hero, shown.state, t)} told />
+          <States all={heroStates(hero, shown.state, live.find((c) => c.id === aimedAt) ?? live[0], t)} told />
         </div>
       </div>
       {floats.map((f) => {

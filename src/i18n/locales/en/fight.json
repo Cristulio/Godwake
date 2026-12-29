@@ -12,24 +12,26 @@
   "slotsNote": "Each spell uses 1 slot of its level. You get them back when you rest.",
   "left": "{n} left",
   "turnsLeft": "Turns left: {n}.",
-  "coming": "They can do up to {n} damage",
+  "coming": "{n} damage if they all hit",
   "comingNone": "No attack coming",
   "aim": "{means} on {foe}",
   "canKill": "It can die",
   "card": {
     "attack": "{dmg} damage",
     "attackMany": "{n} hits of {dmg}",
-    "guard": "You take half damage until your next turn",
+    "guard": "Enemy attacks do half damage until your next turn",
     "secondWind": "Heal {a} to {b} HP",
-    "surge": "One more action this turn",
+    "surge": "1 more Action this turn",
     "offense": "+{dmg} damage on every hit this turn",
-    "offenseHit": "+{dmg} damage on every hit this turn, and you miss less",
-    "disrupt": "Your next hit stuns: the enemy loses its turn",
-    "mark": "+1 to 6 damage on one enemy",
-    "spells": "Choose a spell",
+    "offenseHit": "+{dmg} damage and +{acc}% chance to hit this turn",
+    "disrupt": "Your next hit makes the enemy lose 1 turn",
+    "mark": "Your hits on 1 enemy do 1 to 6 more damage",
+    "spells": "Open your spell book",
     "spellAll": "{dmg} damage to all enemies",
-    "shield": "Much harder to hit until your next turn",
-    "hold-person": "One enemy may lose its turns"
+    "shield": "+5 Armor until your next turn",
+    "hold-person": "{n}% chance: 1 enemy loses 2 turns",
+    "spellHalf": "{says}, half if they resist",
+    "sure": "{says}, never misses"
   },
   "state": {
     "poisoned": "Poisoned",
@@ -45,49 +47,52 @@
     "extraTurn": "Extra turn",
     "offBalance": "Off balance",
     "losesTurn": "Stunned",
-    "mark": "Marked"
+    "mark": "Marked",
+    "offenseHit": "Power"
   },
   "why": {
     "you": {
-      "poisoned": "You miss more often",
-      "blinded": "You miss more often and are easier to hit",
-      "frightened": "You miss more often",
-      "restrained": "You miss more often and are easier to hit",
-      "weakened": "Your hits do less damage",
-      "paralyzed": "You can't move",
-      "guard": "You take half damage",
-      "offense": "+{n} damage on every hit",
-      "disrupt": "Your next hit stuns",
-      "shield": "Harder to hit",
-      "extraTurn": "You play again after this turn"
+      "poisoned": "{now}% to hit {foe}, not {was}%",
+      "blinded": "{now}% to hit {foe}, not {was}%",
+      "frightened": "{now}% to hit {foe}, not {was}%",
+      "restrained": "{now}% to hit {foe}, not {was}%",
+      "weakened": "Your hits do {n} less damage",
+      "paralyzed": "You can't do anything. Each turn you try to break free",
+      "guard": "Attacks do half damage to you",
+      "offense": "+{n} damage on every hit this turn",
+      "disrupt": "The next enemy you hit loses 1 turn",
+      "shield": "+5 Armor until your next turn",
+      "extraTurn": "You play again after this turn",
+      "offenseHit": "+{n} damage and +{acc}% chance to hit this turn"
     },
     "foe": {
-      "poisoned": "It misses more often.",
-      "blinded": "It misses more often and is easier to hit.",
-      "frightened": "It misses more often.",
-      "restrained": "It misses more often and is easier to hit.",
-      "weakened": "Its hits do less damage.",
-      "paralyzed": "It can't move.",
+      "poisoned": "It rolls twice to hit and keeps the worse roll.",
+      "blinded": "It rolls twice to hit and keeps the worse roll. You roll twice to hit it and keep the better one.",
+      "frightened": "It rolls twice to hit and keeps the worse roll.",
+      "restrained": "It rolls twice to hit and keeps the worse roll. You roll twice to hit it and keep the better one.",
+      "weakened": "Its hits do {n} less damage.",
+      "paralyzed": "It can't do anything.",
       "offBalance": "It takes double damage from you until your turn ends.",
       "losesTurn": "It loses its next turn.",
       "mark": "Your hits on it do 1 to 6 more damage."
-    }
+    },
+    "noDamage": "It does no damage by itself.",
+    "rollTwice": "Enemies roll twice to hit you and keep the better roll."
   },
   "planWhy": {
-    "poisoned": "You'd miss more often",
-    "blinded": "You'd miss more often",
-    "frightened": "You'd miss more often",
-    "restrained": "You'd miss more often",
-    "weakened": "You'd do less damage",
+    "poisoned": "Your chance to hit: {was}% to {now}%",
+    "blinded": "Your chance to hit: {was}% to {now}%",
+    "frightened": "Your chance to hit: {was}% to {now}%",
+    "restrained": "Your chance to hit: {was}% to {now}%",
+    "weakened": "Your hits would do {n} less damage",
     "paralyzed": "You'd lose turns",
     "paralyze": "You'd lose turns",
-    "debuff": "Makes you weaker",
     "summon": "More enemies come",
-    "sustain-heal": "Gets HP back",
-    "ward": "Takes less damage",
-    "drain": "Heals with your HP",
-    "windup": "Big hit in 2 turns",
-    "windupNow": "Big hit! Use Guard"
+    "sustain-heal": "It heals itself or an ally",
+    "ward": "It or an ally gets extra HP",
+    "drain": "It heals what it takes from you",
+    "windup": "It hits in 2 turns",
+    "windupNow": "It hits now. Guard halves it"
   },
   "story": {
     "mine": {
@@ -128,10 +133,8 @@
     "leave": "Skip, take {n} gold",
     "damage": "Damage",
     "armor": "Armor",
-    "replaces": "{slot}, replaces {old}",
-    "twoHanded": "Two-handed, replaces sword and shield",
-    "shield": "Shield",
-    "body": "Body",
+    "replaces": "Goes in your {slot} slot. Your {old} goes in your bag.",
+    "twoHanded": "Uses both hands. Your {old} go in your bag.",
     "headsman": {
       "name": "Headsman",
       "power": "When a hit kills an enemy, the extra damage goes to the next one. Example: it had 4 HP, you hit for 10, the next enemy takes 6."
@@ -143,6 +146,25 @@
     "widows-plate": {
       "name": "Widow's Plate",
       "power": "Once per fight, when you drop below half HP, you get 2 turns in a row."
+    },
+    "fills": "Goes in your {slot} slot, which is empty.",
+    "and": "{a} and {b}",
+    "wearing": "You wear",
+    "bag": "Your bag",
+    "bagNote": "Click an item to wear it. What you had on goes back in the bag. You can change items between fights.",
+    "bagEmpty": "Nothing else to wear.",
+    "emptySlot": "Empty",
+    "next": "Next fight",
+    "slot": {
+      "mainHand": "weapon",
+      "offHand": "shield",
+      "armor": "armor",
+      "helm": "helm",
+      "amulet": "amulet",
+      "ring1": "ring",
+      "ring2": "ring",
+      "belt": "belt",
+      "boots": "boots"
     }
   },
   "trial": {
@@ -155,12 +177,31 @@
     "whoLine": "Two test fights. Your saved game won't change.",
     "fighter": "Sword and shield. After the first fight, you pick 1 of 3 new items.",
     "ranger": "Longbow. Hunter's Mark adds damage to every hit on one enemy.",
-    "wizard": "Burning Hands hits every enemy and Magic Missile never misses. Low AC.",
+    "wizard": "Burning Hands hits every enemy and Magic Missile never misses. Has the least HP.",
     "won": "Victory",
     "lost": "You died",
     "again": "Play again",
     "leave": "Back to the game",
     "credit": "The figures use weapons and movements from Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0."
   },
-  "armorNote": "Enemies need to roll {n} or more to hit you."
+  "armorNote": "An enemy hits you if its roll plus its attack bonus is {n} or more.",
+  "book": {
+    "title": "Spells",
+    "save": "Save to a quick slot",
+    "saved": "Quick slot {n}",
+    "full": "Your 3 quick slots are full. Take one out first.",
+    "remove": "Take it out of the quick slot",
+    "empty": "Empty quick slot",
+    "emptySays": "Save a spell from the book"
+  },
+  "planTry": {
+    "poisoned": "{n}% chance to poison you",
+    "blinded": "{n}% chance to blind you",
+    "frightened": "{n}% chance to scare you",
+    "restrained": "{n}% chance to hold you",
+    "weakened": "{n}% chance to weaken you",
+    "paralyzed": "{n}% chance to paralyze you",
+    "paralyze": "{n}% chance to paralyze you"
+  },
+  "lasts": "It lasts {n} turns."
 }
