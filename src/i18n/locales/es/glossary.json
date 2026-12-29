@@ -133,7 +133,7 @@
   },
   "guard": {
     "term": "Guardia",
-    "desc": "Gasta tu acción. Cada golpe hace la mitad de daño hasta tu próximo turno, y el enemigo que descarga un ataque cargado contra tu guardia pierde el equilibrio: recibe el doble de daño en tu próximo turno."
+    "desc": "Gasta tu acción. Recibes la mitad de daño hasta tu próximo turno, y el enemigo que descarga un ataque cargado contra tu guardia pierde el equilibrio: recibe el doble de daño en tu próximo turno."
   },
   "elites": {
     "term": "Élites y jefes",

@@ -11,7 +11,7 @@
   "plan": {
     "hits": "Hits for {dmg}",
     "many": "Hits {n} times for {dmg}",
-    "charged": "Heavy blow: {dmg}",
+    "charged": "Charged attack: {dmg}",
     "attack": "Attacks",
     "multiattack": "Attacks",
     "drain": "Drains life",
@@ -30,7 +30,7 @@
   },
   "gear": {
     "title": "Take one",
-    "line": "The dead won't need any of it.",
+    "line": "The other two stay here.",
     "leave": "Leave them, take {n} gold",
     "damage": "Damage",
     "armor": "Armor",
@@ -40,15 +40,15 @@
     "body": "Body",
     "headsman": {
       "name": "Headsman",
-      "power": "Kill an enemy and the damage left over hits the next one."
+      "power": "If a hit does more damage than the enemy has HP left, the rest hits the next enemy."
     },
     "tollgate": {
       "name": "Tollgate",
-      "power": "Guard against a charged blow and you strike back at once for full damage."
+      "power": "When an enemy uses a charged attack while you Guard, you strike back for your weapon's maximum damage."
     },
     "widows-plate": {
       "name": "Widow's Plate",
-      "power": "The first time you fall below half health in a fight, you get an extra turn."
+      "power": "The first time you drop below half HP in a fight, you get an extra turn."
     }
   },
   "trial": {
@@ -56,14 +56,14 @@
     "first": "The Cells",
     "firstLine": "Something is eating the prisoners. It heard you come in.",
     "second": "Karzok's Hall",
-    "secondLine": "Karzok runs these cells. There's one stair up, and he's standing in front of it.",
+    "secondLine": "Karzok runs these cells. The only stairs up are behind him.",
     "who": "Who goes in?",
     "whoLine": "Two fights in the new style. Your saved game isn't touched.",
-    "fighter": "Sword, shield and patience. After the first fight you choose a new piece of gear.",
-    "ranger": "A longbow, and a mark on whoever goes first.",
-    "wizard": "Fire for everyone, darts that never miss, and thin robes.",
+    "fighter": "Sword and shield. After the first fight, you pick 1 of 3 new items.",
+    "ranger": "Longbow. Hunter's Mark adds damage to every hit on one enemy.",
+    "wizard": "Burning Hands hits every enemy and Magic Missile never misses. Low AC.",
     "won": "Karzok falls",
-    "lost": "The cells keep you",
+    "lost": "You died",
     "ask": "Is this the game you want? Tell me what you liked and what you didn't.",
     "again": "Go in again",
     "leave": "Back to the game",

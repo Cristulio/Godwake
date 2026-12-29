@@ -86,9 +86,6 @@
   .fight kbd { width: 24px; height: 24px; font-size: 18px; }
   .fight-turns li { padding: 4px 8px; font-size: 17px; }
   .fight-top h1 { font-size: 26px; }
-  .take { gap: 14px; padding: 12px; }
-  .take-cards { gap: 18px; }
-  .take h1 { font-size: 42px; }
 }
 
 .take { min-height: calc(100 * var(--vh)); display: grid; align-content: center; justify-items: center; gap: 24px; padding: 28px; background: radial-gradient(ellipse at 50% 30%, #2a1a12, #0a0605 70%); }
@@ -111,3 +108,8 @@
 .take-stats i { margin-left: auto; font-style: normal; color: #8f7a60; }
 .take-stats em { font-style: normal; color: #9ee070; }
 .take-stats .take-worse { color: #ff8a74; }
+@media (max-width: 1500px) {
+  .take { gap: 14px; padding: 12px; }
+  .take-cards { gap: 18px; }
+  .take h1 { font-size: 42px; }
+}

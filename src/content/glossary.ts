@@ -217,7 +217,7 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'guard',
         term: 'Guard',
         desc:
-          'Takes your action. Every blow does half damage until your next turn, and an enemy that lands a charged attack on your guard is off balance: it takes double damage from you on your next turn.',
+          'Takes your action. You take half damage until your next turn, and an enemy that uses a charged attack on your guard is off balance: it takes double damage from you on your next turn.',
       },
       {
         id: 'elites',
