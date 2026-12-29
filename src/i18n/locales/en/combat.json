@@ -407,9 +407,9 @@
     "favourCover": "You have {n} temporary HP.",
     "favourMend": "You recover {n} HP.",
     "favourStop": "{name} will lose its next turn.",
-    "carriesOn": "The blow carries on into {target} for {dmg}.",
-    "strikesBack": "{name} stops the blow with the gate and answers {target} for {dmg}.",
-    "secondBreath": "The plate tightens. {name} gets 2 turns in a row.",
+    "carriesOn": "The extra damage hits {target} for {dmg}.",
+    "strikesBack": "{name} strikes back at {target} for {dmg}.",
+    "secondBreath": "{name} gets 2 turns in a row.",
     "goesAgain": "{name} goes again."
   },
   "screen": {

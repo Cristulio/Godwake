@@ -323,14 +323,15 @@ export class Director {
   private frameOf(a: Actor): { index: number; frame: Frame; go: number; travel: number; done: boolean } {
     const book = a.figure.book;
     const play = a.play;
-    const stepping = this.now - a.aside.at < a.aside.ms;
-    const { at, frames } = book.moves[(a.walk || stepping) && !play && book.moves.run ? 'run' : (play?.move ?? a.idle)];
+    const walking = !play && !!book.moves.run && (!!a.walk || this.now - a.aside.at < a.aside.ms);
+    const { at, frames } = book.moves[walking ? 'run' : (play?.move ?? a.idle)];
     let k: number, part = 0;
+    if (walking) k = this.strideOf(a);
     // A shield goes up once and stays up, breathing.
-    if (!play && a.idle === 'guard' && !a.walk && !stepping) {
+    else if (!play && a.idle === 'guard') {
       const up = Math.floor(((this.now - a.since) / 1000) * FPS), last = frames.length - 1;
       k = up < last ? up : last - (Math.floor(this.now / 620) % 2);
-    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.walk || stepping ? 20 : a.idle === 'charge' ? 18 : 12)) % frames.length;
+    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.idle === 'charge' ? 18 : 12)) % frames.length;
     else {
       const t = this.now - play.from, c = play.contact;
       // A swing gathers slowly and falls fast.
@@ -344,11 +345,24 @@ export class Director {
     return { index: at + Math.min(k, last), frame, go: frame.go + (next.go - frame.go) * part, travel: play?.travel ?? 0, done: !!play && !play.hold && k > last };
   }
 
+  /** The frame of the run that belongs to this spot of the floor: the foot that carries the body stays where it stepped, also when going back. */
+  private strideOf(a: Actor): number {
+    const { frames, steps = frames.map(() => 7) } = a.figure.book.moves.run;
+    const round = steps.reduce((n, s) => n + s, 0), gone = a.side * this.walked(a);
+    let left = gone - Math.floor(gone / round) * round, k = 0;
+    while (k < steps.length - 1 && left >= steps[k]) left -= steps[k++];
+    return k;
+  }
+
+  /** How far from its place its own legs have it. */
+  private walked(a: Actor): number {
+    return this.asideOf(a) + (a.walk ? (a.walk.from - a.x) * (1 - Math.min(1, (this.now - a.walk.at) / a.walk.ms)) : 0);
+  }
+
   private offset(a: Actor, go: number, travel: number): number {
     const since = this.now - a.dodge;
     const step = since < 320 ? Math.sin((since / 320) * Math.PI) * -11 : 0;
-    const walk = a.walk ? (a.walk.from - a.x) * (1 - Math.min(1, (this.now - a.walk.at) / a.walk.ms)) : 0;
-    return walk + this.asideOf(a) + this.carried(a, 'x') + a.side * (step + (go < 0 ? go * 40 : go * travel));
+    return this.walked(a) + this.carried(a, 'x') + a.side * (step + (go < 0 ? go * 40 : go * travel));
   }
 
   private drop(a: Actor, go: number): number { return Math.round(this.carried(a, 'y') + (a.play?.drop ?? 0) * Math.max(0, Math.min(1, go))); }

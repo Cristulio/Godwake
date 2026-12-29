@@ -8,10 +8,12 @@ import { placeCast } from './places';
 const still = (n: number, go: (k: number) => number = () => 0): Frame[] => Array.from({ length: n }, (_, k) => ({ go: go(k), head: [104, 80], chest: [104, 100], hand: [120, 110], off: [90, 110] }));
 /** The fighter's own charge. */
 const CHARGE = [0, -0.025, -0.08, -0.135, -0.16, -0.18, -0.2, 0.35, 0.85, 1, 1.013, 1.027, 1.04, 0.9, 0.64, 0.5, 0.37, 0.13, 0];
-const MOVES = { idle: still(14), attack: still(CHARGE.length, (k) => CHARGE[k]), hurt: still(9), blocked: still(9), guard: still(6), death: still(20), victory: still(20) };
+const MOVES = { idle: still(14), attack: still(CHARGE.length, (k) => CHARGE[k]), hurt: still(9), blocked: still(9), guard: still(6), death: still(20), victory: still(20), run: still(8) };
+/** How far the body goes over its foot in each frame of that run. */
+const STEPS = [6, 7, 8, 9, 6, 7, 8, 9];
 const body = (): Figure => {
   let at = 0;
-  const moves = Object.fromEntries(Object.entries(MOVES).map(([m, frames]) => { const it = { at, frames }; at += frames.length; return [m, it]; }));
+  const moves = Object.fromEntries(Object.entries(MOVES).map(([m, frames]) => { const it = { at, frames, ...(m === 'run' ? { steps: STEPS } : {}) }; at += frames.length; return [m, it]; }));
   const spots = Array.from({ length: at }, (_, k) => [k, 0, 40, 80, 84, 79] as [number, number, number, number, number, number]);
   return { book: { side: 208, moves, pieces: {} }, spots, feet: spots.map(() => [104, 12]), color: null as never, way: null as never };
 };
@@ -90,6 +92,25 @@ describe('the director', () => {
     const at = ['behind', 'body'].map((id) => leftOf(director, run(16), id));
     director.swing('hero', 'foe', 460);
     expect(['behind', 'body'].map((id) => leftOf(director, run(470), id))).toEqual(at);
+  });
+
+  it.each([['forward', -150], ['backward', 150]])('keeps the foot on the same spot of the floor while it walks %s', (_, from) => {
+    const { director, run } = stage(), hero = director.actors.get('hero')!, legs = hero.figure.book.moves.run.at;
+    director.moveTo('hero', hero.x, hero.ground, hero.x + from);
+    /** Where the body was when this frame of the run began, and the furthest it got from there. */
+    let frame = -1, since = 0, slip = 0, steps = 0;
+    for (let t = 0; t < 700; t += 16) {
+      const body = run(16).figures.find((f) => f.sheet === hero.sheet)!, k = body.from[0] - legs;
+      if (k < 0 || k >= STEPS.length) continue;
+      if (k !== frame) {
+        if (frame >= 0) expect((k - frame + STEPS.length) % STEPS.length).toBe(from < 0 ? 1 : STEPS.length - 1);
+        [frame, since] = [k, body.x];
+        steps++;
+      }
+      slip = Math.max(slip, Math.abs(body.x - since));
+    }
+    expect(steps).toBeGreaterThan(15);
+    expect(slip).toBeLessThanOrEqual(9);
   });
 
   it('charges across the room without leaps', () => {

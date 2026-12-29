@@ -57,7 +57,6 @@ export function TakeOne({ character, gold, onTake, onLeave }: { character: Chara
     <div className="take">
       <header>
         <h1>{t('fight.gear.title')}</h1>
-        <p>{t('fight.gear.line')}</p>
       </header>
       <div className="take-cards">
         {cards.map(({ item, worn, blow, ac }, i) => {

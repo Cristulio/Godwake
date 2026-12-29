@@ -6,7 +6,7 @@ import { check } from './browser.mjs';
 
 /** Share of the outline that must stand out, on average. The dog in the dark corner had 84%; a fifth darker, 65%, and that was too dark. */
 const ENOUGH = 0.7;
-const KNIGHT = ['boots-plate', 'head-bare', 'main-longsword', 'cape-red'];
+const KNIGHT = ['boots-plate', 'head-helm', 'main-longsword', 'cape-red'];
 const CASES = [
   ...['goblin', 'skeleton', 'plaguebound-cur'].map((foe) => ({ room: 'ch1-combat', hero: 'fighter', foes: [foe, foe, foe] })),
   { room: 'ch1-combat', hero: 'ranger', foes: ['goblin', 'skeleton', 'plaguebound-cur'] }, { room: 'ch1-combat', hero: 'wizard', foes: ['goblin'] },

@@ -30,7 +30,7 @@ export function heroOutfit(c: Character): Outfit | null {
     pieces: [
       body,
       plated ? 'boots-plate' : 'boots-leather',
-      worn('helm') ? 'head-helm' : body === 'body-chain' ? 'head-coif' : 'head-bare',
+      'head-helm',
       ...(off === 'tollgate' ? ['off-tollgate'] : off.includes('buckler') ? ['off-buckler'] : off.includes('shield') && !both ? ['off-shield'] : []),
       weapon === 'headsman' ? 'main-headsman' : both ? 'main-zweihander' : 'main-longsword',
       'cape-red',

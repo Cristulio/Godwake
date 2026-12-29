@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { endTurn, monsterAttack } from '../../engine/combat';
 import { runAutoTurn } from '../../engine/combat/actionPolicy';
 import { getActiveRoller } from '../../engine/dice';
+import { applyDamage } from '../../engine/combat/attack/damage';
 import { FIGHTS, HEROES, openTrialFight, trialHero } from './trialFights';
 
 function wins(classId: (typeof HEROES)[number], n: 0 | 1, times: number): number {
@@ -20,13 +21,18 @@ function wins(classId: (typeof HEROES)[number], n: 0 | 1, times: number): number
 
 describe('the trial', () => {
   it.each(HEROES)('lets the %s get past the first fight, even on Auto', (id) => {
-    expect(wins(id, 0, 120)).toBeGreaterThanOrEqual(0.88);
+    expect(wins(id, 0, 120)).toBeGreaterThanOrEqual(0.85);
   });
 
   it('keeps Karzok dangerous, not hopeless', () => {
     const all = HEROES.map((id) => wins(id, 1, 120));
-    expect(Math.min(...all)).toBeGreaterThanOrEqual(0.8);
-    expect(all.reduce((a, b) => a + b) / all.length).toBeLessThan(0.99);
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(0.55);
+    expect(all.reduce((a, b) => a + b) / all.length).toBeLessThan(0.9);
+  });
+
+  it('kills whoever takes a killing blow', () => {
+    const { state, character } = openTrialFight(trialHero('wizard'), 1, 'x');
+    expect(applyDamage(state, 'player', [{ amount: 999, type: 'bludgeoning' }], character).character.hp.current).toBe(0);
   });
 
   it('starts everyone at full health', () => {

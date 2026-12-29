@@ -17,6 +17,16 @@ SHEET, COLORS = 1024, 40
 def frames_of(moves): return [(m, k) for m in moves for k in range(len(moves[m]))]
 
 
+def stride(frames):
+    """How much floor goes by under the body in each frame of a run, read from the foot that carries it. The game picks the frame by it, so no foot slides."""
+    feet = [f.pop('feet') for f in frames]; n = len(feet); went = []
+    for k in range(n):
+        foot = min(range(len(feet[k])), key=lambda i: feet[k][i][1]); went.append(feet[k][foot][0] - feet[(k + 1) % n][foot][0])
+    way = np.sign(np.median(went)); good = [i for i in range(n) if went[i] * way > .5]
+    # Between two steps nobody touches the floor: the body goes on as it was going.
+    return [round(float(np.interp(k, [g - n for g in good] + good + [g + n for g in good], [went[g] * way for g in good] * 3)), 2) for k in range(n)]
+
+
 def tidy(mask):
     """A pixel with no neighbour is dirt."""
     near = sum(np.roll(mask, s, a).astype(int) for s, a in ((1, 0), (-1, 0), (1, 1), (-1, 1)))
@@ -54,7 +64,9 @@ def marks_only(names):
     """Where the hands, heads and blades are, without touching the pictures. Needs `MARKS=1` runs of render.py first."""
     for f in names or DATA['figures']:
         path = OUT / f / 'figure.json'; book = json.loads(path.read_text())
-        for m, ks in json.load(open(f'.figures/{f}/marks.json')).items(): book['moves'][m]['frames'] = ks
+        for m, ks in json.load(open(f'.figures/{f}/marks.json')).items():
+            if m == 'run': book['moves'][m]['steps'] = stride(ks)
+            book['moves'][m]['frames'] = ks
         path.write_text(json.dumps(book, separators=(',', ':')) + '\n')
 
 
@@ -66,7 +78,7 @@ if __name__ == '__main__':
         if piece:  # One piece again: everything else stays as it was.
             books[f] = json.loads((OUT / f / 'figure.json').read_text()); jobs.append((f, piece, {m: v['frames'] for m, v in books[f]['moves'].items()})); continue
         moves = json.load(open(f'.figures/{f}/moves.json')); at = 0; marks = {}
-        for m, ks in moves.items(): marks[m] = {'at': at, 'frames': ks}; at += len(ks)
+        for m, ks in moves.items(): marks[m] = {'at': at, **({'steps': stride(ks)} if m == 'run' else {}), 'frames': ks}; at += len(ks)
         books[f] = {'side': SIDE, 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]
     with ProcessPoolExecutor(10) as pool:
         for f, p, where in pool.map(pack, jobs): books[f]['pieces'][p] = where

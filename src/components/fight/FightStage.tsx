@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { AttackEvent, CombatState, MonsterCombatant } from '../../types/combat';
+import type { AttackEvent, CombatState, MonsterCombatant, MonsterIntentKind } from '../../types/combat';
 import type { Character } from '../../types/character';
 import { chapterScene } from '../../assets/scenes';
 import { CONDITION_ICON } from '../combat/CombatHUD';
@@ -18,6 +18,8 @@ import { loadRoom, roomPlan } from './rooms';
 import { placeCast, type Place } from './places';
 
 const HERO = 'player';
+/** What each plan looks like. An illness or a curse shows its own. */
+const PLAN_ICON: Partial<Record<MonsterIntentKind, string>> = { attack: 'attack', multiattack: 'multiattack', windup: 'windup', drain: 'drain', paralyze: 'paralyze', summon: 'summon', 'sustain-heal': 'sustain-heal', ward: 'ward' };
 const ROWS = 210;
 
 interface Size { width: number; height: number; cell: number }
@@ -270,7 +272,8 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
             </button>
             {intent && (
               <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={describeIntent(intent, t, c.instance.defId)}>
-                {rangeText(intent) ? t(intent.kind === 'windup' ? 'fight.plan.charged' : intent.kind === 'multiattack' ? 'fight.plan.many' : 'fight.plan.hits', { dmg: rangeText(intent)!, n: intent.hits ?? 1 }) : t(`fight.plan.${intent.condition ?? intent.kind}`)}
+                <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} />
+                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{t(`fight.plan.${intent.condition ?? intent.kind}`)}</b>}
               </Tip>
             )}
             <div className="fight-plate">

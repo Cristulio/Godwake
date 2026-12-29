@@ -407,9 +407,9 @@
     "favourCover": "Tienes {n} PG temporales.",
     "favourMend": "Recuperas {n} PG.",
     "favourStop": "{name} perderá su próximo turno.",
-    "carriesOn": "El golpe sigue hasta {target}: {dmg} de daño.",
-    "strikesBack": "{name} para el golpe con el portón y le responde a {target}: {dmg} de daño.",
-    "secondBreath": "La coraza se cierra. {name} juega 2 turnos seguidos.",
+    "carriesOn": "El daño que sobra golpea a {target}: {dmg}.",
+    "strikesBack": "{name} contraataca a {target}: {dmg} de daño.",
+    "secondBreath": "{name} juega 2 turnos seguidos.",
     "goesAgain": "{name} actúa de nuevo."
   },
   "screen": {
