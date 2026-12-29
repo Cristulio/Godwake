@@ -8,7 +8,7 @@ export interface Outfit {
 }
 
 /** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
-const GAIN: Record<string, number> = { fighter: 1.12, ranger: 1.5, wizard: 2.2, goblin: 1.3, skeleton: 1, karzok: 0.9, cur: 2.6 };
+const GAIN: Record<string, number> = { fighter: 1.12, ranger: 1.5, wizard: 2.2, goblin: 1.35, skeleton: 1, karzok: 0.9, cur: 2.6 };
 export const gainOf = ({ name }: Outfit) => GAIN[name] ?? 1.5;
 
 const HEAVY = /plate|splint/;

@@ -219,6 +219,10 @@ def pose(move, k):
                 for p, v in m.get('hold', {}).items():
                     fixed = between(*v); ps.update({n: fixed[n] for n in ps if part(n) == p})
                 breathe(ps, k / 14., .7); break
+    for b in arm.pose.bones if m.get('straight') else []:  # How far each part goes back to standing straight: not everybody fights in a swordsman's lunge.
+        s = m['straight'].get(part(b.name))
+        if s: l, q, _ = b.matrix_basis.decompose(); b.matrix_basis = Matrix.Translation(l * (1 - s)) * q.slerp(Quaternion(), s).to_matrix().to_4x4()
+    S.update()
     for n, e in FIG.get('bend', {}).items():
         b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Euler([math.radians(x) for x in e]).to_matrix().to_4x4()
     for n, k2 in FIG.get('grow', {}).items(): b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Matrix.Scale(k2, 4)

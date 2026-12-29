@@ -46,6 +46,8 @@ interface SettingsState {
   fullScreen: boolean;
   /** Display language for the whole game. */
   locale: Locale;
+  /** The spells each class keeps at hand in a fight. A class that never chose has none here, and gets the first ones it knows. */
+  quickSpells: Partial<Record<string, string[]>>;
   /** True once the player has cleared the first-run welcome (language + alpha notice). */
   firstRunSeen: boolean;
 
@@ -55,6 +57,7 @@ interface SettingsState {
   setStripes: (on: boolean) => void;
   setFullScreen: (on: boolean) => void;
   setLocale: (l: Locale) => void;
+  setQuickSpells: (classId: string, spells: string[]) => void;
   markFirstRunSeen: () => void;
 }
 
@@ -71,6 +74,7 @@ export const useSettingsStore = create<SettingsState>()(
       stripes: false,
       fullScreen: true,
       locale: detectInitialLocale(),
+      quickSpells: {},
       firstRunSeen: false,
       setSpeed: (s) => set({ speedMultiplier: s }),
       setAutoEndTurnDelay: (ms) =>
@@ -79,6 +83,7 @@ export const useSettingsStore = create<SettingsState>()(
       setStripes: (on) => set({ stripes: on }),
       setFullScreen: (on) => set({ fullScreen: on }),
       setLocale: (l) => set({ locale: l }),
+      setQuickSpells: (classId, spells) => set((s) => ({ quickSpells: { ...s.quickSpells, [classId]: spells } })),
       markFirstRunSeen: () => set({ firstRunSeen: true }),
     }),
     {

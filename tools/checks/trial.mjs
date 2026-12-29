@@ -17,12 +17,16 @@ const KEY = { fighter: '1', ranger: '2', wizard: '3' };
 function fits() {
   const out = [], seen = (e) => e.getClientRects().length > 0, say = (e) => (e.textContent ?? '').trim().slice(0, 28);
   for (const e of document.querySelectorAll('.fight-key, .fight-key > *, .fight-turn, .take-words, .fight-tell, .fight-tell p, .fight-tell-note > *, .fight-have, .fight-end, .fight-end > *, .fight-states')) if (seen(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 5) && getComputedStyle(e).display !== 'inline') out.push(`"${say(e)}" doesn't fit`);
-  for (const e of document.querySelectorAll('.fight-key, .fight-plate, .fight-plan, .fight-menu button, .fight-turn, .fight-end, .fight-potion, .fight-have > *, .take-card, .take button')) {
+  for (const e of document.querySelectorAll('.fight-key, .fight-plate, .fight-plan, .fight-menu button, .fight-turn, .fight-end, .fight-potion, .fight-have > *, .take-card, .take button, .gear-slots li')) {
     const r = e.getBoundingClientRect();
     if (seen(e) && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`"${say(e)}" leaves the window`);
   }
   const deck = document.querySelector('.fight-tell')?.getBoundingClientRect();
-  for (const e of document.querySelectorAll('.fight-plate')) if (deck && e.getBoundingClientRect().bottom > deck.top + 1) out.push(`the deck covers "${say(e)}"`);
+  const menu = [...document.querySelectorAll('.fight-side > *, .fight-potion, .fight-end')].filter(seen).map((e) => e.getBoundingClientRect());
+  for (const e of document.querySelectorAll('.fight-bar, .fight-name, .fight-states li')) {
+    const r = e.getBoundingClientRect();
+    if (deck && seen(e) && (r.bottom > deck.top + 1 || menu.some((m) => m.left < r.right - 1 && r.left < m.right - 1 && m.top < r.bottom - 1 && r.top < m.bottom - 1))) out.push(`the menu covers "${say(e) || e.className}"`);
+  }
   const boxes = [...document.querySelectorAll('.fight-menu button, .fight-turn, .corner button, .fight-top h1')].map((e) => [say(e) || e.getAttribute('aria-label'), e.getBoundingClientRect()]);
   boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(`"${a}" and "${b}" overlap`); }));
   for (const c of document.querySelectorAll('.fight-stage canvas, .figure-view canvas')) {
@@ -122,7 +126,7 @@ await check('the trial', async ({ url }) => {
     let notes = 0, blows = 0, hits = 0;
     for (let i = 0; i < 420 && steps.at(-1) !== 'end'; i++) {
       await page.waitForTimeout(160);
-      const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.take-stats') ? 'take' : document.querySelector('.take .flex') ? 'end' : null));
+      const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.gear') ? 'gear' : document.querySelector('.take-stats') ? 'take' : document.querySelector('.take .flex') ? 'end' : null));
       if (!at) continue;
       if (at !== steps.at(-1)) {
         steps.push(at);
@@ -167,6 +171,7 @@ await check('the trial', async ({ url }) => {
         if (at === 'verdict') await page.evaluate(async () => { const { useSettingsStore } = await import('/src/stores/settingsStore.ts'); useSettingsStore.getState().setAutoBattle(false); useSettingsStore.getState().setSpeed(1); });
         if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
         if (at === 'take') await page.keyboard.press(take);
+        if (at === 'gear') await page.keyboard.press('Enter');
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
     }
     if (steps.at(-1) !== 'end') say(`never ended: ${steps.join(', ')}`);

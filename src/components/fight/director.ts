@@ -515,7 +515,7 @@ export class Director {
     const held = Math.min(this.stopped, ms);
     this.stopped -= held;
     const dt = (ms - held) * speed;
-    this.bright = speed > 2 ? 0.4 : 1;
+    this.bright = speed > 2 ? 0.27 : 1;
     this.now += dt;
     this.burning += ms - held;
     this.dim = Math.min(1, this.dim + ms / 420);

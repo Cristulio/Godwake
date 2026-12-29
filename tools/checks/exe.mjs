@@ -51,6 +51,7 @@ async function challenger() {
     if (menu[2] && !/4/.test(menu[2].textContent)) menu[2].click();
     document.querySelector('.combat-verdict button')?.click();
     if (document.querySelector('.take-stats')) { visited.push('take one'); document.querySelector('.take-card').click(); }
+    document.querySelector('.gear > button')?.click();
     if (document.querySelector('.take .flex')) { visited.push(document.querySelector('.take h1').textContent); break; }
   }
   if (visited.length < 2) problems.push(`the trial stopped at ${visited}`);

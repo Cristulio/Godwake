@@ -26,14 +26,14 @@ await check('the full spell book', async ({ url }) => {
     });
     await page.waitForSelector('.fight-ready', { timeout: 20000 });
     await page.keyboard.press('2');
-    await page.waitForSelector('.fight-keys-low', { timeout: 5000 }).catch(() => say('the book never opened'));
+    await page.waitForSelector('.fight-book', { timeout: 5000 }).catch(() => say('the book never opened'));
     await page.waitForTimeout(500);
     await page.screenshot({ path: `.screens/book-${width}.png` });
     const { keys, tight } = await page.evaluate(() => ({
-      keys: document.querySelectorAll('.fight-key > kbd').length,
+      keys: document.querySelectorAll('.fight-book .fight-key kbd').length,
       tight: [...document.querySelectorAll('.fight-key, .fight-key > *')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 4).map((e) => e.textContent),
     }));
-    if (keys !== known + 1) say(`${known} spells but ${keys} keys`);
+    if (keys !== known) say(`${known} spells but ${keys} keys`);
     for (const t of tight) say(`"${t}" doesn't fit`);
     for (const e of errors) say(e);
     await close();
