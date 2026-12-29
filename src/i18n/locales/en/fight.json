@@ -40,7 +40,7 @@
     "body": "Body",
     "headsman": {
       "name": "Headsman",
-      "power": "If a hit does more damage than the enemy has HP left, the rest hits the next enemy."
+      "power": "When a hit kills an enemy, the extra damage goes to the next one. Example: it had 4 HP, you hit for 10, the next enemy takes 6."
     },
     "tollgate": {
       "name": "Tollgate",
@@ -48,7 +48,7 @@
     },
     "widows-plate": {
       "name": "Widow's Plate",
-      "power": "The first time you drop below half HP in a fight, you get an extra turn."
+      "power": "Once per fight, when you drop below half HP, you get 2 turns in a row."
     }
   },
   "trial": {

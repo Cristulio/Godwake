@@ -40,7 +40,7 @@
     "body": "Cuerpo",
     "headsman": {
       "name": "Verdugo",
-      "power": "Si un golpe hace más daño que los PG que le quedan al enemigo, el resto lo recibe el siguiente."
+      "power": "Cuando un golpe mata a un enemigo, el daño que sobra pasa al siguiente. Ejemplo: le quedaban 4 PG, le pegas por 10 y el siguiente recibe 6."
     },
     "tollgate": {
       "name": "Portazgo",
@@ -48,7 +48,7 @@
     },
     "widows-plate": {
       "name": "Coraza de la viuda",
-      "power": "La primera vez que bajas de la mitad de tus PG en una pelea, ganas un turno extra."
+      "power": "Una vez por pelea, cuando bajas de la mitad de tus PG, juegas 2 turnos seguidos."
     }
   },
   "trial": {
