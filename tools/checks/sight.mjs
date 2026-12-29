@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { check } from './browser.mjs';
 
-/** Share of the outline that must stand out. The dog in the dark corner had 84%; a fifth darker, 65%, and that was too dark. */
+/** Share of the outline that must stand out, on average. The dog in the dark corner had 84%; a fifth darker, 65%, and that was too dark. */
 const ENOUGH = 0.7;
 const KNIGHT = ['boots-plate', 'head-bare', 'main-longsword', 'cape-red'];
 const CASES = [
@@ -26,27 +26,31 @@ await check('everyone can be seen', async ({ url }) => {
     const found = await page.evaluate(async (setup) => {
       const { booth, outline } = await import('/tools/checks/booth.ts');
       const b = await booth(setup), out = [];
-      const look = (id, how) => out.push({ id, how, share: outline(b, id), picture: b.still(2) });
+      // One instant says little: a breath moves it three points. So it's the middle of four.
+      const look = (id, how, apart) => {
+        let share = 0;
+        for (let i = 0; i < 4; i++) { share += outline(b, id) / 4; b.tick(apart); }
+        out.push({ id, how, share, picture: b.still(2) });
+      };
       const ids = [...b.director.actors.keys()];
       for (const id of ids) {
-        b.tick(230);
-        look(id, 'standing');
+        look(id, 'standing', 230);
         if (id === 'player') continue;
         b.director.heed(id, null);
         b.tick(320);
-        look(id, 'pointed at');
+        look(id, 'pointed at', 230);
         b.director.heed(null, null);
         b.tick(320);
       }
       // The dark side of the room, where the blow lands.
       const last = ids.at(-1);
       b.director.swing('player', last, 460);
-      b.tick(540);
-      look('player', 'striking');
+      b.tick(420);
+      look('player', 'striking', 64);
       b.tick(1400);
       b.director.swing(last, 'player', 460);
-      b.tick(540);
-      look(last, 'striking');
+      b.tick(420);
+      look(last, 'striking', 64);
       b.painter.dispose();
       return out;
     }, setup);

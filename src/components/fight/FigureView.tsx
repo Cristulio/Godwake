@@ -4,12 +4,12 @@ import { Director } from './director';
 import { loadFigure } from './figures';
 import { Painter } from './painter';
 import { loadRoom, roomPlan } from './rooms';
-import type { Outfit } from './wardrobe';
+import { gainOf, type Outfit } from './wardrobe';
 
 const ROOM = 'ch1-combat';
 
 /** Someone standing in a corner of the cells, breathing, dressed as asked. */
-export function FigureView({ outfit, width, height, gain = 1.6 }: { outfit: Outfit; width: number; height: number; gain?: number }) {
+export function FigureView({ outfit, width, height }: { outfit: Outfit; width: number; height: number }) {
   const box = useRef<HTMLDivElement>(null);
   const key = JSON.stringify(outfit);
   useEffect(() => {
@@ -22,10 +22,11 @@ export function FigureView({ outfit, width, height, gain = 1.6 }: { outfit: Outf
     painter.resize(width, height);
     const plan = roomPlan(ROOM)!;
     const director = new Director(plan);
-    void Promise.all([loadRoom(ROOM), loadFigure(JSON.parse(key) as Outfit)]).then(([art, figure]) => {
+    const worn = JSON.parse(key) as Outfit;
+    void Promise.all([loadRoom(ROOM), loadFigure(worn)]).then(([art, figure]) => {
       if (gone) return;
       painter.setRoom(art);
-      director.add({ id: 'who', figure, sheet: painter.sheet(figure.color, figure.way), weapon: '', x: plan.width / 2, ground: plan.height - Math.max(6, Math.round((height - 92) / 2)), side: 1, wide: 60, gain, bones: false });
+      director.add({ id: 'who', figure, sheet: painter.sheet(figure.color, figure.way), weapon: '', x: plan.width / 2, ground: plan.height - Math.max(6, Math.round((height - 92) / 2)), side: 1, wide: 60, gain: gainOf(worn), bones: false });
       const loop = (now: number) => {
         painter.draw(director.tick(last ? now - last : 0, 1, width, height));
         last = now;
@@ -34,6 +35,6 @@ export function FigureView({ outfit, width, height, gain = 1.6 }: { outfit: Outf
       raf = requestAnimationFrame(loop);
     });
     return () => { gone = true; cancelAnimationFrame(raf); painter.dispose(); canvas.remove(); };
-  }, [key, width, height, gain]);
+  }, [key, width, height]);
   return <div ref={box} className="figure-view" aria-hidden="true" />;
 }

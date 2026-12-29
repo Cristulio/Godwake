@@ -114,6 +114,9 @@ vec3 bodyAt(vec2 p, vec4 base, vec3 way, float b) {
     edge += uLightHue[i].rgb * f * pow(1.0 - n.z, 2.0) * clamp(dot(n.xy, to.xy / d), 0.0, 1.0);
   }
   vec3 c = pow(base.rgb, vec3(0.92)) * light * mood.x + edge * 0.42;
+  // Bright metal keeps its shape instead of burning out to white.
+  float top = max(c.r, max(c.g, c.b));
+  if (top > 0.7) c *= (0.7 + (top - 0.7) * 0.42) / top;
   c = mix(c, vec3(1.0, 0.97, 0.9), mood.y);
   c = mix(c, glaze.rgb * (0.35 + 0.65 * dot(c, vec3(0.6))), mood.z);
   return floor(c * 21.0 + b * 0.8) / 21.0;

@@ -113,7 +113,7 @@ export function Trial() {
           {heroes.map(({ id, body }, i) => (
             <button key={id} type="button" className="take-card" onClick={() => choose(i)}>
               <kbd>{i + 1}</kbd>
-              <FigureView outfit={heroOutfit(body)!} width={124} height={pageSize().height < 780 ? 92 : 124} gain={id === 'wizard' ? 2.3 : 1.6} />
+              <FigureView outfit={heroOutfit(body)!} width={124} height={pageSize().height < 780 ? 92 : 124} />
               <span className="take-words">
                 <b>{tc('classes', id, 'name', getClass(id).name)}</b>
                 <span>{t(`fight.trial.${id}`)}</span>

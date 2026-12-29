@@ -676,7 +676,15 @@
     "figure": {
      "models": [
       {
-       "file": "leather_chest"
+       "file": "leather_chest",
+       "tint": {
+        "LeatherDistressed": [
+         0.085,
+         0.115,
+         0.055
+        ]
+       },
+       "shine": 0.4
       },
       {
        "file": "leather_gloves"
@@ -688,7 +696,15 @@
        "file": "leather_boots"
       },
       {
-       "file": "leather_hood"
+       "file": "leather_hood",
+       "tint": {
+        "Leather": [
+         0.055,
+         0.1,
+         0.04
+        ]
+       },
+       "shine": 0.4
       },
       {
        "file": "longbow",

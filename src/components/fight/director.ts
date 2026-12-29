@@ -546,10 +546,10 @@ export class Director {
       const cold = a.dead ? Math.min(1, Math.max(0, this.now - a.diedAt - 900) / 1800) : 0;
       figures.push({
         sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: x + spot[4], y: y + spot[5], flip: false,
-        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.4), flash: this.now < a.flashUntil ? 0.65 * this.bright : 0,
+        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.25), flash: this.now < a.flashUntil ? 0.65 * this.bright : 0,
         shadow: { x: x + mid, y: ground - 1, w: wide + 9, h: 6, much: 1 },
       });
-      if (a.glow) lights.push({ x: x + mid, y: ground - 64, z: 64, reach: 46, color: WARM, power: 0.4 * a.glow });
+      if (a.glow) lights.push({ x: x + mid, y: ground - 64, z: 64, reach: 46, color: WARM, power: 0.3 * a.glow });
       if (!a.dead) this.trail(a, trails);
     }
     for (const d of this.dots) {

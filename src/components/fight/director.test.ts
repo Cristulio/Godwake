@@ -148,10 +148,10 @@ describe('the director', () => {
     director.heed('foe', null);
     const first = gain(run(16)), lit = run(400);
     expect(first).toBeLessThan(1.15);
-    expect(gain(lit)).toBeGreaterThan(1.3);
+    expect(gain(lit)).toBeGreaterThan(1.2);
     expect(lit.lights.length).toBe(dark.lights.length + 1);
     director.heed(null, 'foe');
-    expect(gain(run(400))).toBeGreaterThan(1.15);
+    expect(gain(run(400))).toBeGreaterThan(1.1);
     director.heed(null, null);
     const after = run(400);
     expect(gain(after)).toBe(1);
