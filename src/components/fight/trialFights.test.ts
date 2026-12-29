@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { endTurn, monsterAttack } from '../../engine/combat';
+import { runAutoTurn } from '../../engine/combat/actionPolicy';
+import { getActiveRoller } from '../../engine/dice';
+import { FIGHTS, HEROES, openTrialFight, trialHero } from './trialFights';
+
+function wins(classId: (typeof HEROES)[number], n: 0 | 1, times: number): number {
+  let won = 0;
+  for (let i = 0; i < times; i++) {
+    let { state, character } = openTrialFight(trialHero(classId), n, `odds-${i}`);
+    for (let k = 0; k < 400 && state.status === 'active'; k++) {
+      const who = state.turnOrder[state.currentTurnIndex], roller = getActiveRoller();
+      ({ state, character } = who === 'player' ? runAutoTurn(roller, state, character) : monsterAttack({ roller, state, character }, who));
+      if (state.status === 'active') ({ state, character } = endTurn(state, character));
+    }
+    if (state.status === 'player-victory') won++;
+  }
+  return won / times;
+}
+
+describe('the trial', () => {
+  it.each(HEROES)('lets the %s get past the first fight, even on Auto', (id) => {
+    expect(wins(id, 0, 120)).toBeGreaterThanOrEqual(0.88);
+  });
+
+  it('keeps Karzok dangerous, not hopeless', () => {
+    const all = HEROES.map((id) => wins(id, 1, 120));
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(0.8);
+    expect(all.reduce((a, b) => a + b) / all.length).toBeLessThan(0.99);
+  });
+
+  it('starts everyone at full health', () => {
+    for (const n of [0, 1] as const) for (const q of openTrialFight(trialHero('fighter'), n, 'x').state.combatants) if (q.kind === 'monster') expect(q.instance.hp.current).toBe(q.instance.hp.max);
+    expect(FIGHTS).toHaveLength(2);
+  });
+});

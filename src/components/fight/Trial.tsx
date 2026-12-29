@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getClass } from '../../content/classes';
 import { getMonster } from '../../content/monsters';
-import { withResetActionEconomy, longRest } from '../../engine/character/actions';
-import { buildPlayerCharacter, presetCreationInput } from '../../engine/character/defaultCharacter';
-import { applyLevelUp } from '../../engine/character/leveling';
-import { createCombat } from '../../engine/combat';
-import { setActiveRoller } from '../../engine/dice';
 import { useCombatAudio } from '../../hooks/useCombatAudio';
 import { useT } from '../../i18n/useT';
-import type { ClassId } from '../../schemas/ids';
 import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -22,23 +16,11 @@ import { pageSize } from '../ui/pixels';
 import { FightScreen } from './FightScreen';
 import { FigureView } from './FigureView';
 import { TakeOne } from './TakeOne';
+import { FIGHTS, HEROES, openTrialFight, trialHero } from './trialFights';
 import { heroOutfit } from './wardrobe';
 import './fight.css';
 
-const LEVEL = 3, GOLD = 60;
-/** Rested heroes of level 3 beat the usual Karzok every time. This one lasts 8 to 11 rounds and wins about one in ten on Auto. */
-const BOSS = { health: 64, strength: 1.5 };
-const HEROES: ClassId[] = ['fighter', 'ranger', 'wizard'];
-const FIGHTS = [
-  { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first' },
-  { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second' },
-];
-
-function hero(classId: ClassId): Character {
-  let c = buildPlayerCharacter(presetCreationInput(classId));
-  while (c.level < LEVEL) c = applyLevelUp(c.level + 1 >= getClass(classId).subclassLevel ? { ...c, subclassId: getClass(classId).subclasses[0].id } : c);
-  return longRest(c);
-}
+const GOLD = 60;
 
 type Step = { at: 'who' } | { at: 'fight'; n: 0 | 1 } | { at: 'take' } | { at: 'end'; won: boolean };
 
@@ -53,15 +35,12 @@ export function Trial() {
   // Seen the lesson, and every speed is open.
   useEffect(() => { useMetaStore.getState().markTutorialSeen(COMBAT_INTRO_TUTORIAL_ID); useMetaStore.setState({ unlockedUpgrades: { 'wheel-quickened': 1, 'wheel-unbound': 1 } }); }, []);
 
-  const [heroes] = useState(() => HEROES.map((id) => ({ id, body: hero(id) })));
+  const [heroes] = useState(() => HEROES.map((id) => ({ id, body: trialHero(id) })));
 
   function begin(c: Character, n: 0 | 1) {
-    const rested = withResetActionEconomy(longRest(c));
-    const { foes, scene } = FIGHTS[n];
-    const opened = createCombat({ roller: setActiveRoller(`trial-${Date.now()}`), character: rested, monsters: foes.map((id) => ({ def: getMonster(id), displayName: tc('monsters', id, 'name', getMonster(id).name) })), chapter: 1, isBoss: scene === 'boss' });
-    const combatants = scene !== 'boss' ? opened.state.combatants : opened.state.combatants.map((q) => (q.kind === 'monster' ? { ...q, instance: { ...q.instance, hp: { max: BOSS.health, current: BOSS.health, temp: 0 }, damageMult: BOSS.strength } } : q));
+    const opened = openTrialFight(c, n, `trial-${Date.now()}`, (id) => tc('monsters', id, 'name', getMonster(id).name));
     useGameStore.getState().setCharacter(opened.character);
-    useGameStore.getState().setCombat({ ...opened.state, combatants });
+    useGameStore.getState().setCombat(opened.state);
     setStep({ at: 'fight', n });
   }
   function stop(next: Step) {
