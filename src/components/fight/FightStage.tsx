@@ -3,6 +3,7 @@ import type { AttackEvent, CombatState, MonsterCombatant, MonsterIntentKind } fr
 import type { Character } from '../../types/character';
 import { chapterScene } from '../../assets/scenes';
 import { CONDITION_ICON } from '../combat/CombatHUD';
+import { foeStates, heroStates, type Lasting } from './states';
 import type { Fight } from '../combat/useFight';
 import { DIE_SETTLE_MS } from '../combat/useStagedCombat';
 import { describeIntent, rangeText } from '../combat/intentText';
@@ -32,10 +33,28 @@ function measure(box: HTMLElement): Size {
   return { width: Math.ceil(w / cell), height: Math.min(ROWS, Math.ceil(h / cell)), cell: cell / ratio };
 }
 
-interface Float { id: number; who: string; text: string; kind: 'hurt' | 'crit' | 'miss' | 'heal' }
+interface Float { id: number; who: string; text: string; kind: 'hurt' | 'crit' | 'miss' | 'heal' | 'power' }
 
 const foesOf = (state: CombatState) => state.combatants.filter((c): c is MonsterCombatant => c.kind === 'monster');
 const healthOf = (character: Character, state: CombatState) => new Map([[HERO, character.hp.current + character.hp.temp] as const, ...foesOf(state).map((c) => [c.id, c.instance.hp.current + c.instance.hp.temp] as const)]);
+
+/** What is on somebody, under their health. `told` spells out what each one does. */
+function States({ all, told }: { all: Lasting[]; told?: boolean }) {
+  const { t } = useT();
+  if (!all.length) return null;
+  return (
+    <ul className="fight-states">
+      {all.map((s) => (
+        <li key={s.id} className={s.good ? 'fight-good' : 'fight-bad'}>
+          <Tip content={<><b className="tip-title">{s.name}</b><span>{s.why}</span>{s.turns && <span>{t('fight.turnsLeft', { n: s.turns })}</span>}</>}>
+            <Icon name={s.icon} />
+            <span><b>{s.name}{s.turns ? ` ${s.turns}` : ''}</b>{told && <small>{s.why}</small>}</span>
+          </Tip>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** The room, everyone in it, and what is written over them. */
 export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number }) {
@@ -161,12 +180,12 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   }, [flying?.id]);
 
   // The die has stopped: everything that changed since the last look happens on stage.
-  const before = useRef({ health: healthOf(shown.character, shown.state), attack: shown.state.lastAttack?.id, spell: shown.state.spellEffectCounter ?? 0 });
+  const before = useRef({ health: healthOf(shown.character, shown.state), attack: shown.state.lastAttack?.id, spell: shown.state.spellEffectCounter ?? 0, power: shown.state.powerEvent?.id });
   useEffect(() => {
     const director = stage.current?.director;
     const health = healthOf(shown.character, shown.state), was = before.current, all = foesOf(shown.state);
     const attack = shown.state.lastAttack, spells = shown.state.spellEffectCounter ?? 0;
-    before.current = { health, attack: attack?.id, spell: spells };
+    before.current = { health, attack: attack?.id, spell: spells, power: shown.state.powerEvent?.id };
     if (!director) return;
     const lost = (id: string) => (was.health.get(id) ?? health.get(id) ?? 0) - (health.get(id) ?? 0);
     const done = new Set<string>();
@@ -237,6 +256,8 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
       }
     }
     if (shown.state.status === 'player-victory') director.cheer(HERO);
+    const { powerEvent } = shown.state;
+    if (powerEvent && powerEvent.id !== was.power) say(HERO, t(`fight.gear.${powerEvent.itemId}.name`), 'power', 260);
   }, [shown.state, shown.character, partiesOf, say, t]);
 
   // How they stand between blows.
@@ -256,6 +277,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   const bottom = (y: number) => (plan.height - y) * cell;
   const remains = (c: MonsterCombatant) => told.get(c.id) ?? c.instance.hp.current;
   const live = foes.filter((c) => remains(c) > 0);
+  const mine = Math.min(hero.hp.max, Math.max(0, told.get(HERO) ?? hero.hp.current) - (told.has(HERO) ? hero.hp.temp : 0));
 
   return (
     <div ref={box} className={`fight-stage ${ready ? 'fight-ready' : ''}`} onClick={hurryEnemies}>
@@ -274,6 +296,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
               <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={describeIntent(intent, t, c.instance.defId)}>
                 <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} />
                 {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{t(`fight.plan.${intent.condition ?? intent.kind}`)}</b>}
+                {(!rangeText(intent) || intent.kind === 'windup') && <small>{t(`fight.planWhy.${intent.kind === 'windup' ? (intent.imminent ? 'windupNow' : 'windup') : (intent.condition ?? intent.kind)}`)}</small>}
               </Tip>
             )}
             <div className="fight-plate">
@@ -284,15 +307,20 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
                 <b>{hp.current} / {hp.max}</b>
               </div>
               <span className="fight-name">{c.instance.displayName}</span>
-              <span className="fight-marks">
-                {state.huntersMarkTargetId === c.id && <Icon name="hunters-mark" />}
-                {c.instance.conditions.map((q) => <Tip key={q.name} label={q.name} content={t(`combat.cond.name.${q.name}`)}><Icon name={CONDITION_ICON[q.name] ?? 'debuff'} /></Tip>)}
-                {c.instance.offBalance && <Icon name="disrupt" />}
-              </span>
+              <States all={foeStates(c, shown.state, t)} />
             </div>
           </div>
         );
       })}
+      <div className="fight-foe fight-me" style={{ left: left(places.hero.x), bottom: bottom(places.hero.ground), width: places.hero.wide * cell }}>
+        <div className="fight-plate">
+          <div className="fight-bar" role="meter" aria-label={hero.name} aria-valuenow={mine} aria-valuemin={0} aria-valuemax={hero.hp.max}>
+            <i style={{ width: `${Math.max(0, Math.min(100, (mine / hero.hp.max) * 100))}%` }} />
+            <b>{mine} / {hero.hp.max}{hero.hp.temp > 0 && <span> +{hero.hp.temp}</span>}</b>
+          </div>
+          <States all={heroStates(hero, shown.state, t)} told />
+        </div>
+      </div>
       {floats.map((f) => {
         const at = f.who === HERO ? places.hero : places.foes.get(f.who);
         return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * cell }}>{f.text}</span>;

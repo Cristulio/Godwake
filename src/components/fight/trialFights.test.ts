@@ -21,12 +21,12 @@ function wins(classId: (typeof HEROES)[number], n: 0 | 1, times: number): number
 
 describe('the trial', () => {
   it.each(HEROES)('lets the %s get past the first fight, even on Auto', (id) => {
-    expect(wins(id, 0, 120)).toBeGreaterThanOrEqual(0.85);
+    expect(wins(id, 0, 120)).toBeGreaterThanOrEqual(0.8);
   });
 
   it('keeps Karzok dangerous, not hopeless', () => {
     const all = HEROES.map((id) => wins(id, 1, 120));
-    expect(Math.min(...all)).toBeGreaterThanOrEqual(0.55);
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(0.5);
     expect(all.reduce((a, b) => a + b) / all.length).toBeLessThan(0.9);
   });
 

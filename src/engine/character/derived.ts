@@ -211,6 +211,8 @@ export function isWildShaped(character: Readonly<Character>): boolean {
 }
 
 export function characterHasMechanic(character: Character, mechanicKey: string): boolean {
+  const own = character.mechanics?.[mechanicKey];
+  if (own !== undefined) return own;
   const cls = getClass(character.classId);
   for (let lv = 1; lv <= character.level; lv++) {
     const features = cls.featuresByLevel[String(lv)] ?? [];

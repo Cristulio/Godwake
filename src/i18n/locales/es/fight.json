@@ -2,12 +2,110 @@
   "miss": "Falla",
   "resisted": "Resiste",
   "strike": "Atacar a {name}",
+  "turnMine": "Tu turno",
+  "turnTheirs": "Turno de {name}",
+  "action": "Acción",
+  "actionNote": "Tienes 1 acción por turno. La usan los ataques, la Guardia y casi todos los conjuros.",
+  "quick": "Rápida",
+  "quickNote": "También tienes 1 movimiento rápido por turno. Las pociones lo usan.",
+  "slots": "Espacios",
+  "slotsNote": "Cada conjuro gasta 1 espacio de su nivel. Los recuperas al descansar.",
+  "left": "queda {n}",
+  "turnsLeft": "Turnos que quedan: {n}.",
+  "coming": "Pueden hacerte hasta {n} de daño",
+  "comingNone": "No viene ningún ataque",
+  "aim": "{means} contra {foe}",
+  "canKill": "Puede morir",
+  "card": {
+    "attack": "{dmg} de daño",
+    "attackMany": "{n} golpes de {dmg}",
+    "guard": "Recibes la mitad de daño",
+    "secondWind": "Recuperas {a} a {b} PG",
+    "surge": "Una acción más en este turno",
+    "offense": "+{dmg} de daño por golpe este turno",
+    "offenseHit": "+{dmg} de daño por golpe, y fallas menos",
+    "disrupt": "Tu próximo golpe aturde 1 turno",
+    "mark": "+1 a 6 de daño contra un enemigo",
+    "spells": "Elige un conjuro",
+    "spellAll": "{dmg} de daño a todos",
+    "shield": "Es más difícil golpearte",
+    "hold-person": "Le quita turnos a un enemigo"
+  },
+  "state": {
+    "poisoned": "Veneno",
+    "blinded": "A ciegas",
+    "frightened": "Miedo",
+    "restrained": "Sujeto",
+    "weakened": "Débil",
+    "paralyzed": "Paralizado",
+    "guard": "En guardia",
+    "offense": "Fuerza",
+    "disrupt": "Golpe aturdidor",
+    "shield": "Escudo",
+    "extraTurn": "Turno extra",
+    "offBalance": "Sin equilibrio",
+    "losesTurn": "Aturdido",
+    "mark": "Marcado"
+  },
+  "why": {
+    "you": {
+      "poisoned": "Fallas más",
+      "blinded": "Fallas más y es más fácil golpearte",
+      "frightened": "Fallas más",
+      "restrained": "Fallas más y es más fácil golpearte",
+      "weakened": "Tus golpes hacen menos daño",
+      "paralyzed": "No puedes moverte",
+      "guard": "Recibes la mitad de daño",
+      "offense": "+{n} de daño en cada golpe",
+      "disrupt": "Tu próximo golpe aturde",
+      "shield": "Es más difícil golpearte",
+      "extraTurn": "Juegas otra vez después de este turno"
+    },
+    "foe": {
+      "poisoned": "Falla más.",
+      "blinded": "Falla más y es más fácil golpearlo.",
+      "frightened": "Falla más.",
+      "restrained": "Falla más y es más fácil golpearlo.",
+      "weakened": "Sus golpes hacen menos daño.",
+      "paralyzed": "No puede moverse.",
+      "offBalance": "Recibe el doble de daño de ti hasta que acabe tu turno.",
+      "losesTurn": "Pierde su próximo turno.",
+      "mark": "Tus golpes contra él hacen 1 a 6 más de daño."
+    }
+  },
+  "planWhy": {
+    "poisoned": "Fallarías más",
+    "blinded": "Fallarías más",
+    "frightened": "Fallarías más",
+    "restrained": "Fallarías más",
+    "weakened": "Harías menos daño",
+    "paralyzed": "Perderías turnos",
+    "paralyze": "Perderías turnos",
+    "debuff": "Te debilita",
+    "summon": "Vienen más enemigos",
+    "sustain-heal": "Recupera PG",
+    "ward": "Recibe menos daño",
+    "drain": "Se cura con tus PG",
+    "windup": "Golpe enorme en 2 turnos",
+    "windupNow": "¡Golpe enorme! Usa Guardia"
+  },
+  "story": {
+    "mine": {
+      "hit": "Golpeas a {foe}: {n} de daño.",
+      "crit": "¡Crítico! Golpeas a {foe}: {n} de daño.",
+      "miss": "Fallas contra {foe}."
+    },
+    "theirs": {
+      "hit": "{foe} te golpea: {n} de daño.",
+      "crit": "¡Crítico! {foe} te golpea: {n} de daño.",
+      "miss": "{foe} falla contra ti."
+    }
+  },
   "log": "Registro",
   "back": "Volver",
   "endNote": "Les toca a los enemigos. La acción que no hayas usado se pierde.",
   "endNoteAgain": "Después de este tienes otro turno. La acción que no hayas usado se pierde.",
   "free": "Gratis",
-  "fast": "Adicional",
   "plan": {
     "attack": "Ataca",
     "multiattack": "Ataca",
@@ -63,5 +161,6 @@
     "again": "Jugar otra vez",
     "leave": "Volver al juego",
     "credit": "Figuras hechas con el arte de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0."
-  }
+  },
+  "armorNote": "Los enemigos necesitan sacar {n} o más para golpearte."
 }

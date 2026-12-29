@@ -45,6 +45,12 @@ async function pixels(url: string): Promise<ImageData> {
 
 const SHEET_WIDTH = 2048;
 
+/**
+ * The shield is strapped to an arm that is inside it, and the knee crosses it in most poses. It covers whatever is up to
+ * this much nearer (255 is five meters), so only what is clearly in front, like the sword arm, is drawn over it.
+ */
+const SHIELD_FIRST = 26;
+
 /** The nearest piece wins each pixel, so a shield passes in front of the arm and a cape behind the legs without being told. */
 async function dress(name: string, pieces: string[]): Promise<Figure> {
   const at = (file: string) => SHEETS[`../../assets/figures/${name}/${file}.webp`];
@@ -69,6 +75,7 @@ async function dress(name: string, pieces: string[]): Promise<Figure> {
   const from = new Uint32Array(color.data.buffer), to = new Uint8Array(way.data.buffer);
   to.fill(255);
   sheets.forEach(([c, w], i) => {
+    const lean = pieces[i].startsWith('off-') ? SHIELD_FIRST : 0;
     const seen = new Uint32Array(c.data.buffer);
     book.pieces[pieces[i]].forEach((s, f) => {
       const home = spots[f];
@@ -77,7 +84,7 @@ async function dress(name: string, pieces: string[]): Promise<Figure> {
         let a = (s[1] + j) * c.width + s[0];
         let b = (home[1] + s[5] - home[5] + j) * SHEET_WIDTH + home[0] + s[4] - home[4];
         for (let k = 0; k < s[2]; k++, a++, b++) {
-          if (!c.data[a * 4 + 3] || w.data[a * 4 + 2] >= to[b * 4 + 2]) continue;
+          if (!c.data[a * 4 + 3] || w.data[a * 4 + 2] - lean >= to[b * 4 + 2]) continue;
           from[b] = seen[a];
           to[b * 4] = w.data[a * 4];
           to[b * 4 + 1] = w.data[a * 4 + 1];

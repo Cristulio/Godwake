@@ -482,7 +482,7 @@
     "hit": "HIT",
     "miss": "MISS",
     "graze": "GRAZE",
-    "vsAc": "vs AC {ac}"
+    "vsAc": "needs {ac}"
   },
   "float": {
     "miss": "MISS",

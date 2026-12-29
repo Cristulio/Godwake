@@ -2,12 +2,110 @@
   "miss": "Miss",
   "resisted": "Resisted",
   "strike": "Attack {name}",
+  "turnMine": "Your turn",
+  "turnTheirs": "{name}'s turn",
+  "action": "Action",
+  "actionNote": "You have 1 action each turn. Attacks, Guard and most spells use it.",
+  "quick": "Quick",
+  "quickNote": "You also have 1 quick move each turn. Potions use it.",
+  "slots": "Slots",
+  "slotsNote": "Each spell uses 1 slot of its level. You get them back when you rest.",
+  "left": "{n} left",
+  "turnsLeft": "Turns left: {n}.",
+  "coming": "They can do up to {n} damage",
+  "comingNone": "No attack coming",
+  "aim": "{means} on {foe}",
+  "canKill": "It can die",
+  "card": {
+    "attack": "{dmg} damage",
+    "attackMany": "{n} hits of {dmg}",
+    "guard": "You take half damage until your next turn",
+    "secondWind": "Heal {a} to {b} HP",
+    "surge": "One more action this turn",
+    "offense": "+{dmg} damage on every hit this turn",
+    "offenseHit": "+{dmg} damage on every hit this turn, and you miss less",
+    "disrupt": "Your next hit stuns: the enemy loses its turn",
+    "mark": "+1 to 6 damage on one enemy",
+    "spells": "Choose a spell",
+    "spellAll": "{dmg} damage to all enemies",
+    "shield": "Much harder to hit until your next turn",
+    "hold-person": "One enemy may lose its turns"
+  },
+  "state": {
+    "poisoned": "Poisoned",
+    "blinded": "Blinded",
+    "frightened": "Scared",
+    "restrained": "Held",
+    "weakened": "Weak",
+    "paralyzed": "Paralyzed",
+    "guard": "On guard",
+    "offense": "Power",
+    "disrupt": "Stunning hit",
+    "shield": "Shield",
+    "extraTurn": "Extra turn",
+    "offBalance": "Off balance",
+    "losesTurn": "Stunned",
+    "mark": "Marked"
+  },
+  "why": {
+    "you": {
+      "poisoned": "You miss more often",
+      "blinded": "You miss more often and are easier to hit",
+      "frightened": "You miss more often",
+      "restrained": "You miss more often and are easier to hit",
+      "weakened": "Your hits do less damage",
+      "paralyzed": "You can't move",
+      "guard": "You take half damage",
+      "offense": "+{n} damage on every hit",
+      "disrupt": "Your next hit stuns",
+      "shield": "Harder to hit",
+      "extraTurn": "You play again after this turn"
+    },
+    "foe": {
+      "poisoned": "It misses more often.",
+      "blinded": "It misses more often and is easier to hit.",
+      "frightened": "It misses more often.",
+      "restrained": "It misses more often and is easier to hit.",
+      "weakened": "Its hits do less damage.",
+      "paralyzed": "It can't move.",
+      "offBalance": "It takes double damage from you until your turn ends.",
+      "losesTurn": "It loses its next turn.",
+      "mark": "Your hits on it do 1 to 6 more damage."
+    }
+  },
+  "planWhy": {
+    "poisoned": "You'd miss more often",
+    "blinded": "You'd miss more often",
+    "frightened": "You'd miss more often",
+    "restrained": "You'd miss more often",
+    "weakened": "You'd do less damage",
+    "paralyzed": "You'd lose turns",
+    "paralyze": "You'd lose turns",
+    "debuff": "Makes you weaker",
+    "summon": "More enemies come",
+    "sustain-heal": "Gets HP back",
+    "ward": "Takes less damage",
+    "drain": "Heals with your HP",
+    "windup": "Big hit in 2 turns",
+    "windupNow": "Big hit! Use Guard"
+  },
+  "story": {
+    "mine": {
+      "hit": "You hit {foe}: {n} damage.",
+      "crit": "Critical! You hit {foe}: {n} damage.",
+      "miss": "You miss {foe}."
+    },
+    "theirs": {
+      "hit": "{foe} hits you: {n} damage.",
+      "crit": "Critical! {foe} hits you: {n} damage.",
+      "miss": "{foe} misses you."
+    }
+  },
   "log": "Log",
   "back": "Back",
   "endNote": "The enemies go next. An action you haven't used is lost.",
   "endNoteAgain": "You have another turn after this one. An action you haven't used is lost.",
   "free": "Free",
-  "fast": "Bonus",
   "plan": {
     "attack": "Attacks",
     "multiattack": "Attacks",
@@ -63,5 +161,6 @@
     "again": "Play again",
     "leave": "Back to the game",
     "credit": "Figures made from the art of Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0."
-  }
+  },
+  "armorNote": "Enemies need to roll {n} or more to hit you."
 }

@@ -7,8 +7,8 @@ export interface Place {
   tall: number;
 }
 
-const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 50], skeleton: [54, 82], 'plaguebound-cur': [70, 46], 'duergar-ilyich': [84, 98] };
-const FRONT = 184, BACK = 175;
+const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 50], skeleton: [54, 82], 'plaguebound-cur': [70, 46], 'duergar-ilyich': [84, 70] };
+const FRONT = 177, BACK = 168;
 
 /** Where everyone stands. The fallen keep their place while there is room, so nobody shuffles over a death. */
 export function placeCast(foes: { id: string; name: string; dead: boolean }[], room: number, seen: number): { hero: Place; foes: Map<string, Place> } {

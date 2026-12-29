@@ -15,18 +15,22 @@ export const HEROES: ClassId[] = ['fighter', 'ranger', 'wizard'];
 
 /**
  * Tuned for heroes of level 3 who come in rested and die when they fall. As they are, the first three beat the fighter too often
- * on Auto, and then nobody sees the choice of three. Karzok takes one in five from the fighter and one in three from the wizard.
+ * on Auto, and then nobody sees the choice of three. Karzok beats Auto about one time in ten with the fighter, two in ten with
+ * the ranger and four in ten with the wizard, who is at their best against a crowd.
  */
 export const FIGHTS = [
-  { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first', health: (max: number) => Math.round(max * 0.7), strength: 0.75 },
-  { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second', health: () => 64, strength: 1.3 },
+  { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first', health: (max: number) => Math.round(max * 0.85), strength: 0.75 },
+  { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second', health: () => 66, strength: 1.4 },
 ];
 
 export function trialHero(classId: ClassId): Character {
   let c = buildPlayerCharacter(presetCreationInput(classId));
   while (c.level < LEVEL) c = applyLevelUp(c.level + 1 >= getClass(classId).subclassLevel ? { ...c, subclassId: getClass(classId).subclasses[0].id } : c);
   // Here a killing blow kills. The two free saves at 1 HP leave the whole game with the new balance (step 3).
-  return { ...longRest(c), delveStabiliseBonus: -BASE_STABILISE_CHARGES };
+  // Guard already is the way to take less damage, so nobody needs a second one. The warrior swings twice from the start:
+  // with one swing the ranger and the wizard did double the damage, and the same fight took the warrior ten rounds.
+  const mechanics = { 'martial-defense': false, ...(classId === 'fighter' ? { 'extra-attack': true } : {}) };
+  return { ...longRest(c), delveStabiliseBonus: -BASE_STABILISE_CHARGES, mechanics };
 }
 
 export function openTrialFight(hero: Character, n: 0 | 1, seed: string, nameOf = (id: string) => getMonster(id).name): { state: CombatState; character: Character } {

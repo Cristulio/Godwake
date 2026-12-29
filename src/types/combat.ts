@@ -483,6 +483,8 @@ export interface CombatState {
   huntersMarkTargetId?: string;
   /** The Widow's Plate already gave its turn in this fight. */
   secondBreathSpent?: boolean;
+  /** The last item whose power worked, so the screen can say its name. */
+  powerEvent?: { id: number; itemId: string };
   /**
    * Paladin Oath of Vengeance — Vow of Enmity: the combatant id of the sworn
    * quarry, set at combat start to the living monster with the highest max HP
