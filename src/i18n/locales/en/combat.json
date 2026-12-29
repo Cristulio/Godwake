@@ -409,7 +409,7 @@
     "favourStop": "{name} will lose its next turn.",
     "carriesOn": "The blow carries on into {target} for {dmg}.",
     "strikesBack": "{name} stops the blow with the gate and answers {target} for {dmg}.",
-    "secondBreath": "The plate tightens. {name} will act twice.",
+    "secondBreath": "The plate tightens. {name} gets 2 turns in a row.",
     "goesAgain": "{name} goes again."
   },
   "screen": {
