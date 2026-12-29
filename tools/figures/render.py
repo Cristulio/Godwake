@@ -78,8 +78,32 @@ def strip(o, low, high):
     bmesh.ops.delete(b, geom=gone, context=1); b.to_mesh(o.data); b.free()
 
 
+def body(spec):
+    """A whole body in one piece, made from a drawing and already fitted to this skeleton (see `styles/fit.py` next to the models). Its color is on its points."""
+    import numpy as np
+    d = np.load(ART + '/' + spec['body']); v, f = d['v'], d['f']
+    me = bpy.data.meshes.new('body'); me.from_pydata(v.tolist(), [], f.tolist()); me.update()
+    for q in me.polygons: q.use_smooth = True
+    paint = (np.clip(d['color'], 0, 1) ** spec.get('gamma', 1) * spec.get('light', 1))[f.ravel()]
+    if spec.get('mute'): grey = paint.mean(1, keepdims=True); paint = grey + (paint - grey) * spec['mute']
+    if spec.get('tint'):  # Only cloth: white hair and steel have no color to change.
+        full = np.clip((paint.max(1) - paint.min(1)) / np.maximum(paint.max(1), .02) * 2.5 - .3, 0, 1)[:, None]; paint = paint * (1 - full + full * np.array(spec['tint']))
+    me.vertex_colors.new('paint').data.foreach_set('color', np.clip(paint, 0, 1).astype('float32').ravel())
+    o = bpy.data.objects.new('body', me); S.objects.link(o); o.layers = [True] * 20
+    m = bpy.data.materials.new('body'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .08); m.specular_hardness = 30; me.materials.append(m)
+    for i, n in enumerate(d['names']):
+        g = o.vertex_groups.new(str(n))
+        step = np.round((d['weights'] * (d['bones'] == i)).sum(1) * 64).astype(int)  # In 64 steps: adding points one by one takes minutes.
+        for w in range(1, 65):
+            mine = np.nonzero(step == w)[0]
+            if len(mine): g.add(mine.tolist(), w / 64., 'REPLACE')
+    bend = o.modifiers.new('a', 'ARMATURE'); bend.object = arm; bend.show_viewport = False  # Poses are measured on the skeleton: this many points only move when they are drawn.
+    return [o]
+
+
 def bring(spec):
     """Load one model from its file, dress the skeleton with it, and return what came in."""
+    if 'body' in spec: return body(spec)
     f, alt = spec['file'], spec.get('alt'); got = []
     with bpy.data.libraries.load(ART + '/' + f + '.blend') as (s, t):
         t.objects = [n for n in s.objects if not n.startswith(SKIP) and (('_alt' not in n) if alt is None else n.endswith('_alt%d' % alt) or '_alt' not in n) and (not spec.get('only') or n in spec['only'])]
