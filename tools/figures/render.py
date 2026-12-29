@@ -156,9 +156,33 @@ def breathe(ps, phase, amp):
 def at(bone, tail=False): b = arm.pose.bones[bone]; return arm.matrix_world * (b.tail if tail else b.head)
 
 
+HOME = {}
+
+
+def turn(bone, start, now, then):
+    """Swing a bone around its start so that what is at `now` points to `then`."""
+    q = (now - start).rotation_difference(then - start).to_matrix().to_4x4(); b = arm.pose.bones[bone]
+    b.matrix = Matrix.Translation(start) * q * Matrix.Translation(-start) * b.matrix; S.update()
+
+
+def plant(z, feet):
+    """The feet stay where the move began and the knees follow the hips. Without this, whoever breathes skates."""
+    arm.location.z = z; S.update()
+    for side, (foot, toes) in feet.items():
+        thigh, shin = arm.pose.bones['Thigh.' + side], arm.pose.bones['Shin.' + side]; hip, knee, ankle = thigh.head.copy(), shin.head.copy(), foot.to_translation()
+        a, b = (knee - hip).length, (shin.tail - knee).length; reach = ankle - hip; d = min(reach.length, (a + b) * .999); way = reach.normalized()
+        along = (a * a - b * b + d * d) / (2 * d); out = (knee - hip) - way * (knee - hip).dot(way)
+        turn('Thigh.' + side, hip, knee, hip + way * along + out.normalized() * math.sqrt(max(0, a * a - along * along)))
+        turn('Shin.' + side, shin.head.copy(), shin.tail.copy(), ankle)
+        arm.pose.bones['Foot.' + side].matrix = foot; S.update(); arm.pose.bones['Toes.' + side].matrix_basis = toes; S.update()
+
+
 def pose(move, k):
     """Put the skeleton where frame k of a move wants it. Returns how far the figure has traveled, in its own lengths."""
-    m = FIG['moves'][move]; go = 0
+    m = FIG['moves'][move]; go = 0; planted = bool(m.get('stand') or m.get('plant'))
+    if planted and move not in HOME:
+        HOME[move] = None; pose(move, 0)
+        HOME[move] = (arm.location.z, {s: (arm.pose.bones['Foot.' + s].matrix.copy(), arm.pose.bones['Toes.' + s].matrix_basis.copy()) for s in ('Right', 'Left')})
     if m.get('stand'):
         phase = k / float(m['frames']); u = .5 - .5 * math.cos(2 * math.pi * phase)
         sets = {p: between(v[0], v[1], v[2] + (v[3] if len(v) > 3 else 0) * u) for p, v in m['stand'].items()}
@@ -174,7 +198,8 @@ def pose(move, k):
         b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Euler([math.radians(x) for x in e]).to_matrix().to_4x4()
     for n, k2 in FIG.get('grow', {}).items(): b = arm.pose.bones[n]; b.matrix_basis = b.matrix_basis * Matrix.Scale(k2, 4)
     S.update()
-    if m.get('ground', True):
+    if planted and HOME[move]: plant(*HOME[move])
+    elif m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
     return go
 
@@ -197,7 +222,7 @@ for o in S.objects: o.layers = [True] * 20
 SIZE = FIG.get('size', [1, 1, 1]); root = bpy.data.objects.new('root', None); S.objects.link(root); root.scale = SIZE
 loose = [arm] + [o for v in parts.values() if isinstance(v, list) for o in v if o.parent is None]
 for o in loose: o.parent = root
-S.update()
+S.update(); HOME.clear()
 beast = next((p for p in parts.values() if isinstance(p, Beast)), None)
 capes = [c for c in parts.values() if isinstance(c, Cape)]
 things = {p: v if isinstance(v, list) else v.objects for p, v in parts.items()}
@@ -225,6 +250,7 @@ for move in MOVES:
         for cape in [] if ONLY_MARKS else capes: cape.fall(go, k / 14., m.get('wind', 1))
         marks = {'head': beast.head} if beast else {'head': at('Head'), 'hand': at('Hand.Right'), 'off': at('Hand.Left'), 'chest': at('Back', True)}
         info[move].append(dict({n: seen(p) for n, p in marks.items()}, go=round(go, 3)))
+        if move == 'run': info[move][-1]['feet'] = [[seen(p)[0], round(p.z, 3)] for p in (beast.paws if beast else [at('Foot.Right', True), at('Foot.Left', True)])]
         if blades and m.get('swing'):
             path = {p: [] for p in blades}
             for part4 in range(4):

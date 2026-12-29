@@ -80,7 +80,7 @@ export function EndingScreen() {
             </>
           ) : last && line.done ? (
             <div className="flex flex-col items-center gap-3 animate-fade-in">
-              <p className="story-note">{t(throne ? 'scenes.ending.motto' : 'scenes.ending.newGamePlus')}</p>
+              {!throne && <p className="story-note">{t('scenes.ending.newGamePlus')}</p>}
               <Button
                 variant="primary"
                 size="lg"

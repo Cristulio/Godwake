@@ -64,5 +64,6 @@ class Beast:
             # The file has y up; Blender has z up. The figure looks along -y, like the others.
             for vert, (x, y, z) in zip(o.data.vertices, v): vert.co = (x * size, -z * size, y * size)
             o.data.update()
-        head = full(next(i for i, n in enumerate(self.j['nodes']) if n.get('name') == 'Head')).dot([0, 0, 0, 1]); self.head = Vector((head[0] * size, -head[2] * size, head[1] * size))
+        def joint(name): x, y, z, _ = full(next(i for i, n in enumerate(self.j['nodes']) if n.get('name') == name)).dot([0, 0, 0, 1]); return Vector((x * size, -z * size, y * size))
+        self.head = joint('Head'); self.paws = [joint(n) for n in ('FF.L', 'FF.R', 'FFB.L', 'FFB.R')]
         keys = m.get('go'); return 0 if not keys else float(np.interp(k, [q[0] for q in keys], [q[1] for q in keys]))

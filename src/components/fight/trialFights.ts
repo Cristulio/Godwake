@@ -4,6 +4,7 @@ import { withResetActionEconomy, longRest } from '../../engine/character/actions
 import { buildPlayerCharacter, presetCreationInput } from '../../engine/character/defaultCharacter';
 import { applyLevelUp } from '../../engine/character/leveling';
 import { createCombat } from '../../engine/combat';
+import { BASE_STABILISE_CHARGES } from '../../engine/combat/attack/damage';
 import { setActiveRoller } from '../../engine/dice';
 import type { ClassId } from '../../schemas/ids';
 import type { Character } from '../../types/character';
@@ -13,18 +14,19 @@ const LEVEL = 3;
 export const HEROES: ClassId[] = ['fighter', 'ranger', 'wizard'];
 
 /**
- * Tuned for heroes of level 3 who come in rested. As they are, the first three beat the fighter one time in four on Auto,
- * and then nobody sees the choice of three. The usual Karzok never wins; this one takes about one in ten.
+ * Tuned for heroes of level 3 who come in rested and die when they fall. As they are, the first three beat the fighter too often
+ * on Auto, and then nobody sees the choice of three. Karzok takes one in five from the fighter and one in three from the wizard.
  */
 export const FIGHTS = [
-  { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first', health: (max: number) => Math.round(max * 0.8), strength: 0.8 },
-  { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second', health: () => 64, strength: 1.5 },
+  { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first', health: (max: number) => Math.round(max * 0.7), strength: 0.75 },
+  { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second', health: () => 64, strength: 1.3 },
 ];
 
 export function trialHero(classId: ClassId): Character {
   let c = buildPlayerCharacter(presetCreationInput(classId));
   while (c.level < LEVEL) c = applyLevelUp(c.level + 1 >= getClass(classId).subclassLevel ? { ...c, subclassId: getClass(classId).subclasses[0].id } : c);
-  return longRest(c);
+  // Here a killing blow kills. The two free saves at 1 HP leave the whole game with the new balance (step 3).
+  return { ...longRest(c), delveStabiliseBonus: -BASE_STABILISE_CHARGES };
 }
 
 export function openTrialFight(hero: Character, n: 0 | 1, seed: string, nameOf = (id: string) => getMonster(id).name): { state: CombatState; character: Character } {

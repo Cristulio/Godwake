@@ -351,7 +351,7 @@ export function applyDamage(
 }
 
 /** Default auto-stabilise charges granted per delve before bonuses stack. */
-const BASE_STABILISE_CHARGES = 2;
+export const BASE_STABILISE_CHARGES = 2;
 
 /**
  * Spend a stabilise charge if any are available. Available =

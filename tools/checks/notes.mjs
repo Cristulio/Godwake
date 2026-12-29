@@ -21,6 +21,18 @@ export const place = (i) => {
   return [box.left + Math.min(box.width / 2, 60), box.top + Math.min(box.height / 2, 20)];
 };
 
+/** Points at something and says what is wrong with its note. Outside the page. */
+export async function readNote(page, i, from, timeout = 3000) {
+  const open = () => page.waitForSelector('.tip, .tip-docked, .foe-note', { timeout }).catch(() => null);
+  await page.mouse.move(...from);
+  await page.mouse.move(...(await page.evaluate(place, i)));
+  // The note before it may still be closing, and be gone by the time we read it.
+  await page.waitForTimeout(260);
+  if (!(await open())) return null;
+  const wrong = await page.evaluate(judge, i);
+  return wrong[0] === 'no note' && (await open()) ? page.evaluate(judge, i) : wrong;
+}
+
 /** What the open note covers, and whether its words fit. */
 export const judge = (i) => {
   const anchor = document.querySelectorAll('.tip-anchor')[i];

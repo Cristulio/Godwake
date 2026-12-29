@@ -8,7 +8,7 @@ export interface Outfit {
 }
 
 /** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
-const GAIN: Record<string, number> = { fighter: 1.75, ranger: 1.45, wizard: 2.3, goblin: 1.9, skeleton: 1.25, karzok: 1.8, cur: 2.6 };
+const GAIN: Record<string, number> = { fighter: 1.75, ranger: 1.45, wizard: 2.3, goblin: 1.9, skeleton: 1.25, karzok: 1.5, cur: 2.6 };
 export const gainOf = ({ name }: Outfit) => GAIN[name] ?? 1.5;
 
 const HEAVY = /plate|splint/;
@@ -30,7 +30,7 @@ export function heroOutfit(c: Character): Outfit | null {
     pieces: [
       body,
       plated ? 'boots-plate' : 'boots-leather',
-      worn('helm') ? 'head-helm' : body === 'body-chain' ? 'head-coif' : 'head-bare',
+      'head-helm',
       ...(off === 'tollgate' ? ['off-tollgate'] : off.includes('buckler') ? ['off-buckler'] : off.includes('shield') && !both ? ['off-shield'] : []),
       weapon === 'headsman' ? 'main-headsman' : both ? 'main-zweihander' : 'main-longsword',
       'cape-red',

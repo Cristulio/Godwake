@@ -17,7 +17,8 @@ type Spot = 0 | [sheetX: number, sheetY: number, w: number, h: number, x: number
 
 interface Book {
   side: number;
-  moves: Record<string, { at: number; frames: Frame[] }>;
+  /** `steps`: how much floor goes by in each frame of the run, in art pixels. */
+  moves: Record<string, { at: number; frames: Frame[]; steps?: number[] }>;
   pieces: Record<string, Spot[]>;
 }
 

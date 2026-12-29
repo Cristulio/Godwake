@@ -323,14 +323,15 @@ export class Director {
   private frameOf(a: Actor): { index: number; frame: Frame; go: number; travel: number; done: boolean } {
     const book = a.figure.book;
     const play = a.play;
-    const stepping = this.now - a.aside.at < a.aside.ms;
-    const { at, frames } = book.moves[(a.walk || stepping) && !play && book.moves.run ? 'run' : (play?.move ?? a.idle)];
+    const walking = !play && !!book.moves.run && (!!a.walk || this.now - a.aside.at < a.aside.ms);
+    const { at, frames } = book.moves[walking ? 'run' : (play?.move ?? a.idle)];
     let k: number, part = 0;
+    if (walking) k = this.strideOf(a);
     // A shield goes up once and stays up, breathing.
-    if (!play && a.idle === 'guard' && !a.walk && !stepping) {
+    else if (!play && a.idle === 'guard') {
       const up = Math.floor(((this.now - a.since) / 1000) * FPS), last = frames.length - 1;
       k = up < last ? up : last - (Math.floor(this.now / 620) % 2);
-    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.walk || stepping ? 20 : a.idle === 'charge' ? 18 : 12)) % frames.length;
+    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.idle === 'charge' ? 18 : 12)) % frames.length;
     else {
       const t = this.now - play.from, c = play.contact;
       // A swing gathers slowly and falls fast.
@@ -344,11 +345,24 @@ export class Director {
     return { index: at + Math.min(k, last), frame, go: frame.go + (next.go - frame.go) * part, travel: play?.travel ?? 0, done: !!play && !play.hold && k > last };
   }
 
+  /** The frame of the run that belongs to this spot of the floor: the foot that carries the body stays where it stepped, also when going back. */
+  private strideOf(a: Actor): number {
+    const { frames, steps = frames.map(() => 7) } = a.figure.book.moves.run;
+    const round = steps.reduce((n, s) => n + s, 0), gone = a.side * this.walked(a);
+    let left = gone - Math.floor(gone / round) * round, k = 0;
+    while (k < steps.length - 1 && left >= steps[k]) left -= steps[k++];
+    return k;
+  }
+
+  /** How far from its place its own legs have it. */
+  private walked(a: Actor): number {
+    return this.asideOf(a) + (a.walk ? (a.walk.from - a.x) * (1 - Math.min(1, (this.now - a.walk.at) / a.walk.ms)) : 0);
+  }
+
   private offset(a: Actor, go: number, travel: number): number {
     const since = this.now - a.dodge;
     const step = since < 320 ? Math.sin((since / 320) * Math.PI) * -11 : 0;
-    const walk = a.walk ? (a.walk.from - a.x) * (1 - Math.min(1, (this.now - a.walk.at) / a.walk.ms)) : 0;
-    return walk + this.asideOf(a) + this.carried(a, 'x') + a.side * (step + (go < 0 ? go * 40 : go * travel));
+    return this.walked(a) + this.carried(a, 'x') + a.side * (step + (go < 0 ? go * 40 : go * travel));
   }
 
   private drop(a: Actor, go: number): number { return Math.round(this.carried(a, 'y') + (a.play?.drop ?? 0) * Math.max(0, Math.min(1, go))); }
@@ -491,6 +505,8 @@ export class Director {
   }
 
   private owed = 0;
+  /** Fire burns at its own pace: four times as fast, the whole wall would flash. */
+  private burning = 0;
 
   /** Moves time on by `ms` and says what to paint. `width` and `height` are the stage in room pixels. */
   tick(ms: number, speed: number, width: number, height: number): Picture {
@@ -499,18 +515,19 @@ export class Director {
     const held = Math.min(this.stopped, ms);
     this.stopped -= held;
     const dt = (ms - held) * speed;
-    this.bright = speed > 2 ? 0.55 : 1;
+    this.bright = speed > 2 ? 0.4 : 1;
     this.now += dt;
+    this.burning += ms - held;
     this.dim = Math.min(1, this.dim + ms / 420);
     // Sparks live on a clock of their own, 30 beats a second.
     for (this.owed += ms * speed; this.owed >= 33; this.owed -= 33) this.step();
     const due = this.later.filter((q) => q.at <= this.now);
     this.later = this.later.filter((q) => q.at > this.now);
     for (const l of due) l.run();
-    this.flames(Math.floor(this.now / 85));
+    this.flames(Math.floor(this.burning / 85));
 
     const dots = [...this.flameDots], trails: number[] = [], lights: LightSpot[] = [];
-    const flick = Math.floor(this.now / 110);
+    const flick = Math.floor(this.burning / 110);
     this.plan.lights.forEach((l, i) => lights.push({ ...l, power: l.power * (l.flame && !this.calm ? 1 + 0.09 * Math.sin(flick * 1.9 + i * 2) + 0.06 * Math.sin(flick * 4.7 + i) : 1), halo: l.flame ? 34 : 0 }));
 
     for (const s of this.shots) {
@@ -519,7 +536,7 @@ export class Director {
       if (s.how === 'orb') {
         dots.push(x, y, (s.big ?? 1) < 1 ? 8 : 11, 1, ...s.hue, 1);
         for (let i = 0; i < 3; i++) this.dot({ x: x + bell(3), y: y + bell(3), vx: bell(0.7), vy: bell(0.7), life: rand(6, 14), hue: s.hue, cool: [s.hue[0] * 0.4, s.hue[1] * 0.4, s.hue[2] * 0.4], size: i ? 1 : 2, pull: 0 });
-        lights.push({ x, y, z: 50, reach: 60 + 60 * (s.big ?? 1), color: s.hue, power: 0.15 + 0.6 * (s.big ?? 1), halo: 20 });
+        lights.push({ x, y, z: 50, reach: 60 + 60 * (s.big ?? 1), color: s.hue, power: (0.15 + 0.6 * (s.big ?? 1)) * this.bright, halo: 20 });
       } else {
         const [px, py] = at(Math.max(0, u - 0.02)), long = Math.hypot(x - px, y - py) || 1, ux = (x - px) / long, uy = (y - py) / long;
         for (let i = 0; i < 15; i++) dots.push(x - ux * i, y - uy * i, 1, 0, ...(i < 3 ? STEEL : i > 11 ? ([0.75, 0.7, 0.62] as Rgb) : ([0.5, 0.36, 0.2] as Rgb)), 1);
@@ -556,7 +573,8 @@ export class Director {
       const u = d.age / d.life, mix = (i: 0 | 1 | 2) => d.hue[i] + (d.cool[i] - d.hue[i]) * u;
       dots.push(d.x, d.y, Math.max(1, Math.round(d.size * (d.kind === 0 && u > 0.6 ? 0.5 : 1))), d.kind, mix(0), mix(1), mix(2), d.kind === 1 ? 1 : 1 - u * u);
     }
-    const quake = this.now < this.shaking.until ? this.shaking.much : 0, jolt = () => (quake ? Math.round(rand(-quake, quake)) : 0);
+    // A shake moves every edge of the picture at once, so with blows coming that fast it stays at one pixel.
+    const quake = this.now < this.shaking.until ? Math.min(this.shaking.much, speed > 2 ? 1 : 3) : 0, jolt = () => (quake ? Math.round(rand(-quake, quake)) : 0);
     return { corner: [Math.round((this.plan.width - width) / 2) + jolt(), this.plan.height - height + (quake > 1 ? jolt() : 0)], air: [0.36, 0.5, 0.62], dim: Math.round(this.dim * 12) / 12, lights, figures, dots, trails };
   }
 }

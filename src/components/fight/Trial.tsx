@@ -73,7 +73,6 @@ export function Trial() {
       <div className="take">
         <header>
           <h1>{t(step.won ? 'fight.trial.won' : 'fight.trial.lost')}</h1>
-          <p>{t('fight.trial.ask')}</p>
         </header>
         <div className="flex gap-3">
           <Button variant="primary" size="lg" onClick={() => setStep({ at: 'who' })}>{t('fight.trial.again')}</Button>

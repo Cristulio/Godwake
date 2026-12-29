@@ -30,7 +30,8 @@ export async function openGame(browser, url, { width = 1920, height = 950, ratio
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/cloudflareinsights/, (r) => r.abort());
-  await page.goto(url);
+  // Several checks start at once, and each page asks the server for every file.
+  await page.goto(url, { timeout: 90000 });
   await page.waitForSelector('#root > *', { state: 'attached', timeout: 10000 }).catch(async () => {
     await page.reload();
     await page.waitForSelector('#root > *', { state: 'attached' });

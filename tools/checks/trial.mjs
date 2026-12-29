@@ -3,7 +3,7 @@
 // too much flashing, notes that cover a choice, and blows that don't do what was promised.
 // `node tools/checks/trial.mjs [fighter|ranger|wizard] [take]` plays one. Pictures go to .screens/trial-*.png
 import { check, inParallel } from './browser.mjs';
-import { judge, place, spots } from './notes.mjs';
+import { readNote, spots } from './notes.mjs';
 import { chromium } from 'playwright';
 
 const RUNS = [
@@ -139,13 +139,8 @@ await check('the trial', async ({ url }) => {
           if (!promise || !(await page.$('.fight-loss'))) say('pointing at an enemy promises nothing');
           if (steps.length === 1)
             for (const { i, name } of await page.evaluate(spots)) {
-              await page.mouse.move(2, 2);
-              await page.mouse.move(...(await page.evaluate(place, i)));
-              // The note before it may still be closing.
-              await page.waitForTimeout(260);
-              await page.waitForSelector('.tip, .tip-docked', { timeout: 2000 }).catch(() => null);
               notes++;
-              for (const p of await page.evaluate(judge, i)) say(`the note of "${name}" ${p}`);
+              for (const p of (await readNote(page, i, [2, 2])) ?? ['no note']) say(`the note of "${name}" ${p}`);
             }
           await page.mouse.move(2, 2);
           const real = await page.evaluate(strike);

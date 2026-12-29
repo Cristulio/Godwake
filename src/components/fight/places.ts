@@ -7,14 +7,14 @@ export interface Place {
   tall: number;
 }
 
-const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 50], skeleton: [54, 82], 'plaguebound-cur': [70, 46], 'duergar-ilyich': [70, 78] };
+const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 50], skeleton: [54, 82], 'plaguebound-cur': [70, 46], 'duergar-ilyich': [84, 98] };
 const FRONT = 184, BACK = 175;
 
 /** Where everyone stands. The fallen keep their place while there is room, so nobody shuffles over a death. */
 export function placeCast(foes: { id: string; name: string; dead: boolean }[], room: number, seen: number): { hero: Place; foes: Map<string, Place> } {
   const middle = room / 2;
   const reach = Math.min(seen, 560) / 2;
-  const hero = { x: Math.round(middle - reach * 0.5), ground: FRONT, wide: 60, tall: 88 };
+  const hero = { x: Math.round(middle - reach * 0.5), ground: FRONT, wide: 60, tall: 96 };
   const from = middle + 26, to = middle + reach - 22;
   const total = foes.reduce((n, f) => n + (BODY[f.name] ?? [54, 70])[0], 0);
   const spare = Math.max(-0.35 * total, to - from - total) / (foes.length + 1);
