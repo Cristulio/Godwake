@@ -207,7 +207,7 @@
     "dreadGrips": "La canción de {name} asusta a {targets}.",
     "flurry": "{name} gasta Ki en {strikes} golpes más.",
     "patientDefense": "{name} se pone en guardia. Los ataques en su contra tienen desventaja.",
-    "guard": "{name} levanta la guardia. Cada golpe hace la mitad de daño hasta su próximo turno.",
+    "guard": "{name} se pone en guardia y recibe la mitad de daño hasta su próximo turno.",
     "stunningStrike": "{name} junta Ki para un golpe aturdidor.",
     "elementalBurst": "{name} prende fuego todo el campo.",
     "elementalBurstHit": "{target} se quema: {dealt}{halved}.",
@@ -622,7 +622,7 @@
     "layOnHands": "Te curas de una reserva de {n} PG. Se rellena en cada pelea.",
     "divineSmite": "Tu próximo impacto suma daño radiante y gasta tu espacio de conjuro más bajo.",
     "attack": "{weapon}, {dice} de daño {type}. Elige un enemigo.",
-    "guard": "Cada golpe hace la mitad de daño hasta tu próximo turno. Si paras un golpe cargado, ese enemigo recibe el doble de daño en tu próximo turno.",
+    "guard": "Recibes la mitad de daño hasta tu próximo turno. Si un enemigo lanza un ataque cargado contra tu guardia, recibe el doble de daño en tu próximo turno.",
     "bareHands": "Tus puños. Elige un enemigo."
   },
   "songs": {

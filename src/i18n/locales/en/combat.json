@@ -207,7 +207,7 @@
     "dreadGrips": "{name}'s song frightens {targets}.",
     "flurry": "{name} spends Ki on {strikes} extra strikes.",
     "patientDefense": "{name} goes on guard. Attacks against them have disadvantage.",
-    "guard": "{name} raises their guard. Every blow does half damage until their next turn.",
+    "guard": "{name} guards and takes half damage until their next turn.",
     "stunningStrike": "{name} gathers Ki for a stunning blow.",
     "elementalBurst": "{name} sets the whole field on fire.",
     "elementalBurstHit": "{target} burns for {dealt}{halved}.",
@@ -622,7 +622,7 @@
     "layOnHands": "Heal yourself from a pool of {n} HP. It refills every fight.",
     "divineSmite": "Your next hit adds radiant damage and spends your lowest spell slot.",
     "attack": "{weapon}, {dice} {type}. Pick an enemy.",
-    "guard": "Every blow does half damage until your next turn. Guard a charged blow and that enemy takes double damage from you on your next turn.",
+    "guard": "You take half damage until your next turn. If an enemy uses a charged attack on your guard, it takes double damage from you on your next turn.",
     "bareHands": "Your fists. Pick an enemy."
   },
   "songs": {

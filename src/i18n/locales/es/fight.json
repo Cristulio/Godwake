@@ -11,7 +11,7 @@
   "plan": {
     "hits": "Pega por {dmg}",
     "many": "Pega {n} veces por {dmg}",
-    "charged": "Golpe brutal: {dmg}",
+    "charged": "Ataque cargado: {dmg}",
     "attack": "Ataca",
     "multiattack": "Ataca",
     "drain": "Roba vida",
@@ -30,7 +30,7 @@
   },
   "gear": {
     "title": "Llévate una",
-    "line": "A los muertos ya no les hace falta.",
+    "line": "Las otras dos se quedan aquí.",
     "leave": "Déjalas y toma {n} de oro",
     "damage": "Daño",
     "armor": "Armadura",
@@ -40,15 +40,15 @@
     "body": "Cuerpo",
     "headsman": {
       "name": "Verdugo",
-      "power": "Si matas a un enemigo, el daño que sobra golpea al siguiente."
+      "power": "Si un golpe hace más daño que los PG que le quedan al enemigo, el resto lo recibe el siguiente."
     },
     "tollgate": {
       "name": "Portazgo",
-      "power": "Si te cubres de un golpe brutal, contraatacas al instante con todo el daño."
+      "power": "Cuando un enemigo lanza un ataque cargado mientras estás en guardia, contraatacas con el daño máximo de tu arma."
     },
     "widows-plate": {
       "name": "Coraza de la viuda",
-      "power": "La primera vez que bajas de la mitad de la vida en una pelea, ganas un turno extra."
+      "power": "La primera vez que bajas de la mitad de tus PG en una pelea, ganas un turno extra."
     }
   },
   "trial": {
@@ -56,14 +56,14 @@
     "first": "Las Celdas",
     "firstLine": "Algo se está comiendo a los prisioneros. Te oyó entrar.",
     "second": "El salón de Karzok",
-    "secondLine": "Karzok manda en estas celdas. Solo hay una escalera hacia arriba y él está delante.",
+    "secondLine": "Karzok manda en estas celdas. La única escalera para subir está detrás de él.",
     "who": "¿Quién entra?",
     "whoLine": "Dos peleas con el estilo nuevo. Tu partida guardada no se toca.",
-    "fighter": "Espada, escudo y paciencia. Después de la primera pelea eliges una pieza nueva.",
-    "ranger": "Un arco largo y una marca para el primero que caiga.",
-    "wizard": "Fuego para todos, dardos que nunca fallan y una túnica fina.",
+    "fighter": "Espada y escudo. Después de la primera pelea, eliges 1 de 3 objetos nuevos.",
+    "ranger": "Arco largo. La Marca del cazador suma daño a cada golpe contra un enemigo.",
+    "wizard": "Manos ardientes golpea a todos los enemigos y Proyectil mágico nunca falla. CA baja.",
     "won": "Karzok cae",
-    "lost": "Te quedas en las celdas",
+    "lost": "Moriste",
     "ask": "¿Es este el juego que quieres? Cuéntame qué te gustó y qué no.",
     "again": "Entrar otra vez",
     "leave": "Volver al juego",
