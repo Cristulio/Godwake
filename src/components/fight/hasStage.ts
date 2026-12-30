@@ -1,14 +1,13 @@
-import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
-import { foeOutfit, heroOutfit } from './wardrobe';
+import { foeOutfit } from './wardrobe';
 
-/** The game keeps the fights it has until the owner approves the new ones, tried apart in `Trial`. While developing, `?stage` puts them in a run. */
-const STAGE = import.meta.env.DEV && new URLSearchParams(window.location.search).has('stage');
+/** The chapters whose whole cast has a body. The others keep the old fights until theirs is complete, so the two styles never mix inside a chapter. */
+const DRAWN = new Set([1]);
 let card: boolean | null = null;
 
-/** Whether everyone in this fight has a body for the new stage, and this computer can draw it. */
-export function hasStage(chapter: number, character: Character, state: CombatState): boolean {
-  if (!STAGE || chapter !== 1 || !window.matchMedia('(min-width: 1024px)').matches || heroOutfit(character) === null) return false;
+/** Whether this fight happens on the new stage. It needs a wide window and a graphics card. */
+export function hasStage(chapter: number, state: CombatState): boolean {
+  if (!DRAWN.has(chapter) || !window.matchMedia('(min-width: 1024px)').matches) return false;
   if (!state.combatants.every((c) => c.kind !== 'monster' || foeOutfit(c.instance.defId) !== null)) return false;
   card ??= !!document.createElement('canvas').getContext('webgl2');
   return card;

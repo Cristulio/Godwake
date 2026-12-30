@@ -2,7 +2,7 @@
 // Pictures of the ones that fail go to .screens/sight-*.png
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { check } from './browser.mjs';
+import { check, inParallel } from './browser.mjs';
 
 /** Share of the outline that must stand out, on average. The dog in the dark corner had 84%; a fifth darker, 65%, and that was too dark. */
 const ENOUGH = 0.7;
@@ -11,18 +11,22 @@ const CASES = [
   ...['goblin', 'skeleton', 'plaguebound-cur'].map((foe) => ({ room: 'ch1-combat', hero: 'fighter', foes: [foe, foe, foe] })),
   { room: 'ch1-combat', hero: 'ranger', foes: ['goblin', 'skeleton', 'plaguebound-cur'] }, { room: 'ch1-combat', hero: 'wizard', foes: ['goblin'] },
   ...['fighter', 'ranger', 'wizard'].map((hero) => ({ room: 'ch1-boss', hero, foes: ['duergar-ilyich'] })),
+  // Whoever has no pictures yet is left out, and the last line of the check says so.
+  ...['kobold', 'goblin-warden', 'hobgoblin', 'hobgoblin-drillmaster', 'animated-armor', 'cell-wight', 'gallows-wight', 'bugbear', 'bugbear-headsman', 'ghoul', 'famished-ghast', 'imp', 'imp-needler', 'dust-mephit', 'dust-mephit-elder', 'bone-stalker', 'stirge'].map((foe) => ({ room: 'ch1-combat', hero: 'fighter', foes: [foe, foe, foe] })),
+  ...['barbarian', 'rogue', 'paladin', 'monk', 'druid', 'bard'].flatMap((hero) => [['ch1-combat', 'skeleton'], ['ch1-boss', 'duergar-ilyich']].map(([room, foe]) => ({ room, hero, foes: [foe] }))),
   ...['body-leather', 'body-plate', 'body-widow'].flatMap((body) => [['ch1-combat', 'skeleton'], ['ch1-boss', 'duergar-ilyich']].map(([room, foe]) => ({ room, hero: 'fighter', pieces: [body, ...KNIGHT], foes: [foe] }))),
 ];
 
 await check('everyone can be seen', async ({ url }) => {
   const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const problems = [], all = [];
+  const share = 4;
+  await inParallel(Array.from({ length: share }, (_, k) => CASES.filter((_, i) => i % share === k)), share, async (cases) => {
   const page = await browser.newPage();
-  const problems = [];
   page.on('pageerror', (e) => problems.push(e.message));
   await page.route(/cloudflareinsights/, (r) => r.abort());
   await page.goto(url);
-  const all = [];
-  for (const setup of CASES) {
+  for (const setup of cases) {
     const found = await page.evaluate(async (setup) => {
       const { booth, outline } = await import('/tools/checks/booth.ts');
       const b = await booth(setup), out = [];
@@ -59,6 +63,7 @@ await check('everyone can be seen', async ({ url }) => {
       all.push({ ...f, name: `${setup.room}, ${who}, ${f.how}` });
     }
   }
+  });
   await browser.close();
   all.sort((a, b) => a.share - b.share);
   all.slice(0, process.argv[2] === 'show' ? 12 : all.filter((f) => f.share < ENOUGH).length).forEach((f, i) => { writeFileSync(`.screens/sight-${i}.png`, Buffer.from(f.picture, 'base64')); console.log(`  ${i}: ${f.name} ${Math.round(f.share * 100)}%`); });

@@ -2739,6 +2739,13120 @@
      "frames": 18
     }
    }
+  },
+  "kobold": {
+   "like": "goblin",
+   "size": [
+    0.7,
+    0.7,
+    0.66
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/kobold.npz",
+       "light": 1.02,
+       "mute": 1.05,
+       "gamma": 0.6
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.36,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.62,
+         0.56,
+         0.44
+        ],
+        "blade": 2.2
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "goblin-warden": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    0.8
+   ],
+   "grow": {
+    "Head": 1.15
+   },
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/goblin-warden.npz",
+       "light": 1.02,
+       "gamma": 0.71
+      },
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.2
+     }
+    }
+   }
+  },
+  "hobgoblin": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/hobgoblin.npz",
+       "light": 1.02,
+       "mute": 0.85,
+       "gamma": 0.71
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "iron_buckler",
+       "bone": "Forearm.Left",
+       "scale": 0.58,
+       "tint": {
+        "*": [
+         0.36,
+         0.3,
+         0.25
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.55
+      ]
+     },
+     "straight": {
+      "legs": 0.45,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "drillmaster": {
+   "like": "goblin",
+   "size": [
+    1.14,
+    1.14,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drillmaster.npz",
+       "light": 1.02,
+       "mute": 0.85,
+       "gamma": 0.73
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.5,
+         0.52,
+         0.55
+        ],
+        "wood": [
+         0.22,
+         0.13,
+         0.08
+        ],
+        "blade": 2.4,
+        "broad": 0.5
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.3,
+       0.06
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.75,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "animated-armor": {
+   "like": "karzok",
+   "size": [
+    1.16,
+    1.16,
+    1.08
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/animated-armor.npz",
+       "light": 1.15,
+       "mute": 1.1
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 0.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.3,
+       0.03
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.7
+     }
+    }
+   }
+  },
+  "cell-wight": {
+   "like": "goblin",
+   "size": [
+    1.0,
+    1.0,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cell-wight.npz",
+       "light": 1.02,
+       "gamma": 0.75
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "right": 0.25,
+      "left": 0.25
+     }
+    }
+   }
+  },
+  "gallows-wight": {
+   "like": "goblin",
+   "size": [
+    1.0,
+    1.0,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/gallows-wight.npz",
+       "light": 1.02,
+       "gamma": 0.63
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.25,
+       0.08
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.85,
+      "core": 0.3,
+      "right": 0.6,
+      "left": 0.6
+     }
+    }
+   }
+  },
+  "bugbear": {
+   "like": "karzok",
+   "size": [
+    1.34,
+    1.34,
+    1.14
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bugbear.npz",
+       "light": 1.02,
+       "gamma": 0.81
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.62,
+       "grown": {
+        "kind": "club"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.35,
+      "core": 0.1
+     }
+    }
+   }
+  },
+  "bugbear-headsman": {
+   "like": "karzok",
+   "size": [
+    1.38,
+    1.38,
+    1.17
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bugbear-headsman.npz",
+       "light": 1.02,
+       "gamma": 0.63
+      },
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.95
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.8,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.45,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "ghoul": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.98
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ghoul.npz",
+       "light": 1.02,
+       "gamma": 0.71
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "ghast": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    1.06
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ghast.npz",
+       "light": 1.02,
+       "gamma": 0.81
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.5,
+       0.15
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.35,
+      "right": 0.2,
+      "left": 0.2
+     }
+    }
+   }
+  },
+  "imp": {
+   "like": "goblin",
+   "size": [
+    0.62,
+    0.62,
+    0.6
+   ],
+   "fly": 0.62,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/imp.npz",
+       "light": 1.02,
+       "gamma": 0.81
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.32,
+       0.05,
+       0.04
+      ],
+      "bone": [
+       0.16,
+       0.03,
+       0.03
+      ],
+      "size": 0.62
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.62
+      ],
+      [
+       3,
+       0.651
+      ],
+      [
+       9,
+       0.217
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "imp-needler": {
+   "like": "goblin",
+   "size": [
+    0.68,
+    0.68,
+    0.66
+   ],
+   "fly": 0.6,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/imp-needler.npz",
+       "light": 1.02,
+       "gamma": 0.81
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.16,
+       0.08,
+       0.26
+      ],
+      "bone": [
+       0.07,
+       0.04,
+       0.1
+      ],
+      "size": 0.7
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.6
+      ],
+      [
+       3,
+       0.63
+      ],
+      [
+       9,
+       0.21
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "dust-mephit": {
+   "like": "goblin",
+   "size": [
+    0.6,
+    0.6,
+    0.58
+   ],
+   "fly": 0.5,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/dust-mephit.npz",
+       "light": 1.02,
+       "gamma": 0.81
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.38,
+       0.32,
+       0.24
+      ],
+      "bone": [
+       0.26,
+       0.22,
+       0.17
+      ],
+      "size": 0.56,
+      "beats": 2,
+      "beat": 26
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.5
+      ],
+      [
+       3,
+       0.525
+      ],
+      [
+       9,
+       0.175
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "dust-mephit-elder": {
+   "like": "goblin",
+   "size": [
+    0.78,
+    0.78,
+    0.72
+   ],
+   "fly": 0.46,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/dust-mephit-elder.npz",
+       "light": 1.02,
+       "gamma": 0.71
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.27,
+       0.23,
+       0.18
+      ],
+      "bone": [
+       0.18,
+       0.15,
+       0.12
+      ],
+      "size": 0.74
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.46
+      ],
+      [
+       3,
+       0.483
+      ],
+      [
+       9,
+       0.161
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "bone-stalker": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.5,
+     "body": "bodies/bone-stalker.npz",
+     "light": 1.02,
+     "gamma": 0.81
+    }
+   }
+  },
+  "stirge": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/stirge.npz",
+     "size": 0.95,
+     "light": 1.02,
+     "gamma": 0.81
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.3,
+       0.12,
+       0.09
+      ],
+      "bone": [
+       0.16,
+       0.08,
+       0.06
+      ],
+      "size": 0.55,
+      "beats": 3,
+      "beat": 40
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       14,
+       1.25,
+       8,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.25,
+       22,
+       0
+      ],
+      [
+       16,
+       1.25,
+       22,
+       0
+      ]
+     ]
+    },
+    "attack": {
+     "frames": 18,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       4,
+       1.47,
+       -18,
+       0
+      ],
+      [
+       6,
+       1.49,
+       -20,
+       0
+      ],
+      [
+       9,
+       1.13,
+       38,
+       0
+      ],
+      [
+       12,
+       1.13,
+       34,
+       0
+      ],
+      [
+       18,
+       1.25,
+       8,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -0.16
+      ],
+      [
+       6,
+       -0.2
+      ],
+      [
+       7,
+       0.35
+      ],
+      [
+       8,
+       0.85
+      ],
+      [
+       9,
+       1.0
+      ],
+      [
+       12,
+       1.04
+      ],
+      [
+       15,
+       0.5
+      ],
+      [
+       18,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       2,
+       1.35,
+       -30,
+       18
+      ],
+      [
+       5,
+       1.27,
+       -16,
+       10
+      ],
+      [
+       9,
+       1.25,
+       8,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.9,
+       24,
+       10
+      ],
+      [
+       7,
+       0.8300000000000001,
+       20,
+       -8
+      ],
+      [
+       14,
+       0.9,
+       24,
+       10
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       3,
+       1.35,
+       -40,
+       60
+      ],
+      [
+       9,
+       0.35,
+       30,
+       150
+      ],
+      [
+       12,
+       0.2,
+       8,
+       175
+      ],
+      [
+       14,
+       0.26,
+       4,
+       180
+      ],
+      [
+       17,
+       0.18,
+       0,
+       180
+      ],
+      [
+       20,
+       0.18,
+       0,
+       180
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    }
+   }
+  },
+  "barbarian": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/barbarian.npz",
+       "light": 1.02,
+       "mute": 1.08,
+       "gamma": 0.77
+      }
+     ]
+    },
+    "main-greataxe": {
+     "models": [
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.76
+      }
+     ]
+    },
+    "main-axe": {
+     "models": [
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-zweihander": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    },
+    "main-longsword": {
+     "models": [
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "main-hammer": {
+     "models": [
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 0.72
+      }
+     ]
+    },
+    "main-mace": {
+     "models": [
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-headsman": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.82,
+       "tint": {
+        "Steel": [
+         0.62,
+         0.62,
+         0.66
+        ],
+        "Iron": [
+         0.3,
+         0.27,
+         0.25
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 2.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.25,
+       0.06
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.06
+      ]
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   },
+   "size": [
+    1.14,
+    1.14,
+    1.05
+   ]
+  },
+  "rogue": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/rogue.npz",
+       "light": 1.02,
+       "mute": 1.08,
+       "gamma": 0.6
+      }
+     ]
+    },
+    "main-rapier": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "rapier"
+       }
+      }
+     ]
+    },
+    "main-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    },
+    "main-shortsword": {
+     "models": [
+      {
+       "file": "shortsword",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    },
+    "off-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Left",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.3,
+       0.08
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.2,
+       0.05
+      ]
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   },
+   "size": [
+    0.96,
+    0.96,
+    0.97
+   ]
+  },
+  "paladin": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/paladin.npz",
+       "light": 1.1,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-longsword": {
+     "models": [
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "main-mace": {
+     "models": [
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-hammer": {
+     "models": [
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 0.72
+      }
+     ]
+    },
+    "main-axe": {
+     "models": [
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-zweihander": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    },
+    "main-headsman": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.82,
+       "tint": {
+        "Steel": [
+         0.62,
+         0.62,
+         0.66
+        ],
+        "Iron": [
+         0.3,
+         0.27,
+         0.25
+        ]
+       }
+      }
+     ]
+    },
+    "off-buckler": {
+     "models": [
+      {
+       "file": "buckler",
+       "bone": "Forearm.Left",
+       "scale": 0.8
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "shield",
+       "bone": "Forearm.Left",
+       "scale": 0.62,
+       "turn": [
+        0,
+        0,
+        -45
+       ],
+       "without": [
+        [
+         -0.6,
+         -1,
+         -1
+        ],
+        [
+         -0.29,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "off-tollgate": {
+     "models": [
+      {
+       "file": "shield",
+       "bone": "Forearm.Left",
+       "scale": 0.76,
+       "tint": {
+        "Wood": [
+         0.2,
+         0.02,
+         0.02
+        ]
+       },
+       "turn": [
+        0,
+        0,
+        -45
+       ]
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 0.9,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.55
+      ]
+     },
+     "straight": {
+      "legs": 0.45,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "monk": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/monk.npz",
+       "light": 1.02,
+       "mute": 1.08,
+       "gamma": 0.81
+      }
+     ]
+    },
+    "main-staff": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.2,
+         0.7,
+         0.3
+        ]
+       }
+      }
+     ]
+    },
+    "main-sickle": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "sickle"
+       }
+      }
+     ]
+    },
+    "main-spear": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.6,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.55,
+         0.56,
+         0.6
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.5,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       17,
+       13,
+       0.25,
+       0.05
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.15
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   }
+  },
+  "druid": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/druid.npz",
+       "light": 1.02,
+       "mute": 1.08,
+       "gamma": 0.71
+      }
+     ]
+    },
+    "main-sickle": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "sickle"
+       }
+      }
+     ]
+    },
+    "main-staff": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.2,
+         0.7,
+         0.3
+        ]
+       }
+      }
+     ]
+    },
+    "main-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.3,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.25,
+       0.05
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    },
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   },
+   "size": [
+    0.95,
+    0.95,
+    0.96
+   ]
+  },
+  "bard": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bard.npz",
+       "light": 1.02,
+       "mute": 1.08,
+       "gamma": 0.67
+      }
+     ]
+    },
+    "main-lute": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.6,
+       "grown": {
+        "kind": "lute"
+       }
+      }
+     ]
+    },
+    "main-rapier": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "rapier"
+       }
+      }
+     ]
+    },
+    "main-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    },
+    "main-shortsword": {
+     "models": [
+      {
+       "file": "shortsword",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.7,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       28,
+       0.25,
+       0.05
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    },
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   }
+  },
+  "bear": {
+   "like": "cur",
+   "yaw": -62,
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.52,
+     "body": "bodies/bear.npz",
+     "light": 1.02,
+     "gamma": 0.81
+    }
+   }
+  },
+  "bandit-captain": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bandit-captain.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "rapier"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.4
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cowled-conjurer": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    1
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cowled-conjurer.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       28,
+       0.25,
+       0.05
+      ]
+     },
+     "straight": {
+      "legs": 0.75,
+      "core": 0.4
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cowled-enforcer": {
+   "like": "goblin",
+   "size": [
+    1.14,
+    1.14,
+    1.05
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cowled-enforcer.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.3,
+       0.05
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.4
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cowled-houndmaster": {
+   "like": "goblin",
+   "size": [
+    1.04,
+    1.04,
+    1
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cowled-houndmaster.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "whip"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    }
+   }
+  },
+  "cowled-magus": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.05
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cowled-magus.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.6,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.55,
+         0.25,
+         0.9
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cowled-wardpriest": {
+   "like": "goblin",
+   "size": [
+    0.97,
+    0.97,
+    1
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cowled-wardpriest.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       28,
+       0.35,
+       0.05
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cult-fanatic": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    0.98
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cult-fanatic.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.4,
+       0.15
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.1,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "shadow": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.04
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/shadow.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 3,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.5,
+       0.15
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3,
+      "right": 0.2,
+      "left": 0.2
+     }
+    }
+   }
+  },
+  "slaver-cuirassier": {
+   "like": "goblin",
+   "size": [
+    1.05,
+    1.05,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/slaver-cuirassier.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "iron_buckler",
+       "bone": "Forearm.Left",
+       "scale": 0.55,
+       "tint": {
+        "*": [
+         0.42,
+         0.33,
+         0.2
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.55
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "lash-captain": {
+   "like": "goblin",
+   "size": [
+    1.1,
+    1.1,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/lash-captain.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "whip",
+        "barbs": 6
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.7,
+      "core": 0.5
+     }
+    }
+   }
+  },
+  "slaver-overseer": {
+   "like": "karzok",
+   "size": [
+    1.34,
+    1.34,
+    1.08
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/slaver-overseer.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "whip",
+        "barbs": 9
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.2
+     }
+    }
+   }
+  },
+  "athkatla-magistrate": {
+   "like": "goblin",
+   "size": [
+    1.16,
+    1.16,
+    1.04
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/athkatla-magistrate.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.5
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.85,
+      "core": 0.7
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "shadow-hound": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.5,
+     "body": "bodies/shadow-hound.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    }
+   }
+  },
+  "asylum-fleshwright": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/asylum-fleshwright.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "saw"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.3,
+       0.1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "bonebound-test-subject": {
+   "like": "goblin",
+   "size": [
+    1.1,
+    1.1,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bonebound-test-subject.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.4,
+       0.1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.35,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "gibbering-husk": {
+   "like": "karzok",
+   "size": [
+    1.3,
+    1.3,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/gibbering-husk.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.1
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "hollow-sage": {
+   "like": "goblin",
+   "size": [
+    0.94,
+    0.94,
+    1
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/hollow-sage.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.3,
+       0.08
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "mad-mage-prisoner": {
+   "like": "goblin",
+   "size": [
+    0.92,
+    0.92,
+    0.97
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/mad-mage-prisoner.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 3,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.15
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.2,
+      "core": 0.3
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "wardens-apprentice": {
+   "like": "goblin",
+   "size": [
+    0.93,
+    0.93,
+    0.97
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/wardens-apprentice.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.4
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "warden-lictor": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/warden-lictor.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.85,
+      "core": 0.8
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "asylum-director": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    1.08
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/asylum-director.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.5
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 0.8,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.9,
+      "core": 0.7
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "slayer-hound": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.54,
+     "body": "bodies/slayer-hound.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    }
+   }
+  },
+  "drow-crossbowman": {
+   "like": "goblin",
+   "size": [
+    0.97,
+    0.97,
+    0.9864999999999999
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drow-crossbowman.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "crossbow"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.45,
+       0.05
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    },
+    "attack": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.03,
+       "io"
+      ],
+      [
+       9,
+       13,
+       -0.05,
+       "lin"
+      ],
+      [
+       10,
+       14,
+       -0.12,
+       "out"
+      ],
+      [
+       13,
+       13,
+       -0.04,
+       "io"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ]
+    }
+   }
+  },
+  "drow-war-priestess": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drow-war-priestess.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "drow-warrior": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drow-warrior.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "scimitar"
+       }
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "iron_buckler",
+       "bone": "Forearm.Left",
+       "scale": 0.55,
+       "tint": {
+        "*": [
+         0.2,
+         0.12,
+         0.3
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.55
+      ]
+     },
+     "straight": {
+      "legs": 0.45,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "mind-flayer-fragment": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/mind-flayer-fragment.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "drow-matron-mother": {
+   "like": "goblin",
+   "size": [
+    1.04,
+    1.04,
+    1.018
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drow-matron-mother.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "apostle-of-stillness": {
+   "like": "goblin",
+   "size": [
+    1.08,
+    1.08,
+    1.036
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/apostle-of-stillness.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "ashen-chorister": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ashen-chorister.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cycle-shepherd": {
+   "like": "goblin",
+   "size": [
+    1.1,
+    1.1,
+    1.045
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cycle-shepherd.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.58,
+       "grown": {
+        "kind": "crook"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "deathless-penitent": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/deathless-penitent.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "flail"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.35,
+       0.1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "fallen-archon": {
+   "like": "karzok",
+   "size": [
+    1.36,
+    1.36,
+    1.1620000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/fallen-archon.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.86
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "hollow-seraph": {
+   "like": "goblin",
+   "size": [
+    1.06,
+    1.06,
+    1.0270000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/hollow-seraph.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.68
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 0.8,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.7,
+      "core": 0.7
+     }
+    }
+   }
+  },
+  "reborn-husk": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/reborn-husk.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "hollow-dawn": {
+   "like": "goblin",
+   "size": [
+    1.45,
+    1.45,
+    1.2025
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/hollow-dawn.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "axle-warden": {
+   "like": "karzok",
+   "size": [
+    1.32,
+    1.32,
+    1.1440000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/axle-warden.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 0.9
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "cycle-revenant": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cycle-revenant.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "fate-spinner": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/fate-spinner.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "threadbare-penitent": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    0.982
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/threadbare-penitent.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "loom-apostle": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/loom-apostle.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "karmic-echo": {
+   "like": "goblin",
+   "size": [
+    1.12,
+    1.12,
+    1.054
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/karmic-echo.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "the-unwound": {
+   "like": "goblin",
+   "size": [
+    1.04,
+    1.04,
+    1.018
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/the-unwound.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 3,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.5,
+       0.2
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.2,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "the-unmade": {
+   "like": "karzok",
+   "size": [
+    1.55,
+    1.55,
+    1.2475
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/the-unmade.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "brine-archivist": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/brine-archivist.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "flail",
+        "iron": [
+         0.28,
+         0.36,
+         0.33
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.3,
+       0.1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "drowned-acolyte": {
+   "like": "goblin",
+   "size": [
+    0.94,
+    0.94,
+    0.973
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drowned-acolyte.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "drowned-custodian": {
+   "like": "karzok",
+   "size": [
+    1.46,
+    1.46,
+    1.207
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drowned-custodian.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.7,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.1,
+         0.75,
+         0.7
+        ],
+        "wood": [
+         0.22,
+         0.26,
+         0.24
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "drowned-mnemonic": {
+   "like": "goblin",
+   "size": [
+    1.04,
+    1.04,
+    1.018
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drowned-mnemonic.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "ink-drowned-scholar": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ink-drowned-scholar.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "the-unindexed": {
+   "like": "goblin",
+   "size": [
+    1.18,
+    1.18,
+    1.081
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/the-unindexed.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "ashchoke-herald": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ashchoke-herald.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "crook",
+        "hot": [
+         1,
+         0.32,
+         0.06
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "ashen-marshal": {
+   "like": "goblin",
+   "size": [
+    1.2,
+    1.2,
+    1.09
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ashen-marshal.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.8
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 0.8,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.8
+     }
+    }
+   }
+  },
+  "ember-conscript": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.991
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ember-conscript.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "shortsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "gravesmoke-revenant": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/gravesmoke-revenant.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "slagbound-legionary": {
+   "like": "goblin",
+   "size": [
+    1.16,
+    1.16,
+    1.072
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/slagbound-legionary.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "iron_buckler",
+       "bone": "Forearm.Left",
+       "scale": 0.55,
+       "tint": {
+        "*": [
+         0.14,
+         0.1,
+         0.09
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.55
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "pyre-chaplain": {
+   "like": "goblin",
+   "size": [
+    1.04,
+    1.04,
+    1.018
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/pyre-chaplain.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "flail",
+        "iron": [
+         0.4,
+         0.3,
+         0.14
+        ],
+        "coals": [
+         1,
+         0.4,
+         0.08
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "slag-colossus": {
+   "like": "karzok",
+   "size": [
+    1.55,
+    1.55,
+    1.2475
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/slag-colossus.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "glasswright-duelist": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/glasswright-duelist.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "rapier"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.4
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "masque-wisp": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    0.982
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/masque-wisp.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.7,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "mirror-double": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/mirror-double.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.2,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "veilsworn-courtier": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.991
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/veilsworn-courtier.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "pale-favourite": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.991
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/pale-favourite.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.5
+     }
+    }
+   }
+  },
+  "masquerade-warden": {
+   "like": "goblin",
+   "size": [
+    1.08,
+    1.08,
+    1.036
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/masquerade-warden.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.95,
+         0.75,
+         0.2
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "mask-chamberlain": {
+   "like": "goblin",
+   "size": [
+    1.36,
+    1.36,
+    1.1620000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/mask-chamberlain.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.66,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.95,
+         0.9,
+         0.8
+        ],
+        "wood": [
+         0.2,
+         0.15,
+         0.1
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "the-hollow-pretender": {
+   "like": "goblin",
+   "size": [
+    1.12,
+    1.12,
+    1.054
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/the-hollow-pretender.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.72
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "bodhi-spawn": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.991
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bodhi-spawn.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "defiled-dryad": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/defiled-dryad.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "whip",
+        "hide": [
+         0.16,
+         0.16,
+         0.07
+        ],
+        "barbs": 9
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "defiled-treant": {
+   "like": "karzok",
+   "size": [
+    1.62,
+    1.62,
+    1.2790000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/defiled-treant.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "suldanessellar-archer": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.991
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/suldanessellar-archer.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longbow",
+       "bone": "Hand.Left",
+       "scale": 0.7
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       29,
+       30,
+       0
+      ],
+      "core": [
+       29,
+       30,
+       0
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       29,
+       30,
+       0,
+       0.2
+      ]
+     }
+    },
+    "attack": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       29,
+       0,
+       "io"
+      ],
+      [
+       5,
+       30,
+       -0.04,
+       "io"
+      ],
+      [
+       8,
+       30,
+       -0.06,
+       "lin"
+      ],
+      [
+       9,
+       31,
+       0.02,
+       "in"
+      ],
+      [
+       12,
+       31,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       29,
+       0,
+       "io"
+      ]
+     ]
+    }
+   }
+  },
+  "suldanessellar-bladesinger": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/suldanessellar-bladesinger.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "scimitar",
+        "steel": [
+         0.6,
+         0.62,
+         0.52
+        ],
+        "guard": [
+         0.5,
+         0.4,
+         0.2
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "suldanessellar-warpriest": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/suldanessellar-warpriest.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "palace-golem": {
+   "like": "karzok",
+   "size": [
+    1.48,
+    1.48,
+    1.216
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/palace-golem.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "rakshasa": {
+   "like": "goblin",
+   "size": [
+    1.24,
+    1.24,
+    1.108
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/rakshasa.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.4
+     }
+    }
+   }
+  },
+  "avatar-of-wrath": {
+   "like": "karzok",
+   "size": [
+    1.42,
+    1.42,
+    1.189
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/avatar-of-wrath.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "hoarding-fiend-of-greed": {
+   "like": "karzok",
+   "size": [
+    1.42,
+    1.42,
+    1.189
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/hoarding-fiend-of-greed.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "mirror-of-pride": {
+   "like": "goblin",
+   "size": [
+    1.3,
+    1.3,
+    1.135
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/mirror-of-pride.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.8
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "wraith-of-fear": {
+   "like": "goblin",
+   "size": [
+    1.1,
+    1.1,
+    1.045
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/wraith-of-fear.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "slayer-shade": {
+   "like": "goblin",
+   "size": [
+    1.12,
+    1.12,
+    1.054
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/slayer-shade.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "spined-abishai": {
+   "like": "goblin",
+   "size": [
+    0.86,
+    0.86,
+    0.9369999999999999
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/spined-abishai.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "irenicus": {
+   "like": "goblin",
+   "size": [
+    1.22,
+    1.22,
+    1.099
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/irenicus.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "burning-dead": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/burning-dead.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2.2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.45,
+       0.12
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "fire-giant-shaman": {
+   "like": "goblin",
+   "size": [
+    1.4,
+    1.4,
+    1.18
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/fire-giant-shaman.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.72,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         1,
+         0.4,
+         0.08
+        ],
+        "wood": [
+         0.2,
+         0.12,
+         0.09
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "fire-giant-warlord": {
+   "like": "karzok",
+   "size": [
+    1.56,
+    1.56,
+    1.252
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/fire-giant-warlord.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 1.05
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "fire-giant": {
+   "like": "karzok",
+   "size": [
+    1.5,
+    1.5,
+    1.225
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/fire-giant.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.98
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "gromnir-defender": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/gromnir-defender.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.68
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.3,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "half-giant-siegebreaker": {
+   "like": "karzok",
+   "size": [
+    1.38,
+    1.38,
+    1.171
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/half-giant-siegebreaker.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 0.98
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "saradush-marauder": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/saradush-marauder.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "yaga-shura": {
+   "like": "karzok",
+   "size": [
+    1.66,
+    1.66,
+    1.297
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/yaga-shura.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 1.12
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "half-dragon-reaver": {
+   "like": "goblin",
+   "size": [
+    1.12,
+    1.12,
+    1.054
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/half-dragon-reaver.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.76
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "sendai-handmaiden": {
+   "like": "goblin",
+   "size": [
+    0.97,
+    0.97,
+    0.9864999999999999
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/sendai-handmaiden.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "whip",
+        "barbs": 7
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.4
+     }
+    }
+   }
+  },
+  "kuo-toa-deepguard": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/kuo-toa-deepguard.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.6,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.5,
+         0.55,
+         0.5
+        ],
+        "blade": 2.8,
+        "broad": 0.5
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.4,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "petrified-ambusher": {
+   "like": "goblin",
+   "size": [
+    1,
+    1,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/petrified-ambusher.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66,
+       "tint": {
+        "*": [
+         0.3,
+         0.3,
+         0.29
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 0.3,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.7,
+      "core": 0.7
+     }
+    }
+   }
+  },
+  "sendai": {
+   "like": "goblin",
+   "size": [
+    1.12,
+    1.12,
+    1.054
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/sendai.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "blood-fiend": {
+   "like": "karzok",
+   "size": [
+    1.42,
+    1.42,
+    1.189
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/blood-fiend.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "essence-warden": {
+   "like": "goblin",
+   "size": [
+    1.04,
+    1.04,
+    1.018
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/essence-warden.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.58,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.8,
+         0.05,
+         0.05
+        ],
+        "wood": [
+         0.18,
+         0.1,
+         0.09
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "murder-herald": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.009
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/murder-herald.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "flail",
+        "iron": [
+         0.45,
+         0.4,
+         0.35
+        ],
+        "coals": [
+         0.9,
+         0.1,
+         0.05
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "marilith-warden": {
+   "like": "goblin",
+   "size": [
+    1.36,
+    1.36,
+    1.1620000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/marilith-warden.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.8
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.5
+     }
+    }
+   }
+  },
+  "slayer-echo": {
+   "like": "karzok",
+   "size": [
+    1.5,
+    1.5,
+    1.225
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/slayer-echo.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "throne-abishai": {
+   "like": "goblin",
+   "size": [
+    1.16,
+    1.16,
+    1.072
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/throne-abishai.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.64,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.4,
+         0.36,
+         0.38
+        ],
+        "wood": [
+         0.12,
+         0.08,
+         0.08
+        ],
+        "blade": 2.8,
+        "broad": 0.6
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    }
+   }
+  },
+  "melissan": {
+   "like": "goblin",
+   "size": [
+    1.1,
+    1.1,
+    1.045
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/melissan.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "scepter"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.8,
+      "core": 0.6
+     }
+    },
+    "attack": null,
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "ascendant-slayer": {
+   "like": "karzok",
+   "size": [
+    1.36,
+    1.36,
+    1.1620000000000001
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ascendant-slayer.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 2,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.35,
+       0.08
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "deathless-ascendant": {
+   "like": "goblin",
+   "size": [
+    1.12,
+    1.12,
+    1.054
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/deathless-ascendant.npz",
+       "light": 1.02,
+       "gamma": 0.78
+      },
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.76
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "idle": {
+     "frames": 14,
+     "amp": 1.4,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.1
+      ]
+     },
+     "straight": {
+      "legs": 0.6,
+      "core": 0.5
+     }
+    }
+   }
+  },
+  "cinderwake-hound": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.52,
+     "body": "bodies/cinderwake-hound.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    }
+   }
+  },
+  "starflensed-mawn": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.82,
+     "body": "bodies/starflensed-mawn.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    }
+   }
+  },
+  "nizidramaniiyt": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 1.02,
+     "body": "bodies/nizidramaniiyt.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.12,
+       0.2,
+       0.08
+      ],
+      "bone": [
+       0.06,
+       0.09,
+       0.05
+      ],
+      "size": 1.5,
+      "beats": 1,
+      "beat": 16
+     }
+    }
+   }
+  },
+  "abazigal": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 1.05,
+     "body": "bodies/abazigal.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.1,
+       0.17,
+       0.36
+      ],
+      "bone": [
+       0.3,
+       0.22,
+       0.12
+      ],
+      "size": 1.55,
+      "beats": 1,
+      "beat": 16
+     }
+    }
+   }
+  },
+  "blue-wyrmling": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.56,
+     "body": "bodies/blue-wyrmling.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.14,
+       0.28,
+       0.5
+      ],
+      "bone": [
+       0.1,
+       0.16,
+       0.3
+      ],
+      "size": 0.8,
+      "beats": 1,
+      "beat": 22
+     }
+    }
+   }
+  },
+  "stormscale-drake": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.84,
+     "body": "bodies/stormscale-drake.npz",
+     "light": 1.02,
+     "gamma": 0.78
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.2,
+       0.24,
+       0.3
+      ],
+      "bone": [
+       0.12,
+       0.14,
+       0.18
+      ],
+      "size": 1.15,
+      "beats": 1,
+      "beat": 18
+     }
+    }
+   }
+  },
+  "gloaming-eye": {
+   "yaw": 40,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/gloaming-eye.npz",
+     "size": 0.72,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.3,
+       0,
+       0
+      ],
+      [
+       14,
+       1.3,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.3,
+       10,
+       0
+      ],
+      [
+       16,
+       1.3,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.3,
+       0,
+       0
+      ],
+      [
+       2,
+       1.3800000000000001,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.32,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.3,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.9099999999999999,
+       16,
+       8
+      ],
+      [
+       7,
+       0.8580000000000001,
+       12,
+       -8
+      ],
+      [
+       14,
+       0.9099999999999999,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.3,
+       0,
+       0
+      ],
+      [
+       3,
+       1.4000000000000001,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.45499999999999996,
+       30,
+       110
+      ],
+      [
+       12,
+       0.17279999999999998,
+       8,
+       160
+      ],
+      [
+       14,
+       0.216,
+       4,
+       172
+      ],
+      [
+       17,
+       0.15839999999999999,
+       0,
+       175
+      ],
+      [
+       20,
+       0.15839999999999999,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "cast": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.3,
+       0,
+       0
+      ],
+      [
+       6,
+       1.42,
+       -22,
+       0
+      ],
+      [
+       12,
+       1.44,
+       -26,
+       0
+      ],
+      [
+       13,
+       1.28,
+       16,
+       0
+      ],
+      [
+       16,
+       1.3,
+       10,
+       0
+      ],
+      [
+       20,
+       1.3,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       -0.12
+      ],
+      [
+       13,
+       0.08
+      ],
+      [
+       20,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "witness-mote": {
+   "yaw": 40,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/witness-mote.npz",
+     "size": 0.4,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       14,
+       1.45,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.45,
+       10,
+       0
+      ],
+      [
+       16,
+       1.45,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       2,
+       1.53,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.47,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.45,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.015,
+       16,
+       8
+      ],
+      [
+       7,
+       0.957,
+       12,
+       -8
+      ],
+      [
+       14,
+       1.015,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       3,
+       1.55,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.5075,
+       30,
+       110
+      ],
+      [
+       12,
+       0.096,
+       8,
+       160
+      ],
+      [
+       14,
+       0.12,
+       4,
+       172
+      ],
+      [
+       17,
+       0.08800000000000001,
+       0,
+       175
+      ],
+      [
+       20,
+       0.08800000000000001,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "cast": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       6,
+       1.5699999999999998,
+       -22,
+       0
+      ],
+      [
+       12,
+       1.5899999999999999,
+       -26,
+       0
+      ],
+      [
+       13,
+       1.43,
+       16,
+       0
+      ],
+      [
+       16,
+       1.45,
+       10,
+       0
+      ],
+      [
+       20,
+       1.45,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       -0.12
+      ],
+      [
+       13,
+       0.08
+      ],
+      [
+       20,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "hollow-gaze": {
+   "yaw": 40,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/hollow-gaze.npz",
+     "size": 1.5,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       14,
+       1.45,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.45,
+       10,
+       0
+      ],
+      [
+       16,
+       1.45,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       2,
+       1.53,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.47,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.45,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.015,
+       16,
+       8
+      ],
+      [
+       7,
+       0.957,
+       12,
+       -8
+      ],
+      [
+       14,
+       1.015,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       3,
+       1.55,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.5075,
+       30,
+       110
+      ],
+      [
+       12,
+       0.36,
+       8,
+       160
+      ],
+      [
+       14,
+       0.44999999999999996,
+       4,
+       172
+      ],
+      [
+       17,
+       0.33,
+       0,
+       175
+      ],
+      [
+       20,
+       0.33,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "cast": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.45,
+       0,
+       0
+      ],
+      [
+       6,
+       1.5699999999999998,
+       -22,
+       0
+      ],
+      [
+       12,
+       1.5899999999999999,
+       -26,
+       0
+      ],
+      [
+       13,
+       1.43,
+       16,
+       0
+      ],
+      [
+       16,
+       1.45,
+       10,
+       0
+      ],
+      [
+       20,
+       1.45,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       -0.12
+      ],
+      [
+       13,
+       0.08
+      ],
+      [
+       20,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "mind-leech": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/mind-leech.npz",
+     "size": 0.72,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       14,
+       1.15,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.15,
+       10,
+       0
+      ],
+      [
+       16,
+       1.15,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       2,
+       1.23,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.17,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.15,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.8049999999999999,
+       16,
+       8
+      ],
+      [
+       7,
+       0.759,
+       12,
+       -8
+      ],
+      [
+       14,
+       0.8049999999999999,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       3,
+       1.25,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.40249999999999997,
+       30,
+       110
+      ],
+      [
+       12,
+       0.17279999999999998,
+       8,
+       160
+      ],
+      [
+       14,
+       0.216,
+       4,
+       172
+      ],
+      [
+       17,
+       0.15839999999999999,
+       0,
+       175
+      ],
+      [
+       20,
+       0.15839999999999999,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "attack": {
+     "frames": 18,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       4,
+       1.3099999999999998,
+       -18,
+       0
+      ],
+      [
+       6,
+       1.3299999999999998,
+       -20,
+       0
+      ],
+      [
+       9,
+       0.95,
+       22,
+       0
+      ],
+      [
+       12,
+       0.97,
+       18,
+       0
+      ],
+      [
+       18,
+       1.15,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -0.16
+      ],
+      [
+       6,
+       -0.2
+      ],
+      [
+       7,
+       0.35
+      ],
+      [
+       8,
+       0.85
+      ],
+      [
+       9,
+       1.0
+      ],
+      [
+       12,
+       1.04
+      ],
+      [
+       15,
+       0.5
+      ],
+      [
+       18,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "bhaal-essence-mote": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/bhaal-essence-mote.npz",
+     "size": 0.7,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       14,
+       1.2,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.2,
+       10,
+       0
+      ],
+      [
+       16,
+       1.2,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       2,
+       1.28,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.22,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.2,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.84,
+       16,
+       8
+      ],
+      [
+       7,
+       0.792,
+       12,
+       -8
+      ],
+      [
+       14,
+       0.84,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       3,
+       1.3,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.42,
+       30,
+       110
+      ],
+      [
+       12,
+       0.16799999999999998,
+       8,
+       160
+      ],
+      [
+       14,
+       0.21,
+       4,
+       172
+      ],
+      [
+       17,
+       0.154,
+       0,
+       175
+      ],
+      [
+       20,
+       0.154,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "attack": {
+     "frames": 18,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       4,
+       1.3599999999999999,
+       -18,
+       0
+      ],
+      [
+       6,
+       1.38,
+       -20,
+       0
+      ],
+      [
+       9,
+       1.0,
+       22,
+       0
+      ],
+      [
+       12,
+       1.02,
+       18,
+       0
+      ],
+      [
+       18,
+       1.2,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -0.16
+      ],
+      [
+       6,
+       -0.2
+      ],
+      [
+       7,
+       0.35
+      ],
+      [
+       8,
+       0.85
+      ],
+      [
+       9,
+       1.0
+      ],
+      [
+       12,
+       1.04
+      ],
+      [
+       15,
+       0.5
+      ],
+      [
+       18,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "heart-ember": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/heart-ember.npz",
+     "size": 0.8,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.0,
+       0,
+       0
+      ],
+      [
+       14,
+       1.0,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.0,
+       10,
+       0
+      ],
+      [
+       16,
+       1.0,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.0,
+       0,
+       0
+      ],
+      [
+       2,
+       1.08,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.02,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.0,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.7,
+       16,
+       8
+      ],
+      [
+       7,
+       0.66,
+       12,
+       -8
+      ],
+      [
+       14,
+       0.7,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.0,
+       0,
+       0
+      ],
+      [
+       3,
+       1.1,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.35,
+       30,
+       110
+      ],
+      [
+       12,
+       0.192,
+       8,
+       160
+      ],
+      [
+       14,
+       0.24,
+       4,
+       172
+      ],
+      [
+       17,
+       0.17600000000000002,
+       0,
+       175
+      ],
+      [
+       20,
+       0.17600000000000002,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "cast": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.0,
+       0,
+       0
+      ],
+      [
+       6,
+       1.12,
+       -22,
+       0
+      ],
+      [
+       12,
+       1.1400000000000001,
+       -26,
+       0
+      ],
+      [
+       13,
+       0.98,
+       16,
+       0
+      ],
+      [
+       16,
+       1.0,
+       10,
+       0
+      ],
+      [
+       20,
+       1.0,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       -0.12
+      ],
+      [
+       13,
+       0.08
+      ],
+      [
+       20,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "page-wraith": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/page-wraith.npz",
+     "size": 1.15,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       14,
+       1.15,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.15,
+       10,
+       0
+      ],
+      [
+       16,
+       1.15,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       2,
+       1.23,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.17,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.15,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.8049999999999999,
+       16,
+       8
+      ],
+      [
+       7,
+       0.759,
+       12,
+       -8
+      ],
+      [
+       14,
+       0.8049999999999999,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       3,
+       1.25,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.40249999999999997,
+       30,
+       110
+      ],
+      [
+       12,
+       0.27599999999999997,
+       8,
+       160
+      ],
+      [
+       14,
+       0.345,
+       4,
+       172
+      ],
+      [
+       17,
+       0.253,
+       0,
+       175
+      ],
+      [
+       20,
+       0.253,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "attack": {
+     "frames": 18,
+     "path": [
+      [
+       0,
+       1.15,
+       0,
+       0
+      ],
+      [
+       4,
+       1.3099999999999998,
+       -18,
+       0
+      ],
+      [
+       6,
+       1.3299999999999998,
+       -20,
+       0
+      ],
+      [
+       9,
+       0.95,
+       22,
+       0
+      ],
+      [
+       12,
+       0.97,
+       18,
+       0
+      ],
+      [
+       18,
+       1.15,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -0.16
+      ],
+      [
+       6,
+       -0.2
+      ],
+      [
+       7,
+       0.35
+      ],
+      [
+       8,
+       0.85
+      ],
+      [
+       9,
+       1.0
+      ],
+      [
+       12,
+       1.04
+      ],
+      [
+       15,
+       0.5
+      ],
+      [
+       18,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "tidebound-codex": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/tidebound-codex.npz",
+     "size": 1.35,
+     "light": 1.02,
+     "gamma": 0.8
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       14,
+       1.2,
+       0,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.2,
+       10,
+       0
+      ],
+      [
+       16,
+       1.2,
+       10,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       2,
+       1.28,
+       -26,
+       14
+      ],
+      [
+       5,
+       1.22,
+       -12,
+       8
+      ],
+      [
+       9,
+       1.2,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.84,
+       16,
+       8
+      ],
+      [
+       7,
+       0.792,
+       12,
+       -8
+      ],
+      [
+       14,
+       0.84,
+       16,
+       8
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       3,
+       1.3,
+       -30,
+       40
+      ],
+      [
+       9,
+       0.42,
+       30,
+       110
+      ],
+      [
+       12,
+       0.324,
+       8,
+       160
+      ],
+      [
+       14,
+       0.405,
+       4,
+       172
+      ],
+      [
+       17,
+       0.29700000000000004,
+       0,
+       175
+      ],
+      [
+       20,
+       0.29700000000000004,
+       0,
+       175
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    },
+    "attack": {
+     "frames": 18,
+     "path": [
+      [
+       0,
+       1.2,
+       0,
+       0
+      ],
+      [
+       4,
+       1.3599999999999999,
+       -18,
+       0
+      ],
+      [
+       6,
+       1.38,
+       -20,
+       0
+      ],
+      [
+       9,
+       1.0,
+       22,
+       0
+      ],
+      [
+       12,
+       1.02,
+       18,
+       0
+      ],
+      [
+       18,
+       1.2,
+       0,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -0.16
+      ],
+      [
+       6,
+       -0.2
+      ],
+      [
+       7,
+       0.35
+      ],
+      [
+       8,
+       0.85
+      ],
+      [
+       9,
+       1.0
+      ],
+      [
+       12,
+       1.04
+      ],
+      [
+       15,
+       0.5
+      ],
+      [
+       18,
+       0
+      ]
+     ]
+    }
+   }
   }
  }
 }

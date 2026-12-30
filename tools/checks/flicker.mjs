@@ -4,9 +4,9 @@ import { check, openGame } from './browser.mjs';
 
 const SECONDS = 20;
 const FIGHTS = [
-  { cls: 'fighter', level: 3, chapter: 1, foes: ['goblin', 'skeleton', 'kobold'] },
+  { cls: 'fighter', level: 3, chapter: 2, foes: ['goblin', 'skeleton', 'kobold'] },
   { cls: 'wizard', level: 9, chapter: 6, foes: ['drow-warrior', 'spider-broodmother', 'driderling', 'shadow'] },
-  { cls: 'ranger', level: 5, chapter: 1, foes: ['duergar-ilyich'], kind: 'boss' },
+  { cls: 'ranger', level: 5, chapter: 2, foes: ['duergar-ilyich'], kind: 'boss' },
   { cls: 'monk', level: 12, chapter: 12, foes: ['yaga-shura'], kind: 'boss' },
 ];
 

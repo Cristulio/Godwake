@@ -26,6 +26,9 @@ const FLIGHT: Partial<Record<SpellEffectKind, { how: 'bolt' | 'darts' | 'cone' |
   'debuff-weaken': { how: 'cloud', hue: SMOKE }, 'debuff-restrain': { how: 'cloud', hue: BONE },
 };
 
+/** The frame of a cast where the hand lets go. */
+const releaseOf = (frames: number) => Math.round(frames * 0.65);
+
 interface Play {
   move: string;
   from: number;
@@ -136,9 +139,12 @@ export class Director {
     this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9, aside: { from: 0, to: 0, at: 0, ms: 1, until: 0 }, carry: { x: 0, y: 0, at: 0, ms: 1 }, glow: 0 });
   }
 
-  dress(id: string, figure: Figure, sheet: SheetOnCard, weapon: string) {
+  dress(id: string, look: { figure: Figure; sheet: SheetOnCard; weapon: string; gain: number; black: boolean }) {
     const a = this.actors.get(id);
-    if (a) Object.assign(a, { figure, sheet, weapon });
+    if (!a) return;
+    // Another shape may not know what the old one was doing: a bear has no guard.
+    const { moves } = look.figure.book;
+    Object.assign(a, look, moves[a.idle] ? {} : { idle: 'idle' }, a.play && !moves[a.play.move] ? { play: undefined } : {});
   }
 
   /** Walks to a new place, or in from the dark. */
@@ -169,20 +175,24 @@ export class Director {
     a.play = { move, from: this.now, travel: 0, ...more };
   }
 
-  /** The attacker goes, so that the blow lands in `ms`. */
-  swing(id: string, targetId: string, ms: number, heavy = false) {
+  /** The attacker goes, so that the blow lands in `ms`. Whoever fights with spells has no blow of its own: it casts, in the color of its damage. */
+  swing(id: string, targetId: string, ms: number, heavy = false, type?: string) {
     const a = this.actors.get(id), target = this.actors.get(targetId);
     if (!a || !target || a.dead) return;
     const moves = a.figure.book.moves;
-    const move = heavy && moves.slam ? 'slam' : moves.sweep && this.swings++ % 2 ? 'sweep' : 'attack';
+    const move = heavy && moves.slam ? 'slam' : moves.sweep && this.swings++ % 2 ? 'sweep' : moves.attack ? 'attack' : 'cast';
     const frames = moves[move].frames;
     const reaches = frames.some((f) => f.go > 0.5);
-    const frame = reaches ? frames.findIndex((f) => f.go >= 0.9) : 9;
+    const frame = reaches ? frames.findIndex((f) => f.go >= 0.9) : move === 'cast' ? releaseOf(frames.length) : 9;
     const travel = reaches ? Math.max(0, Math.abs(target.x - a.x) - ARM) : 0;
     if (travel) this.makeRoom(a, target, a.x + a.side * travel, ms);
     this.start(a, move, { contact: { frame, ms }, travel, drop: reaches ? target.ground - a.ground + 1 : 0, trail: STEEL });
     if (reaches) this.wait(ms * 0.75, () => this.puff(a.x + a.side * 20, a.ground, 6, a.side));
-    else {
+    else if (move === 'cast') {
+      const hue = hueOf(type), t = Math.max(120, ms * 0.4);
+      this.gather(a, hue, ms - t);
+      this.wait(ms - t, () => this.shots.push({ from: this.spot(a, 'cast'), to: this.heart(target), at: this.now, ms: t, hue, how: 'orb', arc: 12, big: 1, land: () => {} }));
+    } else {
       const t = Math.max(90, ms * 0.3);
       this.wait(ms - t, () => this.shots.push({ from: this.spot(a, 'off'), to: this.heart(target), at: this.now, ms: t, hue: [0.8, 0.7, 0.5], how: 'arrow', arc: 4, land: () => {} }));
     }
@@ -292,7 +302,7 @@ export class Director {
       return 120;
     }
     const wind = first ? 300 : 0;
-    if (first) this.start(from, from.figure.book.moves.cast ? 'cast' : 'attack', { contact: { frame: from.figure.book.moves.cast ? Math.round(from.figure.book.moves.cast.frames.length * 0.65) : 8, ms: wind } });
+    if (first) this.start(from, from.figure.book.moves.cast ? 'cast' : 'attack', { contact: { frame: from.figure.book.moves.cast ? releaseOf(from.figure.book.moves.cast.frames.length) : 8, ms: wind } });
     if (first) this.gather(from, hue, wind);
     const far = Math.abs(target.x - from.x), ms = 120 + far * 0.9;
     const burst = (big: number) => () => {

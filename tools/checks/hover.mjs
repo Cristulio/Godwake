@@ -34,7 +34,7 @@ await check('notes and promises', async ({ browser, url }) => {
     for (const [k, foe] of ['goblin', 'skeleton', 'drow-warrior', 'shadow', 'goblin', 'skeleton', 'drow-warrior', 'shadow'].entries()) {
       await page.mouse.move(2, 940);
       await show(page, 'title');
-      await page.evaluate(([foe, k]) => window.__screens.fight(1, [foe], 'combat', `hover${k}`), [foe, k]);
+      await page.evaluate(([foe, k]) => window.__screens.fight(2, [foe], 'combat', `hover${k}`), [foe, k]);
       await page.waitForSelector('.foe-slot .cast-body');
       await page.waitForTimeout(500);
       const body = await page.locator('.foe-slot .cast-body').boundingBox();
@@ -63,7 +63,7 @@ await check('notes and promises', async ({ browser, url }) => {
   /** An enemy reached by key or finger must not stay lit once the blow is struck. */
   const letGo = async () => {
     const keys = await openGame(browser, url, { cls: 'fighter' });
-    await keys.page.evaluate(() => window.__screens.fight(1, ['skeleton'], 'combat', 'keys'));
+    await keys.page.evaluate(() => window.__screens.fight(2, ['skeleton'], 'combat', 'keys'));
     await keys.page.waitForSelector('.move-attack:not(:disabled)');
     for (let i = 0; i < 40 && !(await keys.page.evaluate(() => document.activeElement?.matches('.move-attack'))); i++) await keys.page.keyboard.press('Tab');
     if (!(await keys.page.waitForSelector('.foe-note [data-damage]', { timeout: 2000 }).catch(() => null))) problems.push('keyboard: reaching Attack shows no promise');
@@ -73,7 +73,7 @@ await check('notes and promises', async ({ browser, url }) => {
     await keys.close();
 
     const finger = await openGame(browser, url, { cls: 'fighter', width: 1280, height: 800, touch: true });
-    await finger.page.evaluate(() => window.__screens.fight(1, ['skeleton', 'goblin'], 'combat', 'touch'));
+    await finger.page.evaluate(() => window.__screens.fight(2, ['skeleton', 'goblin'], 'combat', 'touch'));
     await finger.page.waitForSelector('.move-attack:not(:disabled)');
     await finger.page.tap('.move-attack');
     await finger.page.waitForSelector('.cast-selectable .cast-body');

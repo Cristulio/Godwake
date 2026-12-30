@@ -11,7 +11,8 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])).replace('\\', '/')
 ART = os.path.dirname(bpy.data.filepath).replace('\\', '/')
 args = sys.argv[sys.argv.index('--') + 1:]
-DATA = json.load(open(HERE + '/figures.json'))
+exec(open(HERE + '/book.py').read())
+DATA = load(HERE + '/figures.json')
 FIG = DATA['figures'][args[0]]
 OUT = os.path.abspath(args[1]).replace('\\', '/')
 PIECES = args[2].split(',') if len(args) > 2 and args[2] != '-' else list(FIG['pieces'])
@@ -78,13 +79,18 @@ def strip(o, low, high):
     bmesh.ops.delete(b, geom=gone, context=1); b.to_mesh(o.data); b.free()
 
 
+def tone(color, spec):
+    """`gamma` under 1 lifts what is dark and leaves the rest. It works on the brightness, so no color turns grey."""
+    c = np.clip(np.asarray(color, float), 0, 1); y = np.maximum(c.mean(-1, keepdims=True), .004); return c * y ** (spec.get('gamma', 1) - 1) * spec.get('light', 1)
+
+
 def body(spec):
     """A whole body in one piece, made from a drawing and already fitted to this skeleton (see `styles/fit.py` next to the models). Its color is on its points."""
     import numpy as np
     d = np.load(ART + '/' + spec['body']); v, f = d['v'], d['f']
     me = bpy.data.meshes.new('body'); me.from_pydata(v.tolist(), [], f.tolist()); me.update()
     for q in me.polygons: q.use_smooth = True
-    paint = (np.clip(d['color'], 0, 1) ** spec.get('gamma', 1) * spec.get('light', 1))[f.ravel()]
+    paint = tone(d['color'], spec)[f.ravel()]
     if spec.get('mute'): grey = paint.mean(1, keepdims=True); paint = grey + (paint - grey) * spec['mute']
     if spec.get('tint'):  # Only cloth: white hair and steel have no color to change.
         full = np.clip((paint.max(1) - paint.min(1)) / np.maximum(paint.max(1), .02) * 2.5 - .3, 0, 1)[:, None]; paint = paint * (1 - full + full * np.array(spec['tint']))
@@ -117,7 +123,7 @@ def bring(spec):
             if faces: bmesh.ops.delete(b, geom=faces, context=5)
             b.to_mesh(o.data); b.free()
         if spec.get('without'): strip(o, *spec['without'])
-        if 'grown' in spec: o.data = old_staff(spec['grown']); o.modifiers.clear()
+        if 'grown' in spec: o.data = GROWN[spec['grown'].get('kind', 'staff')](spec['grown']); o.modifiers.clear()
         for m in o.modifiers:
             if m.type == 'ARMATURE': m.object = arm
         if spec.get('bone'):
@@ -125,7 +131,7 @@ def bring(spec):
             if spec.get('turn'): o.rotation_mode = 'XYZ'; o.rotation_euler = (o.rotation_euler.to_matrix() * Euler([math.radians(r) for r in spec['turn']]).to_matrix()).to_euler()
         for m in o.material_slots:
             for key, col in spec.get('tint', {}).items():
-                if m.material and m.material.name.split('.')[0].lower() == key.lower():
+                if m.material and key.lower() in ('*', m.material.name.split('.')[0].lower()):
                     m.material.diffuse_color = col; m.material.specular_intensity *= spec.get('shine', 1)
                     # A picture on the surface would hide the new color. Bumps can stay.
                     m.material.use_textures = [not (t and t.use_map_color_diffuse) for t in m.material.texture_slots]
@@ -257,6 +263,10 @@ def pose(move, k):
     elif m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
     if m.get('staff') and parts: lean_on(m['staff'], k)
+    fly = m.get('fly', FIG.get('fly'))  # How high it hangs in the air, or [[frame, height], ...] when that changes.
+    if fly:
+        high = fly if not isinstance(fly, list) else next((a + (b - a) * (k - t0) / float(t1 - t0) for (t0, a), (t1, b) in zip(fly, fly[1:]) if t0 <= k <= t1), fly[-1][1])
+        arm.location.z += (high + .05 * high * math.sin(2 * math.pi * k / 14.)) / SIZE[2]; S.update()
     return go
 
 
@@ -268,12 +278,13 @@ def seen(p):
 exec(open(HERE + '/cape.py').read())
 exec(open(HERE + '/staff.py').read())
 exec(open(HERE + '/beast.py').read())
+exec(open(HERE + '/wings.py').read())
 camera(FIG['yaw'], DATA['pitch']); slots = outputs()
 if 'keys' in FIG['moves'][FIG['rest']] or 'stand' in FIG['moves'][FIG['rest']]: pose(FIG['rest'], 0)
 parts = {}
 for p in PIECES:
     spec = FIG['pieces'][p]
-    parts[p] = Cape(spec['cape']) if 'cape' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
+    parts[p] = Cape(spec['cape']) if 'cape' in spec else Wings(spec['wings']) if 'wings' in spec else Drift(spec) if 'drift' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
 for o in S.objects: o.layers = [True] * 20
 # A bigger or smaller body: everything hangs from one scaled point, so skin and skeleton shrink together.
 SIZE = FIG.get('size', [1, 1, 1]); root = bpy.data.objects.new('root', None); S.objects.link(root); root.scale = SIZE
@@ -303,7 +314,7 @@ for move in MOVES:
     m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') or m.get('loop') else m['frames'] + 1; info[move] = []
     for cape in [] if ONLY_MARKS else capes:
         cape.x = None
-        for k in range(42): pose(FIG['rest'], k % 14); cape.fall(0, k / 14.)
+        for k in range(42): (beast.pose if beast else pose)(FIG['rest'], k % 14); cape.fall(0, k / 14.)
     for k in range(frames):
         go = beast.pose(move, k) if beast else pose(move, k)
         for cape in [] if ONLY_MARKS else capes: cape.fall(go, k / 14., m.get('wind', 1))

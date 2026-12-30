@@ -10,7 +10,7 @@ await check('the full spell book', async ({ url }) => {
   const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   await inParallel(SIZES, 2, async ([width, height, lang]) => {
     const say = (p) => problems.push(`${width}x${height} ${lang}: ${p}`);
-    const { page, errors, close } = await openGame(browser, `${url}?stage`, { cls: 'wizard', level: 17, width, height, lang });
+    const { page, errors, close } = await openGame(browser, url, { cls: 'wizard', level: 17, width, height, lang });
     const known = await page.evaluate(async () => {
       const { useGameStore } = await import('/src/stores/gameStore.ts');
       const { availableWizardSpellsForLearn } = await import('/src/engine/character/leveling.ts');

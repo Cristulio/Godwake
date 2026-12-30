@@ -2,8 +2,7 @@
 
 Runs with styles/.venv (Z-Image-Turbo, Apache 2.0). Several seeds, then a person picks. They land in styles/big."""
 import os, pathlib, sys
-import torch
-from diffusers import ZImagePipeline
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from zimage import paint
 WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).resolve().parents[4] / 'godwake-rework-2026-12/styles')) / 'big'; WORK.mkdir(parents=True, exist_ok=True)
 REAL = "Realistic grim dark fantasy, detailed matte painting for a modern isometric role playing game, worn believable materials, muted natural colors with one warm accent."
 ALONE = "One single object, centered, seen whole, isolated on a plain flat medium gray background, soft light from the upper left. No text, no frame, no people, no hands."
@@ -22,8 +21,4 @@ WHAT = {
  "gold": ("A small heap of old worn gold coins with a few silver ones, seen from the front and slightly above. " + ALONE + " " + REAL, 832, 832),
 }
 who, seeds = sys.argv[1].split(","), [int(s) for s in sys.argv[2:]]
-pipe = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=torch.bfloat16); pipe.enable_model_cpu_offload()
-for w in who:
-    text, width, height = WHAT[w]
-    for s in seeds:
-        pipe(prompt=text, width=width, height=height, num_inference_steps=9, guidance_scale=0.0, generator=torch.Generator("cpu").manual_seed(s)).images[0].save(WORK / f"{w}-{s}.png"); print("ok", w, s, flush=True)
+paint([(*WHAT[w], s, WORK / f"{w}-{s}.png") for w in who for s in seeds])

@@ -30,7 +30,26 @@
     "shield": "+5 Armor until your next turn",
     "hold-person": "{n}% chance: 1 enemy loses 2 turns",
     "spellHalf": "{says}, half if they resist",
-    "sure": "{says}, never misses"
+    "sure": "{says}, never misses",
+    "offenseCleave": "+{dmg} damage this turn. Your first hit also strikes a second enemy",
+    "rage": "For {n} turns: +{dmg} damage, and weapons do half damage to you",
+    "cunning": "Hide, strike again, feint or steady yourself",
+    "flurry": "{n} more strikes this turn",
+    "patient": "Until your next turn, enemies roll twice to hit you and keep the worse roll",
+    "stunning": "{n}% chance that your next hit makes the enemy lose 1 turn",
+    "burst": "{a} to {b} fire damage to all enemies, half if they resist",
+    "song-of-spite": "{n} damage to every enemy each turn",
+    "song-of-steel": "Every hit on you does {n} less damage",
+    "leaden-dirge": "Enemies' chance to hit you goes down by {n}%",
+    "quickstep-reel": "On your first attack each turn you roll twice and keep the better roll",
+    "wildShape": "For {n} turns: {hp} extra HP, and claws that do {dmg} damage",
+    "layOnHands": "Heal {n} HP",
+    "smite": "+{a} to {b} damage on your next hit"
+  },
+  "more": {
+    "rage": "While you rage you heal half as much.",
+    "rageReckless": "While you rage you heal half as much. You and your enemies roll twice to hit each other and keep the better roll.",
+    "burst": "They also burn for {burn} damage a turn, for {n} turns."
   },
   "state": {
     "poisoned": "Poisoned",

@@ -14,6 +14,7 @@ class Beast:
         self.up = {kid: i for i, n in enumerate(j['nodes']) for kid in n.get('children', [])}
         skin = j['skins'][0]; self.joints = skin['joints']; self.bind = self.read(skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)
         self.parts, self.objects = [], []
+        if 'body' in spec: return self.wear(spec)
         for n, p in enumerate(j['meshes'][0]['primitives']):
             a = {k: self.read(v) for k, v in p['attributes'].items()}; tri = self.read(p['indices']).reshape(-1, 3).astype(int)
             seen_at, first, back = {}, [], []
@@ -29,6 +30,15 @@ class Beast:
             if spec['coats'][n].get('shag'):
                 t = bpy.data.textures.new('shag', 'CLOUDS'); t.noise_scale = .07; t.noise_depth = 2; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = spec['coats'][n]['shag']; d.mid_level = .5
             self.objects.append(o)
+
+    def wear(self, spec):
+        """Another animal's body on this skeleton, from `fitbeast.py`. Its color is on its points."""
+        d = np.load(ART + '/' + spec['body']); me = bpy.data.meshes.new('beast'); me.from_pydata([(0, 0, 0)] * len(d['v']), [], d['f'].tolist()); me.update()
+        o = bpy.data.objects.new('beast', me); S.objects.link(o); o.layers = [True] * 20
+        for q in me.polygons: q.use_smooth = True
+        me.vertex_colors.new('paint').data.foreach_set('color', np.clip(tone(d['color'][d['f'].ravel()], spec), 0, 1).astype('float32').ravel())
+        m = bpy.data.materials.new('coat'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .05); me.materials.append(m)
+        self.own = {n: d[n] for n in ('v', 'bones', 'weights', 'start', 'tip', 'joints', 'parent', 'hip')}; self.objects.append(o); self.rest = None
 
     def coat(self, c):
         m = bpy.data.materials.new('coat'); m.diffuse_color = c['color']; m.specular_intensity = c.get('shine', .04); m.diffuse_intensity = 1; m.emit = c.get('glow', 0)
@@ -56,14 +66,36 @@ class Beast:
             m[:3, 3] = p['translation']; done[i] = full(self.up[i]).dot(m) if i in self.up else m; return done[i]
         return full
 
+    def turned(self, full):
+        """The animal's own bones, each turned as the wolf's is now. As high over the floor as the wolf is, and never under it."""
+        o = self.own; m = [full(self.joints[j]).dot(self.bind[j]) for j in o['joints']]; big = np.linalg.det(m[0][:3, :3]) ** (1 / 3.); turn = np.array([q[:3, :3] / np.linalg.det(q[:3, :3]) ** (1 / 3.) for q in m]) * big; at = [None] * len(m)
+        def place(i):
+            if at[i] is None: q = o['parent'][i]; at[i] = m[i].dot(np.r_[o['hip'], 1])[:3] if q < 0 else place(q) + turn[q].dot(o['start'][i] - o['start'][q])
+            return at[i]
+        at = np.array([place(i) for i in range(len(m))]); v = np.zeros_like(o['v'], dtype=float)
+        for n in range(o['bones'].shape[1]): b = o['bones'][:, n]; v += o['weights'][:, n, None] * (at[b] + np.einsum('vij,vj->vi', turn[b], o['v'] - o['start'][b]))
+        low = min(full(i)[1, 3] for i, n in enumerate(self.j['nodes']) if n.get('name') in ('FF.L', 'FF.R', 'FFB.L', 'FFB.R', 'Head', 'Torso', 'Tail1'))
+        if self.rest is None: self.rest = low
+        up = np.array([0, max(0, low - self.rest) - v[:, 1].min(), 0]); self.turns, self.at = turn / big, at + up; self.tips = self.at + np.einsum('vij,vj->vi', turn, o['tip'] - o['start']); return v + up
+
+    def shoulders(self):
+        """Where wings grow, on top of the back, and which way is which there."""
+        size = self.spec['size']; own = lambda p: Vector((p[0] * size, -p[2] * size, p[1] * size)); names = [self.j['nodes'][self.joints[j]].get('name') for j in self.own['joints']]; chest, back = names.index('Torso2'), names.index('Back')
+        front = (own(self.at[chest]) - own(self.at[back])).normalized(); across = front.cross(Vector((0, 0, 1))).normalized(); up = across.cross(front); return own(self.at[chest]) + up * self.spec.get('withers', .22) * size, across, front, up, up
+
     def pose(self, move, k):
         m = FIG['moves'][move]; clip = m['clip']; long = max(c[2][-1] for c in self.clips[clip]); a, b = m.get('part', [0, 1]); full = self.world(clip, long * (a + (b - a) * k / float(m['frames'])))
         bones = np.array([full(j).dot(self.bind[i]) for i, j in enumerate(self.joints)]); size = self.spec['size']
-        for (pos, who, much), o in zip(self.parts, self.objects):
-            p = np.c_[pos, np.ones(len(pos))]; v = (np.einsum('vkij,vj->vki', bones[who], p) * much[..., None]).sum(1)[:, :3]
+        own = hasattr(self, 'own')
+        for i, o in enumerate(self.objects):
+            if own: v = self.turned(full)
+            else: pos, who, much = self.parts[i]; p = np.c_[pos, np.ones(len(pos))]; v = (np.einsum('vkij,vj->vki', bones[who], p) * much[..., None]).sum(1)[:, :3]
             # The file has y up; Blender has z up. The figure looks along -y, like the others.
             for vert, (x, y, z) in zip(o.data.vertices, v): vert.co = (x * size, -z * size, y * size)
             o.data.update()
         def joint(name): x, y, z, _ = full(next(i for i, n in enumerate(self.j['nodes']) if n.get('name') == name)).dot([0, 0, 0, 1]); return Vector((x * size, -z * size, y * size))
         self.head = joint('Head'); self.paws = [joint(n) for n in ('FF.L', 'FF.R', 'FFB.L', 'FFB.R')]
+        if own:
+            names = [self.j['nodes'][self.joints[j]].get('name') for j in self.own['joints']]; there = lambda n: Vector((self.tips[names.index(n)] * [size, size, size])[[0, 2, 1]]) * 1; flip = lambda q: Vector((q.x, -q.y, q.z))
+            self.head = flip((there('Neck1') + there('Neck3')) / 2); self.paws = [flip(there(n)) for n in ('FF.L', 'FF.R', 'FFB.L', 'FFB.R')]
         keys = m.get('go'); return 0 if not keys else float(np.interp(k, [q[0] for q in keys], [q[1] for q in keys]))
