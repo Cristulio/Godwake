@@ -46,7 +46,6 @@ export function TitleScreen() {
         <h1>
           <img src={logoUrl} alt="Godwake" className="title-logo" draggable={false} />
         </h1>
-        <p className="title-tagline">{t('ui.title.tagline')}</p>
         <nav>
           {canContinue && (
             <>
