@@ -1,6 +1,7 @@
 import type { SpellEffectKind, SpellElement } from '../../types/combat';
 import type { Figure, Frame } from './figures';
 import type { Drawn, LightSpot, Picture, Rgb, SheetOnCard } from './painter';
+import { FINE } from './places';
 import type { RoomPlan } from './rooms';
 
 const FPS = 16;
@@ -43,13 +44,14 @@ export interface Actor {
   figure: Figure;
   sheet: SheetOnCard;
   weapon: string;
-  /** Where the feet rest, in room pixels. */
+  /** Where the feet rest, in steps. */
   x: number;
   ground: number;
   side: 1 | -1;
-  /** Room the body takes, in room pixels. */
+  /** Room the body takes, in steps. */
   wide: number;
   gain: number;
+  black?: boolean;
   bones: boolean;
   idle: string;
   /** When it began to stand that way. */
@@ -77,6 +79,11 @@ interface Shot { from: [number, number]; to: [number, number]; at: number; ms: n
 /** Where an attacker stops, from the middle of its target. */
 const ARM = 52;
 const WARM: Rgb = [1, 0.9, 0.74];
+/** What light there is without any fire. */
+const AIR: Rgb = [0.27, 0.33, 0.42];
+
+/** The size of a dot in pixels: a spark stays one pixel, the rest grow with the picture. */
+const grain = (size: number) => Math.max(1, Math.round(size * FINE - 0.5));
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const bell = (s: number) => (Math.random() + Math.random() + Math.random() - 1.5) * s;
@@ -93,7 +100,7 @@ export class Director {
   private shaking = { until: 0, much: 0 };
   private swings = 0;
   private lastBeat = -1;
-  private flameDots: number[] = [];
+  private burnt: number[] = [];
   /** 0 is black. It opens from there. */
   private dim = 0;
   /** Blows come thick at four times the speed, so each one lights the room less. */
@@ -294,7 +301,7 @@ export class Director {
           const aim = Math.atan2(ty - y, tx - x);
           for (let k = 0; k < 12; k++) {
             const a = aim + bell(0.34), v = (rand(0.35, 1) * reach) / 11;
-            this.dot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(14, 30), hue: k % 3 ? hue : [1, 0.85, 0.45], cool: [0.45, 0.1, 0.04], size: k % 4 ? rand(2, 5) | 0 : rand(8, 15) | 0, kind: k % 4 ? 0 : 3, pull: -0.04, drag: 0.93 });
+            this.dot({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(14, 30), hue: k % 3 ? hue : [1, 0.85, 0.45], cool: [0.45, 0.1, 0.04], size: k % 4 ? rand(2, 5) | 0 : rand(12, 22) | 0, kind: k % 4 ? 0 : 3, pull: -0.04, drag: 0.93 });
           }
           this.flare(x + from.side * (30 + (i / 12) * reach), y, 110, hue, 0.45, 90);
         });
@@ -388,7 +395,7 @@ export class Director {
     const a = this.actors.get(id);
     if (!a) return null;
     const spots = a.figure.spots, { at } = a.figure.book.moves.idle, s = spots[at];
-    return s === 0 ? null : [a.x, a.ground + Math.min(s[5], a.figure.book.moves.idle.frames[0].head[1] - 14) - SOLE];
+    return s === 0 ? null : [a.x, a.ground + Math.min(s[5] / FINE, a.figure.book.moves.idle.frames[0].head[1] - 14) - SOLE];
   }
 
   // ---- small things
@@ -470,23 +477,26 @@ export class Director {
   private flames(beat: number) {
     if (beat === this.lastBeat) return;
     this.lastBeat = beat;
-    this.flameDots = [];
+    this.burnt = [];
     for (const [fx, fy, big] of this.plan.flames) {
-      const tall = big ? 13 : 8, lean = bell(1.4);
-      for (let r = 0; r < tall; r++) {
-        const u = r / tall, w = (big ? 3.6 : 2) * Math.pow(1 - u, 0.7) * (r < 2 ? 0.75 : 1) + bell(0.7);
-        for (let d = Math.round(-w); d <= w; d++) {
-          const heat = 1 - Math.abs(d) / (w + 0.8) - u * 0.55 + bell(0.16);
-          const [cr, cg, cb] = heat > 0.55 ? [1, 0.95, 0.72] : heat > 0.24 ? [1, 0.72, 0.26] : [0.88, 0.36, 0.1];
-          this.flameDots.push(fx + d + Math.round(lean * u), fy - r, 1, 0, cr, cg, cb, 1);
+      const x = Math.round(fx * FINE), y = Math.round(fy * FINE), tall = Math.round(17 * big * FINE), full = 6 * big * FINE;
+      // Three tongues, the middle one the tallest, each leaning its own way.
+      for (const [at, share] of [[-0.5, rand(0.4, 0.62)], [0.5, rand(0.36, 0.58)], [0, rand(0.86, 1)]]) {
+        const top = tall * share, lean = bell(3) * big, base = full * (at ? 0.6 : 0.86);
+        for (let r = 0; r < top; r++) {
+          const u = r / top, w = base * Math.sin(Math.PI * Math.pow(0.08 + 0.92 * u, 0.55)) + bell(0.4), mid = at * full + lean * u * u + Math.sin((r / big) * 0.24 - beat * 0.9 + at * 4 + fx) * 2.6 * big * u;
+          for (let d = Math.round(-w); d <= w; d++) {
+            const heat = 1 - Math.abs(d) / (w + 1.2) - u * 0.5 + bell(0.1);
+            this.burnt.push(x + Math.round(mid) + d, y - r, 1, 0, ...((heat > 0.52 ? [1, 0.94, 0.7] : heat > 0.24 ? [1, 0.72, 0.28] : [0.9, 0.4, 0.12]) as Rgb), 1);
+          }
         }
       }
-      if (Math.random() < 0.14) this.dot({ x: fx + bell(3), y: fy - tall, vx: bell(0.3), vy: -rand(0.2, 0.7), life: rand(24, 50), hue: [1, 0.7, 0.3], cool: EMBER, pull: -0.012, drag: 0.99 });
+      if (Math.random() < 0.14) this.dot({ x: fx + bell(3), y: fy - 15 * big, vx: bell(0.3), vy: -rand(0.2, 0.7), life: rand(24, 50), hue: [1, 0.7, 0.3], cool: EMBER, pull: -0.012, drag: 0.99 });
     }
-    if (Math.random() < 0.4) this.dot({ x: rand(0, this.plan.width), y: rand(40, 190), vx: bell(0.25), vy: bell(0.12), life: rand(50, 90), hue: [0.3, 0.27, 0.23], cool: [0.16, 0.15, 0.14], pull: 0, drag: 1 });
+    if (Math.random() < 0.4) this.dot({ x: rand(0, this.plan.width), y: rand(0.2, 0.8) * this.plan.height, vx: bell(0.25), vy: bell(0.12), life: rand(50, 90), hue: [0.3, 0.27, 0.23], cool: [0.16, 0.15, 0.14], pull: 0, drag: 1 });
     this.plan.eyes.forEach(([x, y], i) => {
       if (Math.sin(this.now / 1700 + i * 2.1) < -0.2 || Math.sin(this.now / 370 + i * 5) > 0.97) return;
-      for (const d of [0, 5]) this.flameDots.push(x + d, y, 1, 0, 0.92, 0.62, 0.2, 1, x + d + 1, y, 1, 0, 0.6, 0.28, 0.08, 1);
+      for (const d of [0, 8]) this.burnt.push(Math.round(x * FINE) + d, Math.round(y * FINE), 2, 0, 0.85, 0.5, 0.14, 1);
     });
   }
 
@@ -508,7 +518,7 @@ export class Director {
   /** Fire burns at its own pace: four times as fast, the whole wall would flash. */
   private burning = 0;
 
-  /** Moves time on by `ms` and says what to paint. `width` and `height` are the stage in room pixels. */
+  /** Moves time on by `ms` and says what to paint. `width` and `height` are the stage in pixels, and so is the picture: this is where steps end. */
   tick(ms: number, speed: number, width: number, height: number): Picture {
     // The page's first frame can be stamped earlier than the moment it was asked for.
     ms = Math.max(0, Math.min(ms, 100));
@@ -526,9 +536,9 @@ export class Director {
     for (const l of due) l.run();
     this.flames(Math.floor(this.burning / 85));
 
-    const dots = [...this.flameDots], trails: number[] = [], lights: LightSpot[] = [];
+    const dots: number[] = [], trails: number[] = [], lights: LightSpot[] = [];
     const flick = Math.floor(this.burning / 110);
-    this.plan.lights.forEach((l, i) => lights.push({ ...l, power: l.power * (l.flame && !this.calm ? 1 + 0.09 * Math.sin(flick * 1.9 + i * 2) + 0.06 * Math.sin(flick * 4.7 + i) : 1), halo: l.flame ? 34 : 0 }));
+    this.plan.lights.forEach((l, i) => lights.push({ ...l, power: l.power * (l.flame && !this.calm ? 1 + 0.09 * Math.sin(flick * 1.9 + i * 2) + 0.06 * Math.sin(flick * 4.7 + i) : 1), halo: l.flame ? 44 : 0 }));
 
     for (const s of this.shots) {
       const u = Math.min(1, (this.now - s.at) / s.ms), at = (v: number): [number, number] => [s.from[0] + (s.to[0] - s.from[0]) * v, s.from[1] + (s.to[1] - s.from[1]) * v - Math.sin(v * Math.PI) * s.arc];
@@ -539,7 +549,7 @@ export class Director {
         lights.push({ x, y, z: 50, reach: 60 + 60 * (s.big ?? 1), color: s.hue, power: (0.15 + 0.6 * (s.big ?? 1)) * this.bright, halo: 20 });
       } else {
         const [px, py] = at(Math.max(0, u - 0.02)), long = Math.hypot(x - px, y - py) || 1, ux = (x - px) / long, uy = (y - py) / long;
-        for (let i = 0; i < 15; i++) dots.push(x - ux * i, y - uy * i, 1, 0, ...(i < 3 ? STEEL : i > 11 ? ([0.75, 0.7, 0.62] as Rgb) : ([0.5, 0.36, 0.2] as Rgb)), 1);
+        for (let i = 0; i < 15; i += 1 / FINE) dots.push(x - ux * i, y - uy * i, 1, 0, ...(i < 3 ? STEEL : i > 11 ? ([0.75, 0.7, 0.62] as Rgb) : ([0.5, 0.36, 0.2] as Rgb)), 1);
       }
       if (u >= 1) s.land();
     }
@@ -559,12 +569,12 @@ export class Director {
       const wanted = a.dead ? 0 : a.id === this.heeded.aimed ? 1 : a.id === this.heeded.next || a.play?.contact ? 0.75 : 0;
       a.glow += Math.sign(wanted - a.glow) * Math.min(Math.abs(wanted - a.glow), dt / 200);
       if (spot === 0) continue;
-      const side = a.figure.book.side, ground = a.ground + this.drop(a, go), x = a.x + this.offset(a, go, travel) - side / 2, y = ground - SOLE, [mid, wide] = a.figure.feet[index];
+      const side = a.figure.book.side, ground = a.ground + this.drop(a, go), x = a.x + this.offset(a, go, travel) - side / 2, y = ground - SOLE, [cx, cy] = [Math.round(x * FINE), Math.round(y * FINE)], [mid, wide] = a.figure.feet[index];
       const cold = a.dead ? Math.min(1, Math.max(0, this.now - a.diedAt - 900) / 1800) : 0;
       figures.push({
-        sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: x + spot[4], y: y + spot[5], flip: false,
-        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.25), flash: this.now < a.flashUntil ? 0.65 * this.bright : 0,
-        shadow: { x: x + mid, y: ground - 1, w: wide + 9, h: 6, much: 1 },
+        sheet: a.sheet, from: [spot[0], spot[1], spot[2], spot[3]], x: cx + spot[4], y: cy + spot[5], flip: false, black: a.black,
+        gain: a.gain * (1 - cold * 0.45) * (1 + a.glow * 0.25), flash: this.now < a.flashUntil ? 0.3 * this.bright : 0,
+        shadow: { x: cx + mid * FINE, y: (ground - 1) * FINE, w: (wide + 12) * FINE, h: 7 * FINE, much: 1 },
       });
       if (a.glow) lights.push({ x: x + mid, y: ground - 64, z: 64, reach: 46, color: WARM, power: 0.3 * a.glow });
       if (!a.dead) this.trail(a, trails);
@@ -574,7 +584,12 @@ export class Director {
       dots.push(d.x, d.y, Math.max(1, Math.round(d.size * (d.kind === 0 && u > 0.6 ? 0.5 : 1))), d.kind, mix(0), mix(1), mix(2), d.kind === 1 ? 1 : 1 - u * u);
     }
     // A shake moves every edge of the picture at once, so with blows coming that fast it stays at one pixel.
-    const quake = this.now < this.shaking.until ? Math.min(this.shaking.much, speed > 2 ? 1 : 3) : 0, jolt = () => (quake ? Math.round(rand(-quake, quake)) : 0);
-    return { corner: [Math.round((this.plan.width - width) / 2) + jolt(), this.plan.height - height + (quake > 1 ? jolt() : 0)], air: [0.36, 0.5, 0.62], dim: Math.round(this.dim * 12) / 12, lights, figures, dots, trails };
+    const quake = this.now < this.shaking.until ? Math.min(this.shaking.much, speed > 2 ? 1 : 3) * (speed > 2 ? 1 : FINE) : 0, jolt = () => (quake ? Math.round(rand(-quake, quake)) : 0);
+    for (let i = 0; i < dots.length; i += 8) [dots[i], dots[i + 1], dots[i + 2]] = [dots[i] * FINE, dots[i + 1] * FINE, grain(dots[i + 2])];
+    for (let i = 0; i < trails.length; i += 6) [trails[i], trails[i + 1]] = [trails[i] * FINE, trails[i + 1] * FINE];
+    return {
+      corner: [Math.round((this.plan.width * FINE - width) / 2) + jolt(), Math.round(this.plan.height * FINE) - height + (quake > 1 ? jolt() : 0)], air: AIR, dim: this.dim,
+      lights: lights.map((l) => ({ ...l, x: l.x * FINE, y: l.y * FINE, z: l.z * FINE, reach: l.reach * FINE, halo: (l.halo ?? 0) * FINE })), figures, dots, behind: this.burnt, trails,
+    };
   }
 }
