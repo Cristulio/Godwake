@@ -9,18 +9,26 @@
     "begin": "Begin"
   },
   "title": {
-    "tagline": "Die in the dungeon, wake up in Wakeford.",
+    "tagline": "You die, the Wheel turns, and you wake up in a new body.",
     "continue": "Continue",
     "newGamePlus": "New Game+",
     "newGame": "New Game",
     "saveSummary": "{name}, level {level}",
-    "srdAttribution": "Includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, available under CC-BY-4.0",
     "confirmNewTitle": "Start over?",
     "confirmNewBody": "This erases your current game: every life, relic and Grove upgrade.",
     "confirmNewSoulFallback": "An old save",
     "begin": "Erase and start",
     "saveBetween": "Between one body and the next",
     "exit": "Exit game"
+  },
+  "credits": {
+    "title": "Credits",
+    "rules": "Rules",
+    "rulesText": "This work includes material taken from the System Reference Document 5.1 (\"SRD 5.1\") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "figures": "Figures",
+    "figuresText": "The figures use weapons and movements from Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others. They were changed for this game and are shared under CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). The wolf is by Quaternius, CC0.",
+    "letters": "Letters",
+    "lettersText": "Alegreya and Alegreya Sans, by Juan Pablo del Peral (Huerta Tipográfica). SIL Open Font License 1.1."
   },
   "common": {
     "cancel": "Cancel",

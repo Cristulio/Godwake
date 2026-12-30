@@ -1910,14 +1910,17 @@ button.card:disabled { opacity: 0.55; }
 @keyframes title-sun { 50% { opacity: 0.6; } }
 .title-menu { position: absolute; z-index: 3; left: clamp(20px, calc(6 * var(--vw)), 120px); top: 50%; transform: translateY(-54%); display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .title-logo { width: clamp(300px, calc(40 * var(--vw)), 660px); height: auto; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 30px rgba(255, 130, 40, 0.35)); }
-.title-tagline { font-family: var(--font-narrative); font-size: 25px; color: #ffe9c4; text-shadow: 0 2px 0 #000, 0 0 16px #000; }
+.title-tagline { max-width: 15em; font-family: var(--font-narrative); font-size: 25px; line-height: 1.25; text-wrap: balance; color: #ffe9c4; text-shadow: 0 2px 0 #000, 0 0 16px #000; }
 .title-menu nav { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 330px; max-width: 100%; margin-top: 20px; }
 .title-menu nav .btn-chunky { font-size: 25px; padding: 11px 20px 13px; }
 .title-save { margin: -6px 0 8px; font-size: 18px; color: #ffe2a8; text-shadow: 0 2px 0 #000; }
-.title-version { position: absolute; z-index: 3; right: 14px; bottom: 12px; font-size: 14px; color: #d6c3a4; opacity: 0.75; text-shadow: 0 1px 0 #000; }
-@media (max-width: 1023px) { .title-version { bottom: 58px; } }
+.title-foot { position: absolute; z-index: 3; right: 16px; bottom: 12px; display: flex; align-items: baseline; gap: 16px; font-size: 16px; color: #d6c3a4; text-shadow: 0 1px 0 #000; }
+.title-foot button { padding: 4px 2px; color: inherit; border-bottom: 1px solid #8f7a60; }
+.title-foot button:is(:hover, :focus-visible) { color: #ffe2a8; border-color: currentColor; outline: none; }
+.credits { display: grid; gap: 18px; }
+.credits dt { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.2; color: #ffd890; }
+.credits dd { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; user-select: text; }
 .set-version { margin-top: 10px; font-size: 15px; color: var(--color-text-dim); }
-.title-credit { position: absolute; z-index: 3; left: 0; right: 0; bottom: 12px; padding: 0 20px; font-size: 14px; text-align: center; color: #d6c3a4; opacity: 0.75; text-shadow: 0 1px 0 #000; }
 
 /* --- Story and voices --- */
 .story-tall { height: auto; min-height: calc(100 * var(--vh)); display: grid; align-items: end; }

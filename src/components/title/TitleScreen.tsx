@@ -10,6 +10,7 @@ import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { IN_WINDOW, quitGame } from '../../desktop';
 import { openTrial } from '../../trial';
+import { Credits } from './Credits';
 import { saveLine } from './saveLine';
 
 export function TitleScreen() {
@@ -19,6 +20,7 @@ export function TitleScreen() {
   const goToAscensionSelect = useGameStore((s) => s.goToAscensionSelect);
   const gameCompleted = useGameStore((s) => s.gameCompleted);
   const [confirming, setConfirming] = useState(false);
+  const [credits, setCredits] = useState(false);
   const canContinue = hasAutosave();
   const save = canContinue ? getSlotMetadata(0) : null;
   const line = save ? saveLine(save, t) : t('ui.title.confirmNewSoulFallback');
@@ -78,12 +80,11 @@ export function TitleScreen() {
           )}
         </nav>
       </div>
-      {/* CC-BY-4.0 requires this credit for SRD 5.1 mechanics on every distributed build. */}
-      <p className="title-credit">
-        {t('ui.title.srdAttribution')}
-        {IN_WINDOW && <><br />{t('fight.trial.credit')}</>}
-      </p>
-      <p className="title-version">{import.meta.env.VITE_APP_VERSION}</p>
+      <div className="title-foot">
+        <button type="button" onClick={() => setCredits(true)}>{t('ui.credits.title')}</button>
+        <p className="title-version">{import.meta.env.VITE_APP_VERSION}</p>
+      </div>
+      {credits && <Credits onClose={() => setCredits(false)} />}
 
       {confirming && (
         <Modal

@@ -18,6 +18,7 @@ export function FightScreen(props: FightProps) {
   const { t, tc, twist, shown, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, prompt, overlayActive, setOverlayActive, lastAttack, rolls, settle, isResolved, won, handleContinue, setConfirmAbandon } = fight;
   const [low, setLow] = useState(false);
   const turn = shown.state.combatants.find((c) => c.id === shown.state.turnOrder[shown.state.currentTurnIndex]);
+  const over = shown.state.status !== 'active';
   const foe = turn?.kind === 'monster' && !isResolved ? turn.instance.displayName : null;
 
   return (
@@ -29,7 +30,7 @@ export function FightScreen(props: FightProps) {
           <p>{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
           {twist && <Tip className="combat-twist" content={tc('twists', twist.id, 'flavorText', twist.flavorText)}><Icon name="death" />{tc('twists', twist.id, 'telegraph', twist.telegraph)}</Tip>}
         </div>
-        <p className={`fight-turn ${foe ? 'fight-turn-foe' : ''}`} aria-live="polite">{foe ? t('fight.turnTheirs', { name: foe }) : (prompt ?? t('fight.turnMine'))}</p>
+        <p className={`fight-turn ${foe ? 'fight-turn-foe' : ''}`} hidden={over} aria-live="polite">{foe ? t('fight.turnTheirs', { name: foe }) : (prompt ?? t('fight.turnMine'))}</p>
         <div className="fight-menu">
           <button type="button" className={`stage-btn ${autoBattle ? 'stage-btn-on' : ''}`} aria-pressed={autoBattle} onClick={() => setAutoBattle(!autoBattle)}>{t('combat.screen.auto')}</button>
           {speedCeiling > 1 && <button type="button" className="stage-btn" onClick={() => setSpeed(speed >= speedCeiling ? 1 : ((speed * 2) as 1 | 2 | 4))}>{speed}×</button>}
@@ -37,7 +38,7 @@ export function FightScreen(props: FightProps) {
           {onAbandon && <button type="button" className="stage-btn" onClick={() => setConfirmAbandon(true)}>{t('combat.screen.abandon')}</button>}
         </div>
       </header>
-      <FightLog state={shown.state} caption={caption} />
+      <FightLog state={shown.state} caption={caption} low={low} />
       {overlayActive && lastAttack && <DiceRollOverlay key={lastAttack.id} rolls={rolls} speed={speed} onSettle={settle} onDismiss={() => setOverlayActive(false)} />}
       {isResolved && !overlayActive && (
         <div className="combat-verdict animate-pop-in">

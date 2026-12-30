@@ -117,6 +117,7 @@ def bring(spec):
             if faces: bmesh.ops.delete(b, geom=faces, context=5)
             b.to_mesh(o.data); b.free()
         if spec.get('without'): strip(o, *spec['without'])
+        if 'grown' in spec: o.data = old_staff(spec['grown']); o.modifiers.clear()
         for m in o.modifiers:
             if m.type == 'ARMATURE': m.object = arm
         if spec.get('bone'):
@@ -265,6 +266,7 @@ def seen(p):
 
 
 exec(open(HERE + '/cape.py').read())
+exec(open(HERE + '/staff.py').read())
 exec(open(HERE + '/beast.py').read())
 camera(FIG['yaw'], DATA['pitch']); slots = outputs()
 if 'keys' in FIG['moves'][FIG['rest']] or 'stand' in FIG['moves'][FIG['rest']]: pose(FIG['rest'], 0)
@@ -322,5 +324,5 @@ for move in MOVES:
             for i, name in enumerate(('color', 'way', 'far')): slots.file_slots[i].path = '%s/%s_%s_%02d_%s_' % (args[0], p, move, k, name)
             S.frame_current = 0
             bpy.ops.render.render()
-json.dump(info, open('%s/%s/%s.json' % (OUT, args[0], 'marks' if ONLY_MARKS else 'moves'), 'w'))
+json.dump(info, open('%s/%s/%s%s.json' % (OUT, args[0], 'marks' if ONLY_MARKS else 'moves', os.environ.get('PART', '')), 'w'))
 print('FIGURE DONE', args[0], PIECES, MOVES)

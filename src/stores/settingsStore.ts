@@ -48,6 +48,8 @@ interface SettingsState {
   locale: Locale;
   /** The spells each class keeps at hand in a fight. A class that never chose has none here, and gets the first ones it knows. */
   quickSpells: Partial<Record<string, string[]>>;
+  /** How tall the fight's log is, as a share of the window. Null: as tall as the game thinks best. */
+  logHeight: number | null;
   /** True once the player has cleared the first-run welcome (language + alpha notice). */
   firstRunSeen: boolean;
 
@@ -58,6 +60,7 @@ interface SettingsState {
   setFullScreen: (on: boolean) => void;
   setLocale: (l: Locale) => void;
   setQuickSpells: (classId: string, spells: string[]) => void;
+  setLogHeight: (share: number | null) => void;
   markFirstRunSeen: () => void;
 }
 
@@ -75,6 +78,7 @@ export const useSettingsStore = create<SettingsState>()(
       fullScreen: true,
       locale: detectInitialLocale(),
       quickSpells: {},
+      logHeight: null,
       firstRunSeen: false,
       setSpeed: (s) => set({ speedMultiplier: s }),
       setAutoEndTurnDelay: (ms) =>
@@ -84,6 +88,7 @@ export const useSettingsStore = create<SettingsState>()(
       setFullScreen: (on) => set({ fullScreen: on }),
       setLocale: (l) => set({ locale: l }),
       setQuickSpells: (classId, spells) => set((s) => ({ quickSpells: { ...s.quickSpells, [classId]: spells } })),
+      setLogHeight: (logHeight) => set({ logHeight }),
       markFirstRunSeen: () => set({ firstRunSeen: true }),
     }),
     {

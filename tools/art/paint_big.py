@@ -15,6 +15,11 @@ WHAT = {
  "headsman": ("An executioner's sword: a huge two handed sword with a wide heavy blade, a flat square tip, old notches and dried blood, long black leather grip and an iron skull pommel, shown diagonally. " + ALONE + " " + REAL, 832, 832),
  "tollgate": ("A tall gray steel kite shield with a thick pale steel rim and rivets, a pale emblem of a gate with crossed bars in the middle, and five long sharp steel spikes sticking out of its left edge, standing upright, seen from the front. " + ALONE + " " + REAL, 832, 832),
  "widows-plate": ("A sinister black iron breastplate armor alone, without a body, with thin silver spider web engraving, a small red hourglass gem in the middle of the chest and sharp black pauldrons. " + ALONE + " " + REAL, 832, 832),
+ # What opens the chest.
+ "opener-sword": ("A knight's longsword with a straight steel blade, a brass crossguard and a brown leather grip, standing exactly vertical with the point straight up, seen flat from the front. " + ALONE + " " + REAL, 640, 1152),
+ "opener-arrow": ("One wooden arrow with a big steel broadhead point on the right end and gray feathers on the left end, lying exactly horizontal, seen from the side. " + ALONE + " " + REAL, 1152, 576),
+ "opener-pick": ("One long thin steel lockpick, a slim metal rod with a small hooked tip on the left end and a leather wrapped handle on the right end, lying exactly horizontal, seen from the side. " + ALONE + " " + REAL, 1152, 576),
+ "gold": ("A small heap of old worn gold coins with a few silver ones, seen from the front and slightly above. " + ALONE + " " + REAL, 832, 832),
 }
 who, seeds = sys.argv[1].split(","), [int(s) for s in sys.argv[2:]]
 pipe = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=torch.bfloat16); pipe.enable_model_cpu_offload()

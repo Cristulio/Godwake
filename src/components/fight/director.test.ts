@@ -179,6 +179,30 @@ describe('the director', () => {
     expect(after.lights.length).toBe(dark.lights.length);
   });
 
+  describe('the end of the fight', () => {
+    const end = (act: (d: Director) => void) => {
+      const { director, run } = stage(), seen: string[] = [];
+      act(director);
+      director.whenStill(() => seen.push('end'));
+      let ms = 0;
+      while (!seen.length && ms < 9000) { run(16); ms += 16; }
+      return ms;
+    };
+
+    it('comes at once when nothing is moving', () => expect(end(() => {})).toBeLessThan(100));
+
+    it('waits for the fire to arrive and for everybody to fall', () => {
+      const ms = end((d) => { const at = d.cast('burning-hands', 'hero', 'foe', 'fire')!; d.wait(at, () => d.land({ targetId: 'foe', hit: true, dead: true, damage: 20 })); });
+      expect(ms).toBeGreaterThan(630 + 1100);
+      expect(ms).toBeLessThan(630 + 1700);
+    });
+
+    it('waits for the last of several blows', () => {
+      const ms = end((d) => { d.land({ targetId: 'foe', hit: true, damage: 4 }); d.wait(420, () => d.land({ targetId: 'foe', hit: true, dead: true, damage: 4 })); });
+      expect(ms).toBeGreaterThan(420 + 1100);
+    });
+  });
+
   it('never runs backwards, whatever the clock of the page says', () => {
     const { director } = stage();
     director.tick(90, 1, 500, 200);

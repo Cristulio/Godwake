@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getClass } from '../../content/classes';
+import { NAMED_GEAR } from '../../content/items/named';
 import { getMonster } from '../../content/monsters';
 import { useCombatAudio } from '../../hooks/useCombatAudio';
 import { useT } from '../../i18n/useT';
@@ -22,6 +23,8 @@ import { heroOutfit } from './wardrobe';
 import './fight.css';
 
 const GOLD = 60;
+/** The items made so far are all for the fighter. */
+const NOTHING: typeof NAMED_GEAR[number][] = [];
 
 type Step = { at: 'who' } | { at: 'fight'; n: TrialFight } | { at: 'take' } | { at: 'gear'; fresh: string } | { at: 'end'; won: boolean };
 
@@ -31,6 +34,7 @@ export function Trial() {
   const [step, setStep] = useState<Step>({ at: 'who' });
   /** Only the fight against many, to see how it looks. */
   const [many, setMany] = useState(false);
+  const [lit, setLit] = useState<string | null>(null);
   const character = useGameStore((s) => s.character), combat = useGameStore((s) => s.combat);
   const locale = useSettingsStore((s) => s.locale);
   useCombatAudio();
@@ -66,11 +70,10 @@ export function Trial() {
         onCombatResolved={(outcome) => {
           if (outcome === 'defeat') return stop({ at: 'end', won: false });
           if (step.n > 0) return stop({ at: 'end', won: true });
-          if (character.classId === 'fighter') return stop({ at: 'take' });
-          begin(character, 1);
+          stop({ at: 'take' });
         }} />
     );
-  } else if (step.at === 'take' && character) page = <Loot character={character} gold={GOLD} onTake={(c, fresh) => { useGameStore.getState().setCharacter(c); setStep({ at: 'gear', fresh }); }} onLeave={() => begin(character, 1)} />;
+  } else if (step.at === 'take' && character) page = <Loot character={character} items={character.classId === 'fighter' ? NAMED_GEAR : NOTHING} gold={GOLD} note={t('fight.trial.onlyGold')} onTake={(c, fresh) => { useGameStore.getState().setCharacter(c); setStep({ at: 'gear', fresh }); }} onLeave={() => begin(character, 1)} />;
   else if (step.at === 'gear' && character) page = <Gear character={character} fresh={step.fresh} onChange={(c) => useGameStore.getState().setCharacter(c)} onNext={() => begin(character, 1)} />;
   else if (step.at === 'end') {
     page = (
@@ -93,9 +96,9 @@ export function Trial() {
         </header>
         <div className="take-cards">
           {heroes.map(({ id, body }, i) => (
-            <button key={id} type="button" className="take-card" onClick={() => choose(i)}>
+            <button key={id} type="button" className="take-card" onClick={() => choose(i)} onPointerEnter={() => setLit(id)} onPointerLeave={() => setLit(null)} onFocus={() => setLit(id)} onBlur={() => setLit(null)}>
               <kbd>{i + 1}</kbd>
-              <FigureView outfit={heroOutfit(body)!} width={124} height={pageSize().height < 780 ? 92 : 124} />
+              <FigureView outfit={heroOutfit(body)!} width={124} height={Math.min(134, Math.floor((pageSize().height - 372) / 3))} lit={lit === id} />
               <span className="take-words">
                 <b>{tc('classes', id, 'name', getClass(id).name)}</b>
                 <span>{t(`fight.trial.${id}`)}</span>
@@ -107,7 +110,6 @@ export function Trial() {
           <Button size="lg" aria-pressed={many} variant={many ? 'primary' : 'secondary'} onClick={() => setMany(!many)}>{t('fight.trial.many')}</Button>
           <Button size="lg" onClick={leaveTrial}>{t('fight.trial.leave')}</Button>
         </div>
-        <p className="take-credit">{t('fight.trial.credit')}</p>
       </div>
     );
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 import { useGameStore } from '../../stores/gameStore';
@@ -16,6 +16,7 @@ import { getItem } from '../../content/items';
 import { getTwist } from '../../engine/delve/twists';
 import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
 import { playMusic, stopMusic, playSfx, pickCombatMusic, withHeldSfx, type MusicId } from '../../engine/audio';
+import { flightOf } from '../fight/director';
 import { useBlockingModalOpen } from '../ui/useInputBlock';
 import { combatIntroEligible, type CoachStep } from './CombatCoach';
 import { useMetaStore } from '../../stores/metaStore';
@@ -44,6 +45,8 @@ const ENEMY_LEAD_MS = 250;
 const ENEMY_READ_MS = 1150;
 const CROWD_PACE = 1.3;
 const HURRY = 3;
+/** The last blow and the fall after it never take longer than this. */
+const LONGEST_END = 5000;
 
 /** Notes and enemies share one panel; this tells an enemy's id from a note's. */
 const FOE = 'foe:';
@@ -188,7 +191,16 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landedId]);
 
-  const shownStatus = shown.state.status;
+  // On the new stage a fight ends when the last body is on the floor. If the stage never says so, it ends anyway.
+  const [fallen, setFallen] = useState(false);
+  const curtain = useCallback(() => setFallen(true), []);
+  const decided = shown.state.status !== 'active';
+  useEffect(() => {
+    if (!wide || !decided) return;
+    const timer = setTimeout(curtain, LONGEST_END);
+    return () => clearTimeout(timer);
+  }, [wide, decided, curtain]);
+  const shownStatus = wide && !fallen ? 'active' : shown.state.status;
   // Combat music: the theme is picked from the lead foe's id so different
   // creatures feel different, never repeating the previous fight's track, and
   // is locked in for the rest of the fight. Boss rooms draw from the boss pool
@@ -255,6 +267,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   function struck<T extends { state: CombatState }>(before: CombatState, act: () => T): T {
     return withHeldSfx(act, (r) =>
       r.state.lastAttack?.id !== before.lastAttack?.id ? DIE_SETTLE_MS / speed : 0,
+      (r) => (wide && r.state.spellEffectEvent?.id !== before.spellEffectEvent?.id ? flightOf(r.state.spellEffectEvent?.kind) / speed : 0),
     );
   }
 
@@ -826,6 +839,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     handleToggleShieldAutoFire,
     handleContinue,
     isResolved,
+    curtain,
     won,
     lastAttack,
     rolls,

@@ -12,9 +12,10 @@ let impactAt = 0;
 
 /**
  * Resolve an attack while keeping its impact sounds back for `delayFor(result)`
- * milliseconds, so nothing is heard before the player sees the die stop.
+ * milliseconds, so nothing is heard before the player sees the die stop. What a spell
+ * does also waits `flightFor(result)`, until it arrives. The spell itself doesn't.
  */
-export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number): T {
+export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number, flightFor: (result: T) => number = () => 0): T {
   const queue: SfxId[] = [];
   heldQueue = queue;
   let result: T;
@@ -25,7 +26,9 @@ export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number): T
   }
   const delay = delayFor(result);
   impactAt = delay > 0 ? Date.now() + delay : 0;
-  queue.forEach(playImpactSfx);
+  const flight = flightFor(result);
+  if (flight > 0) setTimeout(() => queue.forEach(playSfx), delay + flight);
+  else queue.forEach(playImpactSfx);
   return result;
 }
 

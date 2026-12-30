@@ -6,7 +6,7 @@
   "chest-open": -3,
   "headsman": 3,
   "tollgate": 5,
-  "widows-plate": 2
+  "widows-plate": 2, "opener-sword": 1, "opener-arrow": 2, "opener-pick": 2, "gold": 2
  },
  "icons": {
   "medium": 2,

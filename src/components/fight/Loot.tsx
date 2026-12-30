@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import chestUrl from '../../assets/loot/chest.webp';
 import openUrl from '../../assets/loot/chest-open.webp';
-import { NAMED_GEAR } from '../../content/items/named';
+import lockAt from '../../assets/loot/lock.json';
+import type { NAMED_GEAR } from '../../content/items/named';
 import { computeAC } from '../../engine/character/derived';
 import { playSfx } from '../../engine/audio';
 import type { Character } from '../../types/character';
@@ -9,42 +10,74 @@ import { useT } from '../../i18n/useT';
 import { press } from '../combat/ActionBar';
 import { Button } from '../ui/Button';
 import { lootPicture } from './lootPicture';
+import { openerOf } from './openers';
 import { blowOf, wear } from './outlook';
 
-/** When each thing leaves the chest and how long it takes to show itself, in ms. */
-const FIRST = 420, EACH = 620, SHOW = 900;
-const TAKEN = 850;
+/** When each thing leaves the chest and how long it takes to show itself, in ms. Long enough to wonder, short enough for the hundredth chest. */
+const FIRST = 40, EACH = 90, SHOW = 420;
+const TAKEN = 420;
+const SPARKS = 9;
 
-/** A chest nobody has looked into. What is inside comes out one by one, dark first, and only one can be kept. */
-export function Loot({ character, gold, onTake, onLeave }: { character: Character; gold: number; onTake: (c: Character, id: string) => void; onLeave: () => void }) {
+/**
+ * A chest nobody has looked into. Each hero has a way with locks. What is inside comes out dark first, and only one thing can be kept.
+ * A click or any key ends whatever is moving.
+ */
+export function Loot({ character, items, gold, note, onTake, onLeave }: { character: Character; items: readonly (typeof NAMED_GEAR)[number][]; gold: number; note?: string; onTake: (c: Character, id: string) => void; onLeave: () => void }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false), [out, setOut] = useState(false), [taken, setTaken] = useState<string | null>(null);
+  const [step, setStep] = useState<'shut' | 'opening' | 'rising' | 'out'>('shut'), [hurried, setHurried] = useState(false), [taken, setTaken] = useState<string | null>(null);
+  const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const opener = openerOf(character.classId), open = step === 'rising' || step === 'out', out = step === 'out';
   const now = useMemo(() => ({ blow: blowOf(character), ac: computeAC(character) }), [character]);
-  const things = useMemo(() => NAMED_GEAR.map((item) => {
+  const things = useMemo(() => items.map((item) => {
     const worn = wear(character, item.id);
     return { item, worn, blow: blowOf(worn), ac: computeAC(worn) };
-  }), [character]);
+  }), [character, items]);
 
   useEffect(() => {
-    if (!open) return;
-    const timers = [setTimeout(() => setOut(true), FIRST + EACH * (things.length - 1) + SHOW), ...things.map((_, i) => setTimeout(() => playSfx('shrine_chime'), FIRST + EACH * i + SHOW * 0.5))];
-    return () => timers.forEach(clearTimeout);
-  }, [open, things]);
+    if (step === 'opening') {
+      const timers = [setTimeout(() => setStep('rising'), opener.open), ...opener.sounds.map(([at, sfx]) => setTimeout(() => playSfx(sfx), at))];
+      return () => timers.forEach(clearTimeout);
+    }
+    if (step === 'rising') {
+      playSfx(items.length ? 'shrine_chime' : 'coin');
+      const timer = setTimeout(() => setStep('out'), FIRST + EACH * Math.max(0, items.length - 1) + SHOW);
+      return () => clearTimeout(timer);
+    }
+  }, [step, opener, items]);
+  const mine = things.find(({ item }) => item.id === taken);
+  const given = useRef(false);
+  const finish = () => {
+    if (!mine || given.current) return;
+    given.current = true;
+    onTake(mine.worn, mine.item.id);
+  };
   useEffect(() => {
-    const one = things.find(({ item }) => item.id === taken);
-    if (!one) return;
+    if (!taken) return;
     playSfx('loot');
-    const timer = setTimeout(() => onTake(one.worn, one.item.id), TAKEN);
+    const timer = setTimeout(finish, TAKEN);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taken]);
-  const lift = () => { playSfx('buff_surge'); setOpen(true); };
+  const start = () => step === 'shut' && setStep(calm ? 'rising' : 'opening');
+  /** True when something was moving and now it isn't. */
+  const hurry = () => {
+    if (taken) finish();
+    else if (step === 'opening' || step === 'rising') {
+      if (step === 'opening') playSfx(items.length ? 'shrine_chime' : 'coin');
+      setHurried(true);
+      setStep('out');
+    } else return false;
+    return true;
+  };
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (document.querySelector('.modal') || e.repeat) return;
-      if (!open) { if (e.key === 'Enter' || e.key === ' ' || e.key === '1') { e.preventDefault(); lift(); } return; }
-      const one = out && !taken && things[Number(e.key) - 1];
+      if (document.querySelector('.modal') || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      const go = e.key === 'Enter' || e.key === ' ' || e.key === '1';
+      if (step === 'shut') { if (go) { e.preventDefault(); start(); } return; }
+      if (hurry()) return e.preventDefault();
+      const one = things[Number(e.key) - 1];
       if (one) press(() => setTaken(one.item.id));
+      else if (!things.length && go) { e.preventDefault(); onLeave(); }
     };
     window.addEventListener('keydown', down);
     return () => window.removeEventListener('keydown', down);
@@ -52,16 +85,28 @@ export function Loot({ character, gold, onTake, onLeave }: { character: Characte
   const range = ([a, b]: [number, number]) => t('combat.aim.range', { a, b });
 
   return (
-    <div className={`take loot ${open ? 'loot-open' : ''} ${out ? 'loot-out' : ''} ${taken ? 'loot-taken' : ''}`}>
-      <h1>{t(open ? 'fight.gear.title' : 'fight.gear.chest')}</h1>
-      <button type="button" className="loot-chest" disabled={open} onClick={lift} aria-label={t('fight.gear.open')}>
+    <div className={`take loot loot-${step} ${open ? 'loot-open' : ''} ${hurried ? 'loot-now' : ''} ${taken ? 'loot-taken' : ''}`} style={{ '--hit': `${opener.hit}ms`, '--open': `${opener.open}ms` } as CSSProperties} onClick={hurry}>
+      <h1>{t(!open ? 'fight.gear.chest' : things.length ? 'fight.gear.title' : 'fight.gear.goldFound', { n: gold })}</h1>
+      <button type="button" className="loot-chest" aria-disabled={step !== 'shut'} onClick={start} aria-label={t('fight.gear.open')}>
         <img src={open ? openUrl : chestUrl} alt="" draggable={false} />
+        {!open && (
+          <span className="loot-lock" style={{ left: `${lockAt.left}%`, top: `${lockAt.top}%`, width: `${lockAt.width}%` }}>
+            <img src={lootPicture('lock')} alt="" draggable={false} />
+            {step === 'opening' && (
+              <span className={`loot-tool loot-tool-${opener.how}`}>
+                {opener.how === 'spell' ? <i /> : <img src={lootPicture(`opener-${opener.how}`)} alt="" draggable={false} />}
+                <b />
+                {Array.from({ length: SPARKS }, (_, i) => <em key={i} style={{ '--way': `${i * (360 / SPARKS) + (i % 2) * 14}deg`, '--far': `${70 + ((i * 37) % 60)}px` } as CSSProperties} />)}
+              </span>
+            )}
+          </span>
+        )}
       </button>
-      {!open && <Button variant="primary" size="lg" onClick={lift}>{t('fight.gear.open')}</Button>}
-      {open && (
+      {step === 'shut' && <Button variant="primary" size="lg" onClick={start}>{t('fight.gear.open')}</Button>}
+      {open && things.length > 0 && (
         <div className="loot-things">
           {things.map(({ item, blow, ac }, i) => (
-            <button key={item.id} type="button" className={`loot-thing ${taken === item.id ? 'loot-mine' : ''}`} style={{ '--after': `${FIRST + EACH * i}ms` } as CSSProperties} disabled={!out || !!taken} onClick={() => press(() => setTaken(item.id))}>
+            <button key={item.id} type="button" className={`loot-thing ${taken === item.id ? 'loot-mine' : ''}`} style={{ '--after': `${FIRST + EACH * i}ms` } as CSSProperties} aria-disabled={!out || !!taken} onClick={() => out && !taken && press(() => setTaken(item.id))}>
               <span className="loot-picture"><img src={lootPicture(item.id)} alt="" draggable={false} /></span>
               <span className="loot-words">
                 <b><kbd>{i + 1}</kbd>{t(`fight.gear.${item.id}.name`)}</b>
@@ -75,7 +120,14 @@ export function Loot({ character, gold, onTake, onLeave }: { character: Characte
           ))}
         </div>
       )}
-      {open && <Button size="lg" className="loot-leave" disabled={!out || !!taken} onClick={onLeave}>{t('fight.gear.leave', { n: gold })}</Button>}
+      {open && !things.length && (
+        <div className="loot-thing loot-gold" style={{ '--after': `${FIRST}ms` } as CSSProperties}>
+          <span className="loot-picture"><img src={lootPicture('gold')} alt="" draggable={false} /></span>
+          {note && <span className="loot-words">{note}</span>}
+          <Button variant="primary" size="lg" onClick={() => out && onLeave()}>{t('fight.gear.next')}</Button>
+        </div>
+      )}
+      {open && things.length > 0 && <Button size="lg" className="loot-leave" disabled={!out || !!taken} onClick={onLeave}>{t('fight.gear.leave', { n: gold })}</Button>}
     </div>
   );
 }

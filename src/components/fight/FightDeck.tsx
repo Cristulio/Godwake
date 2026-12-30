@@ -44,7 +44,7 @@ interface Card extends Move {
 /** The hero's side of the fight: what they have and can do on the left, and what is always there in the right corner. */
 export function FightDeck({ fight }: { fight: Fight }) {
   const { t, tc } = useT();
-  const { character, state, shown, rolling, isResolved, aim, aimedAt, obviousTarget, pickingSpell, setPickingSpell, selectingTarget, handleTargetPicked, blockingModalOpen } = fight;
+  const { character, state, shown, rolling, aim, aimedAt, obviousTarget, pickingSpell, setPickingSpell, selectingTarget, handleTargetPicked, blockingModalOpen } = fight;
   const { attack, guard, moves, favour, end } = useMoves({
     character, state,
     onAttack: fight.handleAttackClick, onGuard: fight.handleGuard, onSecondWind: fight.handleSecondWind, onActionSurge: fight.handleActionSurge,
@@ -118,7 +118,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
     if (same) same.count++;
     else potions.set(itemId, { index, count: 1 });
   });
-  const mine = state.turnOrder[state.currentTurnIndex] === 'player' && state.status === 'active';
+  const over = state.status !== 'active', mine = state.turnOrder[state.currentTurnIndex] === 'player' && !over;
   const belt = [...potions].map(([id, { index, count }]) => {
     const item = getItem(id);
     const quick = item.kind === 'consumable' && item.actionCost === 'bonus';
@@ -126,7 +126,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
   });
 
   // One key per place. While a target is being chosen, the numbers belong to the enemies.
-  const live = { list, book, belt, end, pickingSpell, targets: selectingTarget ? foes.map((c) => c.id) : null, off: rolling || isResolved || blockingModalOpen, handleTargetPicked };
+  const live = { list, book, belt, end, pickingSpell, targets: selectingTarget ? foes.map((c) => c.id) : null, off: rolling || over || blockingModalOpen, handleTargetPicked };
   const now = useRef(live);
   useEffect(() => { now.current = live; });
   useEffect(() => {
@@ -155,7 +155,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
     const target = obviousTarget();
     if (target) aim(target, byKey);
   };
-  const off = rolling || isResolved;
+  const off = rolling || over;
 
   /** A square button like the ones in the corner of the window, its name, what it does and what it takes. */
   const key = (m: Card, by: string | undefined) => (

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { wholePixel } from '../ui/pixels';
-import { Director } from './director';
+import { Director, SOLE } from './director';
 import { loadFigure } from './figures';
 import { FINE, FRONT } from './places';
 import { Painter } from './painter';
@@ -9,10 +9,12 @@ import { lightOf, type Outfit } from './wardrobe';
 
 const ROOM = 'ch1-combat';
 
-/** Someone standing in a corner of the cells, breathing, dressed as asked. The size is in small pixels of the interface. */
-export function FigureView({ outfit, width, height }: { outfit: Outfit; width: number; height: number }) {
+/** Someone standing in a corner of the cells, breathing, dressed as asked. `lit`: the light falls on them. The size is in small pixels of the interface. */
+export function FigureView({ outfit, width, height, lit = false }: { outfit: Outfit; width: number; height: number; lit?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const key = JSON.stringify(outfit);
+  const stage = useRef<Director>(null);
+  useEffect(() => stage.current?.heed(lit ? 'who' : null, null), [lit]);
   useEffect(() => {
     let raf = 0, gone = false, last = 0;
     const canvas = document.createElement('canvas');
@@ -22,11 +24,16 @@ export function FigureView({ outfit, width, height }: { outfit: Outfit; width: n
     const painter = new Painter(canvas);
     painter.resize(w, h);
     const plan = roomPlan(ROOM)!;
-    const director = new Director(plan), under = Math.max(10, Math.round((h - 96 * FINE) / 2));
+    const director = new Director(plan);
+    let under = 0;
+    stage.current = director;
     const worn = JSON.parse(key) as Outfit;
     void Promise.all([loadRoom(ROOM), loadFigure(worn)]).then(([art, figure]) => {
       if (gone) return;
       painter.setRoom(art);
+      // In the middle, unless what they hold up would leave the picture.
+      const tall = SOLE * FINE - Math.min(...figure.book.moves.idle.frames.map((_, k) => (figure.spots[figure.book.moves.idle.at + k] || [0, 0, 0, 0, 0, SOLE * FINE])[5]));
+      under = Math.max(6, Math.min(Math.round((h - 96 * FINE) / 2), Math.round(h - tall - 5)));
       director.add({ id: 'who', figure, sheet: painter.sheet(figure.color, figure.way), weapon: '', x: plan.width / 2, ground: FRONT, side: 1, wide: 60, ...lightOf(worn), bones: false });
       const loop = (now: number) => {
         const picture = director.tick(last ? now - last : 0, 1, w, h);

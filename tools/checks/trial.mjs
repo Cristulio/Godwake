@@ -61,6 +61,7 @@ async function watch() {
       if (before && !a.dead && Math.max(body.gain / before.gain, before.gain / body.gain) > 1.08 + 0.4 * Math.min(1, (ms * speed) / 200)) note(`the light on ${who} popped`);
       bodies.set(id, { x, gain: body.gain });
     }
+    if (document.querySelector('.combat-verdict') && [...this.actors.values()].some((a) => a.dead && this.now - a.diedAt < 1000)) note('the fight ended before the last one fell');
     if (picture.dim < was.dim) note('the room went dark');
     past.set(this, { bodies, dim: picture.dim });
     return picture;
@@ -178,7 +179,7 @@ await check('the trial', async ({ url }) => {
         if (at === 'verdict') await page.evaluate(async () => { const { useSettingsStore } = await import('/src/stores/settingsStore.ts'); useSettingsStore.getState().setAutoBattle(false); useSettingsStore.getState().setSpeed(1); });
         if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
         if (at === 'chest') await page.keyboard.press('Enter');
-        if (at === 'take') await page.keyboard.press(take);
+        if (at === 'take') await page.keyboard.press(take ?? 'Enter');
         if (at === 'gear') await page.keyboard.press('Enter');
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
     }
