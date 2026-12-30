@@ -69,7 +69,7 @@ async function player(seconds) {
   window.addEventListener('unhandledrejection', (e) => problems.push(String(e.reason)));
   window.setTimeout = (f, d = 0, ...a) => later(f, d / 6, ...a);
   window.setInterval = (f, d = 0, ...a) => every(f, Math.max(4, d / 6), ...a);
-  for (let i = 0; i < 60 && !document.querySelector('.scene-plate > img'); i++) await wait(250);
+  for (let i = 0; i < 60 && !document.querySelector('.scene-plate > img, .vista img'); i++) await wait(250);
   const version = document.querySelector('.title-version')?.textContent;
 
   const FORWARD = /^(Continue|Got it|Skip|Play as|Descend|Go deeper|Leave|Break camp|Wake|Next|Begin|New Game|Start|Onward|Walk|Equip|Fight|Close your eyes)\b/i;
