@@ -23,11 +23,11 @@ const LATE_MS = 160;
 
 /** Cues with a tune of their own, and the seconds the music steps back for them. */
 const STINGS: Partial<Record<SfxId, number>> = {
-  level_up_sting: 2.2,
-  victory_sting: 2.6,
-  death_sting: 3.2,
-  reincarnation_sting: 3.4,
-  boss_intro: 2.6,
+  level_up_sting: 1.3,
+  victory_sting: 1.5,
+  death_sting: 2.1,
+  reincarnation_sting: 2.2,
+  boss_intro: 1.7,
 };
 
 interface Rig {

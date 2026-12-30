@@ -11,14 +11,16 @@ const SR = 32000;
 
 type Kind = 'lp' | 'hp' | 'bp';
 
-/** A sheet of tape. Layers are laid on it at a time, a level and a place. */
+/** A sheet of tape. Layers are laid on it at a time, a level and a place. `pace` squeezes every time on it, but no pitch: 0.5 is twice as fast. */
 class Tape {
   readonly left: Float32Array;
   readonly right: Float32Array;
   readonly rng: Rng;
+  readonly pace: number;
 
-  constructor(seconds: number, rng: Rng) {
-    this.left = new Float32Array(Math.floor(seconds * SR));
+  constructor(seconds: number, rng: Rng, pace = 1) {
+    this.pace = pace;
+    this.left = new Float32Array(Math.floor(seconds * pace * SR));
     this.right = new Float32Array(this.left.length);
     this.rng = rng;
   }
@@ -29,7 +31,7 @@ class Tape {
   }
 
   lay(src: Float32Array, at: number, gain: number, pan = 0): this {
-    const from = Math.floor(at * SR);
+    const from = Math.floor(at * this.pace * SR);
     const l = gain * Math.cos(((pan + 1) * Math.PI) / 4) * Math.SQRT2;
     const r = gain * Math.sin(((pan + 1) * Math.PI) / 4) * Math.SQRT2;
     const n = Math.min(src.length, this.left.length - from);
@@ -42,10 +44,11 @@ class Tape {
 
   /** Filtered noise whose colour travels through `path` while it swells and dies. */
   air(at: number, len: number, kind: Kind, path: number[], o: { q?: number; rise?: number; gain: number; pan?: number; curve?: number }): this {
+    len *= this.pace;
     const n = Math.floor(len * SR);
     const out = new Float32Array(n);
     const f = new Biquad(kind, SR, path[0], o.q ?? 1);
-    const rise = Math.max(0.0008, o.rise ?? 0.002);
+    const rise = Math.max(0.0008, (o.rise ?? 0.002) * this.pace);
     for (let i = 0; i < n; i++) {
       if (i % 32 === 0) {
         const x = (i / n) * (path.length - 1);
@@ -61,13 +64,14 @@ class Tape {
 
   /** A tone that slides from one pitch to another. `grit` adds harmonics. */
   tone(at: number, len: number, from: number, to: number, o: { gain: number; rise?: number; slide?: number; grit?: number; pan?: number; shake?: number; curve?: number }): this {
+    len *= this.pace;
     const n = Math.floor(len * SR);
     const out = new Float32Array(n);
-    const rise = Math.max(0.001, o.rise ?? 0.002);
+    const rise = Math.max(0.001, (o.rise ?? 0.002) * this.pace);
     let phase = this.rng() * 0.5;
     for (let i = 0; i < n; i++) {
       const t = i / SR;
-      const f = to + (from - to) * Math.exp(-t / (o.slide ?? 0.03));
+      const f = to + (from - to) * Math.exp(-t / ((o.slide ?? 0.03) * this.pace));
       phase += (2 * Math.PI * f) / SR;
       const env = t < rise ? t / rise : (1 - (t - rise) / (len - rise)) ** (o.curve ?? 3);
       const shake = o.shake ? 0.55 + 0.45 * Math.sin(2 * Math.PI * o.shake * t) : 1;
@@ -80,8 +84,11 @@ class Tape {
 
   /** Struck metal, wood, bone or glass: [Hz, level, seconds to fall 60 dB]. */
   ring(at: number, modes: Array<[number, number, number]>, o: { gain: number; pan?: number; loose?: number }): this {
-    const out = new Float32Array(Math.floor(Math.max(...modes.map((m) => m[2])) * SR * 1.1));
-    for (const [f, a, t] of modes) addMode(out, SR, this.near(f, o.loose ?? 0.015), this.near(a, 0.15), t * 0.5, t, 0.5, this.rng() * 1.2);
+    const out = new Float32Array(Math.floor(Math.max(...modes.map((m) => m[2])) * this.pace * SR * 1.1));
+    for (const [f, a, long] of modes) {
+      const t = long * this.pace;
+      addMode(out, SR, this.near(f, o.loose ?? 0.015), this.near(a, 0.15), t * 0.5, t, 0.5, this.rng() * 1.2);
+    }
     fadeEdges(out, SR, 0.0006, 0.01);
     return this.lay(out, at, o.gain, o.pan);
   }
@@ -100,8 +107,9 @@ class Tape {
     const pitch = zonePitch(id, midi);
     const z = zone(`${id}:${pitch}:0`);
     const rate = (INSTRUMENTS[id].step ? 2 ** ((midi - pitch) / 12) : 1) * cents(spread(this.rng) * 3) * (z.sampleRate / SR);
-    const rise = o.rise ?? Math.max(0.002, INSTRUMENTS[id].attack);
-    const fall = o.fall ?? Math.max(0.12, INSTRUMENTS[id].release);
+    len *= this.pace;
+    const rise = (o.rise ?? Math.max(0.002, INSTRUMENTS[id].attack)) * this.pace;
+    const fall = (o.fall ?? Math.max(0.12, INSTRUMENTS[id].release)) * this.pace;
     const n = Math.floor((len + fall) * SR);
     const loopFrom = z.loop ? Math.round(z.loop[0] * z.sampleRate) : 0;
     z.channels.forEach((ch, c) => {
@@ -129,7 +137,7 @@ class Tape {
   /** The walls answer: a small feedback network, different on each side. */
   room(wet: number, t60: number, dull = 3200): this {
     for (const [ch, delays] of [[this.left, [1116, 1277, 1422, 1557]], [this.right, [1139, 1300, 1445, 1580]]] as const) {
-      const lines = delays.map((d) => ({ buf: new Float32Array(Math.floor((d * SR) / 44100)), i: 0, lp: 0, loss: 0.001 ** (d / 44100 / t60) }));
+      const lines = delays.map((d) => ({ buf: new Float32Array(Math.floor((d * SR) / 44100)), i: 0, lp: 0, loss: 0.001 ** (d / 44100 / (t60 * this.pace)) }));
       const passes = [341, 113].map((d) => ({ buf: new Float32Array(Math.floor((d * SR) / 44100)), i: 0 }));
       const hp = new Biquad('hp', SR, 180);
       const damp = Math.exp((-2 * Math.PI * dull) / SR);
@@ -514,15 +522,25 @@ export const EFFECTS: Record<SfxId, Effect> = {
   } },
 };
 
+/**
+ * How much faster each one goes than it was written. What is heard many times in a run is over in about half a second:
+ * chimes and spells used to ring for one or two, on top of whatever came next.
+ */
+const PACE: Partial<Record<SfxId, number>> = {
+  dice_clack: 0.7, crit_hit: 0.85, monster_death: 0.75, footstep: 0.7, coin: 0.8, loot: 0.45, shrine_chime: 0.4, heal_chime: 0.42, second_wind: 0.42, buff_surge: 0.55, enemy_cast: 0.58,
+  spell_fire: 0.65, spell_ice: 0.85, spell_lightning: 0.75, spell_thunder: 0.6, spell_arcane: 0.7, spell_holy: 0.33, spell_debuff: 0.8, spell_poison: 0.7, spell_acid: 0.68, spell_necrotic: 0.5,
+  level_up_sting: 0.6, victory_sting: 0.55, death_sting: 0.65, reincarnation_sting: 0.6, boss_intro: 0.62, boss_phase: 0.6,
+};
+
 /** One finished take, levelled to its peak. */
 export function renderEffect(id: SfxId, take: number): Zone {
   const fx = EFFECTS[id];
-  const tape = new Tape(fx.seconds, makeRng(hashSeed(`${id}/${take}`)));
+  const pace = PACE[id] ?? 1, tape = new Tape(fx.seconds, makeRng(hashSeed(`${id}/${take}`)), pace);
   fx.make(tape);
   const channels = [tape.left, tape.right];
   let top = 1e-6;
   for (const ch of channels) {
-    fadeEdges(ch, SR, 0.0005, Math.min(0.5, fx.seconds * 0.3));
+    fadeEdges(ch, SR, 0.0005, Math.min(0.5, fx.seconds * pace * 0.3));
     for (const v of ch) top = Math.max(top, Math.abs(v));
   }
   const k = db(fx.peak) / top;

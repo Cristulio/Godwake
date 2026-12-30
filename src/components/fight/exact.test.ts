@@ -38,7 +38,7 @@ describe('what the fight says is what the rules do', () => {
   });
 
   it('no vague words', () => {
-    expect(JSON.stringify([en.card, en.why, en.planWhy])).not.toMatch(/harder|easier|more often|less often|weaker|may /i);
-    expect(JSON.stringify([es.card, es.why, es.planWhy])).not.toMatch(/más difícil|más fácil|más a menudo|más débil|puede que/i);
+    expect(JSON.stringify([en.card, en.why, en.planNote])).not.toMatch(/harder|easier|more often|less often|weaker|may /i);
+    expect(JSON.stringify([es.card, es.why, es.planNote])).not.toMatch(/más difícil|más fácil|más a menudo|más débil|puede que/i);
   });
 });

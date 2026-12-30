@@ -464,7 +464,7 @@
     "sustainHeal": "Se cura o cura a un aliado herido.",
     "ward": "Se da PG temporales o se los da a un aliado.",
     "windupImminent": "{action} cae en su próximo turno. Mátalo, atúrdelo o ponte en guardia.",
-    "windupCharging": "Está cargando {action}. Cae el próximo turno.",
+    "windupCharging": "{action} cae en 2 turnos. El próximo lo gasta en prepararlo.",
     "windupDamage": "{dmg} de daño.",
     "unknown": "?",
     "effect": {
