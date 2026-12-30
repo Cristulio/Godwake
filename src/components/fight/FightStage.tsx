@@ -11,6 +11,7 @@ import { describeIntent, rangeText } from '../combat/intentText';
 import { pageBox, screenRatio } from '../ui/pixels';
 import { Tip } from '../ui/Tip';
 import { Icon } from '../ui/Icon';
+import { getLocalizedMonsterActionName } from '../../i18n';
 import { useT } from '../../i18n/useT';
 import { Director } from './director';
 import { loadFigure } from './figures';
@@ -321,7 +322,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
         const place = places.foes.get(c.id)!, { intent } = c.instance, hp = { current: remains(c), max: c.instance.hp.max };
         const lit = aimedAt === c.id, promise = lit && foe && forecast && forecast.damage[1] > 0 ? forecast.left : null;
         const what = intent && (intent.condition ?? intent.kind), risk = intent && !rangeText(intent) ? threat(hero, c.instance) : null;
-        const why = intent && t(`fight.planWhy.${intent.kind === 'windup' ? (intent.imminent ? 'windupNow' : 'windup') : what}`, { n: what === 'weakened' ? (risk?.amount ?? 0) : (risk?.chance ?? 0), ...(intent.condition && accuracy(hero, shown.state, c.id, intent.condition)) });
+        const odds = intent?.condition && accuracy(hero, shown.state, c.id, intent.condition);
         const share = (n: number) => `${Math.max(0, Math.min(100, (n / hp.max) * 100))}%`;
         return (
           <div key={c.id} className={`fight-foe ${place.behind ? 'fight-behind' : ''}`} data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * step, ['--tall' as string]: `${place.tall * step}px`, zIndex: place.ground }}
@@ -331,10 +332,10 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
               {selectingTarget && <kbd>{i + 1}</kbd>}
             </button>
             {intent && (
-              <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={risk ? <><b className="tip-title">{t(`fight.planTry.${what}`, { n: risk.chance })}</b><span>{why}.</span>{what === 'poisoned' && <span>{t('fight.why.noDamage')}</span>}{(what === 'blinded' || what === 'restrained') && <span>{t('fight.why.rollTwice')}</span>}<span>{t('fight.lasts', { n: risk.turns })}</span></> : describeIntent(intent, t, c.instance.defId)}>
-                <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} />
-                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? t(`fight.planTry.${what}`, { n: risk.chance }) : t(`fight.plan.${what}`)}</b>}
-                {(!rangeText(intent) || intent.kind === 'windup') && <small>{why}</small>}
+              <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={risk ? <><b className="tip-title">{getLocalizedMonsterActionName(c.instance.defId, intent.actionName)}</b><span>{t(`fight.planNote.${what}`, { n: risk.chance, turns: risk.turns, less: risk.amount, was: odds?.was ?? 0, now: odds?.now ?? 0 })}</span>{(what === 'blinded' || what === 'restrained') && <span>{t('fight.why.rollTwice')}</span>}</> : describeIntent(intent, t, c.instance.defId)}>
+                <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} label={t(`fight.plan.${what}`)} />
+                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? `${risk.chance}%` : t(`fight.plan.${what}`)}</b>}
+                {intent.kind === 'windup' && <small>{t(intent.imminent ? 'fight.hitsNow' : 'fight.hitsNext')}</small>}
               </Tip>
             )}
             <div className="fight-plate">

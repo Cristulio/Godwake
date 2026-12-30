@@ -78,21 +78,17 @@
     "noDamage": "Por sí solo no hace daño.",
     "rollTwice": "Los enemigos tiran dos veces para darte y se quedan con la mejor."
   },
-  "planWhy": {
-    "poisoned": "Tu acierto: de {was}% a {now}%",
-    "blinded": "Tu acierto: de {was}% a {now}%",
-    "frightened": "Tu acierto: de {was}% a {now}%",
-    "restrained": "Tu acierto: de {was}% a {now}%",
-    "weakened": "Tus golpes harían {n} menos de daño",
-    "paralyzed": "Perderías turnos",
-    "paralyze": "Perderías turnos",
-    "summon": "Vienen más enemigos",
-    "sustain-heal": "Se cura o cura a un aliado",
-    "ward": "Se da PG extra o se los da a un aliado",
-    "drain": "Se cura lo que te quita",
-    "windup": "Golpea en 2 turnos",
-    "windupNow": "Golpea ya. Guardia lo deja en la mitad"
+  "planNote": {
+    "poisoned": "{n}% de probabilidad de envenenarte por {turns} turnos. Con veneno, tus ataques aciertan el {now}% de las veces en vez del {was}%.",
+    "blinded": "{n}% de probabilidad de cegarte por {turns} turnos. A ciegas, tus ataques aciertan el {now}% de las veces en vez del {was}%.",
+    "frightened": "{n}% de probabilidad de asustarte por {turns} turnos. Con miedo, tus ataques aciertan el {now}% de las veces en vez del {was}%.",
+    "restrained": "{n}% de probabilidad de sujetarte por {turns} turnos. Mientras te sujetan, tus ataques aciertan el {now}% de las veces en vez del {was}%.",
+    "weakened": "{n}% de probabilidad de debilitarte por {turns} turnos. Mientras dura, tus golpes hacen {less} menos de daño.",
+    "paralyzed": "{n}% de probabilidad de paralizarte. No puedes hacer nada hasta que te sueltes.",
+    "paralyze": "{n}% de probabilidad de paralizarte. No puedes hacer nada hasta que te sueltes."
   },
+  "hitsNext": "Golpea en 2 turnos",
+  "hitsNow": "Golpea ya. Guardia lo deja en la mitad",
   "story": {
     "mine": {
       "hit": "Golpeas a {foe}: {n} de daño.",
@@ -197,15 +193,5 @@
     "remove": "Quitar del acceso rápido",
     "empty": "Acceso rápido vacío",
     "emptySays": "Guarda un conjuro del libro"
-  },
-  "planTry": {
-    "poisoned": "{n}% de envenenarte",
-    "blinded": "{n}% de cegarte",
-    "frightened": "{n}% de asustarte",
-    "restrained": "{n}% de sujetarte",
-    "weakened": "{n}% de debilitarte",
-    "paralyzed": "{n}% de paralizarte",
-    "paralyze": "{n}% de paralizarte"
-  },
-  "lasts": "Dura {n} turnos."
+  }
 }

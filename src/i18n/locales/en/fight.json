@@ -78,21 +78,17 @@
     "noDamage": "It does no damage by itself.",
     "rollTwice": "Enemies roll twice to hit you and keep the better roll."
   },
-  "planWhy": {
-    "poisoned": "Your chance to hit: {was}% to {now}%",
-    "blinded": "Your chance to hit: {was}% to {now}%",
-    "frightened": "Your chance to hit: {was}% to {now}%",
-    "restrained": "Your chance to hit: {was}% to {now}%",
-    "weakened": "Your hits would do {n} less damage",
-    "paralyzed": "You'd lose turns",
-    "paralyze": "You'd lose turns",
-    "summon": "More enemies come",
-    "sustain-heal": "It heals itself or an ally",
-    "ward": "It or an ally gets extra HP",
-    "drain": "It heals what it takes from you",
-    "windup": "It hits in 2 turns",
-    "windupNow": "It hits now. Guard halves it"
+  "planNote": {
+    "poisoned": "{n}% chance to poison you for {turns} turns. While poisoned, your attacks hit {now}% of the time instead of {was}%.",
+    "blinded": "{n}% chance to blind you for {turns} turns. While blind, your attacks hit {now}% of the time instead of {was}%.",
+    "frightened": "{n}% chance to scare you for {turns} turns. While scared, your attacks hit {now}% of the time instead of {was}%.",
+    "restrained": "{n}% chance to hold you for {turns} turns. While held, your attacks hit {now}% of the time instead of {was}%.",
+    "weakened": "{n}% chance to weaken you for {turns} turns. While weak, your hits do {less} less damage.",
+    "paralyzed": "{n}% chance to paralyze you. You can't act until you break free.",
+    "paralyze": "{n}% chance to paralyze you. You can't act until you break free."
   },
+  "hitsNext": "It hits in 2 turns",
+  "hitsNow": "It hits now. Guard halves it",
   "story": {
     "mine": {
       "hit": "You hit {foe}: {n} damage.",
@@ -197,15 +193,5 @@
     "remove": "Take it out of the quick slot",
     "empty": "Empty quick slot",
     "emptySays": "Save a spell from the book"
-  },
-  "planTry": {
-    "poisoned": "{n}% chance to poison you",
-    "blinded": "{n}% chance to blind you",
-    "frightened": "{n}% chance to scare you",
-    "restrained": "{n}% chance to hold you",
-    "weakened": "{n}% chance to weaken you",
-    "paralyzed": "{n}% chance to paralyze you",
-    "paralyze": "{n}% chance to paralyze you"
-  },
-  "lasts": "It lasts {n} turns."
+  }
 }

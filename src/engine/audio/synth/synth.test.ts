@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SFX_IDS } from '../ids';
+import { SFX_IDS, type SfxId } from '../ids';
 import { INSTRUMENTS, renderZone, zonePitch, type InstrumentId } from './instruments';
 import { renderImpulse } from './reverb';
 import { EFFECTS, renderEffect } from './sfx';
@@ -60,5 +60,24 @@ describe('effects', () => {
   it('has several takes of everything that repeats in a fight', () => {
     for (const id of SFX_IDS) if (/^(hit|swing|dice|miss|block|player_hurt|monster_death)/.test(id)) expect(EFFECTS[id].takes).toBeGreaterThanOrEqual(3);
     expect(renderEffect('hit_blade', 0)).not.toEqual(renderEffect('hit_blade', 1));
+  });
+});
+
+describe('length', () => {
+  /** Seconds until it stays 30 dB under its loudest moment. */
+  const heard = (id: SfxId) => {
+    const { channels: [l, r], sampleRate } = renderEffect(id, 0), step = Math.floor(sampleRate * 0.02), level: number[] = [];
+    for (let i = 0; i + step <= l.length; i += step) {
+      let sum = 0;
+      for (let k = i; k < i + step; k++) sum += l[k] ** 2 + r[k] ** 2;
+      level.push(Math.sqrt(sum));
+    }
+    return (level.findLastIndex((v) => v > Math.max(...level) * 0.0316) + 1) * 0.02;
+  };
+  const TUNES = ['level_up_sting', 'victory_sting', 'death_sting', 'reincarnation_sting', 'boss_intro', 'boss_phase'];
+
+  it('what sounds many times in a run is over in less than three quarters of a second, and a tune in two and a half', () => {
+    const long = SFX_IDS.map((id) => [id, heard(id)] as const).filter(([id, s]) => s > (TUNES.includes(id) ? 2.6 : 0.75));
+    expect(long).toEqual([]);
   });
 });

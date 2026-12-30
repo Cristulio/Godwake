@@ -204,7 +204,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   // Combat music: the theme is picked from the lead foe's id so different
   // creatures feel different, never repeating the previous fight's track, and
   // is locked in for the rest of the fight. Boss rooms draw from the boss pool
-  // after a 3s intro sting.
+  // after a 2s intro sting.
   useEffect(() => {
     if (shownStatus !== 'active') {
       stopMusic();
@@ -228,7 +228,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
       playSfx('boss_intro');
       const introTimer = setTimeout(() => {
         playMusic(theme);
-      }, 2800);
+      }, 1800);
       return () => {
         clearTimeout(introTimer);
         stopMusic();

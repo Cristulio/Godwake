@@ -464,7 +464,7 @@
     "sustainHeal": "Heals itself or a wounded ally.",
     "ward": "Gives itself or an ally temporary HP.",
     "windupImminent": "{action} lands on its next turn. Kill it, stun it or guard.",
-    "windupCharging": "Charging {action}. It lands next turn.",
+    "windupCharging": "{action} lands in 2 turns. It spends the next one preparing it.",
     "windupDamage": "{dmg} damage.",
     "unknown": "?",
     "effect": {
