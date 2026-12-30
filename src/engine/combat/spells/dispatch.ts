@@ -3,6 +3,7 @@ import { getSpell } from '../../../content/spells';
 import { appendLog, markPlayerLog } from '../log';
 import { characterAffixMods } from '../../items/affixMods';
 import { t } from '../../../i18n';
+import { clawsAfter } from '../powers/claws';
 import { moveMade } from '../powers/moves';
 import { castAtAll, readySpell, settleSpell } from '../powers/spells';
 import type { CombatState } from '../../../types/combat';
@@ -56,6 +57,12 @@ import { castViciousMockery } from './viciousMockery';
  * applies the Soulthirst spell vamp, so no handler carries heal plumbing.
  */
 export function castSpell(ctx: CastSpellContext): CastResult {
+  const spell = castAlone(ctx);
+  return spell.cast ? moveMade(ctx, clawsAfter(ctx, spell), ctx.spellId) : spell;
+}
+
+/** The spell by itself, without the attack that some gear adds to it. */
+export function castAlone(ctx: CastSpellContext): CastResult {
   const refused: CastResult = { state: ctx.state, character: ctx.character, cast: false };
   if (!canCastSpell(ctx.character, ctx.spellId, ctx.state).ok) return refused;
   const beforeLog = new Set(ctx.state.log);
@@ -71,7 +78,7 @@ export function castSpell(ctx: CastSpellContext): CastResult {
     result = { ...result, state: kindleMending(result.state, result.character) };
   }
   const drunk = applySpellLifesteal(result, dealt);
-  return moveMade(ctx, { ...drunk, verdict: result.verdict, state: markPlayerLog(drunk.state, beforeLog) }, ctx.spellId);
+  return { ...drunk, verdict: result.verdict, state: markPlayerLog(drunk.state, beforeLog) };
 }
 
 function isLiveFoe(state: CombatState, id: string): boolean {

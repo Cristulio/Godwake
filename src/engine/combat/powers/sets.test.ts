@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { patchFoe } from '../../../test/fight';
 import {
-  again, atHp, cast, damageOf, dice, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, lastPower, meet, MISS, noRescue, pass, sturdy, swing, wholeSet, type Moment,
+  again, atHp, cast, CRIT, damageOf, dice, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, knowing, lastPower, meet, MISS, noRescue, pass, sturdy, swing, wholeSet, type Moment,
 } from '../../../test/powers';
 import { useActionSurge as surge } from '../actionSurge';
 import { bardActiveSongs, startBardSong } from '../bard';
@@ -222,10 +222,74 @@ describe('Greenmantle Vestments', () => {
     expect(wildShape(start(1)).character.hp.current).toBe(100);
   });
 
-  it('3 pieces: spells work in Wild Shape', () => {
-    const beast = again(wildShape(start(3)));
-    const spell = beast.character.resources.knownSpells!.find((id) => id === 'thornwhip' || id === 'produce-flame') ?? beast.character.resources.knownSpells![0];
-    expect(cast(beast, spell).cast).toBe(true);
+  const beast = (pieces: number, hp: number[], ...more: string[]) => {
+    const druid = knowing(sturdy(hero('druid', 5, ...wholeSet('greenmantle-vestments', pieces), ...more)), 'produce-flame', 'thornlash', 'wildfire', 'healing-word');
+    return again(wildShape(meet(druid, hp.map(() => 'goblin'), hp)));
+  };
+  const claws = (m: Moment) => m.state.attackEventCounter;
+
+  it('3 pieces: a spell in Wild Shape brings one attack with the claws', () => {
+    const m = beast(3, [900]);
+    const both = cast(m, 'thornlash', 0, HIT);
+    const alone = 900 - hpLeft(cast(beast(2, [900]), 'thornlash', 0, HIT))[0];
+    expect(both.state.lastAttack).toMatchObject({ attackerKind: 'player', hit: true, crit: false });
+    expect(claws(both)).toBe(claws(m) + 1);
+    expect(900 - hpLeft(both)[0]).toBe(alone + damageOf(m));
+    expect(lastPower(both)).toBe('greenmantle-vestments');
+  });
+
+  it('3 pieces: the attack can miss and can be a crit', () => {
+    const [miss, hit, crit] = [MISS, HIT, CRIT].map((die) => cast(beast(3, [900]), 'thornlash', 0, die));
+    expect(miss.state.lastAttack!.hit).toBe(false);
+    expect(crit.state.lastAttack!.crit).toBe(true);
+    expect(hpLeft(crit)[0]).toBeLessThan(hpLeft(hit)[0]);
+    expect(hpLeft(hit)[0]).toBeLessThan(hpLeft(miss)[0]);
+  });
+
+  it('3 pieces: once per spell, with or without a slot, however many it hits', () => {
+    const three = beast(3, [900, 900, 900]);
+    expect(claws(cast(three, 'wildfire', 1, HIT))).toBe(claws(three) + 1);
+    const free = cast(three, 'produce-flame', 1, HIT);
+    expect(claws(free)).toBe(claws(three) + 1);
+    expect(free.character.resources.spellSlots).toEqual(three.character.resources.spellSlots);
+  });
+
+  it('3 pieces: it takes no action and none of the attacks of the turn', () => {
+    const healed = cast(atHp(beast(3, [900]), 100), 'healing-word', 0, HIT);
+    expect(healed.character.hp.current).toBeGreaterThan(100);
+    expect(healed.character.actionEconomy).toMatchObject({ actionUsed: false, bonusActionUsed: true });
+    expect(healed.state.playerAttacksThisTurn).toBe(0);
+    expect(claws(healed)).toBe(1);
+    expect(hpLeft(swing(healed))[0]).toBeLessThan(hpLeft(healed)[0]);
+  });
+
+  it('3 pieces: goes to the target of the spell, and to the next enemy if that one fell', () => {
+    const aimed = cast(beast(3, [900, 500]), 'thornlash', 0, HIT);
+    expect(hpLeft(aimed)[1]).toBe(500);
+    const fell = cast(beast(3, [900, 1, 500]), 'thornlash', 1, HIT);
+    expect(hpLeft(fell)).toEqual([900, 0, 500 - damageOf(beast(3, [900]))]);
+  });
+
+  it('3 pieces: does nothing when the spell ends the fight', () => {
+    const m = beast(3, [1]);
+    const won = cast(m, 'thornlash');
+    expect(won.state.status).toBe('player-victory');
+    expect(claws(won)).toBe(claws(m));
+  });
+
+  it('3 pieces: other powers see an attack', () => {
+    const m = beast(3, [900], 'duelists-whetstone');
+    const spell = 900 - hpLeft(cast(beast(2, [900]), 'thornlash'))[0];
+    expect(900 - hpLeft(cast(m, 'thornlash', 0, HIT))[0]).toBe(spell + Math.round(damageOf(m) * 1.1));
+  });
+
+  it('3 pieces: does nothing out of Wild Shape, and a druid without the set casts as a beast all the same', () => {
+    const upright = meet(sturdy(hero('druid', 5, ...wholeSet('greenmantle-vestments'))), ['goblin'], [900]);
+    expect(claws(cast(upright, 'produce-flame', 0, HIT))).toBe(claws(upright));
+    const two = beast(2, [900]);
+    const after = cast(two, 'produce-flame', 0, HIT);
+    expect(after.cast).toBe(true);
+    expect(claws(after)).toBe(claws(two));
   });
 });
 

@@ -3,6 +3,7 @@ import { foes, patchFoe } from '../../../test/fight';
 import { again, atHp, enemiesAct, foe, hero, HIT, hpLeft, meet, MISS, sturdy, swing, wholeSet, type Moment } from '../../../test/powers';
 import { chooseCombatAction } from '../actionPolicy';
 import { guard } from '../guard';
+import { useWildShape as wildShape } from '../wildShape';
 
 const choice = (m: Moment) => chooseCombatAction(m.state, m.character);
 const spent = (m: Moment): Moment => ({ ...m, character: { ...m.character, resources: {} } });
@@ -66,6 +67,18 @@ describe('Auto with powers', () => {
     const soles = spent(enemiesAct(swing(meet(sturdy(hero('fighter', 1, 'wandering-soles')), ['goblin', 'goblin'], [800, 900])), MISS));
     expect(hpLeft(soles)[0]).toBeLessThan(800);
     expect(choice(soles)).toMatchObject({ kind: 'attack', targetId: foe(soles, 1).id });
+  });
+
+  it('turns into a beast to cast with the Greenmantle Vestments, and casts instead of clawing', () => {
+    const druid = (pieces: number) => meet(sturdy(hero('druid', 5, ...wholeSet('greenmantle-vestments', pieces))), ['goblin'], [40]);
+    expect(choice(druid(2)).kind).not.toBe('wild-shape');
+    expect(choice(druid(3)).kind).toBe('wild-shape');
+    const moon = (pieces: number) => {
+      const m = again(wildShape(druid(pieces)));
+      return choice({ ...m, character: { ...m.character, mechanics: { 'circle-of-the-moon': true }, resources: { ...m.character.resources, knownSpells: ['produce-flame'], spellSlots: {} } } });
+    };
+    expect(moon(2).kind).toBe('attack');
+    expect(moon(3)).toMatchObject({ kind: 'cast', spellId: 'produce-flame' });
   });
 
   it('uses what a set gives', () => {

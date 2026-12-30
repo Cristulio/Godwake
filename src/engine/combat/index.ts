@@ -19,3 +19,4 @@ export * from './useItem';
 export * from './favour';
 export * from './powers/choices';
 export * from './actionPolicy';
+export { liveMonstersOf } from './targets';

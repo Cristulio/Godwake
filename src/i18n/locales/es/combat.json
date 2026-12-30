@@ -449,6 +449,7 @@
     "firstAttackMisses": "{item}: el primer ataque de la ronda falla.",
     "leftOpen": "{item}: {target} recibe el doble de daño de ti en tu próximo turno.",
     "duel": "{item}: queda 1 enemigo, así que tiras el d20 dos veces y te quedas con la tirada más alta.",
+    "clawsToo": "{item}: {name} también ataca con las garras.",
     "answersMiss": "{item}: {target} ha fallado, así que lo golpeas una vez.",
     "catches": {
       "poisoned": "{item}: {target} también queda con veneno.",

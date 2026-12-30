@@ -50,7 +50,7 @@ export function afterBeingMissed(ctx: AttackContext, attackerId: string): Combat
     );
   }
   if (!hasPower(character, 'open-door')) return combatResult(state, character);
-  const struck = strikeOnce({ ...ctx, state: tell(worked(state, 'open-door'), t('combat.log.answersMiss', { item: nameOf('open-door'), target: foe.displayName })) }, attackerId);
+  const struck = strikeOnce({ ...ctx, state: tell(worked(state, 'open-door'), t('combat.log.answersMiss', { item: nameOf('open-door'), target: foe.displayName })) }, attackerId, { sure: true });
   // The blow the screens are waiting to show is still the enemy's.
   return combatResult({ ...struck.state, lastAttack: state.lastAttack }, struck.character);
 }

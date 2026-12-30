@@ -42,11 +42,11 @@ import { endTurn, isPlayerTurn } from '../src/engine/combat/turn';
 import {
   applyPlannedAction,
   chooseBlessing,
-  liveMonstersOf,
   runAutoTurn,
   type Archetype,
   type PlannedAction,
 } from '../src/engine/combat/actionPolicy';
+import { liveMonstersOf } from '../src/engine/combat/targets';
 import { isMonkWeaponId } from '../src/engine/combat/monk';
 import { withResetActionEconomy } from '../src/engine/character/actions';
 import { combatLean } from '../src/engine/character/combatLean';

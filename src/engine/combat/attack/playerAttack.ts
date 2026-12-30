@@ -356,11 +356,11 @@ export function attackFoe(ctx: AttackContext, targetId: string, weaponItemId: st
   return followed;
 }
 
-/** One blow out of turn that can't miss and costs nothing. */
-export function strikeOnce(ctx: AttackContext, targetId: string): CombatActionResult {
+/** One blow that costs nothing. With `sure` it can't miss either. */
+export function strikeOnce(ctx: AttackContext, targetId: string, { sure = false }: Pick<Swing, 'sure'> = {}): CombatActionResult {
   const weaponId = attackWeaponId(ctx.character);
   if (!weaponId || !isLiveFoe(ctx.state, targetId)) return combatResult(ctx.state, ctx.character);
-  return resolveSwing(ctx, targetId, weaponId, { sure: true, extra: true });
+  return resolveSwing(ctx, targetId, weaponId, { sure, extra: true });
 }
 
 /** Hollow Quiver: the first shot of a fight, the one before the first turn included. */

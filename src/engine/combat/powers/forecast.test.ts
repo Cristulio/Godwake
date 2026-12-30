@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { again, cast, CRIT, damageOf, enemiesAct, foe, hero, HIT, hpLeft, knowing, meet, MISS, sturdy, swing, type Moment } from '../../../test/powers';
+import { again, cast, CRIT, damageOf, enemiesAct, foe, hero, HIT, hpLeft, knowing, meet, MISS, sturdy, swing, wholeSet, type Moment } from '../../../test/powers';
+import { patchFoe } from '../../../test/fight';
 import { forecastAttack, forecastSpell } from '../forecast';
+import { useWildShape as wildShape } from '../wildShape';
 
 const attack = (m: Moment, index = 0) => forecastAttack(m.character, m.state, foe(m, index).id)!;
 const spell = (m: Moment, id: string, index = 0) => forecastSpell(m.character, m.state, id, foe(m, index).id)!;
@@ -47,6 +49,37 @@ describe('the forecast with powers', () => {
     expect(all.damage[1]).toBe(Math.round(one.damage[1] / 2));
     const wide = spell(meet(knowing(hero('wizard', 9), 'fireball'), ['goblin', 'goblin'], [900, 900]), 'fireball', 1);
     expect(all.kind).toBe(wide.kind);
+  });
+
+  describe('and the claws of the Greenmantle Vestments', () => {
+    const beast = (...worn: string[]) => {
+      const druid = knowing(sturdy(hero('druid', 5, ...worn)), 'produce-flame', 'thornlash', 'wildfire', 'healing-word');
+      return again(wildShape(meet(druid, ['goblin', 'goblin'], [900, 900])));
+    };
+    const clawed = beast(...wholeSet('greenmantle-vestments')), bare = beast(...wholeSet('greenmantle-vestments', 2));
+    const claw = attack(clawed);
+    const plus = (range: [number, number]) => [range[0], range[1] + claw.damage[1]];
+
+    it.each(['produce-flame', 'thornlash', 'wildfire'])('adds them to %s without touching its own odds', (id) => {
+      const alone = spell(bare, id), both = spell(clawed, id);
+      expect(both.kind).toBe(alone.kind);
+      expect(both.chance).toBeCloseTo(alone.chance, 5);
+      expect(both.damage).toEqual(plus(alone.damage));
+      if (alone.chance < 1) expect(both.otherwise).toEqual(plus(alone.otherwise));
+      expect(both.left).toEqual([alone.left[0] - claw.damage[1], alone.left[1]]);
+    });
+
+    it('shows them for a spell that does nothing to the enemy', () => {
+      expect(forecastSpell(bare.character, bare.state, 'healing-word', foe(bare).id)).toBeNull();
+      const heal = spell(clawed, 'healing-word');
+      expect([heal.kind, heal.chance, heal.damage, heal.crit]).toEqual([claw.kind, claw.chance, claw.damage, claw.crit]);
+    });
+
+    it('gives a dead enemy nothing more', () => {
+      const weak = { ...clawed, state: patchFoe(clawed.state, 0, { hp: { max: 1000, current: 1, temp: 0 } }) };
+      expect(spell(weak, 'thornlash').damage).toEqual(spell(bare, 'thornlash').damage);
+      expect(spell(weak, 'thornlash').left).toEqual([0, 0]);
+    });
   });
 
   it("says that an enemy dies to the Reaver's Chain", () => {

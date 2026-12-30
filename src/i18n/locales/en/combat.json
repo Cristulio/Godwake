@@ -449,6 +449,7 @@
     "firstAttackMisses": "{item}: the first attack of the round misses.",
     "leftOpen": "{item}: {target} takes double damage from you on your next turn.",
     "duel": "{item}: 1 enemy left, so you roll the d20 twice and keep the higher roll.",
+    "clawsToo": "{item}: {name} also attacks with the claws.",
     "answersMiss": "{item}: {target} missed, so you strike it once.",
     "catches": {
       "poisoned": "{item}: {target} is poisoned too.",

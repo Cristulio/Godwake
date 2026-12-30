@@ -334,7 +334,7 @@
   "greenmantle-vestments": {
     "name": "Greenmantle Vestments",
     "two": "Wild Shape also heals you for 25% of your max HP.",
-    "three": "You can cast spells in Wild Shape."
+    "three": "When you cast a spell in Wild Shape, you also attack once with your claws."
   },
   "troubadours-motley": {
     "name": "Troubadour's Motley",
