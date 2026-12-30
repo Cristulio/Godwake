@@ -10,16 +10,14 @@ import { getEvent } from '../../content/events';
 import {
   applyEventOutcome,
   canTakeChoice,
-  choiceHpPrice,
   eventGoldScale,
   eventHpScale,
+  foretellChoice,
   rememberOutcome,
   rollChoiceCheck,
-  scaleGold,
   type AppliedEffect,
 } from '../../engine/delve';
 import { skillBonus, type SkillCheckResult } from '../../engine/character/skillCheck';
-import { bossIntelBuffFor } from '../../content/bossIntel';
 import { SKILL_TO_ABILITY } from '../../types/skills';
 import type { SkillName } from '../../types/skills';
 import type { Character } from '../../types/character';
@@ -28,7 +26,7 @@ import type { EventChoice } from '../../schemas/event';
 import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { useT } from '../../i18n/useT';
 import { EventDiceRoll } from './EventDiceRoll';
-import { RoomStage } from './RoomStage';
+import { OpenRoom } from './OpenRoom';
 import { eventFigure } from './eventCast';
 import { bossDefIdForRoom } from './roomTitle';
 
@@ -98,7 +96,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
   const isBossIntelRoom = bossDefId != null;
   if (!template || (isBossIntelRoom && !bossIntelUnlocked)) {
     return (
-      <RoomStage
+      <OpenRoom
         room={room}
         title={bossDefId ? tc('bossIntel', bossDefId, 'roomTitle', room.title) : room.title}
         caption={bossDefId ? tc('bossIntel', bossDefId, 'roomFlavor', room.flavorText) : undefined}
@@ -108,8 +106,8 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
           </Button>
         }
       >
-        <p className="font-narrative text-[24px] leading-[1.45] m-auto text-center">{isBossIntelRoom ? t('delve.event.sealedNote') : t('delve.event.nothing')}</p>
-      </RoomStage>
+        <p className="open-told">{isBossIntelRoom ? t('delve.event.sealedNote') : t('delve.event.nothing')}</p>
+      </OpenRoom>
     );
   }
 
@@ -182,7 +180,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
   }
 
   return (
-    <RoomStage
+    <OpenRoom
       room={room}
       title={localizedTitle}
       caption={localizedFlavor}
@@ -207,6 +205,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
             character={character}
             goldScale={goldScale}
             hpScale={hpScale}
+            chapter={room.chapter ?? 1}
             bossDefId={bossDefId}
             onPick={() => handlePick(choice)}
           />
@@ -219,7 +218,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
           onDone={() => setRolling(null)}
         />
       )}
-    </RoomStage>
+    </OpenRoom>
   );
 }
 
@@ -227,11 +226,11 @@ interface ChoiceButtonProps {
   templateId: string;
   choice: EventChoice;
   character: Character;
-  /** Chapter gold multiplier — scales the displayed cost and the gate check. */
+  /** Chapter gold multiplier: scales what the choice gives and takes, and the gate check. */
   goldScale: number;
-  /** Chapter HP multiplier, for the displayed HP price and its gate. */
   hpScale: number;
-  /** Set on a boss-intel room — its three generic choices localize via fixed keys. */
+  chapter: number;
+  /** Set on a boss-intel room, whose three choices are the same for every boss. */
   bossDefId: string | null;
   onPick: () => void;
 }
@@ -243,86 +242,75 @@ const INTEL_CHOICE_KEY: Record<string, string> = {
   'walk-past': 'walkPast',
 };
 
-function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossDefId, onPick }: ChoiceButtonProps) {
+/** A choice says what it gives and takes before it's made, and how likely each way is. */
+function ChoiceButton({ templateId, choice, character, goldScale, hpScale, chapter, bossDefId, onPick }: ChoiceButtonProps) {
   const { t, tc } = useT();
-  // Boss-intel choices are generic (same labels every boss) and the per-boss
-  // template id never matches an es/events overlay — localize them via fixed
-  // delve.intel.* keys, interpolating the chapter-scaled temp-HP into the study hint.
-  const intelKey = bossDefId ? INTEL_CHOICE_KEY[choice.id] : undefined;
-  const intelGird =
-    intelKey === 'study' && bossDefId
-      ? (bossIntelBuffFor(bossDefId, 'battle-plan')?.tempHp ?? 0)
-      : 0;
-  const label = intelKey
-    ? t(`delve.intel.${intelKey}.label`)
+  const label = bossDefId
+    ? t(`delve.intel.${INTEL_CHOICE_KEY[choice.id]}.label`)
     : tc('events', templateId, `choice.${choice.id}.label`, choice.label);
-  const hint = intelKey
-    ? intelKey === 'findWeakSpot' && bossDefId
-      ? bossIntelBuffFor(bossDefId, 'weak-spot', character)?.description
-      : t(`delve.intel.${intelKey}.hint`, { n: intelGird })
-    : choice.hint
-      ? tc('events', templateId, `choice.${choice.id}.hint`, choice.hint)
-      : null;
   const availability = canTakeChoice(character, choice, goldScale, hpScale);
-  const hpPrice = choiceHpPrice(choice, hpScale);
-  const disabled = !availability.ok;
-  const disabledReason = !availability.ok ? availability.reason : null;
-  let skillTag: { skill: SkillName; dc: number; bonus: number; proficient: boolean } | null = null;
-  if (choice.skillCheck) {
-    const bonus = skillBonus(character, choice.skillCheck.skill);
-    skillTag = {
-      skill: choice.skillCheck.skill,
-      dc: choice.skillCheck.dc,
-      bonus,
-      proficient:
-        character.expertSkills.includes(choice.skillCheck.skill) ||
-        character.skillProficiencies.includes(choice.skillCheck.skill),
-    };
-  }
-
-  const signed = skillTag && `${skillTag.bonus >= 0 ? '+' : ''}${skillTag.bonus}`;
+  const { chance, gains, losses } = foretellChoice(character, choice, goldScale, hpScale, chapter);
+  const percent = chance === undefined ? null : Math.round(chance * 100);
   return (
-    <button type="button" onClick={onPick} disabled={disabled} className="card choice">
+    <button type="button" onClick={onPick} disabled={!availability.ok} className="card choice">
       <span className="card-title">{label}</span>
-      <span className="card-side">
-        {skillTag && (
-          <Tip
-            mode="wrap"
-            content={t('delve.event.checkTitle', {
-              skill: skillLabel(skillTag.skill, t),
-              ability: t(`ui.level.ability.${SKILL_TO_ABILITY[skillTag.skill]}`),
-              bonus: signed!,
-              proficient: skillTag.proficient ? t('delve.event.proficientSuffix') : '',
-            })}
-          >
-            <span data-testid="skillcheck-badge" className={`event-tag ${skillTag.proficient ? 'text-[var(--color-accent-amber)]' : ''}`}>
-              <Icon name="dice" />
-              {t('delve.event.dcBadge', { skill: skillLabel(skillTag.skill, t), dc: skillTag.dc, bonus: signed! })}
-            </span>
-          </Tip>
-        )}
-        {choice.successChance !== undefined && (
-          <span data-testid="chance-badge" className="event-tag">
-            <Icon name="dice" />
-            {Math.round(choice.successChance * 100)}%
-          </span>
-        )}
-        {choice.requiresGold !== undefined && (
-          <span className="ware-price">
-            <Icon name="gold" />
-            {scaleGold(choice.requiresGold, goldScale)}
-          </span>
-        )}
-        {hpPrice > 0 && (
-          <span className="ware-price" style={{ color: '#ff8a74' }}>
-            <Icon name="hp" />
-            {hpPrice}
-          </span>
-        )}
-      </span>
-      {hint && <span className="card-text">{hint}</span>}
-      {disabledReason && <span className="card-note text-[#ff8a74]">{disabledReason}</span>}
+      {choice.skillCheck && !choice.mystery && <CheckTag check={choice.skillCheck} character={character} />}
+      {choice.mystery ? (
+        <span className="choice-way choice-mystery">
+          <Icon name="event" />
+          {t('delve.promise.mystery')}
+        </span>
+      ) : percent === null ? (
+        <Way lines={gains} />
+      ) : (
+        <>
+          <Way lines={gains} percent={percent} good />
+          <Way lines={losses} percent={100 - percent} />
+        </>
+      )}
+      {!availability.ok && <span className="card-note text-[#ff8a74]">{availability.reason}</span>}
     </button>
+  );
+}
+
+/** One way a choice can go. */
+function Way({ lines, percent, good }: { lines: AppliedEffect[]; percent?: number; good?: boolean }) {
+  return (
+    <span className="choice-way" data-testid={percent === undefined ? undefined : 'chance'}>
+      {percent !== undefined && <b className={good ? 'choice-good' : 'choice-bad'}>{percent}%</b>}
+      <span className="choice-does">
+        {lines.map((eff, i) => (
+          <span key={i} style={{ color: toneForEffect(eff) }}>
+            <Icon name={iconForEffect(eff)} />
+            {eff.detail}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function CheckTag({ check, character }: { check: NonNullable<EventChoice['skillCheck']>; character: Character }) {
+  const { t } = useT();
+  const { skill, dc } = check;
+  const bonus = skillBonus(character, skill);
+  const trained = character.expertSkills.includes(skill) || character.skillProficiencies.includes(skill);
+  return (
+    <Tip
+      mode="wrap"
+      content={t('delve.event.checkTitle', {
+        skill: skillLabel(skill, t),
+        ability: t(`ui.level.ability.${SKILL_TO_ABILITY[skill]}`),
+        bonus: `${bonus >= 0 ? '+' : ''}${bonus}`,
+        proficient: trained ? t('delve.event.proficientSuffix') : '',
+        dc,
+      })}
+    >
+      <span data-testid="skillcheck-badge" className="event-tag">
+        <Icon name="dice" />
+        {skillLabel(skill, t)}
+      </span>
+    </Tip>
   );
 }
 
@@ -345,7 +333,7 @@ function Resolution({ resolutionRef, pick }: ResolutionProps) {
           </span>
         </p>
       )}
-      <p className="font-narrative text-[21px] leading-[1.45]">
+      <p className="open-told">
         {tc(resolutionRef.namespace, resolutionRef.id, resolutionRef.field, resolution)}
       </p>
       {effectsApplied.length > 0 && (

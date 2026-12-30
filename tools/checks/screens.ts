@@ -26,7 +26,7 @@ const BEATS = ['imoen-rest-whisper', 'imoen-camp-whisper'];
 
 /** A soul that has seen everything once, in the body of `classId`. */
 export function begin(classId: ClassId, locale: 'en' | 'es', level = 1) {
-  useSettingsStore.setState({ firstRunSeen: true, locale, autoBattle: false, speedMultiplier: 1 });
+  useSettingsStore.setState({ locale, autoBattle: false, speedMultiplier: 1 });
   setActiveRoller('checks');
   const game = useGameStore.getState();
   game.startNewGame('checks');
@@ -143,6 +143,13 @@ const SHOW = {
     useDelveStore.setState({ lastLoot: { gold: 38, xp: 120, renown: 3, items } });
     go('spoils');
   },
+  survivor: () => {
+    enter('combat', 1);
+    const at = useDelveStore.getState().delve!;
+    const room = at.rooms[at.currentRoomIdx];
+    useDelveStore.setState({ pendingSpoilsRoom: room, lastLoot: { gold: 14, xp: 40, renown: 3, items: [] }, delve: { ...at, survivor: { roomId: room.id, defId: 'goblin' } } });
+    go('spoils');
+  },
   death: () => {
     enter('boss', 1);
     useDelveStore.setState((s) => ({ delve: { ...s.delve!, phase: 'failed' } }));
@@ -151,7 +158,8 @@ const SHOW = {
   },
   rebirth: () => go('reincarnation'),
   ending: () => go('ending'),
-  inara: () => go('hub', { speaker: 'imoen', context: 'rest', seed: 1 }),
+  inara: () => { enter('rest', 1); go('delve', { speaker: 'imoen', context: 'rest', seed: 1, at: { kind: 'rest', chapter: 1 } }); },
+  velnaris: () => { enter('boss', 2); go('delve', { speaker: 'irenicus', context: 'chapter-clear', seed: 3, chapter: 2, at: { kind: 'boss', chapter: 2 } }); },
 } satisfies Record<string, () => void>;
 
 /** The parts of the game that load on demand, loaded now, so no picture is taken halfway. */

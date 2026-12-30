@@ -24,6 +24,11 @@ export function blessingsForCharacter(
   return all.filter((b) => !b.pool || b.pool === poolKey);
 }
 
+/** How many blessings an altar offers: three and whatever the Grove adds, fewer once this life has taken most of what there is. */
+export function altarSize(c: Character): number {
+  return Math.min(3 + (c.shrineOptionBonus ?? 0), Math.max(0, blessingsForCharacter(c).length - c.blessings.length));
+}
+
 /**
  * Canonical string fingerprint of a blessing's mechanical effect bundle.
  * Two blessings with different names but identical numeric/boolean modifiers

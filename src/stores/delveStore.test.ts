@@ -31,19 +31,7 @@ import { abilityModifier } from '../types/abilities';
 import { getClass } from '../content/classes';
 import { getRace } from '../content/races';
 import type { Character } from '../types/character';
-import { combatShouldSpawn, type CombatSpawnGate } from '../components/delve/combatSpawn';
 import { LORE_BEATS } from '../content/loreBeats';
-
-/** A combat room ready to fight; `dialogueActive` is filled per-assertion. */
-const READY_FIGHT: Omit<CombatSpawnGate, 'dialogueActive'> = {
-  phase: 'in-room',
-  hasCombat: false,
-  roomKind: 'combat',
-  hasMonsters: true,
-  eliteEngaged: false,
-};
-const fightHeld = () =>
-  combatShouldSpawn({ ...READY_FIGHT, dialogueActive: useScreenStore.getState().taunt !== null });
 
 /** Mirror of delveStore's private level1HpMax — the level-1 descent ceiling. */
 function level1HpMax(ch: Character): number {
@@ -1020,7 +1008,7 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
     useMetaStore.setState({ delveCount: 0, seenDialogueBeats: [], knownNpcs: [] });
   });
 
-  it('startDelve fires the soul-bond beat as the active dialogue, and HOLDS the first fight behind it', () => {
+  it('startDelve fires the soul-bond beat as the active dialogue, in the place where it is heard', () => {
     const beat1 = LORE_BEATS.find((b) => b.id === 'lore-01-the-cage-held')!;
 
     useDelveStore.getState().startDelve(createGodwakeDelve(1));
@@ -1032,19 +1020,23 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
     expect(taunt!.speaker).toBe(beat1.speaker);
     expect(taunt!.line).toBe(beat1.text);
     expect(useMetaStore.getState().seenDialogueBeats).toContain(beat1.id);
-    // …so the first fight is HELD: combat (and the first-combat coach) must not
-    // build while the beat is up. This is the bug fix — the beat precedes combat.
-    expect(fightHeld()).toBe(false);
+    // …and it's heard on the road into chapter 1, with the first room still unopened.
+    expect(taunt!.at).toEqual({ chapter: 1 });
   });
 
-  it('dismissing the soul-bond beat then releases the held fight', () => {
-    useDelveStore.getState().startDelve(createGodwakeDelve(1));
-    expect(fightHeld()).toBe(false);
-
-    useScreenStore.getState().dismissTaunt();
-
+  it('Inara whispers once, in the first alcove, before it opens', () => {
+    const { rooms } = useDelveStore.getState().delve!;
+    const rest = rooms.find((r) => r.kind === 'rest')!;
+    const before = rooms.findIndex((r) => r.next?.includes(rest.id));
+    const enter = () => {
+      setDelve({ currentRoomIdx: before, currentRoomId: rooms[before].id, phase: 'between-rooms' });
+      useScreenStore.setState({ taunt: null, tauntQueue: [] });
+      useDelveStore.getState().chooseRoom(rest.id);
+    };
+    enter();
+    expect(useScreenStore.getState().taunt).toMatchObject({ speaker: 'imoen', context: 'rest', at: { kind: 'rest', chapter: rest.chapter } });
+    enter();
     expect(useScreenStore.getState().taunt).toBeNull();
-    expect(fightHeld()).toBe(true); // combat builds only now, after the dialogue
   });
 
   it('a boss clear fires the chapter-clear taunt SYNCHRONOUSLY (no setTimeout), holding the next room', () => {
@@ -1061,7 +1053,7 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
     const taunt = useScreenStore.getState().taunt;
     expect(taunt).not.toBeNull();
     expect(taunt!.speaker).toBe('irenicus');
-    expect(fightHeld()).toBe(false);
+    expect(taunt!.at).toMatchObject({ kind: 'boss', chapter: 1 });
   });
 });
 

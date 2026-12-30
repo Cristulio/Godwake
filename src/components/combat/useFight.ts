@@ -38,6 +38,8 @@ export interface FightProps {
   scene?: 'combat' | 'elite' | 'boss';
   /** Delve chapter: the music grows darker with it. */
   chapter?: number;
+  /** A won fight is left without a click, because the next screen is the one that says Victory. */
+  leavesOnWin?: boolean;
 }
 
 /** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */
@@ -47,13 +49,15 @@ const CROWD_PACE = 1.3;
 const HURRY = 3;
 /** The last blow and the fall after it never take longer than this. */
 const LONGEST_END = 5000;
+/** Time to look at the field once the last enemy has fallen. */
+const WON_PAUSE_MS = 1100;
 
 /** Notes and enemies share one panel; this tells an enemy's id from a note's. */
 const FOE = 'foe:';
 export const foeIn = (id: string | null) => (id?.startsWith(FOE) ? id.slice(FOE.length) : null);
 
 /** A fight as it's played: whose turn it is, what each button does, what the enemies do in between. How it looks is up to the screen. */
-export function useFight({ character, state, onCombatResolved, roomTitle, scene = 'combat', chapter = 0, twistId }: FightProps, wide: boolean) {
+export function useFight({ character, state, onCombatResolved, roomTitle, scene = 'combat', chapter = 0, twistId, leavesOnWin }: FightProps, wide: boolean) {
   const { t, tc } = useT();
   const twist = getTwist(twistId);
   const setCombat = useGameStore((s) => s.setCombat);
@@ -749,6 +753,13 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
 
   const isResolved = shownStatus !== 'active';
   const won = shownStatus === 'player-victory';
+  const leaving = won && !overlayActive && leavesOnWin === true;
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => onCombatResolved('victory'), WON_PAUSE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
   const lastAttack = state.lastAttack;
   const batch = state.attackEvents;
   const rolls =

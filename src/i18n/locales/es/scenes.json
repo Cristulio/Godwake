@@ -39,9 +39,7 @@
   },
   "soulVoice": {
     "voice": "La Voz",
-    "whisper": "Un susurro",
-    "continue": "Continuar",
-    "skip": "Saltar"
+    "whisper": "Un susurro"
   },
   "place": {
     "1": "Las Celdas de Hierro",

@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { useGameStore } from '../../stores/gameStore';
-import { useMetaStore } from '../../stores/metaStore';
 import { getItem } from '../../content/items';
 import { enhancementOf } from '../../engine/items';
+import { restHeal } from '../../engine/delve';
 import { honeableSlots, canHoneSlot } from '../../engine/delve/hone';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { localizedItemName } from '../inventory/itemDisplay';
 import { playSfx } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { ForkCard } from './ForkCard';
-import { RoomStage } from './RoomStage';
+import { OpenRoom } from './OpenRoom';
 
 interface RestRoomProps {
   room: RoomSpec;
@@ -23,26 +23,14 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
   const character = useGameStore((s) => s.character);
   const restChoice = useGameStore((s) => s.delve?.restChoice ?? null);
   const pickRestChoice = useGameStore((s) => s.pickRestChoice);
-  const showTaunt = useGameStore((s) => s.showTaunt);
   const [showStone, setShowStone] = useState(false);
-
-  // Inara whispers when the player first reaches an alcove, once per soul.
-  useEffect(() => {
-    if (useMetaStore.getState().seenDialogueBeats.includes('imoen-rest-whisper')) return;
-    const id = setTimeout(() => {
-      showTaunt('imoen', 'rest');
-      useMetaStore.getState().markDialogueBeatSeen('imoen-rest-whisper');
-    }, 400);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (!character) return null;
 
   const committed = restChoice !== null;
   const honeSlots = honeableSlots(character);
   const anyHoneable = honeSlots.some((slot) => canHoneSlot(character, slot));
-  const heal = Math.min(Math.floor(character.hp.max * 0.7), character.hp.max - character.hp.current);
+  const heal = restHeal(character);
 
   function handleRest() {
     if (committed) return;
@@ -59,7 +47,7 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
   }
 
   return (
-    <RoomStage
+    <OpenRoom
       room={room}
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
@@ -109,6 +97,6 @@ export function RestRoom({ room, onContinue }: RestRoomProps) {
           })}
         </div>
       </ForkCard>
-    </RoomStage>
+    </OpenRoom>
   );
 }

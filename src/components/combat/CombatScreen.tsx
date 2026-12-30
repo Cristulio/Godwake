@@ -143,13 +143,11 @@ export function CombatScreen(props: FightProps) {
           )}
           {prompt && !isResolved && !overlayActive && <div className="combat-prompt">{prompt}</div>}
 
-          {isResolved && !overlayActive && (
+          {isResolved && !won && !overlayActive && (
             <div className="combat-verdict animate-pop-in">
-              <div className={`font-display text-4xl ${won ? 'text-[var(--color-accent-amber)]' : 'text-[var(--color-accent-blood)]'}`}>
-                {won ? t('combat.screen.victory') : t('combat.screen.fallen')}
-              </div>
+              <div className="font-display text-4xl text-[var(--color-accent-blood)]">{t('combat.screen.fallen')}</div>
               <Button variant="primary" size="lg" onClick={handleContinue}>
-                {won ? t('combat.screen.continueDeeper') : t('combat.screen.wakeAtGrove')}
+                {t('combat.screen.wakeAtGrove')}
               </Button>
             </div>
           )}

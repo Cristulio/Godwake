@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 import { Button } from '../ui/Button';
 import { StoryText } from '../ui/StoryText';
-import { useInputBlock } from '../ui/useInputBlock';
+import { Scene } from '../ui/Scene';
+import { useEscape } from '../ui/useEscape';
 import { useTypewriter } from '../ui/useTypewriter';
 import { Bust } from './Bust';
+import { roomScene } from '../delve/roomScene';
+import type { Heard } from '../../stores/screenStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { useT } from '../../i18n/useT';
 import { LORE_BEATS } from '../../content/loreBeats';
@@ -20,14 +23,14 @@ interface SoulVoiceProps {
   chapter?: number;
   /** A story beat, shown word for word instead of a line picked from the pools. */
   line?: string;
+  at?: Heard;
 }
 
-/** Someone speaking straight into the hero's head: their face, their name, one line. */
-export function SoulVoice({ speaker, context, onDismiss, seed = 0, chapter, line }: SoulVoiceProps) {
+/** Someone speaking straight into the hero's head, in the place where it happens. A click finishes the line, the next one goes on. */
+export function SoulVoice({ speaker, context, onDismiss, seed = 0, chapter, line, at }: SoulVoiceProps) {
   const { t, tc, locale } = useT();
   const chaptersCleared = useMetaStore((s) => s.chaptersCleared);
   const isKnown = useMetaStore((s) => s.knownNpcs.includes(speaker));
-  const overlay = useInputBlock<HTMLDivElement>();
 
   const quote = useMemo(() => {
     if (line) {
@@ -43,22 +46,19 @@ export function SoulVoice({ speaker, context, onDismiss, seed = 0, chapter, line
   // Maevra never hides who she is; the other two are only voices until they're named.
   const name = speaker === 'melissan' || isKnown ? REAL_NAME[speaker] : t(speaker === 'irenicus' ? 'scenes.soulVoice.voice' : 'scenes.soulVoice.whisper');
 
+  const advance = () => (typed.done ? onDismiss() : typed.finish());
+  useEscape(advance);
+
   return (
-    <div ref={overlay} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name} className={`voice voice-${speaker} animate-fade-in`} onClick={typed.finish}>
+    <div role="dialog" aria-label={name} className={`story voice voice-${speaker} cursor-pointer`} onClick={advance}>
+      <Scene id={context === 'death' ? 'fallen' : roomScene(at)} />
       <div className="voice-row">
         <Bust speaker={speaker} label={name} />
-        <div className={`voice-box frame ${speaker === 'irenicus' ? 'frame-blood' : ''}`}>
+        <div className="voice-box">
           <h2>{name}</h2>
           <StoryText line={typed} className="voice-text" />
-          <Button
-            variant={speaker === 'irenicus' ? 'danger' : 'primary'}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (typed.done) onDismiss();
-              else typed.finish();
-            }}
-          >
-            {t(typed.done ? 'scenes.soulVoice.continue' : 'scenes.soulVoice.skip')}
+          <Button variant="primary" autoFocus>
+            {t('ui.common.continue')}
           </Button>
         </div>
       </div>

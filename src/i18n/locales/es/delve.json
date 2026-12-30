@@ -36,8 +36,8 @@
     "option": {
       "rest": {
         "title": "Descansar",
-        "text": "Curas {n} PG y recuperas tus poderes de descanso corto.",
-        "textUnhurt": "No tienes heridas. Solo recuperas tus poderes de descanso corto."
+        "text": "Te curas {n} PG y recuperas tus poderes y espacios de conjuro.",
+        "textUnhurt": "Tienes todos tus PG. Solo recuperas tus poderes y espacios de conjuro."
       },
       "hone": {
         "title": "Afilar tu equipo",
@@ -61,7 +61,6 @@
   "elite": {
     "title": "Te cierra el paso",
     "fightHead": "Pelear",
-    "fightBody": "Una pelea dura por XP, oro, mejor botín y la chance de una reliquia legendaria.",
     "goldHead": "Agarrar su oro y correr",
     "goldBody": "+{gold} de oro. Te pega al salir: pierdes {hp} PG.",
     "goldBodyLow": "+{gold} de oro. Te pega al salir y te deja en 1 PG."
@@ -111,9 +110,8 @@
     "failure": "No funciona",
     "vsDc": "contra CD {dc}",
     "skipRoll": "Saltar la tirada",
-    "dcBadge": "{skill} {bonus}, CD {dc}",
-    "checkTitle": "{skill} ({ability}): sumas {bonus} a un d20{proficient}",
-    "proficientSuffix": ", con entrenamiento",
+    "checkTitle": "{skill} ({ability}): tiras un d20, sumas {bonus}{proficient} y necesitas {dc} o más",
+    "proficientSuffix": " (con entrenamiento)",
     "eff": {
       "attackRun": "+{n} al ataque con armas en esta incursión",
       "spellAttackRun": "+{n} al ataque con hechizos en esta incursión"
@@ -200,7 +198,6 @@
   "grudge": {
     "title": "Te estaban esperando",
     "fightHead": "Pelear",
-    "fightBody": "{count} enemigos en total. Si ganas, te llevas {gold} de oro y un objeto raro.",
     "payHead": "Pagar {gold} de oro",
     "payBody": {
       "one": "Se van, y peleas contra el enemigo que ya estaba aquí.",

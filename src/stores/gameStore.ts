@@ -22,7 +22,7 @@ import { useCharacterStore } from './characterStore';
 import { NOTHING_CARRIED, useDelveStore, type LootSummary } from './delveStore';
 import { useCombatStore } from './combatStore';
 import { useMetaStore, type UpgradePurchaseError } from './metaStore';
-import { useScreenStore, type Screen } from './screenStore';
+import { useScreenStore, type Screen, type Taunt } from './screenStore';
 import { migrateV1ToV2, SAVE_VERSION } from './persistMigration';
 import { getMonster } from '../content/monsters';
 import { getEvent } from '../content/events';
@@ -103,13 +103,7 @@ interface GameState {
   /** Per-shop set of bought stock keys, mirrored from delveStore. */
   purchasedShopKeys: Record<string, string[]>;
   combat: CombatState | null;
-  taunt: {
-    speaker: SoulVoiceSpeaker;
-    context: TauntContext;
-    seed: number;
-    chapter?: number;
-    line?: string;
-  } | null;
+  taunt: Taunt | null;
   /** Session-only queue of in-delve unlock tutorials pending (chapter reveals, first-gear; head shows first). */
   tutorialQueue: string[];
   /** Session-only queue of hub-surfaced unlock cards (delve-count axis); shown at the hub before a descent. */

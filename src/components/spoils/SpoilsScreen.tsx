@@ -2,16 +2,15 @@ import { useEffect, type ReactNode } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
-import { Tip } from '../ui/Tip';
 import { SceneActor } from '../ui/Scene';
-import { Stage } from '../ui/Stage';
+import { OpenStage } from '../ui/OpenStage';
 import { getItem } from '../../content/items';
 import { getClass } from '../../content/classes';
 import { getLegendary } from '../../content/legendaries';
 import { getSetPiece, setForPiece } from '../../content/sets';
 import { hasPendingLevelUp } from '../../engine/character/leveling';
 import { canEquip, equippedRefsForItemSlot, slotForItem } from '../../engine/character/equip';
-import { currentRoom, survivorPay } from '../../engine/delve';
+import { currentRoom, earned, survivorPay } from '../../engine/delve';
 import { getBond, survivorBond } from '../../content/bonds';
 import { beggingLine, bondName } from '../../i18n/bonds';
 import type { DelveState, RoomSpec, SurvivorChoice } from '../../types/delve';
@@ -19,6 +18,7 @@ import { ForkCard } from '../delve/ForkCard';
 import { playSfx } from '../../engine/audio';
 import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
+import { RunBar } from '../delve/RunBar';
 import { roomScene, sceneSpot } from '../delve/roomScene';
 import { roomTitle } from '../delve/roomTitle';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -52,9 +52,10 @@ export function SpoilsScreen() {
   const found = loot.items.length > 0 || relic || piece;
 
   return (
-    <Stage
+    <OpenStage
       scene={scene}
-      focus={spot.focus}
+      look={spot.x}
+      flip={spot.flip}
       cast={
         <>
           {undecided && <SceneActor id={survivor.defId} label={bondName(survivorBond(survivor.defId))} x={spot.x + (spot.flip ? -58 : 58)} y={spot.y} flip={spot.flip} pose="hurt" still down />}
@@ -63,11 +64,26 @@ export function SpoilsScreen() {
       }
       title={t('screens.spoils.victory')}
       kicker={room ? roomTitle(room) : undefined}
-      bar={
-        <Tip className="chip" content={t('ui.map.hpTitle')}>
-          <Icon name="hp" />
-          {character.hp.current}/{character.hp.max}
-        </Tip>
+      bar={<RunBar />}
+      aside={
+        found && (
+          <>
+            <h2 className="section-title">{t('screens.spoils.found')}</h2>
+            {loot.items.map((ref, i) => (
+              <LootCard key={i} itemRef={ref} character={character} />
+            ))}
+            {relic && (
+              <FoundCard icon={<Icon name="relics" size={48} />} color="var(--color-accent-gold)" name={tc('legendaries', relic.id, 'name', relic.name)} note={t('screens.spoils.legendaryBanked')}>
+                {tc('legendaries', relic.id, 'effect', relic.effect)}
+              </FoundCard>
+            )}
+            {piece && (
+              <FoundCard icon={<ItemIcon item={getItem(piece.id)} gearRarity="set" />} color={GEAR_RARITY_COLOR.set} name={tc('setGear', piece.id, 'name', piece.name)} note={setName && t('screens.spoils.setUnlocked', { set: setName })}>
+                {tc('setGear', piece.id, 'effect', piece.effectLine)}
+              </FoundCard>
+            )}
+          </>
+        )
       }
       actions={
         !undecided && (
@@ -85,7 +101,7 @@ export function SpoilsScreen() {
               </Button>
             )}
             <Button variant="primary" size="lg" onClick={acceptSpoils}>
-              {t(levelUp ? 'screens.spoils.acceptLevelUp' : 'ui.common.continue')}
+              {t(levelUp ? 'screens.spoils.acceptLevelUp' : (room?.next?.length ?? 0) > 1 ? 'screens.spoils.toMap' : 'ui.common.continue')}
             </Button>
           </>
         )
@@ -104,20 +120,7 @@ export function SpoilsScreen() {
           {t('screens.spoils.levelUp', { n: character.level + 1 })}
         </p>
       )}
-      {loot.items.map((ref, i) => (
-        <LootCard key={i} itemRef={ref} character={character} />
-      ))}
-      {relic && (
-        <FoundCard icon={<Icon name="relics" size={48} />} color="var(--color-accent-gold)" name={tc('legendaries', relic.id, 'name', relic.name)} note={t('screens.spoils.legendaryBanked')}>
-          {tc('legendaries', relic.id, 'effect', relic.effect)}
-        </FoundCard>
-      )}
-      {piece && (
-        <FoundCard icon={<ItemIcon item={getItem(piece.id)} gearRarity="set" />} color={GEAR_RARITY_COLOR.set} name={tc('setGear', piece.id, 'name', piece.name)} note={setName && t('screens.spoils.setUnlocked', { set: setName })}>
-          {tc('setGear', piece.id, 'effect', piece.effectLine)}
-        </FoundCard>
-      )}
-    </Stage>
+    </OpenStage>
   );
 }
 
@@ -125,17 +128,20 @@ export function SpoilsScreen() {
 function Survivor({ survivor, room }: { survivor: NonNullable<DelveState['survivor']>; room: RoomSpec }) {
   const { t } = useT();
   const answer = useGameStore((s) => s.answerSurvivor);
+  const character = useGameStore((s) => s.character);
+  const ascension = useGameStore((s) => s.delve?.ascensionLevel ?? 0);
   const { defId, choice } = survivor;
   const pay = survivorPay(room);
+  const gain = earned(character, ascension, pay.gold, pay.xp);
   const options: { id: SurvivorChoice; icon: string; text: string; bad?: boolean }[] = [
-    { id: 'spare', icon: 'favour', text: `${t('screens.spoils.survivor.spareText')} ${t(`delve.bonds.does.${getBond(survivorBond(defId)).friend!.does}`)}` },
-    { id: 'rob', icon: 'grudge', text: t('screens.spoils.survivor.robText', { gold: pay.gold }), bad: true },
-    { id: 'finish', icon: 'xp', text: t('screens.spoils.survivor.finishText', { xp: pay.xp }) },
+    { id: 'spare', icon: 'favour', text: t('screens.spoils.survivor.spareText', { does: t(`delve.bonds.does.${getBond(survivorBond(defId)).friend!.does}`) }) },
+    { id: 'rob', icon: 'grudge', text: t('screens.spoils.survivor.robText', { gold: gain.gold }), bad: true },
+    { id: 'finish', icon: 'xp', text: t('screens.spoils.survivor.finishText', { xp: gain.xp }) },
   ];
   return (
     <section className="flex flex-col gap-2 animate-pop-in">
       <h2 className="section-title">{t('screens.spoils.survivor.title', { name: bondName(survivorBond(defId)) })}</h2>
-      {!choice && <p className="font-narrative text-[19px] leading-[1.35]">{beggingLine(defId, room.id)}</p>}
+      {!choice && <p className="open-told">{beggingLine(defId, room.id)}</p>}
       {options
         .filter(({ id }) => !choice || id === choice)
         .map(({ id, icon, text, bad }) => (

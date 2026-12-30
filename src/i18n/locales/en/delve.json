@@ -36,8 +36,8 @@
     "option": {
       "rest": {
         "title": "Rest",
-        "text": "Heal {n} HP and get your short-rest powers back.",
-        "textUnhurt": "You aren't hurt. You only get your short-rest powers back."
+        "text": "Heal {n} HP and get your powers and spell slots back.",
+        "textUnhurt": "You have all your HP. You only get your powers and spell slots back."
       },
       "hone": {
         "title": "Hone your gear",
@@ -61,7 +61,6 @@
   "elite": {
     "title": "It's in your way",
     "fightHead": "Fight it",
-    "fightBody": "A hard fight for XP, gold, better loot, and a chance at a legendary relic.",
     "goldHead": "Grab its gold and run",
     "goldBody": "+{gold} gold. It hits you on the way out for {hp} HP.",
     "goldBodyLow": "+{gold} gold. It hits you on the way out and leaves you at 1 HP."
@@ -111,12 +110,11 @@
     "failure": "It doesn't work",
     "vsDc": "against DC {dc}",
     "skipRoll": "Skip the roll",
-    "dcBadge": "{skill} {bonus}, DC {dc}",
-    "checkTitle": "{skill} ({ability}): you add {bonus} to a d20{proficient}",
-    "proficientSuffix": ", trained",
+    "checkTitle": "{skill} ({ability}): you roll a d20, add {bonus}{proficient}, and need {dc} or more",
+    "proficientSuffix": " (trained)",
     "eff": {
-      "attackRun": "+{n} weapon attack for this run",
-      "spellAttackRun": "+{n} spell attack for this run"
+      "attackRun": "+{n} to hit with weapons for this run",
+      "spellAttackRun": "+{n} to hit with spells for this run"
     }
   },
   "outcome": {
@@ -200,7 +198,6 @@
   "grudge": {
     "title": "They've been waiting for you",
     "fightHead": "Fight",
-    "fightBody": "{count} enemies in all. Win and you get the {gold} gold they carry, and a rare item.",
     "payHead": "Pay {gold} gold",
     "payBody": {
       "one": "They leave, and you fight the enemy that was already here.",

@@ -4,7 +4,8 @@ import { useGameStore } from '../../stores/gameStore';
 import { bondName, foeLine } from '../../i18n/bonds';
 import { useT } from '../../i18n/useT';
 import { ForkCard } from './ForkCard';
-import { RoomStage } from './RoomStage';
+import { Prizes } from './Prizes';
+import { OpenRoom } from './OpenRoom';
 
 /** Somebody the hero crossed has been waiting here: fight them on top of the room's own enemies, or pay up. */
 export function GrudgeRoom({ room }: { room: RoomSpec }) {
@@ -18,14 +19,14 @@ export function GrudgeRoom({ room }: { room: RoomSpec }) {
   const foes = roomFoes(delve, room).reduce((n, m) => n + m.count, 0);
 
   return (
-    <RoomStage
+    <OpenRoom
       room={room}
       title={bondName(bond.id)}
       caption={foeLine(bond.id)}
       figure={{ id: bond.foe!.monster, facesLeft: true }}
     >
       <h2 className="section-title">{t('delve.grudge.title')}</h2>
-      <ForkCard icon="combat" title={t('delve.grudge.fightHead')} text={t('delve.grudge.fightBody', { count: foes, gold: debt })} state="open" onPick={() => answerGrudge('fight')} />
+      <ForkCard icon="combat" title={t('delve.grudge.fightHead')} text={<><span>{t('ui.map.foes', { count: foes })}</span><Prizes room={room} /></>} state="open" onPick={() => answerGrudge('fight')} />
       <ForkCard
         icon="gold"
         title={t('delve.grudge.payHead', { gold: debt })}
@@ -34,6 +35,6 @@ export function GrudgeRoom({ room }: { room: RoomSpec }) {
         blocked={gold < debt ? t('delve.outcome.needGold', { cost: debt, have: gold }) : undefined}
         onPick={() => answerGrudge('pay')}
       />
-    </RoomStage>
+    </OpenRoom>
   );
 }

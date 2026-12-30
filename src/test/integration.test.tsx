@@ -42,7 +42,6 @@ describe('integration — title screen + routing', () => {
     clearGodwakeStorage();
     // These tests exercise the title/routing, not the first-run welcome — mark
     // it seen so the FirstRunModal doesn't overlay the title screen here.
-    useSettingsStore.setState({ firstRunSeen: true });
   });
 
   it('renders Godwake title + New Game button', () => {

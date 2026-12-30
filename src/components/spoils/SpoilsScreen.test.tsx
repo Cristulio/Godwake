@@ -100,7 +100,7 @@ describe('SpoilsScreen: somebody is still breathing', () => {
     render(<SpoilsScreen />);
     return room;
   }
-  const carryOn = () => screen.queryByRole('button', { name: /continue/i });
+  const carryOn = () => screen.queryByRole('button', { name: /open the map|continue/i });
 
   it('waits for a decision, and a spared enemy owes a favour', () => {
     fall();

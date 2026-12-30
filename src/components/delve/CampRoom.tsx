@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { BlessingCard } from '../ui/BlessingCard';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { useGameStore } from '../../stores/gameStore';
-import { useMetaStore } from '../../stores/metaStore';
 import { getBlessing } from '../../content/blessings';
 import { playSfx } from '../../engine/audio';
 import { boonsForCampTier, campBoonTier, type CampBoon } from '../../content/campBoons';
@@ -28,7 +27,6 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
   const pickCampChoice = useGameStore((s) => s.pickCampChoice);
   const pickCampBoon = useGameStore((s) => s.pickCampBoon);
   const resolveCampRisk = useGameStore((s) => s.resolveCampRisk);
-  const showTaunt = useGameStore((s) => s.showTaunt);
 
   // Which camp of the run this is: camps reached so far, this one included.
   const camp = useMemo(
@@ -42,17 +40,6 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
   const [rollingRisk, setRollingRisk] = useState<{ roll: number; win: boolean } | null>(null);
   // On the delve, not here, so opening the pack and coming back can't throw twice.
   const risk = delve?.campRisk ?? null;
-
-  // Inara whispers when the road opens up, once per soul.
-  useEffect(() => {
-    if (useMetaStore.getState().seenDialogueBeats.includes('imoen-camp-whisper')) return;
-    const id = setTimeout(() => {
-      showTaunt('imoen', 'rest');
-      useMetaStore.getState().markDialogueBeatSeen('imoen-camp-whisper');
-    }, 500);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (!character) return null;
 
