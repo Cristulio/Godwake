@@ -1,3 +1,6 @@
+import SIZES from '../../assets/figures/sizes.json';
+import { foeOutfit } from './wardrobe';
+
 /** Everything on the stage is placed, moved and sized in steps. The picture has this many pixels to a step. */
 export const FINE = 1.625;
 
@@ -13,7 +16,11 @@ export interface Place {
 }
 
 const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 62], skeleton: [54, 82], 'plaguebound-cur': [70, 46], 'duergar-ilyich': [84, 70], 'duergar-taskmaster': [84, 70] };
-const bodyOf = (name: string) => BODY[name] ?? [54, 70];
+/** Everybody else, as the packer measured them standing still. A blow and a breath need some floor around them. */
+const bodyOf = (name: string): [number, number] => {
+  const [wide, tall] = (SIZES as Record<string, number[]>)[foeOutfit(name)?.name ?? ''] ?? [38, 70];
+  return BODY[name] ?? [Math.min(92, Math.max(44, wide + 16)), tall];
+};
 export const FRONT = 272;
 const BACK = 262;
 /** The two rows of a crowd. */

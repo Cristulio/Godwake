@@ -3,7 +3,7 @@
 The models stay out of the repo. GODWAKE_MODELS is the folder with `app/` (Blender 2.79) and `art/` (Flare's .blend files).
 Blender works from a copy of these scripts, so they can be edited while it runs.
 """
-import json, os, pathlib, shutil, subprocess, sys, time
+import json, os, pathlib, shutil, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from book import load
 
@@ -52,7 +52,16 @@ for name in names:
     # A whole body takes minutes, so each has a worker of its own. A cape is cheap to draw and dear to simulate, so it shares one with the weapons.
     whole = [p for p in pieces if any('body' in m for m in figures[name]['pieces'][p].get('models', []))]; rest = [p for p in pieces if p not in whole]
     jobs += [(name, i, *job) for i, job in enumerate((g, moves) for g in [[p] for p in whole] + [rest[i:i + GROUP] for i in range(0, len(rest), GROUP)] for moves in shares(figures[name]['moves']))]
-# This old Blender crashes now and then for no reason of ours, so whatever fails gets a second go.
-with ThreadPoolExecutor(AT_ONCE) as pool: done = list(pool.map(lambda job: render(job) or render(job), jobs))
-for name in names: join(name)
+left = {name: sum(job[0] == name for job in jobs) for name in names}; lock = threading.Lock()
+
+
+def finish(job):
+    """This old Blender crashes now and then for no reason of ours, so whatever fails gets a second go. A figure is ready to pack as soon as its last part is."""
+    ok = render(job) or render(job)
+    with lock: left[job[0]] -= 1; last = not left[job[0]]
+    if last: join(job[0]); print(f'done {job[0]}', flush=True)
+    return ok
+
+
+with ThreadPoolExecutor(AT_ONCE) as pool: done = list(pool.map(finish, jobs))
 sys.exit(not all(done))

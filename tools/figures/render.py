@@ -79,13 +79,18 @@ def strip(o, low, high):
     bmesh.ops.delete(b, geom=gone, context=1); b.to_mesh(o.data); b.free()
 
 
+def tone(color, spec):
+    """`gamma` under 1 lifts what is dark and leaves the rest. It works on the brightness, so no color turns grey."""
+    c = np.clip(np.asarray(color, float), 0, 1); y = np.maximum(c.mean(-1, keepdims=True), .004); return c * y ** (spec.get('gamma', 1) - 1) * spec.get('light', 1)
+
+
 def body(spec):
     """A whole body in one piece, made from a drawing and already fitted to this skeleton (see `styles/fit.py` next to the models). Its color is on its points."""
     import numpy as np
     d = np.load(ART + '/' + spec['body']); v, f = d['v'], d['f']
     me = bpy.data.meshes.new('body'); me.from_pydata(v.tolist(), [], f.tolist()); me.update()
     for q in me.polygons: q.use_smooth = True
-    paint = (np.clip(d['color'], 0, 1) ** spec.get('gamma', 1) * spec.get('light', 1))[f.ravel()]
+    paint = tone(d['color'], spec)[f.ravel()]
     if spec.get('mute'): grey = paint.mean(1, keepdims=True); paint = grey + (paint - grey) * spec['mute']
     if spec.get('tint'):  # Only cloth: white hair and steel have no color to change.
         full = np.clip((paint.max(1) - paint.min(1)) / np.maximum(paint.max(1), .02) * 2.5 - .3, 0, 1)[:, None]; paint = paint * (1 - full + full * np.array(spec['tint']))
@@ -126,7 +131,7 @@ def bring(spec):
             if spec.get('turn'): o.rotation_mode = 'XYZ'; o.rotation_euler = (o.rotation_euler.to_matrix() * Euler([math.radians(r) for r in spec['turn']]).to_matrix()).to_euler()
         for m in o.material_slots:
             for key, col in spec.get('tint', {}).items():
-                if m.material and m.material.name.split('.')[0].lower() == key.lower():
+                if m.material and key.lower() in ('*', m.material.name.split('.')[0].lower()):
                     m.material.diffuse_color = col; m.material.specular_intensity *= spec.get('shine', 1)
                     # A picture on the surface would hide the new color. Bumps can stay.
                     m.material.use_textures = [not (t and t.use_map_color_diffuse) for t in m.material.texture_slots]

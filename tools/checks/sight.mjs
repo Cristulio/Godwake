@@ -11,6 +11,9 @@ const CASES = [
   ...['goblin', 'skeleton', 'plaguebound-cur'].map((foe) => ({ room: 'ch1-combat', hero: 'fighter', foes: [foe, foe, foe] })),
   { room: 'ch1-combat', hero: 'ranger', foes: ['goblin', 'skeleton', 'plaguebound-cur'] }, { room: 'ch1-combat', hero: 'wizard', foes: ['goblin'] },
   ...['fighter', 'ranger', 'wizard'].map((hero) => ({ room: 'ch1-boss', hero, foes: ['duergar-ilyich'] })),
+  // Whoever has no pictures yet is left out, and the last line of the check says so.
+  ...['kobold', 'goblin-warden', 'hobgoblin', 'hobgoblin-drillmaster', 'animated-armor', 'cell-wight', 'gallows-wight', 'bugbear', 'bugbear-headsman', 'ghoul', 'famished-ghast', 'imp', 'imp-needler', 'dust-mephit', 'dust-mephit-elder', 'bone-stalker', 'stirge'].map((foe) => ({ room: 'ch1-combat', hero: 'fighter', foes: [foe, foe, foe] })),
+  ...['barbarian', 'rogue', 'paladin', 'monk', 'druid', 'bard'].flatMap((hero) => [['ch1-combat', 'skeleton'], ['ch1-boss', 'duergar-ilyich']].map(([room, foe]) => ({ room, hero, foes: [foe] }))),
   ...['body-leather', 'body-plate', 'body-widow'].flatMap((body) => [['ch1-combat', 'skeleton'], ['ch1-boss', 'duergar-ilyich']].map(([room, foe]) => ({ room, hero: 'fighter', pieces: [body, ...KNIGHT], foes: [foe] }))),
 ];
 

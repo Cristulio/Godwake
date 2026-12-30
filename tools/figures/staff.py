@@ -114,4 +114,20 @@ def lute(spec):
     return finish(pile, spec)
 
 
-GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute}
+def whip(spec):
+    """A stiff handle, and a lash that hangs in a loose curl."""
+    pile = Pile(); hide = spec.get('hide', (.16, .09, .06))
+    pile.put(tube([(1.3, 0, 0), (-1.5, 0, 0)], [.26, .2], sides=7, rough=.02), hide); pile.put(tube([(1.5, 0, 0), (1.2, 0, 0)], [.14, .32], sides=7, rough=0), (.4, .32, .18))
+    path = smooth([(-1.5, 0, 0), (-3.4, .5, .1), (-5, -.4, .3), (-5.4, -2.2, .1), (-4, -3.2, -.2), (-2.9, -2.4, -.3), (-3.6, -1.5, 0), (-5.6, -3.4, .3), (-7.4, -5, .2)], 46); pile.put(tube(path, [.19 - .15 * i / 45. for i in range(46)], sides=6, rough=.03, seed=4), hide)
+    for i in range(int(spec.get('barbs', 0))): x, y, z = path[-3 - i * 4]; pile.put(tube([(x, y, z), (x - .3, y + (.34 if i % 2 else -.34), z + .1)], [.09, .01], sides=4, rough=0), (.55, .55, .52))
+    return finish(pile, spec)
+
+
+def saw(spec):
+    pile = Pile(); steel = (.55, .55, .53); n = 16
+    pile.put(tube([(1.3, 0, 0), (-.7, 0, 0)], [.26, .22], sides=7, rough=.02), (.22, .13, .08)); pile.put(flat(tube([(-.6, .1, 0), (-1.2, .35, 0), (-5.8, .3, 0), (-6.3, .1, 0)], [.2, .62, .5, .1], sides=8, rough=0), .14), steel)
+    for i in range(n): x = -1.4 - i * .29; pile.put(tube([(x, -.2, 0), (x - .08, -.52, 0)], [.13, .01], sides=4, rough=0), steel)
+    return finish(pile, spec)
+
+
+GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw}

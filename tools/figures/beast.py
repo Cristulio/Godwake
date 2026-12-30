@@ -36,7 +36,7 @@ class Beast:
         d = np.load(ART + '/' + spec['body']); me = bpy.data.meshes.new('beast'); me.from_pydata([(0, 0, 0)] * len(d['v']), [], d['f'].tolist()); me.update()
         o = bpy.data.objects.new('beast', me); S.objects.link(o); o.layers = [True] * 20
         for q in me.polygons: q.use_smooth = True
-        me.vertex_colors.new('paint').data.foreach_set('color', np.clip(d['color'][d['f'].ravel()] * spec.get('light', 1), 0, 1).astype('float32').ravel())
+        me.vertex_colors.new('paint').data.foreach_set('color', np.clip(tone(d['color'][d['f'].ravel()], spec), 0, 1).astype('float32').ravel())
         m = bpy.data.materials.new('coat'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .05); me.materials.append(m)
         self.parts.append((d['v'].astype(float), d['bones'].astype(int), d['weights'].astype(float))); self.objects.append(o)
 

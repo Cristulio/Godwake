@@ -40,7 +40,7 @@ export function Gear({ character, fresh, onChange, onNext }: { character: Charac
     <div className="take gear">
       <div className="gear-page">
         <section className="gear-body">
-          <FigureView outfit={heroOutfit(character)!} width={104} height={118} />
+          <FigureView outfit={heroOutfit(character)} width={104} height={118} />
           <p><span>{t('fight.gear.damage')}</span><b>{t('combat.aim.range', { a: low, b: high })}</b></p>
           <p><span>{t('fight.gear.armor')}</span><b>{computeAC(character)}</b></p>
         </section>

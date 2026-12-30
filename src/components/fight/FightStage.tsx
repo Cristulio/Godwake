@@ -131,7 +131,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
 
   // Who is here and what they wear.
   const outfits: (readonly [string, Outfit, Place, boolean])[] = [
-    [HERO, heroOutfit(shown.character)!, places.hero, shown.character.hp.current <= 0] as const,
+    [HERO, heroOutfit(shown.character), places.hero, shown.character.hp.current <= 0] as const,
     ...foes.map((c) => [c.id, foeOutfit(c.instance.defId)!, places.foes.get(c.id)!, c.instance.hp.current <= 0] as const),
   ];
   const cast = JSON.stringify(outfits.map(([id, o]) => [id, o]));
@@ -152,7 +152,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
       const old = now.sheets.get(id), sheet = now.painter.sheet(figure.color, figure.way);
       now.sheets.set(id, { key, sheet });
       const weapon = outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure';
-      if (now.director.actors.has(id)) now.director.dress(id, figure, sheet, weapon);
+      if (now.director.actors.has(id)) now.director.dress(id, { figure, sheet, weapon, ...lightOf(outfit) });
       else {
         now.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, wide: place.wide, side: id === HERO ? 1 : -1, ...lightOf(outfit), bones: outfit.name === 'skeleton' });
         if (dead) now.director.lie(id);
@@ -192,7 +192,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
     if (!flying) return;
     const [from, to] = partiesOf(flying, foesOf(state));
     const charged = flying.attackerKind === 'monster' && foesOf(shown.state).find((c) => c.id === from)?.instance.intent?.kind === 'windup';
-    if (from && to) stage.current?.director.swing(from, to, DIE_SETTLE_MS, charged);
+    if (from && to) stage.current?.director.swing(from, to, DIE_SETTLE_MS, charged, flying.damageType);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flying?.id]);
 
@@ -222,7 +222,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
           else say(to, t('fight.miss'), 'miss');
         };
         if (i === 0) return landing();
-        if (from) director.wait(i * 420 - 260, () => director.swing(from, to, 260));
+        if (from) director.wait(i * 420 - 260, () => director.swing(from, to, 260, false, e.damageType));
         director.wait(i * 420, landing);
       });
     }

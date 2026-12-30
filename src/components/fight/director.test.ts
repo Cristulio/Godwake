@@ -39,6 +39,21 @@ describe('the director', () => {
     expect(xs(run(16))).toEqual(home);
   });
 
+  it('has whoever fights with spells cast from its place, and the bolt arrives when the die stops', () => {
+    const { director, run } = stage(), foe = director.actors.get('foe')!, moves = foe.figure.book.moves;
+    foe.figure.book.moves = { idle: moves.idle, cast: { at: 0, frames: still(20) } };
+    const home = run(16).figures.map((f) => f.x);
+    director.swing('foe', 'hero', 460, false, 'fire');
+    expect(foe.play).toMatchObject({ move: 'cast', travel: 0, contact: { frame: 13, ms: 460 } });
+    let done = false;
+    director.whenStill(() => { done = true; });
+    run(400);
+    expect(done).toBe(false);
+    run(700);
+    expect(done).toBe(true);
+    expect(run(16).figures.map((f) => f.x)).toEqual(home);
+  });
+
   it('leaves the fallen on the floor, behind the living, and never raises them', () => {
     const { director, run } = stage();
     director.land({ targetId: 'foe', hit: true, dead: true, damage: 9 });

@@ -12,6 +12,8 @@ from pixels import DATA, SIDE, small
 
 OUT = pathlib.Path('src/assets/figures')
 SHEET, COLORS = 2048, 56
+# The same as in places.ts and director.ts.
+FINE, SOLE = 1.625, 159
 
 
 def frames_of(moves): return [(m, k) for m in moves for k in range(len(moves[m]))]
@@ -63,6 +65,12 @@ def pack(job):
     return figure, piece, where
 
 
+def body_size(figure, piece, book):
+    """Width and height of whoever stands still, in the game's steps. A spear or a wing sticking out doesn't count: only the columns with some body in them do."""
+    x, y, w, h, ox, oy = book['pieces'][piece][book['moves']['idle']['at']]; a = np.asarray(Image.open(OUT / figure / f'{piece}.webp'))[y:y + h, x:x + w, 3] > 0
+    many = a.sum(0) > .16 * h; thick = a.sum(1) > .05 * w; cols, rows = np.nonzero(many)[0], np.nonzero(thick)[0]; return [round((cols[-1] - cols[0] + 1) / FINE), round((SOLE * FINE - (oy + rows[0])) / FINE)]
+
+
 def marks_only(names):
     """Where the hands, heads and blades are, without touching the pictures. Needs `MARKS=1` runs of render.py first."""
     for f in names or DATA['figures']:
@@ -85,6 +93,10 @@ if __name__ == '__main__':
         books[f] = {'side': SIDE, 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]
     with ProcessPoolExecutor(10) as pool:
         for f, p, where in pool.map(pack, jobs): books[f]['pieces'][p] = where
+    sizes = json.loads((OUT / 'sizes.json').read_text()) if (OUT / 'sizes.json').exists() else {}
+    for f, book in books.items():
+        whole = [p for p in book['pieces'] if p.startswith(('figure', 'body'))][0]; sizes[f] = body_size(f, whole, book)
+    (OUT / 'sizes.json').write_text(json.dumps(dict(sorted(sizes.items())), separators=(',', ':')) + '\n')
     for f, book in books.items():
         (OUT / f / 'figure.json').write_text(json.dumps(book, separators=(',', ':')) + '\n')
         print(f, len(book['pieces']), 'pieces', sum(p.stat().st_size for p in (OUT / f).iterdir()) // 1024, 'KB')

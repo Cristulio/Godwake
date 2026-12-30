@@ -16,7 +16,7 @@ export async function booth({ room, hero, pieces, foes, width = 960, height = 50
   painter.resize(width, height);
   painter.setRoom(await loadRoom(room));
   const cast = placeCast(foes.map((name, i) => ({ id: `foe${i}`, name, dead: false })), plan.width, width / FINE, 0, hero !== 'fighter');
-  const own = heroOutfit(buildPlayerCharacter(presetCreationInput(hero)))!;
+  const own = heroOutfit(buildPlayerCharacter(presetCreationInput(hero)));
   const join = async (id: string, outfit: Outfit, { x, ground, wide }: Place, side: 1 | -1) => {
     const figure = await loadFigure(outfit);
     director.add({ id, figure, sheet: painter.sheet(figure.color, figure.way), weapon: outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure', x, ground, wide, side, ...lightOf(outfit), bones: outfit.name === 'skeleton' });

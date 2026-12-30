@@ -48,7 +48,7 @@ class Drift(Beast):
         self.rest = np.c_[-(v[:, 1] - (low[1] + high[1]) / 2), v[:, 0] - (low[0] + high[0]) / 2, v[:, 2] - (low[2] + high[2]) / 2] * spec['size'] / long
         me = bpy.data.meshes.new('drift'); me.from_pydata(self.rest.tolist(), [], d['f'].tolist()); me.update(); o = bpy.data.objects.new('drift', me); S.objects.link(o); o.layers = [True] * 20
         for q in me.polygons: q.use_smooth = True
-        me.vertex_colors.new('paint').data.foreach_set('color', np.clip(d['color'][d['f'].ravel()] * spec.get('light', 1), 0, 1).astype('float32').ravel())
+        me.vertex_colors.new('paint').data.foreach_set('color', np.clip(tone(d['color'][d['f'].ravel()], spec), 0, 1).astype('float32').ravel())
         m = bpy.data.materials.new('coat'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .05); me.materials.append(m); self.objects = [o]; self.turn = Matrix()
 
     def pose(self, move, k):
