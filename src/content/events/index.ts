@@ -13,7 +13,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sit',
         label: 'Drop a coin and tell her',
-        hint: 'Healing and a new quirk in place of a bane.',
         requiresGold: 5,
         outcome: {
           resolution:
@@ -28,7 +27,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'speak-gently',
         label: "Ask what she's sorry for",
-        hint: 'A blessing and healing. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 12 },
         outcome: {
           resolution:
@@ -44,7 +42,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse',
         label: "Say you're not sorry for anything",
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"You must sleep very well," she says. You leave with your chin up.',
@@ -54,7 +51,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'steal',
         label: 'Grab the coins from the basin',
-        hint: 'Gold.',
         outcome: {
           resolution:
             'You get a good fistful. The water is tears, and it burns up to the wrist.',
@@ -74,7 +70,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'press',
         label: 'Press your hand to the glass',
-        hint: '+1 to hit for this run.',
         outcome: {
           resolution:
             "The crack cuts you deep. The one who winked raises its weapon, slowly, so you can see how it's done.",
@@ -84,7 +79,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave',
         label: 'Throw a cloth over it',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Rude," says the mirror.',
@@ -94,7 +88,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-reflection',
         label: 'Read the runes on the frame',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 11 },
         outcome: {
           resolution:
@@ -110,7 +103,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'shatter',
         label: 'Smash it',
-        hint: 'A blessing. Fail and you lose HP.',
         successChance: 0.5,
         outcome: {
           resolution:
@@ -137,7 +129,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-blow',
         label: 'Sell him some of your blood',
-        hint: 'A little gold and a favour.',
         outcome: {
           resolution:
             'He cuts you, neat as a barber, and smears it all over his coat. "Beautiful," he says. "I look terrible."',
@@ -147,7 +138,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-him',
         label: 'Bind his wound',
-        hint: 'Gold and a new quirk in place of a bane. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 12 },
         outcome: {
           resolution:
@@ -163,7 +153,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-past',
         label: 'Keep walking',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Fine," he calls after you. "I\'ll ask the rats."',
@@ -173,7 +162,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'loot-him',
         label: 'Take his purse',
-        hint: 'Gold and a grudge. Fail and you lose HP.',
         successChance: 0.65,
         outcome: {
           resolution:
@@ -200,7 +188,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'lift-latch',
         label: 'Open it',
-        hint: 'A blessing. Fail and you fight 2 enemies.',
         successChance: 0.5,
         outcome: {
           resolution:
@@ -216,7 +203,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'listen-first',
         label: 'Listen first',
-        hint: 'A blessing. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'perception', dc: 12 },
         outcome: {
           resolution:
@@ -232,7 +218,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'shoulder-the-door',
         label: 'Break it down',
-        hint: '+1 to hit for this run. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'athletics', dc: 12 },
         outcome: {
           resolution:
@@ -248,7 +233,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-on',
         label: 'Leave it shut',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Is it gone?" whispers the door. "Shush," says the door.',
@@ -269,7 +253,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take',
         label: 'Take his jaw for luck',
-        hint: '+1 to hit for this run.',
         outcome: {
           resolution:
             'It bites you on the way out of the skull. You like its spirit.',
@@ -279,7 +262,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave',
         label: 'Leave him up there',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'He earned that sign. You straighten it for him.',
@@ -289,7 +271,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'name-the-dead',
         label: 'Read the names scratched in the wall',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'history', dc: 12 },
         outcome: {
           resolution:
@@ -305,7 +286,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'spit',
         label: 'Spit on him',
-        hint: 'Temporary HP. Fail and you lose HP.',
         successChance: 0.55,
         outcome: {
           resolution:
@@ -332,7 +312,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'cook',
         label: 'Chase them off and eat it',
-        hint: 'Temporary HP. Fail and you lose HP.',
         successChance: 0.65,
         outcome: {
           resolution:
@@ -348,7 +327,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'forage',
         label: 'Pick out the clean grain',
-        hint: 'Healing. Fail and you lose HP.',
         skillCheck: { skill: 'survival', dc: 12 },
         outcome: {
           resolution:
@@ -364,7 +342,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'scan-the-mess',
         label: 'Look for what the guard hid',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 11 },
         outcome: {
           resolution:
@@ -380,7 +357,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave',
         label: 'Let them finish',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'One of them pushes you a crust. You take it.',
@@ -401,7 +377,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-blade',
         label: 'Pry the weapon from his hand',
-        hint: 'A weapon you can use.',
         outcome: {
           resolution:
             'His fingers open one at a time. The last one lets go all at once, and your new weapon cuts you.',
@@ -414,7 +389,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'search-pack',
         label: 'Cut the pack loose',
-        hint: 'Gold. Fail and you lose HP.',
         successChance: 0.55,
         outcome: {
           resolution:
@@ -430,7 +404,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'examine-pack',
         label: 'Check the buckle for traps',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'investigation', dc: 12 },
         outcome: {
           resolution:
@@ -446,7 +419,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave',
         label: 'Close his eyes and go',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'You close them. One opens again. You call it even.',
@@ -467,7 +439,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'assess-his-state',
         label: 'Tell him how long he has',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'survival', dc: 11 },
         outcome: {
           resolution:
@@ -483,7 +454,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'notice-what-hes-holding',
         label: "See what he's hiding in his coat",
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 11 },
         outcome: {
           resolution:
@@ -499,7 +469,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'bind-the-wound',
         label: 'Bind his wound',
-        hint: 'Healing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 12 },
         outcome: {
           resolution:
@@ -515,7 +484,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-his-kit',
         label: 'Take his things',
-        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             '"Take the boots as well," he says. There\'s a nail in the left one.',
@@ -536,7 +504,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'give',
         label: 'Put gold on the scales',
-        hint: 'A blessing.',
         requiresGold: 15,
         outcome: {
           resolution:
@@ -547,7 +514,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'recall-waukeens-prayer',
         label: "Say Pecunia's old prayer",
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'history', dc: 11 },
         outcome: {
           resolution:
@@ -563,7 +529,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-past',
         label: 'Walk past him',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Lighter every day!" he calls after you.',
@@ -573,7 +538,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'palm-the-takings',
         label: 'Steal from his bowl',
-        hint: 'Gold, and dearer merchants. Fail and you lose HP.',
         skillCheck: { skill: 'sleight-of-hand', dc: 13 },
         outcome: {
           resolution:
@@ -600,7 +564,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay-the-cowl',
         label: 'Buy the licence',
-        hint: '+1 to hit for this run.',
         requiresGold: 25,
         outcome: {
           resolution:
@@ -611,7 +574,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'wave-them-off',
         label: 'Walk away',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"I\'ll put you down as unlicensed," she says. You\'ve been called worse.',
@@ -621,7 +583,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'bluff-the-cowl',
         label: 'Say your friend on the Court has it',
-        hint: '+1 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'deception', dc: 13 },
         outcome: {
           resolution:
@@ -637,7 +598,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'draw-on-them',
         label: 'Rob her',
-        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             'She snaps her fingers and everything flies backwards, you included. Her purse lands on your side.',
@@ -658,7 +618,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'free-cup',
         label: 'Drink the free cup',
-        hint: '+1 to hit for this run.',
         outcome: {
           resolution:
             'There was no such thing as one cup. You beat a sailor at arm wrestling, and then you fall down the stairs.',
@@ -668,7 +627,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'buy-bottle',
         label: 'Buy a bottle',
-        hint: 'Healing.',
         requiresGold: 15,
         outcome: {
           resolution:
@@ -679,7 +637,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'haggle',
         label: 'Haggle for a bottle',
-        hint: 'Heals you for less. Fail and you still pay something.',
         requiresGold: 8,
         skillCheck: { skill: 'persuasion', dc: 13 },
         outcome: {
@@ -696,7 +653,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'decline',
         label: 'Say no, thank you',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Nobody\'s perfect," he says, and drinks yours.',
@@ -717,7 +673,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay',
         label: 'Buy him a hot pie',
-        hint: 'Healing and cheaper merchants.',
         requiresGold: 5,
         outcome: {
           resolution:
@@ -728,7 +683,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'disarm',
         label: 'Reach out and take the knife',
-        hint: 'A dagger and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 13 },
         outcome: {
           resolution:
@@ -744,7 +698,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-the-cut',
         label: 'Bandage his cut hand',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 12 },
         outcome: {
           resolution:
@@ -760,7 +713,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'intimidate',
         label: 'Growl at him',
-        hint: 'Gold, and dearer merchants. Fail and you lose HP.',
         skillCheck: { skill: 'intimidation', dc: 13 },
         outcome: {
           resolution:
@@ -786,7 +738,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sell-name',
         label: 'Sell him your name',
-        hint: 'Gold.',
         outcome: {
           resolution:
             'He writes it in red. It takes you a moment to notice whose blood it is.',
@@ -796,7 +747,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sell-truth',
         label: 'Tell him how you died last time',
-        hint: 'Gold and a new quirk in place of a bane.',
         outcome: {
           resolution:
             'Your old wounds open to listen. He thanks you, and crosses out a line about you that you never liked.',
@@ -810,7 +760,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sell-lie',
         label: 'Tell him a better story',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'deception', dc: 13 },
         outcome: {
           resolution:
@@ -826,7 +775,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-on',
         label: 'Tell him nothing',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'He writes that down too.',
@@ -847,7 +795,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'buy-blade',
         label: "Buy what's under the cloth",
-        hint: 'An uncommon item you can use.',
         requiresGold: 50,
         outcome: {
           resolution:
@@ -858,7 +805,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'haggle-smith',
         label: 'Haggle for it',
-        hint: 'The same item for less. Fail and you lose a little gold.',
         requiresGold: 30,
         skillCheck: { skill: 'persuasion', dc: 13 },
         outcome: {
@@ -875,7 +821,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pocket-tools',
         label: 'Pocket one of her tools',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'sleight-of-hand', dc: 12 },
         outcome: {
           resolution:
@@ -891,7 +836,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-on-smith',
         label: 'Keep walking',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"It\'ll be here," she says. "I always forget to sell it."',
@@ -912,7 +856,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'decode-the-cipher',
         label: 'Break the code',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'investigation', dc: 12 },
         outcome: {
           resolution:
@@ -928,7 +871,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'identify-the-house',
         label: 'Take it back to its owner',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'history', dc: 12 },
         outcome: {
           resolution:
@@ -944,7 +886,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-margins',
         label: 'Read the notes in the margins',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 12 },
         outcome: {
           resolution:
@@ -960,7 +901,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sell-it-outright',
         label: 'Sell it for the paper',
-        hint: 'Gold.',
         outcome: {
           resolution:
             "The buyer weighs it and never opens it. Tomorrow half the city will wrap fish in somebody's secrets.",
@@ -981,7 +921,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-purse',
         label: 'Take the purse',
-        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             "It's full of gold, and something with teeth. At night it asks for him.",
@@ -991,7 +930,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'talk-down',
         label: 'Ask him what it says',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 13 },
         outcome: {
           resolution:
@@ -1007,7 +945,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-him',
         label: 'Leave it with him',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"It liked you," he calls down the corridor.',
@@ -1017,7 +954,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pry-the-bars',
         label: 'Pull the bars off his cell',
-        hint: 'A blessing and a favour. Fail and you lose HP and have to fight him.',
         skillCheck: { skill: 'athletics', dc: 13 },
         outcome: {
           resolution:
@@ -1046,7 +982,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-line',
         label: 'Read it out loud',
-        hint: 'A blessing. Fail and you lose HP.',
         successChance: 0.55,
         outcome: {
           resolution:
@@ -1062,7 +997,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'parse-the-script',
         label: 'Read it quietly first',
-        hint: 'A blessing and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 13 },
         outcome: {
           resolution:
@@ -1078,7 +1012,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tear-out-the-page',
         label: 'Tear the page out',
-        hint: 'Gold.',
         outcome: {
           resolution:
             'It gives you the worst paper cut of your life. The page is gold leaf, though.',
@@ -1088,7 +1021,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'close-the-folio',
         label: 'Close the book',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'Something inside knocks twice, politely. You put a chair on top of it.',
@@ -1109,7 +1041,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'buy-the-key',
         label: 'Buy the key',
-        hint: "Much more gold than you pay. Fail and you've lost your money.",
         requiresGold: 40,
         successChance: 0.75,
         outcome: {
@@ -1126,7 +1057,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse',
         label: 'Say no',
-        hint: 'A favour.',
         outcome: {
           resolution:
             '"Honest," she says. "That\'ll kill you. Shout if it starts to."',
@@ -1136,7 +1066,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'slip-past-warden',
         label: 'Sneak past her to the box',
-        hint: 'Gold and a grudge. Fail and you have to fight 2 enemies.',
         skillCheck: { skill: 'stealth', dc: 13 },
         outcome: {
           resolution:
@@ -1152,7 +1081,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'lean-on-him',
         label: 'Hold out your hand and wait',
-        hint: 'Gold and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'intimidation', dc: 13 },
         outcome: {
           resolution:
@@ -1179,7 +1107,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'honour-the-god',
         label: 'Work out which god it is',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'religion', dc: 13 },
         outcome: {
           resolution:
@@ -1195,7 +1122,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-weave',
         label: "Draw out the magic that's left",
-        hint: '+1 to hit for this run and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 13 },
         outcome: {
           resolution:
@@ -1211,7 +1137,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pocket-the-trinkets',
         label: 'Take it all without a sound',
-        hint: 'Gold. Fail and you fight 1 enemy.',
         skillCheck: { skill: 'stealth', dc: 13 },
         outcome: {
           resolution:
@@ -1227,7 +1152,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-offerings',
         label: 'Grab the copper figure and go',
-        hint: 'Gold.',
         outcome: {
           resolution:
             "You trip over a step on the way out. It wasn't there on the way in.",
@@ -1248,7 +1172,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'cut',
         label: 'Pay in blood',
-        hint: '+1 to hit for this run.',
         outcome: {
           resolution:
             'She fills a small bottle and writes your name on it. Arachne likes people who pay on time.',
@@ -1258,7 +1181,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay',
         label: 'Pay in gold',
-        hint: 'A blessing.',
         requiresGold: 60,
         outcome: {
           resolution:
@@ -1269,7 +1191,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'flatter-the-spider',
         label: 'Praise the Spider Queen',
-        hint: 'A blessing and a favour. Fail and you have to fight.',
         skillCheck: { skill: 'deception', dc: 14 },
         outcome: {
           resolution:
@@ -1285,7 +1206,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse-spider',
         label: 'Refuse to pay',
-        hint: 'Gold and a fight against 2 enemies.',
         outcome: {
           resolution:
             '"Good, I was bored," she says, and throws you a purse. "That\'s for their funeral." Two guards draw their weapons.',
@@ -1309,7 +1229,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-coin',
         label: 'Leave gold for more candles',
-        hint: 'A blessing from Selene.',
         requiresGold: 30,
         outcome: {
           resolution:
@@ -1323,7 +1242,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'observe-the-rite',
         label: 'Whisper the moon prayer',
-        hint: 'A blessing from Selene and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'religion', dc: 14 },
         outcome: {
           resolution:
@@ -1342,7 +1260,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-silver',
         label: 'Take the silver figure',
-        hint: 'Gold.',
         outcome: {
           resolution:
             "It's so cold that it burns your palm. Behind you the candle goes out.",
@@ -1352,7 +1269,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pass-by',
         label: 'Hide it better',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'You stack a few stones in front of the light. The next patrol walks right past it, and past you.',
@@ -1373,7 +1289,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'hear-the-climb',
         label: 'Ask him what goes wrong at the top',
-        hint: 'Healing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 14 },
         outcome: {
           resolution:
@@ -1389,7 +1304,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-castoffs',
         label: 'Take what he leaves behind',
-        hint: 'Gold.',
         outcome: {
           resolution:
             '"Go ahead, it always comes back with me," he says. The coins are still hot from the top.',
@@ -1399,7 +1313,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'name-the-god',
         label: 'Curse the god who sends him back',
-        hint: 'A blessing. Fail and you fight 1 enemy.',
         skillCheck: { skill: 'religion', dc: 14 },
         outcome: {
           resolution:
@@ -1415,7 +1328,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'climb-past',
         label: 'Keep climbing',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"See you tomorrow," he says.',
@@ -1436,7 +1348,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'hold-the-tune',
         label: 'Mouth the words',
-        hint: '+1 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'deception', dc: 14 },
         outcome: {
           resolution:
@@ -1452,7 +1363,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'study-the-throats',
         label: 'Find out what makes them sing',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 14 },
         outcome: {
           resolution:
@@ -1468,7 +1378,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-the-gallery',
         label: 'Cover your ears and walk',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             "You come out humming it anyway. You'll hum it for days.",
@@ -1489,7 +1398,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tie-it-off',
         label: 'Tie a better knot',
-        hint: '+1 to hit for this run and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'sleight-of-hand', dc: 15 },
         outcome: {
           resolution:
@@ -1505,7 +1413,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pull-the-thread',
         label: 'Pull on it',
-        hint: 'A blessing and gold. Fail and you fight 2 enemies.',
         successChance: 0.5,
         outcome: {
           resolution:
@@ -1521,7 +1428,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-pattern',
         label: 'Follow it to see where it goes',
-        hint: '+1 to hit for this run and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'investigation', dc: 15 },
         outcome: {
           resolution:
@@ -1537,7 +1443,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-it-loose',
         label: 'Tuck it back in',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'You tuck it in so nobody trips on it. The knots hold, for now.',
@@ -1558,7 +1463,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'speak-to-it',
         label: 'Make up a nice life for them',
-        hint: 'Temporary HP and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 14 },
         outcome: {
           resolution:
@@ -1574,7 +1478,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'gather-the-drift',
         label: "Catch what's falling off them",
-        hint: '+2 to hit for this run, and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 15 },
         outcome: {
           resolution:
@@ -1590,7 +1493,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'let-it-drift',
         label: "Tell them you don't know",
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"That\'s all right," they say. They tidy your collar before they go.',
@@ -1611,7 +1513,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-before-touch',
         label: 'Read it without touching it',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 14 },
         outcome: {
           resolution:
@@ -1627,7 +1528,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'name-the-author',
         label: "Work out who's writing it",
-        hint: 'Gold and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 14 },
         outcome: {
           resolution:
@@ -1643,7 +1543,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'snatch-it',
         label: 'Grab it and run',
-        hint: 'Gold and a fight against 2 enemies.',
         outcome: {
           resolution:
             "It's worth a fortune upstairs. Two drowned librarians get up to discuss the late fee.",
@@ -1656,7 +1555,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-it-floating',
         label: 'Let it float past',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             "It's still being written when you reach the stairs. The last thing you see is your name, spelled wrong.",
@@ -1677,7 +1575,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'dive-clean',
         label: 'Dive for it',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'athletics', dc: 14 },
         outcome: {
           resolution:
@@ -1693,7 +1590,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-current',
         label: 'Watch the current first',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'survival', dc: 14 },
         outcome: {
           resolution:
@@ -1709,7 +1605,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-it-sunk',
         label: 'Leave it down there',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'The last person seems to agree.',
@@ -1730,7 +1625,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'give-the-order',
         label: 'Order him to stand down',
-        hint: '+1 to hit for this run and gold. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'intimidation', dc: 15 },
         outcome: {
           resolution:
@@ -1746,7 +1640,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-the-burns',
         label: 'Treat his burns',
-        hint: 'Gold and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 14 },
         outcome: {
           resolution:
@@ -1762,7 +1655,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-kit',
         label: 'Take his pack',
-        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             "He lets you take it. Then he remembers he's a guard.",
@@ -1772,7 +1664,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'march-past',
         label: 'Walk past him',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Correct," he says. You hadn\'t said anything.',
@@ -1793,7 +1684,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'clear-the-bowl',
         label: "Guess the god's name",
-        hint: '+2 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'religion', dc: 15 },
         outcome: {
           resolution:
@@ -1809,7 +1699,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sift-the-ash',
         label: 'Dig through the ash',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 14 },
         outcome: {
           resolution:
@@ -1825,7 +1714,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'kneel',
         label: 'Kneel for a minute',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             "Nobody answers. Your knees crack, and it's the loudest thing for miles.",
@@ -1846,7 +1734,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'name-the-lie',
         label: 'Tell it which of you is real',
-        hint: '+1 to hit for this run and a blessing. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 16 },
         outcome: {
           resolution:
@@ -1862,7 +1749,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'lie-better',
         label: 'Say you came as somebody grander',
-        hint: 'Gold and temporary HP. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'deception', dc: 15 },
         outcome: {
           resolution:
@@ -1878,7 +1764,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'shatter-the-glass',
         label: 'Smash it and keep the frame',
-        hint: 'Gold.',
         outcome: {
           resolution:
             "Seven years of bad luck, a cut hand and a gilt frame. You've had worse deals.",
@@ -1899,7 +1784,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'haggle-the-price',
         label: 'Argue about the price',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 15 },
         outcome: {
           resolution:
@@ -1915,7 +1799,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay-a-memory',
         label: 'Give him one of your deaths',
-        hint: 'Gold and a favour.',
         outcome: {
           resolution:
             'You give him the one with the goblins, and it hurts as much as the first time. He eats it with a small fork and leaves you a tip.',
@@ -1925,7 +1808,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'unmask-it',
         label: 'Look behind the mask',
-        hint: '+1 to hit for this run, gold and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 15 },
         outcome: {
           resolution:
@@ -1941,7 +1823,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'decline-the-seat',
         label: "Say you've already eaten",
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"So has everyone," he says. All the chairs are empty.',
@@ -1962,7 +1843,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-the-tree',
         label: 'Splint the branch',
-        hint: 'A blessing and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 15 },
         outcome: {
           resolution:
@@ -1978,7 +1858,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'gather-the-sap',
         label: 'Catch the golden sap',
-        hint: 'Gold and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'sleight-of-hand', dc: 14 },
         outcome: {
           resolution:
@@ -1994,7 +1873,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'climb-the-bough',
         label: 'Climb over it',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'You go over on your hands and knees. The ants go under, and get there first.',
@@ -2015,7 +1893,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'win-her-trust',
         label: "Promise her you'll finish it",
-        hint: '+2 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 16 },
         outcome: {
           resolution:
@@ -2031,7 +1908,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tend-her-wounds',
         label: 'Look at her wound',
-        hint: 'A blessing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'medicine', dc: 15 },
         outcome: {
           resolution:
@@ -2047,7 +1923,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sit-with-her',
         label: 'Sit down next to her',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'She points at a burning roof and tells you who lived there. Then she points at the next one.',
@@ -2068,7 +1943,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse-to-bow',
         label: 'Cross with your head up',
-        hint: '+1 to hit for this run and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'athletics', dc: 15 },
         outcome: {
           resolution:
@@ -2084,7 +1958,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'see-the-trick',
         label: 'Tell your double to bow first',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 15 },
         outcome: {
           resolution:
@@ -2100,7 +1973,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'bow-and-cross',
         label: 'Bow',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'It costs nothing and nobody saw. Velnaris will bring it up later.',
@@ -2121,7 +1993,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-only-what-you-need',
         label: 'Work out how much is safe',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'investigation', dc: 14 },
         outcome: {
           resolution:
@@ -2137,7 +2008,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-the-vault',
         label: 'Take nothing',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'The door opens for you. It seems a bit hurt.',
@@ -2147,7 +2017,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'grab-everything',
         label: 'Take all you can carry',
-        hint: 'Gold and a fight against 2 enemies.',
         outcome: {
           resolution:
             'You make it three steps. Then two of the piles of gold stand up.',
@@ -2171,7 +2040,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'shore-the-breach',
         label: 'Lift the boulder into the hole',
-        hint: '+1 to hit for this run and gold. Fail and you lose HP.',
         skillCheck: { skill: 'athletics', dc: 15 },
         outcome: {
           resolution:
@@ -2187,7 +2055,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-siege',
         label: 'Study the giants through the hole',
-        hint: '+2 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'investigation', dc: 16 },
         outcome: {
           resolution:
@@ -2203,7 +2070,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'loot-the-fallen',
         label: 'Search the dead',
-        hint: 'Gold.',
         outcome: {
           resolution:
             "You find a captain's purse. Then the rest of the wall finds you.",
@@ -2213,7 +2079,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'get-clear',
         label: 'Move',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"Thank you," says the one with the wardrobe, and he means it.',
@@ -2234,7 +2099,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'haggle-the-sack',
         label: 'Talk him into sharing',
-        hint: 'Gold and a grudge. Fail and you have to fight 2 enemies.',
         skillCheck: { skill: 'persuasion', dc: 15 },
         outcome: {
           resolution:
@@ -2252,7 +2116,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-deserter',
         label: "Check that it isn't a trap",
-        hint: 'Gold and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 14 },
         outcome: {
           resolution:
@@ -2268,7 +2131,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'move-along',
         label: 'Wish him luck',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"You need it more, you\'re going in," he says, and wishes you some back.',
@@ -2289,7 +2151,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'master-the-taint',
         label: 'Ask them for their strength',
-        hint: '+2 to hit for this run and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'religion', dc: 16 },
         outcome: {
           resolution:
@@ -2305,7 +2166,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-essence',
         label: 'Read the names on the bones',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 15 },
         outcome: {
           resolution:
@@ -2321,7 +2181,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'break-the-altar',
         label: 'Take it apart and bury them',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             'It takes all night. Nothing bothers you the whole time.',
@@ -2342,7 +2201,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'riddle-the-dragon',
         label: 'Say his master already charged you',
-        hint: '+1 to hit for this run and temporary HP. Fail and you fight 2 enemies.',
         skillCheck: { skill: 'deception', dc: 15 },
         outcome: {
           resolution:
@@ -2358,7 +2216,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pay-the-toll',
         label: 'Pay the toll',
-        hint: 'A blessing.',
         requiresGold: 100,
         outcome: {
           resolution:
@@ -2369,7 +2226,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'spot-the-hoard',
         label: 'Look for a sack he forgot',
-        hint: 'Gold and a grudge. Fail and you lose HP.',
         skillCheck: { skill: 'perception', dc: 15 },
         outcome: {
           resolution:
@@ -2396,7 +2252,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'refuse-the-throne',
         label: 'Look at it and say no',
-        hint: '+2 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'insight', dc: 16 },
         outcome: {
           resolution:
@@ -2412,7 +2267,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'commune-with-the-dead-god',
         label: 'Ask who sat here last',
-        hint: 'A blessing and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'religion', dc: 16 },
         outcome: {
           resolution:
@@ -2428,7 +2282,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-the-throne-empty',
         label: 'Walk around it',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             "It's the only chair for a thousand miles and your feet hurt. You walk around it.",
@@ -2449,7 +2302,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'answer-true',
         label: 'Tell her the truth',
-        hint: 'A blessing and a favour. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 15 },
         outcome: {
           resolution:
@@ -2465,7 +2317,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'read-the-light',
         label: 'Look past the light',
-        hint: '+1 to hit for this run and temporary HP. Fail and you lose HP.',
         skillCheck: { skill: 'arcana', dc: 15 },
         outcome: {
           resolution:
@@ -2481,7 +2332,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'pass-in-silence',
         label: 'Walk past her',
-        hint: 'A little temporary HP.',
         outcome: {
           resolution:
             '"That\'s an answer too," she says, and holds the door for you.',
@@ -2503,7 +2353,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'rob-a-cart',
         label: 'Rob a cart with them',
-        hint: 'Gold, and dearer merchants.',
         outcome: {
           resolution:
             'The cart is full of merchants. You didn\'t check. They empty their pockets and learn your face by heart.',
@@ -2513,7 +2362,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'hire-him-again',
         label: 'Pay him for another round',
-        hint: 'A favour.',
         requiresGold: 20,
         outcome: {
           resolution:
@@ -2524,7 +2372,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'drill-the-cousins',
         label: 'Teach the cousins to hold a sword',
-        hint: '+1 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'athletics', dc: 13 },
         outcome: {
           resolution:
@@ -2540,7 +2387,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'share-the-stew',
         label: 'Sit down and eat',
-        hint: 'Healing.',
         outcome: {
           resolution:
             'It\'s a very good stew. You count the goats again, just in case. Still one.',
@@ -2562,7 +2408,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sign-it',
         label: 'Sign it',
-        hint: '+1 to hit for this run.',
         outcome: {
           resolution:
             'A crowd gathers. Somebody asks for a drawing, and somebody throws a brick. You\'ve never felt so sharp.',
@@ -2572,7 +2417,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'split-the-reward',
         label: 'Turn yourself in and split the reward',
-        hint: 'Gold. Fail and you lose HP.',
         skillCheck: { skill: 'deception', dc: 13 },
         outcome: {
           resolution:
@@ -2588,7 +2432,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'change-the-name',
         label: 'Pay the painter to change the name',
-        hint: 'Cheaper merchants.',
         requiresGold: 15,
         outcome: {
           resolution:
@@ -2599,7 +2442,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tear-it-down',
         label: 'Tear it down',
-        hint: 'Temporary HP.',
         outcome: {
           resolution:
             'There\'s another one underneath. In that one the nose is right.',
@@ -2621,7 +2463,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'take-the-singer',
         label: 'Take the purse that sings',
-        hint: 'Gold.',
         outcome: {
           resolution:
             'It\'s full of gold and it knows one song. You don\'t sleep, but you can pay for the inn.',
@@ -2631,7 +2472,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'sing-along',
         label: 'Sing with it',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'persuasion', dc: 14 },
         outcome: {
           resolution:
@@ -2647,7 +2487,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'walk-him-home',
         label: 'Walk him home',
-        hint: 'An item.',
         outcome: {
           resolution:
             'It\'s a long way and it rains arrows. His mother gives you his father\'s things and doesn\'t ask about the cell.',
@@ -2657,7 +2496,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'leave-him-singing',
         label: 'Tell him to keep it',
-        hint: 'Temporary HP.',
         outcome: {
           resolution:
             '"It said you\'d say that," he says. You hear them both for the next hour, and it isn\'t bad.',
@@ -2679,7 +2517,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'bread',
         label: 'Bread',
-        hint: 'Healing.',
         outcome: {
           resolution:
             'It\'s warm and it\'s real. You eat it standing up, very slowly.',
@@ -2688,8 +2525,8 @@ const POOL: EventTemplate[] = [
       },
       {
         id: 'the-odd-cake',
+        mystery: true,
         label: 'The cake that\'s looking at you',
-        hint: 'A new quirk in place of a bane.',
         outcome: {
           resolution:
             'You eat it before it can say anything. You feel like somebody else, and somebody else is feeling well.',
@@ -2699,7 +2536,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tell-the-truth',
         label: 'Tell them who they really were',
-        hint: '+2 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'history', dc: 15 },
         outcome: {
           resolution:
@@ -2715,7 +2551,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'buy-the-shelf',
         label: 'Buy everything on the shelf',
-        hint: 'A blessing.',
         requiresGold: 35,
         outcome: {
           resolution:
@@ -2738,7 +2573,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'buy-him-a-drink',
         label: 'They drink',
-        hint: 'Healing.',
         requiresGold: 25,
         outcome: {
           resolution:
@@ -2749,7 +2583,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'spar-for-fun',
         label: 'They fight for fun',
-        hint: '+1 to hit for this run. Fail and you lose HP.',
         skillCheck: { skill: 'athletics', dc: 15 },
         outcome: {
           resolution:
@@ -2765,7 +2598,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'give-him-a-post',
         label: 'They look after their friends',
-        hint: 'A favour.',
         outcome: {
           resolution:
             'He puts his boots back on so fast that he treads on your hand. "Name and position," he says. "Yours, I mean."',
@@ -2775,7 +2607,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'let-him-sleep',
         label: 'They sleep in',
-        hint: 'Temporary HP.',
         outcome: {
           resolution:
             'He\'s asleep before you finish saying it. You sit there for a while and guard the guard.',
@@ -2797,7 +2628,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'serve-a-better-one',
         label: 'Give him a better one',
-        hint: 'Gold and a favour.',
         outcome: {
           resolution:
             'You give him the one with the stairs. He has to sit down. "The whole court will hear of this," he says.',
@@ -2807,7 +2637,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'tell-a-funny-one',
         label: 'Act out a funny one',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'deception', dc: 15 },
         outcome: {
           resolution:
@@ -2823,7 +2652,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'eat-the-dessert',
         label: 'Just eat the dessert',
-        hint: 'Healing.',
         outcome: {
           resolution:
             'It tastes like the wedding of someone you\'ve never met. It was a lovely wedding.',
@@ -2833,7 +2661,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'steal-the-spoons',
         label: 'Steal the spoons',
-        hint: 'Gold and a grudge.',
         outcome: {
           resolution:
             'They\'re solid gold, and they scream all the way to the next room.',
@@ -2855,7 +2682,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'let-her-have-it',
         label: 'Tell her it was her',
-        hint: 'A favour.',
         outcome: {
           resolution:
             'She looks at you for a long time. "Then I still owe you one dragon," she says.',
@@ -2865,7 +2691,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'half-the-reward',
         label: 'Ask for half of the reward',
-        hint: 'Gold, and dearer merchants.',
         outcome: {
           resolution:
             'She pays you in coins from a city that burned down. Then she tells people what you\'re like.',
@@ -2875,7 +2700,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'plant-one-here',
         label: 'Help her plant one here',
-        hint: 'A blessing. Fail and you lose HP.',
         skillCheck: { skill: 'survival', dc: 15 },
         outcome: {
           resolution:
@@ -2891,7 +2715,6 @@ const POOL: EventTemplate[] = [
       {
         id: 'ask-for-a-lesson',
         label: 'Ask for a lesson',
-        hint: '+1 to hit for this run.',
         outcome: {
           resolution:
             'She corrects your feet with the flat of her sword. All of your feet, as many times as it takes.',

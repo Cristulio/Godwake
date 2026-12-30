@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import logoUrl from '../../assets/ui/logo.webp';
 import vistaUrl from '../../assets/ui/title.webp';
+import { feedbackEnabled } from '../../feedback/feedback';
+import { useFeedbackUi } from '../../feedback/feedbackUi';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { AirLayer } from '../ui/Scene';
 import { Vista } from '../ui/Vista';
@@ -19,6 +22,7 @@ export function TitleScreen() {
   const loadFromSlot = useGameStore((s) => s.loadFromSlot);
   const goToAscensionSelect = useGameStore((s) => s.goToAscensionSelect);
   const gameCompleted = useGameStore((s) => s.gameCompleted);
+  const openFeedback = useFeedbackUi((s) => s.openFeedback);
   const [confirming, setConfirming] = useState(false);
   const [credits, setCredits] = useState(false);
   const canContinue = hasAutosave();
@@ -78,6 +82,15 @@ export function TitleScreen() {
             </Button>
           )}
         </nav>
+      </div>
+      <div className="title-foot title-unfinished">
+        <p>{t('ui.title.unfinished')}</p>
+        {feedbackEnabled() && (
+          <button type="button" onClick={openFeedback}>
+            <Icon name="feedback" />
+            {t('ui.title.report')}
+          </button>
+        )}
       </div>
       <div className="title-foot">
         <button type="button" onClick={() => setCredits(true)}>{t('ui.credits.title')}</button>

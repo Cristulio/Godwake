@@ -1,5 +1,7 @@
 // Dev only: opens any screen of the game in a known state. The checks import it into the running page.
 import { ACHIEVEMENTS } from '../../src/content/achievements';
+import { BOSS_INTEL_CARDS, intelEventIdFor } from '../../src/content/bossIntel';
+import { listEvents } from '../../src/content/events';
 import { getMonster, listMonsters } from '../../src/content/monsters';
 import { LEGENDARIES } from '../../src/content/legendaries';
 import { rollGearStock } from '../../src/components/delve/shopStock';
@@ -13,7 +15,7 @@ import { getLocalized } from '../../src/i18n';
 import type { ClassId } from '../../src/schemas/ids';
 import type { RoomSpec } from '../../src/types/delve';
 import { useCharacterStore } from '../../src/stores/characterStore';
-import { useDelveStore } from '../../src/stores/delveStore';
+import { NOTHING_CARRIED, useDelveStore } from '../../src/stores/delveStore';
 import { useGameStore } from '../../src/stores/gameStore';
 import { useMetaStore } from '../../src/stores/metaStore';
 import { useScreenStore } from '../../src/stores/screenStore';
@@ -26,7 +28,7 @@ const BEATS = ['imoen-rest-whisper', 'imoen-camp-whisper'];
 
 /** A soul that has seen everything once, in the body of `classId`. */
 export function begin(classId: ClassId, locale: 'en' | 'es', level = 1) {
-  useSettingsStore.setState({ firstRunSeen: true, locale, autoBattle: false, speedMultiplier: 1 });
+  useSettingsStore.setState({ locale, autoBattle: false, speedMultiplier: 1 });
   setActiveRoller('checks');
   const game = useGameStore.getState();
   game.startNewGame('checks');
@@ -56,7 +58,8 @@ function enter(kind: RoomSpec['kind'], chapter: number, phase: 'in-room' | 'betw
     const id = delve.rooms[at].id;
     useScreenStore.setState({ postmortem: null });
     useGameStore.getState().setCombat(null);
-    useDelveStore.setState({ delve: { ...delve, currentRoomIdx: at, currentRoomId: id, visitedRoomIds: [id], phase, startedAt: 1 } });
+    // Whatever the last fight left on the table goes: a room with loot waiting doesn't pay again.
+    useDelveStore.setState({ ...NOTHING_CARRIED, delve: { ...delve, currentRoomIdx: at, currentRoomId: id, visitedRoomIds: [id], phase, startedAt: 1 } });
     return;
   }
   throw new Error(`no ${kind} in chapter ${chapter}`);
@@ -143,15 +146,28 @@ const SHOW = {
     useDelveStore.setState({ lastLoot: { gold: 38, xp: 120, renown: 3, items } });
     go('spoils');
   },
+  survivor: () => {
+    enter('combat', 1);
+    const at = useDelveStore.getState().delve!;
+    const room = at.rooms[at.currentRoomIdx];
+    useDelveStore.setState({ pendingSpoilsRoom: room, lastLoot: { gold: 14, xp: 40, renown: 3, items: [] }, delve: { ...at, survivor: { roomId: room.id, defId: 'goblin' } } });
+    go('spoils');
+  },
   death: () => {
     enter('boss', 1);
     useDelveStore.setState((s) => ({ delve: { ...s.delve!, phase: 'failed' } }));
     useScreenStore.setState({ postmortem: { killerName: 'Karzok the Duergar', killerDefId: 'duergar-ilyich', attackName: 'War Pick', damageDealt: 14, damageType: 'piercing', crit: true, unspent: [] } });
     go('delve');
   },
+  won: () => {
+    enter('boss', 11);
+    useDelveStore.setState((s) => ({ delve: { ...s.delve!, phase: 'completed', roomsCleared: 84, goldEarned: 6120, mobsKilled: 151 } }));
+    go('delve');
+  },
   rebirth: () => go('reincarnation'),
   ending: () => go('ending'),
-  inara: () => go('hub', { speaker: 'imoen', context: 'rest', seed: 1 }),
+  inara: () => { enter('rest', 1); go('delve', { speaker: 'imoen', context: 'rest', seed: 1, at: { kind: 'rest', chapter: 1 } }); },
+  velnaris: () => { enter('boss', 2); go('delve', { speaker: 'irenicus', context: 'chapter-clear', seed: 3, chapter: 2, at: { kind: 'boss', chapter: 2 } }); },
 } satisfies Record<string, () => void>;
 
 /** The parts of the game that load on demand, loaded now, so no picture is taken halfway. */
@@ -172,6 +188,14 @@ export const ready = Promise.all([
   import('../../src/components/title/AscensionSelectScreen'),
   import('../../src/components/title/IntroScreen'),
 ]).then(() => document.fonts.ready).then(() => undefined);
+
+/** Every event, in the last chapter it can happen in, where its numbers are the longest. */
+export const EVENTS = [...listEvents().map((e): [string, number] => [e.id, e.maxChapter ?? 14]), ...BOSS_INTEL_CARDS.map((c): [string, number] => [intelEventIdFor(c.bossDefId), c.chapter])];
+
+export function showEvent(id: string, chapter: number) {
+  SHOW.event();
+  useDelveStore.setState(({ delve: d }) => ({ delve: { ...d!, eventPick: undefined, rooms: d!.rooms.map((r, i) => (i === d!.currentRoomIdx ? { ...r, id: `room-${id}`, eventTemplateId: id, chapter } : r)) } }));
+}
 
 export type ScreenName = keyof typeof SHOW;
 export const SCREENS = Object.keys(SHOW) as ScreenName[];

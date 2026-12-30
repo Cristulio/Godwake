@@ -5,7 +5,7 @@ import { check, inParallel, openGame, show } from './browser.mjs';
 import { readNote, spots } from './notes.mjs';
 
 const WINDOWS = [[1280, 720, 1], [1280, 800, 1], [1920, 950, 1], [1536, 816, 1.25]];
-const SCREENS = ['fight', 'crowd', 'boss', 'map', 'rest', 'shrine', 'shop', 'camp', 'event', 'pack', 'levelup', 'spoils', 'grove', 'town'];
+const SCREENS = ['fight', 'crowd', 'boss', 'map', 'rest', 'shrine', 'shop', 'camp', 'event', 'pack', 'creation', 'levelup', 'spoils', 'survivor', 'grove', 'town'];
 
 await check('notes and promises', async ({ browser, url }) => {
   const problems = [];
@@ -94,7 +94,7 @@ await check('notes and promises', async ({ browser, url }) => {
         return odd ? `${getComputedStyle(odd).cursor} over ${odd.tagName.toLowerCase()}.${odd.getAttribute('class') ?? ''}` : null;
       });
       if (web) problems.push(`${name}: the browser's own pointer, ${web}`);
-      if (['title', 'intro', 'rebirth', 'ending'].includes(name)) continue; // a press moves these on
+      if (['title', 'intro', 'rebirth', 'ending', 'inara', 'velnaris'].includes(name)) continue; // a press moves these on
       await page.mouse.move(12, 300);
       await page.mouse.down();
       await page.mouse.move(1880, 700, { steps: 12 });
@@ -121,7 +121,7 @@ await check('notes and promises', async ({ browser, url }) => {
       await page.waitForTimeout(1500);
       if (!(await page.evaluate(() => window.__changes))) problems.push(`${name}: nothing happens when the mouse stops`);
     };
-    await sweep('map', '.bm-node', '.split-view');
+    await sweep('map', '.bm-node', '.map-told');
     await sweep('fight', '.actions .tip-anchor', '.combat-side');
     for (const e of errors) problems.push(`restless: ${e}`);
     await close();

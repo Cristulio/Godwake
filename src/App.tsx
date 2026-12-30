@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useGameStore } from './stores/gameStore';
+import { useScreenStore } from './stores/screenStore';
 import { TitleScreen } from './components/title/TitleScreen';
 import { HubScreen } from './components/hub/HubScreen';
 import { SettingsButton } from './components/ui/SettingsButton';
 import { FeedbackModal } from './components/ui/FeedbackModal';
-import { FirstRunModal } from './components/ui/FirstRunModal';
 import { useSettingsStore } from './stores/settingsStore';
 import { useCombatAudio } from './hooks/useCombatAudio';
 import { useScreenMusic } from './hooks/useScreenMusic';
@@ -87,10 +87,12 @@ const PREFETCH: Partial<Record<string, (() => Promise<unknown>)[]>> = {
   title: [() => import('./components/title/AscensionSelectScreen')],
   hub: [
     () => import('./components/delve/DelveScreen'),
+    () => import('./components/lore/SoulVoice'),
     () => import('./components/inventory/InventoryScreen'),
     () => import('./components/library/LibraryScreen'),
   ],
   'ascension-select': [() => import('./components/delve/DelveScreen')],
+  intro: [() => import('./components/delve/DelveScreen'), () => import('./components/lore/SoulVoice')],
   delve: [
     () => import('./components/spoils/SpoilsScreen'),
     () => import('./components/level/LevelUpScreen'),
@@ -101,7 +103,7 @@ const PREFETCH: Partial<Record<string, (() => Promise<unknown>)[]>> = {
 function ScreenFallback() {
   const { t } = useT();
   return (
-    <div className="min-h-[calc(100*var(--vh))] flex items-center justify-center">
+    <div className="screen-loading min-h-[calc(100*var(--vh))] flex items-center justify-center">
       <p className="section-title animate-pulse">{t('ui.loading')}</p>
     </div>
   );
@@ -126,7 +128,6 @@ function App() {
   const dismissHubTutorial = useGameStore((s) => s.dismissHubTutorial);
   const achievementToasts = useGameStore((s) => s.achievementToasts);
   const dismissAchievementToast = useGameStore((s) => s.dismissAchievementToast);
-  const firstRunSeen = useSettingsStore((s) => s.firstRunSeen);
   const locale = useSettingsStore((s) => s.locale);
   const stripes = useSettingsStore((s) => s.stripes);
 
@@ -159,10 +160,14 @@ function App() {
     return () => window.clearTimeout(id);
   }, [screen]);
 
-  // Windows wait their turn, so there is never more than one up: a voice, then
-  // whatever just opened mid-run, then (in town) the quirks, then town unlocks.
-  const pendingUnlock = taunt ? undefined : tutorialQueue[0];
-  const calmInTown = !taunt && !pendingUnlock && screen === 'hub';
+  // A voice is heard in the place where it speaks, and the next screen opens after it.
+  // What the town has to teach before a descent comes first.
+  const leavingTown = useScreenStore((s) => s.pendingDescent && s.hubUnlockQueue.length > 0);
+  const voice = leavingTown ? null : taunt;
+  // Windows wait their turn, so there is never more than one up: whatever just
+  // opened mid-run, then (in town) the quirks, then town unlocks.
+  const pendingUnlock = voice ? undefined : tutorialQueue[0];
+  const calmInTown = !voice && !pendingUnlock && screen === 'hub';
   const showQuirksTutorial = calmInTown && hasReincarnated && !quirksTutorialSeen;
   const pendingHubUnlock = calmInTown && !showQuirksTutorial ? hubUnlockQueue[0] : undefined;
 
@@ -216,25 +221,13 @@ function App() {
       <Suspense fallback={<ScreenFallback />}>
         {/* Keyed on `screen` so each route change remounts and replays the
             scene fade. */}
-        <div key={screen} className="screen animate-scene-in">
-          {content}
+        <div key={voice ? 'voice' : screen} className="screen animate-scene-in">
+          {voice ? <SoulVoice key={`${voice.speaker}${voice.seed}${voice.line ?? voice.context}`} {...voice} onDismiss={dismissTaunt} /> : content}
         </div>
         {/* In here with the screens: while the next one loads, the last one is still up and hasn't stopped its music yet. */}
         <ScreenMusic />
         <Curtain />
       </Suspense>
-      {taunt && (
-        <Suspense fallback={null}>
-          <SoulVoice
-            speaker={taunt.speaker}
-            context={taunt.context}
-            seed={taunt.seed}
-            chapter={taunt.chapter}
-            line={taunt.line}
-            onDismiss={dismissTaunt}
-          />
-        </Suspense>
-      )}
       {showQuirksTutorial && (
         <Suspense fallback={null}>
           <QuirksTutorial onDismiss={markQuirksTutorialSeen} />
@@ -261,7 +254,6 @@ function App() {
       )}
       <SettingsButton />
       <FeedbackModal />
-      {!firstRunSeen && <FirstRunModal />}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export function hasIcon(name: string): boolean {
 
 interface IconProps {
   name: string;
-  size?: 24 | 48;
+  size?: 24 | 48 | 72;
   label?: string;
   className?: string;
 }

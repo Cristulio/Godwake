@@ -1,5 +1,6 @@
 // Photographs every screen in English and Spanish and compares it with the approved set.
 // `npm run check:look` compares, `npm run check:look -- approve` makes today's pictures the approved ones.
+// Whoever breathes on the new stage is left out: `sight.mjs` looks at them.
 // The approved set lives beside the main checkout, so every worktree shares it and the repo stays small.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -41,7 +42,7 @@ await check('same look', async ({ browser, url }) => {
     const { page, errors, close } = await openGame(browser, url, { width, height, ratio, lang });
     for (const name of names) {
       await show(page, name);
-      const shot = await page.screenshot({ animations: 'disabled' });
+      const shot = await page.screenshot({ animations: 'disabled', style: '.figure-view { visibility: hidden }' });
       const file = `${name}-${lang}.png`;
       writeFileSync(join(NOW, file), shot);
       if (!usual) continue;

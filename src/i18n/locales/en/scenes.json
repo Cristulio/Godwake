@@ -39,9 +39,7 @@
   },
   "soulVoice": {
     "voice": "The Voice",
-    "whisper": "A whisper",
-    "continue": "Continue",
-    "skip": "Skip"
+    "whisper": "A whisper"
   },
   "place": {
     "1": "The Iron Cells",

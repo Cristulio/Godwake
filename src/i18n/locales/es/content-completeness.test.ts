@@ -64,7 +64,7 @@ describe('es/classes.json completeness', () => {
   //   subclass feature -> `${classId}.${subclassId}.${featureId}`
   const expected: Expected = {};
   for (const c of listClasses()) {
-    expected[c.id] = c.preset ? ['name', 'flavorBlurb'] : ['name'];
+    expected[c.id] = ['name'];
     for (const feats of Object.values(c.featuresByLevel)) {
       for (const f of feats) expected[`${c.id}.${f.id}`] = ['name', 'description'];
     }

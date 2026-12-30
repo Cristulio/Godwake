@@ -18,7 +18,6 @@ import { rollBlessingOptions } from '../engine/character/blessings';
 import {
   rollQuirks,
   characterQuirkMods,
-  soulMarkMultiplier,
   renownSoulMarkMultiplier,
   firstBoonQuirk,
 } from '../engine/character/quirks';
@@ -28,8 +27,8 @@ import {
   getAscensionLevel,
   ascensionAscendantLoot,
   ascensionExclusiveLoot,
-  ascensionGoldFindMult,
 } from '../engine/delve/ascension';
+import { earned, eliteToll, fightGold, restHeal } from '../engine/delve/roomPay';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { normalFightReward } from '../engine/delve/createDelve';
 import { arrive, grudgeIn, lastOneBreathing, priceFactor, rememberOutcome, roomFoes, settleGrudge, spendFavours, survivorPay } from '../engine/delve/bonds';
@@ -43,7 +42,7 @@ import { newlyUnlocked, newlyUnlockedByChapter } from '../engine/progression';
 import { FIRST_GEAR_TUTORIAL_ID } from '../content/tutorials';
 import { useCharacterStore } from './characterStore';
 import { useCombatStore } from './combatStore';
-import { useScreenStore } from './screenStore';
+import { useScreenStore, type Heard } from './screenStore';
 import { useMetaStore } from './metaStore';
 import { isFeatureUnlocked } from '../engine/progression/unlocks';
 import { runAchievementCheck } from '../engine/achievements/check';
@@ -507,9 +506,9 @@ interface DelveStoreState {
 }
 
 /** Play a story beat once: queue it, remember it, and name the speaker if it does. */
-function playBeat(beat: LoreBeat): void {
+function playBeat(beat: LoreBeat, at: Heard): void {
   const meta = useMetaStore.getState();
-  useScreenStore.getState().playLoreBeat(beat.speaker, 'story', beat.text);
+  useScreenStore.getState().playLoreBeat(beat.speaker, 'story', beat.text, at);
   meta.markDialogueBeatSeen(beat.id);
   if (beat.reveals) meta.markNpcKnown(beat.reveals);
 }
@@ -520,15 +519,15 @@ function playBeat(beat: LoreBeat): void {
  * line if none of those beats was theirs. The last boss of a run gets no Maevra,
  * because there's no road left for her to point down.
  */
-function speakAtChapterFall(chapter: number, roadGoesOn: boolean): void {
+function speakAtChapterFall(chapter: number, roadGoesOn: boolean, at: Heard): void {
   const beats = chapterBeats(chapter, roadGoesOn, useMetaStore.getState().seenDialogueBeats);
   const { showTaunt } = useScreenStore.getState();
   if (chapter <= BASE_GAME_CHAPTERS && !beats.some((b) => b.speaker === 'irenicus')) {
-    showTaunt('irenicus', 'chapter-clear', chapter);
+    showTaunt('irenicus', 'chapter-clear', chapter, at);
   }
-  beats.forEach(playBeat);
+  beats.forEach((b) => playBeat(b, at));
   if (chapter >= BASE_GAME_CHAPTERS && roadGoesOn && !beats.some((b) => b.speaker === 'melissan')) {
-    showTaunt('melissan', 'chapter-clear', chapter);
+    showTaunt('melissan', 'chapter-clear', chapter, at);
   }
 }
 
@@ -633,7 +632,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // already up when DelveScreen mounts: its spawn-on-enter effect holds the
     // first fight (and the first-combat coach) until the beat is dismissed.
     const beat = nextLoreBeat('descent', useMetaStore.getState());
-    if (beat) playBeat(beat);
+    if (beat) playBeat(beat, { chapter: 1 });
     const screenStore = useScreenStore.getState();
     if (screenStore.hubUnlockQueue.length > 0) {
       screenStore.holdForHubUnlock();
@@ -707,19 +706,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     if (!s.delve) return;
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
-    // Bargain Hunter / Pinchpurse scale gold; Soul-mark scales gold AND xp
-    // (each bane quirk = +20%); ascension squeezes the find-rate (the real gold
-    // penalty — runs start at ~0 gold, so the legacy startingGoldMult barely
-    // bites). All stack multiplicatively.
-    const goldFind = ascensionGoldFindMult(s.delve.ascensionLevel ?? 0);
-    const goldMul = character
-      ? (characterQuirkMods(character).goldMultiplier ?? 1) *
-        soulMarkMultiplier(character) *
-        goldFind
-      : goldFind;
-    const xpMul = character ? soulMarkMultiplier(character) : 1;
-    const finalGold = Math.floor(gold * goldMul);
-    const finalXp = Math.floor(xp * xpMul);
+    const { gold: finalGold, xp: finalXp } = earned(character, s.delve.ascensionLevel ?? 0, gold, xp);
     set({
       delve: {
         ...s.delve,
@@ -787,21 +774,13 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     let foundSetPieceId: string | undefined;
 
     if (isRegularCombat) {
-      const roomGold = fight.goldReward ?? 0;
       const xpDrop = fight.xpReward ?? 0;
       // Per-monster CR-scaled gold drops, on top of any fixed room-level goldReward.
       const monsterDefIds = (fight.monsters ?? []).flatMap((m) =>
         Array.from({ length: m.count }, () => m.defId),
       );
       const mobGold = rollRoomGoldDrops(getActiveRoller(), monsterDefIds);
-      let goldDrop = roomGold + mobGold + purse;
-      // Boss intel "walk past" reward: +10% gold from that specific boss.
-      if (isBossRoom) {
-        const bossDefId = fight.monsters?.[0]?.defId;
-        if (bossDefId && character.boldApproachBosses?.includes(bossDefId)) {
-          goldDrop = Math.floor(goldDrop * 1.10);
-        }
-      }
+      let goldDrop = fightGold(character, fight, mobGold, purse);
       // Gold the event handed over up front is part of this fight's pay.
       if (pick?.ambush) goldDrop = Math.max(0, goldDrop - pick.goldGained);
       // Skip level-up routing — acceptSpoils handles that after the room advances.
@@ -933,8 +912,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const d = get().delve;
     if (d?.roomsCleared === 1 && room.kind !== 'boss') {
       const beat = nextLoreBeat('first-win', useMetaStore.getState());
-      if (beat) playBeat(beat);
-      else useScreenStore.getState().showTaunt('imoen', 'first-blood');
+      if (beat) playBeat(beat, room);
+      else useScreenStore.getState().showTaunt('imoen', 'first-blood', undefined, room);
     }
     if (room.kind === 'boss') {
       const bossIdx = s.delve?.rooms.findIndex((r) => r.id === room.id) ?? -1;
@@ -951,7 +930,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       useMetaStore.getState().recordChapterCleared(clearedChapter);
       queueChapterUnlockTutorials(prevChapters, useMetaStore.getState().chaptersCleared);
       // Synchronous, so it holds the next room instead of landing on top of it.
-      speakAtChapterFall(clearedChapter, clearedChapter < (s.delve?.chapterCount ?? TOTAL_CHAPTERS));
+      speakAtChapterFall(clearedChapter, clearedChapter < (s.delve?.chapterCount ?? TOTAL_CHAPTERS), room);
       get().creditChapterClearGold(clearedChapter);
     }
     // Chained Godwake delve: Karzok is the Ch1 boss. Flag the kill. The Voice is
@@ -1205,9 +1184,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       if (!slot || !canHoneSlot(character, slot)) return false;
       charSlice.setCharacter(honeItem(character, slot));
     } else {
-      // Rest: unchanged from today — 70% of max HP, refresh class resources.
-      const healAmount = Math.floor(character.hp.max * 0.7);
-      charSlice.setCharacter(shortRestHeal(character, healAmount));
+      charSlice.setCharacter(shortRestHeal(character, restHeal(character)));
     }
 
     set({ delve: { ...s.delve, restChoice: choice } });
@@ -1320,21 +1297,13 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       set({ delve: { ...s.delve, eliteEngaged: true } });
       return;
     }
-    // 'gold': slip past with the hush-money — HALF the elite's purse (skipping
-    // shouldn't pay like winning), then a parting blow (30% of max HP, cannot
-    // kill). No fight, no XP, no loot, no relic. Keep the fraction + blow in sync
-    // with EliteRoom's displayed numbers.
-    const bounty = Math.round((room.goldReward ?? 0) * 0.5);
-    if (bounty > 0) get().addDelveReward(bounty, 0);
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (character) {
-      const blow = Math.max(1, Math.round(character.hp.max * 0.3));
-      const newCurrent = Math.max(1, character.hp.current - blow);
-      charSlice.setCharacter({
-        ...character,
-        hp: { ...character.hp, current: newCurrent },
-      });
+    // 'gold': slip past with the hush-money. No fight, no XP, no loot, no relic.
+    const hero = useCharacterStore.getState().character;
+    if (hero) {
+      const { gold, blow } = eliteToll(hero, room);
+      if (gold > 0) get().addDelveReward(gold, 0);
+      const { character, setCharacter } = useCharacterStore.getState();
+      setCharacter({ ...character!, hp: { ...character!.hp, current: character!.hp.current - blow } });
     }
     // Achievement: a toll paid to slip past an elite (the coward's tithe).
     useMetaStore.getState().recordEliteGoldTaken();

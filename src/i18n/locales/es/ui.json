@@ -1,13 +1,5 @@
 {
   "loading": "Cargando",
-  "firstRun": {
-    "welcome": "Te damos la bienvenida a Godwake",
-    "languageLabel": "Idioma",
-    "alphaTitle": "El juego todavía se está haciendo",
-    "alphaBody": "Se van a romper cosas y van a cambiar cosas. Si encuentras un fallo o tienes una idea, hay una pluma en la esquina de arriba. Se leen todas las notas.",
-    "alphaBodyNoFeedback": "Se van a romper cosas y van a cambiar cosas. Gracias por jugarlo tan pronto.",
-    "begin": "Comenzar"
-  },
   "title": {
     "continue": "Continuar",
     "newGamePlus": "Nueva partida+",
@@ -18,7 +10,9 @@
     "confirmNewSoulFallback": "Una partida vieja",
     "begin": "Borrar y empezar",
     "saveBetween": "Entre un cuerpo y el siguiente",
-    "exit": "Salir del juego"
+    "exit": "Salir del juego",
+    "unfinished": "El juego todavía se está haciendo",
+    "report": "Avisar de un error o una idea"
   },
   "credits": {
     "title": "Créditos",
@@ -139,7 +133,24 @@
     "pickPath": "Elige una senda",
     "raise": "Subir {name}",
     "lower": "Bajar {name}",
-    "hpGain": "+{n} PG máximos"
+    "hpGain": "{a} → {b} PG máximos",
+    "at": "Con {n}:",
+    "gain": {
+      "damage": "+{n} de daño con tu arma",
+      "damageSpell": "+{n} de daño con {spell}",
+      "hit": "{a}% → {b}% de acertar a {foe}",
+      "hitSpell": "{a}% → {b}% de acertar con {spell}",
+      "spellSaves": "Resisten tus hechizos un {n}% menos",
+      "kiSaves": "Resisten tu Golpe aturdidor un {n}% menos",
+      "armor": "+{n} de armadura",
+      "hp": "+{n} PG máximo ahora y +{n} en cada nivel",
+      "layOnHands": "+{n} PG de Imposición de manos",
+      "inspiration": "+{n} dado de Inspiración en cada pelea",
+      "allSaves": "+{n}% en todas las salvaciones",
+      "saves": "+{n}% en salvaciones de {ability}",
+      "checks": "+{n}% en pruebas de {ability}",
+      "rolls": "+{n}% en salvaciones y pruebas de {ability}"
+    }
   },
   "shop": {
     "arms": "Armas y armaduras",
@@ -172,25 +183,34 @@
       "shrine": "Santuario",
       "event": "Encuentro",
       "shop": "Mercader",
-      "treasure": "Tesoro",
-      "camp": "Campamento",
       "intel": "Rastros del jefe"
-    },
-    "blurb": {
-      "combat": "XP, oro y lo que llevaran encima.",
-      "elite": "Mucho más dura que una pelea normal. Mejor botín y, a veces, una reliquia legendaria.",
-      "boss": "La única salida.",
-      "rest": "Cura el 70% de tu salud o afila una pieza de tu equipo.",
-      "shrine": "Elige una bendición. Dura hasta que mueras.",
-      "event": "Alguien, o algo. Vas a tener que decidir qué hacer.",
-      "shop": "Compra armas, armaduras y pociones. Vende lo que no uses.",
-      "treasure": "Oro gratis.",
-      "camp": "Una noche entera de descanso.",
-      "intel": "Averigua algo del jefe antes de enfrentarlo."
     },
     "twisted": "maldito",
     "grudge": "{name} te espera aquí.",
-    "grudgeMark": "Alguien te espera"
+    "grudgeMark": "Alguien te espera",
+    "told": {
+      "boss": "{name}. Tienes que vencerlo para salir de este capítulo.",
+      "rest": "Te curas {n} PG y recuperas tus poderes y espacios de conjuro, o sumas +1 a una pieza del equipo que llevas.",
+      "restUnhurt": "Recuperas tus poderes y espacios de conjuro, o sumas +1 a una pieza del equipo que llevas.",
+      "shrine": "Elige 1 de {n} bendiciones. Dura hasta que mueras.",
+      "event": "Alguien, o algo. Vas a tener que decidir qué hacer.",
+      "shop": "Compra armas, armaduras y pociones. Vende lo que no uses.",
+      "intel": "Busca una ventaja contra {name}, o no toques nada y gana un 10% más de oro en la pelea con el jefe."
+    },
+    "foes": {
+      "one": "1 enemigo",
+      "other": "{count} enemigos"
+    },
+    "win": "Si ganas:",
+    "prize": {
+      "gold": "de {a} a {b} de oro",
+      "xp": "{n} XP",
+      "item": "{n}% de encontrar un objeto",
+      "potion": "{n}% de encontrar una poción",
+      "relic": "{n}% de encontrar una reliquia legendaria",
+      "set": "{n}% de encontrar una pieza de conjunto",
+      "grudge": "1 objeto raro"
+    }
   },
   "feedback": {
     "button": "Comentarios",

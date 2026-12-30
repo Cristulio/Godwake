@@ -123,8 +123,6 @@ export const PALADIN: Class = ClassSchema.parse({
     // the front line. With Human's +1 to all the summary reads STR 16, CHA 16,
     // CON 15, WIS 12, DEX 11, INT 9.
     abilityScores: { str: 15, dex: 10, con: 14, int: 8, wis: 11, cha: 15 },
-    flavorBlurb:
-      'You walk in front in heavy armor, heal yourself with a touch and hit with holy light, and a mouse called Pip cheers you on from your shoulder.',
   },
   subclasses: [
     {

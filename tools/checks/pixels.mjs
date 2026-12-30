@@ -12,7 +12,8 @@ function measure() {
   const ratio = devicePixelRatio;
   const art = [
     ['.scene-plate > img', () => 412],
-    ['.cast-sprite', (e) => e.viewBox.baseVal.width],
+    // Somebody lying down is turned a quarter, so their height is what the page sees as width.
+    ['.cast-sprite', (e) => (e.style.transform.includes('rotate') ? e.viewBox.baseVal.height : e.viewBox.baseVal.width)],
     ['.cast-crop > i', (e) => e.dataset.w],
     ['.bust', () => 96],
     ['.vista img', () => 1246],
@@ -30,17 +31,35 @@ function measure() {
       else if (inBoard && off > 0.05) out.push(`${selector} sits ${off.toFixed(2)} of a pixel off`);
     }
   }
-  for (const e of document.querySelectorAll('.place-sign, .combat-screen button, .split-actions button, .hub-deck button, .title-menu button, .split-bar > *, .turn-face')) {
+  for (const e of document.querySelectorAll('.place-sign, .combat-screen button, .split-actions button, .hub-deck button, .title-menu button, .title-foot, .split-bar > *, .open-bar > *, .open-on button, .bm-node, .bm-node-tag, .map-told, .voice-box, .turn-face')) {
     const box = e.getBoundingClientRect();
     if (box.width && (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) out.push(`"${(e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30)}" is cut off by the window`);
   }
   for (const a of document.querySelectorAll('.corner button')) {
-    for (const b of document.querySelectorAll('.combat-top button, .split-bar > *, .hub-deck button')) {
+    for (const b of document.querySelectorAll('.combat-top button, .split-bar > *, .open-bar > *, .hub-deck button')) {
       const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
       if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) out.push(`"${b.textContent.trim().slice(0, 30)}" is under the corner buttons`);
     }
   }
   return [...new Set(out)];
+}
+
+/** Words smaller than this, in real pixels on a 1920x1080 screen, can't be read from a chair. */
+const SMALLEST = 18;
+/** Screens that aren't laid out like the fight yet. */
+const NOT_YET = ['shop', 'camp', 'pack', 'grove', 'library', 'town', 'fight', 'crowd', 'boss', 'giant'];
+
+function smallWords(smallest) {
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) * devicePixelRatio;
+  const out = new Set();
+  const walk = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const e = walk.currentNode.parentElement, words = walk.currentNode.textContent.trim();
+    if (!words || !e.getClientRects().length || e.closest('.sr-only')) continue;
+    const size = parseFloat(getComputedStyle(e).fontSize) * zoom;
+    if (size < smallest - 0.01) out.add(`"${words.slice(0, 30)}" is ${size.toFixed(1)} pixels tall`);
+  }
+  return [...out];
 }
 
 /** Looks at the picture itself: with the lights off, each art pixel of the room must be one flat square. */
@@ -92,6 +111,7 @@ await check('whole pixels', async ({ browser, url }) => {
         const { seen, broken } = await flatSquares(page);
         if (!seen || broken / seen > 0.02) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
       }
+      if (width === 1920 && height === 1080 && !NOT_YET.includes(name)) for (const p of await page.evaluate(smallWords, SMALLEST)) problems.push(`${where}, ${name}: ${p}`);
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (scroll > 0) problems.push(`${where}, ${name}: ${scroll}px wider than the window`);
     }
@@ -109,10 +129,26 @@ await check('whole pixels', async ({ browser, url }) => {
     }
     await close();
   };
+  // A choice nobody can see isn't a choice: every event fits in the lowest window, in the longer language.
+  const everyEvent = async (cls) => {
+    const { page, errors, close } = await openGame(browser, url, { width: 1280, height: 720, lang: 'es', cls, level: 9 });
+    await show(page, 'event');
+    for (const [id, chapter] of await page.evaluate(() => window.__screens.EVENTS)) {
+      await page.evaluate(([id, chapter]) => window.__screens.showEvent(id, chapter), [id, chapter]);
+      const over = await page.evaluate(async () => {
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const body = document.querySelector('.open-body');
+        return body.scrollHeight - body.clientHeight;
+      });
+      if (over > 0) problems.push(`1280x720, event ${id}, ${cls}: ${over}px don't fit`);
+    }
+    for (const e of errors) problems.push(`events: ${e}`);
+    await close();
+  };
   const { page: first, close: done } = await openGame(browser, url);
   const all = only.length ? only : await first.evaluate(() => window.__screens.SCREENS);
   await done();
   const parts = WINDOWS.flatMap(([w, h, ratio, names = all]) => [0, 1].map((k) => [w, h, ratio, names.filter((_, i) => i % 2 === k)]));
-  await inParallel([...parts.filter((p) => p[3].length).map((p) => () => windows(p)), ...(only.length ? [] : heroes.map((h) => () => tightest(h)))], 9, (job) => job());
+  await inParallel([...parts.filter((p) => p[3].length).map((p) => () => windows(p)), ...(only.length ? [] : heroes.map((h) => () => tightest(h))), ...(!only.length || only.includes('event') ? ['fighter', 'wizard'].map((cls) => () => everyEvent(cls)) : [])], 9, (job) => job());
   return problems.sort();
 });

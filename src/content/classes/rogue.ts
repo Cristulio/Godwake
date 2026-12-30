@@ -184,8 +184,6 @@ export const ROGUE: Class = ClassSchema.parse({
     // primary) / +1 CON (fallback secondary) the summary reads
     // DEX 15, CON 15, WIS 12, INT 12, CHA 12, STR 8.
     abilityScores: { str: 8, dex: 14, con: 14, int: 12, wis: 12, cha: 10 },
-    flavorBlurb:
-      'You wait for an opening, land one enormous hit, and try not to be there when they swing back.',
   },
   subclasses: [
     {

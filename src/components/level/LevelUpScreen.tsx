@@ -1,17 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Tip } from '../ui/Tip';
 import { SceneActor } from '../ui/Scene';
-import { Stage } from '../ui/Stage';
+import { OpenStage } from '../ui/OpenStage';
 import { playSfx } from '../../engine/audio';
 import { currentRoom } from '../../engine/delve';
 import { getClass } from '../../content/classes';
 import { hpGainForLevelUp, availableWizardSpellsForLearn, wizardSpellLearnTierForLevel, asiPlanCost, ASI_POINT_BUDGET, ABILITY_SCORE_CAP } from '../../engine/character/leveling';
+import { abilityOffers, sparringPartner, type AbilityGain } from '../../engine/character/abilityGains';
 import { effectiveAbilityScores } from '../../engine/character/derived';
 import { combatLean } from '../../engine/character/combatLean';
-import { ABILITY_NAMES, abilityModifier, formatModifier, type AbilityName } from '../../types/abilities';
+import { getSpell } from '../../content/spells';
+import { ABILITY_NAMES, type AbilityName } from '../../types/abilities';
 import type { Character } from '../../types/character';
 import { roomScene, sceneSpot } from '../delve/roomScene';
 import { localizedDamageType } from '../inventory/itemDisplay';
@@ -19,6 +21,9 @@ import { archetypeAccent, Numbers } from './archetypes';
 import { useT } from '../../i18n/useT';
 
 type AsiPlan = Partial<Record<AbilityName, number>>;
+
+/** The hero stands at the far side of the room, beside the cards. */
+const HERO_X = 306;
 
 /** What a path only gives at a later level. */
 const LATER = /^Level \d+/;
@@ -86,21 +91,22 @@ function LevelUp({ character: c }: { character: Character }) {
   }
 
   const scene = roomScene((delve && currentRoom(delve)) ?? undefined);
-  const spot = sceneSpot(scene);
   const gain = hpGainForLevelUp(c);
+  const chapter = (delve && currentRoom(delve)?.chapter) ?? 1;
+  const foe = sparringPartner(chapter);
+  const offers = useMemo(() => (isAsi ? abilityOffers(c, effectiveAbilityScores(c), sparringPartner(chapter), chapter) : []), [isAsi, c, chapter]);
   return (
-    <Stage
-      wide
+    <OpenStage
+      className="open-level"
       scene={scene}
-      look={spot.x + (spot.flip ? -10 : 10)}
-      cast={<SceneActor id={`hero-${c.classId}`} label={tc('classes', cls.id, 'name', cls.name)} x={spot.x} y={spot.y} flip={spot.flip} className="level-glow" />}
+      look={HERO_X}
+      cast={<SceneActor id={`hero-${c.classId}`} label={tc('classes', cls.id, 'name', cls.name)} x={HERO_X} y={sceneSpot(scene).y} flip className="level-glow" />}
       title={t('ui.level.title', { n: level })}
-      kicker={c.name}
-      bar={
-        <Tip className="chip" content={t('ui.map.hpTitle')}>
+      kicker={
+        <span className="flex items-center gap-1.5">
           <Icon name="hp" />
-          {c.hp.max} → {c.hp.max + gain}
-        </Tip>
+          {t('ui.level.hpGain', { a: c.hp.max, b: c.hp.max + gain })}
+        </span>
       }
       actions={
         <Button variant="primary" size="lg" onClick={confirm} disabled={todo !== null}>
@@ -110,8 +116,10 @@ function LevelUp({ character: c }: { character: Character }) {
     >
       {paths.length > 0 && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="section-title">{t('ui.level.pathTitle')}</h2>
-          <p className="card-note">{t(mixedPaths ? 'ui.level.pathMixed' : 'ui.level.pathHint')}</p>
+          <div className="open-lead">
+            <h2 className="section-title">{t('ui.level.pathTitle')}</h2>
+            <p className="card-note">{t(mixedPaths ? 'ui.level.pathMixed' : 'ui.level.pathHint')}</p>
+          </div>
           <div className="paths">
             {paths.map((sub) => {
               const key = `${cls.id}.${sub.id}`;
@@ -137,30 +145,38 @@ function LevelUp({ character: c }: { character: Character }) {
 
       {isAsi && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="section-title">{t('ui.level.asiTitle')}</h2>
-          <p className="card-note">{t('ui.level.asiHint')}</p>
+          <div className="open-lead">
+            <h2 className="section-title">{t('ui.level.asiTitle')}</h2>
+            <p className="card-note">{t('ui.level.asiHint')}</p>
+          </div>
           <div className="shelf">
-            {ABILITY_NAMES.map((ab) => {
+            {offers.map(({ ability: ab, points, gains }) => {
               const planned = plan[ab] ?? 0;
-              const next = scores[ab] + planned;
-              const mod = abilityModifier(next);
-              const better = mod > abilityModifier(scores[ab]);
               const name = t(`ui.level.ability.${ab}`);
+              const reached = points > 0 && planned >= points;
               return (
-                <div key={ab} role="group" aria-label={name} className={`card items-center ${planned ? 'card-gold' : ''}`}>
-                  <div className="flex-1">
-                    <div className="card-title">{name}</div>
-                    <div className="card-text tabular-nums">
-                      {planned ? `${scores[ab]} → ${next}` : next}
-                      <span className={better ? 'quirk-boon font-bold' : 'text-[var(--color-text-secondary)]'}> ({formatModifier(mod)})</span>
-                    </div>
-                  </div>
+                <div key={ab} role="group" aria-label={name} className={`card ability ${planned ? 'card-gold' : ''}`}>
+                  <span className="card-title">{name}</span>
+                  <b className="ability-score">{planned ? `${scores[ab]} → ${scores[ab] + planned}` : scores[ab]}</b>
                   <Button size="sm" aria-label={t('ui.level.lower', { name })} onClick={() => setPlan(raised(ab, -1))} disabled={planned === 0}>
                     −
                   </Button>
                   <Button size="sm" variant="primary" aria-label={t('ui.level.raise', { name })} onClick={() => setPlan(raised(ab, 1))} disabled={!canRaise(ab)}>
                     +
                   </Button>
+                  {gains.length > 0 && (
+                    <div className={`ability-gains ${reached ? 'ability-reached' : ''}`}>
+                      <b>{t('ui.level.at', { n: scores[ab] + points })}</b>
+                      <ul>
+                        {gains.map((g) => (
+                          <li key={g.kind + ('spell' in g ? g.spell : '')}>
+                            <Icon name={GAIN_ICON[g.kind]} />
+                            <Gain gain={g} foe={tc('monsters', foe.id, 'name', foe.name)} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -189,22 +205,37 @@ function LevelUp({ character: c }: { character: Character }) {
         </section>
       )}
 
-      <section className="flex flex-col gap-2.5">
-        <h2 className="section-title">{t('ui.level.newFeatures')}</h2>
-        <div className="card items-center">
-          <Icon name="hp" size={48} />
-          <div className="card-title">{t('ui.level.hpGain', { n: gain })}</div>
-        </div>
-        {features.map(({ f, key }) => (
-          <div key={f.id} className="card">
-            <Icon name="level" size={48} />
-            <div>
-              <div className="card-title">{tc('classes', key, 'name', f.name)}</div>
-              <p className="card-text">{tc('classes', key, 'description', f.description)}</p>
-            </div>
+      {features.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="section-title">{t('ui.level.newFeatures')}</h2>
+          <div className="shelf">
+            {features.map(({ f, key }) => (
+              <div key={f.id} className="card">
+                <Icon name="level" size={48} />
+                <div>
+                  <div className="card-title">{tc('classes', key, 'name', f.name)}</div>
+                  <p className="card-text">{tc('classes', key, 'description', f.description)}</p>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </section>
-    </Stage>
+        </section>
+      )}
+    </OpenStage>
   );
+}
+
+const GAIN_ICON: Record<AbilityGain['kind'], string> = {
+  damage: 'attack', hit: 'hunters-mark', spellSaves: 'spells', kiSaves: 'stunning-strike', armor: 'shield', hp: 'hp', layOnHands: 'lay-on-hands', inspiration: 'song', allSaves: 'ward', saves: 'ward', checks: 'dice', rolls: 'dice',
+};
+
+function Gain({ gain: g, foe }: { gain: AbilityGain; foe: string }) {
+  const { t, tc } = useT();
+  const spell = 'spell' in g && g.spell ? tc('spells', g.spell, 'name', getSpell(g.spell).name) : undefined;
+  return t(`ui.level.gain.${g.kind}${spell ? 'Spell' : ''}`, {
+    ...(g.kind === 'hit' ? { a: g.from, b: g.to } : { n: g.by }),
+    ...('ability' in g && { ability: t(`ui.level.ability.${g.ability}`) }),
+    ...(spell && { spell }),
+    foe,
+  });
 }

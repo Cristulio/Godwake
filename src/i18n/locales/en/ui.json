@@ -1,13 +1,5 @@
 {
   "loading": "Loading",
-  "firstRun": {
-    "welcome": "Welcome to Godwake",
-    "languageLabel": "Language",
-    "alphaTitle": "The game is still being made",
-    "alphaBody": "Things will break and things will change. If you find a bug or have an idea, there's a quill in the top corner. Every note gets read.",
-    "alphaBodyNoFeedback": "Things will break and things will change. Thanks for playing it this early.",
-    "begin": "Begin"
-  },
   "title": {
     "continue": "Continue",
     "newGamePlus": "New Game+",
@@ -18,7 +10,9 @@
     "confirmNewSoulFallback": "An old save",
     "begin": "Erase and start",
     "saveBetween": "Between one body and the next",
-    "exit": "Exit game"
+    "exit": "Exit game",
+    "unfinished": "The game is still being made",
+    "report": "Report a bug or an idea"
   },
   "credits": {
     "title": "Credits",
@@ -139,7 +133,24 @@
     "pickPath": "Choose a path",
     "raise": "Raise {name}",
     "lower": "Lower {name}",
-    "hpGain": "+{n} maximum HP"
+    "hpGain": "{a} → {b} maximum HP",
+    "at": "At {n}:",
+    "gain": {
+      "damage": "+{n} damage with your weapon",
+      "damageSpell": "+{n} damage with {spell}",
+      "hit": "{a}% → {b}% to hit {foe}",
+      "hitSpell": "{a}% → {b}% to hit with {spell}",
+      "spellSaves": "Enemies resist your spells {n}% less often",
+      "kiSaves": "Enemies resist your Stunning Strike {n}% less often",
+      "armor": "+{n} Armor",
+      "hp": "+{n} maximum HP now, and +{n} more at every level",
+      "layOnHands": "+{n} HP to heal with Lay on Hands",
+      "inspiration": "+{n} Inspiration die each fight",
+      "allSaves": "+{n}% on every save",
+      "saves": "+{n}% on {ability} saves",
+      "checks": "+{n}% on {ability} checks",
+      "rolls": "+{n}% on {ability} saves and checks"
+    }
   },
   "shop": {
     "arms": "Arms & Armour",
@@ -172,25 +183,34 @@
       "shrine": "Shrine",
       "event": "Encounter",
       "shop": "Merchant",
-      "treasure": "Treasure",
-      "camp": "Camp",
       "intel": "Boss tracks"
-    },
-    "blurb": {
-      "combat": "XP, gold and whatever they were carrying.",
-      "elite": "Much harder than a normal fight. Better loot, and sometimes a legendary relic.",
-      "boss": "The only way out of here.",
-      "rest": "Heal 70% of your health, or hone a piece of gear.",
-      "shrine": "Pick one blessing. It lasts until you die.",
-      "event": "Somebody, or something. You'll have to choose what to do about it.",
-      "shop": "Buy weapons, armor and potions. Sell what you don’t use.",
-      "treasure": "Free gold.",
-      "camp": "A full night of rest.",
-      "intel": "Learn something about the boss before you meet it."
     },
     "twisted": "cursed",
     "grudge": "{name} is waiting for you here.",
-    "grudgeMark": "Somebody is waiting"
+    "grudgeMark": "Somebody is waiting",
+    "told": {
+      "boss": "{name}. Beat it to leave this chapter.",
+      "rest": "Heal {n} HP and get your powers and spell slots back, or add +1 to a piece of gear you're wearing.",
+      "restUnhurt": "Get your powers and spell slots back, or add +1 to a piece of gear you're wearing.",
+      "shrine": "Choose 1 of {n} blessings. It lasts until you die.",
+      "event": "Somebody, or something. You'll have to choose what to do about it.",
+      "shop": "Buy weapons, armor and potions. Sell what you don't use.",
+      "intel": "Look for an edge against {name}, or leave the boss alone and win 10% more gold from the fight."
+    },
+    "foes": {
+      "one": "1 enemy",
+      "other": "{count} enemies"
+    },
+    "win": "If you win:",
+    "prize": {
+      "gold": "{a} to {b} gold",
+      "xp": "{n} XP",
+      "item": "{n}% chance of an item",
+      "potion": "{n}% chance of a potion",
+      "relic": "{n}% chance of a legendary relic",
+      "set": "{n}% chance of a set piece",
+      "grudge": "1 rare item"
+    }
   },
   "feedback": {
     "button": "Feedback",

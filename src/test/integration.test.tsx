@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from '../App';
 import { useGameStore } from '../stores/gameStore';
+import { useScreenStore } from '../stores/screenStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { ErrorBoundary } from '../components/system/ErrorBoundary';
 import { CharacterCreationScreen } from '../components/creation/CharacterCreationScreen';
@@ -40,9 +41,6 @@ describe('integration — title screen + routing', () => {
     // Reset triggers a persist write to slot 0; clear AFTER so the
     // TitleScreen's hasAnySave() correctly reports no save.
     clearGodwakeStorage();
-    // These tests exercise the title/routing, not the first-run welcome — mark
-    // it seen so the FirstRunModal doesn't overlay the title screen here.
-    useSettingsStore.setState({ firstRunSeen: true });
   });
 
   it('renders Godwake title + New Game button', () => {
@@ -50,6 +48,22 @@ describe('integration — title screen + routing', () => {
     expect(screen.getByRole('img', { name: /godwake/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /new game/i })).toBeInTheDocument();
   });
+
+  it('opens on the title, with no window over it', () => {
+    render(<App />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('The game is still being made')).toBeInTheDocument();
+  });
+
+  it('a voice is heard before the next screen opens', async () => {
+    useScreenStore.setState({ screen: 'title', taunt: { speaker: 'imoen', context: 'story', seed: 0, line: 'Hello.', at: { kind: 'combat', chapter: 1 } } });
+    render(<App />);
+    const voice = await screen.findByRole('dialog', {}, { timeout: 15_000 });
+    expect(screen.queryByRole('button', { name: /new game/i })).toBeNull();
+    fireEvent.click(voice);
+    fireEvent.click(voice);
+    expect(await screen.findByRole('button', { name: /new game/i })).toBeInTheDocument();
+  }, 20_000);
 
   it('clicking New Game flips screen to character-creation', () => {
     render(<App />);

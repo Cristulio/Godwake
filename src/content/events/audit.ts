@@ -5,7 +5,8 @@ import type {
   EventOutcome,
 } from '../../schemas/event';
 import type { Character } from '../../types/character';
-import { skillBonus } from '../../engine/character/skillCheck';
+import { isCostEffect } from '../../engine/delve/applyEventOutcome';
+import { choiceOdds } from '../../engine/delve/foretell';
 
 /**
  * The events-overhaul gate (events-overhaul-spec). An event should read like a
@@ -22,14 +23,6 @@ import { skillBonus } from '../../engine/character/skillCheck';
  * auto-distinguished from legitimate virtuous-decline beats like "walk out of
  * the greed vault empty-handed," so those are curated by hand, not gated here.)
  */
-
-/** Effects that represent a cost or a risk the player pays. */
-function isCostEffect(e: EventEffect): boolean {
-  if (e.kind === 'hp_delta' || e.kind === 'gold_delta') return e.amount < 0;
-  if (e.kind === 'bond') return e.as === 'foe';
-  if (e.kind === 'shop_prices') return e.percent > 0;
-  return e.kind === 'spawn_ambush';
-}
 
 /** Effects that represent a reward the player gains. */
 function isRewardEffect(e: EventEffect): boolean {
@@ -144,17 +137,10 @@ function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
 
 function expectedWorth(choice: EventChoice, character: Character): Worth {
   const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0, favour: 0, prices: 0 };
-  const chance = successOdds(choice, character);
+  const chance = choiceOdds(choice, character);
   worthOf(choice.outcome.effects, chance, worth);
   if (choice.failureOutcome) worthOf(choice.failureOutcome.effects, 1 - chance, worth);
   return worth;
-}
-
-/** Odds this character pulls the option off. A natural 1 always fails and a natural 20 always works. */
-export function successOdds(choice: EventChoice, character: Character): number {
-  if (!choice.skillCheck) return choice.successChance ?? 1;
-  const { skill, dc } = choice.skillCheck;
-  return Math.min(19, Math.max(1, 21 - dc + skillBonus(character, skill))) / 20;
 }
 
 /**

@@ -44,7 +44,7 @@ export const judge = (i) => {
   for (const e of document.querySelectorAll('button:not(.place), .card, .tip-anchor, .place-sign, .cast-body, .cast-plate, .fight-plate, .fight-plan')) {
     if (e.contains(anchor) || anchor.contains(e) || note.contains(e)) continue;
     const r = e.getBoundingClientRect();
-    const scroller = e.closest('.split-body');
+    const scroller = e.closest('.split-body, .open-body, .open-aside');
     const view = scroller?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const w = Math.min(box.right, r.right) - Math.max(box.left, r.left);
     const h = Math.min(box.bottom, r.bottom, view.bottom) - Math.max(box.top, r.top, view.top);

@@ -13,7 +13,6 @@ import {
 import { createCombat } from '../combat/createCombat';
 import { getMonster } from '../../content/monsters';
 import esBossIntel from '../../i18n/locales/es/bossIntel.json';
-import { useSettingsStore } from '../../stores/settingsStore';
 import { createDiceRoller } from '../dice';
 import type { Character } from '../../types/character';
 import type { EventOutcome } from '../../schemas/event';
@@ -232,7 +231,6 @@ describe('boss intel — buff definitions', () => {
       const buff = bossIntelBuffFor('asylum-director', 'weak-spot', c);
       expect(buff!.bracedSave).toBe(true);
       expect(buff!.firstStrikeAdvantage).toBe(false);
-      expect(buff!.description).toContain('save');
     }
     // Lean-martials: incl. Bulwark / the un-sworn paladin, Valor bard, Moon druid.
     for (const c of [
@@ -254,14 +252,6 @@ describe('boss intel — buff definitions', () => {
       (card) => bossIntelBuffFor(card.bossDefId, 'weak-spot', { classId: 'wizard', subclassId: null })!.firstStrikeAdvantage,
     );
     expect(attack.map((card) => card.bossDefId)).toEqual(['duergar-ilyich', 'yaga-shura']);
-  });
-
-  it('names the edge in the language of the game', () => {
-    useSettingsStore.setState({ locale: 'es' });
-    const buff = bossIntelBuffFor('duergar-ilyich', 'battle-plan')!;
-    expect(buff.label).toBe('Plan de pelea');
-    expect(buff.description).toBe('Ventaja en tu primer ataque y en tu primera salvación, y 6 PG temporales.');
-    useSettingsStore.setState({ locale: 'en' });
   });
 });
 

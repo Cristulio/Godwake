@@ -1,5 +1,7 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react';
 import { useGameStore } from '../../stores/gameStore';
+import { useMetaStore } from '../../stores/metaStore';
+import { useScreenStore } from '../../stores/screenStore';
 import { currentRoom, grudgeIn, readyFavours, roomFoes } from '../../engine/delve';
 import { createCombat } from '../../engine/combat';
 import { getActiveRoller } from '../../engine/dice';
@@ -21,6 +23,7 @@ import { GrudgeRoom } from './GrudgeRoom';
 import { DelveMap } from './DelveMap';
 import { DelveSummary } from './DelveSummary';
 import { DeathScreen } from './DeathScreen';
+import type { RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { Scene } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
@@ -28,15 +31,20 @@ import { useT } from '../../i18n/useT';
 // Written out here, so the build can see it's false and leave the new fights out of the website.
 const FightScreen = lazy(() => import('../fight/FightScreen').then((m) => ({ default: m.FightScreen })));
 
+/** Inara whispers in the first alcove a soul rests in and at its first camp. */
+function whisperIn(room: RoomSpec) {
+  const id = `imoen-${room.kind}-whisper`;
+  const meta = useMetaStore.getState();
+  if (meta.seenDialogueBeats.includes(id)) return;
+  useScreenStore.getState().showTaunt('imoen', 'rest', undefined, room);
+  meta.markDialogueBeatSeen(id);
+}
+
 export function DelveScreen() {
   const { t, tc, lr, locale } = useT();
   const character = useGameStore((s) => s.character);
   const delve = useGameStore((s) => s.delve);
   const combat = useGameStore((s) => s.combat);
-  // An active dialogue (lore beat / soul-voice taunt) holds the next fight: while
-  // one is up we don't build combat, so the dialogue plays BEFORE the room's
-  // combat + first-combat coach instead of stacking over them.
-  const taunt = useGameStore((s) => s.taunt);
   const postmortem = useGameStore((s) => s.postmortem);
   const setCombat = useGameStore((s) => s.setCombat);
   const setCharacter = useGameStore((s) => s.setCharacter);
@@ -47,6 +55,11 @@ export function DelveScreen() {
   const failDelve = useGameStore((s) => s.failDelve);
 
   const room = delve ? currentRoom(delve) : null;
+
+  // Before the room is painted, so the voice is heard first and the room opens after it.
+  useLayoutEffect(() => {
+    if (delve?.phase === 'in-room' && (room?.kind === 'rest' || room?.kind === 'camp')) whisperIn(room);
+  }, [delve?.phase, room]);
 
   // Footstep on room transition — fires whenever `currentRoomIdx` increments.
   const lastRoomIdxRef = useRef<number | null>(null);
@@ -65,10 +78,6 @@ export function DelveScreen() {
   // Spawn combat on entering a combat/boss room.
   useEffect(() => {
     if (!delve || !character || !room) return;
-    // One predicate owns the spawn decision — including the dialogue HOLD: while a
-    // lore beat / taunt is up (`taunt !== null`) combat is not built, so the
-    // dialogue precedes the fight and the coach. Re-runs (taunt is in the deps)
-    // the moment the dialogue clears, and the held fight builds then.
     if (
       !combatShouldSpawn({
         phase: delve.phase,
@@ -76,7 +85,7 @@ export function DelveScreen() {
         roomKind: room.kind,
         hasMonsters: room.monsters !== undefined,
         eliteEngaged: delve.eliteEngaged === true,
-        dialogueActive: taunt !== null || (grudgeIn(delve, room) !== undefined && delve.grudgeFaced !== room.id),
+        grudgeWaits: grudgeIn(delve, room) !== undefined && delve.grudgeFaced !== room.id,
       })
     ) {
       return;
@@ -115,9 +124,8 @@ export function DelveScreen() {
     for (const m of roomMonsters) {
       discover(m.defId);
     }
-    // taunt is a dep so the held fight builds the moment the dialogue clears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, delve?.bonds, delve?.grudgeFaced, taunt]);
+  }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, delve?.bonds, delve?.grudgeFaced]);
 
   if (!character || !delve) {
     return (
@@ -198,6 +206,7 @@ export function DelveScreen() {
           roomTitle={roomTitle(room)}
           caption={room.kind === 'event' ? undefined : lr(room.chapter, room.flavorText)}
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
+          leavesOnWin
           onAbandon={() => useGameStore.getState().abandonDelve()}
           onCombatResolved={(outcome) => {
             if (outcome === 'victory') {
@@ -224,8 +233,7 @@ export function DelveScreen() {
     return <GrudgeRoom key={room.id} room={room} />;
   }
 
-  // The fight isn't built yet, usually because someone is still speaking:
-  // show the place it's about to happen in.
+  // The moment before the fight is built: the place it's about to happen in.
   if (room.kind === 'combat' || room.kind === 'boss' || room.kind === 'elite') {
     return (
       <div className="story scene-enter">

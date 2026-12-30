@@ -36,8 +36,8 @@
     "option": {
       "rest": {
         "title": "Rest",
-        "text": "Heal {n} HP and get your short-rest powers back.",
-        "textUnhurt": "You aren't hurt. You only get your short-rest powers back."
+        "text": "Heal {n} HP and get your powers and spell slots back.",
+        "textUnhurt": "You have all your HP. You only get your powers and spell slots back."
       },
       "hone": {
         "title": "Hone your gear",
@@ -61,7 +61,6 @@
   "elite": {
     "title": "It's in your way",
     "fightHead": "Fight it",
-    "fightBody": "A hard fight for XP, gold, better loot, and a chance at a legendary relic.",
     "goldHead": "Grab its gold and run",
     "goldBody": "+{gold} gold. It hits you on the way out for {hp} HP.",
     "goldBodyLow": "+{gold} gold. It hits you on the way out and leaves you at 1 HP."
@@ -97,12 +96,10 @@
       "label": "Look for a weak spot"
     },
     "study": {
-      "label": "Study how it fights",
-      "hint": "Advantage on your first attack and first save against the boss, and {n} temporary HP."
+      "label": "Study how it fights"
     },
     "walkPast": {
-      "label": "Go straight in",
-      "hint": "+10% gold from the boss."
+      "label": "Go straight in"
     }
   },
   "event": {
@@ -113,12 +110,11 @@
     "failure": "It doesn't work",
     "vsDc": "against DC {dc}",
     "skipRoll": "Skip the roll",
-    "dcBadge": "{skill} {bonus}, DC {dc}",
-    "checkTitle": "{skill} ({ability}): you add {bonus} to a d20{proficient}",
-    "proficientSuffix": ", trained",
+    "checkTitle": "{skill} ({ability}): you roll a d20, add {bonus}{proficient}, and need {dc} or more",
+    "proficientSuffix": " (trained)",
     "eff": {
-      "attackRun": "+{n} weapon attack for this run",
-      "spellAttackRun": "+{n} spell attack for this run"
+      "attackRun": "+{n} to hit with weapons for this run",
+      "spellAttackRun": "+{n} to hit with spells for this run"
     }
   },
   "outcome": {
@@ -149,6 +145,18 @@
     "friend": "{name} owes you a favour",
     "foe": "{name} won't forget this",
     "shopPrices": "{n}% on the prices of the next two merchants"
+  },
+  "promise": {
+    "item": "1 random item. Rarity: {rarity}",
+    "weapon": "1 random weapon. Rarity: {rarity}",
+    "armor": "1 random armor or shield. Rarity: {rarity}",
+    "accessory": "1 random accessory. Rarity: {rarity}",
+    "blessing": "1 random blessing for this run",
+    "quirk": "You lose your bane {old} and get a random quirk",
+    "ambush": "A fight: {foes}",
+    "friend": "1 favour, for a later fight. {does}",
+    "foe": "1 grudge: one more enemy in a later fight",
+    "mystery": "There's no way to know what it does"
   },
   "wares": {
     "restores": "Heals {dice} HP.",
@@ -190,7 +198,6 @@
   "grudge": {
     "title": "They've been waiting for you",
     "fightHead": "Fight",
-    "fightBody": "{count} enemies in all. Win and you get the {gold} gold they carry, and a rare item.",
     "payHead": "Pay {gold} gold",
     "payBody": {
       "one": "They leave, and you fight the enemy that was already here.",

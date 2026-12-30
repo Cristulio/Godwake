@@ -262,7 +262,7 @@ describe('applyEventOutcome — effect kinds', () => {
       expect(r.character.delveSpellAttackBonus ?? 0).toBe(2);
       expect(r.character.delveAttackBonus ?? 0).toBe(0);
       const eff = r.effectsApplied.find((e) => e.kind === 'apply_attack_bonus_run');
-      expect(eff?.detail).toContain('spell attack');
+      expect(eff?.detail).toContain('with spells');
     }
   });
 
@@ -284,7 +284,7 @@ describe('applyEventOutcome — effect kinds', () => {
       expect(r.character.delveAttackBonus ?? 0).toBe(1);
       expect(r.character.delveSpellAttackBonus ?? 0).toBe(0);
       const eff = r.effectsApplied.find((e) => e.kind === 'apply_attack_bonus_run');
-      expect(eff?.detail).toContain('weapon attack');
+      expect(eff?.detail).toContain('with weapons');
     }
   });
 

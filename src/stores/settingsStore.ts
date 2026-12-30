@@ -50,8 +50,6 @@ interface SettingsState {
   quickSpells: Partial<Record<string, string[]>>;
   /** How tall the fight's log is, as a share of the window. Null: as tall as the game thinks best. */
   logHeight: number | null;
-  /** True once the player has cleared the first-run welcome (language + alpha notice). */
-  firstRunSeen: boolean;
 
   setSpeed: (s: 1 | 2 | 4) => void;
   setAutoEndTurnDelay: (ms: number) => void;
@@ -61,7 +59,6 @@ interface SettingsState {
   setLocale: (l: Locale) => void;
   setQuickSpells: (classId: string, spells: string[]) => void;
   setLogHeight: (share: number | null) => void;
-  markFirstRunSeen: () => void;
 }
 
 /** How long a spent turn waits before it ends by itself. */
@@ -79,7 +76,6 @@ export const useSettingsStore = create<SettingsState>()(
       locale: detectInitialLocale(),
       quickSpells: {},
       logHeight: null,
-      firstRunSeen: false,
       setSpeed: (s) => set({ speedMultiplier: s }),
       setAutoEndTurnDelay: (ms) =>
         set({ autoEndTurnDelayMs: Math.max(200, Math.min(3000, Math.round(ms))) }),
@@ -89,7 +85,6 @@ export const useSettingsStore = create<SettingsState>()(
       setLocale: (l) => set({ locale: l }),
       setQuickSpells: (classId, spells) => set((s) => ({ quickSpells: { ...s.quickSpells, [classId]: spells } })),
       setLogHeight: (logHeight) => set({ logHeight }),
-      markFirstRunSeen: () => set({ firstRunSeen: true }),
     }),
     {
       name: 'godwake-settings',

@@ -65,7 +65,6 @@ export const ClassPresetSchema = z.object({
     wis: z.number().int(),
     cha: z.number().int(),
   }),
-  flavorBlurb: z.string(),
 });
 
 export const ClassSchema = z.object({

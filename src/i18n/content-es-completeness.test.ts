@@ -178,7 +178,7 @@ describe('es/monsters.json completeness', () => {
 });
 
 describe('es/events.json completeness', () => {
-  it('every event + choice has its Spanish overlay (title/flavor/label/hint/resolutions)', () => {
+  it('every event + choice has its Spanish overlay (title/flavor/label/resolutions)', () => {
     const missing: string[] = [];
     for (const e of listEvents()) {
       const row = events[e.id];
@@ -187,7 +187,6 @@ describe('es/events.json completeness', () => {
       for (const c of e.choices) {
         const base = `${e.id}.choice.${c.id}`;
         if (!covered(row, `choice.${c.id}.label`)) missing.push(`${base}.label`);
-        if (c.hint && !covered(row, `choice.${c.id}.hint`)) missing.push(`${base}.hint`);
         if (!covered(row, `choice.${c.id}.resolution`))
           missing.push(`${base}.resolution`);
         if (c.failureOutcome && !covered(row, `choice.${c.id}.failureResolution`))

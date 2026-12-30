@@ -16,21 +16,30 @@
       "paladin": "espada larga, escudo, cota de malla, 2 pociones de curación, 25 de oro"
     },
     "how": {
-      "fighter": "Segundo aliento te cura, y Acción súbita te da una acción más en el mismo turno.",
-      "wizard": "Proyectil mágico nunca falla, y Bola de fuego, en el nivel 5, vacía una sala. Casi todo lo que te alcance te va a doler.",
-      "ranger": "Dispara desde atrás y falla poco. La Marca del cazador suma daño a cada disparo contra un objetivo.",
-      "barbarian": "La Furia reduce a la mitad el daño de los golpes que recibes y hace más fuertes los tuyos. Más adelante, los ataques temerarios aciertan más y te dejan al descubierto.",
-      "rogue": "Ataque furtivo da un golpe enorme por turno cuando encuentras un hueco. Escóndete con Acción astuta para abrirlo.",
-      "druid": "Lanza fuego de lejos y se convierte en oso cuando se acercan. El oso tiene sus propios PG.",
-      "monk": "Puños, y muchos. Gasta Ki en Ráfaga de golpes para pegar más, o en Golpe aturdidor para quitarle el turno a un enemigo.",
-      "bard": "Siempre suena una canción. Una hiere a tus enemigos, otra te protege, y la cambias cuando cambia la pelea.",
-      "paladin": "Armadura pesada, manos que curan y Castigo divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más."
+      "fighter": "Peleas de cerca con espada y escudo. Una vez por pelea, Segundo aliento te cura 2d10 PG más tu nivel.",
+      "wizard": "Lanzas hechizos desde atrás. Rayo de fuego hace 1d10 de daño más tu Inteligencia y es gratis, y Proyectil mágico nunca falla pero gasta un espacio de conjuro.",
+      "ranger": "Disparas con arco desde atrás. La Marca del cazador suma 1d6 de daño a cada golpe tuyo contra un enemigo.",
+      "barbarian": "Peleas de cerca con un hacha enorme. La Furia dura 5 rondas: los golpes de armas te hacen la mitad de daño y los tuyos hacen 4 más.",
+      "rogue": "Peleas de cerca con un estoque. Ataque furtivo suma 1d6 de daño una vez por turno, en tu primer ataque de la pelea, con ventaja o contra un enemigo con la mitad de los PG o menos.",
+      "druid": "Lanzas fuego de lejos por 1d10 de daño más tu Sabiduría. Desde el nivel 2 también puedes convertirte en oso durante 5 rondas.",
+      "monk": "Peleas con los puños. Ráfaga de golpes cuesta 1 Ki y te da 2 golpes más ese turno.",
+      "bard": "Peleas de cerca y siempre suena una canción. Una hace 2 de daño a todos los enemigos cada ronda, la otra le quita 2 a cada golpe contra ti.",
+      "paladin": "Peleas de cerca con armadura pesada, e Imposición de manos te cura en todas las peleas. Desde el nivel 2, Castigo divino suma 2d8 de daño a un golpe y gasta un espacio de conjuro."
     },
     "heading": "Elige tu héroe",
     "who": "{cls} {race}",
     "kitLine": "Empieza con {kit}.",
     "nextFirst": "{name} se une tras tu primera compra en la Arboleda.",
-    "nextAt": "{name} se une cuando gastes {n} más de renombre en la Arboleda."
+    "nextAt": "{name} se une cuando gastes {n} más de renombre en la Arboleda.",
+    "hp": "PG",
+    "armor": "Armadura",
+    "difficulty": {
+      "easy": "Fácil",
+      "normal": "Normal",
+      "hard": "Difícil"
+    },
+    "difficultyNote": "De 100 incursiones sin mejoras y con Auto jugando, {n} vencen al jefe del capítulo 1.",
+    "details": "Características y equipo"
   },
   "ascension": {
     "enemyHp": "Los enemigos tienen {pct}% más de PG",
@@ -207,13 +216,15 @@
     "setUnlocked": "El resto de {set} ya puede aparecer en los mercaderes.",
     "gold": "de oro",
     "wearing": "Llevas {name}:",
+    "found": "Encontraste",
+    "toMap": "Abrir el mapa",
     "survivor": {
       "title": "Todavía respira: {name}",
       "spare": "Dejar que se vaya",
-      "spareText": "Te deberá un favor para otra pelea.",
+      "spareText": "1 favor, para una pelea futura. {does}",
       "spareDone": "Te debe un favor",
       "rob": "Quitarle todo lo que tiene",
-      "robText": "+{gold} de oro. Te esperará más adelante.",
+      "robText": "+{gold} de oro. 1 cuenta pendiente: un enemigo más en una pelea futura.",
       "robDone": "No va a olvidar esto",
       "finish": "Rematar",
       "finishText": "+{xp} XP.",

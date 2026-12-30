@@ -153,8 +153,6 @@ export const MONK: Class = ClassSchema.parse({
     // DEX 17, WIS 15, CON 14, STR 12, INT 10, CHA 8.
     recommendedRaceId: 'wood-elf',
     abilityScores: { str: 12, dex: 15, con: 14, int: 10, wis: 14, cha: 8 },
-    flavorBlurb:
-      'You fight with bare hands, throw more punches than anyone, and now and then knock an enemy senseless.',
   },
   subclasses: [
     {

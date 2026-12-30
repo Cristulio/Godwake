@@ -1,0 +1,31 @@
+import { lazy, Suspense } from 'react';
+import { getClass } from '../../content/classes';
+import type { Character } from '../../types/character';
+import { useT } from '../../i18n/useT';
+import { hasStage } from '../fight/hasStage';
+import { heroOutfit } from '../fight/wardrobe';
+import { pageSize } from '../ui/pixels';
+import { Scene, SceneActor } from '../ui/Scene';
+
+const FigureView = lazy(() => import('../fight/FigureView').then((m) => ({ default: m.FigureView })));
+
+/** Scene pixel where the hero stands under the wheel. */
+const HERO_X = 206;
+
+/** A hero, large, in the middle of the window: the figure of the new fights, or the painted one where this computer can't draw it. */
+export function HeroPicture({ hero }: { hero: Character }) {
+  const { tc } = useT();
+  if (hasStage(1, { combatants: [] })) {
+    const { width, height } = pageSize();
+    return (
+      <Suspense>
+        <FigureView outfit={heroOutfit(hero)} width={Math.ceil(width / 3)} height={Math.ceil(height / 3)} lit />
+      </Suspense>
+    );
+  }
+  return (
+    <Scene id="souls" look={HERO_X}>
+      <SceneActor key={hero.classId} id={`hero-${hero.classId}`} label={tc('classes', hero.classId, 'name', getClass(hero.classId).name)} x={HERO_X} y={196} className="scene-enter" />
+    </Scene>
+  );
+}

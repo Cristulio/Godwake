@@ -5,11 +5,11 @@ import { Button } from '../ui/Button';
 import { useGameStore } from '../../stores/gameStore';
 import { useDelveStore } from '../../stores/delveStore';
 import { getActiveRoller } from '../../engine/dice';
-import { rollBlessingOptions, blessingsForCharacter } from '../../engine/character/blessings';
+import { rollBlessingOptions, altarSize } from '../../engine/character/blessings';
 import { baneQuirkCount } from '../../engine/character/quirks';
 import { playSfx } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
-import { RoomStage } from './RoomStage';
+import { OpenRoom } from './OpenRoom';
 
 interface ShrineRoomProps {
   room: RoomSpec;
@@ -36,14 +36,11 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
   const tithe = character?.shrineTitheGold ?? 0;
   const baneCount = character ? baneQuirkCount(character) : 0;
   const delveLevel = character?.level ?? 1;
-  // Blessings are used up over a run: three cards (plus Wider Pantheon), fewer
-  // once this life has taken most of what its class can be offered.
   const [altar, setAltar] = useState<Altar>(() => {
     const seen = savedAltar(room);
     if (seen) return seen;
     const owned = character?.blessings ?? [];
-    const left = Math.max(0, blessingsForCharacter(character ?? undefined).length - owned.length);
-    const count = Math.min(3 + (character?.shrineOptionBonus ?? 0), left);
+    const count = character ? altarSize(character) : 0;
     return { roomId: room.id, options: count > 0 ? rollBlessingOptions(getActiveRoller(), count, character ?? undefined, owned) : [], chosen: null };
   });
   const { options, chosen } = altar;
@@ -65,12 +62,12 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
 
   const shown = chosen ? [chosen] : options;
   return (
-    <RoomStage
+    <OpenRoom
       room={room}
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
       actions={
-        <Button variant={chosen || shown.length === 0 ? 'primary' : 'ghost'} onClick={onContinue}>
+        <Button variant={chosen || shown.length === 0 ? 'primary' : 'secondary'} onClick={onContinue}>
           {chosen || shown.length === 0 ? t('delve.common.continueDeeper') : t('delve.shrine.leave')}
         </Button>
       }
@@ -82,6 +79,6 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
       {shown.map((id) => (
         <BlessingCard key={id} blessingId={id} onPick={chosen ? undefined : () => pick(id)} baneCount={baneCount} delveLevel={delveLevel} />
       ))}
-    </RoomStage>
+    </OpenRoom>
   );
 }

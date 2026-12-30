@@ -36,8 +36,8 @@
     "option": {
       "rest": {
         "title": "Descansar",
-        "text": "Curas {n} PG y recuperas tus poderes de descanso corto.",
-        "textUnhurt": "No tienes heridas. Solo recuperas tus poderes de descanso corto."
+        "text": "Te curas {n} PG y recuperas tus poderes y espacios de conjuro.",
+        "textUnhurt": "Tienes todos tus PG. Solo recuperas tus poderes y espacios de conjuro."
       },
       "hone": {
         "title": "Afilar tu equipo",
@@ -61,7 +61,6 @@
   "elite": {
     "title": "Te cierra el paso",
     "fightHead": "Pelear",
-    "fightBody": "Una pelea dura por XP, oro, mejor botín y la chance de una reliquia legendaria.",
     "goldHead": "Agarrar su oro y correr",
     "goldBody": "+{gold} de oro. Te pega al salir: pierdes {hp} PG.",
     "goldBodyLow": "+{gold} de oro. Te pega al salir y te deja en 1 PG."
@@ -97,12 +96,10 @@
       "label": "Buscar un punto débil"
     },
     "study": {
-      "label": "Estudiar cómo pelea",
-      "hint": "Ventaja en tu primer ataque y tu primera salvación contra el jefe, y {n} PG temporales."
+      "label": "Estudiar cómo pelea"
     },
     "walkPast": {
-      "label": "Entrar de frente",
-      "hint": "+10% de oro del jefe."
+      "label": "Entrar de frente"
     }
   },
   "event": {
@@ -113,9 +110,8 @@
     "failure": "No funciona",
     "vsDc": "contra CD {dc}",
     "skipRoll": "Saltar la tirada",
-    "dcBadge": "{skill} {bonus}, CD {dc}",
-    "checkTitle": "{skill} ({ability}): sumas {bonus} a un d20{proficient}",
-    "proficientSuffix": ", con entrenamiento",
+    "checkTitle": "{skill} ({ability}): tiras un d20, sumas {bonus}{proficient} y necesitas {dc} o más",
+    "proficientSuffix": " (con entrenamiento)",
     "eff": {
       "attackRun": "+{n} al ataque con armas en esta incursión",
       "spellAttackRun": "+{n} al ataque con hechizos en esta incursión"
@@ -149,6 +145,18 @@
     "friend": "{name} te debe un favor",
     "foe": "{name} no va a olvidar esto",
     "shopPrices": "{n}% en los precios de los dos próximos mercaderes"
+  },
+  "promise": {
+    "item": "1 objeto al azar. Rareza: {rarity}",
+    "weapon": "1 arma al azar. Rareza: {rarity}",
+    "armor": "1 armadura o escudo al azar. Rareza: {rarity}",
+    "accessory": "1 accesorio al azar. Rareza: {rarity}",
+    "blessing": "1 bendición al azar para esta incursión",
+    "quirk": "Pierdes tu maldición {old} y ganas una rareza al azar",
+    "ambush": "Una pelea: {foes}",
+    "friend": "1 favor, para una pelea futura. {does}",
+    "foe": "1 cuenta pendiente: un enemigo más en una pelea futura",
+    "mystery": "No hay forma de saber qué hace"
   },
   "wares": {
     "restores": "Cura {dice} PG.",
@@ -190,7 +198,6 @@
   "grudge": {
     "title": "Te estaban esperando",
     "fightHead": "Pelear",
-    "fightBody": "{count} enemigos en total. Si ganas, te llevas {gold} de oro y un objeto raro.",
     "payHead": "Pagar {gold} de oro",
     "payBody": {
       "one": "Se van, y peleas contra el enemigo que ya estaba aquí.",

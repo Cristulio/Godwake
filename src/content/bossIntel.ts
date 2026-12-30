@@ -4,7 +4,6 @@ import {
 } from '../schemas/event';
 import type { Character } from '../types/character';
 import { combatLean } from '../engine/character/combatLean';
-import { getLocalized } from '../i18n';
 import { getMonster } from './monsters';
 import { CHAPTER10_BOSS_INTEL } from '../engine/delve/chapter10Pools';
 import { CHAPTER11_BOSS_INTEL } from '../engine/delve/chapter11Pools';
@@ -203,10 +202,6 @@ export type BossIntelBuffTier = 'weak-spot' | 'battle-plan';
  */
 export interface BossIntelBuff {
   tier: BossIntelBuffTier;
-  /** Short label for the resolution / rewards line. */
-  label: string;
-  /** Player-facing one-liner describing the edge. */
-  description: string;
   /** Temporary HP at the start of the fight (doesn't stack with blessings). */
   tempHp: number;
   /** Advantage on the first attack roll of the fight. */
@@ -247,26 +242,14 @@ export function bossIntelBuffFor(
     const save = !!c && combatLean(c) === 'caster' && forcesSaves(bossDefId);
     return {
       tier,
-      label: getLocalized('bossIntel', tier, 'label', 'Weak Spot'),
-      description: save
-        ? getLocalized('bossIntel', tier, 'save', 'Advantage on your first save.')
-        : getLocalized('bossIntel', tier, 'attack', 'Advantage on your first attack.'),
       tempHp: 0,
       firstStrikeAdvantage: !save,
       bracedSave: save,
     };
   }
-  const tempHp = battlePlanTempHp(card.chapter);
   return {
     tier,
-    label: getLocalized('bossIntel', tier, 'label', 'Battle Plan'),
-    description: getLocalized(
-      'bossIntel',
-      tier,
-      'description',
-      'Advantage on your first attack and your first save, and {n} temporary HP.',
-    ).replace('{n}', String(tempHp)),
-    tempHp,
+    tempHp: battlePlanTempHp(card.chapter),
     firstStrikeAdvantage: true,
     bracedSave: true,
   };
@@ -288,7 +271,6 @@ export function intelEventIdFor(bossDefId: string): string {
  * into the main event pool from `content/events/index.ts`.
  */
 export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
-  const battlePlan = bossIntelBuffFor(card.bossDefId, 'battle-plan')!;
   return EventTemplateSchema.parse({
     id: intelEventIdFor(card.bossDefId),
     title: card.roomTitle,
@@ -297,7 +279,6 @@ export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
       {
         id: 'find-weak-spot',
         label: 'Find the weak spot',
-        hint: 'Advantage on your first attack against the boss, or on your first save if you cast.',
         outcome: {
           resolution: card.weakSpotResolution,
           effects: [
@@ -312,7 +293,6 @@ export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
       {
         id: 'study-the-approach',
         label: 'Study the approach',
-        hint: battlePlan.description,
         requiresGold: card.coinCost,
         outcome: {
           resolution: card.battlePlanResolution,
@@ -329,7 +309,6 @@ export function buildIntelEventTemplate(card: BossIntelCard): EventTemplate {
       {
         id: 'walk-past',
         label: 'Walk past',
-        hint: '+10% gold from the boss.',
         outcome: {
           resolution: card.walkPastResolution,
           effects: [{ kind: 'mark_bold_approach', bossDefId: card.bossDefId }],

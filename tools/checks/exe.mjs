@@ -72,7 +72,7 @@ async function player(seconds) {
   for (let i = 0; i < 60 && !document.querySelector('.scene-plate > img, .vista img'); i++) await wait(250);
   const version = document.querySelector('.title-version')?.textContent;
 
-  const FORWARD = /^(Continue|Got it|Skip|Play as|Descend|Go deeper|Leave|Break camp|Wake|Next|Begin|New Game|Start|Onward|Walk|Equip|Fight|Close your eyes)\b/i;
+  const FORWARD = /^(Continue|Got it|Skip|Play as|Descend|Go deeper|Open the map|Level up|Leave|Break camp|Wake|Next|Begin|New Game|Start|Onward|Walk|Equip|Fight|Close your eyes)\b/i;
   const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|ledger|×$|Caravan|Delete|Settings|Español|new fight/i;
   const words = (e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent}`.replace(/\s+/g, ' ').trim();
   const visited = new Set();

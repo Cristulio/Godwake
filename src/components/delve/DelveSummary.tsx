@@ -2,7 +2,7 @@ import type { DelveState } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { SceneActor } from '../ui/Scene';
-import { Stage } from '../ui/Stage';
+import { OpenStage } from '../ui/OpenStage';
 import { computeDelveRenown, useGameStore } from '../../stores/gameStore';
 import { baneQuirkCount, SOUL_MARK_PER_BANE } from '../../engine/character/quirks';
 import { currentRoom, getAscensionLevel, MAX_ASCENSION } from '../../engine/delve';
@@ -33,9 +33,10 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
   const spot = sceneSpot(scene);
 
   return (
-    <Stage
+    <OpenStage
       scene={scene}
-      focus={spot.focus}
+      look={spot.x}
+      flip={spot.flip}
       cast={won && character && <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={spot.x} y={spot.y} flip={spot.flip} />}
       title={t(won ? 'ui.summary.wonTitle' : 'ui.death.unseen')}
       actions={
@@ -88,6 +89,6 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
         )}
       </ul>
       {opensAscension && <p className="card card-gold card-text">{t('ui.summary.opens', { n: ascensionUnlocked + 1 })}</p>}
-    </Stage>
+    </OpenStage>
   );
 }

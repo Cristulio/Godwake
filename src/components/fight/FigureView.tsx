@@ -39,6 +39,7 @@ export function FigureView({ outfit, width, height, lit = false }: { outfit: Out
         const picture = director.tick(last ? now - last : 0, 1, w, h);
         picture.corner[1] = Math.round(FRONT * FINE) - h + under;
         painter.draw(picture);
+        if (!last) box.current!.dataset.ready = '';
         last = now;
         raf = requestAnimationFrame(loop);
       };

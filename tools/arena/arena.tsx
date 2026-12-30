@@ -22,7 +22,7 @@ watchPixelRatio();
 const q = new URLSearchParams(location.search);
 const scene = (q.get('scene') ?? 'combat') as 'combat' | 'elite' | 'boss';
 const chapter = Number(q.get('ch') ?? 1);
-useSettingsStore.setState({ firstRunSeen: true, locale: (q.get('lang') ?? 'en') as 'en' | 'es' });
+useSettingsStore.setState({ locale: (q.get('lang') ?? 'en') as 'en' | 'es' });
 const roller = setActiveRoller(q.get('seed') ?? 'arena');
 const game = useGameStore.getState();
 game.commitCharacterCreation(presetCreationInput((q.get('cls') ?? 'fighter') as never));

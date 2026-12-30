@@ -11,7 +11,7 @@ const PATIENCE_MS = 1500;
  * after the screen, inside the same Suspense, to run once the screen is in the page.
  */
 export function Curtain() {
-  const place = useGameStore((s) => `${s.screen} ${s.delve?.currentRoomIdx} ${s.delve?.phase} ${s.combat !== null}`);
+  const place = useGameStore((s) => `${s.screen} ${s.delve?.currentRoomIdx} ${s.delve?.phase} ${s.combat !== null} ${s.taunt !== null}`);
   useLayoutEffect(() => {
     const missing = missingPictures(document);
     if (missing.length === 0) return;

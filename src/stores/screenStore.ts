@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { TauntContext, SoulVoiceSpeaker } from '../content/soulVoice';
+import type { RoomSpec } from '../types/delve';
 import type { Postmortem } from '../types/postmortem';
 
 export type Screen =
@@ -24,7 +25,12 @@ export interface Taunt {
   chapter?: number;
   /** Verbatim line for a progressive lore beat (overrides the seeded pool). */
   line?: string;
+  /** Where the hero hears it. */
+  at?: Heard;
 }
+
+/** A room, or a chapter when it's heard on the road. */
+export type Heard = Partial<Pick<RoomSpec, 'kind' | 'chapter'>>;
 
 /**
  * Screen routing + transient UI overlays (taunt, tutorial gates).
@@ -93,12 +99,12 @@ interface ScreenStoreState {
   goToDruidGrove: () => void;
   goToCodex: () => void;
   goToInventory: () => void;
-  showTaunt: (speaker: SoulVoiceSpeaker, context: TauntContext, chapter?: number) => void;
+  showTaunt: (speaker: SoulVoiceSpeaker, context: TauntContext, chapter?: number, at?: Heard) => void;
   /**
    * Enqueue a progressive lore beat (content/loreBeats.ts) with a verbatim line.
    * Queues behind the active overlay exactly like {@link showTaunt}.
    */
-  playLoreBeat: (speaker: SoulVoiceSpeaker, context: TauntContext, line: string) => void;
+  playLoreBeat: (speaker: SoulVoiceSpeaker, context: TauntContext, line: string, at?: Heard) => void;
   dismissTaunt: () => void;
   setIntroSeen: (v: boolean) => void;
   markQuirksTutorialSeen: () => void;
@@ -144,22 +150,23 @@ export const useScreenStore = create<ScreenStoreState>()((set) => ({
   goToDruidGrove: () => set({ screen: 'druid-grove' }),
   goToCodex: () => set({ screen: 'codex' }),
   goToInventory: () => set({ screen: 'inventory' }),
-  showTaunt: (speaker, context, chapter) =>
+  showTaunt: (speaker, context, chapter, at) =>
     set((s) => {
       const next: Taunt = {
         speaker,
         context,
         seed: Math.floor(Math.random() * 1000),
         chapter,
+        at,
       };
       // Nothing on screen → show it now; otherwise queue behind the active line.
       return s.taunt
         ? { tauntQueue: [...s.tauntQueue, next] }
         : { taunt: next };
     }),
-  playLoreBeat: (speaker, context, line) =>
+  playLoreBeat: (speaker, context, line, at) =>
     set((s) => {
-      const next: Taunt = { speaker, context, seed: 0, line };
+      const next: Taunt = { speaker, context, seed: 0, line, at };
       return s.taunt ? { tauntQueue: [...s.tauntQueue, next] } : { taunt: next };
     }),
   dismissTaunt: () =>

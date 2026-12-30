@@ -131,7 +131,6 @@ export const RANGER: Class = ClassSchema.parse({
     // monster that closes. With the Wood Elf +2 DEX / +1 WIS, the summary reads
     // DEX 17, CON 14, WIS 13, STR 12, INT 10, CHA 8.
     abilityScores: { str: 12, dex: 15, con: 14, int: 10, wis: 12, cha: 8 },
-    flavorBlurb: 'You pick one enemy, mark it and fill it with arrows before it gets to you.',
   },
   subclasses: [
     {

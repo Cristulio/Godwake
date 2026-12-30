@@ -25,12 +25,14 @@ await check('real fights', async ({ url }) => {
           useSettingsStore.setState({ speedMultiplier: 4 });
           // Half their HP: long enough for everybody to act, short enough to wait for.
           const { useGameStore } = await import('/src/stores/gameStore.ts'), { combat, setCombat } = useGameStore.getState();
+          window.__fighting = () => useGameStore.getState().combat !== null;
           setCombat({ ...combat, combatants: combat.combatants.map((c) => (c.kind === 'monster' ? { ...c, instance: { ...c.instance, hp: { ...c.instance.hp, current: Math.ceil(c.instance.hp.max / 2) } } } : c)) });
         }, [kind, foes]);
         await page.waitForSelector('.fight-ready', { timeout: 20000 });
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `.screens/fights-${cls}-${foes[0]}.png` });
-        await page.waitForSelector('.combat-verdict', { timeout: 60000 });
+        // A won fight leaves by itself.
+        await page.waitForFunction(() => window.__fighting() === false, null, { timeout: 60000, polling: 200 });
         await page.waitForTimeout(200);
       } catch (e) {
         await page.screenshot({ path: `.screens/fights-FAIL-${cls}-${foes[0]}.png` });

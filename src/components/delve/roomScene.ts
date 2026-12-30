@@ -2,7 +2,7 @@ import type { RoomSpec } from '../../types/delve';
 import { chapterScene, hasScene } from '../../assets/scenes';
 
 /** The painting a room is played in. */
-export function roomScene(room: Pick<RoomSpec, 'kind' | 'chapter'> | undefined): string {
+export function roomScene(room: Partial<Pick<RoomSpec, 'kind' | 'chapter'>> | undefined): string {
   const chapter = room?.chapter;
   switch (room?.kind) {
     case 'combat':
@@ -40,7 +40,7 @@ const SPOTS: Record<string, Spot> = {
   treasure: { x: 138, focus: 0.45 },
   'ch1-event': { x: 258, focus: 0.86 },
   'ch2-event': { x: 216, focus: 0.8 },
-  'ch3-event': { x: 104, focus: 0.18 },
+  'ch3-event': { x: 262, focus: 0.7 },
   'ch4-event': { x: 172, focus: 0.5 },
   'ch5-event': { x: 246, y: 190, focus: 0.84 },
   'ch6-event': { x: 196, y: 196, focus: 0.62 },
