@@ -3,7 +3,9 @@ import glob, json, pathlib
 import numpy as np
 from PIL import Image
 
-DATA = json.load(open(pathlib.Path(__file__).parent / 'figures.json'))
+from book import load
+
+DATA = load(pathlib.Path(__file__).parent / 'figures.json')
 SIDE, SS = DATA['side'], DATA['ss']
 
 

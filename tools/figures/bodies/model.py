@@ -1,4 +1,5 @@
 """A 3D body from one drawing, with the color painted on its points. python model.py <picture> <name> [512|1024_cascade|cut] [seed]
+With - as the picture it uses the cuts there are, for one name or several with commas between.
 
 Runs with styles/.trellis. "cut" only takes the background away, to mark the joints in landmarks.json (joints.py shows them).
 TRELLIS.2 (Microsoft, MIT), through the Windows build in nodes/. Some of its helpers (nvdiffrast, meshlib) have a license
@@ -16,17 +17,21 @@ def cut(path):
     """The figure without the plain background."""
     im = Image.open(path).convert("RGB"); a = np.asarray(im).astype(float); h, w, _ = a.shape; L, R = a[:, :12].mean(1), a[:, -12:].mean(1); t = np.linspace(0, 1, w)[None, :, None]; back = L[:, None] * (1 - t) + R[:, None] * t
     diff = np.abs(a - back).max(-1); sat = a.max(-1) - a.min(-1); low = np.arange(h)[:, None] > h * .84; free = (diff < 16) | (low & (sat < 14) & (a.mean(-1) > 100))
+    marks = json.load(open(MARKS)).get(name, {})
+    # A shadow is the floor's own color, only darker. Pale boots are too, so this is only for who has dark ones.
+    if marks.get("dry"): share = a / np.maximum(back, 1); k = share.mean(-1, keepdims=True); free |= (np.arange(h)[:, None] > h * .74) & (np.abs(share - k).max(-1) < .07) & (k[..., 0] > .5)
     lab, _ = nd.label(free); m = ~np.isin(lab, list(set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0})); m = nd.binary_opening(m, iterations=2); lab, n = nd.label(m); m = lab == 1 + np.argmax(nd.sum(m, lab, range(1, n + 1)))
     # Gaps closed in by the body (between an arm and the waist, between the legs) are background too when they look like it.
-    holes, n = nd.label(nd.binary_opening(free & m, iterations=2)); sizes = nd.sum(free, holes, range(1, n + 1)) if n else []; m &= ~np.isin(holes, [i + 1 for i, s in enumerate(sizes) if s > 90])
+    holes, n = nd.label(nd.binary_opening(free & m & (not marks.get("solid")), iterations=2)); sizes = nd.sum(free, holes, range(1, n + 1)) if n else []; m &= ~np.isin(holes, [i + 1 for i, s in enumerate(sizes) if s > 90])
     # Shiny boots look like the floor: what the rule for the floor bit out of them comes back.
-    foot = int(h * .83); m[foot:] |= nd.binary_closing(np.pad(m[foot:], 40), nd.generate_binary_structure(2, 1), iterations=16)[40:-40, 40:-40]
+    foot = int(h * .83)
+    if not marks.get("dry"): m[foot:] |= nd.binary_closing(np.pad(m[foot:], 40), nd.generate_binary_structure(2, 1), iterations=16)[40:-40, 40:-40]
     # The floor's shadow, where the drawing has one: boxes with nothing of the figure in them.
-    marks = json.load(open(MARKS)).get(name, {})
     for x0, y0, x1, y1 in marks.get("drop", []): m[y0:y1, x0:x1] = False
     return Image.fromarray(np.dstack([a.astype("uint8"), nd.gaussian_filter(m * 255.0, .8).astype("uint8")]), "RGBA")
 
-began = time.time(); im = cut(pic); im.save(f"{HERE}/models/{name}-cut.png")
+began = time.time()
+if pic != "-": cut(pic).save(f"{HERE}/models/{name}-cut.png")
 if kind == "cut": sys.exit()
 
 fake = lambda name, **k: sys.modules.setdefault(name, types.ModuleType(name)).__dict__.update(k)
@@ -42,8 +47,11 @@ pipe = Trellis2ImageTo3DPipeline.from_pretrained("microsoft/TRELLIS.2-4B", keep_
 pipe._pretrained_args["models"]["sparse_structure_decoder"] = "microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16"
 pipe._pretrained_args["image_cond_model"]["args"]["model_name"] = "visualbruno/dinov3-vitl16-pretrain-lvd1689m"
 pipe.low_vram = True; pipe._device = "cuda"
-mesh = pipe.run(im, seed=seed, preprocess_image=True, pipeline_type=kind, pbar=Bar())[0]
-print("made", mesh.vertices.shape, mesh.faces.shape, f"{time.time() - began:.0f} s, most memory {torch.cuda.max_memory_allocated() / 2**30:.1f} GB", flush=True)
-color = np.clip(mesh.query_vertex_attrs().float().cpu().numpy(), 0, 1); v, f = mesh.vertices.float().cpu().numpy(), mesh.faces.cpu().numpy()
-np.savez(f"{HERE}/models/{name}.npz", v=v, f=f.astype("int32"), color=color[:, :3].astype("float16"), metal=color[:, 3].astype("float16"), rough=color[:, 4].astype("float16"))
-print("saved", name, v.shape, f.shape, "size", np.ptp(v, axis=0).round(3), f"{time.time() - began:.0f} s", flush=True)
+# Loading takes longer than making one, so several names go in one run: python model.py - name,name 1024_cascade
+for name in name.split(","):
+    began = time.time(); im = Image.open(f"{HERE}/models/{name}-cut.png")
+    mesh = pipe.run(im, seed=seed, preprocess_image=True, pipeline_type=kind, pbar=Bar())[0]
+    print("made", mesh.vertices.shape, mesh.faces.shape, f"{time.time() - began:.0f} s, most memory {torch.cuda.max_memory_allocated() / 2**30:.1f} GB", flush=True)
+    color = np.clip(mesh.query_vertex_attrs().float().cpu().numpy(), 0, 1); v, f = mesh.vertices.float().cpu().numpy(), mesh.faces.cpu().numpy()
+    np.savez(f"{HERE}/models/{name}.npz", v=v, f=f.astype("int32"), color=color[:, :3].astype("float16"), metal=color[:, 3].astype("float16"), rough=color[:, 4].astype("float16"))
+    print("saved", name, v.shape, f.shape, "size", np.ptp(v, axis=0).round(3), f"{time.time() - began:.0f} s", flush=True); del mesh; torch.cuda.empty_cache()

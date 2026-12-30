@@ -41,6 +41,21 @@ const FOES: Record<string, Outfit> = {
   'plaguebound-cur': { name: 'cur', pieces: ['figure'] },
   'duergar-ilyich': { name: 'karzok', pieces: ['figure'] },
   'duergar-taskmaster': { name: 'karzok', pieces: ['figure'] },
+  kobold: { name: 'kobold', pieces: ['figure'] },
+  'goblin-warden': { name: 'goblin-warden', pieces: ['figure'] },
+  hobgoblin: { name: 'hobgoblin', pieces: ['figure', 'off-shield'] },
+  'hobgoblin-drillmaster': { name: 'drillmaster', pieces: ['figure'] },
+  'animated-armor': { name: 'animated-armor', pieces: ['figure'] },
+  'cell-wight': { name: 'cell-wight', pieces: ['figure'] },
+  'gallows-wight': { name: 'gallows-wight', pieces: ['figure'] },
+  bugbear: { name: 'bugbear', pieces: ['figure'] },
+  'bugbear-headsman': { name: 'bugbear-headsman', pieces: ['figure'] },
+  ghoul: { name: 'ghoul', pieces: ['figure'] },
+  'famished-ghast': { name: 'ghast', pieces: ['figure'] },
+  imp: { name: 'imp', pieces: ['figure', 'wings'] },
+  'imp-needler': { name: 'imp-needler', pieces: ['figure', 'wings'] },
+  'dust-mephit': { name: 'dust-mephit', pieces: ['figure', 'wings'] },
+  'dust-mephit-elder': { name: 'dust-mephit-elder', pieces: ['figure', 'wings'] },
 };
 
 export const foeOutfit = (defId: string): Outfit | null => FOES[defId] ?? null;

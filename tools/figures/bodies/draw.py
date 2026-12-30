@@ -1,9 +1,8 @@
 """python draw.py <who,who> <seed> ...: draws a body from the front, ready to become 3D. Several seeds, then a person picks.
 
 Runs with styles/.venv (Z-Image-Turbo, Apache 2.0). Nothing may hang loose: the 3D model would melt it into the body."""
-import gc, os, pathlib, sys
-import torch
-from diffusers import ZImagePipeline
+import os, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2])); from zimage import paint
 WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).resolve().parents[5] / 'godwake-rework-2026-12/styles'))
 POSE = "Full body character reference for 3D modeling, one single character, front view, standing upright in a symmetrical A-pose, both arms straight and held away from the body, empty open hands, legs apart with a clear gap between them, both feet visible, entire figure inside the frame, plain light gray background, even soft studio lighting, no cast shadow, no text. Unarmed: no sword, no scabbard, no pole, no bow, no staff, nothing hanging from the belt."
 REAL = "Realistic grim dark fantasy, like a modern isometric role playing game, believable worn materials, muted natural colors, clear readable shapes."
@@ -32,20 +31,21 @@ WHO = {
  "animated-armor": "An empty suit of heavy plate armor standing by itself: closed tall iron helmet with nothing but black darkness behind the visor and a faint blue glow, thick dented dark steel breastplate, very large round shoulder plates, heavy steel gauntlets, steel skirt plates, full steel leg armor and steel boots, faint blue runes engraved on the chest.",
  "cell-wight": "An undead prisoner: tall gaunt corpse with blue gray dead skin, long thin white hair, sunken face, pale glowing eyes, thick rusty iron shackles around both wrists grown into the flesh, an iron collar, torn gray prisoner's tunic ending above the knees, ragged trousers, bare gray feet with an iron shackle on one ankle.",
  "gallows-wight": "An undead hanged man: gray purple dead skin, a broken neck with a thick frayed noose tight around it, head slightly bowed, bulging pale eyes, dark sunken mouth, short black hair, old dark brown coat buttoned to the neck ending above the knees, torn trousers, large bony hands, old leather shoes.",
- "bugbear": "A bugbear brute, huge and heavy: thick shaggy dark brown fur all over, wide bear-like snout with big lower fangs, small orange eyes, large round ears, enormous shoulders and long thick arms, clawed hands, crude harness of leather straps and iron rings across the chest, a hide loincloth ending above the knees, bare furry feet with claws.",
+ "bugbear": "A bugbear brute, a huge hairy goblin ogre, not a bear: ape-like flat face of bare leathery gray brown skin with a wide flat goblin nose, big lower fangs, heavy brow, small orange eyes, long pointed hairy ears, thick shaggy dark brown fur on the body, enormous shoulders and long thick arms, clawed hands, crude harness of leather straps and iron rings across the chest, a hide loincloth ending above the knees, bare furry feet with claws.",
  "bugbear-headsman": "A bugbear executioner, huge and heavy: thick shaggy black gray fur, wide snout with big lower fangs showing under a black leather executioner's hood with two eye holes, enormous shoulders and long thick arms, bloodstained leather butcher's apron ending above the knees, spiked iron bracers, bare furry feet with claws.",
- "ghast": "A starving ghast, a skeletal undead: extremely thin, pale gray violet skin tight over long bones, elongated bald skull with a gaping jaw full of needle teeth, burning red eyes, visible spine and ribs, very long thin arms with huge curved claws, a few strips of rotten cloth around the hips, long bare feet.",
- "imp": "A small red devil: smooth dark red skin, thin muscular body with a round belly, big bald head with two curved black horns, long pointed ears, wicked grin with sharp teeth, bright yellow eyes, clawed hands, digitigrade legs with small black hooves, a tiny black leather loincloth, no wings, no tail.",
- "imp-needler": "A small purple black devil: smooth dark violet skin with black spikes along the shoulders and forearms, thin muscular body, big bald head with four short black horns, long pointed ears, cruel narrow face, glowing orange eyes, long needle claws, digitigrade legs with small black hooves, a belt with small vials, a tiny black leather loincloth, no wings, no tail.",
+ "ghast": "A starving ghast, a living corpse, not a skeleton: extremely thin, pale gray violet skin stretched tight over the ribs and long bones, elongated bald head with skin, a gaping jaw full of needle teeth, burning red eyes, black veins, very long thin arms with huge curved claws, a few strips of rotten cloth around the hips ending above the knees, long bare feet.",
+ "imp": "A small wretched devil: wrinkled leathery dark maroon skin like an old bat, thin hunched body with a hard round belly, small sharp black horns, big torn ears, sunken pale yellow eyes, snarling mouth with crooked teeth, long clawed hands, clawed feet, a ragged black hide wrapped around the hips down to the knees, no wings, no tail.",
+ "imp-needler": "A cruel lean devil: leathery skin almost black with a dull violet sheen, rows of black needle spikes on shoulders and forearms, four short horns, narrow bony face, burning orange eyes, long needle claws, clawed feet, a dark leather apron with small glass vials strapped flat to the chest, a ragged dark hide wrapped around the hips down to the knees, no wings, no tail.",
  "dust-mephit": "A small elemental creature made of packed dust and dry cracked clay: gray tan crumbling skin with deep cracks, thin limbs, big head with two short stone horns, wide mouth, glowing pale yellow eyes, long pointed ears, clawed hands and feet, dust crumbling from the elbows, no wings, no tail.",
  "dust-mephit-elder": "A larger old elemental creature made of packed dust and dry cracked clay: dark gray brown crumbling skin with deep cracks, thick belly, big head with two long stone horns and a small stolen golden crown between them, a beard of dry roots, glowing pale green eyes, long pointed ears, clawed hands and feet, no wings, no tail.",
 }
+# Who doesn't stand on two legs, drawn from the side.
+SIDE = "Full body creature reference for 3D modeling, one single animal, exact side view, facing left, standing still on four straight legs with all four legs apart and visible, mouth closed, tail straight back, entire animal inside the frame, plain light gray background, even soft studio lighting, no cast shadow, no text."
+FLIER = "Creature reference for 3D modeling, one single creature, exact side view, facing left, floating in the air, WITHOUT ANY WINGS, entire creature inside the frame, plain light gray background, even soft studio lighting, no cast shadow, no text."
+ANIMALS = {
+ "bone-stalker": ("The bare skeleton of a big hunting hound come to life: thick old yellow brown bones, long dog skull with big teeth and dark eye sockets with a faint green glow, full ribcage, spine, long bony tail, the joints tied together with rusty iron wire, scraps of dried skin on the back.", SIDE),
+ "stirge": ("A stirge, a goose-sized blood drinking pest, half bat and half mosquito: plump furry rust brown body, small bat head with big ears and red eyes, one long sharp hollow proboscis like a needle pointing left, swollen dark red belly, four thin hooked legs hanging down.", FLIER),
+}
 who, seeds = sys.argv[1].split(","), [int(s) for s in sys.argv[2:]]
-pipe = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=torch.bfloat16)
-# All the texts are read first, and then only what paints stays on the card: moving both back and forth took longer than painting.
-with torch.no_grad():
-    pipe.text_encoder.to("cuda"); said = {w: [e.cpu() for e in pipe.encode_prompt(f"{WHO[w]} {POSE} {REAL}", device="cuda", do_classifier_free_guidance=False)[0]] for w in who}
-pipe.text_encoder.to("cpu"); pipe.text_encoder = None; gc.collect(); torch.cuda.empty_cache(); pipe.transformer.to("cuda"); pipe.vae.to("cuda")
-for w in who:
-    for s in seeds:
-        pipe(prompt_embeds=[e.to("cuda") for e in said[w]], width=832, height=1248, num_inference_steps=9, guidance_scale=0.0, generator=torch.Generator("cpu").manual_seed(s)).images[0].save(WORK / f"concept/{w}-real2-{s}.png"); print("ok", w, s, flush=True)
+size = lambda w: (1248, 832) if w in ANIMALS else (832, 1248)
+paint([(" ".join((*ANIMALS[w], REAL) if w in ANIMALS else (WHO[w], POSE, REAL)), *size(w), s, WORK / f"concept/{w}-real2-{s}.png") for w in who for s in seeds])

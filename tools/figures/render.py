@@ -11,7 +11,8 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])).replace('\\', '/')
 ART = os.path.dirname(bpy.data.filepath).replace('\\', '/')
 args = sys.argv[sys.argv.index('--') + 1:]
-DATA = json.load(open(HERE + '/figures.json'))
+exec(open(HERE + '/book.py').read())
+DATA = load(HERE + '/figures.json')
 FIG = DATA['figures'][args[0]]
 OUT = os.path.abspath(args[1]).replace('\\', '/')
 PIECES = args[2].split(',') if len(args) > 2 and args[2] != '-' else list(FIG['pieces'])
@@ -117,7 +118,7 @@ def bring(spec):
             if faces: bmesh.ops.delete(b, geom=faces, context=5)
             b.to_mesh(o.data); b.free()
         if spec.get('without'): strip(o, *spec['without'])
-        if 'grown' in spec: o.data = old_staff(spec['grown']); o.modifiers.clear()
+        if 'grown' in spec: o.data = GROWN[spec['grown'].get('kind', 'staff')](spec['grown']); o.modifiers.clear()
         for m in o.modifiers:
             if m.type == 'ARMATURE': m.object = arm
         if spec.get('bone'):
@@ -257,6 +258,10 @@ def pose(move, k):
     elif m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
     if m.get('staff') and parts: lean_on(m['staff'], k)
+    fly = m.get('fly', FIG.get('fly'))  # How high it hangs in the air, or [[frame, height], ...] when that changes.
+    if fly:
+        high = fly if not isinstance(fly, list) else next((a + (b - a) * (k - t0) / float(t1 - t0) for (t0, a), (t1, b) in zip(fly, fly[1:]) if t0 <= k <= t1), fly[-1][1])
+        arm.location.z += (high + .05 * high * math.sin(2 * math.pi * k / 14.)) / SIZE[2]; S.update()
     return go
 
 
@@ -268,12 +273,13 @@ def seen(p):
 exec(open(HERE + '/cape.py').read())
 exec(open(HERE + '/staff.py').read())
 exec(open(HERE + '/beast.py').read())
+exec(open(HERE + '/wings.py').read())
 camera(FIG['yaw'], DATA['pitch']); slots = outputs()
 if 'keys' in FIG['moves'][FIG['rest']] or 'stand' in FIG['moves'][FIG['rest']]: pose(FIG['rest'], 0)
 parts = {}
 for p in PIECES:
     spec = FIG['pieces'][p]
-    parts[p] = Cape(spec['cape']) if 'cape' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
+    parts[p] = Cape(spec['cape']) if 'cape' in spec else Wings(spec['wings']) if 'wings' in spec else Drift(spec) if 'drift' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
 for o in S.objects: o.layers = [True] * 20
 # A bigger or smaller body: everything hangs from one scaled point, so skin and skeleton shrink together.
 SIZE = FIG.get('size', [1, 1, 1]); root = bpy.data.objects.new('root', None); S.objects.link(root); root.scale = SIZE

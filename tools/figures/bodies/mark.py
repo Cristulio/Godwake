@@ -32,7 +32,7 @@ def find(name, **given):
     neck = given.get('neck', shoulder[1] - .032 * H); chin = given.get('chin', neck - .03 * H)
     ankle = y1 - .066 * H; open_ = [q for q in range(int(y0 + .4 * H), int(ankle)) if rows[q] and rows[q][0][0] > 6]; seen = min(open_) if open_ else ankle
     crotch = given.get('crotch', min(seen + .01 * H, neck + .44 * (ankle - neck))); hip = crotch - .018 * H; leg = lambda q: float(np.mean(rows[int(q)][0])) if rows[int(q)] else .1 * H
-    foot = rows[int(y1 - .02 * H)][0]; low = leg(max(seen + .03 * H, (hip + ankle) / 2)); hx = min(low, leg(min(seen + 12, ankle))) * .92
+    foot = rows[int(y1 - .02 * H)][0]; low = leg(max(seen + .03 * H, (hip + ankle) / 2)); hx = max(min(low, leg(min(seen + 12, ankle))) * .92, .055 * H)
     J = {'top': (0, y0), 'chin': (0, chin), 'neck': (0, neck), 'waist': (0, neck + .6 * (crotch - neck)), 'crotch': (0, crotch), 'shoulder': shoulder, 'elbow': on(.41), 'wrist': on(.76), 'knuckles': on(.885), 'tips': on(1),
          'hip': (hx, hip), 'knee': ((hx + leg(ankle)) / 2, (hip + ankle) / 2 + .005 * H), 'ankle': (leg(ankle), ankle), 'toe': (float(np.mean(foot)) + .25 * (foot[1] - foot[0]), y1 - .004 * H)}
     full = {}

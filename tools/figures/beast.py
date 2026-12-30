@@ -14,6 +14,7 @@ class Beast:
         self.up = {kid: i for i, n in enumerate(j['nodes']) for kid in n.get('children', [])}
         skin = j['skins'][0]; self.joints = skin['joints']; self.bind = self.read(skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)
         self.parts, self.objects = [], []
+        if 'body' in spec: return self.wear(spec)
         for n, p in enumerate(j['meshes'][0]['primitives']):
             a = {k: self.read(v) for k, v in p['attributes'].items()}; tri = self.read(p['indices']).reshape(-1, 3).astype(int)
             seen_at, first, back = {}, [], []
@@ -29,6 +30,15 @@ class Beast:
             if spec['coats'][n].get('shag'):
                 t = bpy.data.textures.new('shag', 'CLOUDS'); t.noise_scale = .07; t.noise_depth = 2; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = spec['coats'][n]['shag']; d.mid_level = .5
             self.objects.append(o)
+
+    def wear(self, spec):
+        """Another animal's body on this skeleton, from `fitbeast.py`. Its color is on its points."""
+        d = np.load(ART + '/' + spec['body']); me = bpy.data.meshes.new('beast'); me.from_pydata([(0, 0, 0)] * len(d['v']), [], d['f'].tolist()); me.update()
+        o = bpy.data.objects.new('beast', me); S.objects.link(o); o.layers = [True] * 20
+        for q in me.polygons: q.use_smooth = True
+        me.vertex_colors.new('paint').data.foreach_set('color', np.clip(d['color'][d['f'].ravel()] * spec.get('light', 1), 0, 1).astype('float32').ravel())
+        m = bpy.data.materials.new('coat'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .05); me.materials.append(m)
+        self.parts.append((d['v'].astype(float), d['bones'].astype(int), d['weights'].astype(float))); self.objects.append(o)
 
     def coat(self, c):
         m = bpy.data.materials.new('coat'); m.diffuse_color = c['color']; m.specular_intensity = c.get('shine', .04); m.diffuse_intensity = 1; m.emit = c.get('glow', 0)

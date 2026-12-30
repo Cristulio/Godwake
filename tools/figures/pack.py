@@ -23,6 +23,7 @@ def stride(frames):
     for k in range(n):
         foot = min(range(len(feet[k])), key=lambda i: feet[k][i][1]); went.append(feet[k][foot][0] - feet[(k + 1) % n][foot][0])
     way = np.sign(np.median(went)); good = [i for i in range(n) if went[i] * way > .5]
+    if not good: return [7.] * n  # It flies.
     # Between two steps nobody touches the floor: the body goes on as it was going.
     return [round(float(np.interp(k, [g - n for g in good] + good + [g + n for g in good], [went[g] * way for g in good] * 3)), 2) for k in range(n)]
 

@@ -21,13 +21,9 @@ WHAT = {
  'abandon': 'a torn white flag on a stick', 'banner': 'a red and gold battle banner', 'boss': 'a horned black iron helmet with red eyes', 'elite': 'a skull with an iron crown', 'combat': 'a sword stuck in the ground', 'camp': 'a small canvas tent', 'rest': 'a campfire with crossed logs', 'shop': 'a brass weighing scale', 'shrine': 'a small stone altar with candles', 'event': 'an old parchment scroll with a question shaped ribbon', 'grove': 'an old tree with pale blue leaves', 'codex': 'a thick brown leather book with iron corners', 'ledger': 'an open account book with a quill', 'glossary': 'a small green book with a ribbon', 'deeds': 'a gold medal with a red ribbon', 'renown': 'a golden laurel wreath', 'renewal': 'a green sprout growing out of a skull', 'grudge': 'a black dagger through a letter', 'quirk': 'the carved wooden head of an old puppet with painted eyes and a hinged jaw', 'change': 'two bronze arrows forming a circle', 'level': 'a golden arrow pointing up, carved from old worn metal, with rivets', 'xp': 'a glowing blue star cut from crystal with bright facets', 'favour': 'a golden hand holding a coin made of bronze', 'signature': 'a red wax seal', 'settings': 'a thick golden bronze gear wheel with eight teeth and a round hole, worn metal', 'locked': 'a heavy iron padlock', 'dice': 'an old ivory twenty sided die with carved numbers', 'mirror': 'a silver hand mirror',
 }
 if sys.argv[1:2] == ['draw']:
-    import torch
-    from diffusers import ZImagePipeline
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from zimage import paint
     WORK.mkdir(parents=True, exist_ok=True); names = [n for n in json.loads(pathlib.Path('src/assets/icons/icons.json').read_text())['names'] if n not in ('sound', 'muted')];  # `cut.py` makes those two.
     asked = [a for a in sys.argv[2:] if not a.startswith('seed=')]; seed = int(next((a[5:] for a in sys.argv if a.startswith('seed=')), 1))
     lost = [n for n in names if n not in WHAT]; assert not lost, f'nothing to draw for {lost}'
-    pipe = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=torch.bfloat16); pipe.enable_model_cpu_offload()
-    for n in asked or names:
-        out = WORK / (f'{n}.png' if seed == 1 else f'{n}-{seed}.png')
-        if out.exists() and not asked: continue
-        pipe(prompt=f"{WHAT[n][0].upper()}{WHAT[n][1:]}. {STYLE}", width=640, height=640, num_inference_steps=9, guidance_scale=0.0, generator=torch.Generator("cpu").manual_seed(seed)).images[0].save(out); print('ok', n, flush=True)
+    where = lambda n: WORK / (f'{n}.png' if seed == 1 else f'{n}-{seed}.png')
+    paint([(f"{WHAT[n][0].upper()}{WHAT[n][1:]}. {STYLE}", 640, 640, seed, where(n)) for n in asked or names if asked or not where(n).exists()])

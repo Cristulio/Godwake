@@ -2739,6 +2739,3051 @@
      "frames": 18
     }
    }
+  },
+  "kobold": {
+   "like": "goblin",
+   "size": [
+    0.7,
+    0.7,
+    0.66
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/kobold.npz",
+       "light": 1.35,
+       "mute": 1.05
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.36,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.62,
+         0.56,
+         0.44
+        ],
+        "blade": 2.2
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "goblin-warden": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    0.8
+   ],
+   "grow": {
+    "Head": 1.15
+   },
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/goblin-warden.npz",
+       "light": 1.3
+      },
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "hobgoblin": {
+   "like": "goblin",
+   "size": [
+    1.02,
+    1.02,
+    1.0
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/hobgoblin.npz",
+       "light": 1.25,
+       "mute": 0.85
+      },
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "kite_shield",
+       "bone": "Forearm.Left",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "drillmaster": {
+   "like": "goblin",
+   "size": [
+    1.14,
+    1.14,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/drillmaster.npz",
+       "light": 1.25,
+       "mute": 0.85
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.52,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.5,
+         0.52,
+         0.55
+        ],
+        "wood": [
+         0.22,
+         0.13,
+         0.08
+        ],
+        "blade": 2.4,
+        "broad": 0.5
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "animated-armor": {
+   "like": "karzok",
+   "size": [
+    1.16,
+    1.16,
+    1.08
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/animated-armor.npz",
+       "light": 0.85,
+       "mute": 1.1
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "cell-wight": {
+   "like": "goblin",
+   "size": [
+    1.0,
+    1.0,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/cell-wight.npz",
+       "light": 1.4
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "gallows-wight": {
+   "like": "goblin",
+   "size": [
+    1.0,
+    1.0,
+    1.02
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/gallows-wight.npz",
+       "light": 1.4
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "bugbear": {
+   "like": "karzok",
+   "size": [
+    1.34,
+    1.34,
+    1.14
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bugbear.npz",
+       "light": 1.35
+      },
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.62,
+       "grown": {
+        "kind": "club"
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "bugbear-headsman": {
+   "like": "karzok",
+   "size": [
+    1.38,
+    1.38,
+    1.17
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bugbear-headsman.npz",
+       "light": 1.35
+      },
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.95
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "ghoul": {
+   "like": "goblin",
+   "size": [
+    0.98,
+    0.98,
+    0.98
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ghoul.npz",
+       "light": 1.35
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "ghast": {
+   "like": "goblin",
+   "size": [
+    0.96,
+    0.96,
+    1.06
+   ],
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/ghast.npz",
+       "light": 1.35
+      }
+     ]
+    }
+   },
+   "moves": {
+    "guard": null,
+    "blocked": null,
+    "victory": null
+   }
+  },
+  "imp": {
+   "like": "goblin",
+   "size": [
+    0.62,
+    0.62,
+    0.6
+   ],
+   "fly": 0.62,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/imp.npz",
+       "light": 1.35
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.32,
+       0.05,
+       0.04
+      ],
+      "bone": [
+       0.16,
+       0.03,
+       0.03
+      ],
+      "size": 0.62
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.62
+      ],
+      [
+       3,
+       0.651
+      ],
+      [
+       9,
+       0.217
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "imp-needler": {
+   "like": "goblin",
+   "size": [
+    0.68,
+    0.68,
+    0.66
+   ],
+   "fly": 0.6,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/imp-needler.npz",
+       "light": 1.35
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.16,
+       0.08,
+       0.26
+      ],
+      "bone": [
+       0.07,
+       0.04,
+       0.1
+      ],
+      "size": 0.7
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.6
+      ],
+      [
+       3,
+       0.63
+      ],
+      [
+       9,
+       0.21
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "dust-mephit": {
+   "like": "goblin",
+   "size": [
+    0.6,
+    0.6,
+    0.58
+   ],
+   "fly": 0.5,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/dust-mephit.npz",
+       "light": 1.35
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.38,
+       0.32,
+       0.24
+      ],
+      "bone": [
+       0.26,
+       0.22,
+       0.17
+      ],
+      "size": 0.56,
+      "beats": 2,
+      "beat": 26
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.5
+      ],
+      [
+       3,
+       0.525
+      ],
+      [
+       9,
+       0.175
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "dust-mephit-elder": {
+   "like": "goblin",
+   "size": [
+    0.78,
+    0.78,
+    0.72
+   ],
+   "fly": 0.46,
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/dust-mephit-elder.npz",
+       "light": 1.35
+      }
+     ]
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.27,
+       0.23,
+       0.18
+      ],
+      "bone": [
+       0.18,
+       0.15,
+       0.12
+      ],
+      "size": 0.74
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       7,
+       3,
+       0,
+       "io"
+      ],
+      [
+       14,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.75,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       13,
+       0,
+       "io"
+      ],
+      [
+       8,
+       14,
+       0,
+       "io"
+      ],
+      [
+       16,
+       13,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.6,
+      "core": 0.2
+     }
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "keys": [
+      [
+       0,
+       19,
+       0,
+       "io"
+      ],
+      [
+       7,
+       20,
+       0,
+       "io"
+      ],
+      [
+       14,
+       19,
+       0,
+       "io"
+      ]
+     ],
+     "ground": false,
+     "straight": {
+      "legs": 0.7
+     },
+     "fly": 0.28
+    },
+    "guard": null,
+    "blocked": null,
+    "victory": null,
+    "death": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       19,
+       -0.15,
+       "out"
+      ],
+      [
+       6,
+       20,
+       -0.18,
+       "io"
+      ],
+      [
+       9,
+       21,
+       -0.18,
+       "io"
+      ],
+      [
+       12,
+       22,
+       -0.18,
+       "io"
+      ],
+      [
+       15,
+       23,
+       -0.12,
+       "in"
+      ],
+      [
+       17,
+       24,
+       -0.1,
+       "in"
+      ],
+      [
+       20,
+       24,
+       -0.1,
+       "lin"
+      ]
+     ],
+     "wind": 0.1,
+     "fly": [
+      [
+       0,
+       0.46
+      ],
+      [
+       3,
+       0.483
+      ],
+      [
+       9,
+       0.161
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "bone-stalker": {
+   "like": "cur",
+   "pieces": {
+    "figure": {
+     "glb": "../../free-3d-cc0/Wolf.glb",
+     "size": 0.5,
+     "body": "bodies/bone-stalker.npz",
+     "light": 1.35
+    }
+   }
+  },
+  "stirge": {
+   "yaw": 62,
+   "rest": "idle",
+   "pieces": {
+    "figure": {
+     "drift": "bodies/stirge.npz",
+     "size": 0.95,
+     "light": 1.35
+    },
+    "wings": {
+     "wings": {
+      "skin": [
+       0.3,
+       0.12,
+       0.09
+      ],
+      "bone": [
+       0.16,
+       0.08,
+       0.06
+      ],
+      "size": 0.55,
+      "beats": 3,
+      "beat": 40
+     }
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       14,
+       1.25,
+       8,
+       0
+      ]
+     ]
+    },
+    "run": {
+     "frames": 16,
+     "loop": true,
+     "path": [
+      [
+       0,
+       1.25,
+       22,
+       0
+      ],
+      [
+       16,
+       1.25,
+       22,
+       0
+      ]
+     ]
+    },
+    "attack": {
+     "frames": 18,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       4,
+       1.47,
+       -18,
+       0
+      ],
+      [
+       6,
+       1.49,
+       -20,
+       0
+      ],
+      [
+       9,
+       1.13,
+       38,
+       0
+      ],
+      [
+       12,
+       1.13,
+       34,
+       0
+      ],
+      [
+       18,
+       1.25,
+       8,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -0.16
+      ],
+      [
+       6,
+       -0.2
+      ],
+      [
+       7,
+       0.35
+      ],
+      [
+       8,
+       0.85
+      ],
+      [
+       9,
+       1.0
+      ],
+      [
+       12,
+       1.04
+      ],
+      [
+       15,
+       0.5
+      ],
+      [
+       18,
+       0
+      ]
+     ]
+    },
+    "hurt": {
+     "frames": 9,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       2,
+       1.35,
+       -30,
+       18
+      ],
+      [
+       5,
+       1.27,
+       -16,
+       10
+      ],
+      [
+       9,
+       1.25,
+       8,
+       0
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -0.2
+      ],
+      [
+       4,
+       -0.25
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    "weak": {
+     "frames": 14,
+     "loop": true,
+     "path": [
+      [
+       0,
+       0.9,
+       24,
+       10
+      ],
+      [
+       7,
+       0.8300000000000001,
+       20,
+       -8
+      ],
+      [
+       14,
+       0.9,
+       24,
+       10
+      ]
+     ]
+    },
+    "death": {
+     "frames": 20,
+     "path": [
+      [
+       0,
+       1.25,
+       8,
+       0
+      ],
+      [
+       3,
+       1.35,
+       -40,
+       60
+      ],
+      [
+       9,
+       0.35,
+       30,
+       150
+      ],
+      [
+       12,
+       0.2,
+       8,
+       175
+      ],
+      [
+       14,
+       0.26,
+       4,
+       180
+      ],
+      [
+       17,
+       0.18,
+       0,
+       180
+      ],
+      [
+       20,
+       0.18,
+       0,
+       180
+      ]
+     ],
+     "go": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -0.15
+      ],
+      [
+       20,
+       -0.2
+      ]
+     ]
+    }
+   }
+  },
+  "barbarian": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/barbarian.npz",
+       "light": 1.3,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-greataxe": {
+     "models": [
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.92
+      }
+     ]
+    },
+    "main-axe": {
+     "models": [
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-zweihander": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    },
+    "main-longsword": {
+     "models": [
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "main-hammer": {
+     "models": [
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 0.72
+      }
+     ]
+    },
+    "main-mace": {
+     "models": [
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-headsman": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.82,
+       "tint": {
+        "Steel": [
+         0.62,
+         0.62,
+         0.66
+        ],
+        "Iron": [
+         0.3,
+         0.27,
+         0.25
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 2.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       13,
+       0.25,
+       0.06
+      ],
+      "left": [
+       1,
+       13,
+       0.3,
+       0.06
+      ]
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   },
+   "size": [
+    1.14,
+    1.14,
+    1.05
+   ]
+  },
+  "rogue": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/rogue.npz",
+       "light": 1.3,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-rapier": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "rapier"
+       }
+      }
+     ]
+    },
+    "main-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    },
+    "main-shortsword": {
+     "models": [
+      {
+       "file": "shortsword",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    },
+    "off-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Left",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.6,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       19,
+       0.3,
+       0.08
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.2,
+       0.05
+      ]
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   },
+   "size": [
+    0.96,
+    0.96,
+    0.97
+   ]
+  },
+  "paladin": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/paladin.npz",
+       "light": 1.15,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-longsword": {
+     "models": [
+      {
+       "file": "longsword",
+       "bone": "Hand.Right",
+       "scale": 0.66
+      }
+     ]
+    },
+    "main-mace": {
+     "models": [
+      {
+       "file": "mace",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-hammer": {
+     "models": [
+      {
+       "file": "war_hammer",
+       "bone": "Hand.Right",
+       "scale": 0.72
+      }
+     ]
+    },
+    "main-axe": {
+     "models": [
+      {
+       "file": "battle_axe",
+       "bone": "Hand.Right",
+       "scale": 0.62
+      }
+     ]
+    },
+    "main-zweihander": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.7
+      }
+     ]
+    },
+    "main-headsman": {
+     "models": [
+      {
+       "file": "zweihander",
+       "bone": "Hand.Right",
+       "scale": 0.82,
+       "tint": {
+        "Steel": [
+         0.62,
+         0.62,
+         0.66
+        ],
+        "Iron": [
+         0.3,
+         0.27,
+         0.25
+        ]
+       }
+      }
+     ]
+    },
+    "off-buckler": {
+     "models": [
+      {
+       "file": "buckler",
+       "bone": "Forearm.Left",
+       "scale": 0.8
+      }
+     ]
+    },
+    "off-shield": {
+     "models": [
+      {
+       "file": "shield",
+       "bone": "Forearm.Left",
+       "scale": 0.62,
+       "turn": [
+        0,
+        0,
+        -45
+       ],
+       "without": [
+        [
+         -0.6,
+         -1,
+         -1
+        ],
+        [
+         -0.29,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "off-tollgate": {
+     "models": [
+      {
+       "file": "shield",
+       "bone": "Forearm.Left",
+       "scale": 0.76,
+       "tint": {
+        "Wood": [
+         0.2,
+         0.02,
+         0.02
+        ]
+       },
+       "turn": [
+        0,
+        0,
+        -45
+       ]
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 0.9,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       17,
+       0.55
+      ]
+     },
+     "straight": {
+      "legs": 0.45,
+      "core": 0.3
+     }
+    }
+   }
+  },
+  "monk": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/monk.npz",
+       "light": 1.3,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-staff": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.2,
+         0.7,
+         0.3
+        ]
+       }
+      }
+     ]
+    },
+    "main-sickle": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "sickle"
+       }
+      }
+     ]
+    },
+    "main-spear": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.6,
+       "grown": {
+        "kind": "spear",
+        "tip": [
+         0.55,
+         0.56,
+         0.6
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.5,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       17,
+       13,
+       0.25,
+       0.05
+      ],
+      "left": [
+       17,
+       17,
+       0,
+       0
+      ]
+     },
+     "straight": {
+      "legs": 0.15
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   }
+  },
+  "druid": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/druid.npz",
+       "light": 1.3,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-sickle": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.5,
+       "grown": {
+        "kind": "sickle"
+       }
+      }
+     ]
+    },
+    "main-staff": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "staff",
+        "stone": [
+         0.2,
+         0.7,
+         0.3
+        ]
+       }
+      }
+     ]
+    },
+    "main-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.3,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       13,
+       0.25,
+       0.05
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    },
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   },
+   "size": [
+    0.95,
+    0.95,
+    0.96
+   ]
+  },
+  "bard": {
+   "like": "fighter",
+   "pieces": {
+    "figure": {
+     "models": [
+      {
+       "body": "bodies/bard.npz",
+       "light": 1.3,
+       "mute": 1.08
+      }
+     ]
+    },
+    "main-lute": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.6,
+       "grown": {
+        "kind": "lute"
+       }
+      }
+     ]
+    },
+    "main-rapier": {
+     "models": [
+      {
+       "file": "greatstaff",
+       "bone": "Hand.Right",
+       "scale": 0.56,
+       "grown": {
+        "kind": "rapier"
+       }
+      }
+     ]
+    },
+    "main-dagger": {
+     "models": [
+      {
+       "file": "dagger",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    },
+    "main-shortsword": {
+     "models": [
+      {
+       "file": "shortsword",
+       "bone": "Hand.Right",
+       "scale": 0.6
+      }
+     ]
+    }
+   },
+   "moves": {
+    "idle": {
+     "frames": 14,
+     "amp": 1.7,
+     "stand": {
+      "legs": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "core": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "right": [
+       1,
+       3,
+       0,
+       1
+      ],
+      "left": [
+       1,
+       28,
+       0.25,
+       0.05
+      ]
+     },
+     "straight": {
+      "legs": 0.5,
+      "core": 0.3
+     }
+    },
+    "cast": {
+     "frames": 20,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       25,
+       -0.05,
+       "io"
+      ],
+      [
+       8,
+       26,
+       -0.1,
+       "io"
+      ],
+      [
+       12,
+       28,
+       -0.1,
+       "io"
+      ],
+      [
+       13,
+       30,
+       0.12,
+       "in"
+      ],
+      [
+       15,
+       31,
+       0.16,
+       "out"
+      ],
+      [
+       17,
+       31,
+       0.14,
+       "lin"
+      ],
+      [
+       20,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "straight": {
+      "legs": 0.6,
+      "core": 0.3
+     }
+    },
+    "run": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       5,
+       0,
+       "lin"
+      ],
+      [
+       2,
+       6,
+       0,
+       "lin"
+      ],
+      [
+       4,
+       7,
+       0,
+       "lin"
+      ],
+      [
+       6,
+       8,
+       0,
+       "lin"
+      ],
+      [
+       8,
+       9,
+       0,
+       "lin"
+      ],
+      [
+       10,
+       10,
+       0,
+       "lin"
+      ],
+      [
+       12,
+       11,
+       0,
+       "lin"
+      ],
+      [
+       14,
+       12,
+       0,
+       "lin"
+      ],
+      [
+       16,
+       5,
+       0,
+       "lin"
+      ]
+     ],
+     "loop": true
+    },
+    "attack": {
+     "frames": 18,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       4,
+       13,
+       -0.16,
+       "io"
+      ],
+      [
+       6,
+       13,
+       -0.2,
+       "lin"
+      ],
+      [
+       7,
+       14,
+       0.35,
+       "in"
+      ],
+      [
+       8,
+       15,
+       0.85,
+       "lin"
+      ],
+      [
+       9,
+       16,
+       1.0,
+       "out"
+      ],
+      [
+       12,
+       16,
+       1.04,
+       "lin"
+      ],
+      [
+       15,
+       3,
+       0.5,
+       "io"
+      ],
+      [
+       18,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    },
+    "sweep": {
+     "frames": 16,
+     "keys": [
+      [
+       0,
+       1,
+       0,
+       "io"
+      ],
+      [
+       3,
+       32,
+       -0.1,
+       "io"
+      ],
+      [
+       5,
+       32,
+       -0.15,
+       "lin"
+      ],
+      [
+       7,
+       29,
+       0.5,
+       "in"
+      ],
+      [
+       9,
+       15,
+       0.95,
+       "out"
+      ],
+      [
+       12,
+       15,
+       1.0,
+       "lin"
+      ],
+      [
+       16,
+       1,
+       0,
+       "io"
+      ]
+     ],
+     "swing": true
+    }
+   }
   }
  }
 }

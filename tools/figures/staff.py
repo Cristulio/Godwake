@@ -1,5 +1,5 @@
-# Part of render.py: an old wooden staff whose top grows around a crystal, all in one piece. It takes the place of a staff's mesh, so the hand holds it the same way.
-# It lies along x, in the lengths of `greatstaff`: the top is at -8, the foot at 8.6, and the hand holds it near 0.
+# Part of render.py: weapons made here. Each takes the place of the mesh of `greatstaff`, so the hand holds it the same way.
+# They lie along x in its lengths: the top is at -8, the foot at 8.6, and the hand is near 0.
 def tube(path, wide, sides=9, rough=.07, seed=1):
     """Points and faces of a branch along `path`, `wide` at each point, closed at both ends."""
     dice = random.Random(seed); path = [Vector(p) for p in path]; pts, faces, shade = [], [], []; n = len(path); side = Vector((0, .3, 1))
@@ -23,11 +23,31 @@ def smooth(points, n):
     return out
 
 
+class Pile:
+    """Bits of a thing, each with its own color, that end up as one mesh."""
+    def __init__(self): self.pts, self.faces, self.colors, self.glow = [], [], [], []
+
+    def put(self, bit, color, lit=False):
+        base = len(self.pts); self.pts.extend(bit[0]); self.faces.extend(tuple(base + i for i in f) for f in bit[1]); self.colors.extend(tuple(Vector(color) * s) for s in bit[2]); self.glow.extend([lit] * len(bit[1]))
+
+
+def finish(pile, spec):
+    pts, faces, colors, glow = pile.pts, pile.faces, pile.colors, pile.glow
+    me = bpy.data.meshes.new('staff'); me.from_pydata([tuple(p) for p in pts], [], faces); me.update()
+    paint = me.vertex_colors.new('paint').data
+    for q in me.polygons:
+        q.use_smooth = not glow[q.index]; q.material_index = int(glow[q.index])
+        for i in q.loop_indices: paint[i].color = [min(1, c) for c in colors[me.loops[i].vertex_index]]
+    for name, emit in (('wood', 0), ('stone', spec.get('glow', .55))):
+        m = bpy.data.materials.new(name); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = .05 if name == 'wood' else .5; m.emit = emit; me.materials.append(m)
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); b.free()
+    return me
+
+
 def old_staff(spec):
+    """An old wooden staff whose top grows around a crystal, all in one piece."""
     WOOD, DARK, BRASS, STONE = [Vector(c) for c in (spec.get('wood', (.5, .39, .26)), (.24, .18, .12), (.55, .44, .22), spec.get('stone', (.12, .42, .9)))]
-    pts, faces, colors, glow = [], [], [], []
-    def put(bit, color, lit=False):
-        base = len(pts); pts.extend(bit[0]); faces.extend(tuple(base + i for i in f) for f in bit[1]); colors.extend(tuple(color * s) for s in bit[2]); glow.extend([lit] * len(bit[1]))
+    pile = Pile(); put = pile.put
     ease = lambda n, *stops: [stops[min(int(i / (n - 1.) * (len(stops) - 1)), len(stops) - 2)] * (1 - (i / (n - 1.) * (len(stops) - 1)) % 1 if i < n - 1 else 0) + stops[min(int(i / (n - 1.) * (len(stops) - 1)) + 1, len(stops) - 1)] * ((i / (n - 1.) * (len(stops) - 1)) % 1 if i < n - 1 else 1) for i in range(n)]
     # The shaft is straight where the hand holds it and bends a little above, as a branch does.
     put(tube(smooth([(8.2, 0, 0), (5, .05, 0), (2, 0, 0), (-1, 0, 0), (-2.6, .1, .03), (-3.9, -.07, -.03), (-4.9, 0, 0)], 44), ease(44, .27, .31, .33, .34, .36, .4, .62), seed=3), WOOD)
@@ -42,12 +62,56 @@ def old_staff(spec):
     sides = [(0, 1 + (k + 1) % 6, 1 + k) for k in range(6)] + [(1 + k, 1 + (k + 1) % 6, 7 + (k + 1) % 6, 7 + k) for k in range(6)] + [(7 + k, 7 + (k + 1) % 6, 13) for k in range(6)]
     # Every face with points of its own, so that each keeps its own blue.
     for i, f in enumerate(sides): put(([stone[q] for q in f], [tuple(range(len(f)))], [(.62, 1.25, .85, 1.05, .7, 1.4)[i % 6]] * len(f)), STONE, True)
-    me = bpy.data.meshes.new('staff'); me.from_pydata([tuple(p) for p in pts], [], faces); me.update()
-    paint = me.vertex_colors.new('paint').data
-    for q in me.polygons:
-        q.use_smooth = not glow[q.index]; q.material_index = int(glow[q.index])
-        for i in q.loop_indices: paint[i].color = [min(1, c) for c in colors[me.loops[i].vertex_index]]
-    for name, emit in (('wood', 0), ('stone', spec.get('glow', .55))):
-        m = bpy.data.materials.new(name); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = .05 if name == 'wood' else .5; m.emit = emit; me.materials.append(m)
-    b = bmesh.new(); b.from_mesh(me); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); b.free()
-    return me
+    return finish(pile, spec)
+
+def spear(spec):
+    """A shaft and a flat point, bound with cord. `wood`, `tip`, `cord`: colors. `blade`: how long the point is."""
+    pile = Pile(); long, wide = spec.get('blade', 1.9), spec.get('broad', .42); wood, tip, cord = spec.get('wood', (.3, .21, .13)), spec.get('tip', (.55, .5, .4)), spec.get('cord', (.2, .13, .08)); neck = -7.4 + long
+    pile.put(tube(smooth([(7.6, 0, 0), (3, .06, .02), (-2, -.05, 0), (neck, 0, 0)], 24), [.24] * 24, seed=11), wood)
+    for i in range(5): pile.put(tube([(neck + .1 + i * .2, 0, 0), (neck + .2 + i * .2, 0, 0)], [.33, .33], rough=.03, seed=i), cord)
+    # Two edges, a ridge on each side, and a point.
+    shape = [(neck, 0, .12), (neck, 0, -.12)]; mid = neck - long * .3; pts = [Vector((neck, 0, 0)), Vector((mid, wide, 0)), Vector((-7.4 - .9, 0, 0)), Vector((mid, -wide, 0)), Vector((mid, 0, .16)), Vector((mid, 0, -.16))]
+    for i, f in enumerate([(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)]): pile.put(([pts[q] for q in f], [(0, 1, 2)], [(1.15, .8, 1.0, .7)[i % 4]] * 3), tip)
+    return finish(pile, spec)
+
+
+def club(spec):
+    """A tree root with iron spikes, held by the thin end."""
+    pile = Pile(); path = smooth([(1.7, 0, 0), (0, .04, 0), (-2.2, -.1, .05), (-4.4, .1, -.05), (-6.1, 0, 0)], 30); wide = [.27 + .62 * max(0, i / 29. - .25) ** .8 for i in range(30)]; wide[-1] *= .55
+    pile.put(tube(path, wide, sides=11, rough=.12, seed=4), spec.get('wood', (.2, .13, .085))); dice = random.Random(3)
+    for i in range(13):
+        k = 17 + i * 11 // 13; a = i * 2.4; way = Vector((0, math.cos(a), math.sin(a))); p = path[k]; pile.put(tube([p + way * wide[k] * .7, p + way * (wide[k] + .22), p + way * (wide[k] + .62)], [.15, .11, .015], sides=6, rough=0), spec.get('iron', (.34, .32, .31)))
+    pile.put(tube([(.95, 0, 0), (-.6, 0, 0)], [.34, .34], rough=.05, seed=2), (.12, .08, .06))
+    return finish(pile, spec)
+
+
+def flat(bit, much):
+    """The same branch pressed flat, for blades and boards."""
+    for p in bit[0]: p.z *= much
+    return bit
+
+
+def rapier(spec):
+    pile = Pile(); steel, brass = (.62, .63, .66), (.45, .34, .15)
+    pile.put(flat(tube([(-.9, 0, 0), (-3, 0, 0), (-7.6, 0, 0), (-8.6, 0, 0)], [.17, .15, .1, .01], sides=6, rough=0), .6), steel)
+    pile.put(tube([(1, 0, 0), (-.8, 0, 0)], [.17, .2], rough=.03), (.1, .06, .05)); pile.put(tube([(1.35, 0, 0), (1.2, 0, 0), (1, 0, 0)], [.1, .3, .16], rough=0), brass)
+    pile.put(tube([(-.95, 0, 0), (-.8, 0, 0), (-.7, 0, 0)], [.2, .72, .6], sides=12, rough=0), brass); pile.put(tube(smooth([(-.8, .66, 0), (0, .95, 0), (.9, .5, 0), (1.15, .1, 0)], 10), [.07] * 10, sides=5, rough=0), brass); pile.put(tube([(-.8, -1.2, 0), (-.8, 1.2, 0)], [.08, .08], sides=5, rough=0), brass)
+    return finish(pile, spec)
+
+
+def sickle(spec):
+    pile = Pile(); path = smooth([(-1.5, 0, 0), (-2.3, .75, 0), (-3.6, 1.1, 0), (-4.8, .6, 0), (-5.2, -.6, 0), (-4.7, -1.6, 0)], 24)
+    pile.put(tube(smooth([(1.6, 0, 0), (0, .05, 0), (-1.7, 0, 0)], 12), [.25, .27] * 6, seed=6), (.3, .2, .11)); pile.put(flat(tube(path, [.3 + .14 * math.sin(math.pi * i / 23.) - .26 * (i / 23.) ** 3 for i in range(24)], sides=8, rough=0), .3), spec.get('steel', (.58, .58, .55)))
+    return finish(pile, spec)
+
+
+def lute(spec):
+    """Held by the neck, like a club."""
+    pile = Pile(); path = [(-2.6 - 4.4 * i / 19., 0, 0) for i in range(20)]; wide = [.3 + 1.5 * math.sin(math.pi * (i / 19.) ** .8) ** .8 for i in range(20)]; wide[-1] = .3
+    pile.put(flat(tube(path, wide, sides=18, rough=0), .5), (.42, .2, .08)); pile.put(tube([(1.9, 0, .12), (-3.4, 0, .16)], [.24, .3], sides=6, rough=0), (.16, .09, .05)); pile.put(tube([(1.8, 0, .1), (2.5, .1, -.5)], [.3, .26], sides=6, rough=0), (.2, .11, .06))
+    for z in (1, -1): pile.put(tube([(-4.4, 0, z * .84), (-4.4, 0, z * .9)], [.55, .52], sides=16, rough=0), (.05, .03, .02))
+    for y in (-.12, 0, .12): pile.put(tube([(1.6, y, .42), (-6, y * 2, .95)], [.025, .025], sides=4, rough=0), (.8, .74, .55))
+    return finish(pile, spec)
+
+
+GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute}

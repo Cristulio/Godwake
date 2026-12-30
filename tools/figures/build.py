@@ -5,6 +5,7 @@ Blender works from a copy of these scripts, so they can be edited while it runs.
 """
 import json, os, pathlib, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
+from book import load
 
 HERE = pathlib.Path(__file__).parent
 MODELS = pathlib.Path(os.environ.get('GODWAKE_MODELS', HERE.parents[3] / 'godwake-rework-2026-12/workspace/bl')).resolve()
@@ -12,7 +13,7 @@ COPY = pathlib.Path('.figures/src').resolve()
 AT_ONCE, GROUP, SHARES = 4, 4, 4
 
 shutil.copytree(HERE, COPY, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
-figures = json.load(open(COPY / 'figures.json'))['figures']
+figures = load(COPY / 'figures.json')['figures']
 names = sys.argv[1:] or list(figures)
 blender = next((MODELS / 'app').glob('*/blender.exe'))
 
