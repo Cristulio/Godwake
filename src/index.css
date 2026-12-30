@@ -1910,7 +1910,6 @@ button.card:disabled { opacity: 0.55; }
 @keyframes title-sun { 50% { opacity: 0.6; } }
 .title-menu { position: absolute; z-index: 3; left: clamp(20px, calc(6 * var(--vw)), 120px); top: 50%; transform: translateY(-54%); display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .title-logo { width: clamp(300px, calc(40 * var(--vw)), 660px); height: auto; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 30px rgba(255, 130, 40, 0.35)); }
-.title-tagline { max-width: 15em; font-family: var(--font-narrative); font-size: 25px; line-height: 1.25; text-wrap: balance; color: #ffe9c4; text-shadow: 0 2px 0 #000, 0 0 16px #000; }
 .title-menu nav { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 330px; max-width: 100%; margin-top: 20px; }
 .title-menu nav .btn-chunky { font-size: 25px; padding: 11px 20px 13px; }
 .title-save { margin: -6px 0 8px; font-size: 18px; color: #ffe2a8; text-shadow: 0 2px 0 #000; }
@@ -2014,7 +2013,6 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
 @media (max-width: 1023px) {
   .title::after { background: linear-gradient(to top, rgba(5, 3, 4, 0.92) 45%, transparent 85%); }
   .title-menu { left: 20px; right: 20px; top: auto; bottom: 74px; transform: none; align-items: center; gap: 14px; }
-  .title-tagline { font-size: 20px; text-align: center; }
   .title-menu nav { width: 100%; max-width: 360px; margin-top: 6px; }
   .title-save { text-align: center; }
   .voice { padding: 0 10px 14px; }
