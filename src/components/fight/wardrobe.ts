@@ -10,8 +10,9 @@ export interface Outfit {
 }
 
 /** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
-const GAIN: Record<string, number> = { fighter: 0.82, ranger: 1.35, wizard: 1.6, goblin: 1.1, skeleton: 0.75, karzok: 0.95, cur: 2 };
-export const lightOf = ({ name, pieces }: Outfit) => ({ gain: GAIN[name] ?? 0.85, black: pieces.includes('body-widow') });
+const GAIN: Record<string, number> = { fighter: 0.82, ranger: 1.35, wizard: 1.6, goblin: 1.1, skeleton: 0.75, karzok: 0.95, cur: 2,
+  rogue: 2.5, bard: 1.3, druid: 1.35, monk: 1.5, barbarian: 1.05, bear: 1.2, imp: 1.5, 'imp-needler': 1.6, 'dust-mephit': 1.35, 'dust-mephit-elder': 1.3, stirge: 1.6, bugbear: 2.6, 'bugbear-headsman': 1.5, drillmaster: 1.5, 'gallows-wight': 1 };
+export const lightOf = ({ name, pieces }: Outfit) => ({ gain: GAIN[name] ?? 0.9, black: pieces.includes('body-widow') });
 
 const HEAVY = /plate|splint/;
 const CHAIN = /chain|scale|ring|half/;

@@ -112,9 +112,10 @@ const SHOW = {
   grove: () => go('druid-grove'),
   library: () => go('codex'),
   map: () => { enter('combat', 1, 'between-rooms'); go('delve'); },
-  fight: () => fight(1, ['goblin', 'skeleton', 'goblin']),
+  // Chapter 1 has the new fight, which `trial`, `fights`, `sight` and `book` check. These are for the chapters that keep the old one.
+  fight: () => fight(2, ['goblin', 'skeleton', 'goblin']),
   crowd: () => fight(6, ['drow-warrior', 'drow-crossbowman', 'spider-broodmother', 'driderling', 'driderling', 'shadow'], 'elite'),
-  boss: () => fight(1, ['duergar-ilyich'], 'boss'),
+  boss: () => fight(2, ['duergar-ilyich'], 'boss'),
   giant: () => fight(12, ['yaga-shura'], 'boss'),
   elite: () => room('elite', 2),
   event: () => room('event', 1),

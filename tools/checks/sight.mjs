@@ -2,7 +2,7 @@
 // Pictures of the ones that fail go to .screens/sight-*.png
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { check } from './browser.mjs';
+import { check, inParallel } from './browser.mjs';
 
 /** Share of the outline that must stand out, on average. The dog in the dark corner had 84%; a fifth darker, 65%, and that was too dark. */
 const ENOUGH = 0.7;
@@ -19,13 +19,14 @@ const CASES = [
 
 await check('everyone can be seen', async ({ url }) => {
   const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const problems = [], all = [];
+  const share = 4;
+  await inParallel(Array.from({ length: share }, (_, k) => CASES.filter((_, i) => i % share === k)), share, async (cases) => {
   const page = await browser.newPage();
-  const problems = [];
   page.on('pageerror', (e) => problems.push(e.message));
   await page.route(/cloudflareinsights/, (r) => r.abort());
   await page.goto(url);
-  const all = [];
-  for (const setup of CASES) {
+  for (const setup of cases) {
     const found = await page.evaluate(async (setup) => {
       const { booth, outline } = await import('/tools/checks/booth.ts');
       const b = await booth(setup), out = [];
@@ -62,6 +63,7 @@ await check('everyone can be seen', async ({ url }) => {
       all.push({ ...f, name: `${setup.room}, ${who}, ${f.how}` });
     }
   }
+  });
   await browser.close();
   all.sort((a, b) => a.share - b.share);
   all.slice(0, process.argv[2] === 'show' ? 12 : all.filter((f) => f.share < ENOUGH).length).forEach((f, i) => { writeFileSync(`.screens/sight-${i}.png`, Buffer.from(f.picture, 'base64')); console.log(`  ${i}: ${f.name} ${Math.round(f.share * 100)}%`); });
