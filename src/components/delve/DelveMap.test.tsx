@@ -51,7 +51,7 @@ describe('DelveMap — route choice UI', () => {
     const { container } = render(
       <DelveMap delve={delve} character={useGameStore.getState().character!} />,
     );
-    const enabled = container.querySelectorAll('button.bm-node:not([disabled])');
+    const enabled = container.querySelectorAll('button.bm-node:not([aria-disabled])');
     expect(enabled.length).toBe(reachable.length);
   });
 
@@ -62,12 +62,26 @@ describe('DelveMap — route choice UI', () => {
     const { container } = render(
       <DelveMap delve={delve} character={useGameStore.getState().character!} />,
     );
-    const first = container.querySelector('button.bm-node:not([disabled])') as HTMLButtonElement;
+    const first = container.querySelector('button.bm-node:not([aria-disabled])') as HTMLButtonElement;
     fireEvent.click(first);
 
     const after = useDelveStore.getState().delve!;
     expect(after.phase).toBe('in-room');
     expect(after.currentRoomId).toBe(targetId);
+  });
+
+  it('the keyboard walks to any room, and only takes the roads that are open', () => {
+    const delve = useDelveStore.getState().delve!;
+    render(<DelveMap delve={delve} character={useGameStore.getState().character!} />);
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    const far = document.activeElement as HTMLElement;
+    expect(far).toHaveClass('bm-node');
+    expect(delve.rooms[delve.currentRoomIdx].next).not.toContain(far.dataset.room);
+    fireEvent.click(far);
+    expect(useDelveStore.getState().delve!.phase).toBe('between-rooms');
+    fireEvent.keyDown(window, { key: '1' });
+    expect(useDelveStore.getState().delve!.phase).toBe('in-room');
   });
 
   it('shows the chapter heading and the open-pack control', () => {
@@ -88,7 +102,7 @@ describe('DelveMap — route choice UI', () => {
     );
     const blocked = container.querySelectorAll('button.bm-node-blocked');
     expect(blocked.length).toBe(ch1Elites.length);
-    blocked.forEach((b) => expect((b as HTMLButtonElement).disabled).toBe(true));
+    blocked.forEach((b) => expect(b).toHaveAttribute('aria-disabled', 'true'));
   });
 
   it('hovering a node with an unresolved twistId does not throw', () => {
@@ -105,7 +119,7 @@ describe('DelveMap — route choice UI', () => {
       <DelveMap delve={withBogusTwist} character={useGameStore.getState().character!} />,
     );
     const target = container.querySelector(
-      'button.bm-node:not([disabled])',
+      'button.bm-node:not([aria-disabled])',
     ) as HTMLButtonElement;
     expect(() => fireEvent.mouseEnter(target)).not.toThrow();
     // The unresolved twist simply renders no telegraph line.

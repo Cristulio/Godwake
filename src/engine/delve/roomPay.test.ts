@@ -1,0 +1,70 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useCharacterStore } from '../../stores/characterStore';
+import { useDelveStore } from '../../stores/delveStore';
+import { useMetaStore } from '../../stores/metaStore';
+import { isFeatureUnlocked } from '../progression/unlocks';
+import type { DelveState, RoomSpec } from '../../types/delve';
+import { buildPlayerCharacter, presetCreationInput } from '../character/defaultCharacter';
+import { setActiveRoller } from '../dice';
+import { createGodwakeDelve } from './createDelve';
+import { eliteToll, prizeOf, restHeal } from './roomPay';
+
+const HERO = { ...buildPlayerCharacter(presetCreationInput('fighter')), quirks: ['pinchpurse'], hp: { max: 80, current: 30, temp: 0 } };
+const RUN = createGodwakeDelve({ seed: 4, elitesEnabled: true, fullChain: true });
+const inRoom = (room: RoomSpec): DelveState => ({ ...RUN, ascensionLevel: 2, currentRoomIdx: RUN.rooms.indexOf(room), currentRoomId: room.id, phase: 'in-room' });
+
+describe('what the map promises is what a win pays', () => {
+  const before = useMetaStore.getState();
+  beforeEach(() => useMetaStore.setState({ chaptersCleared: 11, delveCount: 20 }));
+  afterEach(() => useMetaStore.setState(before, true));
+
+  it.each(['combat', 'elite', 'boss'] as const)('%s', (kind) => {
+    for (const chapter of [1, 7]) {
+      const room = RUN.rooms.find((r) => r.kind === kind && r.chapter === chapter)!;
+      const meta = useMetaStore.getState();
+      const { gold, xp, chance } = prizeOf(inRoom(room), HERO, room, { relics: isFeatureUnlocked('legendaries', meta), sets: isFeatureUnlocked('sets', meta) });
+      const wins = 600;
+      const seen = { item: 0, potion: 0 };
+      for (let i = 0; i < wins; i++) {
+        setActiveRoller(`pay-${kind}-${i}`);
+        useCharacterStore.setState({ character: HERO });
+        useDelveStore.setState({ delve: inRoom(room), pendingSpoilsRoom: null, lastLoot: null });
+        useDelveStore.getState().resolveRoomVictory(room);
+        const loot = useDelveStore.getState().lastLoot!;
+        expect(loot.xp).toBe(xp);
+        expect(loot.gold).toBeGreaterThanOrEqual(gold[0]);
+        expect(loot.gold).toBeLessThanOrEqual(gold[1]);
+        if (loot.items.some((it) => it.rolled)) seen.item++;
+        if (loot.items.some((it) => !it.rolled)) seen.potion++;
+      }
+      for (const k of ['item', 'potion'] as const) expect(Math.abs((100 * seen[k]) / wins - chance[k]), `${kind} ch${chapter} ${k}`).toBeLessThan(7);
+    }
+  });
+});
+
+describe('the other rooms', () => {
+  it('an elite takes the blow it announced', () => {
+    const room = RUN.rooms.find((r) => r.kind === 'elite')!;
+    for (const current of [30, 24, 5]) {
+      const hero = { ...HERO, hp: { ...HERO.hp, current } };
+      const { blow, spared } = eliteToll(hero, room);
+      useCharacterStore.setState({ character: hero });
+      useDelveStore.setState({ delve: inRoom(room), pendingSpoilsRoom: null });
+      useDelveStore.getState().pickEliteChoice('gold');
+      const after = useCharacterStore.getState().character!.hp.current;
+      expect(after).toBe(current - blow);
+      expect(spared).toBe(after === 1);
+    }
+  });
+
+  it('a rest heals what it says', () => {
+    const room = RUN.rooms.find((r) => r.kind === 'rest')!;
+    for (const current of [10, 50, 80]) {
+      const hero = { ...HERO, hp: { ...HERO.hp, current } };
+      useCharacterStore.setState({ character: hero });
+      useDelveStore.setState({ delve: { ...inRoom(room), restChoice: undefined } });
+      useDelveStore.getState().pickRestChoice('rest');
+      expect(useCharacterStore.getState().character!.hp.current).toBe(current + restHeal(hero));
+    }
+  });
+});

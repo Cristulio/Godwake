@@ -52,9 +52,11 @@ export function prizeOf(delve: DelveState, character: Character, room: RoomSpec,
   };
 }
 
-/** Slipping past an elite: half of its purse, for a blow that never kills. */
-export function eliteToll(character: Character, room: RoomSpec): { gold: number; blow: number } {
-  return { gold: Math.round((room.goldReward ?? 0) * 0.5), blow: Math.min(Math.max(1, Math.round(character.hp.max * 0.3)), character.hp.current - 1) };
+/** Slipping past an elite: half of its purse, for a blow that never kills. `spared`: it would have, and leaves 1 HP. */
+export function eliteToll(character: Character, room: RoomSpec): { gold: number; blow: number; spared: boolean } {
+  const blow = Math.max(1, Math.round(character.hp.max * 0.3));
+  const spared = blow >= character.hp.current;
+  return { gold: Math.round((room.goldReward ?? 0) * 0.5), blow: spared ? character.hp.current - 1 : blow, spared };
 }
 
 /** What resting in an alcove heals. */

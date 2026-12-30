@@ -31,7 +31,7 @@ export function EliteRoom({ room }: { room: RoomSpec }) {
     >
       <h2 className="section-title">{t('delve.elite.title')}</h2>
       <ForkCard icon="combat" title={t('delve.elite.fightHead')} text={<><span>{t('ui.map.foes', { count })}</span><Prizes room={room} /></>} state="open" onPick={() => pickEliteChoice('fight')} />
-      <ForkCard icon="gold" title={t('delve.elite.goldHead')} text={character.hp.current - toll.blow === 1 ? t('delve.elite.goldBodyLow', { gold: bounty }) : t('delve.elite.goldBody', { gold: bounty, hp: toll.blow })} state="open" onPick={() => pickEliteChoice('gold')} />
+      <ForkCard icon="gold" title={t('delve.elite.goldHead')} text={toll.spared ? t('delve.elite.goldBodyLow', { gold: bounty }) : t('delve.elite.goldBody', { gold: bounty, hp: toll.blow })} state="open" onPick={() => pickEliteChoice('gold')} />
     </OpenRoom>
   );
 }

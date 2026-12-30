@@ -4,6 +4,8 @@ import { DelveScreen } from './DelveScreen';
 import { useCharacterStore } from '../../stores/characterStore';
 import { useCombatStore } from '../../stores/combatStore';
 import { useDelveStore } from '../../stores/delveStore';
+import { useMetaStore } from '../../stores/metaStore';
+import { useScreenStore } from '../../stores/screenStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { SpoilsScreen } from '../spoils/SpoilsScreen';
 import { createCharacter } from '../../engine/character/initialize';
@@ -40,7 +42,7 @@ describe('DelveScreen: an event turns into a fight', () => {
       delve: { ...createGodwakeDelve(1), rooms: [ROOM], currentRoomIdx: 0, currentRoomId: ROOM.id, phase: 'in-room' },
     });
     render(<DelveScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /gold and a fight against 2 enemies/i }));
+    fireEvent.click(screen.getByRole('button', { name: /grab it and run.*a fight: drowned acolyte, drowned mnemonic/i }));
     fireEvent.click(screen.getByRole('button', { name: /^fight$/i }));
   });
 
@@ -70,5 +72,21 @@ describe('DelveScreen: an event turns into a fight', () => {
     const loot = useDelveStore.getState().lastLoot!;
     expect(loot.xp).toBeGreaterThan(0);
     expect(loot.gold).toBeGreaterThan(0);
+  });
+});
+
+describe('DelveScreen: Inara whispers before the first alcove opens', () => {
+  it('once per soul, in that very place', () => {
+    const delve = createGodwakeDelve(1);
+    const rest = delve.rooms.find((r) => r.kind === 'rest')!;
+    useMetaStore.setState({ seenDialogueBeats: [] });
+    useScreenStore.setState({ taunt: null, tauntQueue: [] });
+    useCharacterStore.setState({ character: createCharacter({ id: 'hero', ...presetCreationInput('fighter') }) });
+    useDelveStore.setState({ delve: { ...delve, currentRoomIdx: delve.rooms.indexOf(rest), currentRoomId: rest.id, phase: 'in-room' } });
+    render(<DelveScreen />).unmount();
+    expect(useScreenStore.getState().taunt).toMatchObject({ speaker: 'imoen', context: 'rest', at: { kind: 'rest', chapter: rest.chapter } });
+    useScreenStore.setState({ taunt: null });
+    render(<DelveScreen />);
+    expect(useScreenStore.getState().taunt).toBeNull();
   });
 });

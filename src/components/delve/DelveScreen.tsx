@@ -1,5 +1,7 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react';
 import { useGameStore } from '../../stores/gameStore';
+import { useMetaStore } from '../../stores/metaStore';
+import { useScreenStore } from '../../stores/screenStore';
 import { currentRoom, grudgeIn, readyFavours, roomFoes } from '../../engine/delve';
 import { createCombat } from '../../engine/combat';
 import { getActiveRoller } from '../../engine/dice';
@@ -21,12 +23,22 @@ import { GrudgeRoom } from './GrudgeRoom';
 import { DelveMap } from './DelveMap';
 import { DelveSummary } from './DelveSummary';
 import { DeathScreen } from './DeathScreen';
+import type { RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { Scene } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
 
 // Written out here, so the build can see it's false and leave the new fights out of the website.
 const FightScreen = lazy(() => import('../fight/FightScreen').then((m) => ({ default: m.FightScreen })));
+
+/** Inara whispers in the first alcove a soul rests in and at its first camp. */
+function whisperIn(room: RoomSpec) {
+  const id = `imoen-${room.kind}-whisper`;
+  const meta = useMetaStore.getState();
+  if (meta.seenDialogueBeats.includes(id)) return;
+  useScreenStore.getState().showTaunt('imoen', 'rest', undefined, room);
+  meta.markDialogueBeatSeen(id);
+}
 
 export function DelveScreen() {
   const { t, tc, lr, locale } = useT();
@@ -43,6 +55,11 @@ export function DelveScreen() {
   const failDelve = useGameStore((s) => s.failDelve);
 
   const room = delve ? currentRoom(delve) : null;
+
+  // Before the room is painted, so the voice is heard first and the room opens after it.
+  useLayoutEffect(() => {
+    if (delve?.phase === 'in-room' && (room?.kind === 'rest' || room?.kind === 'camp')) whisperIn(room);
+  }, [delve?.phase, room]);
 
   // Footstep on room transition — fires whenever `currentRoomIdx` increments.
   const lastRoomIdxRef = useRef<number | null>(null);

@@ -4,6 +4,7 @@ import { CharacterCreationScreen } from './CharacterCreationScreen';
 import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { getClass } from '../../content/classes';
+import { computeAC } from '../../engine/character/derived';
 import { buildPlayerCharacter, presetCreationInput } from '../../engine/character/defaultCharacter';
 
 function resetStore() {
@@ -68,5 +69,17 @@ describe('CharacterCreationScreen — selection', () => {
     const preset = getClass(id).preset!;
     expect(char).toMatchObject({ name, classId: id, raceId: preset.recommendedRaceId, baseAbilityScores: preset.abilityScores, skillProficiencies: [] });
     expect(useGameStore.getState().originClass).toBe(id);
+  });
+
+  it('tells how a hero plays with its real HP and armor, and keeps the abilities for whoever asks', () => {
+    render(<CharacterCreationScreen />);
+    pick('Wizard');
+    const hero = buildPlayerCharacter(presetCreationInput('wizard'));
+    const card = screen.getByRole('heading', { name: hero.name }).closest('.card')!;
+    expect(card.textContent).toContain(`${hero.hp.max} HP`);
+    expect(card.textContent).toContain(`${computeAC(hero)} Armor`);
+    expect(screen.queryByText('Intelligence')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Abilities and gear' }));
+    expect(screen.getByText('Intelligence')).toBeInTheDocument();
   });
 });

@@ -1024,21 +1024,6 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
     expect(taunt!.at).toEqual({ chapter: 1 });
   });
 
-  it('Inara whispers once, in the first alcove, before it opens', () => {
-    const { rooms } = useDelveStore.getState().delve!;
-    const rest = rooms.find((r) => r.kind === 'rest')!;
-    const before = rooms.findIndex((r) => r.next?.includes(rest.id));
-    const enter = () => {
-      setDelve({ currentRoomIdx: before, currentRoomId: rooms[before].id, phase: 'between-rooms' });
-      useScreenStore.setState({ taunt: null, tauntQueue: [] });
-      useDelveStore.getState().chooseRoom(rest.id);
-    };
-    enter();
-    expect(useScreenStore.getState().taunt).toMatchObject({ speaker: 'imoen', context: 'rest', at: { kind: 'rest', chapter: rest.chapter } });
-    enter();
-    expect(useScreenStore.getState().taunt).toBeNull();
-  });
-
   it('a boss clear fires the chapter-clear taunt SYNCHRONOUSLY (no setTimeout), holding the next room', () => {
     const ch1Boss = useDelveStore.getState().delve!.rooms.filter((r) => r.kind === 'boss')[0];
     const idx = useDelveStore.getState().delve!.rooms.findIndex((r) => r.id === ch1Boss.id);

@@ -531,58 +531,6 @@ function speakAtChapterFall(chapter: number, roadGoesOn: boolean, at: Heard): vo
   }
 }
 
-/** Leave a finished room: to the map at a fork, or straight into the only room that follows. */
-function stepOn(s: DelveStoreState): Partial<DelveStoreState> {
-  if (s.delve?.phase !== 'in-room') return s;
-  const d = s.delve;
-  const cur = d.rooms[d.currentRoomIdx];
-  useCombatStore.getState().setCombat(null);
-  const roomsCleared = d.roomsCleared + 1;
-
-  // Legacy linear delve (no graph edges): step the array index, as before.
-  if (d.currentRoomId === undefined) {
-    const wasLast = d.currentRoomIdx >= d.rooms.length - 1;
-    return {
-      delve: {
-        ...d,
-        currentRoomIdx: wasLast ? d.currentRoomIdx : d.currentRoomIdx + 1,
-        phase: wasLast ? 'completed' : 'in-room',
-        roomsCleared,
-        campChoice: undefined,
-        restChoice: undefined,
-        eliteEngaged: undefined,
-        recentlySold: undefined,
-      },
-    };
-  }
-
-  const nextIds = cur?.next ?? [];
-  // Terminal node (the final boss) — the chain has fallen.
-  if (nextIds.length === 0) {
-    return { delve: { ...d, phase: 'completed', roomsCleared, recentlySold: undefined } };
-  }
-  // A forced single step (intel→boss, boss→camp, camp→next entry): walk
-  // straight through. Only a real fork opens the route map.
-  if (nextIds.length === 1) {
-    return { delve: enterRoom(d, nextIds[0], roomsCleared) };
-  }
-  // A real fork opens the route map; clear the per-shop buyback window here too
-  // (enterRoom isn't reached until the player picks the next node).
-  return { delve: { ...d, phase: 'between-rooms', roomsCleared, recentlySold: undefined } };
-}
-
-/** Inara whispers at the first alcove a soul rests in and at its first camp, before the room opens. */
-function whisperOnArrival(): void {
-  const { delve } = useDelveStore.getState();
-  const room = delve?.phase === 'in-room' ? delve.rooms[delve.currentRoomIdx] : undefined;
-  if (room?.kind !== 'rest' && room?.kind !== 'camp') return;
-  const id = `imoen-${room.kind}-whisper`;
-  const meta = useMetaStore.getState();
-  if (meta.seenDialogueBeats.includes(id)) return;
-  useScreenStore.getState().showTaunt('imoen', 'rest', undefined, room);
-  meta.markDialogueBeatSeen(id);
-}
-
 /** Spoils and sold racks belong to one run: every start and end of a run clears them. */
 export const NOTHING_CARRIED: Pick<DelveStoreState, 'lastLoot' | 'pendingSpoilsRoom' | 'purchasedShopKeys'> = {
   lastLoot: null,
@@ -693,10 +641,45 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     }
   },
 
-  advanceRoom: () => {
-    set(stepOn);
-    whisperOnArrival();
-  },
+  advanceRoom: () =>
+    set((s) => {
+      if (s.delve?.phase !== 'in-room') return s;
+      const d = s.delve;
+      const cur = d.rooms[d.currentRoomIdx];
+      useCombatStore.getState().setCombat(null);
+      const roomsCleared = d.roomsCleared + 1;
+
+      // Legacy linear delve (no graph edges): step the array index, as before.
+      if (d.currentRoomId === undefined) {
+        const wasLast = d.currentRoomIdx >= d.rooms.length - 1;
+        return {
+          delve: {
+            ...d,
+            currentRoomIdx: wasLast ? d.currentRoomIdx : d.currentRoomIdx + 1,
+            phase: wasLast ? 'completed' : 'in-room',
+            roomsCleared,
+            campChoice: undefined,
+            restChoice: undefined,
+            eliteEngaged: undefined,
+            recentlySold: undefined,
+          },
+        };
+      }
+
+      const nextIds = cur?.next ?? [];
+      // Terminal node (the final boss) — the chain has fallen.
+      if (nextIds.length === 0) {
+        return { delve: { ...d, phase: 'completed', roomsCleared, recentlySold: undefined } };
+      }
+      // A forced single step (intel→boss, boss→camp, camp→next entry): walk
+      // straight through. Only a real fork opens the route map.
+      if (nextIds.length === 1) {
+        return { delve: enterRoom(d, nextIds[0], roomsCleared) };
+      }
+      // A real fork opens the route map; clear the per-shop buyback window here too
+      // (enterRoom isn't reached until the player picks the next node).
+      return { delve: { ...d, phase: 'between-rooms', roomsCleared, recentlySold: undefined } };
+    }),
 
   chooseRoom: (nextId) => {
     const s = get();
@@ -716,7 +699,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     if (cur?.next && !cur.next.includes(nextId)) return;
     useCombatStore.getState().setCombat(null);
     set({ delve: enterRoom(s.delve, nextId) });
-    whisperOnArrival();
   },
 
   addDelveReward: (gold, xp, skipLevelUpRoute = false) => {
@@ -921,7 +903,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const room = s.pendingSpoilsRoom;
     if (!room) return;
     set({ lastLoot: null, pendingSpoilsRoom: null });
-    set(stepOn);
+
+    get().advanceRoom();
 
     // Inara whispers on the FIRST cleared room of the run. Fired synchronously
     // at the transition (not deferred), so it's the active dialogue before the
@@ -950,7 +933,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       speakAtChapterFall(clearedChapter, clearedChapter < (s.delve?.chapterCount ?? TOTAL_CHAPTERS), room);
       get().creditChapterClearGold(clearedChapter);
     }
-    whisperOnArrival();
     // Chained Godwake delve: Karzok is the Ch1 boss. Flag the kill. The Voice is
     // NOT named here — the antagonist's name stays hidden until the Chapter-10 lore
     // beat (content/loreBeats.ts) reveals it; a Chapter-1 clear is far too early.
