@@ -1,17 +1,21 @@
+/** Everything on the stage is placed, moved and sized in steps. The picture has this many pixels to a step. */
+export const FINE = 1.625;
+
 export interface Place {
-  /** Middle of the feet, in room pixels. */
+  /** Middle of the feet, in steps. */
   x: number;
   ground: number;
-  /** Room it takes on the stage, and its height, in room pixels. */
+  /** Room it takes on the stage, and its height, in steps. */
   wide: number;
   tall: number;
 }
 
 const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 62], skeleton: [54, 82], 'plaguebound-cur': [70, 46], 'duergar-ilyich': [84, 70] };
-const FRONT = 177, BACK = 168;
+export const FRONT = 272;
+const BACK = 262;
 
 /** The most floor a fight takes: on a very wide window they still stand close enough to be looked at together. */
-const WIDEST = 400;
+const WIDEST = 440;
 
 /** Where everyone stands, in what the menu leaves free. The fallen keep their place while there is room, so nobody shuffles over a death. */
 export function placeCast(foes: { id: string; name: string; dead: boolean }[], room: number, seen: number, menu = 0): { hero: Place; foes: Map<string, Place> } {

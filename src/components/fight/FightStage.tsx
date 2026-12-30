@@ -14,25 +14,26 @@ import { Icon } from '../ui/Icon';
 import { useT } from '../../i18n/useT';
 import { Director } from './director';
 import { loadFigure } from './figures';
-import { foeOutfit, gainOf, heroOutfit, type Outfit } from './wardrobe';
+import { foeOutfit, lightOf, heroOutfit, type Outfit } from './wardrobe';
 import { Painter, type SheetOnCard } from './painter';
 import { loadRoom, roomPlan } from './rooms';
-import { placeCast, type Place } from './places';
+import { FINE, placeCast, type Place } from './places';
 
 const HERO = 'player';
 /** What each plan looks like. An illness or a curse shows its own. */
 const PLAN_ICON: Partial<Record<MonsterIntentKind, string>> = { attack: 'attack', multiattack: 'multiattack', windup: 'windup', drain: 'drain', paralyze: 'paralyze', summon: 'summon', 'sustain-heal': 'sustain-heal', ward: 'ward' };
-const ROWS = 210;
+/** Rows of the room's picture. */
+const ROWS = 540;
 /** The column of moves and its margins, in page units (`--side` in fight.css). */
 const MENU = 346, MENU_NARROW = 306;
 
 interface Size { width: number; height: number; cell: number; menu: number }
 
-/** Whole screen pixels per art pixel, never more rows than the room has. */
+/** Whole screen pixels per pixel of the picture, never more rows than the room has. */
 function measure(box: HTMLElement): Size {
   const ratio = screenRatio();
   const w = box.clientWidth * ratio, h = box.clientHeight * ratio;
-  const cell = Math.max(Math.round(3 * ratio), Math.ceil(h / ROWS));
+  const cell = Math.max(1, Math.ceil(h / ROWS));
   return { width: Math.ceil(w / cell), height: Math.min(ROWS, Math.ceil(h / cell)), cell: cell / ratio, menu: ((box.clientWidth > 1500 ? MENU : MENU_NARROW) * ratio) / cell };
 }
 
@@ -66,7 +67,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }> } | null>(null);
-  const [size, setSize] = useState<Size>({ width: 0, height: 0, cell: 3, menu: 0 });
+  const [size, setSize] = useState<Size>({ width: 0, height: 0, cell: 2, menu: 0 });
   const [ready, setReady] = useState(false);
   /** Goes up when Windows takes the graphics card away, and everything is drawn anew. */
   const [life, setLife] = useState(0);
@@ -81,7 +82,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   const room = roomPlan(chapterScene(chapter, scene)) ? chapterScene(chapter, scene) : 'ch1-combat';
   const plan = roomPlan(room)!;
   const foes = foesOf(shown.state);
-  const places = placeCast(foes.map((c) => ({ id: c.id, name: c.instance.defId, dead: c.instance.hp.current <= 0 })), plan.width, size.width || 480, size.menu);
+  const places = placeCast(foes.map((c) => ({ id: c.id, name: c.instance.defId, dead: c.instance.hp.current <= 0 })), plan.width, (size.width || 960) / FINE, size.menu / FINE);
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -146,7 +147,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
       const weapon = outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure';
       if (now.director.actors.has(id)) now.director.dress(id, figure, sheet, weapon);
       else {
-        now.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, wide: place.wide, side: id === HERO ? 1 : -1, gain: gainOf(outfit), bones: outfit.name === 'skeleton' });
+        now.director.add({ id, figure, sheet, weapon, x: place.x, ground: place.ground, wide: place.wide, side: id === HERO ? 1 : -1, ...lightOf(outfit), bones: outfit.name === 'skeleton' });
         if (dead) now.director.lie(id);
         else if (id === HERO) now.director.moveTo(id, place.x, place.ground, place.x - 150);
       }
@@ -279,9 +280,10 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
   const turn = shown.state.turnOrder[shown.state.currentTurnIndex], next = shown.state.status === 'active' && turn !== HERO ? turn : null;
   useEffect(() => stage.current?.director.heed(aimedAt, next), [aimedAt, next, ready, life]);
 
-  const { cell } = size;
-  const left = (x: number) => (x - Math.round((plan.width - size.width) / 2)) * cell;
-  const bottom = (y: number) => (plan.height - y) * cell;
+  /** Page units to a step. */
+  const step = size.cell * FINE;
+  const left = (x: number) => (x - (plan.width - size.width / FINE) / 2) * step;
+  const bottom = (y: number) => (plan.height - y) * step;
   const remains = (c: MonsterCombatant) => told.get(c.id) ?? c.instance.hp.current;
   const live = foes.filter((c) => remains(c) > 0);
   const mine = Math.min(hero.hp.max, Math.max(0, told.get(HERO) ?? hero.hp.current) - (told.has(HERO) ? hero.hp.temp : 0));
@@ -295,7 +297,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
         const why = intent && t(`fight.planWhy.${intent.kind === 'windup' ? (intent.imminent ? 'windupNow' : 'windup') : what}`, { n: what === 'weakened' ? (risk?.amount ?? 0) : (risk?.chance ?? 0), ...(intent.condition && accuracy(hero, shown.state, c.id, intent.condition)) });
         const share = (n: number) => `${Math.max(0, Math.min(100, (n / hp.max) * 100))}%`;
         return (
-          <div key={c.id} className="fight-foe" data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * cell, ['--tall' as string]: `${place.tall * cell}px`, zIndex: place.ground }}
+          <div key={c.id} className="fight-foe" data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * step, ['--tall' as string]: `${place.tall * step}px`, zIndex: place.ground }}
             onPointerOver={(e) => e.pointerType !== 'touch' && !(e.target as Element).closest('.tip-anchor') && aim(c.id)} onPointerLeave={() => aim(null)}>
             <button type="button" className={`fight-body ${lit ? 'fight-lit' : ''} ${selectingTarget ? 'fight-pick' : ''}`} aria-label={selectingTarget ? t('fight.strike', { name: c.instance.displayName }) : c.instance.displayName} aria-disabled={!selectingTarget}
               onFocus={(e) => e.target.matches(':focus-visible') && aim(c.id, true)} onBlur={() => aim(null)} onClick={(e) => { if (!selectingTarget) return; e.stopPropagation(); handleTargetPicked(c.id); }}>
@@ -321,7 +323,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
           </div>
         );
       })}
-      <div className="fight-foe fight-me" style={{ left: left(places.hero.x), bottom: bottom(places.hero.ground), width: places.hero.wide * cell }}>
+      <div className="fight-foe fight-me" style={{ left: left(places.hero.x), bottom: bottom(places.hero.ground), width: places.hero.wide * step }}>
         <div className="fight-plate">
           <div className="fight-bar" role="meter" aria-label={hero.name} aria-valuenow={mine} aria-valuemin={0} aria-valuemax={hero.hp.max}>
             <i style={{ width: `${Math.max(0, Math.min(100, (mine / hero.hp.max) * 100))}%` }} />
@@ -332,7 +334,7 @@ export function FightStage({ fight, scene, chapter }: { fight: Fight; scene: 'co
       </div>
       {floats.map((f) => {
         const at = f.who === HERO ? places.hero : places.foes.get(f.who);
-        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * cell }}>{f.text}</span>;
+        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * step }}>{f.text}</span>;
       })}
     </div>
   );

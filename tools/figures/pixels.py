@@ -18,7 +18,9 @@ def small(folder, piece, move, k):
     c, way, far = read(path('color')), read(path('way')), read(path('far'))
     if far.ndim == 3: far = far[..., 0]
     cell = lambda a: a.reshape(SIDE, SS, SIDE, SS, -1)
-    cover = c[..., 3]; share = cell(cover).mean((1, 3))[..., 0]; mask = share >= .45
+    cover = c[..., 3]; share = cell(cover).mean((1, 3))[..., 0]; mask = share >= .3
+    # A bowstring covers a tenth of its pixels. What is the most of its row, with nothing solid at its sides, is a line and stays.
+    left, right = np.roll(share, 1, 1), np.roll(share, -1, 1); mask |= (share > .08) & (share >= left) & (share > right) & (left < .3) & (right < .3)
     w = np.maximum(cell(cover).sum((1, 3)), 1e-6)
     color = cell(c[..., :3] * cover[..., None]).sum((1, 3)) / w * 255
     d = cell((way[..., :3] * 2 - 1) * cover[..., None]).sum((1, 3)); d /= np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-6)

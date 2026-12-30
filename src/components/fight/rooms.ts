@@ -1,26 +1,33 @@
 import BOOK from '../../assets/rooms/rooms.json';
-import type { LightSpot, Rgb, RoomArt } from './painter';
+import type { LightSpot, RoomArt } from './painter';
+import { FINE } from './places';
 
 const PICTURES = import.meta.glob<string>('../../assets/rooms/*.webp', { query: '?url', import: 'default', eager: true });
 
+/** In steps. The file has it in pixels of the picture. */
 export interface RoomPlan {
   width: number;
   height: number;
   floor: number;
-  ramps: Rgb[][];
   lights: (LightSpot & { flame: boolean })[];
-  /** x, y of the base, and 1 for a big one. */
+  /** x, y of the base, and its size: 1 is a torch. */
   flames: [number, number, number][];
   eyes: [number, number][];
 }
 
-const PLANS = BOOK as unknown as Record<string, RoomPlan>;
+const inSteps = (p: RoomPlan): RoomPlan => ({
+  width: p.width / FINE, height: p.height / FINE, floor: p.floor / FINE,
+  lights: p.lights.map((l) => ({ ...l, x: l.x / FINE, y: l.y / FINE, z: l.z / FINE, reach: l.reach / FINE })),
+  flames: p.flames.map(([x, y, big]) => [x / FINE, y / FINE, big]),
+  eyes: p.eyes.map(([x, y]) => [x / FINE, y / FINE]),
+});
+const PLANS = Object.fromEntries(Object.entries(BOOK as unknown as Record<string, RoomPlan>).map(([id, p]) => [id, inSteps(p)]));
 
 export const roomPlan = (id: string): RoomPlan | null => PLANS[id] ?? null;
 
 const bitmap = async (url: string) => createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 
 export async function loadRoom(id: string): Promise<RoomArt> {
-  const [what, way] = await Promise.all(['what', 'way'].map((n) => bitmap(PICTURES[`../../assets/rooms/${id}.${n}.webp`])));
-  return { what, way, ramps: PLANS[id].ramps, floor: PLANS[id].floor };
+  const [paint, way] = await Promise.all(['paint', 'way'].map((n) => bitmap(PICTURES[`../../assets/rooms/${id}.${n}.webp`])));
+  return { paint, way, floor: PLANS[id].floor * FINE };
 }

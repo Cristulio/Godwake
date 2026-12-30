@@ -101,6 +101,7 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
     <span
       ref={anchor}
       className={`tip-anchor ${mode === 'wrap' ? 'tip-wrap' : ''} ${className}`}
+      aria-describedby={open && content ? id : undefined}
       {...(mode === 'chip' ? { tabIndex: 0, role: 'note', 'aria-label': label } : {})}
       onPointerEnter={(e) => {
         if (e.pointerType === 'touch' || !content) return;
@@ -144,7 +145,7 @@ export function Tip({ content, children, className = '', label, mode = 'chip', b
       {open &&
         content &&
         createPortal(
-          <div ref={box} role="tooltip" className={dock ? 'tip-docked' : bare ? 'tip tip-bare' : 'tip'}>
+          <div ref={box} id={id} role="tooltip" className={dock ? 'tip-docked' : bare ? 'tip tip-bare' : 'tip'}>
             {dock ? <div className="tip-words">{content}</div> : content}
           </div>,
           dock?.panel ?? document.body,

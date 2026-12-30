@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from pixels import DATA, SIDE, small
 
 OUT = pathlib.Path('src/assets/figures')
-SHEET, COLORS = 1024, 40
+SHEET, COLORS = 2048, 56
 
 
 def frames_of(moves): return [(m, k) for m in moves for k in range(len(moves[m]))]

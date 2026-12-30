@@ -150,13 +150,18 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const powers = NAMED_GEAR.filter(({ id }) => Object.values(character.equipped).some((worn) => worn?.itemId === id));
   const coming = foes.reduce((n, { instance: { intent } }) => n + (intent?.kind === 'windup' && !intent.imminent ? 0 : (intent?.damageMax ?? 0) * (intent?.hits ?? 1)), 0);
   const pointAt = (m: Card) => m.id === 'attack';
+  /** With nobody to aim at there is nothing to say: aiming at nobody would close the note of the button itself. */
+  const aimAhead = (byKey = false) => {
+    const target = obviousTarget();
+    if (target) aim(target, byKey);
+  };
   const off = rolling || isResolved;
 
   /** A square button like the ones in the corner of the window, its name, what it does and what it takes. */
   const key = (m: Card, by: string | undefined) => (
     <Tip key={m.id} mode="wrap" className="contents" content={m.tip && !(pointAt(m) && obviousTarget()) && <MoveNote label={m.label} cost={m.cost} price={m.note ?? m.price} text={m.tip} />}>
       <button type="button" data-tutorial={m.tutorial} disabled={!m.can || off} aria-pressed={m.on} className={`fight-key ${m.on ? 'fight-key-on' : ''}`} onClick={() => press(m.run)}
-        onPointerEnter={() => pointAt(m) && aim(obviousTarget())} onPointerLeave={() => pointAt(m) && aim(null)} onFocus={(e) => pointAt(m) && e.target.matches(':focus-visible') && aim(obviousTarget(), true)} onBlur={() => pointAt(m) && aim(null)}>
+        onPointerEnter={() => pointAt(m) && aimAhead()} onPointerLeave={() => pointAt(m) && aim(null)} onFocus={(e) => pointAt(m) && e.target.matches(':focus-visible') && aimAhead(true)} onBlur={() => pointAt(m) && aim(null)}>
         <span className="fight-box"><Icon name={m.icon} size={48} />{by && <kbd>{by}</kbd>}</span>
         <b>{m.label}</b>
         <span className="fight-cost">

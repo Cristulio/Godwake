@@ -2,24 +2,24 @@
 import { Director } from '../../src/components/fight/director';
 import { loadFigure } from '../../src/components/fight/figures';
 import { Painter, type Picture } from '../../src/components/fight/painter';
-import { placeCast, type Place } from '../../src/components/fight/places';
+import { FINE, placeCast, type Place } from '../../src/components/fight/places';
 import { loadRoom, roomPlan } from '../../src/components/fight/rooms';
-import { foeOutfit, gainOf, heroOutfit, type Outfit } from '../../src/components/fight/wardrobe';
+import { foeOutfit, lightOf, heroOutfit, type Outfit } from '../../src/components/fight/wardrobe';
 import { buildPlayerCharacter, presetCreationInput } from '../../src/engine/character/defaultCharacter';
 import type { ClassId } from '../../src/schemas/ids';
 
 export interface Setup { room: string; hero: ClassId; pieces?: string[]; foes: string[]; width?: number; height?: number }
 
-export async function booth({ room, hero, pieces, foes, width = 528, height = 208 }: Setup) {
+export async function booth({ room, hero, pieces, foes, width = 960, height = 500 }: Setup) {
   const plan = roomPlan(room)!, canvas = document.createElement('canvas');
   const painter = new Painter(canvas), director = new Director(plan);
   painter.resize(width, height);
   painter.setRoom(await loadRoom(room));
-  const cast = placeCast(foes.map((name, i) => ({ id: `foe${i}`, name, dead: false })), plan.width, width);
+  const cast = placeCast(foes.map((name, i) => ({ id: `foe${i}`, name, dead: false })), plan.width, width / FINE);
   const own = heroOutfit(buildPlayerCharacter(presetCreationInput(hero)))!;
   const join = async (id: string, outfit: Outfit, { x, ground, wide }: Place, side: 1 | -1) => {
     const figure = await loadFigure(outfit);
-    director.add({ id, figure, sheet: painter.sheet(figure.color, figure.way), weapon: outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure', x, ground, wide, side, gain: gainOf(outfit), bones: outfit.name === 'skeleton' });
+    director.add({ id, figure, sheet: painter.sheet(figure.color, figure.way), weapon: outfit.pieces.find((p) => p.startsWith('main-')) ?? 'figure', x, ground, wide, side, ...lightOf(outfit), bones: outfit.name === 'skeleton' });
   };
   await join('player', pieces ? { ...own, pieces } : own, cast.hero, 1);
   for (const [i, name] of foes.entries()) await join(`foe${i}`, foeOutfit(name)!, cast.foes.get(`foe${i}`)!, -1);
@@ -69,7 +69,7 @@ const APART = 0.055;
  */
 export function outline(b: Awaited<ReturnType<typeof booth>>, id: string): number {
   const { width: w, height: h } = b, picture = b.now(), sheet = b.director.actors.get(id)!.sheet;
-  const quiet = { ...picture, dots: [], trails: [] };
+  const quiet = { ...picture, dots: [], behind: [], trails: [] };
   const seen = b.pixels(quiet).data, white = b.pixels({ ...quiet, figures: quiet.figures.map((f) => (f.sheet === sheet ? { ...f, flash: 1 } : { ...f, flash: 0 })) }).data;
   const body = new Uint8Array(w * h), color: [number, number, number][] = [];
   for (let i = 0; i < w * h; i++) {

@@ -8,8 +8,8 @@ export interface Outfit {
 }
 
 /** How bright each body is under the same torch. Dark cloth and dark fur need more to be read. */
-const GAIN: Record<string, number> = { fighter: 1.12, ranger: 1.5, wizard: 2.2, goblin: 1.5, skeleton: 1, karzok: 0.9, cur: 2.6 };
-export const gainOf = ({ name }: Outfit) => GAIN[name] ?? 1.5;
+const GAIN: Record<string, number> = { fighter: 0.82, ranger: 1.35, wizard: 1.6, goblin: 1.1, skeleton: 0.75, karzok: 0.95, cur: 2 };
+export const lightOf = ({ name, pieces }: Outfit) => ({ gain: GAIN[name] ?? 1.5, black: pieces.includes('body-widow') });
 
 const HEAVY = /plate|splint/;
 const CHAIN = /chain|scale|ring|half/;
@@ -39,7 +39,7 @@ const FOES: Record<string, Outfit> = {
   goblin: { name: 'goblin', pieces: ['figure'] },
   skeleton: { name: 'skeleton', pieces: ['figure'] },
   'plaguebound-cur': { name: 'cur', pieces: ['figure'] },
-  'duergar-ilyich': { name: 'karzok', pieces: ['figure', 'cape'] },
+  'duergar-ilyich': { name: 'karzok', pieces: ['figure'] },
 };
 
 export const foeOutfit = (defId: string): Outfit | null => FOES[defId] ?? null;

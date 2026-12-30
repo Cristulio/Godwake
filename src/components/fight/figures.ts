@@ -1,3 +1,4 @@
+import { FINE } from './places';
 import type { Outfit } from './wardrobe';
 
 export type Point = [x: number, y: number];
@@ -17,12 +18,12 @@ type Spot = 0 | [sheetX: number, sheetY: number, w: number, h: number, x: number
 
 interface Book {
   side: number;
-  /** `steps`: how much floor goes by in each frame of the run, in art pixels. */
+  /** `steps`: how much floor goes by in each frame of the run. */
   moves: Record<string, { at: number; frames: Frame[]; steps?: number[] }>;
   pieces: Record<string, Spot[]>;
 }
 
-/** A body with everything it wears joined into one sheet. */
+/** A body with everything it wears joined into one sheet. `book` and `feet` are in steps, `spots` in pixels. */
 export interface Figure {
   book: Book;
   color: OffscreenCanvas;
@@ -94,20 +95,27 @@ async function dress(name: string, pieces: string[]): Promise<Figure> {
     });
   });
   const feet = spots.map((s): Point => {
-    if (s === 0) return [book.side / 2, 12];
+    if (s === 0) return [book.side / 2 / FINE, 12];
     let low = book.side, high = 0;
-    for (let j = Math.max(0, s[3] - 14); j < s[3]; j++)
+    for (let j = Math.max(0, s[3] - 23); j < s[3]; j++)
       for (let k = 0; k < s[2]; k++)
         if (to[((s[1] + j) * SHEET_WIDTH + s[0] + k) * 4 + 2] < 255) [low, high] = [Math.min(low, k), Math.max(high, k)];
-    return [s[4] + (low + high) / 2, Math.max(9, (high - low) / 2)];
+    return [(s[4] + (low + high) / 2) / FINE, Math.max(9, (high - low) / 2 / FINE)];
   });
   const sheet = (data: ImageData) => {
     const canvas = new OffscreenCanvas(data.width, data.height);
     canvas.getContext('2d')!.putImageData(data, 0, 0);
     return canvas;
   };
-  return { book, color: sheet(color), way: sheet(way), spots, feet };
+  return { book: inSteps(book), color: sheet(color), way: sheet(way), spots, feet };
 }
+
+const inSteps = (book: Book): Book => {
+  const at = (p?: Point): Point | undefined => p && [p[0] / FINE, p[1] / FINE];
+  const blade = (b: Frame['blade']) => b && Object.fromEntries(Object.entries(b).map(([w, all]) => [w, all.map((m) => m.map((n) => n / FINE) as typeof m)]));
+  const moves = Object.entries(book.moves).map(([m, it]) => [m, { ...it, ...(it.steps ? { steps: it.steps.map((s) => s / FINE) } : {}), frames: it.frames.map((f) => ({ ...f, head: at(f.head)!, hand: at(f.hand), off: at(f.off), chest: at(f.chest), blade: blade(f.blade) })) }]);
+  return { ...book, side: book.side / FINE, moves: Object.fromEntries(moves) };
+};
 
 const ready = new Map<string, Promise<Figure>>();
 

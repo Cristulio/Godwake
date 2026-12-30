@@ -45,10 +45,10 @@ def spot(p, front=False):
 if marks.get("skin"):  # The generator paints skin pink. Two rows of the drawing say where the skin is.
     height = ys.min() + (hi[2] - v[:, 2]) / (hi[2] - lo[2]) * (ys.max() - ys.min()); up, down = marks["skin"]
     flesh = (c[:, 0] > .5) & (c[:, 1] > .2) & (c[:, 1] < .75) & (c[:, 0] - c[:, 2] > .18) & (height > up) & (height < down); lum = c[flesh].mean(1, keepdims=True); c[flesh] = lum * np.array([1.32, .98, .76])
-if marks.get("fur"):  # Pale and colorless fur turns this color.
-    pale = (c.max(1) - c.min(1) < .13) & (c.mean(1) > .3); c[pale] = c[pale].mean(1, keepdims=True) * np.array(marks["fur"])
+pale = (c.max(1) - c.min(1) < .13) & (c.mean(1) > .3) if marks.get("fur") else np.zeros(len(c), bool)  # Pale and colorless fur turns this color, and stays out of what is painted green.
+c[pale] = c[pale].mean(1, keepdims=True) * np.array(marks.get("fur", [1, 1, 1]))
 if marks.get("green"):
-    flesh = (c[:, 1] > c[:, 0] * .86) & (c.max(1) - c.min(1) > .1) | (c[:, 0] > .45) & (c[:, 1] > .3); lum = c[flesh].mean(1, keepdims=True); c[flesh] = lum * np.array(marks["green"])
+    flesh = ~pale & ((c[:, 1] > c[:, 0] * .86) & (c.max(1) - c.min(1) > .1) | (c[:, 0] > .45) & (c[:, 1] > .3)); lum = c[flesh].mean(1, keepdims=True); c[flesh] = lum * np.array(marks["green"])
 if marks.get("ears"):  # [where they start, how far back they sweep, how much longer]: straight out to the sides they vanish in a side view.
     start, sweep, longer = marks["ears"]; one = (hi[0] - lo[0]) / (xs.max() - xs.min()); mid0 = lo[0] + (marks["joints"]["neck"][0] - xs.min()) * one; dx = v[:, 0] - mid0; past = np.where(v[:, 2] > spot(marks["joints"]["chin"])[2], np.maximum(np.abs(dx) - start * one, 0), 0)
     v[:, 0] += np.sign(dx) * past * (longer - 1); v[:, 1] += past * sweep; v[:, 2] += past * .35

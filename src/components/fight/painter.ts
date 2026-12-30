@@ -3,9 +3,10 @@ import { DOT_FS, DOT_VS, FIGURE_FS, FIGURE_VS, FULL_VS, MAX_FIGURES, MAX_LIGHTS,
 export type Rgb = [number, number, number];
 
 export interface RoomArt {
-  what: ImageBitmap;
+  /** The room in even light. */
+  paint: ImageBitmap;
+  /** Where each spot looks (red, green) and how far it comes out of the back wall (blue). */
   way: ImageBitmap;
-  ramps: Rgb[][];
   floor: number;
 }
 
@@ -25,11 +26,13 @@ export interface Drawn {
   sheet: SheetOnCard;
   /** Where the frame is on its sheet. */
   from: [x: number, y: number, w: number, h: number];
-  /** Where its corner goes, in room pixels. */
+  /** Where its corner goes in the room. */
   x: number;
   y: number;
   flip: boolean;
   gain: number;
+  /** Black from head to toe: only a lighter wall lets it be seen. */
+  black?: boolean;
   /** 0 to 1: how white it flashes. */
   flash: number;
   /** A color laid over the body, and how much of it. */
@@ -38,7 +41,7 @@ export interface Drawn {
 }
 
 export interface Picture {
-  /** Room pixel at the top left of the stage. */
+  /** What part of the room is at the top left of the stage. */
   corner: [number, number];
   air: Rgb;
   dim: number;
@@ -46,6 +49,8 @@ export interface Picture {
   figures: Drawn[];
   /** x, y, size, kind, r, g, b, a for each dot. */
   dots: number[];
+  /** The same, for what burns on the wall: nobody is ever behind it. */
+  behind: number[];
   /** Triangles: x, y, freshness, r, g, b for each corner. */
   trails: number[];
 }
@@ -65,7 +70,7 @@ export class Painter {
   private dots: { vao: WebGLVertexArrayObject; buffer: WebGLBuffer };
   private trails: { vao: WebGLVertexArrayObject; buffer: WebGLBuffer };
   private body: { fbo: WebGLFramebuffer; color: WebGLTexture; way: WebGLTexture } | null = null;
-  private room: { what: WebGLTexture; way: WebGLTexture; ramps: WebGLTexture; size: [number, number]; floor: number } | null = null;
+  private room: { paint: WebGLTexture; way: WebGLTexture; size: [number, number]; floor: number } | null = null;
   private size: [number, number] = [0, 0];
 
   private canvas: HTMLCanvasElement;
@@ -147,10 +152,8 @@ export class Painter {
   }
 
   setRoom(art: RoomArt) {
-    if (this.room) for (const t of [this.room.what, this.room.way, this.room.ramps]) this.gl.deleteTexture(t);
-    const ramps = new ImageData(8, art.ramps.length);
-    art.ramps.forEach((ramp, y) => ramp.forEach(([r, g, b], x) => ramps.data.set([r, g, b, 255], (y * 8 + x) * 4)));
-    this.room = { what: this.texture(art.what), way: this.texture(art.way), ramps: this.texture(ramps), size: [art.what.width, art.what.height], floor: art.floor };
+    if (this.room) for (const t of [this.room.paint, this.room.way]) this.gl.deleteTexture(t);
+    this.room = { paint: this.texture(art.paint), way: this.texture(art.way), size: [art.paint.width, art.paint.height], floor: art.floor };
   }
 
   resize(width: number, height: number) {
@@ -215,9 +218,8 @@ export class Painter {
     gl.uniform2i(st.at('uCorner'), corner[0], corner[1]);
     gl.uniform2i(st.at('uRoom'), ...room.size);
     gl.uniform1f(st.at('uFloor'), room.floor);
-    this.bind(0, room.what, st.at('uWhat'));
+    this.bind(0, room.paint, st.at('uPaint'));
     this.bind(1, room.way, st.at('uSide'));
-    this.bind(2, room.ramps, st.at('uRamps'));
     this.bind(3, body.color, st.at('uBody'));
     this.bind(4, body.way, st.at('uBodyWay'));
     gl.uniform3f(st.at('uAir'), ...picture.air);
@@ -231,13 +233,22 @@ export class Painter {
     gl.uniform1i(st.at('uFigures'), figures.length);
     if (figures.length) {
       gl.uniform4fv(st.at('uShadow'), figures.flatMap((f) => (f.shadow ? [f.shadow.x, f.shadow.y, f.shadow.w, f.shadow.h] : [0, 0, 0, 0])));
-      gl.uniform4fv(st.at('uMood'), figures.flatMap((f) => [f.gain, f.flash, f.glaze?.much ?? 0, 0]));
+      gl.uniform4fv(st.at('uMood'), figures.flatMap((f) => [f.gain, f.flash, f.glaze?.much ?? 0, f.black ? 1 : 0]));
       gl.uniform4fv(st.at('uGlaze'), figures.flatMap((f) => [...(f.glaze?.color ?? [0, 0, 0]), f.shadow?.much ?? 0]));
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    this.pour(this.programs.trail, this.trails, picture.trails, 6, gl.TRIANGLES, corner);
-    this.pour(this.programs.dot, this.dots, picture.dots, 8, gl.POINTS, corner);
+    const { dot, trail } = this.programs;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(dot.it);
+    this.bind(3, body.color, dot.at('uBody'));
+    gl.uniform1f(dot.at('uBehind'), 1);
+    this.pour(dot, this.dots, picture.behind, 8, gl.POINTS, corner);
+    this.pour(trail, this.trails, picture.trails, 6, gl.TRIANGLES, corner);
+    gl.useProgram(dot.it);
+    gl.uniform1f(dot.at('uBehind'), 0);
+    this.pour(dot, this.dots, picture.dots, 8, gl.POINTS, corner);
   }
 
   private pour(program: Painter['programs']['dot'], stream: Painter['dots'], data: number[], width: number, mode: number, corner: [number, number]) {

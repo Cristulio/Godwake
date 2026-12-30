@@ -3,7 +3,7 @@ import { Director } from './director';
 import type { Figure, Frame } from './figures';
 import type { Picture, SheetOnCard } from './painter';
 import { roomPlan } from './rooms';
-import { placeCast } from './places';
+import { FINE, placeCast } from './places';
 
 const still = (n: number, go: (k: number) => number = () => 0): Frame[] => Array.from({ length: n }, (_, k) => ({ go: go(k), head: [104, 80], chest: [104, 100], hand: [120, 110], off: [90, 110] }));
 /** The fighter's own charge. */
@@ -24,8 +24,8 @@ function stage() {
   add('hero', 250, 1);
   add('foe', 450, -1);
   const run = (ms: number) => { let last = director.tick(0, 1, 500, 200); for (let t = 0; t < ms; t += 16) last = director.tick(16, 1, 500, 200); return last; };
-  /** Left edge of each body, the nearest last. */
-  const xs = (p: ReturnType<typeof run>) => p.figures.map((f) => Math.round(f.x)).sort((a, b) => a - b);
+  /** Left edge of each body in steps, the nearest last. */
+  const xs = (p: ReturnType<typeof run>) => p.figures.map((f) => Math.round(f.x / FINE)).sort((a, b) => a - b);
   return { director, add, run, xs };
 }
 
@@ -70,7 +70,7 @@ describe('the director', () => {
   });
 
   /** Where somebody's body starts right now. */
-  const leftOf = (d: Director, p: Picture, id: string) => p.figures.find((f) => f.sheet === d.actors.get(id)!.sheet)!.x;
+  const leftOf = (d: Director, p: Picture, id: string) => p.figures.find((f) => f.sheet === d.actors.get(id)!.sheet)!.x / FINE;
 
   it('makes room for the blow: nobody stands inside the attacker, and everyone goes home after', () => {
     const { director, add, run } = stage();
@@ -104,10 +104,10 @@ describe('the director', () => {
       if (k < 0 || k >= STEPS.length) continue;
       if (k !== frame) {
         if (frame >= 0) expect((k - frame + STEPS.length) % STEPS.length).toBe(from < 0 ? 1 : STEPS.length - 1);
-        [frame, since] = [k, body.x];
+        [frame, since] = [k, body.x / FINE];
         steps++;
       }
-      slip = Math.max(slip, Math.abs(body.x - since));
+      slip = Math.max(slip, Math.abs(body.x / FINE - since));
     }
     expect(steps).toBeGreaterThan(15);
     expect(slip).toBeLessThanOrEqual(9);
