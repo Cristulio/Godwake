@@ -87,10 +87,12 @@ const PREFETCH: Partial<Record<string, (() => Promise<unknown>)[]>> = {
   title: [() => import('./components/title/AscensionSelectScreen')],
   hub: [
     () => import('./components/delve/DelveScreen'),
+    () => import('./components/lore/SoulVoice'),
     () => import('./components/inventory/InventoryScreen'),
     () => import('./components/library/LibraryScreen'),
   ],
   'ascension-select': [() => import('./components/delve/DelveScreen')],
+  intro: [() => import('./components/delve/DelveScreen'), () => import('./components/lore/SoulVoice')],
   delve: [
     () => import('./components/spoils/SpoilsScreen'),
     () => import('./components/level/LevelUpScreen'),
