@@ -1827,8 +1827,6 @@ button.card { cursor: var(--hand-on); }
 button.card:hover:not(:disabled), button.card:focus-visible { background: rgba(62, 42, 27, 0.96); border-color: var(--color-accent-amber); outline: none; }
 button.card:disabled { opacity: 0.55; }
 .card-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; flex-shrink: 0; text-align: right; }
-.card.choice { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
-.choice > .card-text, .choice > .card-note { grid-column: 1 / -1; }
 .card-done { border-color: var(--color-status-poison); }
 .card-bad { border-color: #a8442f; }
 .card-off { opacity: 0.45; }
@@ -1861,7 +1859,8 @@ header > .open-told { margin-top: 14px; }
 .open button.card:disabled { opacity: 1; border-color: #35261d; }
 .open button.card:disabled > :not(.card-note) { opacity: 0.5; }
 @media (hover: none) { .open button.card::after { display: none; } }
-.open .card.choice { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; padding-left: 48px; }
+.choice > .card-note { grid-column: 1 / -1; }
+.open .card.choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; padding-left: 48px; }
 .open button.card.choice::after { bottom: 0; height: auto; width: 34px; font-size: 19px; border-width: 0 2px 0 0; background: rgba(0, 0, 0, 0.35); }
 .choice > .tip-wrap { align-self: start; }
 .choice-way { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 12px; font-size: 18px; line-height: 1.3; }
@@ -1965,7 +1964,6 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .story-text { font-family: var(--font-narrative); font-size: clamp(21px, calc(1.9 * var(--vw)), 28px); line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 14px #000, 0 0 30px #000; }
 .scene-enter { animation: scene-enter 900ms ease-out both; }
 /* One picture melting into the next. The old one stays whole underneath. */
-.dissolve-scene, .dissolve-scene > .dissolve-layer { position: absolute; inset: 0; }
 .dissolve-in { animation: dissolve-in 900ms ease-in-out both; }
 @keyframes dissolve-in { from { opacity: 0; } to { opacity: 1; } }
 /* Words can't lie on top of each other: the old ones leave, then the new ones come. */

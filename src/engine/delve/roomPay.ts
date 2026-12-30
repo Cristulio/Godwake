@@ -11,7 +11,7 @@ import { grudgeIn, roomFoes } from './bonds';
 export function earned(character: Character | null, ascension: number, gold: number, xp: number): { gold: number; xp: number } {
   const mark = character ? soulMarkMultiplier(character) : 1;
   const quirks = character ? (characterQuirkMods(character).goldMultiplier ?? 1) : 1;
-  return { gold: Math.floor(gold * quirks * mark * ascensionGoldFindMult(ascension)), xp: Math.floor(xp * mark) };
+  return { gold: Math.floor(gold * (quirks * mark * ascensionGoldFindMult(ascension))), xp: Math.floor(xp * mark) };
 }
 
 /** Gold a won fight leaves: the room's, what the enemies had on them, and what a grudge carries. */
