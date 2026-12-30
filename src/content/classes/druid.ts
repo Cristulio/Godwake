@@ -160,8 +160,6 @@ export const DRUID: Class = ClassSchema.parse({
     // WIS 16, DEX 15, CON 14, CHA 12, INT 10, STR 8.
     recommendedRaceId: 'wood-elf',
     abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 15, cha: 12 },
-    flavorBlurb:
-      'You throw fire from a distance, and when something gets too close you turn into a bear and bite it.',
   },
   subclasses: [
     {

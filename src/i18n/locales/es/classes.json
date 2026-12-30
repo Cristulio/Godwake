@@ -1,8 +1,7 @@
 {
   "fighter": {
     "name": "Guerrero",
-    "characterName": "Sir Ladrillo",
-    "flavorBlurb": "Te plantas delante, aguantas los golpes y los devuelves, y es difícil hacerlo mal."
+    "characterName": "Sir Ladrillo"
   },
   "fighter.fighting-style-defense": {
     "name": "Estilo defensivo",
@@ -124,8 +123,7 @@
   },
   "barbarian": {
     "name": "Bárbaro",
-    "characterName": "Korrek Melena de Sangre",
-    "flavorBlurb": "Te enfureces, recibes la mitad del daño y pegas hasta que nada se mueve."
+    "characterName": "Korrek Melena de Sangre"
   },
   "barbarian.rage": {
     "name": "Furia",
@@ -240,8 +238,7 @@
   },
   "ranger": {
     "name": "Explorador",
-    "characterName": "Faelar Pluma",
-    "flavorBlurb": "Eliges un enemigo, lo marcas y lo llenas de flechas antes de que llegue a ti."
+    "characterName": "Faelar Pluma"
   },
   "ranger.hunters-mark": {
     "name": "Marca del cazador",
@@ -361,8 +358,7 @@
     "description": "+3 de daño en cada golpe de hoja contra tu enemigo marcado."
   },
   "rogue": {
-    "name": "Pícaro",
-    "flavorBlurb": "Esperas el momento, das un golpe enorme y procuras no estar ahí cuando lo devuelvan."
+    "name": "Pícaro"
   },
   "rogue.sneak-attack": {
     "name": "Ataque furtivo",
@@ -503,8 +499,7 @@
   },
   "wizard": {
     "name": "Mago",
-    "characterName": "Veyra Ceniza",
-    "flavorBlurb": "Lanzas fuego desde atrás y puedes vaciar una sala en un turno, siempre que nada se acerque a tocarte."
+    "characterName": "Veyra Ceniza"
   },
   "wizard.spellcasting": {
     "name": "Lanzar conjuros",
@@ -644,8 +639,7 @@
   },
   "druid": {
     "name": "Druida",
-    "characterName": "Lureth Sombra de Roble",
-    "flavorBlurb": "Lanzas fuego de lejos, y cuando algo se acerca demasiado te conviertes en oso y lo muerdes."
+    "characterName": "Lureth Sombra de Roble"
   },
   "druid.spellcasting": {
     "name": "Lanzar conjuros",
@@ -762,8 +756,7 @@
   },
   "monk": {
     "name": "Monje",
-    "characterName": "Shen Raíz de Hierro",
-    "flavorBlurb": "Peleas con las manos vacías, das más golpes que nadie y de vez en cuando dejas a un enemigo aturdido."
+    "characterName": "Shen Raíz de Hierro"
   },
   "monk.martial-arts": {
     "name": "Artes marciales",
@@ -886,8 +879,7 @@
   },
   "bard": {
     "name": "Bardo",
-    "characterName": "Sylvaine Plañidera",
-    "flavorBlurb": "Tocas durante toda la pelea: una canción hiere a tus enemigos, otra te protege, y tú decides cuándo cambiar."
+    "characterName": "Sylvaine Plañidera"
   },
   "bard.spellcasting": {
     "name": "Lanzar conjuros",
@@ -1006,8 +998,7 @@
   },
   "paladin": {
     "name": "Paladín",
-    "characterName": "Halvar (y Pip)",
-    "flavorBlurb": "Vas delante con armadura pesada, te curas con las manos y pegas con luz sagrada, y un ratón llamado Pip te anima desde el hombro."
+    "characterName": "Halvar (y Pip)"
   },
   "paladin.lay-on-hands": {
     "name": "Imponer manos",

@@ -3,7 +3,7 @@ import { Scene } from './Scene';
 
 interface OpenStageProps {
   /** Painting that fills the window. */
-  scene: string;
+  scene?: string;
   /** Where the hero's feet are in it, in scene pixels: the painting moves until they stand beside the column. */
   look?: number;
   /** Something else than the painting behind everything. */
@@ -48,7 +48,7 @@ export function OpenStage({ scene, look, picture, flip, cast, title, kicker, cap
     <div className={`open scene-enter ${flip ? 'open-flip' : ''} ${className}`}>
       <div className="open-view">
         {picture ?? (
-          <Scene id={scene} look={look}>
+          <Scene id={scene!} look={look}>
             {cast}
           </Scene>
         )}

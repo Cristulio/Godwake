@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
-import { SceneActor } from '../ui/Scene';
-import { Stage } from '../ui/Stage';
+import { OpenStage } from '../ui/OpenStage';
+import { Tip } from '../ui/Tip';
 import { useEscape } from '../ui/useEscape';
 import { CastSprite } from '../combat/CastSprite';
 import { useGameStore } from '../../stores/gameStore';
 import { getRace } from '../../content/races';
 import { getClass } from '../../content/classes';
-import { presetCreationInput } from '../../engine/character/defaultCharacter';
+import { FIRST_CHAPTER_WINS, heroDifficulty } from '../../content/heroDifficulty';
+import { buildPlayerCharacter, presetCreationInput } from '../../engine/character/defaultCharacter';
+import { computeAC, effectiveAbilityScores } from '../../engine/character/derived';
 import type { ClassId } from '../../schemas/ids';
 import { ABILITY_NAMES, abilityModifier, formatModifier } from '../../types/abilities';
 import { isClassUnlocked, classUnlockRenown, relativeClassOrder, STARTER_CLASSES } from '../../engine/progression/unlocks';
 import { useT } from '../../i18n/useT';
+import { HeroPicture } from './HeroPicture';
 
 /** Who you'll be next: the first hero of a new game, a change of body between runs, or the start of a New Game+ run. */
 export function CharacterCreationScreen() {
@@ -35,13 +38,16 @@ export function CharacterCreationScreen() {
   const open = order.filter(isOpen);
   const sealed = order.filter((id) => !isOpen(id));
   const [picked, setPicked] = useState<ClassId>(existing?.classId ?? open[0]);
+  const [details, setDetails] = useState(false);
   const nextIn = sealed.length > 0 ? classUnlockRenown(sealed[0], existing ? origin : picked) - renownSpent : 0;
 
-  const cls = getClass(picked);
-  const preset = cls.preset!;
+  const preset = getClass(picked).preset!;
   const race = getRace(preset.recommendedRaceId);
   const heroName = tc('classes', picked, 'characterName', preset.characterName);
   const className = (id: ClassId) => tc('classes', id, 'name', getClass(id).name);
+  const hero = useMemo(() => buildPlayerCharacter(presetCreationInput(picked)), [picked]);
+  const scores = effectiveAbilityScores(hero);
+  const difficulty = heroDifficulty(picked);
   const back = newGamePlusFlow ? goToAscensionSelect : existing ? goToHub : goToTitle;
   useEscape(back);
 
@@ -52,13 +58,10 @@ export function CharacterCreationScreen() {
   }
 
   return (
-    <Stage
-      wide
-      scene="souls"
-      look={190}
-      cast={<SceneActor key={picked} id={`hero-${picked}`} label={className(picked)} x={182} y={196} className="scene-enter" />}
+    <OpenStage
+      className="open-heroes"
+      picture={<HeroPicture hero={hero} />}
       title={t('screens.charCreation.heading')}
-      caption={tc('classes', picked, 'flavorBlurb', preset.flavorBlurb)}
       actions={
         <>
           <Button onClick={back}>{t('ui.common.back')}</Button>
@@ -66,6 +69,47 @@ export function CharacterCreationScreen() {
             {t(newGamePlusFlow ? 'screens.charCreation.descendAs' : existing ? 'screens.charCreation.becomeAs' : 'screens.charCreation.beginAs', { name: heroName })}
           </Button>
         </>
+      }
+      aside={
+        <div className="card hero-card">
+          <div>
+            <h2 className="card-title">{heroName}</h2>
+            <p className="card-note">{t('screens.charCreation.who', { race: tc('races', race.id, 'name', race.name), cls: className(picked) })}</p>
+          </div>
+          <div className="hero-numbers">
+            <Tip content={t('screens.charCreation.difficultyNote', { n: FIRST_CHAPTER_WINS[picked]! })} className={`hero-number hero-${difficulty}`}>
+              <Icon name="death" />
+              <b>{t(`screens.charCreation.difficulty.${difficulty}`)}</b>
+            </Tip>
+            <span className="hero-number">
+              <Icon name="hp" />
+              <b>{hero.hp.max}</b> {t('screens.charCreation.hp')}
+            </span>
+            <span className="hero-number">
+              <Icon name="shield" />
+              <b>{computeAC(hero)}</b> {t('screens.charCreation.armor')}
+            </span>
+          </div>
+          <p className="card-text">{t(`screens.charCreation.how.${picked}`)}</p>
+          <button type="button" className="hero-more" aria-expanded={details} onClick={() => setDetails(!details)}>
+            {t('screens.charCreation.details')}
+          </button>
+          {details && (
+            <>
+              <div className="abilities">
+                {ABILITY_NAMES.map((a) => (
+                  <span key={a}>
+                    <small>{t(`ui.level.ability.${a}`)}</small>
+                    <b>
+                      {scores[a]} ({formatModifier(abilityModifier(scores[a]))})
+                    </b>
+                  </span>
+                ))}
+              </div>
+              <p className="card-note">{t('screens.charCreation.kitLine', { kit: t(`screens.charCreation.kit.${picked}`) })}</p>
+            </>
+          )}
+        </div>
       }
     >
       <div className="heroes">
@@ -88,22 +132,6 @@ export function CharacterCreationScreen() {
           {t(nextIn > 1 ? 'screens.charCreation.nextAt' : 'screens.charCreation.nextFirst', { name: className(sealed[0]), n: nextIn })}
         </p>
       )}
-      <section className="flex flex-col gap-4">
-        <div>
-          <h2 className="section-title">{heroName}</h2>
-          <p className="card-note">{t('screens.charCreation.who', { race: tc('races', race.id, 'name', race.name), cls: className(picked) })}</p>
-        </div>
-        <p className="card-text">{t(`screens.charCreation.how.${picked}`)}</p>
-        <div className="abilities">
-          {ABILITY_NAMES.map((a) => (
-            <span key={a}>
-              <small>{t(`ui.level.ability.${a}`)}</small>
-              <b>{formatModifier(abilityModifier(preset.abilityScores[a] + (race.abilityScoreBonuses[a] ?? 0)))}</b>
-            </span>
-          ))}
-        </div>
-        <p className="card-text">{t('screens.charCreation.kitLine', { kit: t(`screens.charCreation.kit.${picked}`) })}</p>
-      </section>
-    </Stage>
+    </OpenStage>
   );
 }

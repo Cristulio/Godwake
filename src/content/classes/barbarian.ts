@@ -168,8 +168,6 @@ export const BARBARIAN: Class = ClassSchema.parse({
     // Dwarf's +2 CON / +1 WIS the summary reads CON 16, STR 15, DEX 13,
     // CHA 12, WIS 11, INT 8.
     abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 10, cha: 12 },
-    flavorBlurb:
-      'You lose your temper, shrug off half the damage and hit things until they stop moving.',
   },
   subclasses: [
     {

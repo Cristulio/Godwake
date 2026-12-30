@@ -134,8 +134,6 @@ export const BARD: Class = ClassSchema.parse({
     // AC, with a CON cushion so the support doesn't fold. With Tiefling's +2 CHA
     // / +1 INT the summary reads CHA 18, DEX 14, CON 14, WIS 12, INT 11, STR 8.
     abilityScores: { str: 8, dex: 14, con: 14, int: 10, wis: 12, cha: 16 },
-    flavorBlurb:
-      'You play through the whole fight: one song hurts your enemies, another protects you, and you choose when to change the tune.',
   },
   subclasses: [
     {

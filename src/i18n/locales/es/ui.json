@@ -133,7 +133,24 @@
     "pickPath": "Elige una senda",
     "raise": "Subir {name}",
     "lower": "Bajar {name}",
-    "hpGain": "+{n} PG máximos"
+    "hpGain": "{a} → {b} PG máximos",
+    "at": "Con {n}:",
+    "gain": {
+      "damage": "+{n} de daño con tu arma",
+      "damageSpell": "+{n} de daño con {spell}",
+      "hit": "{a}% → {b}% de acertar a {foe}",
+      "hitSpell": "{a}% → {b}% de acertar con {spell}",
+      "spellSaves": "Resisten tus hechizos un {n}% menos",
+      "kiSaves": "Resisten tu Golpe aturdidor un {n}% menos",
+      "armor": "+{n} de armadura",
+      "hp": "+{n} PG máximo ahora y +{n} en cada nivel",
+      "layOnHands": "+{n} PG de Imposición de manos",
+      "inspiration": "+{n} dado de Inspiración en cada pelea",
+      "allSaves": "+{n}% en todas las salvaciones",
+      "saves": "+{n}% en salvaciones de {ability}",
+      "checks": "+{n}% en pruebas de {ability}",
+      "rolls": "+{n}% en salvaciones y pruebas de {ability}"
+    }
   },
   "shop": {
     "arms": "Armas y armaduras",

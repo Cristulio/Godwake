@@ -16,21 +16,30 @@
       "paladin": "longsword, shield, chain mail, 2 healing potions, 25 gold"
     },
     "how": {
-      "fighter": "Second Wind heals you, and Action Surge gives you one more action in the same turn.",
-      "wizard": "Magic Missile never misses, and Fireball at level 5 clears a room. Almost anything that reaches you will hurt.",
-      "ranger": "Shoots from the back and seldom misses. Hunter's Mark adds damage to every shot at one target.",
-      "barbarian": "Rage halves the damage of every blow against you and makes yours harder. Later on, reckless attacks hit more often and leave you open.",
-      "rogue": "Sneak Attack lands one huge hit a turn when you have the edge. Hide with Cunning Action to get it.",
-      "druid": "Throws fire from a distance, then turns into a bear when they get close. The bear has its own HP.",
-      "monk": "Fists, and plenty of them. Spend Ki on Flurry of Blows for more hits, or on Stunning Strike to take away an enemy turn.",
-      "bard": "A song is always playing. One hurts your enemies, another protects you, and you change it when the fight changes.",
-      "paladin": "Heavy armor, a healing touch, and Divine Smite: your next hit burns a spell slot and hurts a lot more."
+      "fighter": "You fight up close with a sword and a shield. Once per fight, Second Wind heals you 2d10 HP plus your level.",
+      "wizard": "You cast from the back. Fire Bolt does 1d10 damage plus your Intelligence and is free, and Magic Missile never misses but costs a spell slot.",
+      "ranger": "You shoot a bow from the back. Hunter's Mark adds 1d6 damage to each of your hits on one enemy.",
+      "barbarian": "You fight up close with a greataxe. Rage lasts 5 rounds: weapon hits do half damage to you, and yours do 4 more.",
+      "rogue": "You fight up close with a rapier. Sneak Attack adds 1d6 damage once per turn, on your first attack of a fight, with advantage, or on an enemy at half HP or less.",
+      "druid": "You throw fire from a distance for 1d10 damage plus your Wisdom. From level 2 you can also turn into a bear for 5 rounds.",
+      "monk": "You fight with your fists. Flurry of Blows costs 1 Ki and gives you 2 more strikes that turn.",
+      "bard": "You fight up close, and a song is always playing. One does 2 damage to every enemy each round, the other takes 2 off every hit against you.",
+      "paladin": "You fight up close in heavy armor, and Lay on Hands heals you in every fight. From level 2, Divine Smite adds 2d8 damage to a hit and costs a spell slot."
     },
     "heading": "Choose your hero",
     "who": "{race} {cls}",
     "kitLine": "Starts with {kit}.",
     "nextFirst": "{name} joins after your first purchase at the Grove.",
-    "nextAt": "{name} joins after spending {n} more renown at the Grove."
+    "nextAt": "{name} joins after spending {n} more renown at the Grove.",
+    "hp": "HP",
+    "armor": "Armor",
+    "difficulty": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard"
+    },
+    "difficultyNote": "Out of 100 runs with no upgrades and Auto playing, {n} beat the boss of chapter 1.",
+    "details": "Abilities and gear"
   },
   "ascension": {
     "enemyHp": "Enemies have {pct}% more HP",
