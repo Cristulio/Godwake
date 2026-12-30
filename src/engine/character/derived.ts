@@ -5,6 +5,7 @@ import type { Armor } from '../../schemas/item';
 import { FULL_CASTER_CLASS_IDS } from '../../schemas/ids';
 import { getRace } from '../../content/races';
 import { getItem } from '../../content/items';
+import { fitTo } from '../../content/items/powers';
 import { getClass } from '../../content/classes';
 import { characterQuirkMods, baneQuirkCount } from './quirks';
 import { characterBlessingMods } from './blessings';
@@ -74,16 +75,17 @@ export function computeAC(character: Character): number {
 
   if (equipped.armor) {
     const item = getItem(equipped.armor.itemId);
+    const fit = item.kind === 'armor' ? fitTo(item, character.classId) : null;
     // A robe sits in the body slot but is not armour: it sets no AC base and
     // stays invisible here, so Mage Armour's `!bodyArmor` +4 still lands.
-    if (item.kind === 'armor' && item.category !== 'shield' && item.category !== 'robe') {
+    if (item.kind === 'armor' && fit && fit.category !== 'shield' && fit.category !== 'robe') {
       bodyArmor = item;
-      if (item.category === 'light') {
-        base = item.baseAC + dexMod;
-      } else if (item.category === 'medium') {
-        base = item.baseAC + Math.min(dexMod, 2);
-      } else if (item.category === 'heavy') {
-        base = item.baseAC;
+      if (fit.category === 'light') {
+        base = fit.baseAC + dexMod;
+      } else if (fit.category === 'medium') {
+        base = fit.baseAC + Math.min(dexMod, 2);
+      } else if (fit.category === 'heavy') {
+        base = fit.baseAC;
       }
       // Armour enhancement (+N): a flat bonus to the body-armour AC.
       base += enhancementOf(equipped.armor);
@@ -111,6 +113,11 @@ export function computeAC(character: Character): number {
       // A +N shield carries its enhancement onto the AC bonus it grants.
       base += item.baseAC + enhancementOf(equipped.offHand);
     }
+  }
+
+  for (const ref of [equipped.helm, equipped.boots]) {
+    const item = ref ? getItem(ref.itemId) : null;
+    if (item?.kind === 'accessory') base += item.baseAC ?? 0;
   }
 
   // Fighter Defense fighting style: +1 AC while wearing armor.

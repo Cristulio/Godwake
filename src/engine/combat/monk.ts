@@ -10,10 +10,12 @@ import {
 import {
   combatResult,
   patchActionEconomy,
-  patchResources,
   type CombatActionResult,
 } from './types';
 import { isPlayerParalyzed } from './holdPerson';
+import { hasPower } from '../items/worn';
+import { moveMade } from './powers/moves';
+import { canPay, pay, type Price } from './powers/pay';
 import { appendLog } from './log';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
@@ -64,7 +66,7 @@ export function isMonkWeaponId(itemId: string): boolean {
 /**
  * Is this monk striking TRULY unarmed — and thus rolling the level-scaled
  * Martial Arts die plus the unarmed damage edge? The ONLY unarmed state is an
- * EMPTY main-hand (owner ruling 2026-06-12): the virtual fists ids live solely
+ * EMPTY main-hand, or one with nothing but wraps on it (owner ruling 2026-06-12): the virtual fists ids live solely
  * inside the attack dispatch, are refused at equip, and legacy saves holding a
  * rolled Fists item are stripped at load (persistMigration). ANY equipped
  * weapon turns this off, including a themed monk weapon: a wielded arm swings
@@ -72,7 +74,10 @@ export function isMonkWeaponId(itemId: string): boolean {
  */
 export function monkFightsUnarmed(character: Readonly<Character>): boolean {
   if (character.classId !== 'monk') return false;
-  return character.equipped.mainHand == null;
+  const { mainHand } = character.equipped;
+  if (!mainHand) return true;
+  const item = getItem(mainHand.itemId);
+  return item.kind === 'weapon' && item.overHands === 'fists';
 }
 
 /**
@@ -127,9 +132,10 @@ export function stunningStrikeKiCost(character: Readonly<Character>): number {
 
 /** Extra strikes a single Flurry of Blows throws: 2 base, 3 at L9, 4 at the L20 capstone. */
 export function flurryStrikeCount(character: Readonly<Character>): number {
-  if (characterHasMechanic(character, 'perfect-self')) return 4;
-  if (characterHasMechanic(character, 'flurry-three')) return 3;
-  return 2;
+  const more = hasPower(character, 'cloudstep-regalia-2') ? 1 : 0;
+  if (characterHasMechanic(character, 'perfect-self')) return 4 + more;
+  if (characterHasMechanic(character, 'flurry-three')) return 3 + more;
+  return 2 + more;
 }
 
 /**
@@ -140,7 +146,7 @@ export function flurryStrikeCount(character: Readonly<Character>): number {
  * this so a paused monk doesn't lose a half-thrown flurry, mirroring the fighter
  * Second Wind / rogue Cunning Action holds.
  */
-export function monkHasPendingTurnAction(character: Readonly<Character>): boolean {
+export function monkHasPendingTurnAction(character: Readonly<Character>, state?: CombatState): boolean {
   if (character.classId !== 'monk') return false;
   const pendingFlurry = (character.flurryStrikesRemaining ?? 0) > 0;
   // An affordable Ki bonus only holds the turn while the kit can actually fire —
@@ -148,7 +154,7 @@ export function monkHasPendingTurnAction(character: Readonly<Character>): boolea
   const usableKi =
     monkKitActive(character) &&
     characterHasMechanic(character, 'flurry-of-blows') &&
-    (character.resources.kiPointsRemaining ?? 0) > 0 &&
+    ['flurry-of-blows', 'patient-defense', 'stunning-strike'].some((move) => canPay(state, character, { move, purse: 'ki', cost: 1 })) &&
     !character.actionEconomy.bonusActionUsed;
   return pendingFlurry || usableKi;
 }
@@ -171,20 +177,20 @@ export function useFlurryOfBlows(ctx: MonkActionContext): CombatActionResult {
   if (!characterHasMechanic(character, 'flurry-of-blows')) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
   if ((character.flurryStrikesRemaining ?? 0) > 0) return combatResult(state, character);
-  const ki = character.resources.kiPointsRemaining ?? 0;
-  if (ki <= 0) return combatResult(state, character);
+  const price: Price = { move: 'flurry-of-blows', purse: 'ki', cost: 1 };
+  if (!canPay(state, character, price)) return combatResult(state, character);
 
   const strikes = flurryStrikeCount(character);
-  let nextCharacter: Character = { ...character, flurryStrikesRemaining: strikes };
-  nextCharacter = patchResources(nextCharacter, { kiPointsRemaining: ki - 1 });
+  const paid = pay(state, character, price);
+  let nextCharacter: Character = { ...paid.character, flurryStrikesRemaining: strikes };
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
 
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: t('combat.log.flurry', { name: nextCharacter.name, strikes }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'ki-charge', 'player'), nextCharacter);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'ki-charge', 'player'), nextCharacter), 'flurry-of-blows');
 }
 
 /**
@@ -199,19 +205,19 @@ export function usePatientDefense(ctx: MonkActionContext): CombatActionResult {
   if (!characterHasMechanic(character, 'patient-defense')) return combatResult(state, character);
   if (character.patientDefenseActive === true) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  const ki = character.resources.kiPointsRemaining ?? 0;
-  if (ki <= 0) return combatResult(state, character);
+  const price: Price = { move: 'patient-defense', purse: 'ki', cost: 1 };
+  if (!canPay(state, character, price)) return combatResult(state, character);
 
-  let nextCharacter: Character = { ...character, patientDefenseActive: true };
-  nextCharacter = patchResources(nextCharacter, { kiPointsRemaining: ki - 1 });
+  const paid = pay(state, character, price);
+  let nextCharacter: Character = { ...paid.character, patientDefenseActive: true };
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
 
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: t('combat.log.patientDefense', { name: nextCharacter.name }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'shield', 'player'), nextCharacter);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'shield', 'player'), nextCharacter), 'patient-defense');
 }
 
 /**
@@ -229,19 +235,18 @@ export function useStunningStrike(ctx: MonkActionContext): CombatActionResult {
   if (!characterHasMechanic(character, 'stunning-strike')) return combatResult(state, character);
   if (character.stunningStrikeActive === true) return combatResult(state, character);
   if (isPlayerParalyzed(character)) return combatResult(state, character);
-  const ki = character.resources.kiPointsRemaining ?? 0;
-  const cost = stunningStrikeKiCost(character);
-  if (ki < cost) return combatResult(state, character);
+  const price: Price = { move: 'stunning-strike', purse: 'ki', cost: stunningStrikeKiCost(character) };
+  if (!canPay(state, character, price)) return combatResult(state, character);
 
-  let nextCharacter: Character = { ...character, stunningStrikeActive: true };
-  nextCharacter = patchResources(nextCharacter, { kiPointsRemaining: ki - cost });
+  const paid = pay(state, character, price);
+  const nextCharacter: Character = { ...paid.character, stunningStrikeActive: true };
 
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: t('combat.log.stunningStrike', { name: nextCharacter.name }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'ki-charge', 'player'), nextCharacter);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'ki-charge', 'player'), nextCharacter), 'stunning-strike');
 }
 
 // ─── Way of the Four Elements — the ki-caster monk ───────────────────────────

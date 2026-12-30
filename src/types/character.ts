@@ -269,6 +269,8 @@ export interface Character {
   // Gear
   inventory: ItemRef[];
   equipped: EquipmentSlots;
+  /** The relics with powers worn in this run, by id: one of each kind (content/relicPowers). */
+  powerRelics?: string[];
 
   // Resources (per-class)
   resources: ClassResources;
@@ -299,6 +301,12 @@ export interface Character {
      * Recomputed on every applyDamage call so mid-delve Atlas pickups count.
      */
     stabilisesUsed?: number;
+    /** The Ring of the Restless Lich already brought the hero back in this run. */
+    cameBack?: boolean;
+    /** Chapters whose one skipped room is spent (Cloak of the Nightwind). */
+    skippedIn?: number[];
+    /** A merchant was robbed in this run (Serpent-Fang Ring). */
+    robbed?: boolean;
   };
 
   // Currencies. goldInPocket is RUN-SCOPED (resets at delve start/end);
@@ -494,6 +502,8 @@ export interface Character {
    * the bard is never not performing — and is ignored for non-bards.
    */
   activeSongIds?: BardSongId[];
+  /** Songs that were changed and still play for a while (Encore), with the turns they have left. */
+  fadingSongs?: { songId: BardSongId; turns: number }[];
   /**
    * Paladin Divine Smite stance. Set true when the Paladin arms a smite (a free
    * declaration): the next weapon hit that connects spends the cheapest spell

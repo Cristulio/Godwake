@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGodwakeDelve } from '../engine/delve';
 import { setActiveRoller } from '../engine/dice';
 import { makeHero } from '../test/fight';
+import { firstActs, hero as powerHero, HIT, meet, pass, sturdy, swing } from '../test/powers';
 import type { DelveState } from '../types/delve';
 import { useCharacterStore } from './characterStore';
 import { useCombatStore } from './combatStore';
@@ -92,6 +93,21 @@ describe('closing the page in the middle of a run', () => {
     expect(run().delve).toBeNull();
     expect(hero().renown).toBe(paid);
     expect(useMetaStore.getState().classDeepestChapter.fighter).toBe(1);
+  });
+
+  it('in a fight keeps what the powers remember', () => {
+    useDelveStore.setState({ delve: { ...createGodwakeDelve(1), phase: 'in-room' } });
+    let fight = meet(sturdy(powerHero('fighter', 3, 'last-coin', 'slow-debt', 'hunters-eye')), ['goblin', 'goblin'], [900, 900]);
+    fight = pass(firstActs(swing(fight), HIT));
+    useCombatStore.setState({ combat: fight.state });
+    useCharacterStore.setState({ character: fight.character });
+    reload();
+    const combat = useCombatStore.getState().combat!;
+    expect(fight.state.powers?.debt).toBeDefined();
+    expect(combat.powers).toEqual(JSON.parse(JSON.stringify(fight.state.powers)));
+    expect(hero().powerRelics).toEqual(['hunters-eye']);
+    expect(hero().equipped.mainHand?.itemId).toBe('last-coin');
+    expect(swing({ state: combat, character: hero() }).state.lastAttack?.hit).toBe(true);
   });
 
   it('while a new card holds the descent goes on down', () => {

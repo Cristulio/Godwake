@@ -63,7 +63,7 @@ export function callFavour({ character, state }: { character: Character; state: 
       const targets = bond.friend.does === 'strike' ? [toughest(foes)] : foes;
       for (const foe of targets) {
         const blow = Math.max(1, Math.round(foe.instance.hp.max * (foe.instance.rank ? share.ranked : share.common)));
-        const damaged = applyDamage(next, foe.id, blow, hero);
+        const damaged = applyDamage(next, foe.id, blow, hero, { friend: true });
         hero = damaged.character;
         next = appendLog(damaged.state, {
           id: damaged.state.log.length + 1,

@@ -8,7 +8,10 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { hasPower } from '../items/worn';
 import { appendLog } from './log';
+import { nameOf, tell, worked } from './powers/memory';
+import { moveMade } from './powers/moves';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -118,5 +121,11 @@ export function useWildShape(ctx: WildShapeContext): CombatActionResult {
     kind: 'narration',
     text: t('combat.log.wildShape', { name: nextCharacter.name, temp: tempHp }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'rage', 'player'), nextCharacter);
+  let changed = attachCombatVfx(appendLog(state, log), 'rage', 'player');
+  const healed = Math.min(nextCharacter.hp.max - nextCharacter.hp.current, Math.round(nextCharacter.hp.max / 4));
+  if (healed > 0 && hasPower(nextCharacter, 'greenmantle-vestments-2')) {
+    nextCharacter = patchHp(nextCharacter, { current: nextCharacter.hp.current + healed });
+    changed = tell(worked(changed, 'greenmantle-vestments-2'), t('combat.log.powerHeals', { item: nameOf('greenmantle-vestments-2'), n: healed }));
+  }
+  return moveMade(ctx, combatResult(changed, nextCharacter), 'wild-shape');
 }

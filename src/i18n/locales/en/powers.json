@@ -1,0 +1,425 @@
+{
+  "headsman": {
+    "name": "Headsman",
+    "power": "When a hit kills an enemy, the extra damage goes to the next one. Example: it had 4 HP, you hit for 10, the next enemy takes 6.",
+    "flavor": "You finish the weak ones with your biggest swing."
+  },
+  "the-patient-man": {
+    "name": "The Patient Man",
+    "power": "The first hit after you Guard does double damage.",
+    "flavor": "Guard stops being a lost turn."
+  },
+  "old-grudge": {
+    "name": "Old Grudge",
+    "power": "When an enemy hurts you, you do 50% more damage to it until a different enemy hurts you.",
+    "flavor": "Sometimes it's worth letting the big one hit you."
+  },
+  "last-coin": {
+    "name": "Last Coin",
+    "power": "Below half HP, you get 1 extra attack each turn.",
+    "flavor": "You might skip a potion to stay below half."
+  },
+  "first-impression": {
+    "name": "First Impression",
+    "power": "Your first hit on each enemy is always a crit.",
+    "flavor": "You go round the room before you finish anyone."
+  },
+  "quiet-word": {
+    "name": "Quiet Word",
+    "power": "Your first Sneak Attack in each fight stuns the enemy: it loses its next turn.",
+    "flavor": "You save it for the one that scares you."
+  },
+  "two-birds": {
+    "name": "Two Birds",
+    "power": "Your arrows also hit the enemy behind your target, for 50% of the damage.",
+    "flavor": "Look at who is standing behind your target."
+  },
+  "third-time": {
+    "name": "Third Time",
+    "power": "Your third hit on the same enemy does triple damage.",
+    "flavor": "You pick one target and count."
+  },
+  "long-goodbye": {
+    "name": "Long Goodbye",
+    "power": "If you take no damage during the enemies' turn, your next hit is a crit.",
+    "flavor": "You shoot whoever can reach you first."
+  },
+  "spent-candle": {
+    "name": "Spent Candle",
+    "power": "A spell that kills an enemy gives its spell slot back.",
+    "flavor": "You keep the right enemy for the right spell."
+  },
+  "cinderwick": {
+    "name": "Cinderwick",
+    "power": "When you change element against an enemy, the spell does double damage. Example: you hit it with fire, then with cold, and the cold spell does double.",
+    "flavor": "Bring spells of two elements."
+  },
+  "crowd-pleaser": {
+    "name": "Crowd Pleaser",
+    "power": "Your free spells hit every enemy instead of one. Each enemy takes 50% of the normal damage.",
+    "flavor": "A full room no longer eats your slots."
+  },
+  "loud-knuckles": {
+    "name": "Loud Knuckles",
+    "power": "Every third hit in the same turn does double damage.",
+    "flavor": "You spend Ki all at once, or not at all."
+  },
+  "open-door": {
+    "name": "Open Door",
+    "power": "When an enemy attacks you and misses, you strike it once.",
+    "flavor": "Patient Defense becomes an attack."
+  },
+  "borrowed-breath": {
+    "name": "Borrowed Breath",
+    "power": "When you kill an enemy, you get back all the Ki you spent this turn.",
+    "flavor": "You spend big on the one you can finish."
+  },
+  "bears-share": {
+    "name": "Bear's Share",
+    "power": "When you kill an enemy in Wild Shape, you get the extra damage as temporary HP. Example: it had 4 HP, you hit for 10, you get 6.",
+    "flavor": "You eat the small ones to stay a beast."
+  },
+  "encore": {
+    "name": "Encore",
+    "power": "When you change songs, the old one keeps playing for 2 more turns.",
+    "flavor": "You play two songs with one pair of hands."
+  },
+  "tollgate": {
+    "name": "Tollgate",
+    "power": "When an enemy uses a charged attack while you Guard, you strike back for your weapon's maximum damage.",
+    "flavor": "You wait for the big one."
+  },
+  "low-door": {
+    "name": "Low Door",
+    "power": "When an enemy misses you while you Guard, it takes double damage from you on your next turn.",
+    "flavor": "High armor pays twice."
+  },
+  "second-opinion": {
+    "name": "Second Opinion",
+    "power": "If your first attack in a turn misses, your second one always hits.",
+    "flavor": "You can afford the wild swing."
+  },
+  "crows-foot": {
+    "name": "Crow's Foot",
+    "power": "Hitting an enemy that is preparing a charged attack delays it by 1 turn. Once per enemy.",
+    "flavor": "You buy the turn you need to finish it."
+  },
+  "hollow-quiver": {
+    "name": "Hollow Quiver",
+    "power": "Your first shot in each fight hits every enemy.",
+    "flavor": "Full rooms start half won."
+  },
+  "small-bell": {
+    "name": "Small Bell",
+    "power": "Once per fight, ring it to cancel every charged attack being prepared. Costs no action.",
+    "flavor": "A new button, and one bad turn to save it for."
+  },
+  "ember-jar": {
+    "name": "Ember Jar",
+    "power": "Each turn you spend no spell slot, Ki or Inspiration adds +25% damage to the next move you spend one on, up to +100%.",
+    "flavor": "You save up for one big hit."
+  },
+  "index-of-small-mistakes": {
+    "name": "Index of Small Mistakes",
+    "power": "If an enemy passes its save against a spell of yours, every enemy fails its save against the next one.",
+    "flavor": "You open with the cheap one."
+  },
+  "the-tally": {
+    "name": "The Tally",
+    "power": "If you kill 2 enemies in one turn, you get an extra turn.",
+    "flavor": "You leave the weak ones standing until there are two."
+  },
+  "crown-of-bad-ideas": {
+    "name": "Crown of Bad Ideas",
+    "power": "Your crits do triple damage. Enemy crits against you do triple damage too.",
+    "flavor": "You decide how lucky you feel."
+  },
+  "blindfold": {
+    "name": "Blindfold",
+    "power": "You do 33% more damage, but enemies no longer show what they'll do next.",
+    "flavor": "Worth it once you know them by heart."
+  },
+  "plague-mask": {
+    "name": "Plague Mask",
+    "power": "When an enemy poisons, blinds or frightens you, the same happens to it.",
+    "flavor": "Nasty enemies become the easy ones."
+  },
+  "jacks-cap": {
+    "name": "Jack's Cap",
+    "power": "The first time you use 4 different moves in a fight, you get an extra turn.",
+    "flavor": "A reason to press the buttons you never use."
+  },
+  "duelists-mask": {
+    "name": "Duelist's Mask",
+    "power": "When only one enemy is left, you roll the d20 twice on every attack and keep the higher roll.",
+    "flavor": "Made for bosses."
+  },
+  "drunkards-hat": {
+    "name": "Drunkard's Hat",
+    "power": "The first potion you drink in each fight costs no bonus action and has double effect.",
+    "flavor": "You drink early, not when you're dying."
+  },
+  "widows-plate": {
+    "name": "Widow's Plate",
+    "power": "Once per fight, when you drop below half HP, you get 2 turns in a row.",
+    "flavor": "Heal with one, hit with the other."
+  },
+  "briar-coat": {
+    "name": "Briar Coat",
+    "power": "When an enemy hits you while you Guard, it takes the same damage you take.",
+    "flavor": "Crowds hurt themselves on you."
+  },
+  "slow-debt": {
+    "name": "Slow Debt",
+    "power": "Damage you take is split over 3 turns. When the fight ends, the rest is cancelled.",
+    "flavor": "Win fast and you take less."
+  },
+  "fencers-coat": {
+    "name": "Fencer's Coat",
+    "power": "The first attack against you each round misses. The rest do +50% damage.",
+    "flavor": "Great against one, terrible against five."
+  },
+  "red-ledger": {
+    "name": "Red Ledger",
+    "power": "If you can't pay for a move, you pay with HP: 10% of your max HP per missing point or spell level.",
+    "flavor": "You can always use your best move, if you have the HP."
+  },
+  "scar-coat": {
+    "name": "Scar Coat",
+    "power": "The damage you took since your last hit is added to your next one.",
+    "flavor": "You start to wonder if you should Guard at all."
+  },
+  "fools-motley": {
+    "name": "Fool's Motley",
+    "power": "Each turn, one random move costs no points or spell slots.",
+    "flavor": "You play whatever is free."
+  },
+  "dead-mans-boots": {
+    "name": "Dead Man's Boots",
+    "power": "After you kill an enemy, Guard costs no action for the rest of that turn.",
+    "flavor": "You can kill and still be ready for the big one."
+  },
+  "early-bird": {
+    "name": "Early Bird",
+    "power": "You get an extra turn when a fight starts. From round 5 on, you do 25% less damage.",
+    "flavor": "You end it fast or you regret it."
+  },
+  "waiting-shoes": {
+    "name": "Waiting Shoes",
+    "power": "If you end your turn without using your action, you get 2 actions next turn.",
+    "flavor": "You wait for the moment it's off balance."
+  },
+  "wandering-soles": {
+    "name": "Wandering Soles",
+    "power": "When you attack a different enemy than last turn, you do 50% more damage to it.",
+    "flavor": "You never stay on one enemy."
+  },
+  "dancing-shoes": {
+    "name": "Dancing Shoes",
+    "power": "When you crit, you get 1 extra attack. Once per turn.",
+    "flavor": "Everything that makes crits gets better."
+  },
+  "road-worn": {
+    "name": "Road Worn",
+    "power": "If you start a fight below half HP, your first hit does triple damage.",
+    "flavor": "Do you rest before the elite, or walk in hurt?"
+  },
+  "heartwood-talisman": {
+    "name": "Heartwood Talisman",
+    "power": "Each kill heals you for 10% of your max HP."
+  },
+  "bulwark-sigil": {
+    "name": "Bulwark Sigil",
+    "power": "The first hit you take in each fight does no damage."
+  },
+  "ironheart-brooch": {
+    "name": "Ironheart Brooch",
+    "power": "Your first Guard in each fight blocks all the damage instead of half."
+  },
+  "band-of-renewal": {
+    "name": "Band of Renewal",
+    "power": "After each fight, you get back 50% of the HP you lost in it."
+  },
+  "wardstone-of-the-unbroken": {
+    "name": "Wardstone of the Unbroken",
+    "power": "No single hit can take more than 33% of your max HP."
+  },
+  "ring-of-the-restless-lich": {
+    "name": "Ring of the Restless Lich",
+    "power": "Once per run, when you die, you come back with 50% of your max HP."
+  },
+  "sages-diadem": {
+    "name": "Sage's Diadem",
+    "power": "The first move in each fight that costs points or a spell slot is free."
+  },
+  "hunters-eye": {
+    "name": "Hunter's Eye",
+    "power": "Pick 1 enemy when a fight starts. Until it dies, you do +33% damage to it and 33% less to the others."
+  },
+  "gauntlets-of-the-titan": {
+    "name": "Gauntlets of the Titan",
+    "power": "+50% damage to enemies above 75% HP."
+  },
+  "reavers-chain": {
+    "name": "Reaver's Chain",
+    "power": "If your hit leaves an enemy below 12% HP, it dies."
+  },
+  "duelists-whetstone": {
+    "name": "Duelist's Whetstone",
+    "power": "Each time in a row you hit the same enemy, you do 10% more damage to it, up to 50%. Hitting another enemy starts over."
+  },
+  "mask-of-the-perfect-kill": {
+    "name": "Mask of the Perfect Kill",
+    "power": "If you take an enemy from full HP to 0 in one turn, you get an extra turn."
+  },
+  "idol-of-the-threefold-hunt": {
+    "name": "Idol of the Threefold Hunt",
+    "power": "Elites and bosses offer 4 items to choose from instead of 3."
+  },
+  "hammer-of-the-deep-forge": {
+    "name": "Hammer of the Deep Forge",
+    "power": "At every camp, the smith improves 1 piece of your gear for free."
+  },
+  "cloak-of-the-nightwind": {
+    "name": "Cloak of the Nightwind",
+    "power": "Once per chapter, you can skip a room."
+  },
+  "codex-of-the-veiled-star": {
+    "name": "Codex of the Veiled Star",
+    "power": "The map shows which items each elite and boss will offer."
+  },
+  "the-last-oath": {
+    "name": "The Last Oath",
+    "power": "You pick 2 blessings at your first shrine instead of 1."
+  },
+  "serpent-fang-ring": {
+    "name": "Serpent-Fang Ring",
+    "power": "Once per run, you can steal 1 item from a merchant. After that, every merchant charges you 25% more."
+  },
+  "warlords-panoply": {
+    "name": "Warlord's Panoply",
+    "two": "Power Attack costs 1 Resolve instead of 2.",
+    "three": "Action Surge also refills your Resolve."
+  },
+  "bloodrage-wrath": {
+    "name": "Bloodrage Wrath",
+    "two": "Rage lasts until the fight ends.",
+    "three": "Once per fight, a hit that would kill you while you rage leaves you at 1 HP, and nothing can kill you until your next turn ends."
+  },
+  "nightveil-garb": {
+    "name": "Nightveil Garb",
+    "two": "A Sneak Attack that kills gives you back 1 Cunning Action.",
+    "three": "You can Sneak Attack twice per turn, on 2 different enemies."
+  },
+  "oathbound-regalia": {
+    "name": "Oathbound Regalia",
+    "two": "Lay on Hands costs no bonus action.",
+    "three": "When you heal yourself, every enemy takes that much radiant damage."
+  },
+  "wolfpack-kit": {
+    "name": "Wolfpack Kit",
+    "two": "When a marked enemy dies, Hunter's Mark moves to another one for free.",
+    "three": "You can mark 2 enemies. When you hit one, the other takes 50% of the damage."
+  },
+  "cloudstep-regalia": {
+    "name": "Cloudstep Regalia",
+    "two": "Flurry of Blows gives 1 more strike.",
+    "three": "Each strike of Flurry of Blows makes the enemy lose its next turn unless it passes a Constitution save."
+  },
+  "arcanists-study": {
+    "name": "Arcanist's Study",
+    "two": "Your free spells do double damage to enemies hurt by your last spell.",
+    "three": "Once per fight, you can cast 2 spells in one turn."
+  },
+  "greenmantle-vestments": {
+    "name": "Greenmantle Vestments",
+    "two": "Wild Shape also heals you for 25% of your max HP.",
+    "three": "When you cast a spell in Wild Shape, you also attack once with your claws."
+  },
+  "troubadours-motley": {
+    "name": "Troubadour's Motley",
+    "two": "You get back 1 Inspiration die every 3 turns.",
+    "three": "2 songs play at once, or 3 if you have The Duet."
+  },
+  "warlords-panoply-head": {
+    "name": "Warlord's Helm"
+  },
+  "warlords-panoply-body": {
+    "name": "Warlord's Armor"
+  },
+  "warlords-panoply-boots": {
+    "name": "Warlord's Boots"
+  },
+  "bloodrage-wrath-head": {
+    "name": "Bloodrage Helm"
+  },
+  "bloodrage-wrath-body": {
+    "name": "Bloodrage Hide"
+  },
+  "bloodrage-wrath-boots": {
+    "name": "Bloodrage Boots"
+  },
+  "nightveil-garb-head": {
+    "name": "Nightveil Hood"
+  },
+  "nightveil-garb-body": {
+    "name": "Nightveil Leathers"
+  },
+  "nightveil-garb-boots": {
+    "name": "Nightveil Boots"
+  },
+  "oathbound-regalia-head": {
+    "name": "Oathbound Helm"
+  },
+  "oathbound-regalia-body": {
+    "name": "Oathbound Armor"
+  },
+  "oathbound-regalia-boots": {
+    "name": "Oathbound Boots"
+  },
+  "wolfpack-kit-head": {
+    "name": "Wolfpack Hood"
+  },
+  "wolfpack-kit-body": {
+    "name": "Wolfpack Coat"
+  },
+  "wolfpack-kit-boots": {
+    "name": "Wolfpack Boots"
+  },
+  "cloudstep-regalia-head": {
+    "name": "Cloudstep Headband"
+  },
+  "cloudstep-regalia-body": {
+    "name": "Cloudstep Robe"
+  },
+  "cloudstep-regalia-boots": {
+    "name": "Cloudstep Sandals"
+  },
+  "arcanists-study-head": {
+    "name": "Arcanist's Hood"
+  },
+  "arcanists-study-body": {
+    "name": "Arcanist's Robe"
+  },
+  "arcanists-study-boots": {
+    "name": "Arcanist's Slippers"
+  },
+  "greenmantle-vestments-head": {
+    "name": "Greenmantle Hood"
+  },
+  "greenmantle-vestments-body": {
+    "name": "Greenmantle Hide"
+  },
+  "greenmantle-vestments-boots": {
+    "name": "Greenmantle Boots"
+  },
+  "troubadours-motley-head": {
+    "name": "Troubadour's Hat"
+  },
+  "troubadours-motley-body": {
+    "name": "Troubadour's Coat"
+  },
+  "troubadours-motley-boots": {
+    "name": "Troubadour's Shoes"
+  }
+}

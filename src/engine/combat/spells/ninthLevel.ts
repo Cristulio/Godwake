@@ -84,7 +84,7 @@ export function castTimeStop(
 ): CastResult {
   let nextCharacter: Character = consumeSlot(character, 9);
   nextCharacter = patchResources(nextCharacter, {
-    extraTurnsRemaining: TIME_STOP_EXTRA_TURNS,
+    extraTurnsRemaining: TIME_STOP_EXTRA_TURNS + (state.powers?.extraTurn?.waiting ? 1 : 0),
   });
   nextCharacter = markActionUsed(nextCharacter);
 

@@ -22,6 +22,9 @@ import {
   spellSaveDC,
 } from './helpers';
 import { scaleSpellDamage } from './scaling';
+import { hasPower } from '../../items/worn';
+import { duelBegins, isBlinded, isDuel, struck } from '../powers/damage';
+import { critMade, surelyCrits } from '../powers/swing';
 import { t } from '../../../i18n';
 
 /**
@@ -71,11 +74,12 @@ export function castVoidRay(ctx: CastSpellContext): CastResult {
   let nextCharacter: Character = consumeSlot(ctx.character, 5);
   const attackBonus = spellAttackBonus(nextCharacter);
   const ac = target.instance.ac;
-  const toHit = roller.d20('normal', attackBonus);
+  const toHit = roller.d20(isBlinded(state, targetId) || isDuel(state, nextCharacter) ? 'advantage' : 'normal', attackBonus);
   // Crit gear widens the spell-attack crit window (see Scorching Ray) — Void Ray
   // is an attack roll, so a caster's crit affixes double its dice on the wider band.
-  const crit = critRange(nextCharacter).includes(toHit.rolls[0]);
-  const hit = crit || (toHit.total >= ac && !toHit.natural1);
+  const natural = critRange(nextCharacter).includes(toHit.rolls[0]);
+  const hit = natural || (toHit.total >= ac && !toHit.natural1);
+  const crit = natural || (hit && surelyCrits(state, nextCharacter, targetId) !== undefined);
 
   let nextState: CombatState = appendLog(
     {
@@ -104,10 +108,15 @@ export function castVoidRay(ctx: CastSpellContext): CastResult {
   // A hit bores full (a crit doubles the dice); a clean miss still GRAZES for
   // half — the beam of un-light leaves its mark even off-true, so a 5th-level
   // slot is never wholly wasted on one bad roll.
-  const roll = roller.roll({ count: 10 * (crit ? 2 : 1), die: 6, modifier: 0 });
+  // With the crown on, a crit is three normal hits instead.
+  const crown = crit && hasPower(nextCharacter, 'crown-of-bad-ideas');
+  const roll = roller.roll({ count: 10 * (crit && !crown ? 2 : 1), die: 6, modifier: 0 });
   const scaled = scaleSpellDamage(roll.total, nextCharacter, 5);
-  const full = scaled + spellcastingMod(nextCharacter) + spellDamageBonus(nextCharacter);
+  const full = (scaled + spellcastingMod(nextCharacter) + spellDamageBonus(nextCharacter)) * (crown ? 3 : 1);
   const dealt = hit ? full : Math.floor(full / 2);
+  if (isDuel(state, nextCharacter)) nextState = duelBegins(nextState);
+  if (crit) nextState = critMade(nextState, nextCharacter);
+  if (hit) nextState = struck(nextState, nextCharacter, targetId);
   const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
   nextState = damaged.state;
   nextCharacter = damaged.character;

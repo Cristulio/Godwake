@@ -25,6 +25,7 @@ import { computeAC, isRaging, characterHasMechanic } from '../../character/deriv
 import { effectiveAC } from '../../character/effectiveAC';
 import { wearsHeavierThanLight, rageBrokenByArmor } from '../../character/equip';
 import { characterAffixMods } from '../../items/affixMods';
+import { hasPower, type Power } from '../../items/worn';
 import { getItem } from '../../../content/items';
 import { getMonster } from '../../../content/monsters';
 import { getRace } from '../../../content/races';
@@ -65,6 +66,9 @@ import {
 import { appendLog } from '../log';
 import { applyDamage, evaluateCombatEnd, nextLogId, silentGuard } from './damage';
 import { secondBreath, strikeBack } from '../namedGear';
+import { afterBeingHit, afterBeingMissed, catchToo, firstAttackMissed, holdGrudge, isFirstAttack, soften } from '../powers/defence';
+import { sharpen } from '../powers/toll';
+import { nameOf } from '../powers/memory';
 import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
 import {
   t,
@@ -250,6 +254,22 @@ function beginTelegraphCharge(
           t('combat.log.telegraphCharge', { name: displayName, action: locAction(state, attackerId, action.name) }),
   });
   return attachEnemyEffect(s, 'enemy-frenzy', attackerId);
+}
+
+/** A charge that was held back takes this turn too, and lands on the next one. */
+function goOnPreparing(
+  state: CombatState,
+  attackerId: string,
+  ref: NonNullable<MonsterInstance['pendingTelegraph']>,
+): CombatState {
+  const inst = monsterInstanceOf(state, attackerId);
+  if (!inst) return state;
+  const s = patchMonsterInstance(state, attackerId, (i) => ({ ...i, pendingTelegraph: { ...ref, delayed: false } }));
+  return appendLog(s, {
+    id: nextLogId(s),
+    kind: 'system',
+    text: t('combat.log.stillPreparing', { name: inst.displayName, action: getLocalizedMonsterActionName(inst.defId, ref.actionName) }),
+  });
 }
 
 /** boss-framework: clear the pending charge and announce the special as it lands. */
@@ -449,6 +469,12 @@ function takeMonsterTurn(ctx: AttackContext, attackerId: string): CombatActionRe
     if (startedWithPending && !pendingResolved && inst.pendingTelegraph) {
       const ref = inst.pendingTelegraph;
       pendingResolved = true;
+      if (ref.delayed) {
+        result = { state: goOnPreparing(result.state, attackerId, ref), character: result.character };
+        const quick = effectiveMonsterActions(monsterDef, inst).some((a) => a.kind === 'attack' && !a.telegraph);
+        if (ref.actionKind === 'attack' && quick) continue;
+        break;
+      }
       result = {
         state: clearTelegraphAndAnnounce(result.state, attackerId, ref),
         character: result.character,
@@ -522,7 +548,7 @@ function takeMonsterTurn(ctx: AttackContext, attackerId: string): CombatActionRe
   }
 
   // Intimidating Presence: the dread ebbs one round now that the foe has acted.
-  const feared = tickActingMonsterFear(result.state, attackerId);
+  const feared = tickActingMonsterConditions(result.state, attackerId);
   const marked = markMonsterActionUsed(feared, attackerId);
   // Re-pick this monster's intent now that the turn's action is spent (the
   // next player-turn refresh re-plans all of them, but this keeps the badge
@@ -643,38 +669,42 @@ function markMonsterActionUsed(state: CombatState, attackerId: string): CombatSt
 }
 
 /**
- * Berserker Intimidating Presence: tick the acting monster's `frightened` down
- * one round at the END of its turn (it attacked at disadvantage this turn —
- * see resolveSingleAttack), dropping the condition and logging when it lapses. A
- * dead monster is left alone. Only round-duration fear is ticked.
+ * Tick the acting monster's fear, poison and blindness down one round at the END
+ * of its turn (it attacked at disadvantage this turn — see resolveSingleAttack),
+ * dropping the condition and logging when it lapses. A dead monster is left alone.
  */
-function tickActingMonsterFear(state: CombatState, attackerId: string): CombatState {
+function tickActingMonsterConditions(state: CombatState, attackerId: string): CombatState {
   const inst = monsterInstanceOf(state, attackerId);
   if (!inst || inst.hp.current <= 0) return state;
-  const fear = inst.conditions.find(
-    (c) => c.name === 'frightened' && c.duration.kind === 'rounds',
-  );
-  if (!fear || fear.duration.kind !== 'rounds') return state;
-  const next = fear.duration.value - 1;
-  const expired = next <= 0;
-  const ticked = patchMonsterInstance(state, attackerId, (i) => ({
-    ...i,
-    conditions: expired
-      ? i.conditions.filter((c) => c.name !== 'frightened')
-      : i.conditions.map((c) =>
-          c.name === 'frightened'
-            ? { ...c, duration: { kind: 'rounds' as const, value: next } }
-            : c,
-        ),
-  }));
-  return expired
-    ? appendLog(ticked, {
-        id: nextLogId(ticked),
-        kind: 'system',
-        text: t('combat.log.fearLifts', { name: inst.displayName }),
-      })
-    : ticked;
+  let ticked = state;
+  for (const { name, duration } of inst.conditions) {
+    if (!(name in LIFTS) || duration.kind !== 'rounds') continue;
+    const next = duration.value - 1;
+    const expired = next <= 0;
+    ticked = patchMonsterInstance(ticked, attackerId, (i) => ({
+      ...i,
+      conditions: expired
+        ? i.conditions.filter((c) => c.name !== name)
+        : i.conditions.map((c) =>
+            c.name === name ? { ...c, duration: { kind: 'rounds' as const, value: next } } : c,
+          ),
+    }));
+    if (!expired) continue;
+    ticked = appendLog(ticked, {
+      id: nextLogId(ticked),
+      kind: 'system',
+      text: t(LIFTS[name as keyof typeof LIFTS], { name: inst.displayName }),
+    });
+  }
+  return ticked;
 }
+
+/** What spoils an enemy's own attacks for a few of its turns, and the line that says it is over. */
+const LIFTS = {
+  frightened: 'combat.log.fearLifts',
+  poisoned: 'combat.log.poisonLifts',
+  blinded: 'combat.log.blindnessLifts',
+} as const;
 
 /**
  * The raw strength of a monster blow before the player's own mitigation:
@@ -753,17 +783,19 @@ function strikePlayer(
   raging: boolean,
   { damage, damageType }: Pick<MonsterAttack, 'damage' | 'damageType'>,
   roller: DiceRoller,
-  { crit = false, halved = false }: { crit?: boolean; halved?: boolean },
+  { crit = false, halved = false, isAttack = false }: { crit?: boolean; halved?: boolean; isAttack?: boolean },
 ): { state: CombatState; character: Character; landed: number } {
   const damageExpr = parseDiceExpression(damage);
   const damageRoll = roller.roll({
-    count: damageExpr.count * (crit ? 2 : 1),
+    count: damageExpr.count * (crit && !hasPower(character, 'crown-of-bad-ideas') ? 2 : 1),
     die: damageExpr.die,
     modifier: 0,
   });
   const blow = monsterBlowDamage(instance, raging, damageRoll.total, damageExpr.modifier);
-  const mitigated = mitigatePlayerDamage(character, damageType, halved ? Math.floor(blow.raw / 2) : blow.raw);
-  const damaged = applyDamage(state, 'player', mitigated.total, character);
+  const sharp = sharpen(character, blow.raw, { isAttack, crit });
+  const mitigated = mitigatePlayerDamage(character, damageType, halved ? Math.floor(sharp.raw / 2) : sharp.raw);
+  const soft = soften(state, character, mitigated.total, true);
+  const damaged = applyDamage(soft.state, 'player', soft.amount, character);
   const dmgWord = t(`combat.dmgOf.${damageType}`);
   const breakdown: string[] = [`${damageRoll.total} ${t('combat.part.dice')}`];
   if (damageExpr.modifier !== 0) {
@@ -779,7 +811,10 @@ function strikePlayer(
   if (blow.scaled > 0) breakdown.push(`+ ${blow.scaled} ${t('combat.part.depth')}`);
   if (blow.scaled < 0) breakdown.push(`- ${-blow.scaled} ${t('combat.part.clumsy')}`);
   if (blow.weakened > 0) breakdown.push(`- ${blow.weakened} ${t('combat.part.weakened')}`);
-  const incoming = character.guarding ? Math.floor(mitigated.total / 2) : mitigated.total;
+  const told = (by: readonly Power[], from: number, to: number) =>
+    by.length > 0 ? ` ${t('combat.log.powerDamage', { item: by.map(nameOf).join(', '), from, to })}` : '';
+  const powerNote = told(sharp.by, blow.raw, sharp.raw) + told(soft.by, mitigated.total, soft.amount);
+  const incoming = character.guarding ? Math.floor(soft.amount / 2) : soft.amount;
   const soaked = Math.min(incoming, silentGuard(character));
   const resistSuffix = mitigated.resisted
     ? mitigated.rageOnly
@@ -787,7 +822,7 @@ function strikePlayer(
       : t('combat.log.resistType', { type: dmgWord })
     : '';
   return {
-    state: appendLog(damaged.state, {
+    state: appendLog(holdGrudge(damaged.state, character, instance.id, damaged.landed), {
       id: nextLogId(damaged.state),
       kind: 'damage',
       source: 'enemy',
@@ -798,7 +833,7 @@ function strikePlayer(
             type: dmgWord,
             breakdown: breakdown.join(' '),
             resist: (halved ? t('combat.log.savedHalf') : '') + resistSuffix + (soaked > 0 ? t('combat.log.soaked', { n: soaked }) : ''),
-          }),
+          }) + powerNote,
     }),
     character: damaged.character,
     landed: damaged.landed,
@@ -884,7 +919,10 @@ function resolveSingleAttack(
   const recklessPlayer = nextCharacter.recklessActive === true;
   // Berserker Intimidating Presence: a frightened foe throws its blows wild —
   // disadvantage on its attack rolls until the dread ticks out (monsterAttack).
-  const frightenedAttacker = attacker.instance.conditions.some((c) => c.name === 'frightened');
+  const suffers = (name: ConditionName) => attacker.instance.conditions.some((c) => c.name === name);
+  const frightenedAttacker = suffers('frightened');
+  const poisonedAttacker = suffers('poisoned');
+  const blindedAttacker = suffers('blinded');
   // Nimble Dodge (Rogue L1-4): the first incoming attack each round resolves at
   // disadvantage as the rogue slips aside. Spends the reaction, so a second
   // swing that round lands clean. Refreshes when the rogue's turn comes back.
@@ -898,7 +936,13 @@ function resolveSingleAttack(
     !wearsHeavierThanLight(nextCharacter);
   const hasAdvantage = playerVulnerable || recklessPlayer;
   const hasDisadvantage =
-    blurActive || rangedEvasion || nimbleDodge || patientDefense || frightenedAttacker;
+    blurActive ||
+    rangedEvasion ||
+    nimbleDodge ||
+    patientDefense ||
+    frightenedAttacker ||
+    poisonedAttacker ||
+    blindedAttacker;
   const attackAdvantage: 'normal' | 'advantage' | 'disadvantage' =
     hasAdvantage && hasDisadvantage
       ? 'normal'
@@ -913,8 +957,10 @@ function resolveSingleAttack(
   const dirgePenalty = bardDirgePenalty(nextCharacter);
   const effectiveAttackBonus = action.attackBonus - dirgePenalty;
   const toHit = roller.d20(attackAdvantage, effectiveAttackBonus);
-  const crit = toHit.rolls[0] === 20;
-  let hit = crit || (toHit.total >= ac && !toHit.natural1);
+  // Fencer's Coat: whatever the die says, the first attack of the round misses.
+  const avoided = isFirstAttack(state, nextCharacter);
+  const crit = !avoided && toHit.rolls[0] === 20;
+  let hit = !avoided && (crit || (toHit.total >= ac && !toHit.natural1));
 
   // Graze eligibility, fixed at the roll: an elite/boss attacker whose total
   // landed inside the band just under the effective AC. The total-below-AC
@@ -923,6 +969,7 @@ function resolveSingleAttack(
   // player paid for a miss, not a half-blow. A natural 1 stays a clean whiff.
   const grazes =
     !hit &&
+    !avoided &&
     !toHit.natural1 &&
     (attacker.instance.rank === 'elite' || attacker.instance.rank === 'boss') &&
     toHit.total < ac &&
@@ -944,7 +991,11 @@ function resolveSingleAttack(
               ? t('combat.log.disPatient')
               : frightenedAttacker
                 ? t('combat.log.disFrightened')
-                : t('combat.log.disNimble')
+                : poisonedAttacker
+                  ? t('combat.log.disPoisoned')
+                  : blindedAttacker
+                    ? t('combat.log.disBlinded')
+                    : t('combat.log.disNimble')
         : '';
   const dirgeNote = dirgePenalty > 0 ? t('combat.log.dirgeDrag', { n: dirgePenalty }) : '';
   workingState = appendLog(workingState, {
@@ -962,6 +1013,8 @@ function resolveSingleAttack(
       adv: `${advantageNote}${dirgeNote}`,
     }),
   });
+
+  if (avoided) workingState = firstAttackMissed(workingState);
 
   // Spend the reaction on the dodge whether or not the strike still lands — the
   // rogue reacted. Logged as in-world movement, not a mechanic readout.
@@ -1061,7 +1114,7 @@ function resolveSingleAttack(
   };
 
   if (hit) {
-    const struck = strikePlayer(nextState, nextCharacter, attacker.instance, raging, action, roller, { crit });
+    const struck = strikePlayer(nextState, nextCharacter, attacker.instance, raging, action, roller, { crit, isAttack: true });
     nextState = struck.state;
     nextCharacter = struck.character;
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
@@ -1070,6 +1123,7 @@ function resolveSingleAttack(
         lastAttack: { ...nextState.lastAttack, damageDealt: struck.landed },
       };
     }
+    ({ state: nextState, character: nextCharacter } = afterBeingHit(nextState, nextCharacter, attackerId, struck.landed));
 
     // Life-drain: the attacker heals for a fraction of damage dealt, capped at
     // its max HP. Reads the live instance from state (HP may already be patched).
@@ -1115,15 +1169,18 @@ function resolveSingleAttack(
       damageRoll.total,
       damageExpr.modifier,
     );
-    const mitigated = mitigatePlayerDamage(nextCharacter, action.damageType, blow.raw);
-    const grazeDamage = mitigated.immune
+    const sharp = sharpen(nextCharacter, blow.raw, { isAttack: true, crit: false });
+    const mitigated = mitigatePlayerDamage(nextCharacter, action.damageType, sharp.raw);
+    const chip = mitigated.immune
       ? 0
       : Math.max(1, Math.floor(mitigated.total * GRAZE_DAMAGE_FRACTION));
+    const soft = soften(nextState, nextCharacter, chip, false);
+    const grazeDamage = soft.amount;
     const dmgWord = t(`combat.dmgOf.${action.damageType}`);
 
     if (grazeDamage > 0) {
-      const damaged = applyDamage(nextState, 'player', grazeDamage, nextCharacter);
-      nextState = damaged.state;
+      const damaged = applyDamage(soft.state, 'player', grazeDamage, nextCharacter);
+      nextState = holdGrudge(damaged.state, nextCharacter, attackerId, damaged.landed);
       nextCharacter = damaged.character;
       if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
         nextState = {
@@ -1188,6 +1245,10 @@ function resolveSingleAttack(
         }) + dealt.note,
       });
     }
+  }
+
+  if (!hit) {
+    ({ state: nextState, character: nextCharacter } = afterBeingMissed({ roller, state: nextState, character: nextCharacter }, attackerId));
   }
 
   // Record this swing in the per-turn batch (with its finalized damageDealt, so
@@ -1496,6 +1557,7 @@ function monsterCastDebuff(
     if (effectKind) {
       nextState = attachEnemyEffect(nextState, effectKind, attackerId, 'player');
     }
+    nextState = catchToo(nextState, nextCharacter, attackerId, action.condition, action.durationRounds);
   }
   return saveDamage(nextState, nextCharacter, attackerId, action, save.success, roller);
 }

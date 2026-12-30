@@ -53,14 +53,12 @@ import {
   isBearForm,
 } from '../bearForm';
 import {
-  monkKiSaveDC,
   monkFightsUnarmed,
   monkKitActive,
   martialArtsWeaponId,
   monkUnarmedDamageEdge,
 } from '../monk';
-import { getMonster } from '../../../content/monsters';
-import { isRangedWeapon, offHandWeaponRef, rageBrokenByArmor } from '../../character/equip';
+import { gearOverHands, isRangedWeapon, offHandIsFree, offHandWeaponRef, rageBrokenByArmor } from '../../character/equip';
 import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
 import { characterQuirkMods } from '../../character/quirks';
 import { characterBlessingMods } from '../../character/blessings';
@@ -79,6 +77,22 @@ import { appendLog, markPlayerLog } from '../log';
 import { attachCombatVfx, weaponVfxKind } from '../vfx';
 import { applyDamage, evaluateCombatEnd, nextLogId, type TypedDamage } from './damage';
 import { carryOn } from '../namedGear';
+import { duelBegins, isBlinded, isDuel, isMarked } from '../powers/damage';
+import { isSpent, livingFoes, nameOf, recall, remember, spend, tell, worked } from '../powers/memory';
+import { moveMade } from '../powers/moves';
+import {
+  afterSwing,
+  embersBehind,
+  mayStillSneak,
+  spendSwingFromPowers,
+  otherMarked,
+  surelyCrits,
+  surelyHits,
+  swingMade,
+  swingsFromPowers,
+} from '../powers/swing';
+import { stunUnlessSaved } from '../stun';
+import { hasPower, type Power } from '../../items/worn';
 import { t, getLocalized } from '../../../i18n';
 
 export interface AttackContext {
@@ -250,10 +264,20 @@ export function attackWeaponId(character: Readonly<Character>): string | undefin
 }
 
 /** The Attack action, or a swing another ability already paid for. */
-function hasSwingLeft(character: Readonly<Character>): boolean {
+export function hasSwingLeft(state: CombatState, character: Readonly<Character>): boolean {
   return (
     !character.actionEconomy.actionUsed ||
     character.bonusAttackAvailable === true ||
+    (character.flurryStrikesRemaining ?? 0) > 0 ||
+    swingsFromPowers(state, character) > 0
+  );
+}
+
+/** A strike of a Flurry of Blows: the action is gone and no other extra swing goes first. */
+function isFlurryStrike(character: Readonly<Character>): boolean {
+  return (
+    character.actionEconomy.actionUsed &&
+    !character.bonusAttackAvailable &&
     (character.flurryStrikesRemaining ?? 0) > 0
   );
 }
@@ -279,12 +303,14 @@ function isLiveFoe(state: CombatState, id: string): boolean {
  * it resets); bonus-action swings (Quick Strike) never trigger it.
  */
 export function playerAttack(ctx: AttackContext, targetId: string, weaponItemId: string): CombatActionResult {
-  return carryOn(ctx.state, targetId, weaponItemId, swingWeapons(ctx, targetId, weaponItemId));
+  return moveMade(ctx, attackFoe(ctx, targetId, weaponItemId), 'attack');
 }
 
-function swingWeapons(ctx: AttackContext, targetId: string, weaponItemId: string): CombatActionResult {
+/** An attack that is not one of the hero's moves: the shot before the first turn. */
+export function attackFoe(ctx: AttackContext, targetId: string, weaponItemId: string): CombatActionResult {
   const { roller, character, state } = ctx;
-  if (!hasSwingLeft(character) || !isLiveFoe(state, targetId)) return combatResult(state, character);
+  if (!hasSwingLeft(state, character) || !isLiveFoe(state, targetId)) return combatResult(state, character);
+  if (firstShotHitsAll(state, character, weaponItemId)) return shootEveryone(ctx, targetId, weaponItemId);
   // Eligibility reads the PRE-swing state: an Attack-action swing (the action
   // not yet spent — bonus swings enter with it already used) and the turn's
   // first (the per-action counter still at 0), made with the equipped
@@ -300,7 +326,7 @@ function swingWeapons(ctx: AttackContext, targetId: string, weaponItemId: string
   // follow inherits the opener's Sneak window — the second chance to LAND it.
   const openerWindow = !state.playerHasAttacked;
 
-  const main = resolveSwing(ctx, targetId, weaponItemId, null);
+  const main = carryOn(state, targetId, weaponItemId, resolveSwing(ctx, targetId, weaponItemId));
   if (!followEligible || main.state.status !== 'active') return main;
   const offRef = offHandWeaponRef(main.character);
   if (!offRef) return main;
@@ -315,7 +341,7 @@ function swingWeapons(ctx: AttackContext, targetId: string, weaponItemId: string
     { roller, character: main.character, state: main.state },
     offTarget.id,
     offRef.itemId,
-    { openerWindow },
+    { offHand: { openerWindow }, extra: true },
   );
   // The pair commits as ONE state: lastAttack holds only the tail, so batch
   // both events the way a monster multiattack does — the sprite floats each
@@ -328,6 +354,42 @@ function swingWeapons(ctx: AttackContext, targetId: string, weaponItemId: string
     );
   }
   return followed;
+}
+
+/** One blow that costs nothing. With `sure` it can't miss either. */
+export function strikeOnce(ctx: AttackContext, targetId: string, { sure = false }: Pick<Swing, 'sure'> = {}): CombatActionResult {
+  const weaponId = attackWeaponId(ctx.character);
+  if (!weaponId || !isLiveFoe(ctx.state, targetId)) return combatResult(ctx.state, ctx.character);
+  return resolveSwing(ctx, targetId, weaponId, { sure, extra: true });
+}
+
+/** Hollow Quiver: the first shot of a fight, the one before the first turn included. */
+function firstShotHitsAll(state: CombatState, character: Readonly<Character>, weaponItemId: string): boolean {
+  if (isSpent(state, 'hollow-quiver') || !hasPower(character, 'hollow-quiver')) return false;
+  const weapon = getItem(weaponItemId);
+  return weapon.kind === 'weapon' && isRangedWeapon(weapon);
+}
+
+function shootEveryone(ctx: AttackContext, targetId: string, weaponItemId: string): CombatActionResult {
+  const { roller } = ctx;
+  const drawn = tell(spend(worked(ctx.state, 'hollow-quiver'), 'hollow-quiver'), t('combat.log.shotForAll', { item: nameOf('hollow-quiver') }));
+  let { state, character } = resolveSwing({ ...ctx, state: drawn }, targetId, weaponItemId, { sure: true });
+  const shots = [state.lastAttack!];
+  for (const { id } of livingFoes(ctx.state)) {
+    if (id === targetId || state.status !== 'active' || !isLiveFoe(state, id)) continue;
+    ({ state, character } = resolveSwing({ roller, character, state }, id, weaponItemId, { sure: true, extra: true }));
+    shots.push(state.lastAttack!);
+  }
+  return combatResult({ ...state, attackEvents: shots }, character);
+}
+
+interface Swing {
+  /** The automatic follow-up of whoever fights with two weapons. */
+  offHand?: { openerWindow: boolean };
+  /** It hits whatever the die says. */
+  sure?: boolean;
+  /** It rides on something already paid for, so it spends no action and no queued swing. */
+  extra?: boolean;
 }
 
 /**
@@ -344,10 +406,10 @@ function resolveSwing(
   ctx: AttackContext,
   targetId: string,
   weaponItemId: string,
-  offHand: { openerWindow: boolean } | null,
+  { offHand, sure = false, extra = false }: Swing = {},
 ): CombatActionResult {
   const { roller, character, state } = ctx;
-  const isOffHandSwing = offHand !== null;
+  const isOffHandSwing = offHand !== undefined;
   // Snapshot the log before the swing so every roll/damage line it appends can
   // be stamped as the player's own (markPlayerLog) for the log's emphasis.
   const beforeLog = new Set(state.log);
@@ -512,13 +574,20 @@ function resolveSwing(
     recklessAdvantage ||
     shadowOpener ||
     assassinateOpener ||
-    vowStrike;
+    vowStrike ||
+    isBlinded(state, targetId);
   // Gloom twist: the first attack of the fight rolls at disadvantage (one-shot —
   // gated on isFirstAttack, which flips off once the player has swung).
   const gloomDisadvantage = isFirstAttack && state.gloomActive === true;
   const hasDisadvantage = condMods.attackDisadvantage || gloomDisadvantage;
-  const advantage: 'normal' | 'advantage' | 'disadvantage' =
-    hasAdvantage === hasDisadvantage ? 'normal' : hasAdvantage ? 'advantage' : 'disadvantage';
+  const duel = isDuel(state, nextCharacter);
+  const advantage: 'normal' | 'advantage' | 'disadvantage' = duel
+    ? 'advantage'
+    : hasAdvantage === hasDisadvantage
+      ? 'normal'
+      : hasAdvantage
+        ? 'advantage'
+        : 'disadvantage';
   // One-shot: consume Hide and any pending flat-to-hit bonus on the actual
   // attack roll, hit or miss.
   if (hideAdvantage) nextCharacter = { ...nextCharacter, nextAttackAdvantage: false };
@@ -534,7 +603,10 @@ function resolveSwing(
   let crit =
     !offHandIsTwoHanded &&
     (mortalStrikeOpener || critRange(nextCharacter, affixMods).includes(toHit.rolls[0]));
-  let hit = crit || (toHit.total >= ac && !toHit.natural1);
+  const cannotMiss = surelyHits(state, nextCharacter);
+  const crits = surelyCrits(state, nextCharacter, targetId);
+  let hit = sure || cannotMiss !== undefined || crit || (toHit.total >= ac && !toHit.natural1);
+  crit ||= hit && crits !== undefined;
 
   const logEntries: CombatLogEntry[] = [];
   const newLogId = nextLogId(state);
@@ -581,6 +653,7 @@ function resolveSwing(
       toHit = roller.d20(advantage, attackBonus);
       crit = !offHandIsTwoHanded && critRange(nextCharacter, affixMods).includes(toHit.rolls[0]);
       hit = crit || (toHit.total >= ac && !toHit.natural1);
+      crit ||= hit && crits !== undefined;
       const sourceLabel = source === 'encounter' ? "Tyche's Coin" : "Tyche's Eye";
       logEntries.push({
         id: newLogId + 1,
@@ -626,12 +699,23 @@ function resolveSwing(
     ...logEntries,
   );
 
+  if (duel) nextState = duelBegins(nextState);
+  const said: [Power, string][] = [];
+  if (cannotMiss) said.push([cannotMiss, 'combat.log.cannotMiss']);
+  if (crit && crits) said.push([crits, 'combat.log.surelyCrits']);
+  for (const [power, line] of said) nextState = tell(worked(nextState, power), t(line, { item: nameOf(power) }));
+
+  const flurry = !extra && isFlurryStrike(nextCharacter);
+  const stunning = nextCharacter.stunningStrikeActive === true && monkKitOn;
+  // With the crown a crit is three normal hits, so nothing rolls twice as many dice.
+  const tripled = crit && hasPower(nextCharacter, 'crown-of-bad-ideas');
+  const critDice = crit && !tripled ? 2 : 1;
+
   let sneakAttackFiredFlag = false;
   let colossusFiredFlag = false;
   let bladeOfVowUsed = false;
   if (hit) {
-    const offHandEmpty = !nextCharacter.equipped.offHand;
-    const damageExpr = parseDiceExpression(weaponDamageDice(w, offHandEmpty));
+    const damageExpr = parseDiceExpression(weaponDamageDice(w, offHandIsFree(nextCharacter)));
     // On crit, double the dice (not the modifier).
     // Barbarian Brutal Critical (L9): a critical strike rolls one extra weapon
     // die on top of the doubled dice — the savage spike on top of the crit.
@@ -639,7 +723,7 @@ function resolveSwing(
       crit && characterHasMechanic(nextCharacter, 'brutal-critical') ? 1 : 0;
     const damageRoll = roller.roll(
       {
-        count: damageExpr.count * (crit ? 2 : 1) + brutalCritDie,
+        count: damageExpr.count * critDice + brutalCritDie,
         die: damageExpr.die,
         modifier: 0,
       },
@@ -732,9 +816,10 @@ function resolveSwing(
       }
     }
     // Weapon damage lever: the longbow's inherent +damage, paid for in accuracy.
-    if (w.damageMod) {
-      bonusDamage += w.damageMod;
-      onTypeParts.push({ amount: w.damageMod, label: 'weapon' });
+    const weaponMod = (w.damageMod ?? 0) + (gearOverHands(nextCharacter, w)?.damageMod ?? 0);
+    if (weaponMod) {
+      bonusDamage += weaponMod;
+      onTypeParts.push({ amount: weaponMod, label: 'weapon' });
     }
     // Oil of Sharpness: the anointed edge bites deeper every strike this combat.
     // Full on every swing (a one-fight paid effect, not stacked gear edge — the
@@ -847,7 +932,9 @@ function resolveSwing(
     // spell slot. The dice scale with the slot tier and the oath's smite
     // milestones, and double on a crit like every weapon-hit die. Off-type radiant
     // — its own headline segment, never folded into the weapon type.
-    const smite = paladinSmiteOnHit(nextCharacter, crit, roller);
+    const paidSmite = nextCharacter.smiteArmed === true && recall(nextState).freeSmite === true;
+    const smite = paladinSmiteOnHit(nextCharacter, crit, roller, { critDice, paid: paidSmite });
+    if (paidSmite) nextState = remember(nextState, { freeSmite: false });
     if (smite) {
       nextCharacter = smite.character;
       if (smite.total > 0) {
@@ -858,7 +945,7 @@ function resolveSwing(
     }
     // Improved Divine Smite (L11): every weapon hit burns, slot or no slot.
     if (characterHasMechanic(nextCharacter, 'improved-divine-smite')) {
-      const burn = roller.roll({ count: crit ? 4 : 2, die: 8, modifier: 0 }).total;
+      const burn = roller.roll({ count: 2 * critDice, die: 8, modifier: 0 }).total;
       bonusDamage += burn;
       offTypeDamage += burn;
       offTypeParts.push({ amount: burn, type: 'radiant' });
@@ -943,7 +1030,7 @@ function resolveSwing(
       forceSneak ||
       offHand?.openerWindow === true ||
       (target.kind === 'monster' && sneakAngle(nextCharacter, state, target, w.id) !== null);
-    if (nextCharacter.classId === 'rogue' && !state.sneakAttackUsedThisTurn && sneakTriggers) {
+    if (nextCharacter.classId === 'rogue' && mayStillSneak(state, nextCharacter, targetId) && sneakTriggers) {
       sneakDice =
         sneakAttackDiceForLevel(nextCharacter.level) +
         (nextCharacter.permanentBonuses?.sneakAttackDice ?? 0) +
@@ -951,7 +1038,7 @@ function resolveSwing(
         // Assassinate front-loads extra dice into the opening strike.
         (assassinateOpener ? ASSASSINATE_BONUS_SNEAK_DICE : 0);
       const sneakRoll = roller.roll({
-        count: sneakDice * (crit ? 2 : 1),
+        count: sneakDice * critDice,
         die: 6,
         modifier: 0,
       });
@@ -968,7 +1055,7 @@ function resolveSwing(
     // Ranger Hunter's Mark: extra dice on every hit against the branded quarry.
     let markDamage = 0;
     if (
-      state.huntersMarkTargetId === targetId &&
+      isMarked(state, targetId) &&
       characterHasMechanic(nextCharacter, 'hunters-mark')
     ) {
       const markExpr = parseDiceExpression(HUNTERS_MARK_DICE);
@@ -977,7 +1064,7 @@ function resolveSwing(
         (characterHasMechanic(nextCharacter, 'improved-mark') ? 1 : 0) +
         (characterHasMechanic(nextCharacter, 'foe-slayer') ? 2 : 0);
       const markRoll = roller.roll({
-        count: (markExpr.count + markBonusDice) * (crit ? 2 : 1),
+        count: (markExpr.count + markBonusDice) * critDice,
         die: markExpr.die,
         modifier: 0,
       });
@@ -1023,7 +1110,7 @@ function resolveSwing(
     ) {
       // Hunter Deeper Wound (L10): the Colossus Slayer bonus rolls two dice.
       const colossusDice = characterHasMechanic(nextCharacter, 'deeper-wound') ? 2 : 1;
-      const colossusRoll = roller.roll({ count: (crit ? 2 : 1) * colossusDice, die: 8, modifier: 0 });
+      const colossusRoll = roller.roll({ count: critDice * colossusDice, die: 8, modifier: 0 });
       colossusDamage = colossusRoll.total;
       bonusDamage += colossusDamage;
       colossusFiredFlag = true;
@@ -1037,7 +1124,7 @@ function resolveSwing(
       target.kind === 'monster' &&
       target.instance.hp.current >= target.instance.hp.max
     ) {
-      const assassinRoll = roller.roll({ count: 2 * (crit ? 2 : 1), die: 6, modifier: 0 });
+      const assassinRoll = roller.roll({ count: 2 * critDice, die: 6, modifier: 0 });
       assassinDamage = assassinRoll.total;
       bonusDamage += assassinDamage;
       onTypeParts.push({ amount: assassinDamage, label: 'assassinate' });
@@ -1055,7 +1142,7 @@ function resolveSwing(
       // Giant Killer Giantsbane (L10): the bane against the room's great threat
       // drives two dice home instead of one.
       const gkDice = characterHasMechanic(nextCharacter, 'giantsbane') ? 2 : 1;
-      const gkRoll = roller.roll({ count: (crit ? 2 : 1) * gkDice, die: 10, modifier: 0 });
+      const gkRoll = roller.roll({ count: critDice * gkDice, die: 10, modifier: 0 });
       giantKillerDamage = gkRoll.total;
       bonusDamage += giantKillerDamage;
       onTypeParts.push({ amount: giantKillerDamage, label: 'giant-killer' });
@@ -1068,7 +1155,7 @@ function resolveSwing(
       characterHasMechanic(nextCharacter, 'battle-master') && isFirstAttack;
     if (battleMasterManeuver) {
       const maneuverRoll = roller.roll({
-        count: damageExpr.count * (crit ? 2 : 1),
+        count: damageExpr.count * critDice,
         die: damageExpr.die,
         modifier: 0,
       });
@@ -1105,11 +1192,19 @@ function resolveSwing(
     const targetBeforeHit = nextState.combatants.find((c) => c.id === targetId);
     const hpBeforeHit =
       targetBeforeHit?.kind === 'monster' ? targetBeforeHit.instance.hp.current : 0;
+    const onceOnCrits =
+      (brutalCritDie > 0 ? damageRoll.rolls.at(-1)! : 0) + (crit ? (nextCharacter.permanentCritDamageBonus ?? 0) : 0);
+    const other = otherMarked(nextState, targetId);
     const damaged = applyDamage(
       nextState,
       targetId,
       [{ amount: weaponTypeDamage, type: w.damageType }, ...offTypeParts],
       nextCharacter,
+      {
+        hit: 'weapon',
+        embers: embersBehind(nextState, { flurry, stunning }),
+        ...(tripled ? { tripled: { once: Math.min(1, onceOnCrits / (weaponTypeDamage + offTypeDamage)) } } : {}),
+      },
     );
     nextState = damaged.state;
     nextCharacter = damaged.character;
@@ -1425,49 +1520,23 @@ function resolveSwing(
     // turn). Boss/elite foes roll the save with advantage (resolute will) rather
     // than being immune. The Ki was already spent to arm the stance; it clears
     // once a blow connects (a clean miss leaves it armed for the next swing).
-    if (nextCharacter.stunningStrikeActive === true && monkKitOn && target.kind === 'monster') {
-      const stillStanding = nextState.combatants.some(
-        (c) => c.kind === 'monster' && c.id === targetId && c.instance.hp.current > 0,
-      );
-      if (stillStanding) {
-        const dc = monkKiSaveDC(nextCharacter);
-        const def = getMonster(target.instance.defId);
-        const conMod = abilityModifier(def.abilityScores.con ?? 10);
-        const resoluteWill = (target.instance.legendaryResistances ?? 0) > 0;
-        const save = roller.d20(resoluteWill ? 'advantage' : 'normal', conMod);
-        const success = save.total >= dc;
-        nextState = appendLog(nextState, {
-          id: nextLogId(nextState),
-          kind: 'roll',
-          text: t('combat.log.stunSaveRoll', {
-            target: displayName(target, nextCharacter),
-            resolute: resoluteWill ? t('combat.f.resoluteAdv') : '',
-            mod: signed(conMod),
-            total: save.total,
-            dc,
-            result: success ? t('combat.f.success') : t('combat.f.fail'),
-          }),
-        });
-        if (!success) {
-          nextState = {
-            ...nextState,
-            combatants: nextState.combatants.map((c) => {
-              if (c.kind !== 'monster' || c.id !== targetId) return c;
-              return { ...c, instance: { ...c.instance, staggeredTurns: 1 } };
-            }),
-          };
-          nextState = appendLog(nextState, {
-            id: nextLogId(nextState),
-            kind: 'system',
-            text: t('combat.log.stunned', { target: displayName(target, nextCharacter) }),
-          });
-          // The stun is the story of this blow — the palm-flash + dizzy-star
-          // spin replaces the plain jab VFX (one event slot; later attach wins).
-          nextState = attachCombatVfx(nextState, 'stun-burst', 'player', targetId);
-        }
+    if (stunning) {
+      if (isLiveFoe(nextState, targetId)) {
+        nextState = stunUnlessSaved(nextState, nextCharacter, targetId, roller).state;
         nextCharacter = { ...nextCharacter, stunningStrikeActive: false };
       }
     }
+    ({ state: nextState, character: nextCharacter } = afterSwing(nextState, nextCharacter, {
+      targetId,
+      weapon: w,
+      damage: damaged.landed,
+      crit,
+      flurry,
+      stunning,
+      sneaked: sneakAttackFiredFlag,
+      otherMarked: other,
+      roller,
+    }));
   } else if (nextCharacter.martialDisruptActive === true) {
     // Missed DISRUPT: the staggering strike must connect. A clean whiff burns
     // both the stagger and the martial point spent to arm it — the stance does
@@ -1481,10 +1550,12 @@ function resolveSwing(
     });
   }
 
+  nextState = swingMade(nextState, nextCharacter, targetId, hit);
+
   // Mark action used for the player. The off-hand follow spends nothing — it
   // rides the Attack action the main hand already paid for (and must not tick
   // the per-action swing counter or burn a queued bonus swing).
-  if (!isOffHandSwing) {
+  if (!extra) {
     const markResult = markPlayerActionUsed(nextState, nextCharacter);
     nextState = markResult.state;
     nextCharacter = markResult.character;
@@ -1535,6 +1606,7 @@ function markPlayerActionUsed(
       },
     };
   }
+  if (character.actionEconomy.actionUsed) return { state: spendSwingFromPowers(state), character };
   const attacksMade = (state.playerAttacksThisTurn ?? 0) + 1;
   const maxAttacks = maxAttacksPerAction(character);
   if (attacksMade < maxAttacks) {

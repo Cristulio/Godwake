@@ -1,6 +1,15 @@
+import { hasPower, wearsPowers } from '../items/worn';
+import { clawsFollow } from './powers/claws';
 import { callFavour, favourWorthCalling } from './favour';
+import { marksLeft } from './huntersMark';
+import { canRingBell, intentsHidden, preparing, ringBell } from './powers/choices';
+import { isMarked } from './powers/damage';
+import { isSpent, recall } from './powers/memory';
+import { mayCastTwice } from './powers/spells';
+import { swingsFromPowers } from './powers/swing';
+import { isDagger } from './sneakAttack';
+import { attackTarget, avgOfExpr, liveMonstersOf, lowestHpTarget, monsterThreat } from './targets';
 import type { DiceRoller } from '../dice';
-import { parseDiceExpression } from '../dice';
 import type { BardSongId, Character, SpellSlotLevel } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
 import { abilityModifier } from '../../types/abilities';
@@ -16,16 +25,16 @@ import { isRageUnlimited } from '../character/actions';
 import { rageBrokenByArmor } from '../character/equip';
 import { baneQuirkCount } from '../character/quirks';
 import { isNonStackingBlessing, blessingSignature } from '../character/blessings';
-import { getMonster } from '../../content/monsters';
 import { getItem } from '../../content/items';
 import { getBlessing } from '../../content/blessings';
 import type { Blessing, BlessingModifiers } from '../../schemas/blessing';
 import { playerAttack, attackWeaponId } from './attack';
+import { maxAttacksPerAction } from './attack/playerAttack';
 import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
-import { useConsumable } from './useItem';
-import { canGuard, guard } from './guard';
+import { firstPotionIsDouble, useConsumable } from './useItem';
+import { canGuard, guard, guardIsFree } from './guard';
 import { useSecondWind } from './secondWind';
 import { useActionSurge } from './actionSurge';
 import {
@@ -56,7 +65,7 @@ import {
   monkKitActive,
 } from './monk';
 import {
-  bardActiveSongs,
+  bardChosenSongs,
   bardInspirationDieSize,
   bardInspirationLeft,
   bardKnownSongs,
@@ -65,7 +74,8 @@ import {
   bardViciousMockeryDice,
   startBardSong,
 } from './bard';
-import { useLayOnHands, useDivineSmite, isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from './paladin';
+import { useLayOnHands } from './layOnHands';
+import { useDivineSmite, isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from './paladin';
 
 /**
  * A single structured combat decision. Callers map it onto the real engine
@@ -96,6 +106,7 @@ export type PlannedAction =
   | { kind: 'lay-on-hands' }
   | { kind: 'divine-smite' }
   | { kind: 'favour'; who: string }
+  | { kind: 'ring-bell' }
   | { kind: 'end-turn' };
 
 // ---- Tunables --------------------------------------------------------------
@@ -197,91 +208,19 @@ export const PROFILES: Record<Archetype, ArchetypeProfile> = {
 
 // ---- Battlefield reads -----------------------------------------------------
 
-export function liveMonstersOf(state: CombatState): MonsterCombatant[] {
-  return state.combatants.filter(
-    (c): c is MonsterCombatant => c.kind === 'monster' && c.instance.hp.current > 0,
-  );
-}
-
-function avgOfExpr(expr: string): number {
-  const { count, die, modifier } = parseDiceExpression(expr);
-  return count * ((die + 1) / 2) + modifier;
-}
-
-/** Best (highest-average-damage) single attack this monster can land, per swing. */
-function monsterThreat(m: MonsterCombatant): number {
-  const def = getMonster(m.instance.defId);
-  const bonus = m.instance.bonusDamage ?? 0;
-  let best = 0;
-  for (const a of def.actions) {
-    if (a.kind !== 'attack') continue;
-    const avg = avgOfExpr(a.damage) + bonus;
-    if (avg > best) best = avg;
-  }
-  return best;
-}
-
 function isMonsterParalyzed(m: MonsterCombatant): boolean {
   return m.instance.conditions.some((c) => c.name === 'paralyzed');
 }
 
 /** True when the Ranger's Hunter's Mark is set and still riding a living enemy. */
 function markIsOnLiveTarget(state: CombatState, live: MonsterCombatant[]): boolean {
-  const id = state.huntersMarkTargetId;
-  if (!id) return false;
-  return live.some((m) => m.id === id);
-}
-
-/**
- * The standing SOURCE that keeps a room full: a live summoner or sustainer
- * refills/re-wards chaff faster than chaff dies, so swinging at its spawn is a
- * treadmill (the owner's Mask-Chamberlain report: auto-battle killed
- * Mirror-Doubles forever while the chamberlain restocked the hall). Cut the
- * source first. Lowest-HP among sources, so a nearly-felled source still dies
- * before a fresh one. Ward gates still outrank this (wardingAddTarget) — a
- * gated boss's anchor add must fall first.
- */
-function supportSourceTarget(live: MonsterCombatant[]): MonsterCombatant | undefined {
-  const sources = live.filter((m) =>
-    getMonster(m.instance.defId).actions.some((a) => a.kind === 'summon' || a.kind === 'sustain'),
-  );
-  if (sources.length === 0) return undefined;
-  return lowestHpTarget(sources);
-}
-
-/** Focus-fire target: lowest current HP (fastest removal), ties to higher threat. */
-function lowestHpTarget(live: MonsterCombatant[]): MonsterCombatant | undefined {
-  if (live.length === 0) return undefined;
-  return [...live].sort((a, b) => {
-    const hp = a.instance.hp.current - b.instance.hp.current;
-    if (hp !== 0) return hp;
-    return monsterThreat(b) - monsterThreat(a);
-  })[0];
+  return live.some((m) => isMarked(state, m.id));
 }
 
 /** The single most dangerous living enemy. */
 function highestThreatTarget(live: MonsterCombatant[]): MonsterCombatant | undefined {
   if (live.length === 0) return undefined;
   return [...live].sort((a, b) => monsterThreat(b) - monsterThreat(a))[0];
-}
-
-/**
- * The add currently WARDING a gated boss: a living boss whose `gate.whileAddAlive`
- * names a living add (Matron's handmaiden, the Unmade's anchor-mote, the Hollow
- * Pretender's mirror-double, Hargan-Vor's heart). While that add lives the boss
- * shrugs off most/all damage, so the bot must drop the ward FIRST — returns the
- * lowest-HP warding add to focus. Without this the bot reads a gated boss as a
- * near-invulnerable wall and pours wasted damage into it.
- */
-function wardingAddTarget(live: MonsterCombatant[]): MonsterCombatant | undefined {
-  for (const boss of live) {
-    const gate = getMonster(boss.instance.defId).gate;
-    if (!gate) continue;
-    const adds = live.filter((m) => m.instance.defId === gate.whileAddAlive);
-    if (adds.length === 0) continue;
-    return adds.sort((a, b) => a.instance.hp.current - b.instance.hp.current)[0];
-  }
-  return undefined;
 }
 
 /** The toughest living enemy by current HP — the one a fight stalls on. */
@@ -578,6 +517,61 @@ export function chooseCombatAction(
   character: Character,
   archetype: Archetype = 'balanced',
 ): PlannedAction {
+  if (!wearsPowers(character)) return chooseMove(state, character, archetype);
+  const seen = intentsHidden(character) ? withoutIntents(state) : state;
+  return choosePowerMove(seen, character) ?? chooseMove(seen, character, archetype);
+}
+
+/** Auto plays with what the player can see. */
+const withoutIntents = (state: CombatState): CombatState => ({
+  ...state,
+  combatants: state.combatants.map((c) => (c.kind === 'monster' && c.instance.intent ? { ...c, instance: { ...c.instance, intent: undefined } } : c)),
+});
+
+/** Enemies that will attack a raised guard on their turn. */
+const attackers = (live: MonsterCombatant[]): MonsterCombatant[] => live.filter((m) => !m.instance.staggeredTurns && telegraphedDamage(m) > 0);
+
+/** Whether what the hero wears makes this turn worth more as a Guard than as an attack. */
+function guardPays(state: CombatState, character: Character, live: MonsterCombatant[]): boolean {
+  if (!canGuard(state, character) || live.some((m) => m.instance.offBalance)) return false;
+  if (guardIsFree(state, character)) return true;
+  const charged = live.some((m) => m.instance.intent?.imminent);
+  if (charged && (hasPower(character, 'tollgate') || (hasPower(character, 'ironheart-brooch') && !isSpent(state, 'ironheart-brooch')))) return true;
+  // Every other turn at most: a hero who only guards never ends a fight.
+  if (state.round % 2 === 0) return false;
+  if (hasPower(character, 'the-patient-man') && !recall(state).afterGuard && maxAttacksPerAction(character) === 1) {
+    return Math.max(...live.map((m) => m.instance.hp.current)) > 5 + 3 * character.level;
+  }
+  const crowd = attackers(live).length;
+  return (hasPower(character, 'briar-coat') && crowd >= 3) || (hasPower(character, 'low-door') && crowd >= 2);
+}
+
+/** A free swing, a bell and the like: moves that only what is worn makes good. */
+function choosePowerMove(state: CombatState, character: Character): PlannedAction | null {
+  const live = liveMonstersOf(state);
+  if (state.status !== 'active' || live.length === 0) return null;
+  const incoming = live.reduce((sum, m) => sum + telegraphedDamage(m), 0);
+  const landsNow = preparing(state).filter((foe) => foe.intent?.imminent);
+  if (canRingBell(state, character) && landsNow.length > 0 && (landsNow.some((foe) => foe.rank) || incoming >= character.hp.current / 2)) {
+    return { kind: 'ring-bell' };
+  }
+  if (firstPotionIsDouble(state, character)) {
+    const idx = bestHealPotionIdx(character), item = idx >= 0 ? getItem(character.inventory[idx].itemId) : undefined;
+    const heals = item?.kind === 'consumable' ? 2 * ((item.healDice ? avgOfExpr(item.healDice) : 0) + (character.hp.max * (item.healPercent ?? 0)) / 100) : 0;
+    if (heals > 0 && character.hp.max - character.hp.current >= heals * 0.75) return { kind: 'item', inventoryIndex: idx };
+  }
+  if (hasPower(character, 'oathbound-regalia-2') && layOnHandsLeft(character) > 0 && !isPlayerParalyzed(character) && character.hp.current <= character.hp.max / 2) return { kind: 'lay-on-hands' };
+  if (marksLeft(state, character) > 0 && !character.actionEconomy.bonusActionUsed) {
+    return { kind: 'hunters-mark', targetId: lowestHpTarget(live.filter((m) => !isMarked(state, m.id)))!.id };
+  }
+  if (mayCastTwice(state, character) && worthSlots(live, character)) {
+    const again = chooseMove(state, { ...character, actionEconomy: { ...character.actionEconomy, actionUsed: false } }, 'balanced');
+    if (again.kind === 'cast') return again;
+  }
+  return guardPays(state, character, live) ? { kind: 'guard' } : null;
+}
+
+function chooseMove(state: CombatState, character: Character, archetype: Archetype): PlannedAction {
   const profile = PROFILES[archetype];
   if (state.status !== 'active') return { kind: 'end-turn' };
   const live = liveMonstersOf(state);
@@ -602,15 +596,7 @@ export function chooseCombatAction(
   // turns it dark.
   const monkKit = isMonk && monkKitActive(character);
 
-  // Gate-aware focus: a boss warded by a live add shrugs off blows until the add
-  // dies, so prioritize the warding add as the focus target (drop the ward, then
-  // burst the boss). A foe off balance comes next, while the opening lasts. Falls
-  // back to ordinary lowest-HP focus-fire when ungated.
-  const primary =
-    wardingAddTarget(live) ??
-    lowestHpTarget(live.filter((m) => m.instance.offBalance)) ??
-    supportSourceTarget(live) ??
-    lowestHpTarget(live);
+  const primary = attackTarget(state, character);
   const threat = highestThreatTarget(live);
 
   // === Bonus action: survival + rogue setup ===============================
@@ -660,13 +646,14 @@ export function chooseCombatAction(
     // Druid Wild Shape: shed into a beast form for a temp-HP cushion + claws.
     // Commit to it either as a survival button (hurt) or when the offensive
     // book is spent down to cantrips (the claw out-damages plinking, and the
-    // vitality buys turns). Skip if already shaped or out of changes.
+    // vitality buys turns). When every spell brings the claws along, the form
+    // comes first of all. Skip if already shaped or out of changes.
     if (
       isDruid &&
       characterHasMechanic(character, 'wild-shape') &&
       !isWildShaped(character) &&
       (character.resources.wildShapeUsesRemaining ?? 0) > 0 &&
-      (hpPct <= profile.wizardDefensiveHp || !druidHasOffensiveSlot(character))
+      (hpPct <= profile.wizardDefensiveHp || !druidHasOffensiveSlot(character) || clawsFollow(character))
     ) {
       return { kind: 'wild-shape' };
     }
@@ -694,12 +681,12 @@ export function chooseCombatAction(
     // the same turn (the tempo win the cast-cost rework unlocks). Reach for it
     // when the room is crowded (2+ foes) and something meaty still stands, and
     // nothing is rooted yet (don't waste the slot re-rooting a held pack or on
-    // near-dead trash). Out of beast form only — a wild-shaped druid is a pure
-    // clawer (see the main block). Slot-bounded, so it can't become a free
-    // every-turn room-wide lock.
+    // near-dead trash). Out of beast form only, because a wild-shaped druid is a pure
+    // clawer (see the main block), unless the claws come with it. Slot-bounded,
+    // so it can't become a free every-turn room-wide lock.
     if (
       isDruid &&
-      !isWildShaped(character) &&
+      (!isWildShaped(character) || clawsFollow(character)) &&
       knows(character, 'entangling-roots') &&
       slotsAt(character, 2) > 0 &&
       live.length >= 2 &&
@@ -799,7 +786,7 @@ export function chooseCombatAction(
     ) {
       const targetBloodied =
         primary.instance.hp.current <= primary.instance.hp.max / 2;
-      const wieldsDagger = character.equipped.mainHand.itemId === 'dagger';
+      const wieldsDagger = isDagger(character.equipped.mainHand.itemId);
       const sneakAlreadyOnline = !state.playerHasAttacked || targetBloodied || wieldsDagger;
       if (sneakAlreadyOnline) {
         return { kind: 'cunning-action', choice: 'quick-strike' };
@@ -830,6 +817,9 @@ export function chooseCombatAction(
     actionFree ||
     (isRogue && character.bonusAttackAvailable === true) ||
     (isMonk && (character.flurryStrikesRemaining ?? 0) > 0);
+  if (!canAct && swingsFromPowers(state, character) > 0 && primary && attackWeaponId(character)) {
+    return { kind: 'attack', targetId: primary.id };
+  }
   if (canAct) {
     if (canGuard(state, character) && chargeWorthGuarding(character, live)) {
       const martial = chooseMartialAction(character, live, primary, threat, profile, archetype);
@@ -844,11 +834,12 @@ export function chooseCombatAction(
     }
     if (isDruid) {
       // A beast can still cast: the book beats the claws while it has slots. Only
-      // the Moon's claws beat the cantrip.
+      // the Moon's claws beat the cantrip, unless it brings as many of them.
       const druidAction = chooseDruidAction(character, live, primary, threat, profile);
       const clawsFirst =
         isWildShaped(character) &&
         characterHasMechanic(character, 'circle-of-the-moon') &&
+        !(clawsFollow(character) && maxAttacksPerAction(character) === 1) &&
         druidAction?.kind === 'cast' &&
         getSpell(druidAction.spellId).level === 0;
       if (druidAction && !clawsFirst) return druidAction;
@@ -1413,7 +1404,7 @@ function chooseBardSongSwap(
 
   const wantsSteel = live.length >= 3 || hpPct <= profile.wizardDefensiveHp;
   const desired: BardSongId = wantsSteel ? 'song-of-steel' : 'song-of-spite';
-  const active = bardActiveSongs(character);
+  const active = bardChosenSongs(character);
   if (!active.includes(desired)) return { kind: 'bard-song', songId: desired };
 
   // The moment's song already rings. Under the Duet, layer the complement so
@@ -1738,6 +1729,8 @@ export function applyPlannedAction(
     }
     case 'favour':
       return callFavour({ character, state }, action.who);
+    case 'ring-bell':
+      return ringBell({ character, state });
     case 'end-turn':
       return { state, character };
   }

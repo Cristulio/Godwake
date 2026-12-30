@@ -8,7 +8,10 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { hasPower } from '../items/worn';
 import { isPlayerParalyzed } from './holdPerson';
+import { moveMade } from './powers/moves';
+import { canPay, pay, type Price } from './powers/pay';
 import { appendLog } from './log';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
@@ -162,7 +165,7 @@ export function martialPointsLeft(character: Readonly<Character>): number {
  * not a 2-point burst.
  */
 export function martialOffenseCost(character: Readonly<Character>): number {
-  return character.classId === 'ranger' ? 1 : 2;
+  return character.classId === 'ranger' || hasPower(character, 'warlords-panoply-2') ? 1 : 2;
 }
 
 /**
@@ -214,11 +217,12 @@ export interface MartialContext {
   state: CombatState;
 }
 
-function canSpend(character: Readonly<Character>, mechanicKey: string, cost: number): boolean {
+/** Each move goes by the name of the mechanic behind it. */
+function canSpend({ state, character }: MartialContext, price: Price): boolean {
   if (!isMartialClass(character)) return false;
-  if (!characterHasMechanic(character as Character, mechanicKey)) return false;
+  if (!characterHasMechanic(character, price.move)) return false;
   if (character.martialSpentThisTurn === true) return false;
-  return martialPointsLeft(character) >= cost;
+  return canPay(state, character, price);
 }
 
 /**
@@ -245,18 +249,16 @@ export function useMartialOffense(ctx: MartialContext): CombatActionResult {
   if (character.actionEconomy.actionUsed) return combatResult(state, character);
   const costsBonus = martialSpendCostsBonusAction(character);
   if (costsBonus && character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  const cost = martialOffenseCost(character);
-  if (!canSpend(character, 'martial-offense', cost)) {
+  const price: Price = { move: 'martial-offense', purse: 'martial', cost: martialOffenseCost(character) };
+  if (!canSpend(ctx, price)) {
     return combatResult(state, character);
   }
   const flavor = martialFlavor(character)!;
-  let next: Character = { ...character, martialOffenseActive: true, martialSpentThisTurn: true };
+  const paid = pay(state, character, price);
+  let next: Character = { ...paid.character, martialOffenseActive: true, martialSpentThisTurn: true };
   if (costsBonus) {
     next = { ...next, actionEconomy: { ...next.actionEconomy, bonusActionUsed: true } };
   }
-  next = patchResources(next, {
-    martialPointsRemaining: martialPointsLeft(character) - cost,
-  });
   const offenseText =
     next.classId === 'fighter'
       ? t('combat.log.offenseFighter', {
@@ -271,11 +273,11 @@ export function useMartialOffense(ctx: MartialContext): CombatActionResult {
           dmg: martialOffenseDamage(next),
         });
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: offenseText,
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'reckless', 'player'), next);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'reckless', 'player'), next), 'martial-offense');
 }
 
 /**
@@ -290,28 +292,27 @@ export function useMartialDefense(ctx: MartialContext): CombatActionResult {
   if (isPlayerParalyzed(character)) return combatResult(state, character);
   const costsBonus = martialSpendCostsBonusAction(character);
   if (costsBonus && character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  if (!canSpend(character, 'martial-defense', MARTIAL_DEFENSE_COST)) {
+  const price: Price = { move: 'martial-defense', purse: 'martial', cost: MARTIAL_DEFENSE_COST };
+  if (!canSpend(ctx, price)) {
     return combatResult(state, character);
   }
   const flavor = martialFlavor(character)!;
   const reduction = martialDefenseReduction(character);
+  const paid = pay(state, character, price);
   let next: Character = {
-    ...character,
+    ...paid.character,
     incomingDamageReduction: Math.max(character.incomingDamageReduction ?? 0, reduction),
     martialSpentThisTurn: true,
   };
   if (costsBonus) {
     next = { ...next, actionEconomy: { ...next.actionEconomy, bonusActionUsed: true } };
   }
-  next = patchResources(next, {
-    martialPointsRemaining: martialPointsLeft(character) - MARTIAL_DEFENSE_COST,
-  });
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: t('combat.log.defense', { name: next.name, defense: flavor.defense, reduction }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'shield', 'player'), next);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'shield', 'player'), next), 'martial-defense');
 }
 
 /**
@@ -326,19 +327,17 @@ export function useMartialDisrupt(ctx: MartialContext): CombatActionResult {
   const { character, state } = ctx;
   if (character.martialDisruptActive === true) return combatResult(state, character);
   if (character.actionEconomy.actionUsed) return combatResult(state, character);
-  const cost = martialDisruptCost(character);
-  if (!canSpend(character, 'martial-disrupt', cost)) {
+  const price: Price = { move: 'martial-disrupt', purse: 'martial', cost: martialDisruptCost(character) };
+  if (!canSpend(ctx, price)) {
     return combatResult(state, character);
   }
   const flavor = martialFlavor(character)!;
-  let next: Character = { ...character, martialDisruptActive: true, martialSpentThisTurn: true };
-  next = patchResources(next, {
-    martialPointsRemaining: martialPointsLeft(character) - cost,
-  });
+  const paid = pay(state, character, price);
+  const next: Character = { ...paid.character, martialDisruptActive: true, martialSpentThisTurn: true };
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: t('combat.log.disrupt', { name: next.name, disrupt: flavor.disrupt }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'reckless', 'player'), next);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'reckless', 'player'), next), 'martial-disrupt');
 }

@@ -43,10 +43,10 @@ import { endTurn } from '../src/engine/combat/turn';
 import {
   chooseCombatAction,
   applyPlannedAction,
-  liveMonstersOf,
   ARCHETYPES,
   type Archetype,
 } from '../src/engine/combat/actionPolicy';
+import { liveMonstersOf } from '../src/engine/combat/targets';
 import { isRaging, characterHasMechanic } from '../src/engine/character/derived';
 import { clampAscension } from '../src/engine/delve/ascension';
 import { simulateLevelUp, xpForLevel, MAX_LEVEL } from '../src/engine/character/leveling';

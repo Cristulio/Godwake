@@ -135,7 +135,8 @@ export function getLocalized(
   fallbackEnglish: string,
 ): string {
   if (getLocale() === DEFAULT_LOCALE) return fallbackEnglish;
-  const row = registry.es?.[namespace]?.[id];
+  // Items with a power have their name beside the text of that power.
+  const row = registry.es?.[namespace]?.[id] ?? (namespace === 'items' ? registry.es?.powers?.[id] : undefined);
   if (row && typeof row === 'object' && !Array.isArray(row)) {
     const val = (row as { [k: string]: Json })[field];
     if (typeof val === 'string') return val;

@@ -1,4 +1,4 @@
-import type { Character, SpellSlotLevel } from '../../types/character';
+import type { Character } from '../../types/character';
 import type { Combatant, CombatState, MonsterCombatant, MonsterInstance } from '../../types/combat';
 import { getActiveRoller } from '../dice';
 import {
@@ -29,6 +29,18 @@ import {
   bardSpitePulseDamage,
   bardWarSongTempHp,
 } from './bard';
+import { canGuard, guardIsFree } from './guard';
+import { marksLeft } from './huntersMark';
+import { secondBreath } from './namedGear';
+import { canRingBell } from './powers/choices';
+import { healedSelf } from './powers/healing';
+import { isMarked } from './powers/damage';
+import { livingFoes, recall, remember } from './powers/memory';
+import { canPay } from './powers/pay';
+import { mayCastTwice, slotOf } from './powers/spells';
+import { swingsFromPowers } from './powers/swing';
+import { powersEndTurn, powersStartTurn } from './powers/turns';
+import { hasPower } from '../items/worn';
 import { attachCombatVfx } from './vfx';
 import { characterHasMechanic, ragedHealAmount } from '../character/derived';
 import { rageBrokenByArmor } from '../character/equip';
@@ -130,6 +142,10 @@ function advanceTurn(
  */
 export function endTurn(state: CombatState, character: Readonly<Character>): CombatActionResult {
   if (state.status !== 'active') return combatResult(state, character);
+  return secondBreath(character, passTurn(isPlayerTurn(state) ? powersEndTurn(state, character) : state, character));
+}
+
+function passTurn(state: CombatState, character: Readonly<Character>): CombatActionResult {
   let nextCharacter: Character = character;
 
   // Time Stop: while the player holds banked free turns the world is frozen —
@@ -154,9 +170,13 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       bonusAttackAvailable: false,
       flurryStrikesRemaining: 0,
     };
+    // What a turn allows once, it allows again.
+    if (nextCharacter.martialSpentThisTurn) nextCharacter = { ...nextCharacter, martialSpentThisTurn: false };
+    if (nextCharacter.martialOffenseActive) nextCharacter = { ...nextCharacter, martialOffenseActive: false };
+    const given = recall(state).extraTurn;
     const frozen: CombatState = appendLog(
       {
-        ...state,
+        ...(given?.waiting ? remember(state, { extraTurn: { ...given, waiting: false } }) : state),
         playerAttacksThisTurn: 0,
         sneakAttackUsedThisTurn: false,
         colossusSlayerUsedThisTurn: false,
@@ -164,10 +184,12 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
       {
         id: state.log.length + 1,
         kind: 'system',
-        text: t(state.secondBreathSpent ? 'combat.log.goesAgain' : 'combat.log.timeStopTurn', { name: nextCharacter.name, n: remaining }),
+        text: t(given?.waiting ? 'combat.log.goesAgain' : 'combat.log.timeStopTurn', { name: nextCharacter.name, n: remaining }),
       },
     );
-    return combatResult(frozen, nextCharacter);
+    // Widow's Plate can give the turn to a hero who is held, and he has to break free first.
+    const held = resolvePlayerParalyzedTurn(frozen, nextCharacter);
+    return powersStartTurn(held.state, held.character, true);
   }
 
   const { nextIndex, round } = advanceTurn(state, nextCharacter);
@@ -307,7 +329,11 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
   // around. Reckless rides Rage 1:1 — raging means fighting recklessly for the
   // whole fury (advantage both ways), so the stance lifts the moment the fury
   // fades, not every turn.
-  if (order[nextIndex] === 'player' && (nextCharacter.resources.rageRoundsRemaining ?? 0) > 0) {
+  if (
+    order[nextIndex] === 'player' &&
+    (nextCharacter.resources.rageRoundsRemaining ?? 0) > 0 &&
+    !hasPower(nextCharacter, 'bloodrage-wrath-2')
+  ) {
     const remaining = (nextCharacter.resources.rageRoundsRemaining ?? 0) - 1;
     nextCharacter = patchResources(nextCharacter, { rageRoundsRemaining: remaining });
     if (remaining <= 0 && nextCharacter.recklessActive) {
@@ -447,6 +473,7 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
           suffix: remaining > 0 ? t('combat.f.turnsLeft', { n: remaining }) : '',
         }),
       });
+      ({ state: nextState, character: nextCharacter } = healedSelf(nextState, nextCharacter, after - before));
     }
     nextCharacter = patchResources(nextCharacter, { regrowthTurnsRemaining: remaining });
   }
@@ -475,8 +502,13 @@ export function endTurn(state: CombatState, character: Readonly<Character>): Com
           suffix: remaining > 0 ? t('combat.f.turnsLeft', { n: remaining }) : '',
         }),
       });
+      ({ state: nextState, character: nextCharacter } = healedSelf(nextState, nextCharacter, after - before));
     }
     nextCharacter = patchResources(nextCharacter, { vitalityRegenTurnsRemaining: remaining });
+  }
+
+  if (order[nextIndex] === 'player' && nextState.status === 'active') {
+    ({ state: nextState, character: nextCharacter } = powersStartTurn(nextState, nextCharacter, false));
   }
 
   // Bleed DOT: tick each bleeding monster at the start of the player's turn.
@@ -836,7 +868,7 @@ export function hasRemainingTurnPlay(
     !isPlayerParalyzed(character);
   const hasUsableCunningAction =
     character.classId === 'rogue' &&
-    (character.resources.cunningActionUsesRemaining ?? 0) > 0 &&
+    canPay(state, character, { move: 'cunning-action', purse: 'cunning', cost: 1 }) &&
     !character.actionEconomy.bonusActionUsed;
   const hasUsableRage =
     character.classId === 'barbarian' &&
@@ -846,18 +878,11 @@ export function hasRemainingTurnPlay(
     !character.actionEconomy.bonusActionUsed;
   // Worth waiting on only if the mark isn't already riding a live quarry —
   // otherwise re-marking is pointless and the turn should auto-end.
-  const markOnLiveTarget =
-    state.huntersMarkTargetId != null &&
-    state.combatants.some(
-      (c) =>
-        c.kind === 'monster' &&
-        c.id === state.huntersMarkTargetId &&
-        c.instance.hp.current > 0,
-    );
+  const markOnLiveTarget = livingFoes(state).some((foe) => isMarked(state, foe.id));
   const hasUsableHuntersMark =
     character.classId === 'ranger' &&
     !character.actionEconomy.bonusActionUsed &&
-    !markOnLiveTarget;
+    (!markOnLiveTarget || marksLeft(state, character) > 0);
   // Druid Entangling Roots is a bonus-action cast (cast from the Spells menu like
   // any other 2nd-circle working), so a druid sitting on a free bonus action and a
   // 2nd-level slot still has a play worth holding the turn open for — mirror the
@@ -867,7 +892,7 @@ export function hasRemainingTurnPlay(
     character.classId === 'druid' &&
     !character.actionEconomy.bonusActionUsed &&
     (character.resources.knownSpells ?? []).includes('entangling-roots') &&
-    (character.resources.spellSlots?.[2] ?? 0) > 0;
+    canPay(state, character, slotOf(getSpell('entangling-roots')));
 
   const hurt = character.hp.current < character.hp.max;
   const hasUsableLayOnHands =
@@ -875,7 +900,7 @@ export function hasRemainingTurnPlay(
     characterHasMechanic(character, 'lay-on-hands') &&
     hurt &&
     layOnHandsLeft(character) > 0 &&
-    !character.actionEconomy.bonusActionUsed;
+    (!character.actionEconomy.bonusActionUsed || (hasPower(character, 'oathbound-regalia-2') && !isPlayerParalyzed(character)));
   // The bard's Healing Word and the paladin's Cure Wounds: a heal on the bonus
   // action, worth waiting for like Second Wind.
   const hasUsableBonusHeal =
@@ -886,7 +911,7 @@ export function hasRemainingTurnPlay(
       return (
         spell.effectKey === 'regrowth' &&
         spell.castTime === 'bonus' &&
-        (character.resources.spellSlots?.[spell.level as SpellSlotLevel] ?? 0) > 0
+        canPay(state, character, slotOf(spell))
       );
     });
   const hasUsableWildShape =
@@ -904,7 +929,8 @@ export function hasRemainingTurnPlay(
   // classId.)
   const hasPendingFollowupAttack =
     character.bonusAttackAvailable === true ||
-    (character.flurryStrikesRemaining ?? 0) > 0;
+    (character.flurryStrikesRemaining ?? 0) > 0 ||
+    swingsFromPowers(state, character) > 0;
 
   return (
     hasUsableSecondWind ||
@@ -917,6 +943,9 @@ export function hasRemainingTurnPlay(
     hasUsableBonusHeal ||
     hasUsableWildShape ||
     hasPendingFollowupAttack ||
-    monkHasPendingTurnAction(character)
+    monkHasPendingTurnAction(character, state) ||
+    (guardIsFree(state, character) && canGuard(state, character)) ||
+    mayCastTwice(state, character) ||
+    canRingBell(state, character)
   );
 }

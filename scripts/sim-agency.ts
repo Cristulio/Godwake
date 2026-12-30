@@ -9,7 +9,8 @@
  *   CLASSES=fighter TIER=mid FIGHTS=24 npx tsx scripts/sim-agency.ts
  */
 import { createDiceRoller, getActiveRoller, setActiveRoller, setActiveRollerFromState } from '../src/engine/dice';
-import { applyPlannedAction, chooseCombatAction, liveMonstersOf, runAutoTurn, type PlannedAction } from '../src/engine/combat/actionPolicy';
+import { applyPlannedAction, chooseCombatAction, runAutoTurn, type PlannedAction } from '../src/engine/combat/actionPolicy';
+import { liveMonstersOf } from '../src/engine/combat/targets';
 import { monsterAttack } from '../src/engine/combat/attack/monsterAttack';
 import { canCastSpell } from '../src/engine/combat/spells';
 import { endTurn, isPlayerTurn } from '../src/engine/combat/turn';

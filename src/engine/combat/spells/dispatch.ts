@@ -3,6 +3,9 @@ import { getSpell } from '../../../content/spells';
 import { appendLog, markPlayerLog } from '../log';
 import { characterAffixMods } from '../../items/affixMods';
 import { t } from '../../../i18n';
+import { clawsAfter } from '../powers/claws';
+import { moveMade } from '../powers/moves';
+import { castAtAll, readySpell, settleSpell } from '../powers/spells';
 import type { CombatState } from '../../../types/combat';
 import { type CastResult, type CastSpellContext, attachSpellEffects, canCastSpell, findMonster, nextLogId, necromancyLifestealPct } from './helpers';
 import { castFireBolt } from './fireBolt';
@@ -54,12 +57,22 @@ import { castViciousMockery } from './viciousMockery';
  * applies the Soulthirst spell vamp, so no handler carries heal plumbing.
  */
 export function castSpell(ctx: CastSpellContext): CastResult {
+  const spell = castAlone(ctx);
+  return spell.cast ? moveMade(ctx, clawsAfter(ctx, spell), ctx.spellId) : spell;
+}
+
+/** The spell by itself, without the attack that some gear adds to it. */
+export function castAlone(ctx: CastSpellContext): CastResult {
+  const refused: CastResult = { state: ctx.state, character: ctx.character, cast: false };
+  if (!canCastSpell(ctx.character, ctx.spellId, ctx.state).ok) return refused;
   const beforeLog = new Set(ctx.state.log);
   const hpBefore = monsterHpById(ctx.state);
-  let result = runCast(ctx);
+  const ready = readySpell(ctx);
+  let result = ready?.state.spellInFlight?.shared ? castAtAll(ready, runCast) : runCast(ready ?? ctx);
   // A handler may give up after spending the slot; a spell that did not happen
   // must hand back exactly what came in.
-  if (!result.cast) return { state: ctx.state, character: ctx.character, cast: false };
+  if (!result.cast) return refused;
+  if (ready) result = settleSpell(ctx, ready, result);
   const dealt = damageDealt(result.state, hpBefore);
   if (dealt > 0 && characterAffixMods(result.character).regenPerTurn > 0) {
     result = { ...result, state: kindleMending(result.state, result.character) };

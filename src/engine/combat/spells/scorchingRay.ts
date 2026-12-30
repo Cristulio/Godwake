@@ -19,6 +19,9 @@ import {
   spellDamage,
   spellElement,
 } from './helpers';
+import { hasPower } from '../../items/worn';
+import { duelBegins, isBlinded, isDuel } from '../powers/damage';
+import { critMade } from '../powers/swing';
 import { t } from '../../../i18n';
 
 /**
@@ -47,6 +50,8 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
   // widens the spell-attack crit window too — a ray is an attack roll, so the
   // same band the engine reads for weapons makes that loot matter to a caster.
   const critRolls = critRange(nextCharacter);
+  const crown = hasPower(nextCharacter, 'crown-of-bad-ideas');
+  const advantage = isBlinded(state, targetId) || isDuel(state, nextCharacter) ? 'advantage' : 'normal';
 
   // Each ray is its own attack roll. Damage from hitting rays is summed and
   // applied once so a target that drops mid-volley doesn't desync the log.
@@ -59,15 +64,17 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
     },
   ];
   let hits = 0;
+  let crits = 0;
   let rayDamage = 0;
   for (let i = 0; i < rayCount; i++) {
-    const toHit = roller.d20('normal', attackBonus);
+    const toHit = roller.d20(advantage, attackBonus);
     const crit = critRolls.includes(toHit.rolls[0]);
     const hit = crit || (toHit.total >= ac && !toHit.natural1);
+    if (crit) crits += 1;
     if (hit) {
       hits += 1;
-      const dmg = roller.roll({ count: crit ? 4 : 2, die: 6, modifier: 0 });
-      rayDamage += dmg.total;
+      const dmg = roller.roll({ count: crit && !crown ? 4 : 2, die: 6, modifier: 0 });
+      rayDamage += crit && crown ? 3 * dmg.total : dmg.total;
     }
     logs.push({
       id: baseId + 1 + i,
@@ -99,6 +106,8 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
     ...logs,
   );
 
+  if (isDuel(state, nextCharacter)) nextState = duelBegins(nextState);
+  if (crits > 0) nextState = critMade(nextState, nextCharacter);
   if (totalDamage > 0) {
     const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, totalDamage), nextCharacter);
     nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);

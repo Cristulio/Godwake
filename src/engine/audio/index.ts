@@ -121,19 +121,20 @@ export function pickCombatMusic(signal: string, opts: { chapter: number; boss?: 
  * `swing_whoosh` if no category applies.
  */
 export function swingSfxForWeapon(weapon: Weapon): SfxId {
+  const kind = weapon.countsAs ?? weapon.id;
   if (weapon.properties.includes('ammunition')) return 'swing_whoosh_bow';
   if (weapon.damageType === 'bludgeoning') return 'swing_whoosh_blunt';
   // Shapeshift claws — rending tear, never steel. Must stay ahead of the
   // light+finesse case or the light beast tiers flick like metal daggers.
-  if (weapon.id === 'dragon-claws') return 'swing_claw_tear_heavy';
+  if (kind === 'dragon-claws') return 'swing_claw_tear_heavy';
   if (
-    weapon.id.startsWith('beast-claws') ||
-    weapon.id.startsWith('dire-claws')
+    kind.startsWith('beast-claws') ||
+    kind.startsWith('dire-claws')
   ) {
     return 'swing_claw_tear';
   }
   if (
-    weapon.id === 'dagger' ||
+    kind === 'dagger' ||
     (weapon.properties.includes('light') &&
       weapon.properties.includes('finesse'))
   ) {

@@ -7,6 +7,10 @@
  * (as long as you like). Everything is a function of the seed.
  */
 import { listBonds } from '../../content/bonds';
+import { POWER_GEAR, type Place } from '../../content/items/powers';
+import { RELIC_KINDS } from '../../content/relicPowers';
+import { canChoosePrey, choosePrey } from '../../engine/combat/powers/choices';
+import { hasPower, wearsPowers } from '../../engine/items/worn';
 import type { BardSongId, Character } from '../../types/character';
 import type { ActiveCondition } from '../../types/conditions';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
@@ -142,12 +146,21 @@ function numbersIn(value: unknown, path: string, visit: (n: number, path: string
 }
 
 /** The parts of a damage line have to add up to the damage it shows (read from the English log). */
-function badSum(text: string): boolean {
+function badSum(text: string, ofEnemy: boolean): boolean {
   const line = /^Damage: (\d+) [^(]*\(([^)]+)\)(.*)$/.exec(text.replace(/ \(\d+d\d+\)/g, ''));
   if (!line) return false;
   let sum = [...` + ${line[2]}`.matchAll(/([+-]) (\d+)/g)].reduce((n, [, sign, x]) => n + (sign === '+' ? +x : -x), 0);
-  for (const [, , soaked] of line[3].matchAll(/\((halved|(\d+) soaked)/g)) sum = soaked ? sum - +soaked : Math.floor(sum / 2);
-  return sum !== +line[1] && !(sum < 1 && +line[1] <= 1);
+  const halvings = [...line[3].matchAll(/\((halved|(\d+) soaked)/g)], powers = ofEnemy ? [...line[3].matchAll(/: (\d+) becomes (\d+)\./g)].map(([, from, to]) => [+from, +to]) : [];
+  // An enemy's line opens with what is left at the end. What makes the blow bigger works before the resistances, and what makes it smaller after them.
+  const change = () => {
+    while (powers[0]?.[0] === sum) sum = powers.shift()![1];
+  };
+  change();
+  for (const [, , soaked] of halvings) {
+    sum = soaked ? sum - +soaked : Math.floor(sum / 2);
+    change();
+  }
+  return powers.length > 0 || (sum !== +line[1] && !(sum < 1 && +line[1] <= 1));
 }
 
 /** Rules that hold at every moment of a fight. */
@@ -239,6 +252,7 @@ function randomAction(rng: DiceRoller, state: CombatState, hero: Character): Pla
     { kind: 'divine-smite' },
     ...(state.favours ?? []).map((who): PlannedAction => ({ kind: 'favour', who })),
   ];
+  if (wearsPowers(hero)) buttons.push({ kind: 'ring-bell' });
   const potion = hero.inventory.findIndex((ref) => listItems().find((i) => i.id === ref.itemId)?.kind === 'consumable');
   if (potion >= 0) buttons.push({ kind: 'item', inventoryIndex: potion });
   return pick(rng, buttons);
@@ -250,6 +264,24 @@ export interface FightOptions {
   reload?: boolean;
   classId?: ClassId;
   level?: number;
+  /** Five things with powers, or a whole set with a weapon, and a relic of each kind. */
+  powers?: boolean;
+}
+
+/** Puts on, by the rules of the game, one thing with a power in each place, and a relic of each kind. */
+function wearPowers(rng: DiceRoller, hero: Character): Character {
+  const forHero = (place: Place) => [...POWER_GEAR.values()].filter((gear) => gear.place === place && gear.heroes.includes(hero.classId));
+  const set = chance(rng, 50) ? pick(rng, forHero('head').filter((gear) => gear.set)).set : undefined;
+  let worn = hero;
+  for (const place of ['weapon', 'off', 'head', 'body', 'boots'] as const) {
+    const choices = forHero(place).filter((gear) => (set && place !== 'weapon' && place !== 'off' ? gear.set === set : gear.power));
+    const { id } = pick(rng, choices).item;
+    if (!canEquip(worn, id)) continue;
+    const next = equipItem({ ...worn, inventory: [...worn.inventory, { itemId: id }] }, worn.inventory.length);
+    // A shield takes a two-handed weapon out of the hero's hands, and then he has nothing to fight with.
+    if (next.equipped.mainHand) worn = next;
+  }
+  return { ...worn, powerRelics: Object.values(RELIC_KINDS).map((relics) => pick<string>(rng, relics)) };
 }
 
 export function playRandomFight(seed: number, options: FightOptions): FightResult {
@@ -269,11 +301,13 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
   useMetaStore.setState({ monsterDefeats: {} });
 
   let hero = randomHero(setup, classId, level);
+  if (options.powers) hero = wearPowers(createDiceRoller(`powers-${seed}`), hero);
   const cr = level / 1.5;
   const pool = listMonsters().filter((m) => m.maxHp <= 12 + level * 14);
   const isBoss = chance(setup, 25);
   const defs = Array.from({ length: 1 + upTo(setup, isBoss ? 1 : 3) }, () => pick(setup, pool));
-  const label = `${classId} L${level} ${hero.subclassId ?? '-'} vs ${defs.map((d) => d.id).join(' + ')}`;
+  const worn = options.powers ? ` in ${Object.values(hero.equipped).flatMap((ref) => (ref && POWER_GEAR.has(ref.itemId) ? [ref.itemId] : [])).concat(hero.powerRelics ?? []).join(', ')}` : '';
+  const label = `${classId} L${level} ${hero.subclassId ?? '-'}${worn} vs ${defs.map((d) => d.id).join(' + ')}`;
   let state: CombatState;
 
   const settle = (next: { state: CombatState; character: Character }) => {
@@ -304,9 +338,13 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
   state = opened.state;
   settle(opened);
 
+  const turnsIn = new Map<number, number>();
+  let timeStopped = false;
   try {
     while (state.status === 'active' && state.round <= MAX_ROUNDS) {
       if (isPlayerTurn(state)) {
+        turnsIn.set(state.round, (turnsIn.get(state.round) ?? 0) + 1);
+        if (turnsIn.get(state.round)! > 2 && !timeStopped) report('more than one extra turn in a round');
         playHeroTurn();
       } else {
         playMonsterTurn();
@@ -332,7 +370,7 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
       // A guard that logs its own line comes between the swing and what is left of the blow.
       // The log is trimmed, so its first line may have lost that explanation.
       const guarded = i === 0 || (entry.source === 'enemy' && state.log[i - 1].kind === 'system');
-      if (!guarded && badSum(entry.text)) report(`does not add up: ${entry.text}`);
+      if (!guarded && badSum(entry.text, entry.source === 'enemy')) report(`does not add up: ${entry.text}`);
     });
   } catch (error) {
     report(error instanceof Error ? (error.stack ?? error.message).split('\n').slice(0, 4).join(' | ') : String(error));
@@ -349,6 +387,10 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
   };
 
   function playHeroTurn(): void {
+    if (options.player === 'random' && canChoosePrey(state, hero) && chance(choices, 50)) {
+      const foes = state.combatants.filter((c) => c.kind === 'monster');
+      settle({ state: choosePrey(state, hero, pick(choices, foes).id), character: hero });
+    }
     const held = isPlayerParalyzed(hero);
     let taken = 0;
     while (state.status === 'active') {
@@ -358,6 +400,7 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
       }
       const action = options.player === 'auto' ? chooseCombatAction(state, hero) : randomAction(choices, state, hero);
       step = `round ${state.round}, hero ${JSON.stringify(action)}`;
+      timeStopped ||= (action.kind === 'cast' || action.kind === 'cast-any') && action.spellId === 'time-stop';
       if (action.kind === 'end-turn') {
         if (!hero.actionEconomy.actionUsed && attackWeaponId(hero)) report('auto ends the turn with its action unspent');
         return;
@@ -408,6 +451,8 @@ export function playRandomFight(seed: number, options: FightOptions): FightResul
       if (name === 'weakened') continue;
       // A foe that loses its turn only works off what holds it.
       if (staggered || (hold && name !== hold)) continue;
+      // Plague Mask: it has just caught it again.
+      if (hasPower(hero, 'plague-mask')) continue;
       if ((now.get(name) ?? 0) >= (before.get(name) ?? 0)) report(`${name} on ${after.instance.defId} did not count down`);
     }
   }

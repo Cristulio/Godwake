@@ -25,7 +25,8 @@ import { appendLog } from './log';
 import { resolvePlayerParalyzedTurn, applyCursedGroundChip, applyBardSongPulse } from './turn';
 import { refreshMonsterIntents } from './attack/monsterIntent';
 import { clearEncounterConsumables } from './attack/damage';
-import { playerAttack } from './attack/playerAttack';
+import { attackFoe } from './attack/playerAttack';
+import { powersEnter } from './powers/turns';
 import { wieldsRangedWeapon, wearsHeavierThanLight } from '../character/equip';
 import { getActiveRoller } from '../dice';
 import { getLocalized, t } from '../../i18n';
@@ -40,7 +41,7 @@ import { bossIntelBuffFor } from '../../content/bossIntel';
 import { wildShapeUsesMax } from './wildShape';
 import { monkKiMax } from './monk';
 import { martialPoolMax } from './martialResource';
-import { bardActiveSongs, bardInspirationMax, bardKnownSongs } from './bard';
+import { bardActiveSongs, bardChosenSongs, bardInspirationMax, bardKnownSongs } from './bard';
 import {
   layOnHandsMax,
   paladinAuraTempHp,
@@ -163,6 +164,8 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     incomingDamageReduction: 0,
     guarding: false,
   };
+  if (nextCharacter.fadingSongs) nextCharacter = { ...nextCharacter, fadingSongs: undefined };
+  if (nextCharacter.resources.extraTurnsRemaining) nextCharacter = patchResources(nextCharacter, { extraTurnsRemaining: 0 });
   nextCharacter = patchResources(nextCharacter, {
     vitalityRegenTurnsRemaining: 0,
     vitalityRegenHealPerTurn: 0,
@@ -385,7 +388,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // opening song is free (only mid-fight switches spend a die): the bard is
   // never not performing.
   if (nextCharacter.classId === 'bard') {
-    const carried = bardActiveSongs(nextCharacter);
+    const carried = bardChosenSongs(nextCharacter);
     nextCharacter = {
       ...nextCharacter,
       activeSongIds: carried.length > 0 ? carried : bardKnownSongs(nextCharacter).slice(0, 1),
@@ -576,6 +579,8 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
       : {}),
   };
 
+  ({ state, character: nextCharacter } = powersEnter(state, nextCharacter, input.character.hp.current));
+
   // The entry player-turn resolutions below assume the hero acts first. Under
   // Quickening the dwellers take the order, so the player's first turn arrives
   // through endTurn instead — skip the up-front paralyzed-save, opening volley
@@ -636,7 +641,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
 /**
  * Resolve the ranged opening volley: one free attack with the equipped bow
  * against the first living monster, before the player's real turn. Routed
- * through the full {@link playerAttack} pipeline so every bow affix and
+ * through the full {@link attackFoe} pipeline so every bow affix and
  * fighting style applies (making ranged gear desirable), but it must NOT spend
  * the first-turn action — the entry action economy is restored afterward, and
  * the per-turn strike counters are cleared so the real turn opens clean.
@@ -665,7 +670,7 @@ function resolveRangedOpeningVolley(
     kind: 'system',
     text: t('combat.log.openingVolley', { name: character.name }),
   });
-  const result = playerAttack(
+  const result = attackFoe(
     { roller: roller ?? getActiveRoller(), character, state: opened },
     target.id,
     mainHand.itemId,

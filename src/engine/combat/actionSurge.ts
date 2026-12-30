@@ -6,7 +6,11 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { hasPower } from '../items/worn';
 import { isPlayerParalyzed } from './holdPerson';
+import { martialPoolMax } from './martialResource';
+import { moveMade } from './powers/moves';
+import { worked } from './powers/memory';
 import { appendLog } from './log';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
@@ -36,6 +40,8 @@ export function useActionSurge(ctx: ActionSurgeContext): CombatActionResult {
     actionSurgeRemaining: (nextCharacter.resources.actionSurgeRemaining ?? 0) - 1,
   });
   nextCharacter = patchActionEconomy(nextCharacter, { actionUsed: false });
+  const refills = hasPower(nextCharacter, 'warlords-panoply-3');
+  if (refills) nextCharacter = patchResources(nextCharacter, { martialPointsRemaining: martialPoolMax(nextCharacter) });
 
   const log: CombatLogEntry = {
     id: state.log.length + 1,
@@ -43,11 +49,11 @@ export function useActionSurge(ctx: ActionSurgeContext): CombatActionResult {
     text: t('combat.log.actionSurge', { name: nextCharacter.name }),
   };
 
-  return combatResult(
+  const surged = combatResult(
     attachCombatVfx(
       appendLog(
         {
-          ...state,
+          ...(refills ? worked(state, 'warlords-panoply-3') : state),
           playerAttacksThisTurn: 0,
           sneakAttackUsedThisTurn: false,
         },
@@ -58,4 +64,5 @@ export function useActionSurge(ctx: ActionSurgeContext): CombatActionResult {
     ),
     nextCharacter,
   );
+  return moveMade(ctx, surged, 'action-surge');
 }

@@ -3,6 +3,7 @@ import type { ActionEconomy, HitPoints } from './character';
 import type { MonsterAction } from '../schemas/monster';
 import type { Size } from '../schemas/ids';
 import type { DamageType } from './damage';
+import type { PowerMemory, SpellInFlight } from './powers';
 
 // === enemy-telegraph === Slay-the-Spire-style enemy intent. Each live monster
 // carries the action it will take on its NEXT turn, selected ahead of the
@@ -167,6 +168,8 @@ export interface MonsterInstance {
     actionName: string;
     /** Round the charge is expected to resolve on (informational telemetry). */
     resolveOnRound: number;
+    /** Something held it back: its next turn goes on preparing. */
+    delayed?: boolean;
   };
 }
 
@@ -483,8 +486,12 @@ export interface CombatState {
   huntersMarkTargetId?: string;
   /** The Widow's Plate already gave its turn in this fight. */
   secondBreathSpent?: boolean;
-  /** The last item whose power worked, so the screen can say its name. */
+  /** The last item, relic or set whose power worked, so the screen can say its name. */
   powerEvent?: { id: number; itemId: string };
+  /** What worn powers remember of this fight. Absent until one of them has something to remember. */
+  powers?: PowerMemory;
+  /** The spell being resolved, for the powers that change it. Only there while castSpell runs. */
+  spellInFlight?: SpellInFlight;
   /**
    * Paladin Oath of Vengeance — Vow of Enmity: the combatant id of the sworn
    * quarry, set at combat start to the living monster with the highest max HP

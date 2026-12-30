@@ -10,7 +10,11 @@ import {
   patchResources,
   type CombatActionResult,
 } from './types';
+import { hasPower } from '../items/worn';
 import { appendLog } from './log';
+import { nameOf, tell, worked } from './powers/memory';
+import { moveMade } from './powers/moves';
+import { canPay, pay, type Price } from './powers/pay';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -104,17 +108,33 @@ export function bardKnownSongs(character: Readonly<Character>): BardSongId[] {
   return songs;
 }
 
-/** The songs currently playing (unknown ids filtered — a stale save never
+/** The songs being played (unknown ids filtered — a stale save never
  *  resurrects a song the soul doesn't know). */
-export function bardActiveSongs(character: Readonly<Character>): BardSongId[] {
+export function bardChosenSongs(character: Readonly<Character>): BardSongId[] {
   const known = bardKnownSongs(character);
   return (character.activeSongIds ?? []).filter((s) => known.includes(s));
 }
 
-/** How many songs can play at once — one, or two under the Lore college's L10
- *  Duet (the music deepens). */
+/** Every song that can be heard: the ones being played, and the ones that fade (Encore). */
+export function bardActiveSongs(character: Readonly<Character>): BardSongId[] {
+  const chosen = bardChosenSongs(character);
+  const fading = (character.fadingSongs ?? []).map((s) => s.songId).filter((s) => !chosen.includes(s));
+  return fading.length > 0 ? [...chosen, ...fading] : chosen;
+}
+
+/** How many songs can be played at once — one, or two under the Lore college's L10
+ *  Duet (the music deepens), and one more with the whole Troubadour's Motley. */
 export function bardMaxActiveSongs(character: Readonly<Character>): number {
-  return characterHasMechanic(character as Character, 'the-duet') ? 2 : 1;
+  return (characterHasMechanic(character as Character, 'the-duet') ? 2 : 1) + (hasPower(character, 'troubadours-motley-3') ? 1 : 0);
+}
+
+/** Turns a changed song goes on for with Encore, after the one it was changed in. */
+const ENCORE_TURNS = 2;
+
+/** A turn of the hero starts: the songs that fade have one turn less. */
+export function fadeSongs(character: Character): Character {
+  if (!character.fadingSongs?.length) return character;
+  return { ...character, fadingSongs: character.fadingSongs.flatMap((s) => (s.turns > 0 ? [{ ...s, turns: s.turns - 1 }] : [])) };
 }
 
 /** True while any music plays — the gate for every "while the song plays" rider. */
@@ -247,30 +267,35 @@ export function startBardSong(ctx: BardContext, songId: BardSongId): CombatActio
   const { character, state } = ctx;
   if (!isBard(character)) return combatResult(state, character);
   if (!bardKnownSongs(character).includes(songId)) return combatResult(state, character);
-  const active = bardActiveSongs(character);
+  const active = bardChosenSongs(character);
   if (active.includes(songId)) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  if (bardInspirationLeft(character) <= 0) return combatResult(state, character);
+  const price: Price = { move: 'bard-song', purse: 'inspiration', cost: 1 };
+  if (!canPay(state, character, price)) return combatResult(state, character);
 
   const max = bardMaxActiveSongs(character);
-  const nextSongs =
-    active.length < max ? [...active, songId] : [...active.slice(1), songId];
+  const dropped = active.length < max ? undefined : active[0];
+  const nextSongs = dropped ? [...active.slice(1), songId] : [...active, songId];
 
-  let nextCharacter: Character = { ...character, activeSongIds: nextSongs };
-  nextCharacter = patchResources(nextCharacter, {
-    inspirationDiceRemaining: bardInspirationLeft(character) - 1,
-  });
+  const paid = pay(state, character, price);
+  let nextState = paid.state;
+  let nextCharacter: Character = { ...paid.character, activeSongIds: nextSongs };
+  if (dropped && hasPower(character, 'encore')) {
+    const others = (character.fadingSongs ?? []).filter((s) => s.songId !== dropped && s.songId !== songId);
+    nextCharacter = { ...nextCharacter, fadingSongs: [...others, { songId: dropped, turns: ENCORE_TURNS }] };
+    nextState = tell(worked(nextState, 'encore'), t('combat.log.songGoesOn', { item: nameOf('encore'), song: t(`combat.songs.${dropped}.name`), n: ENCORE_TURNS }));
+  }
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
 
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: nextState.log.length + 1,
     kind: 'narration',
     text: t('combat.log.songStrikeUp', {
       name: nextCharacter.name,
       song: t(`combat.songs.${songId}.name`),
     }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'song-pulse', 'player'), nextCharacter);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(nextState, log), 'song-pulse', 'player'), nextCharacter), songId);
 }
 
 /**
