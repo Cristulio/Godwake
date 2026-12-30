@@ -5,7 +5,7 @@ import type {
   EventOutcome,
 } from '../../schemas/event';
 import type { Character } from '../../types/character';
-import { skillBonus } from '../../engine/character/skillCheck';
+import { choiceOdds } from '../../engine/delve/foretell';
 
 /**
  * The events-overhaul gate (events-overhaul-spec). An event should read like a
@@ -144,17 +144,10 @@ function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
 
 function expectedWorth(choice: EventChoice, character: Character): Worth {
   const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0, favour: 0, prices: 0 };
-  const chance = successOdds(choice, character);
+  const chance = choiceOdds(choice, character);
   worthOf(choice.outcome.effects, chance, worth);
   if (choice.failureOutcome) worthOf(choice.failureOutcome.effects, 1 - chance, worth);
   return worth;
-}
-
-/** Odds this character pulls the option off. A natural 1 always fails and a natural 20 always works. */
-export function successOdds(choice: EventChoice, character: Character): number {
-  if (!choice.skillCheck) return choice.successChance ?? 1;
-  const { skill, dc } = choice.skillCheck;
-  return Math.min(19, Math.max(1, 21 - dc + skillBonus(character, skill))) / 20;
 }
 
 /**

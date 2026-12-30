@@ -96,14 +96,5 @@
     "weakSpotResolution": "Las notas dicen que antes que nada levanta una mano abierta, y que eso te para el corazón. Vas a moverte antes de que la levante.",
     "battlePlanResolution": "Empieza por paralizarte (salvación de Sabiduría). Después llama demonios de sangre de las charcas, dos como mucho. Cuando alza el cetro, el golpe cae en su turno siguiente. Con menos de la mitad de los PG hace tres acciones por turno, pega 2 más fuerte y se cura.",
     "walkPastResolution": "Cierras las notas y subes. Si la vences sin ayuda, soltará un 10% más de oro."
-  },
-  "weak-spot": {
-    "label": "Punto débil",
-    "attack": "Ventaja en tu primer ataque.",
-    "save": "Ventaja en tu primera salvación."
-  },
-  "battle-plan": {
-    "label": "Plan de pelea",
-    "description": "Ventaja en tu primer ataque y en tu primera salvación, y {n} PG temporales."
   }
 }

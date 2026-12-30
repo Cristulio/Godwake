@@ -62,7 +62,8 @@ export type EventOutcome = z.infer<typeof EventOutcomeSchema>;
 export const EventChoiceSchema = z.object({
   id: z.string(),
   label: z.string(),
-  hint: z.string().optional(),
+  /** The player is told that nobody knows what this does. Every other choice says it, worked out by `foretellChoice`. */
+  mystery: z.literal(true).optional(),
   requiresGold: z.number().optional(),
   /**
    * Probability in [0,1] that `outcome` fires. When undefined, the choice is

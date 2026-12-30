@@ -4,6 +4,8 @@ import type { EventChoice, EventEffect, EventOutcome } from '../../schemas/event
 import type { ItemRef } from '../../schemas/item';
 import type { QuirkModifiers } from '../../schemas/quirk';
 import { getBlessing } from '../../content/blessings';
+import { getBond } from '../../content/bonds';
+import { getMonster } from '../../content/monsters';
 import { blessingsForCharacter, rollBlessingOptions } from '../character/blessings';
 import { combatLean } from '../character/combatLean';
 import { listQuirks, getQuirk } from '../../content/quirks';
@@ -28,6 +30,8 @@ export interface EventOutcomeResult {
   character: Character;
   /** What landed, in order. UI surfaces these as a tidy list. */
   effectsApplied: AppliedEffect[];
+  /** The same effects in the words that were already true before any die was thrown: "1 random blessing", not its name. */
+  promises: AppliedEffect[];
   /** Gold handed over. A price paid in the same outcome isn't taken off. */
   goldGained: number;
   /**
@@ -178,6 +182,17 @@ function quirkName(id: string): string {
   return getLocalized('quirks', id, 'name', getQuirk(id).name);
 }
 
+/** "Goblin ×2, Skeleton" */
+function headcount(defIds: string[]): string {
+  return [...new Set(defIds)]
+    .map((id) => {
+      const count = defIds.filter((d) => d === id).length;
+      const name = getLocalized('monsters', id, 'name', getMonster(id).name);
+      return count > 1 ? `${name} ×${count}` : name;
+    })
+    .join(', ');
+}
+
 function signed(n: number): string {
   return n > 0 ? `+${n}` : `${n}`;
 }
@@ -219,13 +234,17 @@ export function applyEventOutcome(
 ): EventOutcomeResult {
   let next: Character = { ...character };
   const effectsApplied: AppliedEffect[] = [];
+  const promises: AppliedEffect[] = [];
   let goldGained = 0;
   let ambush: EventOutcomeResult['ambush'];
   const earn = (gold: number) => {
     next = { ...next, goldInPocket: next.goldInPocket + gold };
     goldGained += gold;
   };
-  const report = (kind: EventEffect['kind'], detail: string) => effectsApplied.push({ kind, detail });
+  const report = (kind: EventEffect['kind'], detail: string, promise = detail) => {
+    effectsApplied.push({ kind, detail });
+    promises.push({ kind, detail: promise });
+  };
 
   for (const effect of outcome.effects) {
     switch (effect.kind) {
@@ -284,7 +303,14 @@ export function applyEventOutcome(
             ? { itemId: effect.item }
             : rollItem(roller, { ...effect.item, classId: next.classId, depth });
         next = { ...next, inventory: [...next.inventory, ref] };
-        report(effect.kind, t('delve.outcome.item', { name: localizedItemName(ref) }));
+        const detail = t('delve.outcome.item', { name: localizedItemName(ref) });
+        report(
+          effect.kind,
+          detail,
+          typeof effect.item === 'string'
+            ? detail
+            : t(`delve.promise.${effect.item.kind ?? 'item'}`, { rarity: t(`screens.rarity.gear.${effect.item.rarity}`) }),
+        );
         break;
       }
       case 'grant_blessing':
@@ -298,7 +324,8 @@ export function applyEventOutcome(
         const id = named ?? rollBlessingOptions(roller, 1, next, held)[0];
         if (id) {
           next = { ...next, blessings: [...held, id] };
-          report(effect.kind, t('delve.outcome.blessing', { name: blessingName(id) }));
+          const detail = t('delve.outcome.blessing', { name: blessingName(id) });
+          report(effect.kind, detail, id === named ? detail : t('delve.promise.blessing'));
         } else {
           report(effect.kind, t('delve.outcome.noBlessing'));
         }
@@ -318,6 +345,7 @@ export function applyEventOutcome(
           report(
             effect.kind,
             t('delve.outcome.quirk', { old: quirkName(traded.oldId), new: quirkName(traded.newId) }),
+            t('delve.promise.quirk', { old: quirkName(traded.oldId) }),
           );
         } else {
           report(effect.kind, t('delve.outcome.noQuirk'));
@@ -350,7 +378,11 @@ export function applyEventOutcome(
       }
       case 'spawn_ambush': {
         ambush = { monsterDefIds: effect.monsterDefIds };
-        report(effect.kind, t('delve.outcome.ambush', { count: effect.monsterDefIds.length }));
+        report(
+          effect.kind,
+          t('delve.outcome.ambush', { count: effect.monsterDefIds.length }),
+          t('delve.promise.ambush', { foes: headcount(effect.monsterDefIds) }),
+        );
         break;
       }
       case 'grant_boss_buff': {
@@ -383,7 +415,15 @@ export function applyEventOutcome(
         break;
       }
       case 'bond': {
-        report(effect.kind, t(`delve.outcome.${effect.as}`, { name: bondName(effect.who) }));
+        const name = bondName(effect.who);
+        const friend = getBond(effect.who).friend;
+        report(
+          effect.kind,
+          t(`delve.outcome.${effect.as}`, { name }),
+          effect.as === 'friend'
+            ? t('delve.promise.friend', { name, does: t(`delve.bonds.does.${friend!.does}`) })
+            : t('delve.promise.foe', { name }),
+        );
         break;
       }
       case 'shop_prices': {
@@ -393,5 +433,5 @@ export function applyEventOutcome(
     }
   }
 
-  return { character: next, effectsApplied, goldGained, ambush };
+  return { character: next, effectsApplied, promises, goldGained, ambush };
 }

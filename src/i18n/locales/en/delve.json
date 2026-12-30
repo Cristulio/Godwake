@@ -97,12 +97,10 @@
       "label": "Look for a weak spot"
     },
     "study": {
-      "label": "Study how it fights",
-      "hint": "Advantage on your first attack and first save against the boss, and {n} temporary HP."
+      "label": "Study how it fights"
     },
     "walkPast": {
-      "label": "Go straight in",
-      "hint": "+10% gold from the boss."
+      "label": "Go straight in"
     }
   },
   "event": {
@@ -149,6 +147,18 @@
     "friend": "{name} owes you a favour",
     "foe": "{name} won't forget this",
     "shopPrices": "{n}% on the prices of the next two merchants"
+  },
+  "promise": {
+    "item": "1 random item. Rarity: {rarity}",
+    "weapon": "1 random weapon. Rarity: {rarity}",
+    "armor": "1 random armor or shield. Rarity: {rarity}",
+    "accessory": "1 random accessory. Rarity: {rarity}",
+    "blessing": "1 random blessing for this run",
+    "quirk": "You lose your bane {old} and get a random quirk",
+    "ambush": "A fight: {foes}",
+    "friend": "A favour, once in a later fight. {name}: {does}",
+    "foe": "A grudge. {name} joins the enemies of a later fight",
+    "mystery": "There's no way to know what it does"
   },
   "wares": {
     "restores": "Heals {dice} HP.",

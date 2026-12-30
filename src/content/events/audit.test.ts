@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { listEvents, eventsForChapter } from './index';
-import { canDoNothing, dominatedChoices, goldAtRisk, riskFreeGambles, successOdds } from './audit';
+import { canDoNothing, dominatedChoices, goldAtRisk, riskFreeGambles } from './audit';
 import { listClasses } from '../classes';
 import { getMonster } from '../monsters';
 import { normalFights } from '../../engine/delve/createDelve';
 import { createCharacter } from '../../engine/character/initialize';
 import { presetCreationInput } from '../../engine/character/defaultCharacter';
 import { canTakeChoice } from '../../engine/delve/applyEventOutcome';
+import { choiceOdds } from '../../engine/delve/foretell';
 import { SKILL_TO_ABILITY } from '../../types/skills';
 import type { EventChoice } from '../../schemas/event';
 
@@ -69,7 +70,7 @@ describe('events: difficulty fits the chapter', () => {
     for (const ev of listEvents()) {
       for (const c of ev.choices) {
         if (!c.skillCheck) continue;
-        const best = Math.max(...HEROES.map((h) => successOdds(c, h)));
+        const best = Math.max(...HEROES.map((h) => choiceOdds(c, h)));
         const flat = (21 - c.skillCheck.dc) / 20;
         expect(best, `${ev.id}/${c.id} (${SKILL_TO_ABILITY[c.skillCheck.skill]})`).toBeGreaterThanOrEqual(flat + 0.15);
       }

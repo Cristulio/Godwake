@@ -97,12 +97,10 @@
       "label": "Buscar un punto débil"
     },
     "study": {
-      "label": "Estudiar cómo pelea",
-      "hint": "Ventaja en tu primer ataque y tu primera salvación contra el jefe, y {n} PG temporales."
+      "label": "Estudiar cómo pelea"
     },
     "walkPast": {
-      "label": "Entrar de frente",
-      "hint": "+10% de oro del jefe."
+      "label": "Entrar de frente"
     }
   },
   "event": {
@@ -149,6 +147,18 @@
     "friend": "{name} te debe un favor",
     "foe": "{name} no va a olvidar esto",
     "shopPrices": "{n}% en los precios de los dos próximos mercaderes"
+  },
+  "promise": {
+    "item": "1 objeto al azar. Rareza: {rarity}",
+    "weapon": "1 arma al azar. Rareza: {rarity}",
+    "armor": "1 armadura o escudo al azar. Rareza: {rarity}",
+    "accessory": "1 accesorio al azar. Rareza: {rarity}",
+    "blessing": "1 bendición al azar para esta incursión",
+    "quirk": "Pierdes tu maldición {old} y ganas una rareza al azar",
+    "ambush": "Una pelea: {foes}",
+    "friend": "Un favor, una vez en una pelea futura. {name}: {does}",
+    "foe": "Una cuenta pendiente. {name} se suma a los enemigos de una pelea futura",
+    "mystery": "No hay forma de saber qué hace"
   },
   "wares": {
     "restores": "Cura {dice} PG.",
