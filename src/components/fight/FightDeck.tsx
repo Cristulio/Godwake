@@ -132,7 +132,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const { list, book, belt, end, pickingSpell, targets, off, handleTargetPicked } = now.current;
-      if (off || e.ctrlKey || e.altKey || e.metaKey || e.repeat || (e.target as Element).matches?.('input, textarea') || document.querySelector('.modal, .fight-log')) return;
+      if (off || e.ctrlKey || e.altKey || e.metaKey || e.repeat || (e.target as Element).matches?.('input, textarea') || document.querySelector('.modal')) return;
       const key = e.key.toUpperCase(), n = KEYS.indexOf(key);
       if (targets && n >= 0) {
         if (targets[n]) handleTargetPicked(targets[n]);

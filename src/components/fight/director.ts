@@ -109,10 +109,13 @@ export class Director {
 
   private plan: RoomPlan;
   private calm: boolean;
+  private light: number;
 
-  constructor(plan: RoomPlan, calm = false) {
+  /** `light`: how much of the room's own light there is. The deeper, the less. */
+  constructor(plan: RoomPlan, calm = false, light = 1) {
     this.plan = plan;
     this.calm = calm;
+    this.light = light;
   }
 
   wait(ms: number, run: () => void) { this.later.push({ at: this.now + ms, run }); }
@@ -342,7 +345,8 @@ export class Director {
     else {
       const t = this.now - play.from, c = play.contact;
       // A swing gathers slowly and falls fast.
-      const at = c && t < c.ms ? Math.pow(t / c.ms, 0.8) * c.frame : (c ? c.frame : 0) + ((t - (c?.ms ?? 0)) / 1000) * FPS;
+      // The further the target, the sooner it runs, so nobody crosses the room in a leap.
+      const at = c && t < c.ms ? Math.pow(t / c.ms, 0.8 - Math.min(0.36, Math.max(0, play.travel - 200) / 330)) * c.frame : (c ? c.frame : 0) + ((t - (c?.ms ?? 0)) / 1000) * FPS;
       k = Math.floor(at);
       part = at - k;
     }
@@ -538,7 +542,7 @@ export class Director {
 
     const dots: number[] = [], trails: number[] = [], lights: LightSpot[] = [];
     const flick = Math.floor(this.burning / 110);
-    this.plan.lights.forEach((l, i) => lights.push({ ...l, power: l.power * (l.flame && !this.calm ? 1 + 0.09 * Math.sin(flick * 1.9 + i * 2) + 0.06 * Math.sin(flick * 4.7 + i) : 1), halo: l.flame ? 44 : 0 }));
+    this.plan.lights.forEach((l, i) => lights.push({ ...l, power: l.power * this.light * (l.flame && !this.calm ? 1 + 0.09 * Math.sin(flick * 1.9 + i * 2) + 0.06 * Math.sin(flick * 4.7 + i) : 1), halo: l.flame ? 44 : 0 }));
 
     for (const s of this.shots) {
       const u = Math.min(1, (this.now - s.at) / s.ms), at = (v: number): [number, number] => [s.from[0] + (s.to[0] - s.from[0]) * v, s.from[1] + (s.to[1] - s.from[1]) * v - Math.sin(v * Math.PI) * s.arc];
@@ -588,7 +592,7 @@ export class Director {
     for (let i = 0; i < dots.length; i += 8) [dots[i], dots[i + 1], dots[i + 2]] = [dots[i] * FINE, dots[i + 1] * FINE, grain(dots[i + 2])];
     for (let i = 0; i < trails.length; i += 6) [trails[i], trails[i + 1]] = [trails[i] * FINE, trails[i + 1] * FINE];
     return {
-      corner: [Math.round((this.plan.width * FINE - width) / 2) + jolt(), Math.round(this.plan.height * FINE) - height + (quake > 1 ? jolt() : 0)], air: AIR, dim: this.dim,
+      corner: [Math.round((this.plan.width * FINE - width) / 2) + jolt(), Math.round(this.plan.height * FINE) - height + (quake > 1 ? jolt() : 0)], air: [AIR[0] * this.light, AIR[1] * this.light, AIR[2] * this.light], dim: this.dim,
       lights: lights.map((l) => ({ ...l, x: l.x * FINE, y: l.y * FINE, z: l.z * FINE, reach: l.reach * FINE, halo: (l.halo ?? 0) * FINE })), figures, dots, behind: this.burnt, trails,
     };
   }

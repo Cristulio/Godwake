@@ -1,5 +1,5 @@
 import atlas from '../../assets/icons/icons.json';
-import atlasUrl from '../../assets/icons/icons.png';
+import atlasUrl from '../../assets/icons/icons.webp';
 
 const INDEX = new Map(atlas.names.map((n, i) => [n, i]));
 

@@ -3,9 +3,10 @@ import { endTurn, monsterAttack } from '../../engine/combat';
 import { runAutoTurn } from '../../engine/combat/actionPolicy';
 import { getActiveRoller } from '../../engine/dice';
 import { applyDamage } from '../../engine/combat/attack/damage';
-import { FIGHTS, HEROES, openTrialFight, trialHero } from './trialFights';
+import { refreshMonsterIntents } from '../../engine/combat/attack/monsterIntent';
+import { FIGHTS, HEROES, openTrialFight, trialHero, type TrialFight } from './trialFights';
 
-function wins(classId: (typeof HEROES)[number], n: 0 | 1, times: number): number {
+function wins(classId: (typeof HEROES)[number], n: TrialFight, times: number): number {
   let won = 0;
   for (let i = 0; i < times; i++) {
     let { state, character } = openTrialFight(trialHero(classId), n, `odds-${i}`);
@@ -36,7 +37,17 @@ describe('the trial', () => {
   });
 
   it('starts everyone at full health', () => {
-    for (const n of [0, 1] as const) for (const q of openTrialFight(trialHero('fighter'), n, 'x').state.combatants) if (q.kind === 'monster') expect(q.instance.hp.current).toBe(q.instance.hp.max);
-    expect(FIGHTS).toHaveLength(2);
+    for (const n of [0, 1, 2] as const) for (const q of openTrialFight(trialHero('fighter'), n, 'x').state.combatants) if (q.kind === 'monster') expect(q.instance.hp.current).toBe(q.instance.hp.max);
+    expect(FIGHTS).toHaveLength(3);
+  });
+
+  it.each([0, 1, 2] as const)('announces from the first turn what fight %s really does', (n) => {
+    const { state, character } = openTrialFight(trialHero('fighter'), n, 'x');
+    expect(refreshMonsterIntents(state, character)).toBe(state);
+  });
+
+  it('gives everybody a chance against six', () => {
+    const all = HEROES.map((id) => wins(id, 2, 60));
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(0.4);
   });
 });

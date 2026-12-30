@@ -40,6 +40,7 @@ const FOES: Record<string, Outfit> = {
   skeleton: { name: 'skeleton', pieces: ['figure'] },
   'plaguebound-cur': { name: 'cur', pieces: ['figure'] },
   'duergar-ilyich': { name: 'karzok', pieces: ['figure'] },
+  'duergar-taskmaster': { name: 'karzok', pieces: ['figure'] },
 };
 
 export const foeOutfit = (defId: string): Outfit | null => FOES[defId] ?? null;

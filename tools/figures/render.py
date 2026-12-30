@@ -202,6 +202,31 @@ def plant(z, feet):
         arm.pose.bones['Foot.' + side].matrix = foot; S.update(); arm.pose.bones['Toes.' + side].matrix_basis = toes; S.update()
 
 
+def lean_on(spec, k):
+    """The right hand rests on a staff that stands on the floor. `hand`: side, forward and height of the grip. `tip`: how the top leans, to the side and forward.
+    `share`: [[frame, how much], ...] for moves that lift it off the floor and put it back."""
+    share = spec.get('share', [[0, 1]]); much = share[-1][1]
+    for (t0, a), (t1, b) in zip(share, share[1:]):
+        if k <= t1: u = max(0, (k - t0) / float(t1 - t0)); much = a + (b - a) * u * u * (3 - 2 * u); break
+    if much <= 0: return
+    names = ['Upperarm.Right', 'Forearm.Right', 'Hand.Right']; upper, fore, hand = [arm.pose.bones[n] for n in names]; was = [q.matrix_basis.copy() for q in (upper, fore, hand)]
+    if 'axis' not in GRIP:
+        o = next(q for p in parts.values() if isinstance(p, list) for q in p if q.type == 'MESH' and spec['of'] in q.name.lower()); to = (arm.matrix_world * hand.matrix).inverted()
+        ends = [to * (o.matrix_world * v.co) for v in o.data.vertices]; far = max(ends, key=lambda q: q.length); GRIP['axis'] = far.normalized() * spec.get('sign', 1)
+        hold = arm.matrix_world * hand.matrix; o.matrix_world = hold * Matrix.Rotation(math.radians(spec.get('spin', 0)), 4, GRIP['axis']) * hold.inverted() * o.matrix_world; S.update()  # Its good side to the player.
+    side, front, high = spec['hand']; to = arm.matrix_world.inverted(); goal = to * Vector((-side, -front, high)); shoulder, elbow = upper.head.copy(), fore.head.copy()
+    a, b = (elbow - shoulder).length, (hand.head - elbow).length; reach = goal - shoulder; d = min(reach.length, (a + b) * .995); way = reach.normalized(); along = (a * a - b * b + d * d) / (2 * d)
+    back = to.to_3x3() * Vector((-.55, .8, -.35)); out = back - way * back.dot(way)
+    turn(names[0], shoulder, elbow, shoulder + way * along + out.normalized() * math.sqrt(max(0, a * a - along * along))); turn(names[1], fore.head.copy(), hand.head.copy(), shoulder + way * d)
+    tip = spec.get('tip', [0, 0]); up = (to.to_3x3() * Vector((-tip[0], -tip[1], 1))).normalized(); here = hand.head.copy(); turn(names[2], here, here + hand.matrix.to_3x3() * GRIP['axis'], here + up)
+    for q, old in zip((upper, fore, hand), was):
+        (l0, q0, _), (l1, q1, _) = old.decompose(), q.matrix_basis.decompose(); q.matrix_basis = Matrix.Translation(l0.lerp(l1, much)) * q0.slerp(q1, much).to_matrix().to_4x4()
+    S.update()
+
+
+GRIP, parts = {}, {}
+
+
 def pose(move, k):
     """Put the skeleton where frame k of a move wants it. Returns how far the figure has traveled, in its own lengths."""
     m = FIG['moves'][move]; go = 0; planted = bool(m.get('stand') or m.get('plant'))
@@ -230,6 +255,7 @@ def pose(move, k):
     if planted and HOME[move]: plant(*HOME[move])
     elif m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
+    if m.get('staff') and parts: lean_on(m['staff'], k)
     return go
 
 

@@ -1,7 +1,7 @@
 {
   "name": "godwake",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,7 +21,6 @@
   "dependencies": {
     "@fontsource/alegreya": "^6.0.0",
     "@fontsource/alegreya-sans": "^6.0.0",
-    "@fontsource/jersey-20": "^6.0.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "zod": "^4.4.3",

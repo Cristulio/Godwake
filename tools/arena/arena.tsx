@@ -1,7 +1,6 @@
 // Dev only: any class against any creatures in any scene.
 // /tools/arena/index.html?cls=wizard&ch=3&scene=boss&m=goblin,kobold&lvl=5
 import { createRoot } from 'react-dom/client';
-import '@fontsource/jersey-20';
 import '@fontsource/alegreya-sans/400.css';
 import '@fontsource/alegreya-sans/500.css';
 import '@fontsource/alegreya-sans/700.css';

@@ -197,18 +197,33 @@ describe('the director', () => {
 describe('where everyone stands', () => {
   const pack = (n: number, dead = -1) => Array.from({ length: n }, (_, i) => ({ id: `${i}`, name: 'goblin', dead: i === dead }));
 
-  it.each([426, 480, 528, 688])('keeps up to five enemies inside a stage %s pixels wide', (seen) => {
-    for (let n = 1; n <= 5; n++) {
-      const { hero, foes } = placeCast(pack(n), 720, seen), edge = Math.min(seen, 720) / 2;
-      expect(hero.x - hero.wide / 2).toBeGreaterThan(360 - edge);
-      for (const f of foes.values()) {
-        expect(f.x + f.wide / 2).toBeLessThanOrEqual(360 + edge);
-        expect(f.x - f.wide / 2).toBeGreaterThan(hero.x + hero.wide / 2);
+  it.each([300, 394, 484, 590, 705])('keeps up to eight enemies inside a stage %s steps wide, away from the hero', (seen) => {
+    for (let n = 1; n <= 8; n++)
+      for (const shoots of [false, true]) {
+        const { hero, foes } = placeCast(pack(n), 767, seen, 0, shoots), edge = seen / 2;
+        expect(hero.x - hero.wide / 2).toBeGreaterThan(767 / 2 - edge);
+        for (const f of foes.values()) {
+          expect(f.x + f.wide / 2).toBeLessThanOrEqual(767 / 2 + edge);
+          expect(f.x - f.wide / 2).toBeGreaterThan(hero.x + hero.wide / 2);
+        }
       }
-    }
+  });
+
+  it('whoever shoots stands further away, when there is room', () => {
+    const gap = (shoots: boolean) => { const { hero, foes } = placeCast(pack(3), 767, 590, 100, shoots); return Math.min(...[...foes.values()].map((f) => f.x - f.wide / 2)) - hero.x; };
+    expect(gap(false)).toBeGreaterThan(140);
+    expect(gap(true)).toBeGreaterThan(gap(false) + 30);
+  });
+
+  it.each([4, 5, 6, 8])('puts %s enemies in two rows, and nobody right behind or beside another', (n) => {
+    const all = [...placeCast(pack(n), 767, 590, 100).foes.values()], [front, back] = [all.filter((f) => !f.behind), all.filter((f) => f.behind)];
+    expect(back).toHaveLength(Math.floor(n / 2));
+    expect(Math.min(...front.map((f) => f.ground))).toBeGreaterThan(Math.max(...back.map((f) => f.ground)) + 20);
+    const xs = all.map((f) => f.x).sort((a, b) => a - b);
+    for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThan(15);
   });
 
   it('nobody moves over because somebody died', () => {
-    expect([...placeCast(pack(3, 1), 720, 500).foes]).toEqual([...placeCast(pack(3), 720, 500).foes]);
+    expect([...placeCast(pack(3, 1), 767, 500).foes]).toEqual([...placeCast(pack(3), 767, 500).foes]);
   });
 });
