@@ -30,7 +30,26 @@
     "shield": "+5 de Armadura hasta tu próximo turno",
     "hold-person": "{n}% de probabilidad: 1 enemigo pierde 2 turnos",
     "spellHalf": "{says}, la mitad si resisten",
-    "sure": "{says}, nunca falla"
+    "sure": "{says}, nunca falla",
+    "offenseCleave": "+{dmg} de daño este turno. Tu primer golpe también da a otro enemigo",
+    "rage": "Por {n} turnos: +{dmg} de daño, y las armas te hacen la mitad",
+    "cunning": "Escóndete, golpea otra vez, finta o prepárate",
+    "flurry": "{n} golpes más este turno",
+    "patient": "Hasta tu próximo turno, los enemigos tiran dos veces para darte y se quedan con la peor",
+    "stunning": "{n}% de probabilidad de que tu próximo golpe le quite 1 turno al enemigo",
+    "burst": "{a} a {b} de daño de fuego a todos los enemigos, la mitad si resisten",
+    "song-of-spite": "{n} de daño a cada enemigo en cada turno",
+    "song-of-steel": "Cada golpe te hace {n} menos de daño",
+    "leaden-dirge": "La probabilidad de que los enemigos te den baja un {n}%",
+    "quickstep-reel": "En tu primer ataque de cada turno tiras dos veces y te quedas con la mejor",
+    "wildShape": "Por {n} turnos: {hp} PG extra y garras que hacen {dmg} de daño",
+    "layOnHands": "Cura {n} PG",
+    "smite": "+{a} a {b} de daño en tu próximo golpe"
+  },
+  "more": {
+    "rage": "Con la Furia te curas la mitad.",
+    "rageReckless": "Con la Furia te curas la mitad. Tú y tus enemigos tiran dos veces para darse y se quedan con la mejor.",
+    "burst": "Además arden: {burn} de daño por turno durante {n} turnos."
   },
   "state": {
     "poisoned": "Veneno",

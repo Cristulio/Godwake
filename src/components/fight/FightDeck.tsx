@@ -5,7 +5,7 @@ import { getSpell } from '../../content/spells';
 import { casterSpellSlots } from '../../engine/character/actions';
 import { liveMonstersOf } from '../../engine/combat';
 import { computeAC } from '../../engine/character/derived';
-import { martialFlavor, martialOffenseAttackBonus, martialOffenseDamage, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
+import { martialFlavor, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
 import { attackWeaponId, maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -22,6 +22,7 @@ import { Tip } from '../ui/Tip';
 import { useEscape } from '../ui/useEscape';
 import { attackDamage, spellOutlook } from './cardDamage';
 import { endNote } from './endNote';
+import { heroMove } from './heroCards';
 
 /** Moves go by number, and the open spell book takes the whole keyboard. */
 const KEYS = [...'1234567890'];
@@ -69,12 +70,6 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const says: Record<string, string> = {
     attack: blow ? t(swings > 1 ? 'fight.card.attackMany' : 'fight.card.attack', { dmg: range(blow), n: swings }) : '',
     guard: t('fight.card.guard'),
-    'second-wind': t('fight.card.secondWind', { a: 2 + character.level, b: 20 + character.level }),
-    surge: t('fight.card.surge'),
-    offense: t(martialOffenseAttackBonus(character) ? 'fight.card.offenseHit' : 'fight.card.offense', { dmg: martialOffenseDamage(character), acc: martialOffenseAttackBonus(character) * 5 }),
-    disrupt: t('fight.card.disrupt'),
-    mark: t('fight.card.mark'),
-    spells: t('fight.card.spells'),
   };
   /** A spell in a few words: its damage as the rules work it out now, or what it is for. */
   const spellSays = (id: string, area: boolean, full: string) => {
@@ -86,7 +81,10 @@ export function FightDeck({ fight }: { fight: Fight }) {
     return it.kind === 'sure' ? t('fight.card.sure', { says }) : it.kind === 'save' && it.otherwise[1] > 0 ? t('fight.card.spellHalf', { says }) : says;
   };
   const weapon = attackWeaponId(character);
-  const card = (m: Move): Card => ({ ...m, says: says[m.id] ?? m.tip, left: m.id === 'spells' ? undefined : m.left });
+  const card = (m: Move): Card => {
+    const own = heroMove(m.id, character, state, target, t);
+    return { ...m, says: says[m.id] ?? own?.says ?? m.tip, tip: own?.more ?? m.tip, left: m.id === 'spells' ? undefined : m.left };
+  };
 
   const max = casterSpellSlots(character) ?? {};
   const book = (character.resources.knownSpells ?? [])
@@ -104,7 +102,8 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const quick = (saved ?? book.filter((m) => m.slot).slice(0, QUICK).map((m) => m.id)).filter((id) => book.some((m) => m.id === id)).slice(0, QUICK);
   const keep = (id: string) => saveQuick(character.classId, quick.includes(id) ? quick.filter((q) => q !== id) : [...quick, id]);
 
-  const others = [...moves, ...(favour ? [favour] : [])];
+  // Guard already is the way to take less damage, for everybody.
+  const others = [...moves.filter((m) => m.id !== 'defense'), ...(favour ? [favour] : [])];
   const list: Card[] = [
     { ...card({ ...attack, left: undefined }), icon: weapon ? itemIconName(getItem(weapon)) : attack.icon },
     ...others.flatMap((m) => (m.id === 'spells' ? [card(m), ...quick.map((id) => book.find((b) => b.id === id)!)] : [card(m)])),
