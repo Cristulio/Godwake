@@ -1,5 +1,7 @@
 // Dev only: opens any screen of the game in a known state. The checks import it into the running page.
 import { ACHIEVEMENTS } from '../../src/content/achievements';
+import { BOSS_INTEL_CARDS, intelEventIdFor } from '../../src/content/bossIntel';
+import { listEvents } from '../../src/content/events';
 import { getMonster, listMonsters } from '../../src/content/monsters';
 import { LEGENDARIES } from '../../src/content/legendaries';
 import { rollGearStock } from '../../src/components/delve/shopStock';
@@ -156,6 +158,11 @@ const SHOW = {
     useScreenStore.setState({ postmortem: { killerName: 'Karzok the Duergar', killerDefId: 'duergar-ilyich', attackName: 'War Pick', damageDealt: 14, damageType: 'piercing', crit: true, unspent: [] } });
     go('delve');
   },
+  won: () => {
+    enter('boss', 11);
+    useDelveStore.setState((s) => ({ delve: { ...s.delve!, phase: 'completed', roomsCleared: 84, goldEarned: 6120, mobsKilled: 151 } }));
+    go('delve');
+  },
   rebirth: () => go('reincarnation'),
   ending: () => go('ending'),
   inara: () => { enter('rest', 1); go('delve', { speaker: 'imoen', context: 'rest', seed: 1, at: { kind: 'rest', chapter: 1 } }); },
@@ -180,6 +187,14 @@ export const ready = Promise.all([
   import('../../src/components/title/AscensionSelectScreen'),
   import('../../src/components/title/IntroScreen'),
 ]).then(() => document.fonts.ready).then(() => undefined);
+
+/** Every event, in the last chapter it can happen in, where its numbers are the longest. */
+export const EVENTS = [...listEvents().map((e): [string, number] => [e.id, e.maxChapter ?? 14]), ...BOSS_INTEL_CARDS.map((c): [string, number] => [intelEventIdFor(c.bossDefId), c.chapter])];
+
+export function showEvent(id: string, chapter: number) {
+  SHOW.event();
+  useDelveStore.setState(({ delve: d }) => ({ delve: { ...d!, eventPick: undefined, rooms: d!.rooms.map((r, i) => (i === d!.currentRoomIdx ? { ...r, id: `room-${id}`, eventTemplateId: id, chapter } : r)) } }));
+}
 
 export type ScreenName = keyof typeof SHOW;
 export const SCREENS = Object.keys(SHOW) as ScreenName[];

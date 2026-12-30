@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
-import { Stage } from '../ui/Stage';
+import { OpenStage } from '../ui/OpenStage';
 import { useEscape } from '../ui/useEscape';
 import { useGameStore } from '../../stores/gameStore';
 import { ascensionDungeonTwists, ascensionEliteVariants, ascensionExclusiveLoot, getAscensionLevel } from '../../engine/delve';
@@ -35,15 +35,15 @@ export function AscensionSelectScreen() {
   useEscape(goToTitle);
 
   return (
-    <Stage
+    <OpenStage
       scene="end-throne"
-      focus={0.5}
+      look={206}
       title={t('screens.ascension.heading')}
       caption={t('screens.ascension.intro')}
       actions={
         <>
           <Button onClick={goToTitle}>{t('ui.common.back')}</Button>
-          <Button variant="primary" onClick={() => confirmAscensionSelection(selected)}>
+          <Button variant="primary" size="lg" onClick={() => confirmAscensionSelection(selected)}>
             {t('screens.ascension.chooseSoul')}
           </Button>
         </>
@@ -73,6 +73,6 @@ export function AscensionSelectScreen() {
           </li>
         ))}
       </ul>
-    </Stage>
+    </OpenStage>
   );
 }

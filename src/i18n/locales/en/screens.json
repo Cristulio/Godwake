@@ -221,10 +221,10 @@
     "survivor": {
       "title": "Still breathing: {name}",
       "spare": "Let it go",
-      "spareText": "A favour, once in a later fight. {does}",
+      "spareText": "1 favour, for a later fight. {does}",
       "spareDone": "Owes you a favour",
       "rob": "Take everything it has",
-      "robText": "+{gold} gold. A grudge: it joins the enemies of a later fight.",
+      "robText": "+{gold} gold. 1 grudge: one more enemy in a later fight.",
       "robDone": "Won't forget this",
       "finish": "Finish it",
       "finishText": "+{xp} XP.",

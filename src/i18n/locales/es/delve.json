@@ -154,8 +154,8 @@
     "blessing": "1 bendición al azar para esta incursión",
     "quirk": "Pierdes tu maldición {old} y ganas una rareza al azar",
     "ambush": "Una pelea: {foes}",
-    "friend": "Un favor, una vez en una pelea futura. {name}: {does}",
-    "foe": "Una cuenta pendiente. {name} se suma a los enemigos de una pelea futura",
+    "friend": "1 favor, para una pelea futura. {does}",
+    "foe": "1 cuenta pendiente: un enemigo más en una pelea futura",
     "mystery": "No hay forma de saber qué hace"
   },
   "wares": {

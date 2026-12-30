@@ -23,6 +23,16 @@ export interface AppliedEffect {
   kind: EventEffect['kind'];
   /** Localized one-line summary, stat first. A loss starts with "-". */
   detail: string;
+  /** A price or a threat, not a gain. */
+  bad?: true;
+}
+
+/** Effects the player pays for or has to face. */
+export function isCostEffect(e: EventEffect): boolean {
+  if (e.kind === 'hp_delta' || e.kind === 'gold_delta') return e.amount < 0;
+  if (e.kind === 'bond') return e.as === 'foe';
+  if (e.kind === 'shop_prices') return e.percent > 0;
+  return e.kind === 'spawn_ambush';
 }
 
 export interface EventOutcomeResult {
@@ -241,12 +251,13 @@ export function applyEventOutcome(
     next = { ...next, goldInPocket: next.goldInPocket + gold };
     goldGained += gold;
   };
-  const report = (kind: EventEffect['kind'], detail: string, promise = detail) => {
-    effectsApplied.push({ kind, detail });
-    promises.push({ kind, detail: promise });
-  };
 
   for (const effect of outcome.effects) {
+    const bad = isCostEffect(effect) ? ({ bad: true } as const) : {};
+    const report = (kind: EventEffect['kind'], detail: string, promise = detail) => {
+      effectsApplied.push({ kind, detail, ...bad });
+      promises.push({ kind, detail: promise, ...bad });
+    };
     switch (effect.kind) {
       case 'hp_delta': {
         const amount = scaleGold(effect.amount, hpScale);
@@ -421,8 +432,8 @@ export function applyEventOutcome(
           effect.kind,
           t(`delve.outcome.${effect.as}`, { name }),
           effect.as === 'friend'
-            ? t('delve.promise.friend', { name, does: t(`delve.bonds.does.${friend!.does}`) })
-            : t('delve.promise.foe', { name }),
+            ? t('delve.promise.friend', { does: t(`delve.bonds.does.${friend!.does}`) })
+            : t('delve.promise.foe'),
         );
         break;
       }

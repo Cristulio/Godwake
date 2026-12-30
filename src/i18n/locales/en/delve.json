@@ -154,8 +154,8 @@
     "blessing": "1 random blessing for this run",
     "quirk": "You lose your bane {old} and get a random quirk",
     "ambush": "A fight: {foes}",
-    "friend": "A favour, once in a later fight. {name}: {does}",
-    "foe": "A grudge. {name} joins the enemies of a later fight",
+    "friend": "1 favour, for a later fight. {does}",
+    "foe": "1 grudge: one more enemy in a later fight",
     "mystery": "There's no way to know what it does"
   },
   "wares": {

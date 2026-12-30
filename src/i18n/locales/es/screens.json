@@ -221,10 +221,10 @@
     "survivor": {
       "title": "Todavía respira: {name}",
       "spare": "Dejar que se vaya",
-      "spareText": "Un favor, una vez en una pelea futura. {does}",
+      "spareText": "1 favor, para una pelea futura. {does}",
       "spareDone": "Te debe un favor",
       "rob": "Quitarle todo lo que tiene",
-      "robText": "+{gold} de oro. Una cuenta pendiente: se suma a los enemigos de una pelea futura.",
+      "robText": "+{gold} de oro. 1 cuenta pendiente: un enemigo más en una pelea futura.",
       "robDone": "No va a olvidar esto",
       "finish": "Rematar",
       "finishText": "+{xp} XP.",

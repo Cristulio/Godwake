@@ -129,10 +129,26 @@ await check('whole pixels', async ({ browser, url }) => {
     }
     await close();
   };
+  // A choice nobody can see isn't a choice: every event fits in the lowest window, in the longer language.
+  const everyEvent = async (cls) => {
+    const { page, errors, close } = await openGame(browser, url, { width: 1280, height: 720, lang: 'es', cls, level: 9 });
+    await show(page, 'event');
+    for (const [id, chapter] of await page.evaluate(() => window.__screens.EVENTS)) {
+      await page.evaluate(([id, chapter]) => window.__screens.showEvent(id, chapter), [id, chapter]);
+      const over = await page.evaluate(async () => {
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const body = document.querySelector('.open-body');
+        return body.scrollHeight - body.clientHeight;
+      });
+      if (over > 0) problems.push(`1280x720, event ${id}, ${cls}: ${over}px don't fit`);
+    }
+    for (const e of errors) problems.push(`events: ${e}`);
+    await close();
+  };
   const { page: first, close: done } = await openGame(browser, url);
   const all = only.length ? only : await first.evaluate(() => window.__screens.SCREENS);
   await done();
   const parts = WINDOWS.flatMap(([w, h, ratio, names = all]) => [0, 1].map((k) => [w, h, ratio, names.filter((_, i) => i % 2 === k)]));
-  await inParallel([...parts.filter((p) => p[3].length).map((p) => () => windows(p)), ...(only.length ? [] : heroes.map((h) => () => tightest(h)))], 9, (job) => job());
+  await inParallel([...parts.filter((p) => p[3].length).map((p) => () => windows(p)), ...(only.length ? [] : heroes.map((h) => () => tightest(h))), ...(!only.length || only.includes('event') ? ['fighter', 'wizard'].map((cls) => () => everyEvent(cls)) : [])], 9, (job) => job());
   return problems.sort();
 });

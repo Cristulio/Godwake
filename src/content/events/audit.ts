@@ -5,6 +5,7 @@ import type {
   EventOutcome,
 } from '../../schemas/event';
 import type { Character } from '../../types/character';
+import { isCostEffect } from '../../engine/delve/applyEventOutcome';
 import { choiceOdds } from '../../engine/delve/foretell';
 
 /**
@@ -22,14 +23,6 @@ import { choiceOdds } from '../../engine/delve/foretell';
  * auto-distinguished from legitimate virtuous-decline beats like "walk out of
  * the greed vault empty-handed," so those are curated by hand, not gated here.)
  */
-
-/** Effects that represent a cost or a risk the player pays. */
-function isCostEffect(e: EventEffect): boolean {
-  if (e.kind === 'hp_delta' || e.kind === 'gold_delta') return e.amount < 0;
-  if (e.kind === 'bond') return e.as === 'foe';
-  if (e.kind === 'shop_prices') return e.percent > 0;
-  return e.kind === 'spawn_ambush';
-}
 
 /** Effects that represent a reward the player gains. */
 function isRewardEffect(e: EventEffect): boolean {

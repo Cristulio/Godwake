@@ -370,12 +370,10 @@ const EFFECT_ICONS: Partial<Record<AppliedEffect['kind'], string>> = {
 };
 
 function iconForEffect(eff: AppliedEffect): string {
-  return EFFECT_ICONS[eff.kind] ?? 'event';
+  return eff.kind === 'bond' && eff.bad ? 'grudge' : (EFFECT_ICONS[eff.kind] ?? 'event');
 }
 
 function toneForEffect(eff: AppliedEffect): string {
-  if (eff.kind === 'spawn_ambush') return '#ff8a74';
-  if (eff.kind === 'shop_prices') return eff.detail.includes('+') ? '#ff8a74' : '#ffd76a';
-  if (eff.kind === 'hp_delta' || eff.kind === 'gold_delta') return eff.detail.startsWith('-') ? '#ff8a74' : eff.kind === 'hp_delta' ? '#b6e04a' : '#ffd76a';
-  return '#ffd890';
+  if (eff.bad) return '#ff8a74';
+  return eff.kind === 'hp_delta' ? '#b6e04a' : '#ffd890';
 }
