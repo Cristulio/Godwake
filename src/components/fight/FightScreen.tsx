@@ -40,7 +40,7 @@ export function FightScreen(props: FightProps) {
       </header>
       <FightLog state={shown.state} caption={caption} low={low} />
       {overlayActive && lastAttack && <DiceRollOverlay key={lastAttack.id} rolls={rolls} speed={speed} onSettle={settle} onDismiss={() => setOverlayActive(false)} />}
-      {isResolved && !overlayActive && (
+      {isResolved && !overlayActive && !(won && props.leavesOnWin) && (
         <div className="combat-verdict animate-pop-in">
           <div className={`font-display text-4xl ${won ? 'text-[var(--color-accent-amber)]' : 'text-[var(--color-accent-blood)]'}`}>{won ? t('combat.screen.victory') : t('combat.screen.fallen')}</div>
           <Button variant="primary" size="lg" onClick={handleContinue}>{won ? t('combat.screen.continueDeeper') : t('combat.screen.wakeAtGrove')}</Button>

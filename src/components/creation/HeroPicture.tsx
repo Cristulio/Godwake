@@ -7,21 +7,19 @@ import { heroOutfit } from '../fight/wardrobe';
 import { pageSize } from '../ui/pixels';
 import { Scene, SceneActor } from '../ui/Scene';
 
-// Written out here, so the build can see it's false and leave the new figures out of the website.
-const FigureView = import.meta.env.DEV ? lazy(() => import('../fight/FigureView').then((m) => ({ default: m.FigureView }))) : null;
+const FigureView = lazy(() => import('../fight/FigureView').then((m) => ({ default: m.FigureView })));
 
 /** Scene pixel where the hero stands under the wheel. */
 const HERO_X = 206;
 
-/** A hero, large, in the middle of the window: the new figure once the class has one and this game can show it, the painted one until then. */
+/** A hero, large, in the middle of the window: the figure of the new fights, or the painted one where this computer can't draw it. */
 export function HeroPicture({ hero }: { hero: Character }) {
   const { tc } = useT();
-  const outfit = FigureView && hasStage(1, hero, { combatants: [] }) ? heroOutfit(hero) : null;
-  if (FigureView && outfit) {
+  if (hasStage(1, { combatants: [] })) {
     const { width, height } = pageSize();
     return (
       <Suspense>
-        <FigureView outfit={outfit} width={Math.ceil(width / 3)} height={Math.ceil(height / 3)} lit />
+        <FigureView outfit={heroOutfit(hero)} width={Math.ceil(width / 3)} height={Math.ceil(height / 3)} lit />
       </Suspense>
     );
   }

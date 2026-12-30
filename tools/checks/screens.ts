@@ -15,7 +15,7 @@ import { getLocalized } from '../../src/i18n';
 import type { ClassId } from '../../src/schemas/ids';
 import type { RoomSpec } from '../../src/types/delve';
 import { useCharacterStore } from '../../src/stores/characterStore';
-import { useDelveStore } from '../../src/stores/delveStore';
+import { NOTHING_CARRIED, useDelveStore } from '../../src/stores/delveStore';
 import { useGameStore } from '../../src/stores/gameStore';
 import { useMetaStore } from '../../src/stores/metaStore';
 import { useScreenStore } from '../../src/stores/screenStore';
@@ -58,7 +58,8 @@ function enter(kind: RoomSpec['kind'], chapter: number, phase: 'in-room' | 'betw
     const id = delve.rooms[at].id;
     useScreenStore.setState({ postmortem: null });
     useGameStore.getState().setCombat(null);
-    useDelveStore.setState({ delve: { ...delve, currentRoomIdx: at, currentRoomId: id, visitedRoomIds: [id], phase, startedAt: 1 } });
+    // Whatever the last fight left on the table goes: a room with loot waiting doesn't pay again.
+    useDelveStore.setState({ ...NOTHING_CARRIED, delve: { ...delve, currentRoomIdx: at, currentRoomId: id, visitedRoomIds: [id], phase, startedAt: 1 } });
     return;
   }
   throw new Error(`no ${kind} in chapter ${chapter}`);
