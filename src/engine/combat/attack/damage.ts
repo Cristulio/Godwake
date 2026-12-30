@@ -21,6 +21,9 @@ import { wearsHeavierThanLight } from '../../character/equip';
 import { paladinAuraDamageReduction, reconcileVow } from '../paladin';
 import { bardSteelReduction, dreadTerrorBonus } from '../bard';
 import { characterCampBoonMods } from '../../character/campBoons';
+import { afterHit, afterKill, finishes, raise, sizeUp, type Blow } from '../powers/damage';
+import { afterFight, comeBack, countLost, payLater, refuseDeath, rememberHurt } from '../powers/health';
+import { nameOf, recall, worked } from '../powers/memory';
 import { getLocalized, t } from '../../../i18n';
 
 const UNCANNY_DODGE_LEVEL = 5;
@@ -101,6 +104,8 @@ export function applyDamage(
   /** A plain number is damage without a type: no trait changes it. */
   damage: number | readonly TypedDamage[],
   character: Readonly<Character>,
+  /** For damage on an enemy: how it gets there. */
+  blow: Blow = {},
 ): DamageResult {
   const parts = typeof damage === 'number' ? [] : damage;
   let amount = typeof damage === 'number' ? damage : damage.reduce((sum, p) => sum + p.amount, 0);
@@ -163,6 +168,11 @@ export function applyDamage(
         effectiveAmount += terror;
       }
     }
+    const before = mc.instance;
+    const raised = raise(next, nextCharacter, before, effectiveAmount, blow);
+    next = sizeUp(raised.state, nextCharacter, before, blow);
+    effectiveAmount = raised.amount;
+    note += raised.note;
     // Its charged blow met the hero's guard: this is the opening that buys.
     const opening = mc.instance.offBalance ? effectiveAmount * (OFF_BALANCE_MULT - 1) : 0;
     if (opening > 0) {
@@ -181,6 +191,12 @@ export function applyDamage(
         current: Math.max(0, mc.instance.hp.current - overflow),
       },
     };
+    if (effectiveAmount > 0 && finishes(next, nextCharacter, mc.instance.hp.current, mc.instance.hp.max, blow)) {
+      mc.instance = { ...mc.instance, hp: { ...mc.instance.hp, current: 0 } };
+      note += ` ${t('combat.log.finishes', { item: nameOf('reavers-chain'), target: mc.instance.displayName })}`;
+      next = worked(next, 'reavers-chain');
+    }
+    next = afterHit(next, nextCharacter, targetId, blow);
     if (wasAlive && mc.instance.hp.current === 0) {
       playSfx('monster_death');
       // Codex: count one defeat per monster instance felled. Wrapped in
@@ -197,6 +213,8 @@ export function applyDamage(
       // deadliest living foe. The just-felled monster is at 0 HP, so the scan
       // skips it; no-op for any build without the L10 mechanic.
       next = reconcileVow(next, nextCharacter);
+      const spare = Math.max(0, effectiveAmount - before.hp.temp - before.hp.current);
+      ({ state: next, character: nextCharacter } = afterKill(next, nextCharacter, targetId, spare, blow));
     }
     return { state: next, character: nextCharacter, landed: effectiveAmount, note };
   }
@@ -210,11 +228,12 @@ export function applyDamage(
   // Guard halves the blow as it comes in, so whatever else the hero has up
   // (Brace, an aura, a song) still takes its full bite out of what is left.
   if (nextCharacter.guarding && workingAmount > 0) {
-    const halved = Math.floor(workingAmount / 2);
+    const whole = recall(next).fullGuard === true;
+    const halved = whole ? 0 : Math.floor(workingAmount / 2);
     next = appendLog(next, {
       id: next.log.length + 1,
       kind: 'system',
-      text: t('combat.log.guardHalf', { from: workingAmount, to: halved }),
+      text: whole ? t('combat.log.guardWhole', { from: workingAmount }) : t('combat.log.guardHalf', { from: workingAmount, to: halved }),
     });
     workingAmount = halved;
   }
@@ -300,12 +319,23 @@ export function applyDamage(
     workingAmount = halved;
     nextCharacter = patchActionEconomy(nextCharacter, { reactionUsed: true });
   }
-  const remainingTemp = Math.max(0, nextCharacter.hp.temp - workingAmount);
-  const overflow = Math.max(0, workingAmount - nextCharacter.hp.temp);
+  const split = payLater(next, nextCharacter, workingAmount);
+  const taken = loseHealth(split.state, nextCharacter, split.now);
+  return { ...taken, state: rememberHurt(taken.state, taken.character, workingAmount), landed: workingAmount, note };
+}
+
+/** Damage that nothing takes anything off any more: temporary HP first, then the hero's own. */
+export function loseHealth(state: CombatState, character: Character, amount: number): CombatEndResult {
+  let next = countLost(state, character, amount);
+  let nextCharacter = character;
+  const remainingTemp = Math.max(0, nextCharacter.hp.temp - amount);
+  const overflow = Math.max(0, amount - nextCharacter.hp.temp);
   const wouldFall =
     nextCharacter.hp.current - overflow <= 0 && nextCharacter.hp.current > 0;
 
   if (wouldFall) {
+    const spared = refuseDeath(next, nextCharacter);
+    if (spared) return { state: spared.state, character: patchHp(spared.character, { temp: remainingTemp, current: 1 }) };
     const stabilise = tryConsumeStabilise(nextCharacter);
     if (stabilise.spent) {
       nextCharacter = patchHp(stabilise.character, { temp: remainingTemp, current: 1 });
@@ -314,8 +344,10 @@ export function applyDamage(
         kind: 'system',
         text: t('combat.log.stabilise', { name: nextCharacter.name }),
       });
-      return { state: next, character: nextCharacter, landed: workingAmount, note };
+      return { state: next, character: nextCharacter };
     }
+    const back = comeBack(next, nextCharacter);
+    if (back) return back;
   }
   nextCharacter = patchHp(nextCharacter, {
     temp: remainingTemp,
@@ -347,7 +379,7 @@ export function applyDamage(
       text: t('combat.log.holdTheWall', { name: nextCharacter.name, n: grant }),
     });
   }
-  return { state: next, character: nextCharacter, landed: workingAmount, note };
+  return { state: next, character: nextCharacter };
 }
 
 /** Default auto-stabilise charges granted per delve before bonuses stack. */
@@ -434,13 +466,13 @@ export function evaluateCombatEnd(
     .every((c) => isDead(c, nextCharacter));
   if (allMonstersDead) {
     nextCharacter = clearEncounterEffects(nextCharacter);
-    return {
-      state: appendLog(
+    return afterFight(
+      appendLog(
         { ...state, status: 'player-victory' },
         { id: nextLogId(state), kind: 'system', text: t('combat.log.victory') },
       ),
-      character: nextCharacter,
-    };
+      nextCharacter,
+    );
   }
   if (nextCharacter.hp.current <= 0) {
     nextCharacter = clearEncounterEffects(nextCharacter);

@@ -18,6 +18,8 @@ import { getMonster } from '../../../content/monsters';
 import { isPlayerParalyzed } from '../holdPerson';
 import { DEFAULT_WEAKENED_AMOUNT, playerHasCondition } from '../playerConditions';
 import { characterQuirkMods } from '../../character/quirks';
+import { hasPower } from '../../items/worn';
+import { mostFromOneHit, sharpen } from '../powers/toll';
 
 /**
  * enemy-telegraph: monster action selection + the intent telegraph derived from
@@ -290,7 +292,7 @@ export function selectMonsterIntent(
   // boss-framework: a charged special outranks any fresh pick — it WILL resolve
   // on the monster's next turn, so the badge reads it as the incoming threat.
   if (instance.pendingTelegraph) {
-    return windupIntent(instance.pendingTelegraph, true, instance, def);
+    return windupIntent(instance.pendingTelegraph, !instance.pendingTelegraph.delayed, instance, def);
   }
   const action = pickMonsterAction(
     effectiveMonsterActions(def, instance),
@@ -378,5 +380,56 @@ export function refreshMonsterIntents(
     changed = true;
     return { ...c, instance: { ...inst, intent: next } };
   });
-  return changed ? { ...state, combatants } : state;
+  return announce(changed ? { ...state, combatants } : state, character);
+}
+
+/** The attacks an intent will roll on the enemy's next turn. */
+function rollsToHit(intent: MonsterIntent): boolean {
+  if (intent.kind === 'windup') return intent.imminent === true && (intent.actionKind === 'attack' || intent.actionKind === 'multiattack');
+  return intent.kind === 'attack' || intent.kind === 'drain' || intent.kind === 'multiattack';
+}
+
+/** Fencer's Coat: whose first attack is the one that will miss. */
+function whoMissesFirst(state: CombatState): string | undefined {
+  const { turnOrder, currentTurnIndex: now, round } = state;
+  const fenced = state.powers?.fencedRound;
+  const coming = [...turnOrder.keys()].map((i) => (now + 1 + i) % turnOrder.length);
+  for (const i of coming) {
+    if ((i > now ? round : round + 1) === fenced) continue;
+    const c = state.combatants.find((q) => q.id === turnOrder[i]);
+    if (c?.kind !== 'monster' || c.instance.hp.current <= 0 || (c.instance.staggeredTurns ?? 0) > 0) continue;
+    if (c.instance.intent && rollsToHit(c.instance.intent)) return c.id;
+  }
+  return undefined;
+}
+
+/**
+ * Rewrites the damage the intents announce when something the hero wears
+ * changes it, so that they never promise what won't come.
+ */
+export function announce(state: CombatState, character: Readonly<Character>): CombatState {
+  const fenced = hasPower(character, 'fencers-coat');
+  const most = mostFromOneHit(character);
+  if (!fenced && most === Infinity) return state;
+  const misses = fenced ? whoMissesFirst(state) : undefined;
+  return {
+    ...state,
+    combatants: state.combatants.map((c) => {
+      const intent = c.kind === 'monster' ? c.instance.intent : undefined;
+      if (c.kind !== 'monster' || !intent) return c;
+      const { instance } = c;
+      const def = getMonster(instance.defId);
+      const action = effectiveMonsterActions(def, instance).find((a) => a.kind === intent.actionKind && a.name === intent.actionName);
+      const plain = intent.kind === 'windup' ? windupIntent(intent, intent.imminent === true, instance, def) : action && buildMonsterIntent(action, instance, def);
+      if (!plain || plain.damageMin === undefined || plain.damageMax === undefined) return c;
+      const isAttack = plain.actionKind === 'attack' || plain.actionKind === 'multiattack';
+      const hurts = (n: number) => Math.min(most, sharpen(character, n, { isAttack, crit: false }).raw);
+      const next: MonsterIntent = { ...plain, damageMin: hurts(plain.damageMin), damageMax: hurts(plain.damageMax) };
+      if (c.id === misses) {
+        if ((next.hits ?? 1) > 1) next.hits = next.hits! - 1;
+        else Object.assign(next, { damageMin: 0, damageMax: 0 });
+      }
+      return { ...c, instance: { ...instance, intent: next } };
+    }),
+  };
 }

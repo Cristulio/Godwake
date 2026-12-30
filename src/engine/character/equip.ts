@@ -3,13 +3,16 @@ import type { Armor, Item, ItemRef, Weapon } from '../../schemas/item';
 import type { ClassId } from '../../schemas/ids';
 import { getItem } from '../../content/items';
 import { getClass } from '../../content/classes';
+import { fitTo, POWER_GEAR } from '../../content/items/powers';
 import { getSetPiece } from '../../content/sets';
+import { SLOT_OF } from '../items/worn';
 import { effectiveAbilityScores, characterHasMechanic } from './derived';
 import {
   isUnarmedStrikeId,
   martialArtsWeaponId,
   monkUnarmedDamageEdge,
 } from '../combat/monk';
+import { beastWeaponId } from '../combat/wildShape';
 import { t, getLocalized } from '../../i18n';
 
 /** Class display name through the content overlay (Spanish when active, else English). */
@@ -37,6 +40,8 @@ export const EQUIP_SLOTS: EquipSlot[] = [
  * they're used directly from the inventory list.
  */
 export function slotForItem(itemId: string): EquipSlot | null {
+  const power = POWER_GEAR.get(itemId);
+  if (power) return SLOT_OF[power.place];
   const item = getItem(itemId);
   if (item.kind === 'weapon') return 'mainHand';
   if (item.kind === 'armor') {
@@ -143,7 +148,26 @@ export function isOffHandWeaponFor(character: Character, item: Item): boolean {
 
 /** True when {@link character} may seat this specific item in the off-hand slot. */
 export function canOffHandWeapon(character: Character, itemId: string): boolean {
+  // Gear with a power has one place and only that one.
+  if (POWER_GEAR.has(itemId)) return false;
   return canDualWield(character) && isOffHandWeaponFor(character, getItem(itemId));
+}
+
+/** Nothing in the other hand, or something that hangs from the belt. */
+export function offHandIsFree(character: Readonly<Character>): boolean {
+  const ref = character.equipped.offHand;
+  if (!ref) return true;
+  const item = getItem(ref.itemId);
+  return item.kind === 'armor' && item.handsFree === true;
+}
+
+/** Wraps on the fists a monk is swinging, or claws over a beast's own: they add their damage to that weapon's. */
+export function gearOverHands(character: Character, swung: Weapon): Weapon | undefined {
+  const ref = character.equipped.mainHand;
+  const worn = ref ? getItem(ref.itemId) : undefined;
+  if (worn?.kind !== 'weapon' || !worn.overHands || worn.id === swung.id) return undefined;
+  const own = worn.overHands === 'fists' ? isUnarmedStrikeId(swung.id) : swung.id === beastWeaponId(character);
+  return own ? worn : undefined;
 }
 
 /** The off-hand slot's ref when it holds a WEAPON (dual wielding); else null. */
@@ -194,7 +218,8 @@ export function wearsHeavierThanLight(character: Character): boolean {
   if (!armorRef) return false;
   const item = getItem(armorRef.itemId);
   if (item.kind !== 'armor') return false;
-  return item.category === 'medium' || item.category === 'heavy';
+  const { category } = fitTo(item, character.classId);
+  return category === 'medium' || category === 'heavy';
 }
 
 /** True when the body slot holds heavy-category armour (plate). */
@@ -202,7 +227,7 @@ export function wearsHeavyArmor(character: Character): boolean {
   const armorRef = character.equipped.armor;
   if (!armorRef) return false;
   const item = getItem(armorRef.itemId);
-  return item.kind === 'armor' && item.category === 'heavy';
+  return item.kind === 'armor' && fitTo(item, character.classId).category === 'heavy';
 }
 
 /**
@@ -260,8 +285,8 @@ export function armorEquipWarning(classId: ClassId, armor: { category: string })
  * for the class.
  */
 export function itemEquipNote(character: Character, item: Item): string | null {
-  if (item.kind === 'armor') return armorEquipWarning(character.classId, item);
-  if (item.kind === 'weapon' && character.classId === 'monk') {
+  if (item.kind === 'armor') return armorEquipWarning(character.classId, fitTo(item, character.classId));
+  if (item.kind === 'weapon' && character.classId === 'monk' && !item.overHands) {
     const fists = getItem(martialArtsWeaponId(character));
     const die = fists.kind === 'weapon' ? fists.damage : '1d6';
     const params = { die, edge: monkUnarmedDamageEdge(character) };
@@ -354,6 +379,12 @@ export function isArmorProficient(character: Character, armor: Armor): boolean {
  */
 export function equipDenialReason(character: Character, itemId: string): string | null {
   const item = getItem(itemId);
+  // Gear with a power names the heroes it is for, and asks nothing else of them.
+  const power = POWER_GEAR.get(itemId);
+  if (power) {
+    if (power.heroes.includes(character.classId)) return null;
+    return t(item.kind === 'weapon' ? 'equip.cantWield' : 'equip.cantWear', { class: localizedClassName(character.classId) });
+  }
 
   // The monk's fists are not an item: the unarmed state is an EMPTY main-hand.
   // The virtual fists ids exist only inside the attack dispatch — nothing rolls
@@ -422,24 +453,7 @@ export function equipItem(character: Character, inventoryIdx: number): Character
   const ref = character.inventory[inventoryIdx];
   if (!ref || equippedInventoryIndices(character).has(inventoryIdx)) return character;
   const item = getItem(ref.itemId);
-  const setPiece = getSetPiece(ref.itemId);
-  if (setPiece?.classGate && setPiece.classGate !== character.classId) return character;
-  if (item.kind === 'weapon') {
-    if (!isWeaponProficient(character, item)) return character;
-    const req = weaponStatRequirement(item);
-    if (req && (effectiveAbilityScores(character)[req.ability] ?? 0) < req.value) {
-      return character;
-    }
-  }
-  if (item.kind === 'armor') {
-    if (!isArmorProficient(character, item) && !barbarianMayDonHeavy(character.classId, item)) {
-      return character;
-    }
-    if (item.strRequirement !== undefined) {
-      const str = effectiveAbilityScores(character).str ?? 0;
-      if (str < item.strRequirement) return character;
-    }
-  }
+  if (!canEquip(character, ref.itemId)) return character;
   const slot = slotForItem(ref.itemId);
   if (!slot) return character;
 
@@ -469,7 +483,7 @@ export function equipItem(character: Character, inventoryIdx: number): Character
     // A two-handed main normally needs both hands, clearing the off-hand —
     // except a barbarian Twin Fury that's holding a valid two-handed off-hand
     // keeps it (two great weapons, one in each fist).
-    if (isTwoHanded(ref.itemId)) {
+    if (isTwoHanded(ref.itemId) && !offHandIsFree(character)) {
       const keepsTwoHandOff =
         canTwoHandOffHand(character) &&
         equipped.offHand != null &&
@@ -477,10 +491,10 @@ export function equipItem(character: Character, inventoryIdx: number): Character
       if (!keepsTwoHandOff) equipped.offHand = null;
     }
   } else if (slot === 'offHand') {
-    if (equipped.mainHand && isTwoHanded(equipped.mainHand.itemId)) {
+    equipped.offHand = ref;
+    if (equipped.mainHand && isTwoHanded(equipped.mainHand.itemId) && !offHandIsFree({ ...character, equipped })) {
       equipped.mainHand = null;
     }
-    equipped.offHand = ref;
   } else if (item.kind === 'accessory' && item.accessorySlot === 'ring') {
     // Fill the first empty ring; if both bands are full, the new ring takes
     // the first slot (the displaced one falls back to the bag).

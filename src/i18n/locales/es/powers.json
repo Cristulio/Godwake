@@ -1,0 +1,425 @@
+{
+  "headsman": {
+    "name": "Verdugo",
+    "power": "Cuando un golpe mata a un enemigo, el daño que sobra pasa al siguiente. Ejemplo: le quedaban 4 PG, le pegas por 10 y el siguiente recibe 6.",
+    "flavor": "Rematas a los débiles con tu golpe más grande."
+  },
+  "the-patient-man": {
+    "name": "El hombre paciente",
+    "power": "El primer golpe que des después de ponerte en guardia hace el doble de daño.",
+    "flavor": "La Guardia deja de ser un turno perdido."
+  },
+  "old-grudge": {
+    "name": "Viejo rencor",
+    "power": "Cuando un enemigo te hiere, le haces un 50% más de daño hasta que te hiera otro.",
+    "flavor": "A veces conviene dejar que te pegue el grande."
+  },
+  "last-coin": {
+    "name": "Última moneda",
+    "power": "Por debajo de la mitad de tus PG, tienes 1 ataque más en cada turno.",
+    "flavor": "Quizá te saltes una poción para seguir por debajo de la mitad."
+  },
+  "first-impression": {
+    "name": "Primera impresión",
+    "power": "Tu primer golpe a cada enemigo siempre es un crítico.",
+    "flavor": "Das la vuelta a la sala antes de rematar a nadie."
+  },
+  "quiet-word": {
+    "name": "Palabra al oído",
+    "power": "Tu primer Ataque furtivo de cada pelea aturde al enemigo: pierde su próximo turno.",
+    "flavor": "Lo guardas para el que te da miedo."
+  },
+  "two-birds": {
+    "name": "Dos pájaros",
+    "power": "Tus flechas también dan al enemigo que está detrás de tu objetivo, con el 50% del daño.",
+    "flavor": "Fíjate en quién está detrás de tu objetivo."
+  },
+  "third-time": {
+    "name": "A la tercera",
+    "power": "Tu tercer golpe al mismo enemigo hace el triple de daño.",
+    "flavor": "Eliges un objetivo y cuentas."
+  },
+  "long-goodbye": {
+    "name": "Largo adiós",
+    "power": "Si no recibes daño en el turno de los enemigos, tu próximo golpe es un crítico.",
+    "flavor": "Disparas a quien puede alcanzarte primero."
+  },
+  "spent-candle": {
+    "name": "Vela gastada",
+    "power": "Un conjuro que mata a un enemigo te devuelve su espacio.",
+    "flavor": "Guardas al enemigo justo para el conjuro justo."
+  },
+  "cinderwick": {
+    "name": "Mecha de ceniza",
+    "power": "Cuando cambias de elemento contra un enemigo, el conjuro hace el doble de daño. Ejemplo: le das con fuego, luego con frío, y el de frío hace el doble.",
+    "flavor": "Lleva conjuros de dos elementos."
+  },
+  "crowd-pleaser": {
+    "name": "Alegría del público",
+    "power": "Tus conjuros que no gastan espacio dan a todos los enemigos en vez de a uno. Cada enemigo recibe el 50% del daño normal.",
+    "flavor": "Una sala llena ya no se come tus espacios."
+  },
+  "loud-knuckles": {
+    "name": "Nudillos ruidosos",
+    "power": "Cada tercer golpe del mismo turno hace el doble de daño.",
+    "flavor": "Gastas el Ki de una vez, o no lo gastas."
+  },
+  "open-door": {
+    "name": "Puerta abierta",
+    "power": "Cuando un enemigo te ataca y falla, lo golpeas una vez.",
+    "flavor": "La Defensa paciente se vuelve un ataque."
+  },
+  "borrowed-breath": {
+    "name": "Aliento prestado",
+    "power": "Cuando matas a un enemigo, recuperas todo el Ki que gastaste en ese turno.",
+    "flavor": "Gastas mucho en el que puedes rematar."
+  },
+  "bears-share": {
+    "name": "La parte del oso",
+    "power": "Cuando matas a un enemigo en Forma salvaje, ganas el daño que sobra como PG temporales. Ejemplo: le quedaban 4 PG, le pegas por 10 y ganas 6.",
+    "flavor": "Te comes a los pequeños para seguir siendo bestia."
+  },
+  "encore": {
+    "name": "Bis",
+    "power": "Cuando cambias de canción, la anterior sigue sonando 2 turnos más.",
+    "flavor": "Tocas dos canciones con un solo par de manos."
+  },
+  "tollgate": {
+    "name": "Portazgo",
+    "power": "Cuando un enemigo lanza un ataque cargado mientras estás en guardia, contraatacas con el daño máximo de tu arma.",
+    "flavor": "Esperas al grande."
+  },
+  "low-door": {
+    "name": "Puerta baja",
+    "power": "Cuando un enemigo falla contra ti mientras estás en guardia, recibe el doble de daño de ti en tu próximo turno.",
+    "flavor": "Una Armadura alta paga dos veces."
+  },
+  "second-opinion": {
+    "name": "Segunda opinión",
+    "power": "Si tu primer ataque de un turno falla, el segundo siempre acierta.",
+    "flavor": "Puedes permitirte el golpe a lo loco."
+  },
+  "crows-foot": {
+    "name": "Pata de cuervo",
+    "power": "Golpear a un enemigo que prepara un ataque cargado lo retrasa 1 turno. Una vez por enemigo.",
+    "flavor": "Compras el turno que te falta para rematarlo."
+  },
+  "hollow-quiver": {
+    "name": "Carcaj hueco",
+    "power": "Tu primer disparo de cada pelea da a todos los enemigos.",
+    "flavor": "Las salas llenas empiezan medio ganadas."
+  },
+  "small-bell": {
+    "name": "Campanita",
+    "power": "Una vez por pelea, tócala para anular todos los ataques cargados que se estén preparando. No cuesta acción.",
+    "flavor": "Un botón nuevo y un mal turno para el que guardarlo."
+  },
+  "ember-jar": {
+    "name": "Tarro de brasas",
+    "power": "Cada turno en que no gastas espacios de conjuro, Ki ni Inspiración suma +25% de daño al próximo movimiento en que gastes uno, hasta +100%.",
+    "flavor": "Ahorras para un golpe grande."
+  },
+  "index-of-small-mistakes": {
+    "name": "Índice de pequeños errores",
+    "power": "Si un enemigo supera su salvación contra un conjuro tuyo, todos los enemigos fallan su salvación contra el siguiente.",
+    "flavor": "Abres con el barato."
+  },
+  "the-tally": {
+    "name": "La cuenta",
+    "power": "Si matas a 2 enemigos en un turno, ganas un turno extra.",
+    "flavor": "Dejas en pie a los débiles hasta que haya dos."
+  },
+  "crown-of-bad-ideas": {
+    "name": "Corona de malas ideas",
+    "power": "Tus críticos hacen el triple de daño. Los críticos de los enemigos contra ti también.",
+    "flavor": "Tú decides cuánta suerte crees tener."
+  },
+  "blindfold": {
+    "name": "Venda en los ojos",
+    "power": "Haces un 33% más de daño, pero los enemigos ya no muestran lo que van a hacer.",
+    "flavor": "Vale la pena cuando te los sabes de memoria."
+  },
+  "plague-mask": {
+    "name": "Máscara de la peste",
+    "power": "Cuando un enemigo te envenena, te ciega o te asusta, le pasa lo mismo a él.",
+    "flavor": "Los enemigos molestos pasan a ser los fáciles."
+  },
+  "jacks-cap": {
+    "name": "Gorro de Jack",
+    "power": "La primera vez que usas 4 movimientos distintos en una pelea, ganas un turno extra.",
+    "flavor": "Una razón para pulsar los botones que nunca usas."
+  },
+  "duelists-mask": {
+    "name": "Máscara del duelista",
+    "power": "Cuando solo queda un enemigo, tiras el d20 dos veces en cada ataque y te quedas con la tirada más alta.",
+    "flavor": "Hecha para los jefes."
+  },
+  "drunkards-hat": {
+    "name": "Sombrero del borracho",
+    "power": "La primera poción que bebes en cada pelea no cuesta acción adicional y hace el doble de efecto.",
+    "flavor": "Bebes al principio, no cuando te estás muriendo."
+  },
+  "widows-plate": {
+    "name": "Coraza de la viuda",
+    "power": "Una vez por pelea, cuando bajas de la mitad de tus PG, juegas 2 turnos seguidos.",
+    "flavor": "Con uno te curas y con el otro pegas."
+  },
+  "briar-coat": {
+    "name": "Abrigo de zarzas",
+    "power": "Cuando un enemigo te golpea mientras estás en guardia, recibe el mismo daño que tú.",
+    "flavor": "Los grupos se hacen daño contigo."
+  },
+  "slow-debt": {
+    "name": "Deuda lenta",
+    "power": "El daño que recibes se reparte en 3 turnos. Cuando termina la pelea, lo que falta se cancela.",
+    "flavor": "Gana rápido y recibirás menos."
+  },
+  "fencers-coat": {
+    "name": "Casaca del esgrimista",
+    "power": "El primer ataque contra ti en cada ronda falla. Los demás hacen +50% de daño.",
+    "flavor": "Muy buena contra uno, malísima contra cinco."
+  },
+  "red-ledger": {
+    "name": "Libro rojo",
+    "power": "Si no puedes pagar un movimiento, lo pagas con PG: el 10% de tus PG máximos por cada punto o nivel de conjuro que falte.",
+    "flavor": "Siempre puedes usar tu mejor movimiento, si tienes los PG."
+  },
+  "scar-coat": {
+    "name": "Abrigo de cicatrices",
+    "power": "El daño que has recibido desde tu último golpe se suma al próximo.",
+    "flavor": "Empiezas a dudar si te conviene ponerte en guardia."
+  },
+  "fools-motley": {
+    "name": "Traje del bufón",
+    "power": "Cada turno, un movimiento al azar no cuesta puntos ni espacios de conjuro.",
+    "flavor": "Juegas lo que salga gratis."
+  },
+  "dead-mans-boots": {
+    "name": "Botas del muerto",
+    "power": "Después de matar a un enemigo, la Guardia no cuesta acción durante el resto de ese turno.",
+    "flavor": "Puedes matar y aun así estar listo para el grande."
+  },
+  "early-bird": {
+    "name": "Madrugador",
+    "power": "Ganas un turno extra al empezar la pelea. Desde la ronda 5, haces un 25% menos de daño.",
+    "flavor": "O terminas rápido o te arrepientes."
+  },
+  "waiting-shoes": {
+    "name": "Zapatos de espera",
+    "power": "Si terminas tu turno sin usar tu acción, tienes 2 acciones en el siguiente.",
+    "flavor": "Esperas el momento en que pierde el equilibrio."
+  },
+  "wandering-soles": {
+    "name": "Suelas errantes",
+    "power": "Cuando atacas a un enemigo distinto del último turno, le haces un 50% más de daño.",
+    "flavor": "Nunca te quedas con un solo enemigo."
+  },
+  "dancing-shoes": {
+    "name": "Zapatos de baile",
+    "power": "Cuando haces un crítico, ganas 1 ataque más. Una vez por turno.",
+    "flavor": "Todo lo que da críticos mejora."
+  },
+  "road-worn": {
+    "name": "Botas de mucho camino",
+    "power": "Si empiezas una pelea por debajo de la mitad de tus PG, tu primer golpe hace el triple de daño.",
+    "flavor": "¿Descansas antes de la élite o entras herido?"
+  },
+  "heartwood-talisman": {
+    "name": "Talismán de madera viva",
+    "power": "Cada enemigo que matas te cura el 10% de tus PG máximos."
+  },
+  "bulwark-sigil": {
+    "name": "Sigilo del baluarte",
+    "power": "El primer golpe que recibes en cada pelea no hace daño."
+  },
+  "ironheart-brooch": {
+    "name": "Broche de corazón de hierro",
+    "power": "Tu primera Guardia de cada pelea bloquea todo el daño en vez de la mitad."
+  },
+  "band-of-renewal": {
+    "name": "Anillo de la renovación",
+    "power": "Después de cada pelea, recuperas el 50% de los PG que perdiste en ella."
+  },
+  "wardstone-of-the-unbroken": {
+    "name": "Piedra de guarda inquebrantable",
+    "power": "Ningún golpe puede quitarte más del 33% de tus PG máximos."
+  },
+  "ring-of-the-restless-lich": {
+    "name": "Anillo del liche insomne",
+    "power": "Una vez por partida, cuando mueres, vuelves con el 50% de tus PG máximos."
+  },
+  "sages-diadem": {
+    "name": "Diadema del sabio",
+    "power": "En cada pelea, el primer movimiento que cuesta puntos o un espacio de conjuro es gratis."
+  },
+  "hunters-eye": {
+    "name": "Ojo del cazador",
+    "power": "Elige a 1 enemigo al empezar la pelea. Hasta que muera, le haces +33% de daño, y un 33% menos a los demás."
+  },
+  "gauntlets-of-the-titan": {
+    "name": "Guanteletes del titán",
+    "power": "+50% de daño a los enemigos que tengan más del 75% de sus PG."
+  },
+  "reavers-chain": {
+    "name": "Cadena del saqueador",
+    "power": "Si tu golpe deja a un enemigo por debajo del 12% de sus PG, muere."
+  },
+  "duelists-whetstone": {
+    "name": "Piedra de afilar del duelista",
+    "power": "Cada vez seguida que golpeas al mismo enemigo, le haces un 10% más de daño, hasta un 50%. Si golpeas a otro, vuelves a empezar."
+  },
+  "mask-of-the-perfect-kill": {
+    "name": "Máscara de la muerte perfecta",
+    "power": "Si llevas a un enemigo de todos sus PG a 0 en un turno, ganas un turno extra."
+  },
+  "idol-of-the-threefold-hunt": {
+    "name": "Ídolo de la triple cacería",
+    "power": "Las élites y los jefes te dan a elegir entre 4 objetos en vez de 3."
+  },
+  "hammer-of-the-deep-forge": {
+    "name": "Martillo de la forja honda",
+    "power": "En cada campamento, el herrero mejora gratis 1 pieza de tu equipo."
+  },
+  "cloak-of-the-nightwind": {
+    "name": "Capa del viento nocturno",
+    "power": "Una vez por capítulo, puedes saltarte una sala."
+  },
+  "codex-of-the-veiled-star": {
+    "name": "Códice de la estrella velada",
+    "power": "El mapa muestra qué objetos darán cada élite y cada jefe."
+  },
+  "the-last-oath": {
+    "name": "El último juramento",
+    "power": "En tu primer altar eliges 2 bendiciones en vez de 1."
+  },
+  "serpent-fang-ring": {
+    "name": "Anillo colmillo de sierpe",
+    "power": "Una vez por partida, puedes robarle 1 objeto a un mercader. Después, todos los mercaderes te cobran un 25% más."
+  },
+  "warlords-panoply": {
+    "name": "Panoplia del caudillo",
+    "two": "Golpe potente cuesta 1 de Temple en vez de 2.",
+    "three": "Acción súbita también rellena tu Temple."
+  },
+  "bloodrage-wrath": {
+    "name": "Ira de furia sangrienta",
+    "two": "La Furia dura hasta que termina la pelea.",
+    "three": "Una vez por pelea, un golpe que te mataría mientras dura tu Furia te deja con 1 PG, y nada puede matarte hasta que termine tu próximo turno."
+  },
+  "nightveil-garb": {
+    "name": "Atuendo del velo nocturno",
+    "two": "Un Ataque furtivo que mata te devuelve 1 Acción astuta.",
+    "three": "Puedes hacer 2 Ataques furtivos por turno, a 2 enemigos distintos."
+  },
+  "oathbound-regalia": {
+    "name": "Regalía del juramentado",
+    "two": "Imponer manos no cuesta acción adicional.",
+    "three": "Cuando te curas, todos los enemigos reciben esa misma cantidad de daño radiante."
+  },
+  "wolfpack-kit": {
+    "name": "Equipo de la jauría",
+    "two": "Cuando muere un enemigo marcado, la Marca del cazador pasa gratis a otro.",
+    "three": "Puedes marcar a 2 enemigos. Cuando golpeas a uno, el otro recibe el 50% del daño."
+  },
+  "cloudstep-regalia": {
+    "name": "Regalía del paso de nube",
+    "two": "La Ráfaga de golpes da 1 golpe más.",
+    "three": "Cada golpe de la Ráfaga de golpes hace que el enemigo pierda su próximo turno si no supera una salvación de Constitución."
+  },
+  "arcanists-study": {
+    "name": "Estudio del arcanista",
+    "two": "Tus conjuros que no gastan espacio hacen el doble de daño a los enemigos heridos por tu último conjuro.",
+    "three": "Una vez por pelea, puedes lanzar 2 conjuros en un turno."
+  },
+  "greenmantle-vestments": {
+    "name": "Vestiduras del manto verde",
+    "two": "La Forma salvaje también te cura el 25% de tus PG máximos.",
+    "three": "Puedes lanzar conjuros en Forma salvaje."
+  },
+  "troubadours-motley": {
+    "name": "Traje del trovador",
+    "two": "Recuperas 1 dado de Inspiración cada 3 turnos.",
+    "three": "Suenan 2 canciones a la vez, o 3 si tienes El dueto."
+  },
+  "warlords-panoply-head": {
+    "name": "Yelmo del caudillo"
+  },
+  "warlords-panoply-body": {
+    "name": "Armadura del caudillo"
+  },
+  "warlords-panoply-boots": {
+    "name": "Botas del caudillo"
+  },
+  "bloodrage-wrath-head": {
+    "name": "Yelmo de furia sangrienta"
+  },
+  "bloodrage-wrath-body": {
+    "name": "Piel de furia sangrienta"
+  },
+  "bloodrage-wrath-boots": {
+    "name": "Botas de furia sangrienta"
+  },
+  "nightveil-garb-head": {
+    "name": "Capucha del velo nocturno"
+  },
+  "nightveil-garb-body": {
+    "name": "Cueros del velo nocturno"
+  },
+  "nightveil-garb-boots": {
+    "name": "Botas del velo nocturno"
+  },
+  "oathbound-regalia-head": {
+    "name": "Yelmo del juramentado"
+  },
+  "oathbound-regalia-body": {
+    "name": "Armadura del juramentado"
+  },
+  "oathbound-regalia-boots": {
+    "name": "Botas del juramentado"
+  },
+  "wolfpack-kit-head": {
+    "name": "Capucha de la jauría"
+  },
+  "wolfpack-kit-body": {
+    "name": "Abrigo de la jauría"
+  },
+  "wolfpack-kit-boots": {
+    "name": "Botas de la jauría"
+  },
+  "cloudstep-regalia-head": {
+    "name": "Cinta del paso de nube"
+  },
+  "cloudstep-regalia-body": {
+    "name": "Túnica del paso de nube"
+  },
+  "cloudstep-regalia-boots": {
+    "name": "Sandalias del paso de nube"
+  },
+  "arcanists-study-head": {
+    "name": "Capucha del arcanista"
+  },
+  "arcanists-study-body": {
+    "name": "Túnica del arcanista"
+  },
+  "arcanists-study-boots": {
+    "name": "Zapatillas del arcanista"
+  },
+  "greenmantle-vestments-head": {
+    "name": "Capucha del manto verde"
+  },
+  "greenmantle-vestments-body": {
+    "name": "Piel del manto verde"
+  },
+  "greenmantle-vestments-boots": {
+    "name": "Botas del manto verde"
+  },
+  "troubadours-motley-head": {
+    "name": "Sombrero del trovador"
+  },
+  "troubadours-motley-body": {
+    "name": "Abrigo del trovador"
+  },
+  "troubadours-motley-boots": {
+    "name": "Zapatos del trovador"
+  }
+}

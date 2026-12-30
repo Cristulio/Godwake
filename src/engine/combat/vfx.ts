@@ -118,7 +118,7 @@ const WEAPON_VFX_BY_ID: Record<string, SpellEffectKind> = {
  * swing rather than a spell.
  */
 export function weaponVfxKind(weapon: Weapon): SpellEffectKind {
-  const byId = WEAPON_VFX_BY_ID[weapon.id];
+  const byId = WEAPON_VFX_BY_ID[weapon.countsAs ?? weapon.id];
   if (byId) return byId;
   if (weapon.properties.includes('ammunition')) return 'bow-shot';
   switch (weapon.damageType) {

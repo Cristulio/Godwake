@@ -7,6 +7,10 @@ import {
   type CombatActionResult,
 } from './types';
 import { appendLog } from './log';
+import { hasPower } from '../items/worn';
+import { isMarked } from './powers/damage';
+import { livingFoes, recall, remember } from './powers/memory';
+import { moveMade } from './powers/moves';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -44,7 +48,7 @@ export function useHuntersMark(ctx: HuntersMarkContext): CombatActionResult {
       c.kind === 'monster' && c.id === targetId && c.instance.hp.current > 0,
   );
   if (!target) return combatResult(state, character);
-  if (state.huntersMarkTargetId === targetId) return combatResult(state, character);
+  if (isMarked(state, targetId)) return combatResult(state, character);
 
   const nextCharacter = patchActionEconomy(character, { bonusActionUsed: true });
   const log: CombatLogEntry = {
@@ -55,13 +59,30 @@ export function useHuntersMark(ctx: HuntersMarkContext): CombatActionResult {
       target: target.instance.displayName,
     }),
   };
-  return combatResult(
+  const marked = combatResult(
     attachCombatVfx(
-      appendLog({ ...state, huntersMarkTargetId: targetId }, log),
+      appendLog(putMark(state, character, targetId), log),
       'hunters-mark',
       'player',
       targetId,
     ),
     nextCharacter,
   );
+  return moveMade(ctx, marked, 'hunters-mark');
+}
+
+/** Marks the Wolfpack Kit still lets the ranger put on enemies that have none. */
+export function marksLeft(state: CombatState, character: Readonly<Character>): number {
+  if (!hasPower(character, 'wolfpack-kit-3')) return 0;
+  const foes = livingFoes(state), marked = foes.filter((foe) => isMarked(state, foe.id)).length;
+  return Math.min(2 - marked, foes.length - marked);
+}
+
+/** The Wolfpack Kit keeps two marks: a new one goes beside the last, and the older of two makes room. */
+function putMark(state: CombatState, character: Readonly<Character>, targetId: string): CombatState {
+  const alive = (id: string | undefined) => livingFoes(state).some((foe) => foe.id === id);
+  const { secondMark } = recall(state);
+  if (!hasPower(character, 'wolfpack-kit-3') || !alive(state.huntersMarkTargetId)) return { ...state, huntersMarkTargetId: targetId };
+  const kept = alive(secondMark) ? secondMark : state.huntersMarkTargetId;
+  return remember({ ...state, huntersMarkTargetId: kept }, { secondMark: targetId });
 }

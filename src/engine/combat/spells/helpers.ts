@@ -23,6 +23,8 @@ import { APOTHEOSIS_BONUS_DAMAGE, isAscendant } from '../apotheosis';
 import { bardLoreAmpDamage, bardLoreAmpDc } from '../bard';
 import type { DamageType } from '../../../types/damage';
 import { appendLog } from '../log';
+import { canPay } from '../powers/pay';
+import { mayCastTwice, slotOf } from '../powers/spells';
 import { patchActionEconomy, patchSpellSlots } from '../types';
 import { attachCombatVfx, attachCombatVfxBatch, type BatchVfxEntry } from '../vfx';
 import { t } from '../../../i18n';
@@ -267,6 +269,8 @@ export type SpellBlock = 'unknown' | 'action' | 'bonus' | 'reaction' | 'slot';
 export function canCastSpell(
   character: Readonly<Character>,
   spellId: string,
+  /** The fight, for what makes a spell free or lets one more be cast. */
+  state?: CombatState,
 ): { ok: true } | { ok: false; reason: SpellBlock } {
   const known = character.resources.knownSpells ?? [];
   if (!known.includes(spellId)) return { ok: false, reason: 'unknown' };
@@ -279,12 +283,11 @@ export function canCastSpell(
     if (character.actionEconomy.reactionUsed) {
       return { ok: false, reason: 'reaction' };
     }
-  } else if (character.actionEconomy.actionUsed) {
+  } else if (character.actionEconomy.actionUsed && !(state && mayCastTwice(state, character))) {
     return { ok: false, reason: 'action' };
   }
   if (spell.level === 0) return { ok: true };
-  const lvl = spell.level as SpellSlotLevel;
-  if (slotsAt(character, lvl) <= 0) return { ok: false, reason: 'slot' };
+  if (!canPay(state, character, slotOf(spell))) return { ok: false, reason: 'slot' };
   return { ok: true };
 }
 

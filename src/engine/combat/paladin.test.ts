@@ -21,7 +21,6 @@ import {
   isPaladin,
   layOnHandsMax,
   layOnHandsLeft,
-  useLayOnHands,
   useDivineSmite,
   paladinSmiteOnHit,
   divineSmiteDice,
@@ -35,6 +34,7 @@ import {
   VOW_BONUS_DAMAGE_L10,
   reconcileVow,
 } from './paladin';
+import { useLayOnHands } from './layOnHands';
 import { parseDiceExpression, type DiceRoller } from '../dice';
 import { getItem } from '../../content/items';
 import { getMonster } from '../../content/monsters';

@@ -5,13 +5,13 @@ import { abilityModifier } from '../../types/abilities';
 import { characterHasMechanic, effectiveAbilityScores } from '../character/derived';
 import {
   combatResult,
-  patchActionEconomy,
-  patchHp,
-  patchResources,
   patchSpellSlots,
   type CombatActionResult,
 } from './types';
 import { appendLog } from './log';
+import { remember } from './powers/memory';
+import { moveMade } from './powers/moves';
+import { canPay, pay, takesPurse, type Price } from './powers/pay';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -62,38 +62,6 @@ export interface PaladinContext {
   state: CombatState;
 }
 
-/**
- * Lay on Hands. Bonus action: spend a chunk of the renewable pool to heal the
- * Paladin itself. Heals the lesser of the chunk, the pool left, and the wound to
- * close — so it never overheals or overspends. Returns the patched combat state +
- * character, or the inputs unchanged when it can't fire (no pool, no bonus action,
- * already at full HP).
- */
-export function useLayOnHands(ctx: PaladinContext): CombatActionResult {
-  const { character, state } = ctx;
-  if (!isPaladin(character)) return combatResult(state, character);
-  if (!characterHasMechanic(character, 'lay-on-hands')) return combatResult(state, character);
-  if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  const pool = layOnHandsLeft(character);
-  if (pool <= 0) return combatResult(state, character);
-  const missing = character.hp.max - character.hp.current;
-  if (missing <= 0) return combatResult(state, character);
-
-  const heal = Math.min(pool, layOnHandsChunk(character), missing);
-  if (heal <= 0) return combatResult(state, character);
-
-  let nextCharacter: Character = patchHp(character, { current: character.hp.current + heal });
-  nextCharacter = patchResources(nextCharacter, { layOnHandsRemaining: pool - heal });
-  nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
-
-  const log: CombatLogEntry = {
-    id: state.log.length + 1,
-    kind: 'narration',
-    text: t('combat.log.layOnHands', { name: nextCharacter.name, amount: heal }),
-  };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'second-wind', 'player'), nextCharacter);
-}
-
 // ─── Divine Smite ────────────────────────────────────────────────────────────
 //
 // A weapon-hit rider: armed as a free stance (useDivineSmite), it spends a half-
@@ -140,15 +108,20 @@ export function useDivineSmite(ctx: PaladinContext): CombatActionResult {
   if (!characterHasMechanic(character, 'divine-smite')) return combatResult(state, character);
   if (character.smiteArmed === true) return combatResult(state, character);
   if (character.actionEconomy.actionUsed) return combatResult(state, character);
-  if (!paladinHasSmiteSlot(character)) return combatResult(state, character);
+  // The slot goes when the smite lands. One that is free, or paid with HP, is settled here.
+  const price: Price = { move: 'divine-smite', purse: lowestAvailableSlot(character) || 1, cost: 1 };
+  const elsewhere = !takesPurse(state, character, price);
+  if (elsewhere && !canPay(state, character, price)) return combatResult(state, character);
 
-  const nextCharacter: Character = { ...character, smiteArmed: true };
+  const paid = elsewhere ? pay(state, character, price) : { state, character };
+  const nextCharacter: Character = { ...paid.character, smiteArmed: true };
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: t('combat.log.divineSmiteArm', { name: nextCharacter.name }),
   };
-  return combatResult(attachCombatVfx(appendLog(state, log), 'reckless', 'player'), nextCharacter);
+  const armed = attachCombatVfx(appendLog(paid.state, log), 'reckless', 'player');
+  return moveMade(ctx, combatResult(elsewhere ? remember(armed, { freeSmite: true }) : armed, nextCharacter), 'divine-smite');
 }
 
 /**
@@ -157,29 +130,31 @@ export function useDivineSmite(ctx: PaladinContext): CombatActionResult {
  * Crusader — whenever a crit lands, even unarmed. Spends the cheapest slot, rolls
  * the radiant dice (doubled on a crit, like all weapon-hit dice), clears the armed
  * flag, and returns the freshly-patched character plus the radiant total to fold
- * into the hit's damage. Returns null to leave the strike untouched.
+ * into the hit's damage. Returns null to leave the strike untouched. An armed smite
+ * that is `paid` already takes no slot.
  */
 export function paladinSmiteOnHit(
   character: Readonly<Character>,
   crit: boolean,
   roller: DiceRoller,
+  { critDice = crit ? 2 : 1, paid = false }: { critDice?: number; paid?: boolean } = {},
 ): { character: Character; total: number; dice: number } | null {
   if (!isPaladin(character)) return null;
   const armed = character.smiteArmed === true;
   const critSmite = crit && characterHasMechanic(character as Character, 'crit-smite');
   if (!armed && !critSmite) return null;
+  const free = armed && paid;
   const slot = lowestAvailableSlot(character);
-  if (slot === 0) {
+  if (slot === 0 && !free) {
     // Armed but the well ran dry — drop the stance, deal no radiant.
     return armed ? { character: { ...(character as Character), smiteArmed: false }, total: 0, dice: 0 } : null;
   }
-  const dice = divineSmiteDice(character, slot);
-  const roll = roller.roll({ count: dice * (crit ? 2 : 1), die: 8, modifier: 0 });
-  let next: Character = patchSpellSlots(character as Character, {
-    [slot]: Math.max(0, (character.resources.spellSlots?.[slot] ?? 0) - 1),
-  });
-  next = { ...next, smiteArmed: false };
-  return { character: next, total: roll.total, dice };
+  const dice = divineSmiteDice(character, slot || 1);
+  const roll = roller.roll({ count: dice * critDice, die: 8, modifier: 0 });
+  const spent = free
+    ? character
+    : patchSpellSlots(character as Character, { [slot]: Math.max(0, (character.resources.spellSlots?.[slot as SpellSlotLevel] ?? 0) - 1) });
+  return { character: { ...spent, smiteArmed: false }, total: roll.total, dice };
 }
 
 // ─── Auras (self-buff) ───────────────────────────────────────────────────────

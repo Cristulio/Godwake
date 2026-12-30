@@ -9,6 +9,7 @@ import {
   type CombatActionResult,
 } from './types';
 import { appendLog } from './log';
+import { moveMade } from './powers/moves';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -62,5 +63,5 @@ export function useSecondWind(ctx: SecondWindContext): CombatActionResult {
     }),
   };
 
-  return combatResult(attachCombatVfx(appendLog(state, log), 'second-wind', 'player'), nextCharacter);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(state, log), 'second-wind', 'player'), nextCharacter), 'second-wind');
 }

@@ -3,8 +3,11 @@ import type { CombatState } from '../../types/combat';
 import type { DiceRoller } from '../dice';
 import { abilityModifier } from '../../types/abilities';
 import { characterHasMechanic } from '../character/derived';
-import { combatResult, patchActionEconomy, patchResources, type CombatActionResult } from './types';
+import { combatResult, patchActionEconomy, type CombatActionResult } from './types';
 import { appendLog } from './log';
+import { spendFirstHit } from './powers/damage';
+import { moveMade } from './powers/moves';
+import { canPay, pay, type Price } from './powers/pay';
 import { attachCombatVfx } from './vfx';
 import { applyDamage, evaluateCombatEnd } from './attack/damage';
 import { getActiveRoller } from '../dice';
@@ -47,17 +50,18 @@ export function useElementalBurst(
   if (!monkKitActive(character)) return combatResult(state, character);
   if (!characterHasMechanic(character, 'elemental-burst')) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  const ki = character.resources.kiPointsRemaining ?? 0;
-  if (ki < ELEMENTAL_BURST_KI_COST) return combatResult(state, character);
+  const price: Price = { move: 'elemental-burst', purse: 'ki', cost: ELEMENTAL_BURST_KI_COST };
+  if (!canPay(state, character, price)) return combatResult(state, character);
 
   const dc = monkKiSaveDC(character);
   const diceN = monkElementalBurstDice(character);
   const burnPerTurn = monkElementalBurnPerTurn(character);
-  let nextCharacter: Character = character;
+  const paid = pay(state, character, price);
+  let nextCharacter: Character = paid.character;
   // A room-wide gout of fire: the AoE BURST shape + fire element so it both sounds
   // (spell_fire crackle) and looks (fire palette) right — a lone 'spell-bolt' with
   // no element was silent and colourless (audio sweep P1).
-  let nextState: CombatState = attachCombatVfx(state, 'spell-burst', 'player', undefined, 'fire');
+  let nextState: CombatState = attachCombatVfx(paid.state, 'spell-burst', 'player', undefined, 'fire');
   nextState = appendLog(nextState, {
     id: nextState.log.length + 1,
     kind: 'narration',
@@ -74,7 +78,7 @@ export function useElementalBurst(
     const roll = roller.roll({ count: diceN, die: 6, modifier: 0 });
     const saved = save.total >= dc;
     const dealt = saved ? Math.floor(roll.total / 2) : roll.total;
-    const damaged = applyDamage(nextState, foe.id, [{ amount: dealt, type: 'fire' }], nextCharacter);
+    const damaged = applyDamage(nextState, foe.id, [{ amount: dealt, type: 'fire' }], nextCharacter, { hit: 'blast', embers: paid.embers });
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -111,10 +115,7 @@ export function useElementalBurst(
     }
   }
 
-  nextCharacter = patchResources(nextCharacter, {
-    kiPointsRemaining: ki - ELEMENTAL_BURST_KI_COST,
-  });
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
-  const ended = evaluateCombatEnd(nextState, nextCharacter);
-  return combatResult(ended.state, ended.character);
+  const ended = evaluateCombatEnd(spendFirstHit(nextState), nextCharacter);
+  return moveMade(ctx, combatResult(ended.state, ended.character), 'elemental-burst');
 }

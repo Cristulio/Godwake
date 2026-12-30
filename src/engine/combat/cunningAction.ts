@@ -7,6 +7,8 @@ import {
   type CombatActionResult,
 } from './types';
 import { appendLog } from './log';
+import { moveMade } from './powers/moves';
+import { canPay, pay, type Price } from './powers/pay';
 import { attachCombatVfx } from './vfx';
 import { rogueCunningActionMax } from '../character/actions';
 import { wearsHeavierThanLight } from '../character/equip';
@@ -89,13 +91,11 @@ export function useCunningAction(ctx: CunningActionContext): CombatActionResult 
   const { character, state, choice } = ctx;
   if (character.classId !== 'rogue') return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
-  const usesLeft = character.resources.cunningActionUsesRemaining ?? 0;
-  if (usesLeft <= 0) return combatResult(state, character);
+  const price: Price = { move: 'cunning-action', purse: 'cunning', cost: 1 };
+  if (!canPay(state, character, price)) return combatResult(state, character);
 
-  let nextCharacter: Character = character;
-  nextCharacter = patchResources(nextCharacter, {
-    cunningActionUsesRemaining: usesLeft - 1,
-  });
+  const paid = pay(state, character, price);
+  let nextCharacter: Character = paid.character;
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
 
   let narration: string;
@@ -114,10 +114,10 @@ export function useCunningAction(ctx: CunningActionContext): CombatActionResult 
   }
 
   const log: CombatLogEntry = {
-    id: state.log.length + 1,
+    id: paid.state.log.length + 1,
     kind: 'narration',
     text: narration,
   };
 
-  return combatResult(attachCombatVfx(appendLog(state, log), 'cunning-action', 'player'), nextCharacter);
+  return moveMade(ctx, combatResult(attachCombatVfx(appendLog(paid.state, log), 'cunning-action', 'player'), nextCharacter), choice);
 }

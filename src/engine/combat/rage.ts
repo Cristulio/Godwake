@@ -11,6 +11,7 @@ import {
   type CombatActionResult,
 } from './types';
 import { appendLog } from './log';
+import { moveMade } from './powers/moves';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -141,5 +142,5 @@ export function useRage(ctx: RageContext): CombatActionResult {
     }
   }
 
-  return combatResult(nextState, nextCharacter);
+  return moveMade(ctx, combatResult(nextState, nextCharacter), 'rage');
 }

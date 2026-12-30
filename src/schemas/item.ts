@@ -63,6 +63,13 @@ export const WeaponSchema = z.object({
    * of a pair carries +N here (the longbow over the more accurate shortbow).
    */
   damageMod: z.number().optional(),
+  /** The plain weapon it handles like: its swing, its sound, and what a class can do with it. */
+  countsAs: z.string().optional(),
+  /**
+   * Goes on the hands and leaves the hero's own strikes in place, with its
+   * damageMod on top: a monk's fists always, a druid's claws in Wild Shape.
+   */
+  overHands: z.enum(['fists', 'claws']).optional(),
   cost: z.number(),
   rarity: RaritySchema,
   description: z.string().optional(),
@@ -88,6 +95,10 @@ export const ArmorSchema = z.object({
   category: z.enum(['light', 'medium', 'heavy', 'shield', 'robe', 'orb']),
   /** Base AC value (for shield, this is +N bonus; 0 for a robe / orb). */
   baseAC: z.number(),
+  /** Made to whoever wears it: each class gets the armor it is used to (`fitTo`). */
+  fitted: z.boolean().optional(),
+  /** Hangs off the belt or the back, so it goes with a weapon that takes both hands. */
+  handsFree: z.boolean().optional(),
   strRequirement: z.number().optional(),
   cost: z.number(),
   rarity: RaritySchema,
@@ -162,6 +173,8 @@ export const AccessorySchema = z.object({
   name: z.string(),
   /** Which body slot this accessory occupies. Rings fill either ring slot. */
   accessorySlot: AccessorySlotSchema,
+  /** AC it adds. Only the gear with powers has any. */
+  baseAC: z.number().optional(),
   cost: z.number(),
   rarity: RaritySchema,
   description: z.string().optional(),

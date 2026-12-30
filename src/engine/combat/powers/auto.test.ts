@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { foes, patchFoe } from '../../../test/fight';
+import { again, atHp, enemiesAct, foe, hero, HIT, hpLeft, meet, MISS, sturdy, swing, wholeSet, type Moment } from '../../../test/powers';
+import { chooseCombatAction } from '../actionPolicy';
+import { guard } from '../guard';
+
+const choice = (m: Moment) => chooseCombatAction(m.state, m.character);
+const spent = (m: Moment): Moment => ({ ...m, character: { ...m.character, resources: {} } });
+const charge = { intent: { kind: 'windup' as const, actionKind: 'attack' as const, actionName: 'Long Lunge', imminent: true, damageMin: 15, damageMax: 36 }, pendingTelegraph: { actionKind: 'attack' as const, actionName: 'Long Lunge', resolveOnRound: 1 } };
+
+describe('Auto with powers', () => {
+  it('guards before a big swing with The Patient Man, and swings right after', () => {
+    const m = spent(meet(sturdy(hero('fighter', 3, 'the-patient-man')), ['goblin'], [900]));
+    expect(choice(m).kind).toBe('guard');
+    expect(choice(spent(enemiesAct(guard(m), MISS))).kind).toBe('attack');
+    expect(choice(spent(meet(sturdy(hero('fighter', 3)), ['goblin'], [900]))).kind).toBe('attack');
+  });
+
+  it('guards against a crowd with Low Door and with Briar Coat, never twice in a row', () => {
+    for (const [classId, id] of [['fighter', 'low-door'], ['fighter', 'briar-coat']] as const) {
+      const m = spent(meet(sturdy(hero(classId, 3, id)), ['goblin', 'goblin', 'goblin'], [900, 900, 900]));
+      expect([id, choice(m).kind]).toEqual([id, 'guard']);
+      expect([id, choice(spent(enemiesAct(guard(m), HIT))).kind]).toEqual([id, 'attack']);
+    }
+  });
+
+  it('waits for the charged attack with Tollgate', () => {
+    const m = spent(meet(sturdy(hero('fighter', 3, 'tollgate')), ['bandit-captain'], [900]));
+    expect(choice(m).kind).toBe('attack');
+    expect(choice({ ...m, state: patchFoe(m.state, 0, charge) }).kind).toBe('guard');
+  });
+
+  it('takes the free Guard after a kill', () => {
+    const m = spent(swing(meet(sturdy(hero('fighter', 3, 'dead-mans-boots')), ['goblin', 'goblin'], [1, 900])));
+    expect(choice(m).kind).toBe('guard');
+  });
+
+  it('leaves a lone weak enemy for later with The Tally, and takes two when it can', () => {
+    const target = (hp: number[], level: number, ...worn: string[]) => {
+      const m = spent(meet(sturdy(hero('fighter', level, ...worn)), hp.map(() => 'goblin'), hp));
+      const action = choice(m);
+      return action.kind === 'attack' ? foes(m.state).findIndex((f) => f.id === action.targetId) : action.kind;
+    };
+    expect(target([2, 900], 1)).toBe(0);
+    expect(target([2, 900], 1, 'the-tally')).toBe(1);
+    expect(target([2, 2, 900], 5, 'the-tally')).toBe(0);
+  });
+
+  it("drinks early with the Drunkard's Hat", () => {
+    const at = (...worn: string[]) => {
+      const m = meet({ ...sturdy(hero('fighter', 3, ...worn), 60), inventory: [{ itemId: 'potion-of-healing' }] }, ['goblin'], [900]);
+      return choice(spent(atHp(m, 40))).kind;
+    };
+    expect([at(), at('drunkards-hat')]).toEqual(['attack', 'item']);
+  });
+
+  it('rings the Small Bell when a charged attack is about to hurt', () => {
+    const m = atHp(meet(sturdy(hero('wizard', 3, 'small-bell'), 60), ['bandit-captain'], [900]), 40);
+    expect(choice(m).kind).not.toBe('ring-bell');
+    expect(choice({ ...m, state: patchFoe(m.state, 0, charge) }).kind).toBe('ring-bell');
+  });
+
+  it("stays on the enemy the Hunter's Eye picked, and moves on with Wandering Soles", () => {
+    const eye = spent(meet(sturdy(hero('fighter', 1, 'hunters-eye')), ['goblin', 'bandit-captain']));
+    expect(choice(eye)).toMatchObject({ kind: 'attack', targetId: foe(eye, 1).id });
+    const soles = spent(enemiesAct(swing(meet(sturdy(hero('fighter', 1, 'wandering-soles')), ['goblin', 'goblin'], [800, 900])), MISS));
+    expect(hpLeft(soles)[0]).toBeLessThan(800);
+    expect(choice(soles)).toMatchObject({ kind: 'attack', targetId: foe(soles, 1).id });
+  });
+
+  it('uses what a set gives', () => {
+    const paladin = atHp(meet(sturdy(hero('paladin', 5, ...wholeSet('oathbound-regalia'))), ['goblin'], [900]), 90);
+    const tired = { ...paladin, character: { ...paladin.character, actionEconomy: { ...paladin.character.actionEconomy, bonusActionUsed: true } } };
+    expect(choice(tired).kind).toBe('lay-on-hands');
+    const ranger = meet(sturdy(hero('ranger', 5, ...wholeSet('wolfpack-kit'))), ['goblin', 'goblin'], [900, 900]);
+    const marked = { ...again(ranger), state: { ...ranger.state, huntersMarkTargetId: foe(ranger, 0).id } };
+    expect(choice(marked)).toEqual({ kind: 'hunters-mark', targetId: foe(ranger, 1).id });
+  });
+});
