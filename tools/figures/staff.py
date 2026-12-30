@@ -130,4 +130,43 @@ def saw(spec):
     return finish(pile, spec)
 
 
-GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw}
+def crossbow(spec):
+    """Points along the arm that holds it."""
+    pile = Pile(); wood, steel = spec.get('wood', (.2, .12, .08)), (.45, .45, .47)
+    pile.put(tube([(1.8, 0, 0), (.6, 0, 0), (-4.6, 0, 0)], [.42, .3, .32], sides=6, rough=.02), wood); arc = smooth([(-3.4, -3, 0), (-4.3, -1.6, 0), (-4.5, 0, 0), (-4.3, 1.6, 0), (-3.4, 3, 0)], 16); pile.put(tube(arc, [.1 + .14 * math.sin(math.pi * i / 15.) for i in range(16)], sides=6, rough=0), steel)
+    pile.put(tube([(-3.4, -3, 0), (-1.2, 0, .3), (-3.4, 3, 0)], [.04] * 3, sides=4, rough=0), (.75, .7, .6)); pile.put(tube([(-1.2, 0, .4), (-5.6, 0, .4)], [.08, .06], sides=5, rough=0), (.6, .5, .3))
+    return finish(pile, spec)
+
+
+def flail(spec):
+    """A handle, a chain and what hangs from it: a spiked ball, or a censer with coals inside."""
+    pile = Pile(); iron = spec.get('iron', (.4, .4, .42)); pile.put(tube([(1.6, 0, 0), (-2.4, 0, 0)], [.24, .22], sides=7, rough=.02), spec.get('wood', (.22, .13, .08)))
+    line = smooth([(-2.4, 0, 0), (-3.4, .5, 0), (-4.4, .2, 0), (-5.2, -.5, 0)], 9)
+    for i in range(8): q, r = line[i], line[i + 1]; pile.put(tube([q, (q + r) * .5, r], [.05, .16, .05], sides=5, rough=0), iron)
+    c = line[-1] + Vector((-.7, -.3, 0)); ball = [c + Vector((.8 - 1.6 * i / 8., 0, 0)) for i in range(9)]; pile.put(tube(ball, [max(.08, .82 * math.sqrt(max(0, 1 - ((i - 4) / 4.) ** 2))) for i in range(9)], sides=10, rough=0), iron)
+    if spec.get('coals'): pile.put(tube([c + Vector((.3, 0, 0)), c, c - Vector((.3, 0, 0))], [.7, .88, .7], sides=10, rough=0), spec['coals'], True)
+    else:
+        for k in range(8): u = 2 * math.pi * k / 8; w = Vector((.35 * (-1) ** k, math.cos(u), math.sin(u))); pile.put(tube([c + w * .7, c + w * 1.35], [.17, .01], sides=4, rough=0), iron)
+    return finish(pile, spec)
+
+
+def crook(spec):
+    pile = Pile(); hue = spec.get('wood', (.34, .24, .15)); path = smooth([(7.6, 0, 0), (2, .08, 0), (-3.6, 0, 0), (-5.6, .2, 0), (-7, 1, 0), (-7.4, 2.1, 0), (-6.6, 2.9, 0), (-5.7, 2.5, 0), (-5.8, 1.8, 0)], 60)
+    pile.put(tube(path, [.3 - .12 * max(0, i - 40) / 19. for i in range(60)], sides=8, rough=.05, seed=8), hue)
+    if spec.get('hot'): pile.put(tube(path[36:], [.33 - .12 * i / 23. for i in range(24)], sides=8, rough=.05, seed=8), spec['hot'], True)
+    return finish(pile, spec)
+
+
+def scepter(spec):
+    pile = Pile(); hue = spec.get('metal', (.5, .4, .16)); pile.put(tube([(2.2, 0, 0), (2, 0, 0), (-3.6, 0, 0)], [.1, .26, .2], sides=8, rough=0), hue)
+    for k in range(4): u = math.pi * k / 2; w = Vector((0, math.cos(u), math.sin(u))); pile.put(tube(smooth([Vector((-3.4, 0, 0)), Vector((-4.2, 0, 0)) + w * .8, Vector((-5.2, 0, 0)) + w * .7, Vector((-5.8, 0, 0)) + w * .15], 9), [.14] * 8 + [.05], sides=5, rough=0), hue)
+    pile.put(tube([(-3.8, 0, 0), (-4.6, 0, 0), (-5.4, 0, 0)], [.1, .52, .1], sides=6, rough=0), spec.get('stone', (.8, .08, .08)), True); return finish(pile, spec)
+
+
+def scimitar(spec):
+    pile = Pile(); steel = spec.get('steel', (.55, .56, .62)); path = smooth([(-.9, 0, 0), (-3, .25, 0), (-5, .1, 0), (-6.8, -.6, 0), (-8, -1.6, 0)], 26)
+    pile.put(flat(tube(path, [.34 + .16 * math.sin(math.pi * (i / 25.) ** 1.3) - .3 * (i / 25.) ** 5 for i in range(26)], sides=8, rough=0), .22), steel); pile.put(tube([(1.2, 0, 0), (-.8, 0, 0)], [.2, .22], rough=.03), (.09, .07, .09)); pile.put(tube([(-.85, -.9, 0), (-.85, .9, 0)], [.13, .13], sides=6, rough=0), spec.get('guard', (.42, .4, .45)))
+    return finish(pile, spec)
+
+
+GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw, 'crossbow': crossbow, 'flail': flail, 'crook': crook, 'scepter': scepter, 'scimitar': scimitar}

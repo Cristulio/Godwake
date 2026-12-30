@@ -9,8 +9,9 @@ REAL = "Realistic grim dark fantasy, like a modern isometric role playing game, 
 # Who doesn't stand on two legs is drawn from the side.
 SIDE = "Full body creature reference for 3D modeling, one single animal, exact side view, facing left, standing still on four straight legs with all four legs apart and visible, mouth closed, tail straight back, entire animal inside the frame, plain light gray background, even soft studio lighting, no cast shadow, no text."
 FLIER = "Creature reference for 3D modeling, one single creature, exact side view, facing left, floating in the air, a compact body with a smooth bare back, entire creature inside the frame, plain light gray background, even soft studio lighting, no cast shadow, no text."
-# What everybody looks like, by chapter. `side` and `afloat` have the rest.
-CAST = json.load(open(pathlib.Path(__file__).with_name("cast.json"), encoding="utf8")); HOW = {"side": SIDE, "afloat": FLIER}
+HEAP = "Creature reference for 3D modeling, one single creature, exact side view, its front facing left, resting flat on the ground, entire creature inside the frame, plain light gray background, even soft studio lighting, no cast shadow, no text."
+# What everybody looks like, by chapter. `side`, `afloat` and `heap` have the rest.
+CAST = json.load(open(pathlib.Path(__file__).with_name("cast.json"), encoding="utf8")); HOW = {"side": SIDE, "afloat": FLIER, "heap": HEAP}
 WHO = {w: (text, HOW.get(group, POSE)) for group, all_ in CAST.items() for w, text in all_.items()}
 who, seeds = sys.argv[1].split(","), [int(s) for s in sys.argv[2:]]
 who = [n for w in who for n in (CAST[w] if w in CAST else [w])]

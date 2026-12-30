@@ -314,7 +314,7 @@ for move in MOVES:
     m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') or m.get('loop') else m['frames'] + 1; info[move] = []
     for cape in [] if ONLY_MARKS else capes:
         cape.x = None
-        for k in range(42): pose(FIG['rest'], k % 14); cape.fall(0, k / 14.)
+        for k in range(42): (beast.pose if beast else pose)(FIG['rest'], k % 14); cape.fall(0, k / 14.)
     for k in range(frames):
         go = beast.pose(move, k) if beast else pose(move, k)
         for cape in [] if ONLY_MARKS else capes: cape.fall(go, k / 14., m.get('wind', 1))

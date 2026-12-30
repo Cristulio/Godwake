@@ -141,7 +141,10 @@ export class Director {
 
   dress(id: string, look: { figure: Figure; sheet: SheetOnCard; weapon: string; gain: number; black: boolean }) {
     const a = this.actors.get(id);
-    if (a) Object.assign(a, look);
+    if (!a) return;
+    // Another shape may not know what the old one was doing: a bear has no guard.
+    const { moves } = look.figure.book;
+    Object.assign(a, look, moves[a.idle] ? {} : { idle: 'idle' }, a.play && !moves[a.play.move] ? { play: undefined } : {});
   }
 
   /** Walks to a new place, or in from the dark. */

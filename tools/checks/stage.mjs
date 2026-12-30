@@ -8,7 +8,7 @@ const [width, height] = size.split('x').map(Number);
 const server = await createServer({ logLevel: 'error', server: { port: 0, hmr: false, watch: null } });
 await server.listen();
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const { page, errors } = await openGame(browser, `${server.resolvedUrls.local[0]}?stage`, { cls, level: 3, width, height, lang });
+const { page, errors } = await openGame(browser, server.resolvedUrls.local[0], { cls, level: 3, width, height, lang });
 page.on('console', (m) => m.type() === 'error' && console.log('console:', m.text().slice(0, 300)));
 await page.evaluate((all) => window.__screens.fight(1, all, all[0].startsWith('duergar') ? 'boss' : 'combat', 'checks', false), foes.split(','));
 await page.waitForSelector('.fight-ready', { timeout: 15000 }).catch(() => console.log('never ready'));

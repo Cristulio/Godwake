@@ -58,6 +58,8 @@ const FOES: Record<string, Outfit> = {
   'duergar-ilyich': { name: 'karzok', pieces: ['figure'] },
   'duergar-taskmaster': { name: 'karzok', pieces: ['figure'] },
   kobold: { name: 'kobold', pieces: ['figure'] },
+  'bone-stalker': { name: 'bone-stalker', pieces: ['figure'] },
+  stirge: { name: 'stirge', pieces: ['figure', 'wings'] },
   'goblin-warden': { name: 'goblin-warden', pieces: ['figure'] },
   hobgoblin: { name: 'hobgoblin', pieces: ['figure', 'off-shield'] },
   'hobgoblin-drillmaster': { name: 'drillmaster', pieces: ['figure'] },

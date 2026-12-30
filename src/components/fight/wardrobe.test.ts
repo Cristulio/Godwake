@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { listItems } from '../../content/items';
 import { listMonsters } from '../../content/monsters';
 import { equipDenialReason } from '../../engine/character/equip';
+import * as CHAPTER_1 from '../../engine/delve/chapter1Pools';
 import type { ClassId } from '../../schemas/ids';
 import { makeHero } from '../../test/fight';
 import type { Frame } from './figures';
@@ -26,6 +27,12 @@ describe('nobody asks for a drawing that was never made', () => {
     for (const mainHand of [null, ...can]) expect(missing(heroOutfit({ ...hero, equipped: { ...hero.equipped, mainHand, offHand: null } })), mainHand?.itemId).toEqual([]);
     for (const offHand of can) expect(missing(heroOutfit({ ...hero, equipped: { ...hero.equipped, offHand } })), offHand.itemId).toEqual([]);
     expect(missing(heroOutfit({ ...hero, resources: { ...hero.resources, wildShapeRoundsRemaining: 3 } }))).toEqual([]);
+  });
+
+  it('chapter 1 has a body for everybody it can send', () => {
+    const sent = Object.values(CHAPTER_1).flat().flatMap((e) => e.monsters.map((m) => m.defId));
+    expect(sent.length).toBeGreaterThan(20);
+    expect([...new Set(sent)].filter((id) => foeOutfit(id) === null)).toEqual([]);
   });
 
   it('every enemy with a body', () => {
