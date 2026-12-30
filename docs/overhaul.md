@@ -199,3 +199,7 @@ In the Windows version only, behind "Try the new fight". The game and the websit
 140. **Dark bodies are lifted by brightness alone** (`tone` in `render.py`). Multiplying the color burned what was already light, and a curve for each channel turned everything gray.
 141. **Whoever fights with spells casts** from its place, and the bolt has the color of its damage. Only archers shoot arrows.
 142. **An animal's body is drawn from the side and put on the wolf's bones** (`fitbeast.py`), and what floats is one piece that drifts (`Drift` in `wings.py`). The text for the painter never says what it must not draw: "without wings" gave wings.
+143. **A new shape starts from standing.** When the druid became a bear in the middle of a guard, the bear had no such pose and the picture stopped. `fights.mjs` found it: it plays every hero and every enemy of the drawn chapters through real fights.
+144. **The item powers live in the engine** (PR 692): 45 items, 18 relics and 9 sets, with their rules in `powers.json` in both languages. Nothing hands them out yet. Extra turns, points and multipliers follow one rule each, written beside the code in `engine/combat/powers`.
+145. **The druid's set strikes with every spell.** "You can cast spells in Wild Shape" gave nothing, because every druid can. Now each spell cast in Wild Shape also makes a claw attack.
+146. **No creature that belongs to somebody else.** The painter gave us a beholder and an octopus-headed mind flayer, which aren't in the free rules. Both have designs of our own.

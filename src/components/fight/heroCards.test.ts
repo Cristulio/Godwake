@@ -4,7 +4,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { startBardSong } from '../../engine/combat/bard';
 import { useElementalBurst } from '../../engine/combat/fourElements';
 import { useFlurryOfBlows } from '../../engine/combat/monk';
-import { useLayOnHands } from '../../engine/combat/paladin';
+import { useLayOnHands } from '../../engine/combat/layOnHands';
 import { useRage } from '../../engine/combat/rage';
 import { useWildShape } from '../../engine/combat/wildShape';
 import { foes, makeHero, openFight } from '../../test/fight';

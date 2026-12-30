@@ -26,7 +26,7 @@ import { Scene } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
 
 // Written out here, so the build can see it's false and leave the new fights out of the website.
-const FightScreen = import.meta.env.DEV ? lazy(() => import('../fight/FightScreen').then((m) => ({ default: m.FightScreen }))) : CombatScreen;
+const FightScreen = lazy(() => import('../fight/FightScreen').then((m) => ({ default: m.FightScreen })));
 
 export function DelveScreen() {
   const { t, tc, lr, locale } = useT();
