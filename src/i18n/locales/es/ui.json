@@ -9,18 +9,26 @@
     "begin": "Comenzar"
   },
   "title": {
-    "tagline": "Mueres en la mazmorra y despiertas en Wakeford.",
+    "tagline": "Mueres, la Rueda gira y despiertas en un cuerpo nuevo.",
     "continue": "Continuar",
     "newGamePlus": "Nueva partida+",
     "newGame": "Nueva partida",
     "saveSummary": "{name}, nivel {level}",
-    "srdAttribution": "Includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, available under CC-BY-4.0",
     "confirmNewTitle": "¿Empezar de cero?",
     "confirmNewBody": "Esto borra tu partida actual: todas las vidas, las reliquias y las mejoras de la Arboleda.",
     "confirmNewSoulFallback": "Una partida vieja",
     "begin": "Borrar y empezar",
     "saveBetween": "Entre un cuerpo y el siguiente",
     "exit": "Salir del juego"
+  },
+  "credits": {
+    "title": "Créditos",
+    "rules": "Reglas",
+    "rulesText": "This work includes material taken from the System Reference Document 5.1 (\"SRD 5.1\") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "figures": "Figuras",
+    "figuresText": "Las figuras usan armas y movimientos de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros. Se modificaron para este juego y se comparten con la licencia CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). El lobo es de Quaternius, CC0.",
+    "letters": "Letras",
+    "lettersText": "Alegreya y Alegreya Sans, de Juan Pablo del Peral (Huerta Tipográfica). SIL Open Font License 1.1."
   },
   "common": {
     "cancel": "Cancelar",

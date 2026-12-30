@@ -106,6 +106,7 @@
     }
   },
   "log": "Registro",
+  "logEdge": "Arrastra para alargar o acortar el registro",
   "back": "Volver",
   "endNote": "Les toca a los enemigos. La acción que no hayas usado se pierde.",
   "endNoteAgain": "Después de este tienes otro turno. La acción que no hayas usado se pierde.",
@@ -163,7 +164,8 @@
     },
     "chest": "Un cofre",
     "open": "Abrirlo",
-    "new": "Nuevo"
+    "new": "Nuevo",
+    "goldFound": "{n} de oro"
   },
   "trial": {
     "open": "Prueba la pelea nueva",
@@ -172,19 +174,19 @@
     "second": "El salón de Karzok",
     "secondLine": "Karzok, el carcelero, vigila la salida.",
     "who": "Elige a tu héroe",
-    "whoLine": "Dos peleas de prueba. Tu partida guardada no cambia.",
-    "fighter": "Espada y escudo. Después de la primera pelea hay un cofre.",
+    "whoLine": "Dos peleas de prueba con un cofre en medio. Tu partida guardada no cambia.",
+    "fighter": "Espada y escudo. Cada Ataque golpea dos veces.",
     "ranger": "Arco largo. La Marca del cazador suma daño a cada golpe contra un enemigo.",
     "wizard": "Manos ardientes da a todos los enemigos y Proyectil mágico nunca falla. Es quien menos PG tiene.",
     "won": "Victoria",
     "lost": "Moriste",
     "again": "Jugar otra vez",
     "leave": "Volver al juego",
-    "credit": "Las figuras usan armas y movimientos de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0.",
     "many": "Prueba: 6 enemigos",
-    "manyLine": "Una sola pelea. Elige un héroe y el capataz llama goblins hasta que haya 6 enemigos.",
+    "manyLine": "Una sola pelea contra 6 enemigos. Elige un héroe.",
     "crowd": "Seis contra uno",
-    "crowdLine": "Un capataz duergar pide más goblins."
+    "crowdLine": "Un capataz duergar vino con toda su banda.",
+    "onlyGold": "En esta prueba solo el cofre del Guerrero trae objetos."
   },
   "armorNote": "Un enemigo te da si su tirada más su bono de ataque es {n} o más.",
   "book": {

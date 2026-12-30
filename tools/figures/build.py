@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).parent
 MODELS = pathlib.Path(os.environ.get('GODWAKE_MODELS', HERE.parents[3] / 'godwake-rework-2026-12/workspace/bl')).resolve()
 COPY = pathlib.Path('.figures/src').resolve()
-AT_ONCE, GROUP = 4, 4
+AT_ONCE, GROUP, SHARES = 4, 4, 4
 
 shutil.copytree(HERE, COPY, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
 figures = json.load(open(COPY / 'figures.json'))['figures']
@@ -18,12 +18,30 @@ blender = next((MODELS / 'app').glob('*/blender.exe'))
 
 
 def render(job):
-    name, n, pieces = job; log = pathlib.Path(f'.figures/{name}_{n}.log'); began = time.time()
+    name, n, pieces, moves = job; log = pathlib.Path(f'.figures/{name}_{n}.log'); began = time.time()
     with open(log, 'w') as out:
-        subprocess.run([blender, '-b', '-Y', MODELS / 'art' / (figures[name].get('skeleton', 'plate_armor') + '.blend'), '-P', COPY / 'render.py', '--', name, '.figures', ','.join(pieces)], stdout=out, stderr=subprocess.STDOUT)
+        subprocess.run([blender, '-b', '-Y', MODELS / 'art' / (figures[name].get('skeleton', 'plate_armor') + '.blend'), '-P', COPY / 'render.py', '--', name, '.figures', ','.join(pieces), ','.join(moves)], stdout=out, stderr=subprocess.STDOUT, env={**os.environ, 'PART': f'_{n}'})
     ok = 'FIGURE DONE' in log.read_text(errors='replace')
-    print(f'{"ok  " if ok else "FAIL"} {name}: {", ".join(pieces)} ({time.time() - began:.0f} s)', flush=True)
+    print(f'{"ok  " if ok else "FAIL"} {name}: {", ".join(pieces)}: {", ".join(moves)} ({time.time() - began:.0f} s)', flush=True)
     return ok
+
+
+def shares(moves):
+    """The moves in SHARES groups that take about as long."""
+    out = [[] for _ in range(SHARES)]
+    for m in sorted(moves, key=lambda m: -moves[m]['frames']): min(out, key=lambda g: sum(moves[q]['frames'] for q in g)).append(m)
+    return [g for g in out if g]
+
+
+def join(name):
+    """Each worker knows where the hands and heads are in its own moves, and where the blades of its own pieces go. The game needs all of it in one file."""
+    book = {m: None for m in figures[name]['moves']}
+    for path in sorted(pathlib.Path('.figures', name).glob('moves_*.json')):
+        for m, frames in json.loads(path.read_text()).items():
+            if book[m] is None: book[m] = frames; continue
+            for mine, theirs in zip(book[m], frames):
+                if 'blade' in theirs: mine.setdefault('blade', {}).update(theirs['blade'])
+    pathlib.Path('.figures', name, 'moves.json').write_text(json.dumps(book))
 
 
 jobs = []
@@ -32,7 +50,8 @@ for name in names:
     pieces = list(figures[name]['pieces'])
     # A whole body takes minutes, so each has a worker of its own. A cape is cheap to draw and dear to simulate, so it shares one with the weapons.
     whole = [p for p in pieces if any('body' in m for m in figures[name]['pieces'][p].get('models', []))]; rest = [p for p in pieces if p not in whole]
-    jobs += [(name, i, g) for i, g in enumerate([[p] for p in whole] + [rest[i:i + GROUP] for i in range(0, len(rest), GROUP)])]
+    jobs += [(name, i, *job) for i, job in enumerate((g, moves) for g in [[p] for p in whole] + [rest[i:i + GROUP] for i in range(0, len(rest), GROUP)] for moves in shares(figures[name]['moves']))]
 # This old Blender crashes now and then for no reason of ours, so whatever fails gets a second go.
 with ThreadPoolExecutor(AT_ONCE) as pool: done = list(pool.map(lambda job: render(job) or render(job), jobs))
+for name in names: join(name)
 sys.exit(not all(done))

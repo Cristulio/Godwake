@@ -106,6 +106,7 @@
     }
   },
   "log": "Log",
+  "logEdge": "Drag to make the log longer or shorter",
   "back": "Back",
   "endNote": "The enemies go next. An action you haven't used is lost.",
   "endNoteAgain": "You have another turn after this one. An action you haven't used is lost.",
@@ -163,7 +164,8 @@
     },
     "chest": "A chest",
     "open": "Open it",
-    "new": "New"
+    "new": "New",
+    "goldFound": "{n} gold"
   },
   "trial": {
     "open": "Try the new fight",
@@ -172,19 +174,19 @@
     "second": "Karzok's Hall",
     "secondLine": "Karzok the jailer guards the way out.",
     "who": "Choose your hero",
-    "whoLine": "Two test fights. Your saved game won't change.",
-    "fighter": "Sword and shield. There is a chest after the first fight.",
+    "whoLine": "Two test fights with a chest in between. Your saved game won't change.",
+    "fighter": "Sword and shield. Each Attack strikes twice.",
     "ranger": "Longbow. Hunter's Mark adds damage to every hit on one enemy.",
     "wizard": "Burning Hands hits every enemy and Magic Missile never misses. Has the least HP.",
     "won": "Victory",
     "lost": "You died",
     "again": "Play again",
     "leave": "Back to the game",
-    "credit": "The figures use weapons and movements from Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0.",
     "many": "Test: 6 enemies",
-    "manyLine": "One fight. Pick a hero and the taskmaster calls goblins until there are 6 enemies.",
+    "manyLine": "One fight against 6 enemies. Pick a hero.",
     "crowd": "Six against one",
-    "crowdLine": "A duergar taskmaster calls for more goblins."
+    "crowdLine": "A duergar taskmaster came with his whole gang.",
+    "onlyGold": "In this test only the Fighter's chest has items."
   },
   "armorNote": "An enemy hits you if its roll plus its attack bonus is {n} or more.",
   "book": {

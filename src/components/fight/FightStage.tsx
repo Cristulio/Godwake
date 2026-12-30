@@ -68,7 +68,7 @@ function States({ all }: { all: Lasting[] }) {
 /** The room, everyone in it, and what is written over them. */
 export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void }) {
   const { t } = useT();
-  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies } = fight;
+  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain } = fight;
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }> } | null>(null);
@@ -271,10 +271,19 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
         say(id, `+${-pain}`, 'heal');
       }
     }
-    if (shown.state.status === 'player-victory') director.cheer(HERO);
     const { powerEvent } = shown.state;
     if (powerEvent && powerEvent.id !== was.power) say(HERO, t(`fight.gear.${powerEvent.itemId}.name`), 'power', 260);
   }, [shown.state, shown.character, partiesOf, say, t]);
+
+  // The fight is over when the last of them is on the floor, not when the rules say so.
+  const over = shown.state.status !== 'active', won = shown.state.status === 'player-victory';
+  useEffect(() => {
+    if (!over || !ready) return;
+    stage.current?.director.whenStill(() => {
+      if (won) stage.current?.director.cheer(HERO);
+      curtain();
+    });
+  }, [over, won, ready, life, curtain]);
 
   // How they stand between blows.
   const hero = shown.character;

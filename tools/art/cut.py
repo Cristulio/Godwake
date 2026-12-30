@@ -9,11 +9,35 @@ STYLES = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).re
 PICKS = json.load(open(pathlib.Path(__file__).with_name('picks.json'))); ASSETS = pathlib.Path('src/assets'); session = None
 
 
-def alone(path):
-    """Only the thing itself, without the empty space around it."""
+def alone(path, box=None):
+    """Only the thing itself, without the empty space around it. `box`, a list, learns where it was."""
     global session; session = session or new_session('isnet-general-use')
     im = remove(path if isinstance(path, Image.Image) else Image.open(path).convert('RGB'), session=session, post_process_mask=False).convert('RGBA'); a = np.asarray(im)[..., 3]; ys, xs = np.nonzero(a > 40)
+    if box is not None: box[:] = [int(xs.min()), int(ys.min()), int(xs.max() + 1), int(ys.max() + 1)]
     return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
+def inside(size, points): m = Image.new('L', size); ImageDraw.Draw(m).polygon(points, fill=255); return np.asarray(m) > 0
+
+
+def unlock(im, cover, step):
+    """Paints wood over the lock: every point of `cover` takes the color of the clean wood `step` away."""
+    from scipy import ndimage as nd
+    a = np.asarray(im).astype(float); hole = inside(im.size, cover); out = a.copy()
+    for y, x in zip(*np.nonzero(hole)):
+        k = 1
+        while hole[y + k * step[1], x + k * step[0]]: k += 1
+        out[y, x] = a[y + k * step[1], x + k * step[0]]
+    much = np.clip(nd.distance_transform_edt(hole) / 7, 0, 1)[..., None]
+    return Image.fromarray((a * (1 - much) + out * much).clip(0, 255).astype('uint8'))
+
+
+def lock_of(im, near, body):
+    """The lock alone: what is brass inside `near`, and all of its `body`, keyhole included."""
+    from scipy import ndimage as nd
+    a = np.asarray(im).astype(float); brass = (a[..., 0] - a[..., 2] > 26) & (a[..., 1] - a[..., 2] > 12) & inside(im.size, near)
+    m = nd.binary_opening(nd.binary_closing(brass, iterations=3)) | inside(im.size, body); parts, n = nd.label(m); m = parts == 1 + np.argmax(nd.sum(m, parts, range(1, n + 1)))
+    return Image.fromarray(np.dstack([a, np.clip(nd.gaussian_filter(m.astype(float), .9) * 1.5 - .3, 0, 1) * 255]).astype('uint8'))
 
 
 def picked(folder, n, k):
@@ -46,8 +70,18 @@ def cast(shapes, metal, red=()):
 if 'big' in sys.argv:
     (ASSETS / 'loot').mkdir(exist_ok=True); big = STYLES / 'big'
     for n in ('headsman', 'tollgate', 'widows-plate'): fit(alone(picked('big', n, PICKS['big'][n])), 480).save(ASSETS / f'loot/{n}.webp', quality=90, method=6)
+    # The lock comes off both chests and becomes a thing of its own: it breaks and falls. These outlines belong to the chests picked today.
+    COVER = {'chest': ([(346, 348), (408, 356), (416, 440), (428, 455), (428, 536), (326, 526), (326, 430)], (39, 10)), 'chest-open': ([(290, 464), (392, 476), (392, 545), (392, 642), (284, 634), (290, 540)], (33, 7))}
+    wide = 460
     for n in ('chest', 'chest-open'):
-        im = alone(picked('big', n, PICKS['big'][n])); w = 460; im.convert('RGBa').resize((w, round(im.height * w / im.width)), Image.LANCZOS).convert('RGBA').save(ASSETS / f'loot/{n}.webp', quality=90, method=6)
+        im = picked('big', n, PICKS['big'][n]); box = []; bare = alone(unlock(im, *COVER[n]), box); k = wide / bare.width
+        bare.convert('RGBa').resize((wide, round(bare.height * k)), Image.LANCZOS).convert('RGBA').save(ASSETS / f'loot/{n}.webp', quality=90, method=6)
+        if n == 'chest':
+            lock = lock_of(im, [(342, 374), (406, 374), (414, 452), (413, 522), (336, 506), (336, 440)], [(336, 443), (412, 455), (412, 521), (337, 505)]); x0, y0, x1, y1 = lock.getbbox(); share = lambda v, all: round(100 * v / all, 2)
+            lock.crop((x0, y0, x1, y1)).save(ASSETS / 'loot/lock.webp', quality=92, method=6)
+            (ASSETS / 'loot/lock.json').write_text(json.dumps(dict(left=share(x0 - box[0], bare.width), top=share(y0 - box[1], bare.height), width=share(x1 - x0, bare.width))) + '\n')
+    for n, side in (('opener-sword', 520), ('opener-arrow', 420), ('opener-pick', 300), ('gold', 480)):
+        im = alone(picked('big', n, PICKS['big'][n])); k = side / max(im.size); im.convert('RGBa').resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert('RGBA').save(ASSETS / f'loot/{n}.webp', quality=90, method=6)
     # The letters are painted on black: how bright a spot is says how much of it there is.
     im = np.asarray(Image.open(big / f'logo-{PICKS["big"]["logo"]}.png').convert('RGB')).astype(float) / 255; a = np.clip((im.max(-1) - .06) * 5, 0, 1); ys, xs = np.nonzero(a > .5)
     im = Image.fromarray((np.dstack([np.clip(im / np.maximum(a, .2)[..., None], 0, 1), a]) * 255).astype('uint8')).crop((xs.min() - 8, ys.min() - 8, xs.max() + 8, ys.max() + 8)); w = 1080

@@ -6,7 +6,7 @@ import type { RoomPlan } from './rooms';
 
 const FPS = 16;
 /** The hero is dug out of a bigger drawing: their feet stand on this row of every frame. */
-const SOLE = 159;
+export const SOLE = 159;
 const STEEL: Rgb = [0.86, 0.84, 0.8], SPARK: Rgb = [1, 0.78, 0.4], EMBER: Rgb = [0.9, 0.42, 0.14], DUST: Rgb = [0.42, 0.36, 0.29], BONE: Rgb = [0.8, 0.76, 0.62], BLOOD: Rgb = [0.5, 0.05, 0.05], SMOKE: Rgb = [0.2, 0.21, 0.26];
 
 const HUES: Record<string, Rgb> = {
@@ -76,6 +76,10 @@ interface Dot { x: number; y: number; vx: number; vy: number; age: number; life:
 interface Flare { x: number; y: number; reach: number; hue: Rgb; power: number; at: number; ms: number }
 interface Shot { from: [number, number]; to: [number, number]; at: number; ms: number; hue: Rgb; how: 'orb' | 'arrow'; arc: number; big?: number; land: () => void }
 
+/** How long a body takes to reach the floor. */
+const FALL = 1150;
+/** About how long a spell takes to arrive, so that what it does is heard then. A weapon, or a spell on oneself, takes nothing. */
+export const flightOf = (kind?: SpellEffectKind) => (kind && FLIGHT[kind] && !['aura', 'mark', 'cloud'].includes(FLIGHT[kind].how) ? 640 : 0);
 /** Where an attacker stops, from the middle of its target. */
 const ARM = 52;
 const WARM: Rgb = [1, 0.9, 0.74];
@@ -97,6 +101,7 @@ export class Director {
   private flares: Flare[] = [];
   private shots: Shot[] = [];
   private later: { at: number; run: () => void }[] = [];
+  private still: (() => void) | null = null;
   private shaking = { until: 0, much: 0 };
   private swings = 0;
   private lastBeat = -1;
@@ -119,6 +124,13 @@ export class Director {
   }
 
   wait(ms: number, run: () => void) { this.later.push({ at: this.now + ms, run }); }
+
+  /** Runs once nothing is flying, no blow is on its way and whoever fell is on the floor. */
+  whenStill(run: () => void) { this.still = run; }
+
+  private get busy() {
+    return this.later.length > 0 || this.shots.length > 0 || [...this.actors.values()].some((a) => a.dead && this.now - a.diedAt < FALL);
+  }
 
   add(actor: Omit<Actor, 'play' | 'walk' | 'dead' | 'diedAt' | 'flashUntil' | 'dodge' | 'beat' | 'idle' | 'since' | 'aside' | 'carry' | 'glow'>) {
     this.actors.set(actor.id, { ...actor, idle: 'idle', since: 0, beat: Math.random() * 900, play: null, walk: null, dead: false, diedAt: 0, flashUntil: 0, dodge: -1e9, aside: { from: 0, to: 0, at: 0, ms: 1, until: 0 }, carry: { x: 0, y: 0, at: 0, ms: 1 }, glow: 0 });
@@ -257,7 +269,7 @@ export class Director {
 
   cheer(id: string) {
     const a = this.actors.get(id);
-    if (a && !a.dead) this.wait(500, () => this.start(a, 'victory'));
+    if (a && !a.dead) this.start(a, 'victory');
   }
 
   /** Returns how long until it reaches its target, or null when a weapon already tells it. */
@@ -538,6 +550,11 @@ export class Director {
     const due = this.later.filter((q) => q.at <= this.now);
     this.later = this.later.filter((q) => q.at > this.now);
     for (const l of due) l.run();
+    if (this.still && !this.busy) {
+      const run = this.still;
+      this.still = null;
+      run();
+    }
     this.flames(Math.floor(this.burning / 85));
 
     const dots: number[] = [], trails: number[] = [], lights: LightSpot[] = [];

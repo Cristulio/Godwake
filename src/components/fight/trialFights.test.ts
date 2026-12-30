@@ -46,6 +46,17 @@ describe('the trial', () => {
     expect(refreshMonsterIntents(state, character)).toBe(state);
   });
 
+  it('puts six in the room from the start when it says six', () => {
+    expect(openTrialFight(trialHero('wizard'), 2, 'x').state.combatants.filter((q) => q.kind === 'monster')).toHaveLength(6);
+  });
+
+  it('gives every enemy a name of its own, because blows find them by name', () => {
+    for (const n of [0, 1, 2] as const) {
+      const names = openTrialFight(trialHero('wizard'), n, 'x').state.combatants.flatMap((q) => (q.kind === 'monster' ? [q.instance.displayName] : []));
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+
   it('gives everybody a chance against six', () => {
     const all = HEROES.map((id) => wins(id, 2, 60));
     expect(Math.min(...all)).toBeGreaterThanOrEqual(0.4);

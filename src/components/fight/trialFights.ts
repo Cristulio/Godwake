@@ -22,8 +22,8 @@ export const HEROES: ClassId[] = ['fighter', 'ranger', 'wizard'];
 export const FIGHTS = [
   { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first', health: (max: number) => Math.round(max * 0.85), strength: 0.75 },
   { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second', health: () => 66, strength: 1.4 },
-  // To see a crowd: the taskmaster fetches goblins until there are six against the hero.
-  { foes: ['duergar-taskmaster', 'goblin', 'skeleton', 'goblin'], scene: 'combat' as const, title: 'fight.trial.crowd', health: (max: number) => Math.round(max * 0.5), strength: 0.3 },
+  // To see a crowd. The taskmaster calls more goblins when some fall.
+  { foes: ['duergar-taskmaster', 'goblin', 'skeleton', 'plaguebound-cur', 'goblin', 'skeleton'], scene: 'combat' as const, title: 'fight.trial.crowd', health: (max: number) => Math.round(max * 0.5), strength: 0.3 },
 ];
 export type TrialFight = 0 | 1 | 2;
 
@@ -39,7 +39,9 @@ export function trialHero(classId: ClassId): Character {
 
 export function openTrialFight(hero: Character, n: TrialFight, seed: string, nameOf = (id: string) => getMonster(id).name): { state: CombatState; character: Character } {
   const { foes, scene, health, strength } = FIGHTS[n];
-  const opened = createCombat({ roller: setActiveRoller(seed), character: withResetActionEconomy(longRest(hero)), monsters: foes.map((id) => ({ def: getMonster(id), displayName: nameOf(id) })), chapter: 1, isBoss: scene === 'boss' });
+  // A blow finds its target by name, so two of a kind can't share one.
+  const named = (id: string, i: number) => (foes.filter((f) => f === id).length > 1 ? `${nameOf(id)} ${'ABCDEF'[foes.slice(0, i).filter((f) => f === id).length]}` : nameOf(id));
+  const opened = createCombat({ roller: setActiveRoller(seed), character: withResetActionEconomy(longRest(hero)), monsters: foes.map((id, i) => ({ def: getMonster(id), displayName: named(id, i) })), chapter: 1, isBoss: scene === 'boss' });
   const tuned = (q: MonsterInstance): MonsterInstance => ({ ...q, hp: { max: health(q.hp.max), current: health(q.hp.max), temp: 0 }, damageMult: strength });
   const state = { ...opened.state, combatants: opened.state.combatants.map((q) => (q.kind === 'monster' ? { ...q, instance: tuned(q.instance) } : q)) };
   // They had already said what they would do, with their old strength.
