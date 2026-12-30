@@ -16,19 +16,21 @@ import { pageSize } from '../ui/pixels';
 import { FightScreen } from './FightScreen';
 import { FigureView } from './FigureView';
 import { Gear } from './Gear';
-import { TakeOne } from './TakeOne';
-import { FIGHTS, HEROES, openTrialFight, trialHero } from './trialFights';
+import { Loot } from './Loot';
+import { FIGHTS, HEROES, openTrialFight, trialHero, type TrialFight } from './trialFights';
 import { heroOutfit } from './wardrobe';
 import './fight.css';
 
 const GOLD = 60;
 
-type Step = { at: 'who' } | { at: 'fight'; n: 0 | 1 } | { at: 'take' } | { at: 'gear' } | { at: 'end'; won: boolean };
+type Step = { at: 'who' } | { at: 'fight'; n: TrialFight } | { at: 'take' } | { at: 'gear'; fresh: string } | { at: 'end'; won: boolean };
 
 /** One finished fight, as the whole game would be: choose who goes, fight, take one of three, meet Karzok. */
 export function Trial() {
   const { t, tc } = useT();
   const [step, setStep] = useState<Step>({ at: 'who' });
+  /** Only the fight against many, to see how it looks. */
+  const [many, setMany] = useState(false);
   const character = useGameStore((s) => s.character), combat = useGameStore((s) => s.combat);
   const locale = useSettingsStore((s) => s.locale);
   useCombatAudio();
@@ -38,7 +40,7 @@ export function Trial() {
 
   const [heroes] = useState(() => HEROES.map((id) => ({ id, body: trialHero(id) })));
 
-  function begin(c: Character, n: 0 | 1) {
+  function begin(c: Character, n: TrialFight) {
     const opened = openTrialFight(c, n, `trial-${Date.now()}`, (id) => tc('monsters', id, 'name', getMonster(id).name));
     useGameStore.getState().setCharacter(opened.character);
     useGameStore.getState().setCombat(opened.state);
@@ -48,7 +50,7 @@ export function Trial() {
     useGameStore.getState().setCombat(null);
     setStep(next);
   }
-  const choose = (i: number) => heroes[i] && press(() => begin(heroes[i].body, 0));
+  const choose = (i: number) => heroes[i] && press(() => begin(heroes[i].body, many ? 2 : 0));
   useEffect(() => {
     if (step.at !== 'who') return;
     const down = (e: KeyboardEvent) => !document.querySelector('.modal') && choose(Number(e.key) - 1);
@@ -63,16 +65,16 @@ export function Trial() {
       <FightScreen key={step.n} character={character} state={combat} scene={scene} chapter={1} roomTitle={t(title)} caption={t(`${title}Line`)} onAbandon={() => stop({ at: 'who' })}
         onCombatResolved={(outcome) => {
           if (outcome === 'defeat') return stop({ at: 'end', won: false });
-          if (step.n === 1) return stop({ at: 'end', won: true });
+          if (step.n > 0) return stop({ at: 'end', won: true });
           if (character.classId === 'fighter') return stop({ at: 'take' });
           begin(character, 1);
         }} />
     );
-  } else if (step.at === 'take' && character) page = <TakeOne character={character} gold={GOLD} onTake={(c) => { useGameStore.getState().setCharacter(c); setStep({ at: 'gear' }); }} onLeave={() => begin(character, 1)} />;
-  else if (step.at === 'gear' && character) page = <Gear character={character} onChange={(c) => useGameStore.getState().setCharacter(c)} onNext={() => begin(character, 1)} />;
+  } else if (step.at === 'take' && character) page = <Loot character={character} gold={GOLD} onTake={(c, fresh) => { useGameStore.getState().setCharacter(c); setStep({ at: 'gear', fresh }); }} onLeave={() => begin(character, 1)} />;
+  else if (step.at === 'gear' && character) page = <Gear character={character} fresh={step.fresh} onChange={(c) => useGameStore.getState().setCharacter(c)} onNext={() => begin(character, 1)} />;
   else if (step.at === 'end') {
     page = (
-      <div className="take">
+      <div className="take trial-end">
         <header>
           <h1>{t(step.won ? 'fight.trial.won' : 'fight.trial.lost')}</h1>
         </header>
@@ -87,7 +89,7 @@ export function Trial() {
       <div className="take">
         <header>
           <h1>{t('fight.trial.who')}</h1>
-          <p>{t('fight.trial.whoLine')}</p>
+          <p>{t(many ? 'fight.trial.manyLine' : 'fight.trial.whoLine')}</p>
         </header>
         <div className="take-cards">
           {heroes.map(({ id, body }, i) => (
@@ -101,7 +103,10 @@ export function Trial() {
             </button>
           ))}
         </div>
-        <Button size="lg" onClick={leaveTrial}>{t('fight.trial.leave')}</Button>
+        <div className="flex gap-3">
+          <Button size="lg" aria-pressed={many} variant={many ? 'primary' : 'secondary'} onClick={() => setMany(!many)}>{t('fight.trial.many')}</Button>
+          <Button size="lg" onClick={leaveTrial}>{t('fight.trial.leave')}</Button>
+        </div>
         <p className="take-credit">{t('fight.trial.credit')}</p>
       </div>
     );

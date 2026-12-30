@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { BUSTS } from '../assets/busts';
-import iconsUrl from '../assets/icons/icons.png';
+import iconsUrl from '../assets/icons/icons.webp';
 import { loadAhead } from '../assets/pictures';
 import { sceneIds, sceneUrl } from '../assets/scenes';
 import diceUrl from '../assets/ui/d20.png';
@@ -8,7 +8,7 @@ import { castIds, castUrl } from '../components/combat/castSprites';
 import { useGameStore } from '../stores/gameStore';
 import type { DelveState } from '../types/delve';
 
-const FONTS = ['400 20px "Jersey 20"', '400 20px "Alegreya Sans"', '500 20px "Alegreya Sans"', '700 20px "Alegreya Sans"', '400 20px "Alegreya"', 'italic 400 20px "Alegreya"', '700 20px "Alegreya"'];
+const FONTS = ['400 20px "Alegreya Sans"', '500 20px "Alegreya Sans"', '700 20px "Alegreya Sans"', '400 20px "Alegreya"', 'italic 400 20px "Alegreya"', '700 20px "Alegreya"'];
 
 const chapterOf = (scene: string) => Number(/^(?:ch|camp-)(\d+)/.exec(scene)?.[1] ?? 0);
 const scenesOf = (chapter: number) => sceneIds().filter((id) => chapterOf(id) === chapter).map(sceneUrl);

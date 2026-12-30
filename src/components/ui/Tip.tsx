@@ -9,7 +9,7 @@ const HOLD_MS = 350;
 const PAUSE_MS = 450;
 
 /** What a note must never cover: anything you could choose or point at. */
-const CHOICES = 'button:not(.place), a[href], input, select, .card, .tip-anchor, .place-sign';
+const CHOICES = 'button:not(.place), a[href], input, select, .card, .tip-anchor, .place-sign, .fight-plate, .fight-plan';
 
 interface TipProps {
   /** Nothing opens while this is empty. */

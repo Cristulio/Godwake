@@ -13,10 +13,9 @@ function measure() {
   const art = [
     ['.scene-plate > img', () => 412],
     ['.cast-sprite', (e) => e.viewBox.baseVal.width],
-    ['.icon', () => 24],
     ['.cast-crop > i', (e) => e.dataset.w],
     ['.bust', () => 96],
-    ['.title-logo', () => 318],
+    ['.vista img', () => 1246],
     ['.die', () => 44],
   ];
   const out = [];

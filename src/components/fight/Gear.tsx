@@ -10,13 +10,20 @@ import { itemIconName } from '../inventory/itemIconName';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { FigureView } from './FigureView';
+import { lootPicture } from './lootPicture';
 import { blowOf } from './outlook';
 import { heroOutfit } from './wardrobe';
 
 const EMPTY_ICON: Record<EquipSlot, string> = { mainHand: 'attack', offHand: 'shield', armor: 'medium', helm: 'helm', amulet: 'amulet', ring1: 'ring', ring2: 'ring', belt: 'belt', boots: 'boots' };
 
-/** What the hero has on, what is in the bag, and one click between them. */
-export function Gear({ character, onChange, onNext }: { character: Character; onChange: (c: Character) => void; onNext: () => void }) {
+/** What an item looks like: its own painting, or the icon of its kind. */
+function Look({ id, slot }: { id?: string; slot: EquipSlot }) {
+  const painting = id && lootPicture(id);
+  return <span className="fight-box">{painting ? <img src={painting} alt="" /> : <Icon name={id ? itemIconName(getItem(id)) : EMPTY_ICON[slot]} size={48} />}</span>;
+}
+
+/** What the hero has on, what is in the bag, and one click between them. Here is where a new thing is seen worn for the first time. */
+export function Gear({ character, fresh, onChange, onNext }: { character: Character; fresh?: string; onChange: (c: Character) => void; onNext: () => void }) {
   const { t, tc } = useT();
   const nameOf = (id: string) => tc('items', id, 'name', getItem(id).name);
   const powerOf = (id: string) => (NAMED_GEAR.some((g) => g.id === id) ? t(`fight.gear.${id}.power`) : null);
@@ -44,8 +51,8 @@ export function Gear({ character, onChange, onNext }: { character: Character; on
               const id = character.equipped[slot]?.itemId;
               return (
                 <li key={slot} className={id ? '' : 'gear-empty'}>
-                  <span className="fight-box"><Icon name={id ? itemIconName(getItem(id)) : EMPTY_ICON[slot]} size={48} /></span>
-                  <span><small>{t(`fight.gear.slot.${slot}`)}</small><b>{id ? nameOf(id) : t('fight.gear.emptySlot')}</b></span>
+                  <Look id={id} slot={slot} />
+                  <span><small>{t(`fight.gear.slot.${slot}`)}</small><b>{id ? nameOf(id) : t('fight.gear.emptySlot')}{id && id === fresh && <em>{t('fight.gear.new')}</em>}</b></span>
                 </li>
               );
             })}
@@ -57,7 +64,7 @@ export function Gear({ character, onChange, onNext }: { character: Character; on
           <div className="gear-bag">
             {bag.map(({ itemId, index }) => (
               <button key={index} type="button" onClick={() => press(() => onChange(equipItem(character, index)))}>
-                <span className="fight-box"><Icon name={itemIconName(getItem(itemId))} size={48} /></span>
+                <Look id={itemId} slot={slotForItem(itemId)!} />
                 <span><small>{t(`fight.gear.slot.${slotForItem(itemId)}`)}</small><b>{nameOf(itemId)}</b>{powerOf(itemId) && <span>{powerOf(itemId)}</span>}</span>
               </button>
             ))}

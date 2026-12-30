@@ -9,6 +9,8 @@ import { chromium } from 'playwright';
 const RUNS = [
   { who: 'fighter', size: [1584, 861, 1], lang: 'en', take: '1' }, { who: 'fighter', size: [3440, 1440, 1], lang: 'es', take: '2' }, { who: 'fighter', size: [1280, 720, 1], lang: 'es', take: '3' },
   { who: 'ranger', size: [1920, 1080, 1], lang: 'es' }, { who: 'wizard', size: [1536, 816, 1.25], lang: 'en' }, { who: 'wizard', size: [1280, 800, 1], lang: 'es' },
+  // Six against one: two rows of them, and some called in the middle of the fight.
+  { who: 'wizard', size: [1280, 720, 1], lang: 'es', many: true }, { who: 'fighter', size: [1920, 1080, 1], lang: 'en', many: true },
 ];
 const [only, take] = process.argv.slice(2);
 const KEY = { fighter: '1', ranger: '2', wizard: '3' };
@@ -16,16 +18,20 @@ const KEY = { fighter: '1', ranger: '2', wizard: '3' };
 /** What doesn't fit on the page right now. */
 function fits() {
   const out = [], seen = (e) => e.getClientRects().length > 0, say = (e) => (e.textContent ?? '').trim().slice(0, 28);
-  for (const e of document.querySelectorAll('.fight-key, .fight-key > *, .fight-turn, .take-words, .fight-tell, .fight-tell p, .fight-tell-note > *, .fight-have, .fight-end, .fight-end > *, .fight-states')) if (seen(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 5) && getComputedStyle(e).display !== 'inline') out.push(`"${say(e)}" doesn't fit`);
-  for (const e of document.querySelectorAll('.fight-key, .fight-plate, .fight-plan, .fight-menu button, .fight-turn, .fight-end, .fight-potion, .fight-have > *, .take-card, .take button, .gear-slots li')) {
+  for (const e of document.querySelectorAll('.fight-key, .fight-key > *, .fight-turn, .take-words, .loot-words, .fight-odds, .fight-have, .fight-end, .fight-end > *, .fight-states')) if (seen(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 5) && getComputedStyle(e).display !== 'inline') out.push(`"${say(e)}" doesn't fit`);
+  for (const e of document.querySelectorAll('.fight-key, .fight-plate, .fight-plan, .fight-menu button, .fight-turn, .fight-end, .fight-potion, .fight-have > *, .fight-odds, .fight-log, .take-card, .take button:not(.loot-chest), .gear-slots li')) {
     const r = e.getBoundingClientRect();
     if (seen(e) && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`"${say(e)}" leaves the window`);
   }
-  const deck = document.querySelector('.fight-tell')?.getBoundingClientRect();
+  const log = document.querySelector('.fight-log')?.getBoundingClientRect();
   const menu = [...document.querySelectorAll('.fight-side > *, .fight-potion, .fight-end')].filter(seen).map((e) => e.getBoundingClientRect());
   for (const e of document.querySelectorAll('.fight-bar, .fight-name, .fight-states li')) {
     const r = e.getBoundingClientRect();
-    if (deck && seen(e) && (r.bottom > deck.top + 1 || menu.some((m) => m.left < r.right - 1 && r.left < m.right - 1 && m.top < r.bottom - 1 && r.top < m.bottom - 1))) out.push(`the menu covers "${say(e) || e.className}"`);
+    if (seen(e) && menu.some((m) => m.left < r.right - 1 && r.left < m.right - 1 && m.top < r.bottom - 1 && r.top < m.bottom - 1)) out.push(`the menu covers "${say(e) || e.className}"`);
+  }
+  for (const e of document.querySelectorAll('.fight-bar, .fight-plan, .fight-side > *, .fight-potion, .fight-end, .fight-menu button, .fight-turn')) {
+    const r = e.getBoundingClientRect();
+    if (log && seen(e) && getComputedStyle(e).opacity !== '0' && log.left < r.right - 1 && r.left < log.right - 1 && log.top < r.bottom - 1 && r.top < log.bottom - 1) out.push(`the log covers "${say(e) || e.className}"`);
   }
   const boxes = [...document.querySelectorAll('.fight-menu button, .fight-turn, .corner button, .fight-top h1')].map((e) => [say(e) || e.getAttribute('aria-label'), e.getBoundingClientRect()]);
   boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(`"${a}" and "${b}" overlap`); }));
@@ -102,8 +108,8 @@ await check('the trial', async ({ url }) => {
   const problems = [];
   let struck = 0;
   const runs = only ? [{ who: only, size: [1584, 861, 1], lang: 'en', take: take ?? '1' }] : RUNS;
-  await inParallel(runs, 6, async ({ who, size: [width, height, ratio], lang, take }) => {
-    const where = `${who} ${width}x${height} ${lang}`, say = (p) => problems.push(`${where}: ${p}`);
+  await inParallel(runs, 8, async ({ who, size: [width, height, ratio], lang, take, many }) => {
+    const where = `${who} ${width}x${height} ${lang}${many ? ' against six' : ''}`, say = (p) => problems.push(`${where}: ${p}`);
     const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: ratio })).newPage();
     page.on('pageerror', (e) => say(e.message));
     page.on('console', (m) => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && say(m.text().slice(0, 200)));
@@ -114,19 +120,20 @@ await check('the trial', async ({ url }) => {
       localStorage.setItem('godwake-save-slot-0', '{"state":{"mine":1},"version":1}');
     }, lang);
     await page.goto(`${url}?trial`);
-    const shot = (n) => page.screenshot({ path: `.screens/trial-${who}-${width}-${n}.png` });
+    const shot = (n) => page.screenshot({ path: `.screens/trial-${who}-${width}${many ? '-many' : ''}-${n}.png` });
     const look = async (at) => { for (const p of await page.evaluate(fits)) say(`${at}: ${p}`); };
     await page.evaluate(watch);
     await page.waitForSelector('.take-card canvas');
     await page.waitForTimeout(900);
     await look('choosing');
     await shot('who');
+    if (many) await page.locator('.take > .flex button').first().click();
     await page.keyboard.press(KEY[who]);
     const steps = [], frames = [];
     let notes = 0, blows = 0, hits = 0;
     for (let i = 0; i < 420 && steps.at(-1) !== 'end'; i++) {
       await page.waitForTimeout(160);
-      const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.gear') ? 'gear' : document.querySelector('.take-stats') ? 'take' : document.querySelector('.take .flex') ? 'end' : null));
+      const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.gear') ? 'gear' : document.querySelector('.loot-out') ? 'take' : document.querySelector('.loot-open') ? '' : document.querySelector('.loot') ? 'chest' : document.querySelector('.trial-end') ? 'end' : null));
       if (!at) continue;
       if (at !== steps.at(-1)) {
         steps.push(at);
@@ -155,11 +162,11 @@ await check('the trial', async ({ url }) => {
             if (real.hit) hits++;
             if (real.hit && !real.crit && (real.lost < Math.min(low, real.before) || real.lost > high)) say(`promised ${low} to ${high}, did ${real.lost}`);
           }
-          const auto = page.locator('.fight-menu button').nth(1);
+          const auto = page.locator('.fight-menu button').nth(0);
           if ((await auto.getAttribute('aria-pressed')) === 'false') await auto.evaluate((e) => e.click());
           // The first rounds at normal speed, the rest at four times.
           await page.waitForTimeout(2500);
-          const pace = page.locator('.fight-menu button').nth(2);
+          const pace = page.locator('.fight-menu button').nth(1);
           for (let k = 0; k < 2 && !/4/.test(await pace.textContent()); k++) await pace.evaluate((e) => e.click());
           frames.push(await page.evaluate(() => new Promise((done) => {
             const t = []; const go = (n) => { t.push(n); if (t.length < 121) requestAnimationFrame(go); else done(t.slice(1).map((v, k) => v - t[k]).sort((a, b) => a - b)[114]); }; requestAnimationFrame(go);
@@ -170,6 +177,7 @@ await check('the trial', async ({ url }) => {
         // The next fight begins by hand and at normal speed, like the first: at four times, a leap looks like a run.
         if (at === 'verdict') await page.evaluate(async () => { const { useSettingsStore } = await import('/src/stores/settingsStore.ts'); useSettingsStore.getState().setAutoBattle(false); useSettingsStore.getState().setSpeed(1); });
         if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
+        if (at === 'chest') await page.keyboard.press('Enter');
         if (at === 'take') await page.keyboard.press(take);
         if (at === 'gear') await page.keyboard.press('Enter');
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
@@ -189,5 +197,5 @@ await check('the trial', async ({ url }) => {
   await browser.close();
   if (!only && !struck) problems.push('no blow hit, so no promise was tested');
   // The same words are looked at many times. Once is enough to know.
-  return [...new Set(problems.map((p) => p.replace(/: (choosing|fight|pointing|fighting|verdict|take|end): /, ': ')))].sort();
+  return [...new Set(problems.map((p) => p.replace(/: (choosing|fight|pointing|fighting|verdict|chest|take|end): /, ': ')))].sort();
 });

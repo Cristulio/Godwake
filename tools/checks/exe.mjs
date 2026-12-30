@@ -47,12 +47,13 @@ async function challenger() {
       visited.push('fight');
       frame = await new Promise((done) => { const t = []; const go = (n) => { t.push(n); if (t.length < 121) requestAnimationFrame(go); else done(Math.round(t.slice(1).map((v, k) => v - t[k]).sort((a, b) => a - b)[114])); }; requestAnimationFrame(go); });
     }
-    if (menu[1]?.getAttribute('aria-pressed') === 'false') menu[1].click();
-    if (menu[2] && !/4/.test(menu[2].textContent)) menu[2].click();
+    if (menu[0]?.getAttribute('aria-pressed') === 'false') menu[0].click();
+    if (menu[1] && !/4/.test(menu[1].textContent)) menu[1].click();
     document.querySelector('.combat-verdict button')?.click();
-    if (document.querySelector('.take-stats')) { visited.push('take one'); document.querySelector('.take-card').click(); }
+    document.querySelector('.loot:not(.loot-open) .loot-chest')?.click();
+    if (document.querySelector('.loot-out:not(.loot-taken)')) { visited.push('take one'); document.querySelector('.loot-thing').click(); }
     document.querySelector('.gear > button')?.click();
-    if (document.querySelector('.take .flex')) { visited.push(document.querySelector('.take h1').textContent); break; }
+    if (document.querySelector('.trial-end')) { visited.push(document.querySelector('.take h1').textContent); break; }
   }
   if (visited.length < 2) problems.push(`the trial stopped at ${visited}`);
   if (frame > 34) problems.push(`the new fight is slow: ${frame} ms a frame`);

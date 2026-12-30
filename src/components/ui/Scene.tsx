@@ -7,7 +7,7 @@ const AIR_COUNT: Record<Air, number> = { embers: 26, dust: 18, motes: 20, ash: 2
 
 const spread = (i: number, k: number) => ((i * k * 0.6180339887) % 1 + 1) % 1;
 
-function AirLayer({ air }: { air: Air }) {
+export function AirLayer({ air }: { air: Air }) {
   return (
     <div className={`scene-air scene-air-${air}`}>
       {Array.from({ length: AIR_COUNT[air] }, (_, i) => (

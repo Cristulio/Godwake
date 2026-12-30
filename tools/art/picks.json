@@ -1,0 +1,37 @@
+{
+ "big": {
+  "title": 3,
+  "logo": 3,
+  "chest": 2,
+  "chest-open": -3,
+  "headsman": 3,
+  "tollgate": 5,
+  "widows-plate": 2
+ },
+ "icons": {
+  "medium": 2,
+  "magic-missile": 2,
+  "lightning": 2,
+  "hood": 2,
+  "heal": 2,
+  "charm": 2,
+  "force": 2,
+  "feedback": 2,
+  "attack": 2,
+  "hold": 2,
+  "dice": 2,
+  "drain": 2,
+  "second-wind": 2,
+  "shield": 2,
+  "surge": 2,
+  "rend": 2,
+  "quirk": 2,
+  "souls": 2,
+  "ward": 2,
+  "level": 2,
+  "unarmed": 2,
+  "xp": 2,
+  "spirit-beast": 2,
+  "settings": 1
+ }
+}

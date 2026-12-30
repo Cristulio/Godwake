@@ -5,6 +5,7 @@ import { buildPlayerCharacter, presetCreationInput } from '../../engine/characte
 import { applyLevelUp } from '../../engine/character/leveling';
 import { createCombat } from '../../engine/combat';
 import { BASE_STABILISE_CHARGES } from '../../engine/combat/attack/damage';
+import { refreshMonsterIntents } from '../../engine/combat/attack/monsterIntent';
 import { setActiveRoller } from '../../engine/dice';
 import type { ClassId } from '../../schemas/ids';
 import type { Character } from '../../types/character';
@@ -21,7 +22,10 @@ export const HEROES: ClassId[] = ['fighter', 'ranger', 'wizard'];
 export const FIGHTS = [
   { foes: ['goblin', 'skeleton', 'plaguebound-cur'], scene: 'combat' as const, title: 'fight.trial.first', health: (max: number) => Math.round(max * 0.85), strength: 0.75 },
   { foes: ['duergar-ilyich'], scene: 'boss' as const, title: 'fight.trial.second', health: () => 66, strength: 1.4 },
+  // To see a crowd: the taskmaster fetches goblins until there are six against the hero.
+  { foes: ['duergar-taskmaster', 'goblin', 'skeleton', 'goblin'], scene: 'combat' as const, title: 'fight.trial.crowd', health: (max: number) => Math.round(max * 0.5), strength: 0.3 },
 ];
+export type TrialFight = 0 | 1 | 2;
 
 export function trialHero(classId: ClassId): Character {
   let c = buildPlayerCharacter(presetCreationInput(classId));
@@ -33,9 +37,11 @@ export function trialHero(classId: ClassId): Character {
   return { ...longRest(c), delveStabiliseBonus: -BASE_STABILISE_CHARGES, mechanics };
 }
 
-export function openTrialFight(hero: Character, n: 0 | 1, seed: string, nameOf = (id: string) => getMonster(id).name): { state: CombatState; character: Character } {
+export function openTrialFight(hero: Character, n: TrialFight, seed: string, nameOf = (id: string) => getMonster(id).name): { state: CombatState; character: Character } {
   const { foes, scene, health, strength } = FIGHTS[n];
   const opened = createCombat({ roller: setActiveRoller(seed), character: withResetActionEconomy(longRest(hero)), monsters: foes.map((id) => ({ def: getMonster(id), displayName: nameOf(id) })), chapter: 1, isBoss: scene === 'boss' });
   const tuned = (q: MonsterInstance): MonsterInstance => ({ ...q, hp: { max: health(q.hp.max), current: health(q.hp.max), temp: 0 }, damageMult: strength });
-  return { character: opened.character, state: { ...opened.state, combatants: opened.state.combatants.map((q) => (q.kind === 'monster' ? { ...q, instance: tuned(q.instance) } : q)) } };
+  const state = { ...opened.state, combatants: opened.state.combatants.map((q) => (q.kind === 'monster' ? { ...q, instance: tuned(q.instance) } : q)) };
+  // They had already said what they would do, with their old strength.
+  return { character: opened.character, state: refreshMonsterIntents(state, opened.character) };
 }

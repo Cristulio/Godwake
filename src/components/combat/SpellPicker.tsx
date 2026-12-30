@@ -17,7 +17,7 @@ export const SCOPE: Record<Spell['target'], string> = {
 
 /** Spells that deal no damage say what they do with their picture. */
 export const SPELL_ICON: Record<string, string> = {
-  shield: 'shield',
+  shield: 'ward',
   'mage-armor': 'ward',
   'magic-missile': 'magic-missile',
   'hold-person': 'hold',

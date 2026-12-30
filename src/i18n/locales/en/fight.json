@@ -14,7 +14,6 @@
   "turnsLeft": "Turns left: {n}.",
   "coming": "{n} damage if they all hit",
   "comingNone": "No attack coming",
-  "aim": "{means} on {foe}",
   "canKill": "It can die",
   "card": {
     "attack": "{dmg} damage",
@@ -98,12 +97,12 @@
     "mine": {
       "hit": "You hit {foe}: {n} damage.",
       "crit": "Critical! You hit {foe}: {n} damage.",
-      "miss": "You miss {foe}."
+      "miss": "You miss {foe}: {roll} against Armor {ac}."
     },
     "theirs": {
       "hit": "{foe} hits you: {n} damage.",
       "crit": "Critical! {foe} hits you: {n} damage.",
-      "miss": "{foe} misses you."
+      "miss": "{foe} misses you: {roll} against Armor {ac}."
     }
   },
   "log": "Log",
@@ -129,12 +128,10 @@
     "paralyzed": "Paralyzes"
   },
   "gear": {
-    "title": "Choose an item",
+    "title": "Keep one",
     "leave": "Skip, take {n} gold",
     "damage": "Damage",
     "armor": "Armor",
-    "replaces": "Goes in your {slot} slot. Your {old} goes in your bag.",
-    "twoHanded": "Uses both hands. Your {old} go in your bag.",
     "headsman": {
       "name": "Headsman",
       "power": "When a hit kills an enemy, the extra damage goes to the next one. Example: it had 4 HP, you hit for 10, the next enemy takes 6."
@@ -147,8 +144,6 @@
       "name": "Widow's Plate",
       "power": "Once per fight, when you drop below half HP, you get 2 turns in a row."
     },
-    "fills": "Goes in your {slot} slot, which is empty.",
-    "and": "{a} and {b}",
     "wearing": "You wear",
     "bag": "Your bag",
     "bagNote": "Click an item to wear it. What you had on goes back in the bag. You can change items between fights.",
@@ -165,7 +160,10 @@
       "ring2": "ring",
       "belt": "belt",
       "boots": "boots"
-    }
+    },
+    "chest": "A chest",
+    "open": "Open it",
+    "new": "New"
   },
   "trial": {
     "open": "Try the new fight",
@@ -175,14 +173,18 @@
     "secondLine": "Karzok the jailer guards the way out.",
     "who": "Choose your hero",
     "whoLine": "Two test fights. Your saved game won't change.",
-    "fighter": "Sword and shield. After the first fight, you pick 1 of 3 new items.",
+    "fighter": "Sword and shield. There is a chest after the first fight.",
     "ranger": "Longbow. Hunter's Mark adds damage to every hit on one enemy.",
     "wizard": "Burning Hands hits every enemy and Magic Missile never misses. Has the least HP.",
     "won": "Victory",
     "lost": "You died",
     "again": "Play again",
     "leave": "Back to the game",
-    "credit": "The figures use weapons and movements from Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0."
+    "credit": "The figures use weapons and movements from Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and others, CC BY-SA 3.0. Wolf by Quaternius, CC0.",
+    "many": "Test: 6 enemies",
+    "manyLine": "One fight. Pick a hero and the taskmaster calls goblins until there are 6 enemies.",
+    "crowd": "Six against one",
+    "crowdLine": "A duergar taskmaster calls for more goblins."
   },
   "armorNote": "An enemy hits you if its roll plus its attack bonus is {n} or more.",
   "book": {

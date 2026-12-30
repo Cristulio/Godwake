@@ -14,7 +14,6 @@
   "turnsLeft": "Turnos que quedan: {n}.",
   "coming": "{n} de daño si aciertan todos",
   "comingNone": "No viene ningún ataque",
-  "aim": "{means} contra {foe}",
   "canKill": "Puede morir",
   "card": {
     "attack": "{dmg} de daño",
@@ -98,12 +97,12 @@
     "mine": {
       "hit": "Golpeas a {foe}: {n} de daño.",
       "crit": "¡Crítico! Golpeas a {foe}: {n} de daño.",
-      "miss": "Fallas contra {foe}."
+      "miss": "Fallas contra {foe}: {roll} contra Armadura {ac}."
     },
     "theirs": {
       "hit": "{foe} te golpea: {n} de daño.",
       "crit": "¡Crítico! {foe} te golpea: {n} de daño.",
-      "miss": "{foe} falla contra ti."
+      "miss": "{foe} falla: {roll} contra tu Armadura {ac}."
     }
   },
   "log": "Registro",
@@ -129,12 +128,10 @@
     "paralyzed": "Paraliza"
   },
   "gear": {
-    "title": "Elige un objeto",
+    "title": "Quédate con uno",
     "leave": "No elegir, tomar {n} de oro",
     "damage": "Daño",
     "armor": "Armadura",
-    "replaces": "Va en tu hueco de {slot}. Tu {old} va a tu bolsa.",
-    "twoHanded": "Usa las dos manos. Tu {old} van a tu bolsa.",
     "headsman": {
       "name": "Verdugo",
       "power": "Cuando un golpe mata a un enemigo, el daño que sobra pasa al siguiente. Ejemplo: le quedaban 4 PG, le pegas por 10 y el siguiente recibe 6."
@@ -147,8 +144,6 @@
       "name": "Coraza de la viuda",
       "power": "Una vez por pelea, cuando bajas de la mitad de tus PG, juegas 2 turnos seguidos."
     },
-    "fills": "Va en tu hueco de {slot}, que está vacío.",
-    "and": "{a} y tu {b}",
     "wearing": "Llevas puesto",
     "bag": "Tu bolsa",
     "bagNote": "Haz clic en un objeto para ponértelo. Lo que llevabas vuelve a la bolsa. Puedes cambiar de objetos entre combates.",
@@ -165,7 +160,10 @@
       "ring2": "anillo",
       "belt": "cinturón",
       "boots": "botas"
-    }
+    },
+    "chest": "Un cofre",
+    "open": "Abrirlo",
+    "new": "Nuevo"
   },
   "trial": {
     "open": "Prueba la pelea nueva",
@@ -175,14 +173,18 @@
     "secondLine": "Karzok, el carcelero, vigila la salida.",
     "who": "Elige a tu héroe",
     "whoLine": "Dos peleas de prueba. Tu partida guardada no cambia.",
-    "fighter": "Espada y escudo. Después de la primera pelea, eliges 1 de 3 objetos nuevos.",
+    "fighter": "Espada y escudo. Después de la primera pelea hay un cofre.",
     "ranger": "Arco largo. La Marca del cazador suma daño a cada golpe contra un enemigo.",
     "wizard": "Manos ardientes da a todos los enemigos y Proyectil mágico nunca falla. Es quien menos PG tiene.",
     "won": "Victoria",
     "lost": "Moriste",
     "again": "Jugar otra vez",
     "leave": "Volver al juego",
-    "credit": "Las figuras usan armas y movimientos de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0."
+    "credit": "Las figuras usan armas y movimientos de Flare (flarerpg.org), de Clint Bellanger, Justin Jacobs y otros, CC BY-SA 3.0. Lobo de Quaternius, CC0.",
+    "many": "Prueba: 6 enemigos",
+    "manyLine": "Una sola pelea. Elige un héroe y el capataz llama goblins hasta que haya 6 enemigos.",
+    "crowd": "Seis contra uno",
+    "crowdLine": "Un capataz duergar pide más goblins."
   },
   "armorNote": "Un enemigo te da si su tirada más su bono de ataque es {n} o más.",
   "book": {

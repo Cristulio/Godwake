@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import logoUrl from '../../assets/ui/logo.png';
+import logoUrl from '../../assets/ui/logo.webp';
+import vistaUrl from '../../assets/ui/title.webp';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
-import { Scene } from '../ui/Scene';
+import { AirLayer } from '../ui/Scene';
+import { Vista } from '../ui/Vista';
 import { useGameStore, hasAnySave, hasAutosave, getSlotMetadata } from '../../stores/gameStore';
 import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
@@ -34,7 +36,10 @@ export function TitleScreen() {
 
   return (
     <div className="title scene-enter">
-      <Scene id="title" focus={0.6} />
+      <Vista picture={vistaUrl} width={1246} height={540} focus={[0.74, 0.7]}>
+        <b className="title-sun" />
+        <AirLayer air="embers" />
+      </Vista>
       <div className="title-menu">
         <h1>
           <img src={logoUrl} alt="Godwake" className="title-logo" draggable={false} />
