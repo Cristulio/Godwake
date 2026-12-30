@@ -103,7 +103,7 @@ const PREFETCH: Partial<Record<string, (() => Promise<unknown>)[]>> = {
 function ScreenFallback() {
   const { t } = useT();
   return (
-    <div className="min-h-[calc(100*var(--vh))] flex items-center justify-center">
+    <div className="screen-loading min-h-[calc(100*var(--vh))] flex items-center justify-center">
       <p className="section-title animate-pulse">{t('ui.loading')}</p>
     </div>
   );

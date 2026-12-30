@@ -1796,6 +1796,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 @keyframes air-fall { 0% { transform: translate(0, -120px); opacity: 0; } 15% { opacity: 0.6; } 100% { transform: translate(-50px, 240px); opacity: 0; } }
 @keyframes air-rain { 0% { transform: translate(20px, -160px); } 100% { transform: translate(-20px, 260px); } }
 [data-curtain] .screen { visibility: hidden; }
+/* Most screens are ready in a frame or two, and a word that flashes is worse than none. */
+.screen-loading { animation: dissolve-in 200ms 400ms both; }
 .icon { display: inline-block; flex-shrink: 0; background-repeat: no-repeat; vertical-align: middle; }
 
 /* ------------------------------------------------------------------ */

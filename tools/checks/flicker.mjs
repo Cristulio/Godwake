@@ -23,7 +23,8 @@ function watch(seconds) {
       const quick = now - last < 40;
       last = now;
       const stage = document.querySelector('.combat-stage');
-      if (stage) {
+      // A won fight leaves by itself: while the next screen loads, this one is still in the page, hidden.
+      if (stage?.getClientRects().length) {
         const room = stage.querySelector('.scene-plate > img');
         if (known.has('room') && known.get('room') !== room) note('the room was rebuilt');
         known.set('room', room);
