@@ -15,9 +15,9 @@ const hero = makeHero('fighter', 5), plain = { ...hero, hp: { max: 200, current:
 describe('resting at a camp', () => {
   it('heals 50% of max HP, never above it, and gives everything back', () => {
     expect(restHeals(plain)).toBe(100);
-    const tired = applyPlayerCondition({ ...plain, resources: { ...plain.resources, martialPointsRemaining: 0, secondWindAvailable: false } }, { name: 'poisoned', rounds: 3 });
+    const tired = applyPlayerCondition({ ...plain, resources: { ...plain.resources, actionSurgeRemaining: 0, secondWindAvailable: false } }, { name: 'poisoned', rounds: 3 });
     const rested = restAtCamp(tired);
-    expect([rested.hp.current, rested.conditions, rested.resources.martialPointsRemaining, rested.resources.secondWindAvailable]).toEqual([140, [], hero.resources.martialPointsRemaining, true]);
+    expect([rested.hp.current, rested.conditions, rested.resources.actionSurgeRemaining, rested.resources.secondWindAvailable]).toEqual([140, [], hero.resources.actionSurgeRemaining, true]);
     expect(restAtCamp({ ...plain, hp: { max: 200, current: 190, temp: 0 } }).hp.current).toBe(200);
   });
 });

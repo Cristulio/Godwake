@@ -11,7 +11,8 @@
  */
 import { getClass } from '../src/content/classes';
 import { LEGENDARIES, canEquipLegendary } from '../src/content/legendaries';
-import { blessingsForCharacter } from '../src/engine/character/blessings';
+import { blessingsFor, giveBlessing } from '../src/engine/character/blessings';
+import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
 import { useCharacterStore } from '../src/stores/characterStore';
 import { CLASSES, avg, buyCheapestFirst, groveNodes, installSoul, liveLife, relicsForSlots, table, type SoulSpec } from './sim-live';
 import type { ClassId } from '../src/schemas/ids';
@@ -50,11 +51,11 @@ function subjects(classId: ClassId, subclassId: string): Subject[] {
       change: (s) => ({ ...s, relics: [l.id] }),
     }));
   }
-  return blessingsForCharacter({ classId, subclassId }).map((b) => ({
+  return blessingsFor(buildPlayerCharacter(presetCreationInput(classId))).map((b) => ({
     id: b.id,
     cost: 0,
     change: (s) => s,
-    onStart: () => useCharacterStore.getState().addBlessing(b.id),
+    onStart: () => useCharacterStore.setState((c) => ({ character: giveBlessing(c.character!, b.id) })),
   }));
 }
 

@@ -72,7 +72,7 @@ import {
 } from '../src/engine/character/upgrades';
 import { findUpgrade } from '../src/content/upgrades';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
-import { rollQuirks } from '../src/engine/character/quirks';
+import { campAlone, wakeUpAlone } from '../src/engine/character/picks';
 import { computeAC } from '../src/engine/character/derived';
 import {
   canOffHandWeapon,
@@ -91,9 +91,7 @@ import {
   aggregateLegendaryEffects,
   canEquipLegendary,
 } from '../src/content/legendaries';
-import { rollGearStock, rollLegendaryOffer, tierForChapter } from '../src/components/delve/shopStock';
-import { boonsForCampTier, type CampBoon, type CampBoonTier } from '../src/content/campBoons';
-import { rollBlessingOptions } from '../src/engine/character/blessings';
+import { rollGearStock, rollLegendaryOffer } from '../src/components/delve/shopStock';
 import type { Character } from '../src/types/character';
 import type { CombatState } from '../src/types/combat';
 import type { ItemRef } from '../src/schemas/item';
@@ -355,7 +353,7 @@ function resolveCombatLoot(roller: DiceRoller, character: Character, room: RoomS
   if (dropRarity) c = tryEquipDrop(c, rollItem(roller, { rarity: dropRarity, classId: c.classId }));
   // Healing-draught side channel — rung pool tiers with the room's chapter,
   // mirroring delveStore.resolveRoomVictory.
-  const potionId = rollPotionDrop(roller, room.kind, room.chapter ?? 1);
+  const potionId = rollPotionDrop(roller, room.kind);
   if (potionId) c = { ...c, inventory: [...c.inventory, { itemId: potionId }] };
   if (rollLegendaryDrop(roller, room.kind)) {
     const banked = bankRandomLegendary(roller, c.classId, [...owned, ...newLegendaries]);
@@ -367,7 +365,7 @@ function visitShop(character: Character, room: RoomSpec, lifeIdx: number, owned:
   let c = character;
   let gold = c.goldInPocket;
   const newLegendaries: string[] = [];
-  const tier = tierForChapter(room.chapter);
+  const tier = room.chapter ?? 1;
   const seed = `${room.id}:${lifeIdx}`;
   const offer = rollLegendaryOffer(seed, tier, c.classId, [...owned, ...newLegendaries]);
   if (offer && gold >= offer.cost) {
@@ -383,50 +381,11 @@ function visitShop(character: Character, room: RoomSpec, lifeIdx: number, owned:
       gold -= cost;
     }
   }
-  // Tier-aware consumable buys (shared engine policy): the dearest legal heal
-  // rungs first, then one Elixir of Iron / Oil of Sharpness at depth.
   c = buyShopConsumables({ ...c, goldInPocket: gold }, room.chapter);
   return { character: c, newLegendaries };
 }
 function chapterClearGoldFor(c: Character): number {
   return (c.chapterClearGoldBonus ?? 0) + (c.permanentBonuses?.chapterClearGold ?? 0);
-}
-
-// ─── Camp rest-fork (Rest / Attune / Tempt the Dark) ─────────────────────────
-
-function applyCampBoon(character: Character, boon: CampBoon): Character {
-  let c: Character = { ...character, campBoons: [...(character.campBoons ?? []), boon.id] };
-  if (boon.id === 'vigor-of-the-road') {
-    const bump = Math.max(1, Math.floor(c.hp.max * 0.05));
-    c = { ...c, hp: { ...c.hp, max: c.hp.max + bump, current: c.hp.current + bump } };
-  } else if (boon.id === 'mantle-of-the-slain') {
-    c = { ...c, hp: { ...c.hp, max: c.hp.max + c.level, current: c.hp.current + c.level } };
-  } else if (boon.id === 'patience-of-ilmater') {
-    c = { ...c, delveStabiliseBonus: (c.delveStabiliseBonus ?? 0) + 1 };
-  }
-  return c;
-}
-function temptTheDark(roller: DiceRoller, character: Character, tier: number): Character {
-  const roll = roller.roll('1d20').total;
-  if (roll >= 11) {
-    const [blessingId] = rollBlessingOptions(roller, 1, character, character.blessings);
-    const gold = blessingId ? 15 * tier : 50 * tier;
-    let c = character;
-    if (blessingId) c = { ...c, blessings: [...c.blessings, blessingId] };
-    return { ...c, goldInPocket: c.goldInPocket + gold };
-  }
-  const dmg = Math.max(1, Math.floor(character.hp.max * 0.25));
-  return { ...character, hp: { ...character.hp, current: Math.max(1, character.hp.current - dmg) } };
-}
-function resolveCamp(roller: DiceRoller, character: Character, campCount: number): Character {
-  const hpFrac = character.hp.max > 0 ? character.hp.current / character.hp.max : 1;
-  const validTier = campCount >= 1 && campCount <= 3;
-  const boonOptions = validTier ? boonsForCampTier(campCount as CampBoonTier, character) : [];
-  const riskTier = validTier ? campCount : 1;
-  if (hpFrac < 0.6) return longRest(character);
-  if (hpFrac > 0.8 && roller.roll('1d6').total <= 2) return temptTheDark(roller, character, riskTier);
-  if (boonOptions.length > 0) return applyCampBoon(character, boonOptions[1] ?? boonOptions[0]);
-  return longRest(character);
 }
 
 // ─── Combat (shared action policy, ramp toggled) ─────────────────────────────
@@ -505,7 +464,7 @@ function descend(roller: DiceRoller, classId: ClassId, unlocked: UnlockedUpgrade
   let c = buildPlayerCharacter(presetCreationInput(classId));
   c = applyPermanentUpgrades(c, unlocked);
   c = applyDelveStartUpgrades(c, unlocked);
-  c = { ...c, quirks: rollQuirks(roller, 2) };
+  c = wakeUpAlone(roller, c);
   const active = chooseActiveLegendaries(ownedLegendaries, classId);
   c = { ...c, legendaryEffects: aggregateLegendaryEffects(active) };
   const startingGold = Math.round(c.permanentBonuses?.startingGold ?? 0);
@@ -531,7 +490,6 @@ function liveOneLife(
   let deathChapter: number | null = null;
   const localOwned = [...ownedLegendaries];
   const newLegendaries: string[] = [];
-  let campCount = 0;
 
   while (curId && !guard.has(curId)) {
     guard.add(curId);
@@ -539,12 +497,8 @@ function liveOneLife(
     if (!room) break;
     deepestChapter = Math.max(deepestChapter, room.chapter ?? deepestChapter);
 
-    if (room.kind === 'rest') {
-      const heal = Math.floor(character.hp.max * 0.7);
-      character = { ...character, hp: { ...character.hp, current: Math.min(character.hp.max, character.hp.current + heal) } };
-    } else if (room.kind === 'camp') {
-      campCount += 1;
-      character = resolveCamp(roller, character, campCount);
+    if (room.kind === 'rest' || room.kind === 'camp') {
+      character = campAlone(character, room.chapter ?? 1);
     } else if (room.kind === 'shrine') {
       character = pickBlessingAtShrine(roller, character);
     } else if (room.kind === 'shop') {

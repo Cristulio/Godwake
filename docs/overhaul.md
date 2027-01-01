@@ -210,3 +210,20 @@ In the Windows version only, behind "Try the new fight". The game and the websit
 151. **How hard a hero is gets measured,** not guessed: how often Auto beats the first boss with no upgrades, 1,500 runs each. Easy: bard, barbarian, monk. Normal: ranger, paladin, wizard, druid. Hard: rogue, fighter. Rerun `scripts/sim-hero-difficulty.ts` when fights change.
 152. **Level up shows the odds against a real enemy** of the current chapter, the one with the middle armor.
 153. **No word is smaller than 18 pixels** at 1920x1080 on these screens; `pixels.mjs` fails if one is. The welcome window is gone, and the game starts in the browser's language.
+154. **A life starts by choosing a gift,** 1 of 3, as the first thing of every run, the first life included. Each card says what you get and what you pay, with the numbers of this hero. Leaving a run half done brings back the same three; dying draws new ones. Bright Thread in the Grove now offers 4.
+155. **Blessings go through the hooks of the item powers** (`engine/combat/powers`). A blessing, a gift and a potion that lasts are all a `Power`, so `hasPower` is the only question anybody asks, and the forecast of each card counts them by itself.
+156. **A spell crits when the enemy's d20 is low.** Most spells have no d20 of their own, so crits, Gambler's Soul and Tyche's Coin gave casters nothing. The enemy's die is read turned round: a hero who crits from 18 crits when the enemy shows 3 or less. Only blessings and gifts that are about crits turn this on.
+157. **Tyche's Coin calls a spell missed when every enemy resists it.** The second one costs no slot and no action.
+158. **What happens by chance is left out of the forecast** (Coin, Purse), and Gambit shows its whole range. A card can't promise luck.
+159. **A blessing of two gods comes at the next shrine for sure** once the hero has one of each. Waiting for it to come up by chance, with 32 others around, would mean most players never see one.
+160. **Atlas's Crown and Glassbone work on the whole life,** levels that come later included. What Communion gives is added after them. A room that seals blessings leaves the max HP alone.
+161. **Conditions of 1 turn do nothing with Atlas's Patience.** "1 turn less" of 1 is none, and the card says so.
+162. **Venom starts over instead of adding up,** and nothing resists it. Adding up would make the rogue and the monk kill anything with many small hits.
+163. **One camp, three things to do, and time for one** (`engine/delve/camp.ts`). Resting heals half instead of everything, so the smith and the game are real choices. The caravan still waits at the camps between chapters: buying was never the thing you did that night.
+164. **The smith raises a piece to the best number of its chapter,** not by 1. A piece found long ago is worth keeping again.
+165. **Gambling is a choice, not a throw.** The old bones gave a blessing or took a quarter of your HP. Now a worn piece is gone for good and 1 of 3 like it comes back, so the risk is known. Its two deeds count pieces staked.
+166. **Four potions, always on sale.** Healing is a share of max HP, so one potion is useful the whole way and its price follows the gold of the chapter. One that would do nothing can't be drunk. 6 of 10 found are healing.
+167. **The two free saves at 1 HP are gone,** with everything that added more. A killing blow kills, and the ring that brings you back means something. What the two Grove nodes cost is paid back in full.
+168. **Quirks took their bonus with them.** Each bane gave 20% more gold, experience and renown, so a hard life paid better. Gifts carry their price themselves.
+169. **A race is its looks and its story.** What it gave is written into the hero at birth (`born`), so nobody has to compare races, and old heroes keep every point.
+170. **Old blessings become new ones, one for one:** the same name when it exists, or else another of the same god (`toGiftsAndBlessings.ts`). Old potions become healing, strength or stone.

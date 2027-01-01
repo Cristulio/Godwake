@@ -169,8 +169,8 @@
   "done": "Se acabó la noche",
   "rest": {
     "title": "Descansar",
-    "text": "Te curas {n} PG (la mitad de tus PG máximos), pierdes todas las condiciones y recuperas todos tus espacios de conjuro y puntos.",
-    "full": "Tienes los PG completos. Pierdes todas las condiciones y recuperas todos tus espacios de conjuro y puntos.",
+    "text": "Te curas {n} PG: la mitad de tus PG máximos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+    "full": "Tienes los PG completos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
     "taken": "+{n} PG. Todo está listo.",
     "takenFull": "Todo está listo."
   },
@@ -188,7 +188,7 @@
     "text": "Apuesta una pieza que lleves puesta. La pierdes, y eliges 1 de otras 3 del mismo tipo y la misma rareza.",
     "none": "No llevas nada puesto que puedas apostar.",
     "stake": "La pierdes",
-    "pick": "Elige qué te llevas a cambio",
+    "pick": "Elige qué te llevas a cambio de: {item}",
     "taken": "{old} ya no está. Llevas {item}.",
     "takenPlain": "Ya has jugado."
   },

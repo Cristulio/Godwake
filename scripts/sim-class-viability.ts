@@ -29,8 +29,7 @@
  * spend gold on the rolled arms rack (rollGearStock), the reliquary legendary
  * offer (rollLegendaryOffer), and healing potions; the legendary collection
  * accumulates across lives and is attuned onto the vessel (set bonuses applied)
- * before each descent. Camps run the real 3-choice rest fork (Rest / Attune a
- * boon / Tempt the Dark) heuristically instead of a free auto-heal.
+ * before each descent. Camps rest when hurt and visit the smith otherwise.
  *
  * Sanity instrumentation (THE headline guard): counts how often Barbarian
  * enters Rage / Reckless and how often Ranger casts Hunter's Mark / fires
@@ -63,7 +62,7 @@ import { createDiceRoller, setActiveRoller, parseDiceExpression, type DiceRoller
 import { getMonster } from '../src/content/monsters';
 import { getItem } from '../src/content/items';
 import { simulateLevelUp, xpForLevel, MAX_LEVEL } from '../src/engine/character/leveling';
-import { shortRestHeal, longRest, isRageUnlimited } from '../src/engine/character/actions';
+import { longRest, isRageUnlimited } from '../src/engine/character/actions';
 import { createGodwakeDelve } from '../src/engine/delve/createDelve';
 import { createCombat, _resetMonsterInstanceCounter } from '../src/engine/combat/createCombat';
 import { monsterAttack } from '../src/engine/combat/attack/monsterAttack';
@@ -83,7 +82,7 @@ import {
 } from '../src/engine/character/upgrades';
 import { findUpgrade } from '../src/content/upgrades';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
-import { rollQuirks, renownSoulMarkMultiplier } from '../src/engine/character/quirks';
+import { campAlone, wakeUpAlone } from '../src/engine/character/picks';
 import { MAX_ASCENSION, getAscensionLevel } from '../src/engine/delve/ascension';
 import { computeAC } from '../src/engine/character/derived';
 import {
@@ -104,9 +103,7 @@ import {
   aggregateLegendaryEffects,
   canEquipLegendary,
 } from '../src/content/legendaries';
-import { rollGearStock, rollLegendaryOffer, tierForChapter } from '../src/components/delve/shopStock';
-import { boonsForCampTier, type CampBoon, type CampBoonTier } from '../src/content/campBoons';
-import { rollBlessingOptions } from '../src/engine/character/blessings';
+import { rollGearStock, rollLegendaryOffer } from '../src/components/delve/shopStock';
 import type { Character } from '../src/types/character';
 import type { CombatState } from '../src/types/combat';
 import type { ItemRef } from '../src/schemas/item';
@@ -143,7 +140,7 @@ const SEED_BASE = 0xc1a55 >>> 0;
 const FULL_CHAIN = process.env.FULL_CHAIN !== '0';
 
 // Mirrors delveStore.ts constants (live renown formula:
-// (clear?50:3) + 2·mobs + 25·bosses + 1·rooms, ×soulMark×renownMult).
+// (clear?50:3) + 2·mobs + 25·bosses + 1·rooms, ×renownMult).
 const RENOWN_PER_DELVE_CLEAR = 50;
 const RENOWN_PER_DELVE_FAILURE = 3;
 const RENOWN_PER_MOB_KILLED = 2;
@@ -485,7 +482,7 @@ function resolveCombatLoot(
   }
   // Healing-draught side channel — rung pool tiers with the room's chapter,
   // mirroring delveStore.resolveRoomVictory.
-  const potionId = rollPotionDrop(roller, room.kind, room.chapter ?? 1);
+  const potionId = rollPotionDrop(roller, room.kind);
   if (potionId) {
     c = { ...c, inventory: [...c.inventory, { itemId: potionId }] };
   }
@@ -506,7 +503,7 @@ function visitShop(
   let c = character;
   let gold = c.goldInPocket;
   const newLegendaries: string[] = [];
-  const tier = tierForChapter(room.chapter);
+  const tier = room.chapter ?? 1;
   const seed = `${room.id}:${lifeIdx}`;
 
   const offer = rollLegendaryOffer(seed, tier, c.classId, [...ownedLegendaries, ...newLegendaries]);
@@ -527,8 +524,6 @@ function visitShop(
     }
   }
 
-  // Tier-aware consumable buys (shared engine policy): the dearest legal heal
-  // rungs first, then one Elixir of Iron / Oil of Sharpness at depth.
   c = buyShopConsumables({ ...c, goldInPocket: gold }, room.chapter);
   return { character: c, newLegendaries };
 }
@@ -537,67 +532,16 @@ function chapterClearGoldFor(c: Character): number {
   return (c.chapterClearGoldBonus ?? 0) + (c.permanentBonuses?.chapterClearGold ?? 0);
 }
 
-// ─── Camp 3-choice rest fork (Rest / Attune / Tempt the Dark) ────────────────
-// Replaces the old free auto-heal. Survival-first heuristic: rest when hurt;
-// otherwise bind a boon (so the lasting-boon path is traversed), and occasionally
-// gamble at the fire when flush with health. Mirrors CampRoom + delveStore.pickCampBoon.
-
-/** Apply a camp boon's pick-time side effects (the rest are read off character.campBoons). */
-function applyCampBoon(character: Character, boon: CampBoon): Character {
-  let c: Character = { ...character, campBoons: [...(character.campBoons ?? []), boon.id] };
-  if (boon.id === 'vigor-of-the-road') {
-    const bump = Math.max(1, Math.floor(c.hp.max * 0.05));
-    c = { ...c, hp: { ...c.hp, max: c.hp.max + bump, current: c.hp.current + bump } };
-  } else if (boon.id === 'mantle-of-the-slain') {
-    const bump = c.level;
-    c = { ...c, hp: { ...c.hp, max: c.hp.max + bump, current: c.hp.current + bump } };
-  } else if (boon.id === 'patience-of-ilmater') {
-    c = { ...c, delveStabiliseBonus: (c.delveStabiliseBonus ?? 0) + 1 };
-  }
-  return c;
-}
-
-/** One throw of the bones (mirrors CampRoom.resolveRisk): d20≥11 → blessing + gold; else lose 25% max HP. */
-function temptTheDark(roller: DiceRoller, character: Character, tier: number): Character {
-  const roll = roller.roll('1d20').total;
-  if (roll >= 11) {
-    const [blessingId] = rollBlessingOptions(roller, 1, character, character.blessings);
-    const gold = blessingId ? 15 * tier : 50 * tier;
-    let c = character;
-    if (blessingId) c = { ...c, blessings: [...c.blessings, blessingId] };
-    return { ...c, goldInPocket: c.goldInPocket + gold };
-  }
-  const dmg = Math.max(1, Math.floor(character.hp.max * 0.25));
-  return { ...character, hp: { ...character.hp, current: Math.max(1, character.hp.current - dmg) } };
-}
-
-/** Walk the campfire fork heuristically. `campCount` is 1-based (which camp this is). */
-function resolveCamp(roller: DiceRoller, character: Character, campCount: number): Character {
-  const hpFrac = character.hp.max > 0 ? character.hp.current / character.hp.max : 1;
-  const validTier = campCount >= 1 && campCount <= 3;
-  const boonOptions = validTier ? boonsForCampTier(campCount as CampBoonTier, character) : [];
-  const riskTier = validTier ? campCount : 1;
-
-  if (hpFrac < 0.6) return longRest(character); // hurt → rest the wounds shut
-  if (hpFrac > 0.8 && roller.roll('1d6').total <= 2) return temptTheDark(roller, character, riskTier);
-  if (boonOptions.length > 0) {
-    // The middle slot is the class's offensive boon (class-swapped for Wizard).
-    return applyCampBoon(character, boonOptions[1] ?? boonOptions[0]);
-  }
-  return longRest(character);
-}
-
 interface SoulState {
   classId: ClassId;
   renown: number;
   unlockedUpgrades: UnlockedUpgrades;
-  quirks: string[];
   ascension: number; // highest unlocked = what this soul plays next
   ownedLegendaries: string[]; // persists across lives, attuned each descent
 }
 
 function freshSoul(classId: ClassId): SoulState {
-  return { classId, renown: 0, unlockedUpgrades: {}, quirks: [], ascension: 0, ownedLegendaries: [] };
+  return { classId, renown: 0, unlockedUpgrades: {}, ascension: 0, ownedLegendaries: [] };
 }
 
 /** Build the L1 vessel that descends, mirroring delveStore.startDelve + gear. */
@@ -606,7 +550,7 @@ function descend(roller: DiceRoller, soul: SoulState): Character {
   if (SUBCLASS_OVERRIDE) c = { ...c, subclassId: SUBCLASS_OVERRIDE };
   c = applyPermanentUpgrades(c, soul.unlockedUpgrades);
   c = applyDelveStartUpgrades(c, soul.unlockedUpgrades);
-  c = { ...c, quirks: rollQuirks(roller, 2) };
+  c = wakeUpAlone(roller, c);
   // Attune every owned relic the class can wield (no slot cap); bake the effects.
   const active = chooseActiveLegendaries(soul.ownedLegendaries, soul.classId);
   c = { ...c, legendaryEffects: aggregateLegendaryEffects(active) };
@@ -888,7 +832,7 @@ function liveOneLife(
   lifeIdx: number,
   seedBase: number,
   pc: ProcCounters,
-): { outcome: LifeOutcome; finalCharacter: Character; newLegendaries: string[] } {
+): { outcome: LifeOutcome; newLegendaries: string[] } {
   let character = descend(roller, soul);
   // Q1 instrumentation: snapshot the shared per-class proc counters so this life's
   // martial-pool spends + combats are a delta (RNG-neutral — reads counters only).
@@ -903,7 +847,6 @@ function liveOneLife(
   let deathCause: string | null = null;
   let deathRoomLabel: string | null = null;
   let died = false;
-  let campCount = 0;
   const newLegendaries: string[] = [];
 
   // Route ONE path through the branching map (not every parallel node).
@@ -918,11 +861,8 @@ function liveOneLife(
     finalRoomIdx += 1;
     finalChapter = room.chapter ?? finalChapter;
 
-    if (room.kind === 'rest') {
-      character = shortRestHeal(character, Math.floor(character.hp.max * 0.7));
-    } else if (room.kind === 'camp') {
-      campCount += 1;
-      character = resolveCamp(roller, character, campCount);
+    if (room.kind === 'rest' || room.kind === 'camp') {
+      character = campAlone(character, room.chapter ?? 1);
     } else if (room.kind === 'shrine') {
       character = pickBlessingAtShrine(roller, character);
     } else if (room.kind === 'shop') {
@@ -986,7 +926,7 @@ function liveOneLife(
     RENOWN_PER_CHAPTER_BOSS * bossesKilled +
     RENOWN_PER_ROOM_REACHED * roomsReached;
   const renownEarned = Math.floor(
-    renownBase * asc.renownMult * renownSoulMarkMultiplier(character),
+    renownBase * asc.renownMult,
   );
 
   const outcome: LifeOutcome = {
@@ -1006,7 +946,7 @@ function liveOneLife(
     combatsThisLife: pc.combats - combats0,
   };
   LIFE_RECORDS.push(outcome);
-  return { outcome, finalCharacter: character, newLegendaries };
+  return { outcome, newLegendaries };
 }
 
 // ─── One soul (a continuous reincarnation chain up the ladder) ───────────────
@@ -1029,7 +969,7 @@ function runSoul(classId: ClassId, seedBase: number): SoulResult {
   let firstA0ClearLife: number | null = null;
 
   for (let life = 0; life < MAX_LIVES; life++) {
-    const { outcome, finalCharacter, newLegendaries } = liveOneLife(
+    const { outcome, newLegendaries } = liveOneLife(
       roller,
       soul,
       life,
@@ -1041,7 +981,6 @@ function runSoul(classId: ClassId, seedBase: number): SoulResult {
     soul = {
       ...soul,
       renown: soul.renown + outcome.renownEarned,
-      quirks: finalCharacter.quirks,
       ownedLegendaries: [...soul.ownedLegendaries, ...newLegendaries],
     };
 

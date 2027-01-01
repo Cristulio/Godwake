@@ -1,10 +1,10 @@
 import type { Character } from '../../types/character';
-import type { AbilityScores } from '../../types/abilities';
+import { STANDARD_ARRAY, type AbilityScores } from '../../types/abilities';
 import type { ClassId, RaceId } from '../../schemas/ids';
 import type { ItemRef } from '../../schemas/item';
 import type { EquipmentSlots } from '../../types/character';
 import { getClass } from '../../content/classes';
-import { createCharacter, STANDARD_ARRAY } from './initialize';
+import { createCharacter } from './initialize';
 import { getLocalized } from '../../i18n';
 
 export interface CharacterCreationInput {

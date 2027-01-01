@@ -67,7 +67,7 @@ describe('CharacterCreationScreen — selection', () => {
     begin();
     const char = useGameStore.getState().character!;
     const preset = getClass(id).preset!;
-    expect(char).toMatchObject({ name, classId: id, raceId: preset.recommendedRaceId, baseAbilityScores: preset.abilityScores, skillProficiencies: [] });
+    expect(char).toMatchObject({ name, classId: id, raceId: preset.recommendedRaceId, baseAbilityScores: buildPlayerCharacter(presetCreationInput(id)).baseAbilityScores, skillProficiencies: [] });
     expect(useGameStore.getState().originClass).toBe(id);
   });
 

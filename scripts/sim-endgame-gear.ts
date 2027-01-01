@@ -53,7 +53,7 @@ import {
 import { getMonster } from '../src/content/monsters';
 import { getItem } from '../src/content/items';
 import { simulateLevelUp, xpForLevel, MAX_LEVEL } from '../src/engine/character/leveling';
-import { shortRestHeal, longRest } from '../src/engine/character/actions';
+import { longRest } from '../src/engine/character/actions';
 import { createGodwakeDelve } from '../src/engine/delve/createDelve';
 import { createCombat, _resetMonsterInstanceCounter } from '../src/engine/combat/createCombat';
 import { monsterAttack } from '../src/engine/combat/attack/monsterAttack';
@@ -68,7 +68,7 @@ import {
 } from '../src/engine/character/upgrades';
 import { findUpgrade } from '../src/content/upgrades';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
-import { rollQuirks, renownSoulMarkMultiplier } from '../src/engine/character/quirks';
+import { campAlone, wakeUpAlone } from '../src/engine/character/picks';
 import {
   MAX_ASCENSION,
   getAscensionLevel,
@@ -89,7 +89,7 @@ import {
   RELIC_SLOTS,
   type RelicSlot,
 } from '../src/content/legendaries';
-import { rollGearStock, rollLegendaryOffer, tierForChapter } from '../src/components/delve/shopStock';
+import { rollGearStock, rollLegendaryOffer } from '../src/components/delve/shopStock';
 import type { Character } from '../src/types/character';
 import type { CombatState } from '../src/types/combat';
 import type { ItemRef } from '../src/schemas/item';
@@ -416,7 +416,7 @@ function resolveCombatLoot(
   }
   // Healing-draught side channel — rung pool tiers with the room's chapter,
   // mirroring delveStore.resolveRoomVictory.
-  const potionId = rollPotionDrop(roller, room.kind, chapter);
+  const potionId = rollPotionDrop(roller, room.kind);
   if (potionId) c = { ...c, inventory: [...c.inventory, { itemId: potionId }] };
   // Rare legendary drop → banked to the persistent collection.
   if (rollLegendaryDrop(roller, room.kind)) {
@@ -445,7 +445,7 @@ function visitShop(
   let c = character;
   let gold = c.goldInPocket;
   const newLegendaries: string[] = [];
-  const tier = tierForChapter(room.chapter);
+  const tier = room.chapter ?? 1;
   const seed = `${room.id}:${lifeIdx}`;
 
   const offer = rollLegendaryOffer(seed, tier, c.classId, [...ownedLegendaries, ...newLegendaries], ascension);
@@ -549,13 +549,12 @@ interface SoulState {
   classId: ClassId;
   renown: number;
   unlockedUpgrades: UnlockedUpgrades;
-  quirks: string[];
   ascension: number;
   ownedLegendaries: string[];
 }
 
 function freshSoul(classId: ClassId): SoulState {
-  return { classId, renown: 0, unlockedUpgrades: {}, quirks: [], ascension: 0, ownedLegendaries: [] };
+  return { classId, renown: 0, unlockedUpgrades: {}, ascension: 0, ownedLegendaries: [] };
 }
 
 /** Build the L1 vessel that descends, mirroring delveStore.startDelve + gear. */
@@ -563,7 +562,7 @@ function descend(roller: DiceRoller, soul: SoulState): Character {
   let c = buildPlayerCharacter(presetCreationInput(soul.classId));
   c = applyPermanentUpgrades(c, soul.unlockedUpgrades);
   c = applyDelveStartUpgrades(c, soul.unlockedUpgrades);
-  c = { ...c, quirks: rollQuirks(roller, 2) };
+  c = wakeUpAlone(roller, c);
   // Equip every owned relic the class can wield (no slot cap); bake the effects.
   const active = MODEL_GEAR ? chooseActiveLegendaries(soul.ownedLegendaries, soul.classId) : [];
   c = { ...c, legendaryEffects: aggregateLegendaryEffects(active) };
@@ -644,10 +643,8 @@ function liveOneLife(
     finalRoomIdx += 1;
     maxChapter = Math.max(maxChapter, room.chapter ?? maxChapter);
 
-    if (room.kind === 'rest') {
-      character = shortRestHeal(character, Math.floor(character.hp.max * 0.7));
-    } else if (room.kind === 'camp') {
-      character = longRest(character);
+    if (room.kind === 'rest' || room.kind === 'camp') {
+      character = campAlone(character, room.chapter ?? 1);
     } else if (room.kind === 'shrine') {
       character = pickBlessingAtShrine(roller, character);
     } else if (room.kind === 'shop') {
@@ -708,7 +705,7 @@ function liveOneLife(
     (cleared ? RENOWN_PER_DELVE_CLEAR : RENOWN_PER_DELVE_FAILURE) +
     RENOWN_PER_CHAPTER_BOSS * bossesKilled +
     RENOWN_PER_ROOM_REACHED * roomsReached;
-  const renownEarned = Math.floor(renownBase * asc.renownMult * renownSoulMarkMultiplier(character));
+  const renownEarned = Math.floor(renownBase * asc.renownMult);
 
   return {
     outcome: {

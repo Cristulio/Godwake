@@ -2,11 +2,11 @@
  * Live-run harness: plays whole lives through the REAL stores (delveStore,
  * characterStore, metaStore) instead of a copy of their logic, so rewards, camps,
  * shops, events, level-ups and renown can never drift from the game. Not a sim by
- * itself: sim-first-rooms, sim-tiers, sim-camp-boons and sim-choices drive it.
+ * itself: sim-first-rooms, sim-tiers and sim-choices drive it.
  *
  * What a life does here that the older sims don't: spends its ability score
  * improvements, passes the chapter to createCombat (the ramp) and to the loot tables,
- * plays events, hones at rests, and buys only the Grove nodes its class can see.
+ * plays events, picks a gift, and buys only the Grove nodes its class can see.
  *
  * Players:
  *  - bot: the in-game Auto-Battle policy (chooseCombatAction).
@@ -21,7 +21,8 @@ import { getEvent } from '../src/content/events';
 import { listUpgrades, type Upgrade } from '../src/content/upgrades';
 import { LEGENDARIES, RELIC_SLOTS, canEquipLegendary } from '../src/content/legendaries';
 import { getClass } from '../src/content/classes';
-import { boonsForCampTier, campBoonTier } from '../src/content/campBoons';
+import type { BlessingId } from '../src/content/blessings';
+import type { GiftId } from '../src/content/gifts';
 import { createGodwakeDelve } from '../src/engine/delve/createDelve';
 import {
   applyEventOutcome,
@@ -34,14 +35,14 @@ import {
   rollChoiceCheck,
   roomFoes,
 } from '../src/engine/delve';
-import { canHoneSlot } from '../src/engine/delve/hone';
+import { slotsToStake, type CampDeed } from '../src/engine/delve/camp';
+import { slotsToRaise } from '../src/engine/delve/hone';
 import { createCombat, _resetMonsterInstanceCounter } from '../src/engine/combat/createCombat';
 import { monsterAttack } from '../src/engine/combat/attack/monsterAttack';
 import { weaponDamageDice } from '../src/engine/combat/attack/playerAttack';
 import { endTurn, isPlayerTurn } from '../src/engine/combat/turn';
 import {
   applyPlannedAction,
-  chooseBlessing,
   runAutoTurn,
   type Archetype,
   type PlannedAction,
@@ -52,7 +53,7 @@ import { withResetActionEconomy } from '../src/engine/character/actions';
 import { combatLean } from '../src/engine/character/combatLean';
 import { computeAC, effectiveAbilityScores } from '../src/engine/character/derived';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
-import { blessingsForCharacter, rollBlessingOptions } from '../src/engine/character/blessings';
+import { campDeed, chooseBlessing, chooseGift } from '../src/engine/character/picks';
 import { buyShopConsumables } from '../src/engine/character/shopPolicy';
 import {
   ABILITY_SCORE_CAP,
@@ -123,8 +124,6 @@ export interface SoulSpec {
   chaptersCleared?: number;
 }
 
-export type CampPick = 'rest' | 'risk' | 'nothing' | { boon: string };
-
 export interface LifeOptions {
   /** What the soul is like at events. Unset picks at random. */
   manners?: 'kind' | 'greedy';
@@ -138,9 +137,11 @@ export interface LifeOptions {
   /** Stop once this many rooms have been entered and resolved. */
   maxRooms?: number;
   /** Overrides the default campfire choice. */
-  camp?: (character: Character, camp: number) => CampPick;
+  camp?: (character: Character, room: RoomSpec) => CampDeed | 'nothing';
   /** Overrides the blessing taken at a shrine. */
-  blessing?: (offer: string[], character: Character) => string | undefined;
+  blessing?: (offer: BlessingId[], character: Character) => BlessingId | undefined;
+  /** Overrides the gift the life starts with. */
+  gift?: (offer: GiftId[]) => GiftId;
   /** Runs once, right after the descent. */
   onStart?: () => void;
   /** Sees every fight before it starts. */
@@ -309,7 +310,7 @@ function shop(room: RoomSpec) {
   if (room.kind === 'shop') sell();
   // Two draughts before a new blade: nobody walks past the merchant empty-handed.
   const drinks = hero().inventory.filter((r) => getItem(r.itemId).kind === 'consumable').length;
-  if (drinks < 2) setHero(buyShopConsumables(hero(), 1));
+  if (drinks < 2) setHero(buyShopConsumables(hero(), chapter));
   const owned = useMetaStore.getState().ownedLegendaries;
   const offer = rollLegendaryOffer(room.id, chapter, classId, [], 0, owned.length);
   if (offer && !owned.includes(offer.legendaryId)) store.purchaseLegendary(offer.legendaryId, offer.cost);
@@ -429,16 +430,25 @@ export function levelUp(spec: SoulSpec) {
   setHero(c);
 }
 
-/** Sleep when hurt, else train: the middle boon at the first three camps, any of the three later on. */
-export function defaultCamp(c: Character, camp: number): CampPick {
-  if (hpPct(c) < 0.6) return 'rest';
-  const offer = campOffer(camp, c);
-  return { boon: offer[camp <= 3 ? 1 : Math.floor(Math.random() * offer.length)].id };
+function camp(room: RoomSpec, opts: LifeOptions) {
+  const store = useDelveStore.getState();
+  const c = hero(), deed = opts.player === 'careless' ? 'rest' : opts.camp ? opts.camp(c, room) : campDeed(c, room.chapter ?? 1);
+  if (deed === 'rest') store.restAtCamp();
+  if (deed === 'smith') store.visitSmith(slotsToRaise(c, room.chapter ?? 1)[0]);
+  if (deed === 'gamble') {
+    store.stakeAtCamp(slotsToStake(c)[0]);
+    store.takeStake(0);
+  }
 }
 
-/** Boons on offer at the nth camp of a run. */
-export function campOffer(camp: number, c: Character) {
-  return boonsForCampTier(campBoonTier(camp), c);
+/** The gift, and the item or the blessing that comes with some of them. */
+function wakeUp(spec: SoulSpec, opts: LifeOptions) {
+  const store = useDelveStore.getState(), offer = hero().giftOffer!;
+  store.chooseGift(opts.gift ? opts.gift(offer) : opts.player === 'careless' ? offer[0] : chooseGift(offer));
+  const first = useDelveStore.getState().delve!.firstPick;
+  if (first && 'blessings' in first) store.takeFirstPick(chooseBlessing(first.blessings, hero())!);
+  if (first && 'items' in first) store.takeFirstPick(first.items[0]);
+  levelUp(spec);
 }
 
 function pickRoad(next: RoomSpec[], player: Player): RoomSpec {
@@ -464,12 +474,12 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   const store = useDelveStore.getState();
   store.startDelve(delve);
   useScreenStore.setState({ hubUnlockQueue: [], tutorialQueue: [] });
+  wakeUp(spec, opts);
   opts.onStart?.();
 
   const fights: FightRecord[] = [];
   const byId = new Map(delve.rooms.map((r) => [r.id, r]));
   let rooms = 0;
-  let camps = 0;
   let bosses = 0;
   let dead = false;
   let stopped = false;
@@ -508,32 +518,17 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         if (player === 'bot') wearBest();
         break;
       }
-      case 'rest': {
-        const slot = hero().equipped.mainHand ? 'mainHand' : 'armor';
-        store.pickRestChoice(player === 'bot' && hpPct(hero()) > 0.75 && canHoneSlot(hero(), slot) ? 'hone' : 'rest', slot);
+      case 'rest':
+      case 'camp':
+        if (room.kind === 'camp' && player === 'bot') shop(room);
+        camp(room, opts);
         advance();
         break;
-      }
-      case 'camp': {
-        camps += 1;
-        if (player === 'bot') shop(room);
-        const pick = (opts.camp ?? defaultCamp)(hero(), camps);
-        if (pick === 'rest') store.pickCampChoice('rest');
-        else if (pick === 'risk') store.resolveCampRisk(camps);
-        else if (pick !== 'nothing') store.pickCampBoon(camps, pick.boon);
-        advance();
-        break;
-      }
       case 'shrine': {
-        const c = hero();
-        store.grantTitheGold(c.shrineTitheGold ?? 0);
-        const left = blessingsForCharacter(c).length - c.blessings.length;
-        const count = Math.min(3 + (c.shrineOptionBonus ?? 0), left);
-        if (count > 0) {
-          const offer = rollBlessingOptions(getActiveRoller(), count, c, c.blessings);
-          const pick = opts.blessing ? opts.blessing(offer, c) : player === 'bot' ? chooseBlessing(offer, c) : offer[0];
-          if (pick) useCharacterStore.getState().addBlessing(pick);
-        }
+        store.openAltar();
+        const c = hero(), offer = live().altar!.options;
+        const pick = opts.blessing ? opts.blessing(offer, c) : player === 'bot' ? chooseBlessing(offer, c) : offer[0];
+        if (pick) store.takeBlessing(pick);
         advance();
         break;
       }

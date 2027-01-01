@@ -630,7 +630,7 @@ function resolveSwing(
       id: newLogId + 1,
       kind: 'roll',
       text: t('combat.log.reroll', {
-        source: t('upgrades.tymoras-wager.name'),
+        source: getLocalized('upgrades', 'tymoras-wager', 'name', "Tyche's Wager"),
         mod: signed(attackBonus),
         total: toHit.total,
         ac,

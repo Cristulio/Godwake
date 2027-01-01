@@ -24,7 +24,6 @@ import { createCombat } from '../engine/combat';
 import { getMonster } from '../content/monsters';
 import type { RoomSpec } from '../types/delve';
 import { createCharacter, STANDARD_ARRAY } from '../engine/character/initialize';
-import { presetCreationInput } from '../engine/character/defaultCharacter';
 import { effectiveAbilityScores } from '../engine/character/derived';
 import { abilityModifier } from '../types/abilities';
 import { getClass } from '../content/classes';
@@ -699,7 +698,7 @@ describe('delveStore — ascension ladder', () => {
 });
 
 describe('delveStore — ASI gains do not persist across lives', () => {
-  const presetStr = presetCreationInput('fighter').baseAbilityScores.str;
+  const presetStr = makeFighter().baseAbilityScores.str;
 
   beforeEach(() => {
     setActiveRoller('asi-seed');

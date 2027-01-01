@@ -29,7 +29,7 @@ function PieceButton({ piece, note, whole, onPick }: { piece: ItemRef; note?: st
     <button type="button" className="card" onClick={onPick}>
       <ItemIcon item={item} gearRarity={rarity} size={whole ? 48 : 40} />
       <span className="flex flex-col gap-0.5 min-w-0">
-        <span className="card-text" style={{ color: GEAR_RARITY_COLOR[rarity] }}>{localizedItemName(piece)}</span>
+        <span className={whole ? 'card-title' : 'card-text'} style={{ color: rarity === 'white' ? undefined : GEAR_RARITY_COLOR[rarity] }}>{localizedItemName(piece)}</span>
         {note && <span className="card-note">{note}</span>}
         {whole && <span className="card-note">{item.kind === 'accessory' ? itemTypeLabel(item) : baseStatLine(item)}</span>}
         {whole && <ItemLines itemRef={piece} />}
@@ -89,7 +89,7 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
     >
       {choosing ? (
         <>
-          <h2 className="section-title">{t('delve.camp.gamble.pick')}</h2>
+          <h2 className="section-title">{t('delve.camp.gamble.pick', { item: localizedItemName(camp.piece!) })}</h2>
           {camp.offer!.map((piece, i) => (
             <PieceButton key={i} piece={piece} whole onPick={() => act(() => takeStake(i), 'coin')} />
           ))}

@@ -1,5 +1,6 @@
 // Dev only: opens any screen of the game in a known state. The checks import it into the running page.
 import { ACHIEVEMENTS } from '../../src/content/achievements';
+import type { BlessingId } from '../../src/content/blessings';
 import { BOSS_INTEL_CARDS, intelEventIdFor } from '../../src/content/bossIntel';
 import { listEvents } from '../../src/content/events';
 import { getMonster, listMonsters } from '../../src/content/monsters';
@@ -7,13 +8,15 @@ import { LEGENDARIES } from '../../src/content/legendaries';
 import { rollGearStock } from '../../src/components/delve/shopStock';
 import { createCombat } from '../../src/engine/combat';
 import { withResetActionEconomy } from '../../src/engine/character/actions';
+import { giveBlessing } from '../../src/engine/character/blessings';
 import { presetCreationInput } from '../../src/engine/character/defaultCharacter';
 import { applyLevelUp, xpForLevel } from '../../src/engine/character/leveling';
 import { createGodwakeDelve } from '../../src/engine/delve';
 import { setActiveRoller } from '../../src/engine/dice';
 import { getLocalized } from '../../src/i18n';
 import type { ClassId } from '../../src/schemas/ids';
-import type { RoomSpec } from '../../src/types/delve';
+import type { Character } from '../../src/types/character';
+import type { DelveState, RoomSpec } from '../../src/types/delve';
 import { useCharacterStore } from '../../src/stores/characterStore';
 import { NOTHING_CARRIED, useDelveStore } from '../../src/stores/delveStore';
 import { useGameStore } from '../../src/stores/gameStore';
@@ -35,15 +38,15 @@ export function begin(classId: ClassId, locale: 'en' | 'es', level = 1) {
   game.commitCharacterCreation(presetCreationInput(classId));
   const seen = listMonsters().map((m) => m.id);
   useMetaStore.setState({
-    hasReincarnated: true, quirksTutorialSeen: true, seenTutorials: TUTORIALS, seenDialogueBeats: BEATS,
+    hasReincarnated: true, seenTutorials: TUTORIALS, seenDialogueBeats: BEATS,
     delveCount: 9, deathCount: 6, renownSpent: 260, chaptersCleared: 6, ascensionUnlocked: 4,
     discoveredMonsters: seen, ownedLegendaries: LEGENDARIES.slice(0, 9).map((l) => l.id),
     unlockedAchievements: ACHIEVEMENTS.map((a) => a.id),
   });
-  useScreenStore.setState({ quirksTutorialSeen: true, introSeen: true });
+  useScreenStore.setState({ introSeen: true });
   let hero = useCharacterStore.getState().character!;
   while (hero.level < level) hero = applyLevelUp(hero);
-  useCharacterStore.setState({ character: { ...hero, name: 'Aldric', renown: 137, goldInPocket: 240, quirks: ['wheelturner'] } });
+  useCharacterStore.setState({ character: { ...hero, name: 'Aldric', renown: 137, goldInPocket: 240, gift: 'old-soldier' } });
 }
 
 function go(screen: Screen, taunt: ReturnType<typeof useScreenStore.getState>['taunt'] = null) {
@@ -56,6 +59,7 @@ function enter(kind: RoomSpec['kind'], chapter: number, phase: 'in-room' | 'betw
     const at = delve.rooms.findIndex((r) => r.kind === kind && r.chapter === chapter);
     if (at < 0) continue;
     const id = delve.rooms[at].id;
+    useCharacterStore.setState((s) => ({ character: { ...s.character!, gift: 'old-soldier', giftOffer: undefined } }));
     useScreenStore.setState({ postmortem: null });
     useGameStore.getState().setCombat(null);
     // Whatever the last fight left on the table goes: a room with loot waiting doesn't pay again.
@@ -106,6 +110,17 @@ function wearGear() {
   for (let i = first; i < first + 6; i++) useCharacterStore.getState().equipFromInventory(i);
 }
 
+function wake(hero: Partial<Character>, firstPick?: DelveState['firstPick']) {
+  enter('combat', 1, 'between-rooms');
+  useCharacterStore.setState((s) => ({ character: { ...s.character!, blessings: [], ...hero } }));
+  useDelveStore.setState((s) => ({ delve: { ...s.delve!, firstPick } }));
+  go('delve');
+}
+
+const hurt = () => useCharacterStore.setState((s) => ({ character: { ...s.character!, hp: { ...s.character!.hp, current: Math.ceil(s.character!.hp.max / 3) } } }));
+
+const bless = (...ids: BlessingId[]) => useCharacterStore.setState((s) => ({ character: ids.reduce(giveBlessing, { ...s.character!, blessings: [] }) }));
+
 const SHOW = {
   title: () => go('title'),
   intro: () => go('intro'),
@@ -122,10 +137,19 @@ const SHOW = {
   giant: () => fight(12, ['yaga-shura'], 'boss'),
   elite: () => room('elite', 2),
   event: () => room('event', 1),
-  rest: () => room('rest', 1),
-  shrine: () => room('shrine', 1),
+  // The gift with the longest words of each kind, and the one that works its numbers out.
+  gift: () => wake({ gift: undefined, giftOffer: ['gamblers-soul', 'magpies-eye', 'glassbone'] }),
+  'gift-item': () => wake({ gift: 'magpies-eye' }, { items: ['headsman', 'widows-plate', 'small-bell'] }),
+  'gift-blessing': () => wake({ gift: 'empty-purse' }, { blessings: ['tyche-wink', 'atlas-patience', 'silvanus-venom'] }),
+  rest: () => { hurt(); room('rest', 1); },
+  shrine: () => { bless('ares-fury', 'tyche-wink'); room('shrine', 1); },
   shop: () => { wearGear(); room('shop', 3); },
-  camp: () => { wearGear(); room('camp', 2); },
+  camp: () => { hurt(); wearGear(); room('camp', 2); },
+  gamble: () => {
+    wearGear();
+    room('camp', 2);
+    useGameStore.getState().stakeAtCamp('mainHand');
+  },
   pack: () => { enter('combat', 4); wearGear(); go('inventory'); },
   levelup: () => {
     enter('combat', 3);
@@ -179,7 +203,6 @@ export const ready = Promise.all([
   import('../../src/components/level/LevelUpScreen'),
   import('../../src/components/library/LibraryScreen'),
   import('../../src/components/lore/EndingScreen'),
-  import('../../src/components/lore/QuirksTutorial'),
   import('../../src/components/lore/ReincarnationReveal'),
   import('../../src/components/lore/SoulVoice'),
   import('../../src/components/spoils/SpoilsScreen'),

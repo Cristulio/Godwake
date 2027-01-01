@@ -196,8 +196,8 @@ describe('migrateV1ToV2', () => {
 });
 
 describe('SAVE_VERSION', () => {
-  it('is 22', () => {
-    expect(SAVE_VERSION).toBe(22);
+  it('is 23', () => {
+    expect(SAVE_VERSION).toBe(23);
   });
 });
 

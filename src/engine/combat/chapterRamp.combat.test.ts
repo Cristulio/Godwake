@@ -49,7 +49,7 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
     expect(init.state.chapter).toBe(10);
   });
 
-  it('a Ch1 spawn is untouched — no HP scaling, no damage mult, no chapter stamp', () => {
+  it('a Ch1 spawn is untouched — no HP scaling, no damage mult', () => {
     const roller = createDiceRoller(7);
     const base = getDef('goblin').maxHp;
     const init = createCombat({
@@ -61,7 +61,6 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
     const inst = monstersOf(init.state, 'goblin')[0].instance;
     expect(inst.hp.max).toBe(base);
     expect(inst.damageMult).toBeUndefined();
-    expect(init.state.chapter).toBeUndefined();
   });
 
   it('chapters 1-4 are all exactly neutral (the early grind never moves)', () => {

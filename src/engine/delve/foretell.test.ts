@@ -58,7 +58,8 @@ describe.each(['en', 'es'] as const)('every choice says what it does (%s)', (loc
 describe('what was promised is what happens', () => {
   /** Reads the change off the hero, never off the words. */
   const changes = (before: Character, { character: after, ambush }: EventOutcomeResult) => ({
-    hp_delta: after.hp.current - before.hp.current,
+    // Atlas's Crown brings the HP it adds to the maximum.
+    hp_delta: after.hp.current - before.hp.current - (after.hp.max - before.hp.max),
     temp_hp: after.hp.temp - before.hp.temp,
     gold: after.goldInPocket - before.goldInPocket,
     items: after.inventory.length - before.inventory.length,

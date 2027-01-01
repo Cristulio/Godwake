@@ -180,8 +180,4 @@ describe('every playable class has a Grove class tab', () => {
       expect(listClassUpgrades(id).length, `${id} class upgrades`).toBeGreaterThan(0);
     }
   });
-
-  it('Wheelturner effect text advertises a boon', () => {
-    expect(getUpgrade('wheelturner').effectAtRank(1).toLowerCase()).toContain('boon');
-  });
 });

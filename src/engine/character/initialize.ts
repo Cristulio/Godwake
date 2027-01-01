@@ -9,7 +9,7 @@ import { effectiveAbilityScores } from './derived';
 import { MARTIAL_POOL_MAX } from '../combat/martialResource';
 import { abilityModifier } from '../../types/abilities';
 
-export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8] as const;
+export { STANDARD_ARRAY } from '../../types/abilities';
 
 export interface CreateCharacterInput {
   id: string;

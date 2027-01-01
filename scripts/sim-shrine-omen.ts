@@ -30,7 +30,6 @@ const GOLD_PER_HP = 2; // a point of healing/▼cost in gold-equiv
 const TEMP_HP_FACTOR = 0.55; // temp HP expires → worth less than real HP
 const BLESSING_GOLD = 130; // a (random) blessing — persistent power, ~a blessing buy
 const ITEM_GOLD = 80; // a granted item ≈ a mid drop
-const QUIRK_REROLL_GOLD = 45; // a bane-quirk reroll
 const ATTACK_BONUS_RUN_GOLD = 160; // per +1 to-hit for the WHOLE run — very strong
 const AMBUSH_COST_PER_MOB = 35; // a forced fight is a cost, scaled by pack size
 const WEAK_SPOT_GOLD = 35; // boss intel: free tier
@@ -83,8 +82,6 @@ function valueEffect(e: EventEffect, goldScale: number): Valued {
       return { gold: 0, flat: BLESSING_GOLD };
     case 'grant_item':
       return { gold: 0, flat: ITEM_GOLD };
-    case 'grant_quirk_reroll':
-      return { gold: 0, flat: QUIRK_REROLL_GOLD };
     case 'apply_attack_bonus_run':
       return { gold: 0, flat: e.amount * ATTACK_BONUS_RUN_GOLD };
     case 'spawn_ambush':
@@ -279,8 +276,8 @@ function main() {
 
   // Principle 1 — value composition. After the tuning pass, every NUMERIC reward
   // scales with depth: gold (eventGoldScale) and HP/temp-HP (eventHpScale). The
-  // only value left flat is QUALITATIVE — blessings, run buffs, items, quirk
-  // rerolls — which are chapter-invariant by nature (a blessing is a blessing at
+  // only value left flat is QUALITATIVE — blessings, run buffs, items
+  // — which are chapter-invariant by nature (a blessing is a blessing at
   // any depth). So a high flat-share is now EXPECTED, not a staleness bug; the
   // genuine "+5 heal goes stale by the Throne" problem is fixed.
   const qualitative = rows.filter((r) => r.flatShare >= 0.8).sort((a, b) => b.bestTotal - a.bestTotal);

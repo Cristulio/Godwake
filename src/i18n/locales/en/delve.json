@@ -169,8 +169,8 @@
   "done": "The night is over",
   "rest": {
     "title": "Rest",
-    "text": "Heal {n} HP (half of your max HP), lose every condition, and get back all your spell slots and points.",
-    "full": "Your HP is full. You lose every condition and get back all your spell slots and points.",
+    "text": "Heal {n} HP: half of your max HP. Every condition ends, and all your spell slots, points and limited moves come back.",
+    "full": "Your HP is full. Every condition ends, and all your spell slots, points and limited moves come back.",
     "taken": "+{n} HP. Everything is ready.",
     "takenFull": "Everything is ready."
   },
@@ -188,7 +188,7 @@
     "text": "Stake one piece you have on. You lose it, and choose 1 of 3 others of the same kind and rarity.",
     "none": "You have nothing on that you could stake.",
     "stake": "You lose it",
-    "pick": "Choose what you take for it",
+    "pick": "Choose what you take for your {item}",
     "taken": "{old} is gone. You have {item} on.",
     "takenPlain": "You have played."
   },
