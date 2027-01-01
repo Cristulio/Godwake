@@ -47,7 +47,7 @@ function measure() {
 /** Words smaller than this, in real pixels on a 1920x1080 screen, can't be read from a chair. */
 const SMALLEST = 18;
 /** Screens that aren't laid out like the fight yet. */
-const NOT_YET = ['shop', 'camp', 'pack', 'grove', 'library', 'town', 'fight', 'crowd', 'boss', 'giant'];
+const NOT_YET = ['camp', 'grove', 'library', 'town', 'fight', 'crowd', 'boss', 'giant'];
 
 function smallWords(smallest) {
   const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) * devicePixelRatio;

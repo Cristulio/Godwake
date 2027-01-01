@@ -14,11 +14,6 @@ import {
   SLOT_RENOWN_THRESHOLDS,
   unlockedFeatures,
   nextLockedFeature,
-  STARTING_RELIC_SLOTS,
-  RELIC_SLOT_RENOWN_THRESHOLDS,
-  unlockedRelicSlots,
-  relicSlotUnlockRenown,
-  isRelicSlotUnlocked,
   type ProgressionMeta,
 } from './unlocks';
 import { getTutorial } from '../../content/tutorials';
@@ -47,15 +42,11 @@ describe('UNLOCKS registry', () => {
     // Elites are always available now — `delveCount: 0` is the always-unlocked,
     // never-reveal sentinel (the onboarding gate is disabled, not removed).
     expect(UNLOCKS['elite-nodes'].delveCount).toBe(0);
-    // Power: earned by clearing deeper chapters; legendaries @5, set gear @8. (Rolled
-    // gear RARITY is no longer a ladder feature — it is gated by the run's current
-    // chapter, see engine/items/drops.maxRolledRarityForChapter.)
+    // Power: earned by clearing deeper chapters.
     expect(UNLOCKS['boss-intel'].chaptersCleared).toBe(1);
-    expect(UNLOCKS.legendaries.chaptersCleared).toBe(5);
-    expect(UNLOCKS.sets.chaptersCleared).toBe(8);
+    expect(UNLOCKS.relics.chaptersCleared).toBe(5);
     // Power features carry no delve gate now — depth is the only way in.
-    expect(UNLOCKS.legendaries.delveCount).toBeUndefined();
-    expect(UNLOCKS.sets.delveCount).toBeUndefined();
+    expect(UNLOCKS.relics.delveCount).toBeUndefined();
     // Renown spent: the deeper Grove at 700 (the alternate-soul bars ride the same
     // axis via classUnlockRenown, not UNLOCKS).
     expect(UNLOCKS['grove-deep'].renownSpent).toBe(700);
@@ -68,14 +59,13 @@ describe('isFeatureUnlocked', () => {
     const meta = mkMeta({ delveCount: 7 });
     expect(isFeatureUnlocked('elite-nodes', meta)).toBe(true); // always available now
     expect(isFeatureUnlocked('boss-intel', meta)).toBe(false); // chapter @1
-    expect(isFeatureUnlocked('legendaries', meta)).toBe(false); // chapter @5
+    expect(isFeatureUnlocked('relics', meta)).toBe(false); // chapter @5
   });
 
   it('power features open on chapters cleared regardless of delve count', () => {
     const meta = mkMeta({ delveCount: 0, chaptersCleared: 5 });
     expect(isFeatureUnlocked('boss-intel', meta)).toBe(true); // @1
-    expect(isFeatureUnlocked('legendaries', meta)).toBe(true); // @5
-    expect(isFeatureUnlocked('sets', meta)).toBe(false); // @8 (deeper run)
+    expect(isFeatureUnlocked('relics', meta)).toBe(true); // @5
   });
 
   it('a brand-new soul (delve 0, no clears) has none of the gated features except always-on elites', () => {
@@ -133,14 +123,11 @@ describe('newlyUnlocked (delve axis)', () => {
 describe('newlyUnlockedByChapter (progression axis)', () => {
   it('returns the power feature whose chapter threshold the clear crossed', () => {
     expect(newlyUnlockedByChapter(0, 1)).toEqual(['boss-intel']);
-    expect(newlyUnlockedByChapter(2, 3)).toEqual([]); // gear rarity is no longer a ladder reveal
-    expect(newlyUnlockedByChapter(4, 5)).toEqual(['legendaries']); // legendaries @5
-    expect(newlyUnlockedByChapter(7, 8)).toEqual(['sets']); // set gear @8
+    expect(newlyUnlockedByChapter(4, 5)).toEqual(['relics']);
   });
 
   it('returns every chapter threshold crossed in a multi-chapter jump, in ladder order', () => {
-    // 0 -> 5 crosses boss-intel(1) then legendaries(5), in FEATURE_IDS order.
-    expect(newlyUnlockedByChapter(0, 5)).toEqual(['boss-intel', 'legendaries']);
+    expect(newlyUnlockedByChapter(0, 5)).toEqual(['boss-intel', 'relics']);
   });
 
   it('never fires the delve- or renown-gated reveals on a chapter clear', () => {
@@ -359,8 +346,7 @@ describe('migration ↔ unlock ladder', () => {
     // veterans by hasReincarnated or the legacy flag; see the grove tests above.)
     expect(isFeatureUnlocked('elite-nodes', meta)).toBe(true);
     // ...but power features are earned by reaching new depths, not by delve count.
-    expect(isFeatureUnlocked('legendaries', meta)).toBe(false);
-    expect(isFeatureUnlocked('sets', meta)).toBe(false);
+    expect(isFeatureUnlocked('relics', meta)).toBe(false);
   });
 
   it('a maxed veteran (deep, reincarnated, renown poured in) has everything', () => {
@@ -374,43 +360,5 @@ describe('migration ↔ unlock ladder', () => {
   it('a fresh soul (delveCount 0, no clears) has only the always-on elites', () => {
     // Every power/gear/Grove gate is shut; elites are always available now.
     expect(unlockedFeatures(mkMeta())).toEqual(['elite-nodes']);
-  });
-});
-
-describe('relic loadout slots (renown-spent paced)', () => {
-  it('opens three slots from the start, before any Renown is laid down', () => {
-    expect(STARTING_RELIC_SLOTS).toBe(3);
-    expect(unlockedRelicSlots(0)).toBe(3);
-  });
-
-  it('opens one more slot at each renown-spent bar, never past nine', () => {
-    expect(RELIC_SLOT_RENOWN_THRESHOLDS).toHaveLength(6);
-    expect(unlockedRelicSlots(99)).toBe(3);
-    expect(unlockedRelicSlots(100)).toBe(4);
-    expect(unlockedRelicSlots(250)).toBe(5);
-    expect(unlockedRelicSlots(450)).toBe(6);
-    expect(unlockedRelicSlots(700)).toBe(7);
-    expect(unlockedRelicSlots(1050)).toBe(8);
-    expect(unlockedRelicSlots(1500)).toBe(9);
-    expect(unlockedRelicSlots(99999)).toBe(9);
-  });
-
-  it('grows monotonically with renown spent', () => {
-    let prev = 0;
-    for (const spent of [0, 50, 100, 300, 700, 1050, 1500, 5000]) {
-      const n = unlockedRelicSlots(spent);
-      expect(n).toBeGreaterThanOrEqual(prev);
-      prev = n;
-    }
-  });
-
-  it('reports each slot’s unlock bar; the three starters are free', () => {
-    expect(relicSlotUnlockRenown(0)).toBe(0);
-    expect(relicSlotUnlockRenown(2)).toBe(0);
-    expect(relicSlotUnlockRenown(3)).toBe(100);
-    expect(relicSlotUnlockRenown(8)).toBe(1500);
-    expect(isRelicSlotUnlocked(8, 1499)).toBe(false);
-    expect(isRelicSlotUnlocked(8, 1500)).toBe(true);
-    expect(isRelicSlotUnlocked(2, 0)).toBe(true);
   });
 });

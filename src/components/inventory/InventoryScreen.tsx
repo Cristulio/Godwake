@@ -124,7 +124,7 @@ function Worn({ slot, character }: { slot: EquipSlot; character: Character }) {
     const fists = slot === 'mainHand' && character.classId === 'monk' ? martialArtsWeaponId(character) : null;
     return (
       <article className={`card ${fists ? '' : 'card-off'}`}>
-        <span className="item-icon" style={{ width: 96, height: 96 }}>
+        <span className="item-icon" style={{ width: 72, height: 72 }}>
           <Icon name={EMPTY[slot]} size={48} />
         </span>
         <div className="ware-words">
@@ -138,7 +138,7 @@ function Worn({ slot, character }: { slot: EquipSlot; character: Character }) {
   const more = growth(slot, ref.itemId, level);
   return (
     <article className="card">
-      <ItemIcon id={ref.itemId} size={96} />
+      <ItemIcon id={ref.itemId} size={72} />
       <div className="ware-words">
         <h3 className="card-title">{nameOf(ref.itemId)}</h3>
         <span className="item-place">{placeOf(ref.itemId)}</span>

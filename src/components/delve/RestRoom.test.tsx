@@ -4,7 +4,6 @@ import { RestRoom } from './RestRoom';
 import { useCharacterStore } from '../../stores/characterStore';
 import { useDelveStore } from '../../stores/delveStore';
 import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initialize';
-import { enhancementOf } from '../../engine/items/affixMods';
 import type { RoomSpec, DelveState } from '../../types/delve';
 import type { Character } from '../../types/character';
 import type { ItemRef } from '../../schemas/item';
@@ -15,11 +14,12 @@ const restRoom: RoomSpec = {
   title: 'Quiet Alcove',
   flavorText: 'A guttering torch, a dry corner.',
   restType: 'short',
+  chapter: 3,
 };
 
 /** A minimal in-room delve so the store-level rest gate is live. */
 function freshDelve(): DelveState {
-  return { restChoice: undefined } as unknown as DelveState;
+  return { restChoice: undefined, rooms: [restRoom], currentRoomIdx: 0 } as unknown as DelveState;
 }
 
 function makeWoundedFighter(): Character {
@@ -38,22 +38,18 @@ function makeWoundedFighter(): Character {
     },
     skillProficiencies: ['athletics', 'intimidation'],
   });
-  const weapon: ItemRef = {
-    itemId: 'longsword',
-    rolled: { baseId: 'longsword', rarity: 'blue', affixes: [], enhancement: 1, name: '+1 Longsword' },
-  };
+  const weapon: ItemRef = { itemId: 'longsword', level: 1 };
   return {
     ...fighter,
     hp: { ...fighter.hp, current: 1 },
     equipped: { ...fighter.equipped, mainHand: weapon },
-    inventory: [weapon],
   };
 }
 
 const REST = /^rest/i;
-const HONE = /^hone/i;
+const HONE = /^work on your gear/i;
 
-describe('RestRoom — Rest / Hone fork', () => {
+describe('RestRoom — rest, or work on the gear', () => {
   beforeEach(() => {
     useCharacterStore.setState({ character: makeWoundedFighter(), saveSeed: null });
     useDelveStore.setState({ delve: freshDelve() });
@@ -71,16 +67,16 @@ describe('RestRoom — Rest / Hone fork', () => {
     expect(useDelveStore.getState().delve!.restChoice).toBe('rest');
   });
 
-  it('Hone forgoes the heal and lands +1 on the chosen item, read by the combat path', () => {
+  it('working on a piece takes the place of resting, and brings it up to this chapter for nothing', () => {
     const before = useCharacterStore.getState().character!;
     render(<RestRoom room={restRoom} onContinue={() => {}} />);
 
     fireEvent.click(screen.getByRole('button', { name: HONE }));
-    // The picker lists the equipped weapon — sharpen it.
-    fireEvent.click(screen.getByRole('button', { name: /longsword/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /improve for free/i })[0]);
 
     const after = useCharacterStore.getState().character!;
-    expect(enhancementOf(after.equipped.mainHand)).toBe(2);
+    expect(after.equipped.mainHand).toEqual({ itemId: 'longsword', level: 3 });
+    expect(after.goldInPocket).toBe(before.goldInPocket);
     // No heal taken.
     expect(after.hp.current).toBe(before.hp.current);
     expect(useDelveStore.getState().delve!.restChoice).toBe('hone');

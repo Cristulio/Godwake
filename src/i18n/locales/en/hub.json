@@ -2,7 +2,6 @@
   "noCharacter": "There's no hero here.",
   "backTitle": "Title screen",
   "descend": "Descend",
-  "backpack": "Pack",
   "firstLife": {
     "wake": "You wake in the dark, {name}.",
     "body": "The door's open. There's only one way to go, and it's down."

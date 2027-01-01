@@ -128,11 +128,8 @@ export function wizardSpellSlotsForLevel(level: number): SpellSlots {
 }
 
 /**
- * The wizard's refilled slot pool, including any extra level-1 slots granted by
- * equipped gear ("Runic" caster affix). Used everywhere the well refills — rest,
- * long rest, level-up — so the bonus slot is felt on the next encounter. (Gear
- * equipped mid-delve only adds the slot at the next refill, which is fine: the
- * natural flow is equip-then-rest.)
+ * The wizard's refilled slot pool, with the extra level-1 slots of the Grove.
+ * Used everywhere the well refills: rest, long rest, level-up.
  */
 export function wizardSpellSlots(character: Readonly<Character>): SpellSlots {
   const slots = wizardSpellSlotsForLevel(character.level);

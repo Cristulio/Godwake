@@ -177,14 +177,11 @@ describe('Potion of Vitality — regen draught', () => {
     expect(drunk.character.inventory.filter((r) => r.itemId === POTION)).toHaveLength(0);
   });
 
-  it('does not erase an already-active Mending (state) or Regrowth (resources) regen', () => {
+  it('does not erase a Regrowth that is already healing', () => {
     const druid = makeChar('druid', [{ itemId: POTION }]);
     const init = createCombat({ character: druid, monsters: [{ def: getMonster('goblin') }] });
     const potionIdx = init.character.inventory.findIndex((r) => r.itemId === POTION);
 
-    // Arm a Mending regen on the combat state and a Regrowth HOT on resources,
-    // then drink the Potion of Vitality on top of both.
-    const stateWithMending: CombatState = { ...init.state, playerRegenStacks: 3 };
     const charWithRegrowth: Character = {
       ...init.character,
       hp: { current: 20, max: 100, temp: 0 },
@@ -197,15 +194,14 @@ describe('Potion of Vitality — regen draught', () => {
 
     const roller = makeScriptedRoller([[2], [3]]);
     const res = useConsumable(
-      { roller, character: charWithRegrowth, state: stateWithMending },
+      { roller, character: charWithRegrowth, state: init.state },
       potionIdx,
     );
 
     // Vitality regen is now armed...
     expect(res.character.resources.vitalityRegenTurnsRemaining).toBe(2);
     expect(res.character.resources.vitalityRegenHealPerTurn).toBe(6);
-    // ...and neither existing regen was clobbered.
-    expect(res.state.playerRegenStacks).toBe(3);
+    // ...and the other one goes on.
     expect(res.character.resources.regrowthTurnsRemaining).toBe(2);
     expect(res.character.resources.regrowthHealPerTurn).toBe(5);
   });

@@ -11,13 +11,9 @@ import {
   ELITE_VARIANTS_FROM,
   BOSS_EXTRA_PHASE_FROM,
   DUNGEON_TWISTS_FROM,
-  ASCENDANT_LOOT_FROM,
   ascensionEliteVariants,
   ascensionBossExtraPhase,
   ascensionDungeonTwists,
-  ascensionAscendantLoot,
-  ASCENSION_EXCLUSIVE_LOOT_FROM,
-  ascensionExclusiveLoot,
   ascensionUpgradeCostMult,
 } from './ascension';
 import { createCombat, _resetMonsterInstanceCounter } from '../combat/createCombat';
@@ -88,8 +84,6 @@ describe('ascension content-gating predicates', () => {
       [ELITE_VARIANTS_FROM, ascensionEliteVariants],
       [BOSS_EXTRA_PHASE_FROM, ascensionBossExtraPhase],
       [DUNGEON_TWISTS_FROM, ascensionDungeonTwists],
-      [ASCENDANT_LOOT_FROM, ascensionAscendantLoot],
-      [ASCENSION_EXCLUSIVE_LOOT_FROM, ascensionExclusiveLoot],
     ];
     for (const [from, fn] of cases) {
       expect(fn(from - 1)).toBe(false);
@@ -101,7 +95,7 @@ describe('ascension content-gating predicates', () => {
   it('clamps fractional and out-of-range inputs before comparing', () => {
     expect(ascensionEliteVariants(ELITE_VARIANTS_FROM - 0.1)).toBe(false);
     expect(ascensionEliteVariants(99)).toBe(true);
-    expect(ascensionAscendantLoot(-3)).toBe(false);
+    expect(ascensionEliteVariants(-3)).toBe(false);
   });
 });
 

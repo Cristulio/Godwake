@@ -1,18 +1,21 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NAMED_GEAR } from '../../content/items/named';
 import { makeHero } from '../../test/fight';
+import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
-import { Loot } from './Loot';
+import { Chest } from './Chest';
 import { openerOf } from './openers';
 
 vi.mock('../../engine/audio', async (real) => ({ ...(await real<object>()), playSfx: () => {} }));
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
+/** From before the first chapter, so only the items themselves count. */
+const THREE: ItemRef[] = ['headsman', 'tollgate', 'widows-plate'].map((itemId) => ({ itemId }));
+
 describe('the chest', () => {
   const tired = () => { const c = makeHero('fighter', 3); return { ...c, actionEconomy: { ...c.actionEconomy, actionUsed: true } }; };
-  const show = (items: typeof NAMED_GEAR[number][] = [...NAMED_GEAR], character: Character = tired()) => { const onTake = vi.fn(), onLeave = vi.fn(); render(<Loot character={character} items={items} gold={60} onTake={onTake} onLeave={onLeave} />); return { onTake, onLeave }; };
+  const show = (items: readonly ItemRef[] = THREE, character: Character = tired()) => { const onTake = vi.fn(), onLeave = vi.fn(); render(<Chest character={character} items={items} gold={60} onTake={onTake} onLeave={onLeave} />); return { onTake, onLeave }; };
   const things = () => [...document.querySelectorAll('.loot-thing')].map((b) => b.textContent ?? '');
   /** In small steps: each part of the opening sets the clock of the next. */
   const wait = (ms: number) => { for (let t = 0; t < ms; t += 10) act(() => vi.advanceTimersByTime(10)); };
@@ -36,9 +39,10 @@ describe('the chest', () => {
     expect(tollgate).toMatch(/Armor 16 17/);
     expect(tollgate).not.toMatch(/Damage/);
     expect(plate).toMatch(/Armor 16 19/);
+    expect(plate).toMatch(/You lose Leather Armor and get 10 gold/);
   });
 
-  it('gives nothing until everything is out, and then only one, worn at once', () => {
+  it('gives nothing until everything is out, and then only one', () => {
     const { onTake } = show();
     fireEvent.keyDown(window, { key: 'Enter' });
     wait(100);
@@ -51,8 +55,7 @@ describe('the chest', () => {
     fireEvent.keyDown(window, { key: '1' });
     wait(2000);
     expect(onTake).toHaveBeenCalledTimes(1);
-    expect(onTake.mock.calls[0][1]).toBe('tollgate');
-    expect(onTake.mock.calls[0][0].equipped).toMatchObject({ mainHand: { itemId: 'longsword' }, offHand: { itemId: 'tollgate' } });
+    expect(onTake).toHaveBeenCalledWith(1);
   });
 
   it.each(['fighter', 'ranger', 'wizard', 'rogue'] as const)('lets the %s choose in less than a second and a half', (id) => {

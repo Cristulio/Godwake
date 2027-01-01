@@ -18,7 +18,7 @@
   },
   "range": "{a} to {b}",
   "crit": "Crits on",
-  "number": "{fact} +{n}, from chapter {chapter}",
+  "number": "{fact} +{n} (chapter {chapter})",
   "pieces": "{n} pieces:",
   "setOf": "{name} set, you wear {n} of 3",
   "lose": "You lose {name} and get {gold} gold",

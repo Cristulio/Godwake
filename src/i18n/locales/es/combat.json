@@ -494,7 +494,7 @@
   },
   "itemPicker": {
     "title": "Usar un objeto",
-    "empty": "No tienes nada para usar en la mochila."
+    "empty": "No tienes pociones."
   },
   "intent": {
     "attack": "Ataca por {dmg} de daño.",

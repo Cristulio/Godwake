@@ -193,7 +193,7 @@ const DUAL_WIELD_OFFHAND_2H_ABIL_MOD_DENOM = 2;
  *  off-hand follow can't crit and doesn't lifesteal — both gated on
  *  offHandIsTwoHanded). WITHOUT any brake the off-hand lands a near-full second
  *  heavy swing: the big 2H die (2d6 / 1d12) PLUS the entire Rage stack (rage
- *  bonus, Frenzy 1d6, Furious affix, heavy-haft +2) PLUS the blessing/gear stack,
+ *  bonus, Frenzy 1d6, heavy-haft +2) PLUS the blessing/gear stack,
  *  roughly DOUBLING the raging barbarian's per-turn output (and its sustain) and
  *  spiking bot-clear far past the band. This scale (floored) hits the off-hand
  *  follow's weapon dice, its raging melee riders, and its flat blessing bonus, so
@@ -381,10 +381,9 @@ interface Swing {
 
 /**
  * One weapon swing, resolved end to end. `offHand` marks the automatic
- * dual-wield follow-up: it swings the OFF-hand weapon (its own enhancement
- * and affixes — never the resting main-hand's), keeps the ability modifier on
- * damage (5e Two-Weapon Fighting, scaled by the dual-wield denom), halves the
- * per-hit gear edge via the flurry guard, and spends
+ * dual-wield follow-up: it swings the OFF-hand weapon with its own number,
+ * keeps the ability modifier on damage (5e Two-Weapon Fighting, scaled by the
+ * dual-wield denom), takes half of the per-hit Grove edge and spends
  * no action economy (it rides the action already paid for). Internals thread
  * a local `nextCharacter` accumulator — no in-place mutation of
  * `ctx.character` anywhere.
@@ -744,15 +743,11 @@ function resolveSwing(
     // Extra-strike compounding guard. A Flurry strike fires AFTER the Attack
     // action is spent (a bonus-action extra), so on entry the action is already
     // used — that's the signal this swing is an extra kit strike, not a primary
-    // one. Those extras take only HALF the per-hit Grove edge (Whetstone) and
-    // gear damage (affixes + the swung weapon's enhancement), so Flurry ×
-    // per-hit-edge no longer COMPOUNDS up the ascension ladder (where Grove
-    // tiers + affixes are biggest, and the Monk — alone — was topping Asc 6).
-    // The intrinsic Martial Arts kit (unarmed edge, Ki, Open Hand, Shadow)
-    // still rides every strike in full — the kit fires; only the stacked
-    // external edge is rationed on the extra strikes. A dual-wielder's
-    // automatic off-hand follow is the same shape of extra swing and takes the
-    // same ration — per-hit gear edge never multiplies across swing count.
+    // one. Those extras take only HALF the per-hit Grove edge (Whetstone) and half
+    // of the weapon's number, so they don't multiply by the count of strikes. The
+    // Martial Arts kit (unarmed edge, Ki, Open Hand, Shadow) still rides every one
+    // in full. A dual-wielder's off-hand follow takes the same half of the Grove
+    // edge; its own number is already half of a main hand's (see items/number.ts).
     const diminishedExtraEdge =
       (isMonk && nextCharacter.actionEconomy.actionUsed === true) || isOffHandSwing;
     const scaleExtraEdge = (v: number): number =>
@@ -1000,7 +995,7 @@ function resolveSwing(
     // Paladin Oath of Vengeance — Vow of Enmity: a flat bite on every blow against
     // the sworn quarry (the advantage rode the attack roll above). Deeper once
     // Relentless Avenger (L10) is online (vowBonusDamage reads the milestone). On-
-    // type, so it sums into the weapon-type breakdown like the Quarry affix.
+    // type, so it sums into the weapon-type breakdown like the other marks.
     if (vowStrike) {
       const vow = vowBonusDamage(nextCharacter);
       if (vow > 0) {
@@ -1216,7 +1211,7 @@ function resolveSwing(
 
     // Fighter (Battle Master): the maneuver also opens a bleeding wound — 3
     // damage a turn for 3 turns — if the target still stands after the strike.
-    // Folded max-of so it never downgrades a stronger Envenom/affix bleed.
+    // Folded max-of so it never downgrades a stronger Envenom bleed.
     if (battleMasterManeuver && target.kind === 'monster') {
       const stillAlive = nextState.combatants.some(
         (c) => c.kind === 'monster' && c.id === targetId && c.instance.hp.current > 0,

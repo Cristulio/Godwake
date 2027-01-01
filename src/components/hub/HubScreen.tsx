@@ -180,7 +180,7 @@ export function HubScreen() {
             {t('hub.backTitle')}
           </Button>
           <Button icon="pack" onClick={goToInventory}>
-            {t('hub.backpack')}
+            {t('gear.title')}
           </Button>
         </div>
         <div className="hub-go">

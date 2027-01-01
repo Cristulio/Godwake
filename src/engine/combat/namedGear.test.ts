@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { getItem, listItems } from '../../content/items';
-import { NAMED_GEAR } from '../../content/items/named';
 import { computeAC } from '../character/derived';
 import { foes, makeHero, openFight, patchFoe } from '../../test/fight';
 import { logLine } from '../../test/logLine';
@@ -8,11 +6,10 @@ import { playerAttack } from './attack/playerAttack';
 import { monsterAttack } from './attack/monsterAttack';
 import { guard } from './guard';
 import { endTurn } from './turn';
-import { t } from '../../i18n';
 
 const wearing = (gear: Partial<Record<'mainHand' | 'offHand' | 'armor', string>>, level = 3) => {
   const hero = makeHero('fighter', level);
-  const worn = Object.fromEntries(Object.entries(gear).map(([slot, itemId]) => [slot, itemId ? { itemId, quantity: 1 } : null]));
+  const worn = Object.fromEntries(Object.entries(gear).map(([slot, itemId]) => [slot, itemId ? { itemId } : null]));
   return { ...hero, equipped: { ...hero.equipped, ...worn } };
 };
 const sure = { rerollMissesEncounterRemaining: 0 };
@@ -31,13 +28,6 @@ function hit(hero: ReturnType<typeof makeHero>, monsters: string[], left: number
 }
 
 describe('gear with a name of its own', () => {
-  it('stays out of shops and spoils', () => {
-    for (const item of NAMED_GEAR) {
-      expect(getItem(item.id)).toBe(item);
-      expect(listItems()).not.toContain(item);
-    }
-  });
-
   it('Headsman: damage left over from a kill goes on to the next enemy, and the next', () => {
     const { state } = hit(wearing({ mainHand: 'headsman', offHand: '' }), ['goblin', 'goblin', 'goblin'], [1, 2, 30], 'headsman');
     const dealt = state.lastAttack!.damageDealt!;
@@ -103,6 +93,5 @@ describe('gear with a name of its own', () => {
     const ac = (gear: Parameters<typeof wearing>[0]) => computeAC(wearing(gear));
     expect(ac({ offHand: 'tollgate' }) - ac({ offHand: 'shield' })).toBe(1);
     expect(ac({ armor: 'widows-plate' })).toBeGreaterThan(ac({ armor: 'chain-mail' }) - 1);
-    for (const { id } of NAMED_GEAR) for (const key of ['name', 'power']) expect(t(`fight.gear.${id}.${key}`)).not.toContain('fight.gear');
   });
 });

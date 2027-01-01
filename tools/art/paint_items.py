@@ -7,6 +7,7 @@ WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).reso
 REAL = "Realistic grim dark fantasy, detailed matte painting for a modern isometric role playing game, worn believable materials, muted natural colors with one warm accent."
 ALONE = "One single object, centered, seen whole, isolated on a plain flat medium gray background, soft light from the upper left. No text, no letters, no frame, no people, no hands, no body."
 SUIT = "displayed empty and alone as if on an invisible stand, seen from the front"
+OLD = "ancient medieval leather work, flat thin leather soles, no zips, no rubber, no modern details"
 THINGS = {
  # Weapons
  "the-patient-man": "A huge two handed great axe with one broad dark steel crescent blade, a long straight ash haft wrapped in old leather, a tiny calm bearded face carved in the iron above the blade, shown diagonally",
@@ -42,34 +43,34 @@ THINGS = {
  "duelists-mask": "A half mask that only covers the eyes and the nose, like at a masked ball, made of thin polished steel with fine engraved swirls, two almond eye holes and a long black ribbon on each side",
  "drunkards-hat": "A battered brown felt hat with a wide brim, a cork and a small glass flask tucked in its band, wine stains",
  # Body
- "briar-coat": f"A long dark leather coat covered with real thorny bramble branches sewn all over its shoulders and arms, {SUIT}",
+ "briar-coat": f"A medieval hide jerkin wrapped all around with living thorny briar branches, long thorns on the shoulders, a rope belt, {OLD}, {SUIT}",
  "slow-debt": f"A thick padded gambeson of quilted brown cloth with three rows of iron buckles across the chest, {SUIT}",
- "fencers-coat": f"An elegant fitted white duelist's jacket with high collar, silver buttons and one clean cut mended on the chest, {SUIT}",
- "red-ledger": f"A long dark red coat with many pockets, rows of handwritten marks sewn in black thread on its front and a small iron lock as the clasp, {SUIT}",
+ "fencers-coat": f"A white quilted linen fencing doublet of the sixteenth century, laced at the front, short skirt, a few thin sword cuts sewn up with red thread, {OLD}, {SUIT}",
+ "red-ledger": f"A dark red medieval robe of heavy wool with rows of tiny ink writing sewn all over its front like the pages of an account book, a broad belt with a small iron lock, {OLD}, {SUIT}",
  "scar-coat": f"A leather cuirass full of old cuts stitched up again with thick pale thread like scars, {SUIT}",
  "fools-motley": f"A jester's coat of worn diamonds of green, purple and ochre cloth with brass buttons, {SUIT}",
  # Boots
- "dead-mans-boots": "A pair of tall old black leather boots with grave mud on them and one tarnished silver buckle each, standing side by side",
- "early-bird": "A pair of light brown running boots with a small gray feather sewn on each ankle, standing side by side",
+ "dead-mans-boots": f"A pair of tall cracked black medieval riding boots wrapped with strips of grave cloth, grave dirt and a bit of moss on them, {OLD}, standing side by side",
+ "early-bird": f"A pair of light medieval ankle boots of pale tan leather with a small feather wing sewn on the outer side of each, {OLD}, standing side by side",
  "waiting-shoes": "A pair of soft dark gray felt shoes with cobwebs between them, standing side by side",
- "wandering-soles": "A pair of very worn traveler's boots with thick patched soles, dust and a bit of grass, standing side by side",
- "dancing-shoes": "A pair of fine red leather dancing shoes with a low heel and gold stitching, standing side by side",
- "road-worn": "A pair of broken old marching boots with holes in the toes, one tied up with rope, standing side by side",
+ "wandering-soles": f"A pair of soft medieval wanderer's boots patched many times with leather of different browns, tied around the leg with rawhide cords, road dust, {OLD}, standing side by side",
+ "dancing-shoes": f"A pair of pointed medieval court shoes of bright red leather with long curled toes and a tiny silver bell on each, {OLD}, standing side by side",
+ "road-worn": f"A pair of very worn old medieval boots with holes at the toes and torn tops, mended with coarse string, one sole coming off, {OLD}, standing side by side",
  # Sets
  "warlords-panoply-head": "A warlord's closed steel helm with a tall crest of red horsehair and gold trim",
- "warlords-panoply-body": f"A warlord's full steel breastplate and pauldrons with gold trim and a red sash, {SUIT}",
+ "warlords-panoply-body": f"The steel breastplate and wide shoulder plates of a medieval warlord with a dark red sash and worn gold edges, only the chest armor, no helmet, no legs, no arms, {SUIT}",
  "warlords-panoply-boots": "A pair of steel sabaton armored boots with gold trim and red leather, standing side by side",
  "bloodrage-wrath-head": "A barbarian's horned iron helmet with fur and a streak of dried red war paint",
  "bloodrage-wrath-body": f"A barbarian's harness of wide leather straps and a thick wolf pelt with red painted bones, {SUIT}",
  "bloodrage-wrath-boots": "A pair of barbarian boots of heavy fur bound with red leather straps, standing side by side",
  "nightveil-garb-head": "A deep black cloth hood with a half mask and dark violet lining",
- "nightveil-garb-body": f"A thief's black leather jerkin with many small straps, hidden knives and dark violet lining, {SUIT}",
- "nightveil-garb-boots": "A pair of tall soft black leather thief's boots with violet laces, standing side by side",
+ "nightveil-garb-body": f"A medieval thief's armor of dark layered leather scales with a short black hooded mantle lined in violet, crossed belts with small knives, {OLD}, {SUIT}",
+ "nightveil-garb-boots": f"A pair of soft black medieval thief's boots bound with violet cloth strips up to the knee, {OLD}, standing side by side",
  "oathbound-regalia-head": "A paladin's white enamelled steel helm with a gold sunburst on its brow",
- "oathbound-regalia-body": f"A paladin's white enamelled plate armor with a gold sunburst on the chest and a blue tabard, {SUIT}",
+ "oathbound-regalia-body": f"The white enamelled breastplate and shoulder plates of a holy paladin with a golden sun on the chest and a blue cloth under it, only the chest armor, no helmet, no legs, no arms, {SUIT}",
  "oathbound-regalia-boots": "A pair of white enamelled armored boots with gold trim, standing side by side",
- "wolfpack-kit-head": "A hunter's hood made of a gray wolf's pelt with the wolf's upper jaw over the brow",
- "wolfpack-kit-body": f"A hunter's coat of green wool and gray wolf fur with a bone clasp and a bandolier, {SUIT}",
+ "wolfpack-kit-head": "An empty hunter's hood sewn from a gray wolf pelt, with the two wolf ears on top and a dark hollow opening where the face goes, nobody in it",
+ "wolfpack-kit-body": f"A medieval hunter's jerkin of green leather with a gray wolf fur mantle on the shoulders, bone toggles and a belt with a small horn, {OLD}, {SUIT}",
  "wolfpack-kit-boots": "A pair of hunter's boots of gray wolf fur and brown leather, standing side by side",
  "cloudstep-regalia-head": "A monk's headband of pale blue cloth with a white cloud embroidered on it, its two ends floating",
  "cloudstep-regalia-body": f"A monk's robe of pale blue and white cloth with a wide sash and embroidered clouds, {SUIT}",

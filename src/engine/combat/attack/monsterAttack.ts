@@ -738,8 +738,8 @@ function monsterBlowDamage(
 
 /**
  * The player's own mitigation of a monster blow: poison immunity zeroes it; a
- * racial resist, Rage's physical halving, Bear-totem's elemental halving, or an
- * armour resist affix halves it (resistance never stacks — 5e). Shared by the
+ * racial resist, Rage's physical halving or Bear-totem's elemental halving
+ * halves it (resistance never stacks — 5e). Shared by the
  * full-hit and graze branches: monotonicity (a graze never outdamages the hit
  * the same roll would have landed) holds because both pass this same gate.
  */

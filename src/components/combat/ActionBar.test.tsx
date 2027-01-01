@@ -30,6 +30,8 @@ const handlers = {
   onWildShape: () => {},
   onSpells: () => {},
   onUseItem: () => {},
+  onRingBell: () => {},
+  onChoosePrey: () => {},
   onFavour: () => {},
   onEndTurn: () => {},
 };

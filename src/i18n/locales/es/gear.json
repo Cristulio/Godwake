@@ -18,7 +18,7 @@
   },
   "range": "{a} a {b}",
   "crit": "Crítico con",
-  "number": "{fact} +{n}, del capítulo {chapter}",
+  "number": "{fact} +{n} (capítulo {chapter})",
   "pieces": "{n} piezas:",
   "setOf": "Conjunto {name}, llevas {n} de 3",
   "lose": "Pierdes {name} y recibes {gold} de oro",

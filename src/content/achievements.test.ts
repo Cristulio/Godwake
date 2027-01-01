@@ -7,8 +7,8 @@ import {
   type AchievementContext,
 } from './achievements';
 import { listMonsters } from './monsters';
-import { LEGENDARY_ORDER } from './legendaries';
-import { GEAR_SETS } from './sets';
+import { POWER_SETS } from './items/powers';
+import { RELICS } from './relics';
 import { LORE_BEATS } from './loreBeats';
 import { listClasses } from './classes';
 import { createGodwakeDelve } from '../engine/delve';
@@ -22,8 +22,8 @@ function zeroCtx(): AchievementContext {
     hasReincarnated: false,
     ascensionUnlocked: 0,
     throneCompleted: false,
-    ownedLegendaries: [],
-    unlockedSets: [],
+    ownedRelics: [],
+    setsWorn: [],
     discoveredMonsters: [],
     seenDialogueBeats: [],
     monsterKilledBy: {},
@@ -48,8 +48,8 @@ function maxedCtx(): AchievementContext {
     hasReincarnated: true,
     ascensionUnlocked: 6,
     throneCompleted: true,
-    ownedLegendaries: [...LEGENDARY_ORDER],
-    unlockedSets: GEAR_SETS.map((s) => s.id),
+    ownedRelics: [...RELICS],
+    setsWorn: Object.keys(POWER_SETS),
     discoveredMonsters: listMonsters().map((m) => m.id),
     seenDialogueBeats: LORE_BEATS.map((b) => b.id),
     monsterKilledBy: { goblin: 1 },
@@ -179,7 +179,7 @@ describe('deed descriptions match what the code checks', () => {
     'elite-hunter': (n) => ({ eliteFightWins: n }),
     'fortunes-fool': (n) => ({ darkGambleWins: n }),
     'the-cowards-tithe': (n) => ({ eliteGoldTaken: n }),
-    matched: (n) => ({ unlockedSets: GEAR_SETS.slice(0, n).map((s) => s.id) }),
+    matched: (n) => ({ setsWorn: Object.keys(POWER_SETS).slice(0, n) }),
     'the-wheel-grinds-on': (n) => ({ deathCount: n }),
     tireless: (n) => ({ delveCount: n }),
     'every-soul': (n) => ({ classDeepestChapter: Object.fromEntries(classes.map((c) => [c, n])) }),

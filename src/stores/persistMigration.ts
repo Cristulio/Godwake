@@ -5,7 +5,7 @@ import type { DelveState } from '../types/delve';
 import type { UnlockedUpgrades } from '../engine/character/upgrades';
 import { getItem } from '../content/items';
 import { isRelic, relicKind, type RelicKind, type RelicPower } from '../content/relics';
-import { buildPlayerCharacter, presetCreationInput } from '../engine/character/defaultCharacter';
+import { buildPlayerCharacter, carrySoulProgress, presetCreationInput } from '../engine/character/defaultCharacter';
 import { computeDelveRenown } from '../engine/delve/renown';
 import { getCampBoon } from '../content/campBoons';
 import { isUnarmedStrikeId } from '../engine/combat/monk';
@@ -320,12 +320,21 @@ function convertItems(state: Record<string, unknown>): void {
   const relicRenown = gone.reduce((sum, id) => sum + RELIC_WORTH[id], 0);
   const run = endRun(state, character);
   if (character) {
-    const kit = buildPlayerCharacter(presetCreationInput(character.classId));
-    character = { ...character, renown: (character.renown ?? 0) + run + relicRenown, equipped: kit.equipped, inventory: kit.inventory, blessings: [], campBoons: [] };
-    delete (character as Character & { legendaryEffects?: unknown }).legendaryEffects;
-    state.character = character;
+    const fresh = startingHero(character.classId);
+    const renown = (character.renown ?? 0) + run + relicRenown;
+    // Between two lives the hero is as they go down: level 1, with the starting gear. A life that was already over still has its own ending to play.
+    character = state.delve
+      ? { ...character, equipped: fresh?.equipped ?? { mainHand: null, offHand: null, armor: null }, inventory: fresh?.inventory ?? [] }
+      : fresh
+        ? { ...carrySoulProgress(fresh, character), id: character.id, name: character.name }
+        : character;
+    state.character = { ...character, renown };
   }
   state.paidBack = run > 0 || gone.length > 0 ? ({ run, relics: gone.length, relicRenown } satisfies PaidBack) : null;
+}
+
+function startingHero(classId: ClassId): Character | null {
+  try { return buildPlayerCharacter(presetCreationInput(classId)); } catch { return null; }
 }
 
 /** Ends the run that was under way and says what it paid. One that was already over keeps its own ending. */

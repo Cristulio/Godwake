@@ -494,7 +494,7 @@
   },
   "itemPicker": {
     "title": "Use an item",
-    "empty": "Nothing to use in your pack."
+    "empty": "You have no potions."
   },
   "intent": {
     "attack": "Attacks for {dmg} damage.",
