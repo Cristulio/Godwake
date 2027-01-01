@@ -31,6 +31,13 @@ describe('the end of a fight', () => {
     expect(resolved).toHaveBeenCalledWith('victory');
   });
 
+  it('a win in a wide window is as quick', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const resolved = over('player-victory');
+    act(() => void vi.advanceTimersByTime(2000));
+    expect(resolved).toHaveBeenCalledWith('victory');
+  });
+
   it('a defeat waits for the player', () => {
     const resolved = over('player-defeat');
     act(() => void vi.advanceTimersByTime(5000));

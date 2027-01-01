@@ -27,6 +27,7 @@ import { clearEncounterConsumables } from './attack/damage';
 import { attackFoe } from './attack/playerAttack';
 import { powersEnter } from './powers/turns';
 import { wieldsRangedWeapon } from '../character/equip';
+import { withOpeningSfx } from '../audio';
 import { getActiveRoller } from '../dice';
 import { getLocalized, t } from '../../i18n';
 import {
@@ -619,7 +620,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     // a held player can't fire) and before intents are seeded, so a kill is
     // already reflected when the survivors telegraph.
     if (state.status === 'active') {
-      const volley = resolveRangedOpeningVolley(state, nextCharacter, input.roller);
+      const volley = withOpeningSfx(() => resolveRangedOpeningVolley(state, nextCharacter, input.roller));
       state = volley.state;
       nextCharacter = volley.character;
     }

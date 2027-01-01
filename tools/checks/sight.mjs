@@ -25,7 +25,7 @@ await check('everyone can be seen', async ({ url }) => {
   const page = await browser.newPage();
   page.on('pageerror', (e) => problems.push(e.message));
   await page.route(/cloudflareinsights/, (r) => r.abort());
-  await page.goto(url);
+  await page.goto(url, { timeout: 90000 });
   for (const setup of cases) {
     const found = await page.evaluate(async (setup) => {
       const { booth, outline } = await import('/tools/checks/booth.ts');

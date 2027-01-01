@@ -33,7 +33,9 @@ function measure() {
   }
   for (const e of document.querySelectorAll('.place-sign, .combat-screen button, .split-actions button, .hub-deck button, .title-menu button, .title-foot, .split-bar > *, .open-bar > *, .open-on button, .bm-node, .bm-node-tag, .map-told, .voice-box, .turn-face')) {
     const box = e.getBoundingClientRect();
-    if (box.width && (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) out.push(`"${(e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30)}" is cut off by the window`);
+    // The map scrolls up and down, but where you are and where you can go are always in view.
+    const far = e.closest('.bm-node-anchor') && !e.closest('.bm-node-anchor').querySelector('.bm-node-current, .bm-node-reachable');
+    if (box.width && (box.left < -1 || box.right > innerWidth + 1 || (!far && (box.top < -1 || box.bottom > innerHeight + 1)))) out.push(`"${(e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30)}" is cut off by the window`);
   }
   for (const a of document.querySelectorAll('.corner button')) {
     for (const b of document.querySelectorAll('.combat-top button, .split-bar > *, .open-bar > *, .hub-deck button')) {

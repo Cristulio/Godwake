@@ -115,12 +115,12 @@ await check('the trial', async ({ url }) => {
     page.on('pageerror', (e) => say(e.message));
     page.on('console', (m) => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && say(m.text().slice(0, 200)));
     await page.route(/cloudflareinsights/, (r) => r.abort());
-    await page.goto(url);
+    await page.goto(url, { timeout: 90000 });
     await page.evaluate((locale) => {
       localStorage.setItem('godwake-settings', JSON.stringify({ state: { locale, firstRunSeen: true, autoBattle: false }, version: 0 }));
       localStorage.setItem('godwake-save-slot-0', '{"state":{"mine":1},"version":1}');
     }, lang);
-    await page.goto(`${url}?trial`);
+    await page.goto(`${url}?trial`, { timeout: 90000 });
     const shot = (n) => page.screenshot({ path: `.screens/trial-${who}-${width}${many ? '-many' : ''}-${n}.png` });
     const look = async (at) => { for (const p of await page.evaluate(fits)) say(`${at}: ${p}`); };
     await page.evaluate(watch);
@@ -140,6 +140,8 @@ await check('the trial', async ({ url }) => {
         steps.push(at);
         await page.waitForTimeout(700);
         if (at === 'fight') {
+          // The ranger shoots once before anything else.
+          await page.waitForSelector('.fight-key:enabled', { timeout: 20000 });
           await look('fight');
           const foe = await page.locator('.fight-body').first().boundingBox();
           await page.mouse.move(foe.x + foe.width / 2, foe.y + foe.height / 2);

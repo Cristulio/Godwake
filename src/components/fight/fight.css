@@ -47,11 +47,12 @@
 .fight-bar > .fight-maybe { background: #ffe2a8; transition: none; }
 .fight-bar > b { position: absolute; inset: 0; text-align: center; font-size: 16px; line-height: 16px; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
 .fight-name { font-size: 17px; font-weight: 700; line-height: 1.1; color: #efe0c4; text-shadow: 0 2px 0 #000, 0 0 8px #000; white-space: nowrap; }
-.fight-float { position: absolute; z-index: 260; transform: translateX(-50%); pointer-events: none; font-family: var(--font-display); font-size: 44px; line-height: 1; color: #fff1d6; text-shadow: 0 3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 -3px 0 #000; animation: fight-float 1.25s steps(14) forwards; }
+.fight-float { position: absolute; z-index: 260; transform: translateX(-50%); pointer-events: none; font-family: var(--font-display); font-size: 44px; line-height: 1; color: #fff1d6; text-shadow: 0 3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 -3px 0 #000; animation: fight-float 1.25s steps(14) forwards; transition: bottom 0.12s; }
 .fight-float-crit { font-size: 66px; color: #ffc25e; }
 .fight-float-miss { font-size: 28px; color: #b8a88c; }
 .fight-float-heal { color: #9ee070; }
-.fight-float-power { font-size: 34px; color: #ffd890; white-space: nowrap; }
+.fight-float-power { display: flex; align-items: center; gap: 10px; font-size: 34px; color: #ffd890; white-space: nowrap; }
+.fight-float-power img { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 2px #000); }
 @keyframes fight-float { 0% { opacity: 0; margin-bottom: -10px; } 12% { opacity: 1; margin-bottom: 14px; } 70% { opacity: 1; margin-bottom: 34px; } 100% { opacity: 0; margin-bottom: 44px; } }
 
 .fight-me .fight-plate { width: 230px; grid-template-columns: 230px; }

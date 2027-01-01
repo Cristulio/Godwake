@@ -70,11 +70,21 @@ describe('DelveMap — route choice UI', () => {
     expect(after.currentRoomId).toBe(targetId);
   });
 
+  it('you start at the foot, every road goes up, and the boss waits at the top', () => {
+    const delve = useDelveStore.getState().delve!;
+    const { container } = render(<DelveMap delve={delve} character={useGameStore.getState().character!} />);
+    const height = (id: string) => parseFloat(container.querySelector(`[data-room="${id}"]`)!.parentElement!.style.top);
+    const rooms = delve.rooms.filter((r) => r.chapter === 1 && r.kind !== 'camp');
+    for (const room of rooms) for (const id of room.next ?? []) if (rooms.some((r) => r.id === id)) expect(height(id)).toBeLessThan(height(room.id));
+    expect(height(delve.rooms[delve.currentRoomIdx].id)).toBe(100);
+    expect(height(rooms.find((r) => r.kind === 'boss')!.id)).toBe(0);
+  });
+
   it('the keyboard walks to any room, and only takes the roads that are open', () => {
     const delve = useDelveStore.getState().delve!;
     render(<DelveMap delve={delve} character={useGameStore.getState().character!} />);
-    fireEvent.keyDown(window, { key: 'ArrowRight' });
-    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 'ArrowUp' });
+    fireEvent.keyDown(window, { key: 'ArrowUp' });
     const far = document.activeElement as HTMLElement;
     expect(far).toHaveClass('bm-node');
     expect(delve.rooms[delve.currentRoomIdx].next).not.toContain(far.dataset.room);
