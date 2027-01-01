@@ -319,7 +319,7 @@ for move in MOVES:
         for k in range(42): (beast.pose if beast else pose)(FIG['rest'], k % 14); cape.fall(0, k / 14.)
     for k in range(frames):
         go = beast.pose(move, k) if beast else pose(move, k)
-        for cape in [] if ONLY_MARKS else capes: cape.fall(go, k / 14., m.get('wind', 1))
+        for cape in [] if ONLY_MARKS else capes: cape.fall(go, Drift.round(k, m) if isinstance(cape, Wings) else k / 14., m.get('wind', 1))
         marks = {'head': beast.head} if beast else {'head': at('Head'), 'hand': at('Hand.Right'), 'off': at('Hand.Left'), 'chest': at('Back', True)}
         info[move].append(dict({n: seen(p) for n, p in marks.items()}, go=round(go, 3)))
         if move == 'run': info[move][-1]['feet'] = [[seen(p)[0], round(p.z, 3)] for p in (beast.paws if beast else [at('Foot.Right', True), at('Foot.Left', True)])]
