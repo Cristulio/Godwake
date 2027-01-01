@@ -445,25 +445,26 @@ describe('loadFromSlot — completion recovery for a crashed ending', () => {
   });
 });
 
-describe('migrateV1ToV2 — v11 → v12 dead content id pruning', () => {
+describe('ids of things the game no longer has', () => {
+  // `ownedRelics`: the save is from after the new items, so its run goes on.
   it('removes unknown blessing ids from character.blessings', () => {
     const character = makeBareCharacter({ blessings: ['tymoras-coin', '__dead-blessing__'] });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
+    const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
     expect(v.character?.blessings).toEqual(['tymoras-coin']);
   });
 
   it('removes unknown quirk ids from character.quirks', () => {
     const character = makeBareCharacter({ quirks: ['tymoras-eye', '__dead-quirk__'] });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
+    const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
     expect(v.character?.quirks).toEqual(['tymoras-eye']);
   });
 
-  it('preserves all-valid affix/blessing/quirk ids unchanged', () => {
+  it('preserves all-valid blessing/quirk ids unchanged', () => {
     const character = makeBareCharacter({
       blessings: ['tymoras-coin'],
       quirks: ['tymoras-eye'],
     });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
+    const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
     expect(v.character?.blessings).toEqual(['tymoras-coin']);
     expect(v.character?.quirks).toEqual(['tymoras-eye']);
   });

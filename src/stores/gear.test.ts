@@ -20,7 +20,7 @@ const roomOf = (kind: RoomSpec['kind'], chapter = 3) => RUN.rooms.find((r) => r.
 
 function enter(kind: RoomSpec['kind'], chapter = 3, character: Character = makeHero('fighter', 5)): RoomSpec {
   const room = roomOf(kind, chapter);
-  useCharacterStore.setState({ character: { ...character, goldInPocket: character.goldInPocket || 1000 } });
+  useCharacterStore.setState({ character: { ...character, goldInPocket: 1000 } });
   useDelveStore.setState({ delve: { ...RUN, currentRoomIdx: RUN.rooms.indexOf(room), currentRoomId: room.id, visitedRoomIds: [room.id], phase: 'in-room' }, lastLoot: null, pendingSpoilsRoom: null, purchasedShopKeys: {} });
   return room;
 }

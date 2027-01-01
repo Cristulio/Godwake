@@ -84,10 +84,10 @@ describe('DelveMap — route choice UI', () => {
     expect(useDelveStore.getState().delve!.phase).toBe('in-room');
   });
 
-  it('shows the chapter heading and the open-pack control', () => {
+  it('shows the chapter heading and the way to what you wear', () => {
     render(<DelveMap delve={useDelveStore.getState().delve!} character={useGameStore.getState().character!} />);
     expect(screen.getByText(/choose your road/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /pack/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /what you wear/i })).toBeInTheDocument();
   });
 
   it('renders a locked elite greyed and unselectable, not hidden', () => {
