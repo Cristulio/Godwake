@@ -16,7 +16,7 @@ const OPENINGS = [
   { name: 'the old fights wait too', cls: 'ranger', foes: ['goblin', 'skeleton'], chapter: 3, late: /scenes|sprites/ },
 ];
 /** A fight that lost a picture goes on without it after this long. */
-const GIVES_UP = 13000;
+const GIVES_UP = 17000;
 /** What the hero and the enemies do to each other makes one of these sounds. */
 const BLOWS = /swing|hit|hurt|dice|block|miss|clang|death/;
 

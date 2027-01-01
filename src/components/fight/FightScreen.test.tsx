@@ -126,7 +126,7 @@ describe('how a fight opens', () => {
   it('goes on without a picture that never arrives, and without one that is broken', async () => {
     open(enemiesFirst());
     for (const name of ['fighter', 'goblin']) await arrive(name);
-    await pass(7000);
+    await pass(11000);
     expect(die()).toBeNull();
     await pass(2500);
     expect(die()).not.toBeNull();

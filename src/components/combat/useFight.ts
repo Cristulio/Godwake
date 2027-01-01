@@ -50,7 +50,7 @@ const HURRY = 3;
 /** Nothing happens by itself until everyone has walked to their place. */
 const ENTRANCE_MS = 400;
 /** A picture that hasn't arrived by now may never come, and the fight goes on without it. */
-const LONGEST_LOAD = 8000;
+const LONGEST_LOAD = 12000;
 /** The last blow and the fall after it never take longer than this. */
 const LONGEST_END = 5000;
 /** Time to look at the field once the last enemy has fallen. */

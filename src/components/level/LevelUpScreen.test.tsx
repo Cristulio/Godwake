@@ -8,7 +8,7 @@ import type { AbilityScores } from '../../types/abilities';
 
 // The level-up sting lazy-loads the synth module on mount; stub it so the test
 // renders without touching Web Audio.
-vi.mock('../../engine/audio', () => ({ playSfx: () => {} }));
+vi.mock('../../engine/audio', async (real) => ({ ...(await real<object>()), playSfx: () => {} }));
 
 /**
  * A fighter one level below an ASI (L3 → L4 grants the ASI). Subclass is pinned
