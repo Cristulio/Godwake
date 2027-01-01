@@ -47,7 +47,7 @@ for name in sys.argv[1:] or PLANS:
     # The model knows the big shapes; the small ones, cracks and edges of stone, are where the drawing gets dark.
     grain = tone - soft(tone, 5); shape = soft(z, 1.2) + soft(grain, .8) * plan.get('rough', 3.5)
     gy, gx = np.gradient(shape); n = np.dstack([-gx * .9, -gy * .9, np.ones_like(z)])
-    flat = np.clip((y - floor) / 6, 0, 1)[..., None]; ground = np.dstack([-np.gradient(soft(grain, .8) * plan.get('rough', 3.5) * 1.43, axis=1), np.full_like(z, -1.15), np.full_like(z, .75)])
+    flat = np.clip((y - floor) / 6, 0, 1)[..., None]; ground = np.dstack([-np.gradient(soft(grain, .8) * plan.get('rough', 3.5) / .7, axis=1), np.full_like(z, -1.15), np.full_like(z, .75)])
     n = n * (1 - flat) + ground * flat; n /= np.linalg.norm(n, axis=-1, keepdims=True)
     z = np.where(y > floor, np.maximum(z * (1 - flat[..., 0]), (y - floor) / (ROWS - floor) * DEEP * .8), z)
     # Even light means even brightness: what the drawing shades by itself comes off, and so does some of its contrast.

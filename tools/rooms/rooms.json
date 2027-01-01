@@ -360,6 +360,18 @@
     "flames": [[243, 295, 1.2], [1037, 295, 1.2]],
     "eyes": []
   },
+  "ch11-boss": {
+    "from": "ch11-boss-53.png", "floor": 388, "tone": 0.37, "rough": 2.5, "wipe": [[688, 428, 758, 490], [1260, 428, 1314, 490]], "lift": [416, 26, 26],
+    "lights": [
+      { "x": 469, "y": 269, "z": 80, "reach": 230, "color": [1, 0.4, 0.13], "power": 3.0, "flame": true },
+      { "x": 835, "y": 269, "z": 80, "reach": 230, "color": [1, 0.4, 0.13], "power": 3.0, "flame": true },
+      { "x": 652, "y": 124, "z": 130, "reach": 260, "color": [1, 0.28, 0.08], "power": 3.4, "flame": false },
+      { "x": 180, "y": 134, "z": 150, "reach": 220, "color": [1, 0.28, 0.08], "power": 2.0, "flame": false },
+      { "x": 1100, "y": 134, "z": 150, "reach": 220, "color": [1, 0.28, 0.08], "power": 2.0, "flame": false }
+    ],
+    "flames": [[469, 292, 1.2], [835, 292, 1.2]],
+    "eyes": []
+  },
   "ch12-combat": {
     "from": "ch12-combat-3.png", "floor": 386, "tone": 0.32, "rough": 2, "crop": [100, 52, 1720], "lift": [409, 14, 2],
     "lights": [

@@ -9,6 +9,7 @@ LIGHT = "Soft even gray overcast light everywhere, no fire, no flames, no glow, 
 # Without this the painter sees the room from far away and puts a sky over it.
 CLOSE = "Seen from close up: the back wall fills the picture up to its top edge and goes on above it."
 STYLE = "Realistic grim dark fantasy, detailed matte painting for a modern isometric role playing game, worn believable materials, muted natural colors, large calm shapes, few small details."
+# The drawings are kept in WORK. Some came from an earlier wording, so painting a seed again may give another room.
 ROOMS = {
  "ch1-combat": "An old dungeon cell block: a wall of large rough gray-brown stone blocks with two wide arched cell doors of thick rusty iron bars, darkness behind the bars, a stone pillar between them, unlit iron torch holders on the pillars, rusty chains hanging, some old straw and a few bones along the foot of the wall.",
  "ch1-elite": "The execution chamber of an old dungeon: a wall of large dark gray-brown stone blocks, a heavy wooden gallows beam with one frayed rope and iron hooks fixed to the wall, two empty rusty iron cages hanging from chains near the ceiling, a rack of long axes on the wall, a stained wooden chopping block pushed against the foot of the wall, two unlit iron torch holders far apart on the wall, a small barred window high up.",
@@ -54,7 +55,7 @@ ROOMS = {
  "ch14-elite": "The last stairs to the palace of a slain god: in the middle a monumental straight staircase of black marble with a worn dark red carpet rises from the foot of the back wall to a tall closed dark red and gold door high up, on both sides a high wall of black marble with dark red veins and thick black columns with carved stone ram skulls on top, two long crimson banners, two black iron fire bowls on stands far to the left and far to the right.",
  "ch14-boss": "The throne hall of a slain god: the back is one high wall of polished black marble with dark red veins, one colossal horned skull of black stone and old bone fills the middle of that wall, higher than the picture, in front of its open jaws a tall empty throne of black marble and dark red gold on three low wide steps, immense black marble columns with dark red veins on both sides, four long crimson banners, two big black iron fire bowls on stands far to the left and far to the right.",
 }
-# What they stand on, where it isn't plain stone.
+# What they stand on. Chapter 1 has plain stone.
 FLOORS = {
  "ch2-combat": "floor of worn wet gray cobblestones",
  "ch2-elite": "floor of broad worn gray wooden pier planks running from left to right",
