@@ -53,7 +53,6 @@
     "renownReward": "{pct}% more renown",
     "chooseSoul": "Choose a hero",
     "grovePrices": "Grove upgrades cost {pct}% more renown",
-    "loot": "New sets and legendaries to find",
     "elites": "Elites you haven't met",
     "twists": "Some rooms change the rules of the fight"
   },
@@ -69,109 +68,6 @@
     "s7": "You're going to die down there. By morning you'll be back.",
     "skip": "Skip the intro",
     "next": "Next"
-  },
-  "inventory": {
-    "backToDelve": "Back to the road",
-    "equipped": "Wearing",
-    "empty": "Nothing else in here.",
-    "slot": {
-      "mainHand": "Main hand",
-      "offHand": "Off hand",
-      "offHandDual": "Off hand",
-      "armor": "Body",
-      "helm": "Helm",
-      "amulet": "Amulet",
-      "belt": "Belt",
-      "ring1": "Ring",
-      "ring2": "Ring",
-      "boots": "Boots"
-    },
-    "unarmedName": "Bare hands",
-    "unarmedLine": "{die} +{edge} bludgeoning",
-    "group": {
-      "weapons": "Weapons",
-      "armor": "Armor and shields",
-      "accessories": "Accessories",
-      "consumables": "Consumables"
-    },
-    "slotEmpty": "Empty",
-    "takeOff": "Take off",
-    "wear": "Equip",
-    "worn": "Equipped",
-    "acTitle": "Armor class: enemies have to roll this high to hit you",
-    "critTitle": "The rolls that land a critical hit"
-  },
-  "itemTooltip": {
-    "stat": {
-      "damage": "Damage",
-      "versatile": "Two-handed",
-      "range": "Range",
-      "properties": "Properties",
-      "req": "Needs",
-      "acBonus": "AC bonus",
-      "armour": "Armor",
-      "baseAc": "Base AC",
-      "strReq": "Needs Strength",
-      "action": "Action",
-      "heal": "Heal",
-      "value": "Value"
-    },
-    "noneCaster": "none",
-    "actionBonus": "bonus",
-    "actionAction": "action",
-    "ft": "{a}/{b} ft",
-    "gp": "{n} gp",
-    "property": {
-      "light": "light",
-      "heavy": "heavy",
-      "finesse": "finesse",
-      "two-handed": "two-handed",
-      "versatile": "versatile",
-      "reach": "reach",
-      "ammunition": "ammunition",
-      "loading": "loading"
-    },
-    "orbNoAc": "none"
-  },
-  "itemDisplay": {
-    "twoH": "2h",
-    "oneHanded": "One-handed",
-    "twoHanded": "Two-handed",
-    "versatileHands": "Versatile ({dice} two-handed)",
-    "acShield": "+{n} AC shield",
-    "robeNoAc": "robe · no AC",
-    "orbNoAc": "orb · caster focus",
-    "armorAc": "{cat} · AC {n}",
-    "heal": "heal {dice}",
-    "weaponLabel": "Weapon",
-    "shieldLabel": "Shield",
-    "robeLabel": "Robe",
-    "orbLabel": "Orb · Off-hand",
-    "consumableLabel": "Consumable",
-    "armorLabel": "{cat} armor",
-    "weaponKind": "{cat} weapon",
-    "armorKind": "{cat} armor",
-    "consumableKind": "{effect} consumable",
-    "accessoryKind": "{slot} · accessory",
-    "category": {
-      "light": "Light",
-      "medium": "Medium",
-      "heavy": "Heavy",
-      "simple": "simple",
-      "martial": "martial"
-    },
-    "slot": {
-      "helm": "Helm",
-      "amulet": "Amulet",
-      "ring": "Ring",
-      "belt": "Belt",
-      "boots": "Boots"
-    },
-    "consumable": {
-      "heal": "heal",
-      "buff": "buff",
-      "utility": "utility"
-    }
   },
   "codex": {
     "heading": "Bestiary",
@@ -210,12 +106,8 @@
     "renown": "renown",
     "noReward": "Nothing worth taking.",
     "levelUp": "You reached level {n}",
-    "legendaryBanked": "A relic. It's yours for good. Wear it from the Reliquary in Wakeford.",
     "acceptLevelUp": "Level up",
-    "openPack": "Open pack",
-    "setUnlocked": "The rest of {set} can now turn up at merchants.",
     "gold": "gold",
-    "wearing": "You're wearing {name}:",
     "found": "You found",
     "toMap": "Open the map",
     "survivor": {
@@ -245,24 +137,6 @@
     "odd": "odd",
     "noQuirks": "No quirks yet",
     "soulMarkRate": "Pays {pct}% more gold, XP and renown."
-  },
-  "rarity": {
-    "gear": {
-      "white": "Common",
-      "green": "Uncommon",
-      "blue": "Rare",
-      "purple": "Epic",
-      "legendary": "Legendary",
-      "set": "Set"
-    },
-    "dnd": {
-      "common": "Common",
-      "uncommon": "Uncommon",
-      "rare": "Rare",
-      "very-rare": "Very Rare",
-      "legendary": "Legendary",
-      "artifact": "Artifact"
-    }
   },
   "achievements": {
     "title": "Deeds",

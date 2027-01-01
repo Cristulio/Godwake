@@ -1,6 +1,6 @@
 """python tools/art/paint_items.py [<id,id> | all] <seed> ...: one painting for each item, set piece and relic. They land in styles/items.
 
-Runs with styles/.venv (Z-Image-Turbo, Apache 2.0). `item_picks.json` says which seed goes in the game, and `cut.py items` puts it there."""
+Runs with styles/.venv (Z-Image-Turbo, Apache 2.0). `picks.json` says which seed goes in the game when it isn't the first, and `cut.py items` puts it there."""
 import os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).resolve().parents[4] / 'godwake-rework-2026-12/styles')) / 'items'; WORK.mkdir(parents=True, exist_ok=True)
@@ -14,12 +14,12 @@ THINGS = {
  "last-coin": "A short sword with a narrow bright blade and an old worn gold coin set in the middle of its crossguard, a frayed black grip, shown diagonally",
  "first-impression": "An elegant slim silver dagger with a polished mirror blade, a black handle and a small violet gem, shown diagonally",
  "quiet-word": "A dark thief's dagger with a blackened steel blade and a strip of soft gray cloth tied around its handle, shown diagonally",
- "two-birds": "A tall wooden longbow with two small carved birds, one at each tip, a taut string and dark green leather in the middle, shown diagonally",
- "third-time": "A tall dark longbow with three red feathers hanging from its middle and three rings of brass on the wood, a taut string, shown diagonally",
+ "two-birds": "A tall strung longbow of brown yew, its two tips carved as small bird heads, a grip of dark green leather, no arrows, shown diagonally",
+ "third-time": "A tall strung longbow of dark wood, thick limbs with three wide brass rings on them, three red feathers tied under the grip, no arrows, shown diagonally",
  "long-goodbye": "A very long pale white ash longbow with curved bone tips, a taut string and a faded blue ribbon tied to it, shown diagonally",
  "spent-candle": "A wizard's wooden staff with a thick half melted white candle on its top, one small flame, wax running down the wood, shown diagonally",
  "cinderwick": "A wizard's staff of black charred wood whose top splits in two: one half glowing with embers, the other half covered in blue ice, shown diagonally",
- "crowd-pleaser": "A wizard's staff whose top opens like a fork with five short prongs, a small orange spark on the point of each prong, shown diagonally",
+ "crowd-pleaser": "A wizard's gnarled wooden staff that ends in a wide fan of five short branches, a small orange flame burning on the tip of every branch, shown diagonally",
  "loud-knuckles": "A pair of fighter's hand wraps of dirty white cloth with small bronze studs over the knuckles, rolled as if around fists, lying side by side",
  "open-door": "A pair of hand wraps of dark green cloth with a round bronze plate on the back of each, lying side by side, one cloth end loose",
  "borrowed-breath": "A pair of hand wraps of orange and black striped cloth, faintly steaming, lying side by side",
@@ -31,7 +31,7 @@ THINGS = {
  "crows-foot": "A dried black crow's foot with sharp claws hanging from a loop of red string, a charm",
  "hollow-quiver": "A long cylindrical leather quiver full of arrows with gray feathers, its front worn through with round holes, a strap, shown diagonally",
  "small-bell": "A small old bronze hand bell with a dark wooden handle and a crack on its side",
- "ember-jar": "A round glass jar with an iron lid full of glowing red embers and ash",
+ "ember-jar": "A round potbellied medieval clay jar with holes cut in its sides, full of glowing red embers, a wooden stopper and a loop of rope",
  "index-of-small-mistakes": "A thick old closed book with a worn brown leather cover, a brass clasp and dozens of small paper bookmarks sticking out of its pages, seen from the front and slightly above",
  # Head
  "the-tally": "A butcher's iron skullcap helmet with rows of scratched tally marks on its brow and a leather chin strap",
@@ -39,7 +39,7 @@ THINGS = {
  "blindfold": "A long strip of black silk cloth tied in a knot, folded as a blindfold, with one embroidered closed eye in gold thread",
  "plague-mask": "A plague doctor's mask of dark leather with a long beak, round glass eyes and brass rivets",
  "jacks-cap": "A jester's cap of patched red and black cloth with three drooping points and a little brass bell on each",
- "duelists-mask": "A fencer's half mask of polished steel that covers the eyes, with fine engraving and a black ribbon to tie it",
+ "duelists-mask": "A half mask that only covers the eyes and the nose, like at a masked ball, made of thin polished steel with fine engraved swirls, two almond eye holes and a long black ribbon on each side",
  "drunkards-hat": "A battered brown felt hat with a wide brim, a cork and a small glass flask tucked in its band, wine stains",
  # Body
  "briar-coat": f"A long dark leather coat covered with real thorny bramble branches sewn all over its shoulders and arms, {SUIT}",

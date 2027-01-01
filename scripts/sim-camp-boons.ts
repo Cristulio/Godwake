@@ -15,7 +15,7 @@ import {
   defaultCamp,
   installSoul,
   liveLife,
-  relicsForSlots,
+  relicsOfEachKind,
   table,
   type CampPick,
   type SoulSpec,
@@ -37,7 +37,7 @@ for (const classId of classes) {
   for (let i = 0; i < LIVES; i++) {
     const subclassId = subs[i % subs.length].id;
     const upgrades = buyCheapestFirst({ classId, subclassId }, RENOWN);
-    const spec: SoulSpec = { classId, subclassId, upgrades, relics: relicsForSlots(classId, RELICS, i), chaptersCleared: 11 };
+    const spec: SoulSpec = { classId, subclassId, upgrades, relics: relicsOfEachKind(RELICS, i), chaptersCleared: 11 };
     for (const option of OPTIONS) {
       let reached = false;
       installSoul(spec);

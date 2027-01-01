@@ -10,7 +10,6 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "sim:viability": "SOULS_PER_CLASS=120 MAX_LIVES=120 node --max-old-space-size=10240 --import tsx scripts/sim-class-viability.ts",
     "lite": "tsc -b && node tools/lite.mjs",
     "check": "node tools/checks/all.mjs",
     "check:flicker": "node tools/checks/flicker.mjs",

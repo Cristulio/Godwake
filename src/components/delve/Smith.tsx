@@ -9,7 +9,6 @@ import { Changes } from '../loot/ItemWords';
 import { changesBetween, factsOf } from '../loot/outlook';
 import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
-import { Icon } from '../ui/Icon';
 import { useT } from '../../i18n/useT';
 
 interface SmithProps {
@@ -49,13 +48,14 @@ export function Smith({ room, onOnly }: SmithProps) {
                   className="self-start"
                   variant={short > 0 ? 'secondary' : 'primary'}
                   disabled={short > 0}
+                  icon={free ? undefined : 'gold'}
                   onClick={() => {
                     playSfx('armor_clang');
                     if (onOnly) onOnly(slot);
                     else raiseItem(slot);
                   }}
                 >
-                  {free ? t('gear.improveFree') : <><Icon name="gold" />{t(short > 0 ? 'gear.short' : 'gear.improveFor', { n: cost, short })}</>}
+                  {free ? t('gear.improveFree') : t(short > 0 ? 'gear.short' : 'gear.improveFor', { n: cost, short })}
                 </Button>
               )}
             </div>

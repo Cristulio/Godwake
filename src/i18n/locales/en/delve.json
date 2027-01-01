@@ -40,23 +40,21 @@
         "textUnhurt": "You have all your HP. You only get your powers and spell slots back."
       },
       "hone": {
-        "title": "Hone your gear",
-        "text": "+1 to one weapon, shield or armor you have on. It lasts the whole run."
+        "title": "Work on your gear",
+        "text": "One piece you wear becomes as good as what you'd find in this chapter. You don't rest."
       }
     },
     "rested": "Rested.",
-    "honeUpgrade": "+{from} → +{to}",
-    "honeAtCap": "Can't go higher",
-    "honeNone": "You aren't wearing anything you can hone.",
-    "honeAllCapped": "Everything you wear is honed as far as it goes.",
-    "honeTaken": "+1, and it stays for the whole run."
+    "honeAllCapped": "Everything you wear is already as good as it gets here.",
+    "honeTaken": "Your gear is better now."
   },
   "shrine": {
     "chooseBlessing": "Take one blessing",
     "leave": "Leave without one",
     "accepts": "It's yours until you die",
     "empty": "You already have every blessing this altar can give you",
-    "tithe": "Shrine Tithe: +{n} gold."
+    "tithe": "Shrine Tithe: +{n} gold.",
+    "chooseAgain": "Take one more"
   },
   "elite": {
     "title": "It's in your way",
@@ -126,7 +124,10 @@
     "tempHpKept": "You keep the {n} temporary HP you had",
     "gold": "{n} gold",
     "goldCharisma": "+{n} gold for your Charisma",
-    "item": "{name}, in your pack",
+    "item": {
+      "one": "1 item for you",
+      "other": "1 item, you choose from {count}"
+    },
     "blessing": "Blessing: {name}",
     "noBlessing": "You already have every blessing you can use",
     "quirk": "Quirk traded: {old} for {new}",
@@ -144,29 +145,19 @@
     "needHp": "Costs {cost} HP. You only have {have}.",
     "friend": "{name} owes you a favour",
     "foe": "{name} won't forget this",
-    "shopPrices": "{n}% on the prices of the next two merchants"
+    "shopPrices": "{n}% on the prices of the next two merchants",
+    "weapon": {
+      "one": "1 weapon for you",
+      "other": "1 weapon, you choose from {count}"
+    }
   },
   "promise": {
-    "item": "1 random item. Rarity: {rarity}",
-    "weapon": "1 random weapon. Rarity: {rarity}",
-    "armor": "1 random armor or shield. Rarity: {rarity}",
-    "accessory": "1 random accessory. Rarity: {rarity}",
     "blessing": "1 random blessing for this run",
     "quirk": "You lose your bane {old} and get a random quirk",
     "ambush": "A fight: {foes}",
     "friend": "1 favour, for a later fight. {does}",
     "foe": "1 grudge: one more enemy in a later fight",
     "mystery": "There's no way to know what it does"
-  },
-  "wares": {
-    "restores": "Heals {dice} HP.",
-    "buy": "Buy",
-    "sold": "Sold",
-    "needMore": "{n} short",
-    "sell": "Sell",
-    "legendaryBanks": "Legendary relic. You keep it forever.",
-    "bound": "Yours",
-    "currentlyEquipped": "You have this on"
   },
   "screen": {
     "noDelve": "You aren't on the road right now.",

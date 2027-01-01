@@ -28,16 +28,9 @@
   "relicsScreen": {
     "title": "The Reliquary",
     "intro": "Relics stay with you when you die. You can wear one of each kind.",
-    "wakesWhen": "Opens after spending {n} renown at the Grove",
-    "noGift": "None found yet. Elites drop them.",
-    "unbind": "Take off",
     "found": "{n} of {total} relics found",
-    "empty": "Empty. {n} to choose from.",
-    "bind": "Wear",
-    "onlyFor": "Only for a {name}"
-  },
-  "setGear": {
-    "equippedCount": "{n} of {total} worn"
+    "unknown": "Not found yet",
+    "wearing": "Wearing it"
   },
   "ascensionDown": "Lower the ascension",
   "ascensionUp": "Raise the ascension",

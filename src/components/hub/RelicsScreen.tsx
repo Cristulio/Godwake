@@ -9,7 +9,6 @@ import { OpenStage } from '../ui/OpenStage';
 import { SceneActor } from '../ui/Scene';
 import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
-import '../loot/loot.css';
 
 /** The Reliquary: the 18 relics in their three kinds. One of each kind is worn. */
 export function RelicsScreen({ onBack }: { onBack: () => void }) {

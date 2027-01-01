@@ -200,15 +200,8 @@ export const DRAGON_CLAWS: Weapon = WeaponSchema.parse({
   properties: [],
 });
 
-// Avatar of the Wilds bear claws — the druid counterpart to the dragon claws,
-// never sold or rolled (absent from the loot/shop pools, which draw from explicit
-// id lists). Resolved only when the engine swaps the druid's attack to its Great
-// Bear profile. `casterWeapon` makes the claw attack AND damage off the druid's
-// WISDOM (spellcasting mod, read in playerAttack) — the bear strikes with the
-// wild that shaped it, not the druid's dumped STR. The +3/+3 form edge is applied
-// in playerAttack (gated on isBearForm), NOT baked here. The 2d12 rend is a
-// PROVISIONAL number (the heaviest single claw in the game, two swings per Attack,
-// the apex of the druid's beast ladder) — the end-of-campaign sim batch calibrates it.
+// Avatar of the Wilds bear claws: only the engine puts them on, when the druid turns into the Great
+// Bear. `casterWeapon` makes them hit and hurt off WISDOM, and playerAttack adds the +3/+3 of the form.
 export const WORLDBEAR_CLAWS: Weapon = WeaponSchema.parse({
   id: 'worldbear-claws',
   kind: 'weapon',
@@ -221,13 +214,8 @@ export const WORLDBEAR_CLAWS: Weapon = WeaponSchema.parse({
   properties: [],
 });
 
-// Monk Martial Arts fists — VIRTUAL attack profiles, never owned, sold, rolled,
-// or equipped (a monk's unarmed state is an EMPTY main-hand; these ids exist only
-// inside the attack dispatch, which swaps the swing to the level-appropriate die
-// via martialArtsWeaponId). Finesse so the strike rides the monk's DEX; affinity
-// grants the matched edge. The die grows with the school: d6 → d8 (L5) →
-// d10 (L11) → d12 (L17). Not flagged monkWeapon — they ARE the unarmed strike,
-// not an arm that keeps the kit.
+// A monk's bare hands, which is an EMPTY main hand: these ids only exist while a blow is worked out
+// (martialArtsWeaponId). The die grows with the school: d6, d8 (L5), d10 (L11), d12 (L17).
 export const MONK_FISTS: Weapon = WeaponSchema.parse({
   id: 'monk-fists',
   kind: 'weapon',

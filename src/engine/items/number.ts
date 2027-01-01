@@ -1,6 +1,7 @@
 import { getItem } from '../../content/items';
 import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
+import { characterHasMechanic } from '../character/derived';
 import type { EquipSlot } from '../character/equip';
 
 /**
@@ -36,11 +37,14 @@ function given({ equipped }: Readonly<Character>, slot: EquipSlot, stat: Stat): 
 /** Armor from the suit and the shield, for their chapter. */
 export const armorBonus = (c: Readonly<Character>): number => given(c, 'armor', 'armor') + given(c, 'offHand', 'armor');
 
-/** Damage that the gear adds to a swing of the weapon in this hand. An orb, a book or a charm helps the other hand. */
+/**
+ * Damage that the gear adds to a swing of the weapon in this hand. What the off hand holds helps
+ * the main hand, unless it is a second weapon that strikes on its own.
+ */
 export function swingBonus(c: Readonly<Character>, hand: 'mainHand' | 'offHand' = 'mainHand'): number {
   const offHand = c.equipped.offHand;
-  const helps = hand === 'mainHand' && offHand && getItem(offHand.itemId).kind !== 'weapon';
-  return given(c, hand, 'damage') + (helps ? given(c, 'offHand', 'damage') : 0);
+  const strikes = offHand && getItem(offHand.itemId).kind === 'weapon' && characterHasMechanic(c, 'dual-wielder');
+  return given(c, hand, 'damage') + (hand === 'mainHand' && !strikes ? given(c, 'offHand', 'damage') : 0);
 }
 
 /** Damage that the gear adds to a spell: the staff in one hand and the orb in the other. */

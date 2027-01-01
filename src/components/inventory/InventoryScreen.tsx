@@ -20,8 +20,9 @@ import { SceneActor } from '../ui/Scene';
 import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
 import { ItemIcon } from './ItemIcon';
-import '../loot/loot.css';
 
+/** In scene pixels: to the right of everything there is to read. */
+const HERO_X = 306;
 const EMPTY: Record<EquipSlot, string> = { mainHand: 'fists', offHand: 'charm', helm: 'helm', armor: 'medium', boots: 'boots' };
 const FACT_ICON: Record<Fact, string> = { damage: 'attack', spells: 'spells', armor: 'ac', hp: 'hp' };
 
@@ -38,7 +39,6 @@ export function InventoryScreen() {
   if (!character) return null;
 
   const scene = delve ? chapterScene(currentRoom(delve)?.chapter ?? 1, 'vista') : 'souls';
-  const spot = delve ? sceneSpot(scene) : { x: 182, y: 196 };
   const facts = factsOf(character), crit = critRange(character)[0] ?? 20;
   const potions = [...new Set(character.inventory.map((r) => r.itemId))];
   const relics = character.powerRelics ?? [];
@@ -47,8 +47,8 @@ export function InventoryScreen() {
     <OpenStage
       className="open-level"
       scene={scene}
-      look={spot.x}
-      cast={<SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={spot.x} y={spot.y} />}
+      look={HERO_X}
+      cast={<SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={HERO_X} y={delve ? sceneSpot(scene).y : 196} flip />}
       title={t('gear.title')}
       kicker={character.name}
       bar={delve ? <RunBar /> : undefined}

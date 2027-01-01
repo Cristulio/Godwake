@@ -46,13 +46,8 @@ import { withResetActionEconomy } from '../src/engine/character/actions';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
 import { pickBlessingAtShrine } from '../src/test/sim/encounterStress';
 import { clampAscension } from '../src/engine/delve/ascension';
-import { rollItem } from '../src/engine/items/rollItem';
-import { equipItem } from '../src/engine/character/equip';
-import {
-  legendaryDropPool,
-  aggregateLegendaryEffects,
-  canEquipLegendary,
-} from '../src/content/legendaries';
+import { offerItems } from '../src/engine/items';
+import { wear } from '../src/engine/character/equip';
 import { spellcastingMod } from '../src/engine/character/derived';
 import {
   scaleSpellDamage,
@@ -67,7 +62,6 @@ import type { CombatState, MonsterCombatant } from '../src/types/combat';
 import type { Monster, MonsterAction } from '../src/schemas/monster';
 import type { RoomSpec } from '../src/types/delve';
 import type { ClassId } from '../src/schemas/ids';
-import type { GearRarity, BaseKind } from '../src/schemas/item';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
@@ -77,12 +71,7 @@ const ASCENSION = clampAscension(Number(process.env.ASCENSION ?? 0));
 const ARCHETYPE: Archetype = (ARCHETYPES as readonly string[]).includes(process.env.ARCHETYPE ?? '')
   ? (process.env.ARCHETYPE as Archetype)
   : 'balanced';
-// GEAR=1 brackets the bare-soul floor: the hero also carries a representative
-// rolled loadout (one high-rarity item per slot at the chapter's depth + two
-// attuned class legendaries), mirroring sim-ngplus-tob's gearUpArriving but at
-// THIS gauntlet's correct per-chapter level. The gear-sensitive boss fixes
-// (Ch7 sustain/adds, Ch9 gate) target the geared hero, so this is the lens that
-// shows their payoff; the bare default stays the apples-to-apples floor read.
+// GEAR=1: the hero also wears an item of the chapter in each of the five places and two relics.
 const GEAR = process.env.GEAR === '1';
 // MODE=elite re-points the gauntlet at the ONE elite node per chapter (the
 // #423/#425 wave) instead of the boss, and emits an "encounter ladder" — the
@@ -126,27 +115,10 @@ const hashStr = (s: string): number => {
   return h >>> 0;
 };
 
-// Representative loadout slots (matches sim-ngplus-tob.gearUpArriving). Rarity is
-// the slot QUALITY; the per-slot affix magnitudes auto-scale with `depth`, so the
-// same slot set rolled at depth=chapter yields a chapter-appropriate kit — strong
-// for the ToB arc, modest for the lower delve. Brackets the bare floor from above.
-const GEAR_SLOTS: { kind: BaseKind; rarity: GearRarity }[] = [
-  { kind: 'weapon', rarity: 'legendary' },
-  { kind: 'armor', rarity: 'legendary' },
-  { kind: 'accessory', rarity: 'purple' },
-  { kind: 'accessory', rarity: 'purple' },
-];
-function gearUpForChapter(roller: DiceRoller, base: Character, chapter: number): Character {
-  let c = base;
-  for (const { kind, rarity } of GEAR_SLOTS) {
-    const ref = rollItem(roller, { rarity, classId: c.classId, kind, depth: chapter });
-    const idx = c.inventory.length;
-    c = equipItem({ ...c, inventory: [...c.inventory, ref] }, idx);
-  }
-  const relics = legendaryDropPool(c.classId)
-    .filter((id) => canEquipLegendary(id, c.classId))
-    .slice(0, 2);
-  if (relics.length) c = { ...c, legendaryEffects: aggregateLegendaryEffects(relics) };
+function gearUpForChapter(base: Character, chapter: number): Character {
+  let c: Character = { ...base, powerRelics: ['heartwood-talisman', 'gauntlets-of-the-titan'] };
+  // Each pick goes to the weakest place, so ten of them fill all five.
+  for (let k = 0; k < 10; k++) for (const ref of offerItems(c, { seed: `gauntlet-${k}`, chapter, count: 1 })) c = wear(c, ref);
   return { ...c, hp: { ...c.hp, current: c.hp.max, temp: 0 } };
 }
 
@@ -165,7 +137,7 @@ function heroForChapter(classId: ClassId, chapter: number): Character {
   if (nBless > 0 || GEAR) {
     const setup = createDiceRoller((SEED_BASE ^ hashStr(classId) ^ (chapter * 2654435761)) >>> 0);
     for (let i = 0; i < nBless; i++) c = pickBlessingAtShrine(setup, c);
-    if (GEAR) c = gearUpForChapter(setup, c, chapter);
+    if (GEAR) c = gearUpForChapter(c, chapter);
   }
   heroCache.set(key, c);
   return c;
@@ -776,11 +748,9 @@ function main(): void {
   const L: string[] = [];
   L.push('# Boss gauntlet — per-chapter boss difficulty + mechanic-firing audit\n');
   const gearClause = GEAR
-    ? `PLUS a representative depth-scaled loadout (GEAR=1: a high-rarity item per slot ` +
-      `rolled at the chapter's depth + two attuned class legendaries) — this BRACKETS the bare ` +
-      `floor from above, so win-rates here are an UPPER read for a realistically-geared hero.`
-    : `BUT preset gear (no shop/legendary/meta power) — so MARTIAL win-rates on the deep bosses ` +
-      `are a LOWER bound (a real L18 hero swings a +N legendary, not a starting weapon).`;
+    ? `PLUS an item of the chapter in each of the five places and two relics (GEAR=1).`
+    : `BUT preset gear (nothing from chests or merchants) — so MARTIAL win-rates on the deep bosses ` +
+      `are a LOWER bound (a real L18 hero wears items of its chapter).`;
   L.push(
     `Ascension **${ASCENSION}**, archetype **${ARCHETYPE}**, gear **${GEAR ? 'representative (depth-scaled)' : 'bare floor'}**, ` +
       `**${SEEDS}** seeds × ${CLASSES.length} classes per boss ` +

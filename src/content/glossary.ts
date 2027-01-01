@@ -184,12 +184,6 @@ export const GLOSSARY: GlossarySection[] = [
           'Points that some heroes spend on special moves, like Power Attack. They come back at the start of every fight.',
       },
       {
-        id: 'affinity',
-        term: 'Affinity',
-        desc:
-          'Some weapons suit your hero, like a rapier for a rogue. Every hit with one does 1 more damage, and the log calls it affinity.',
-      },
-      {
         id: 'damage-types',
         term: 'Damage Types',
         desc:
@@ -304,7 +298,7 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'relic',
         term: 'Relics',
         desc:
-          'Rare gear that elites drop. You keep it when you die, and choose what to wear at the Reliquary in Wakeford.',
+          'Rare things that elites drop and some merchants sell. You keep them when you die, and wear one of each kind.',
       },
     ],
   },

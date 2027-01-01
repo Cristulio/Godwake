@@ -12,7 +12,6 @@
 .figure-view { overflow: hidden; line-height: 0; border-bottom: 3px solid #000; }
 .take-words { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 16px 20px 18px; font-size: 18px; line-height: 1.35; }
 .take-words > b { font-family: var(--font-display); font-weight: 700; font-size: 31px; line-height: 1; color: #ffd890; }
-.take-worse { color: #ff8a74 !important; }
 
 /* The chest: it waits, it opens, and what was inside comes out dark and then shows itself. */
 .loot { align-content: start; justify-items: center; gap: 14px; padding-top: clamp(24px, calc(5 * var(--vh)), 70px); overflow: hidden; }
@@ -102,3 +101,12 @@
 .item-asleep { color: #b8a58a; }
 .item-gone { font-size: 17px; line-height: 1.25; color: #c9a06c; }
 .loot-words .item-changes { justify-content: center; }
+.item-flavor { font-family: var(--font-narrative); color: #b8a58a; }
+.item-number { font-size: 17px; color: #9ee070; }
+.gear-facts { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0; padding: 0; list-style: none; font-size: 19px; color: #cdb48c; }
+.gear-facts li { display: inline-flex; align-items: center; gap: 7px; }
+.gear-facts b { font-family: var(--font-display); font-size: 24px; line-height: 1; color: #fff1d6; }
+.relic-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.relic-kinds section { display: flex; flex-direction: column; gap: 7px; }
+.relic-on { color: var(--color-accent-gold); }
+@media (max-width: 1023px) { .relic-kinds { grid-template-columns: 1fr; } }

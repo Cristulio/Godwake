@@ -21,7 +21,7 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
   return (
     <OpenRoom
       room={room}
-      className="open-level"
+      className="open-level open-shop"
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
       actions={

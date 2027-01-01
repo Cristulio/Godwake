@@ -12,7 +12,6 @@ import { ItemIcon } from '../inventory/ItemIcon';
 import { ItemWords, Rules } from '../loot/ItemWords';
 import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
-import { Icon } from '../ui/Icon';
 import { useT } from '../../i18n/useT';
 
 function Shelf({ title, note, children, className = 'shelf' }: { title: string; note?: string; children: ReactNode; className?: string }) {
@@ -30,8 +29,8 @@ function BuyButton({ cost, gold, sold, onBuy, className }: { cost: number; gold:
   const { t } = useT();
   const short = cost - gold;
   return (
-    <Button size="sm" className={className} variant={sold || short > 0 ? 'secondary' : 'primary'} disabled={sold || short > 0} onClick={onBuy}>
-      {sold ? t('gear.sold') : <><Icon name="gold" />{t(short > 0 ? 'gear.short' : 'gear.buyFor', { n: cost, short })}</>}
+    <Button size="sm" className={className} variant={sold || short > 0 ? 'secondary' : 'primary'} disabled={sold || short > 0} icon={sold ? undefined : 'gold'} onClick={onBuy}>
+      {sold ? t('gear.sold') : t(short > 0 ? 'gear.short' : 'gear.buyFor', { n: cost, short })}
     </Button>
   );
 }

@@ -53,7 +53,6 @@
     "renownReward": "{pct}% más de renombre",
     "chooseSoul": "Elegir héroe",
     "grovePrices": "Las mejoras de la Arboleda cuestan {pct}% más de renombre",
-    "loot": "Hay conjuntos y legendarios nuevos por encontrar",
     "elites": "Élites que todavía no conoces",
     "twists": "Algunas salas cambian las reglas de la pelea"
   },
@@ -69,109 +68,6 @@
     "s7": "Vas a morir ahí abajo. Por la mañana estarás de vuelta.",
     "skip": "Saltar la intro",
     "next": "Seguir"
-  },
-  "inventory": {
-    "backToDelve": "Volver al camino",
-    "equipped": "Llevas puesto",
-    "empty": "No hay nada más.",
-    "slot": {
-      "mainHand": "Mano principal",
-      "offHand": "Mano secundaria",
-      "offHandDual": "Mano secundaria",
-      "armor": "Cuerpo",
-      "helm": "Yelmo",
-      "amulet": "Amuleto",
-      "belt": "Cinturón",
-      "ring1": "Anillo",
-      "ring2": "Anillo",
-      "boots": "Botas"
-    },
-    "unarmedName": "Manos vacías",
-    "unarmedLine": "{die} +{edge} contundente",
-    "group": {
-      "weapons": "Armas",
-      "armor": "Armaduras y escudos",
-      "accessories": "Accesorios",
-      "consumables": "Consumibles"
-    },
-    "slotEmpty": "Vacío",
-    "takeOff": "Quitar",
-    "wear": "Equipar",
-    "worn": "Equipado",
-    "acTitle": "Clase de armadura: lo que un enemigo tiene que sacar para darte",
-    "critTitle": "Las tiradas que dan un golpe crítico"
-  },
-  "itemTooltip": {
-    "stat": {
-      "damage": "Daño",
-      "versatile": "A dos manos",
-      "range": "Alcance",
-      "properties": "Propiedades",
-      "req": "Requiere",
-      "acBonus": "Bonif. CA",
-      "armour": "Armadura",
-      "baseAc": "CA base",
-      "strReq": "Requiere Fuerza",
-      "action": "Acción",
-      "heal": "Cura",
-      "value": "Valor"
-    },
-    "noneCaster": "ninguna",
-    "actionBonus": "adicional",
-    "actionAction": "acción",
-    "ft": "{a}/{b} pies",
-    "gp": "{n} po",
-    "property": {
-      "light": "ligera",
-      "heavy": "pesada",
-      "finesse": "sutileza",
-      "two-handed": "a dos manos",
-      "versatile": "versátil",
-      "reach": "alcance",
-      "ammunition": "munición",
-      "loading": "recarga"
-    },
-    "orbNoAc": "ninguna"
-  },
-  "itemDisplay": {
-    "twoH": "2m",
-    "oneHanded": "A una mano",
-    "twoHanded": "A dos manos",
-    "versatileHands": "Versátil ({dice} a dos manos)",
-    "acShield": "escudo +{n} CA",
-    "robeNoAc": "túnica · sin CA",
-    "orbNoAc": "orbe · foco de conjuros",
-    "armorAc": "{cat} · CA {n}",
-    "heal": "cura {dice}",
-    "weaponLabel": "Arma",
-    "shieldLabel": "Escudo",
-    "robeLabel": "Túnica",
-    "orbLabel": "Orbe · Mano secundaria",
-    "consumableLabel": "Consumible",
-    "armorLabel": "Armadura {cat}",
-    "weaponKind": "arma {cat}",
-    "armorKind": "armadura {cat}",
-    "consumableKind": "consumible de {effect}",
-    "accessoryKind": "{slot} · accesorio",
-    "category": {
-      "light": "ligera",
-      "medium": "media",
-      "heavy": "pesada",
-      "simple": "simple",
-      "martial": "marcial"
-    },
-    "slot": {
-      "helm": "Casco",
-      "amulet": "Amuleto",
-      "ring": "Anillo",
-      "belt": "Cinturón",
-      "boots": "Botas"
-    },
-    "consumable": {
-      "heal": "curación",
-      "buff": "mejora",
-      "utility": "utilidad"
-    }
   },
   "codex": {
     "heading": "Bestiario",
@@ -210,12 +106,8 @@
     "renown": "de renombre",
     "noReward": "Nada que valga la pena.",
     "levelUp": "Llegaste al nivel {n}",
-    "legendaryBanked": "Una reliquia. Es tuya para siempre. Póntela en el Relicario de Wakeford.",
     "acceptLevelUp": "Subir de nivel",
-    "openPack": "Abrir mochila",
-    "setUnlocked": "El resto de {set} ya puede aparecer en los mercaderes.",
     "gold": "de oro",
-    "wearing": "Llevas {name}:",
     "found": "Encontraste",
     "toMap": "Abrir el mapa",
     "survivor": {
@@ -245,24 +137,6 @@
     "odd": "rara",
     "noQuirks": "Sin rarezas todavía",
     "soulMarkRate": "Da un {pct}% más de oro, XP y renombre."
-  },
-  "rarity": {
-    "gear": {
-      "white": "Común",
-      "green": "Infrecuente",
-      "blue": "Raro",
-      "purple": "Épico",
-      "legendary": "Legendario",
-      "set": "Conjunto"
-    },
-    "dnd": {
-      "common": "Común",
-      "uncommon": "Infrecuente",
-      "rare": "Raro",
-      "very-rare": "Muy raro",
-      "legendary": "Legendario",
-      "artifact": "Artefacto"
-    }
   },
   "achievements": {
     "title": "Hazañas",

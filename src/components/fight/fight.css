@@ -123,7 +123,10 @@
 .fight-use-on.fight-use-quick i, .fight-dot-bonus { background: #6fc4e8; border-color: #d0f0ff; }
 .fight-pool { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 0; }
 .fight-pool b { font-family: var(--font-display); font-size: 20px; line-height: 1; color: #fff1d6; }
-.fight-power { display: flex; align-items: center; gap: 7px; color: #ffd890; }
+.fight-powers { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.fight-powers .tip-wrap { display: block; }
+.fight-power-on .item-icon { animation: fight-power-on 1.4s ease-out; }
+@keyframes fight-power-on { 0%, 40% { border-color: #ffe2a8; box-shadow: 0 0 0 2px #ffe2a8, 0 0 22px 6px rgba(255, 190, 80, 0.85); } }
 .fight-slot { display: inline-flex; align-items: center; gap: 5px; }
 .fight-slot > i { font-family: var(--font-display); font-style: normal; font-weight: 700; font-size: 17px; line-height: 1; color: #ffd890; }
 .fight kbd { display: grid; place-items: center; flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 3px; font-family: var(--font-body); font-size: 15px; font-weight: 700; line-height: 1; color: #ffd890; background: #1a100b; border: 1px solid #6b533a; }

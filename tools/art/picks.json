@@ -8,6 +8,9 @@
   "tollgate": 5,
   "widows-plate": 2, "opener-sword": 1, "opener-arrow": 2, "opener-pick": 2, "gold": 2
  },
+ "items": {
+  "two-birds": 2, "third-time": 2, "crowd-pleaser": 2, "ember-jar": 2, "duelists-mask": 2
+ },
  "icons": {
   "medium": 2,
   "magic-missile": 2,

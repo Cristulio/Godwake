@@ -1,4 +1,4 @@
-"""python tools/art/cut.py [big] [icons]: takes the paintings out of their backgrounds and puts them in the game. Runs with styles/.cut (rembg, MIT; IS-Net, Apache 2.0).
+"""python tools/art/cut.py [big] [items] [icons]: takes the paintings out of their backgrounds and puts them in the game. Runs with styles/.cut (rembg, MIT; IS-Net, Apache 2.0).
 
 `picks.json` next to this file says which drawing of each thing goes in."""
 import json, os, pathlib, sys
@@ -88,6 +88,12 @@ if 'big' in sys.argv:
     im.convert('RGBa').resize((w, round(im.height * w / im.width)), Image.LANCZOS).convert('RGBA').save(ASSETS / 'ui/logo.webp', quality=92, method=6)
     im = Image.open(big / f'title-{PICKS["big"]["title"]}.png').convert('RGB'); im.resize((round(im.width * 540 / im.height), 540), Image.LANCZOS).save(ASSETS / 'ui/title.webp', quality=90, method=6)
     print({f.name: f.stat().st_size // 1024 for d in ('loot', 'ui') for f in (ASSETS / d).glob('*.webp')})
+if 'items' in sys.argv:
+    from paint_items import THINGS
+    for n in THINGS:
+        k = PICKS['items'].get(n, 1); f = STYLES / 'items' / f'{n}-{abs(k)}.png'; to = ASSETS / f'loot/{n}.webp'
+        if not f.exists(): print('not painted yet:', n)
+        elif not to.exists() or to.stat().st_mtime < f.stat().st_mtime: fit(alone(picked('items', n, k)), 384, .96).save(to, quality=86, method=6)
 if 'icons' in sys.argv:
     POINT_DOWN = {'dagger', 'shortsword', 'longsword', 'greatsword', 'rapier', 'combat', 'offense', 'power-attack', 'javelin'}  # Painted with the point down.
     FLAT = {'drain', 'gold', 'belt', 'blind', 'abandon', 'amulet', 'level', 'cloudstep', 'potion', 'quiver'}  # Long, but they stay as they are.

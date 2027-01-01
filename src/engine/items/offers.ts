@@ -3,7 +3,9 @@ import { POWER_GEAR, type Place, type PowerGear } from '../../content/items/powe
 import { RELICS, type RelicPower } from '../../content/relics';
 import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
-import { createDiceRoller, type DiceRoller } from '../dice';
+import type { DiceRoller } from '../dice';
+import { createRng, hashString, type SeededRng } from '../dice/rng';
+import { characterHasMechanic } from '../character/derived';
 import { canDualWield, EQUIP_SLOTS, placesItTakes, slotForItem, type EquipSlot } from '../character/equip';
 import { setPiecesWorn } from './worn';
 
@@ -15,10 +17,10 @@ import { setPiecesWorn } from './worn';
  * reloading changes nothing, and a change of gear only moves what it has to.
  */
 
-const shuffled = <T>(things: readonly T[], roller: DiceRoller): T[] => {
+const shuffled = <T>(things: readonly T[], rng: SeededRng): T[] => {
   const left = [...things];
   for (let i = left.length - 1; i > 0; i--) {
-    const k = roller.roll(`1d${i + 1}`).total - 1;
+    const k = Math.floor(rng.next() * (i + 1));
     [left[i], left[k]] = [left[k], left[i]];
   }
   return left;
@@ -29,14 +31,18 @@ const isWorn = (character: Character, itemId: string): boolean => EQUIP_SLOTS.so
 /** Whether this is worth offering today: it isn't on already, and it doesn't leave the hero without a weapon. */
 function makesSense(character: Character, { item, place }: PowerGear): boolean {
   if (isWorn(character, item.id)) return false;
-  if (place === 'off') return !placesItTakes(character, item.id).includes('mainHand');
+  if (place === 'off') {
+    // A second blade is for whoever attacks twice in a turn.
+    const idle = item.kind === 'weapon' && !canDualWield(character) && !characterHasMechanic(character, 'extra-attack');
+    return !idle && !placesItTakes(character, item.id).includes('mainHand');
+  }
   // A Blade Dancer has left the bow behind.
   return !(character.classId === 'ranger' && canDualWield(character) && item.kind === 'weapon' && item.properties.includes('ammunition'));
 }
 
 /** Everything the hero could find, in the order this room has it. */
 const lineUp = (character: Character, seed: string): PowerGear[] =>
-  shuffled([...POWER_GEAR.values()].filter((gear) => gear.heroes.includes(character.classId)), createDiceRoller(`${seed}:items`)).filter((gear) => makesSense(character, gear));
+  shuffled([...POWER_GEAR.values()].filter((gear) => gear.heroes.includes(character.classId)), createRng(hashString(`${seed}:items`))).filter((gear) => makesSense(character, gear));
 
 /** How good what a place holds is: nothing, then something plain, then by chapter. */
 function strength(character: Character, slot: EquipSlot): number {
@@ -90,15 +96,15 @@ const relicChance = (chapter: number): number => Math.min(45, 6 + chapter * 3);
 
 /** The relic a merchant has, if any: always one the hero doesn't own. */
 export function relicForSale(seed: string, chapter: number, owned: readonly string[]): RelicPower | null {
-  const roller = createDiceRoller(`${seed}:relic`);
-  if (roller.roll('1d100').total > relicChance(chapter)) return null;
-  return shuffled(RELICS, roller).find((id) => !owned.includes(id)) ?? null;
+  const rng = createRng(hashString(`${seed}:relic`));
+  if (rng.next() * 100 >= relicChance(chapter)) return null;
+  return shuffled(RELICS, rng).find((id) => !owned.includes(id)) ?? null;
 }
 
 /** A relic the hero doesn't own yet, or null when they own them all. */
 export function findRelic(roller: DiceRoller, owned: readonly string[]): RelicPower | null {
   const left = RELICS.filter((id) => !owned.includes(id));
-  return left.length > 0 ? left[roller.roll(`1d${left.length}`).total - 1] : null;
+  return left.length > 0 ? left[(roller.roll('1d100').total - 1) % left.length] : null;
 }
 
 /** Whether it takes both hands, for whoever has to say so. */
