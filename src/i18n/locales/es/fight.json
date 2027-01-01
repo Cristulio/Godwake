@@ -19,6 +19,8 @@
     "attack": "{dmg} de daño",
     "attackMany": "{n} golpes de {dmg}",
     "guard": "Los ataques enemigos hacen la mitad de daño hasta tu próximo turno",
+    "small-bell": "Anula todos los ataques cargados",
+    "hunters-eye": "Elige 1 enemigo y hazle un 33% más de daño",
     "secondWind": "Recuperas {a} a {b} PG",
     "surge": "1 Acción más en este turno",
     "offense": "+{dmg} de daño por golpe este turno",

@@ -19,6 +19,8 @@
     "attack": "{dmg} damage",
     "attackMany": "{n} hits of {dmg}",
     "guard": "Enemy attacks do half damage until your next turn",
+    "small-bell": "Cancels every charged attack",
+    "hunters-eye": "Pick 1 enemy: you do +33% damage to it",
     "secondWind": "Heal {a} to {b} HP",
     "surge": "1 more Action this turn",
     "offense": "+{dmg} damage on every hit this turn",

@@ -73,6 +73,8 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const says: Record<string, string> = {
     attack: blow ? t(swings > 1 ? 'fight.card.attackMany' : 'fight.card.attack', { dmg: range(blow), n: swings }) : '',
     guard: t('fight.card.guard'),
+    'small-bell': t('fight.card.small-bell'),
+    'hunters-eye': t('fight.card.hunters-eye'),
   };
   /** A spell in a few words: its damage as the rules work it out now, or what it is for. */
   const spellSays = (id: string, area: boolean, full: string) => {

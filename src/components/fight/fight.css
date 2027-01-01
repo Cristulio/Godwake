@@ -124,8 +124,9 @@
 .fight-use-on.fight-use-quick i, .fight-dot-bonus { background: #6fc4e8; border-color: #d0f0ff; }
 .fight-pool { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 0; }
 .fight-pool b { font-family: var(--font-display); font-size: 20px; line-height: 1; color: #fff1d6; }
-.fight-powers { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.fight-powers .tip-wrap { display: block; }
+.fight-powers { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.fight-powers li { flex: 0 1 44px; min-width: 0; }
+.fight-powers .tip-anchor { display: block; }
 .fight-power-on .item-icon { animation: fight-power-on 1.4s ease-out; }
 @keyframes fight-power-on { 0%, 40% { border-color: #ffe2a8; box-shadow: 0 0 0 2px #ffe2a8, 0 0 22px 6px rgba(255, 190, 80, 0.85); } }
 .fight-slot { display: inline-flex; align-items: center; gap: 5px; }
