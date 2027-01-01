@@ -25,6 +25,9 @@ const PLANS = Object.fromEntries(Object.entries(BOOK as unknown as Record<string
 
 export const roomPlan = (id: string): RoomPlan | null => PLANS[id] ?? null;
 
+/** Each chapter is a little further down, and a little darker. */
+export const lightAt = (chapter: number) => Math.max(0.6, 1 - 0.03 * (chapter - 1));
+
 const bitmap = async (url: string) => createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 
 export async function loadRoom(id: string): Promise<RoomArt> {

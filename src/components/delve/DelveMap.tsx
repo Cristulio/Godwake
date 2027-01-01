@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import { Dissolve } from '../ui/Dissolve';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
+import { pageBox, pageSize } from '../ui/pixels';
 import { Scene, SceneActor } from '../ui/Scene';
 import { useRest } from '../ui/useRest';
 import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
@@ -34,10 +35,13 @@ const NODE_ICON: Record<RoomKind, string> = {
 
 const ARROWS: Partial<Record<string, [number, number]>> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
 
+/** Of the window's height: where the room you're in rests when the map opens, so most of what is seen is still ahead. */
+const STAND = 0.72;
+
 /**
- * The chapter's roads across the whole window, from where you stand on the left to
- * the boss on the right. The strip at the foot says what the room you point at is,
- * and what can be won there.
+ * The chapter as a climb: you start at the foot of the map and the boss waits at the
+ * top. The panel on the left says what the room you point at is, and what can be won
+ * there. A route taller than the window scrolls with the wheel, or dragged by hand.
  */
 export function DelveMap({ delve, character }: { delve: DelveState; character: Character }) {
   const { t } = useT();
@@ -46,12 +50,14 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   const { settled, point, leave } = useRest<string>({ rest: 260, linger: 700 });
   const looking = settled ? (roomById(delve, settled) ?? null) : null;
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const view = useRef<HTMLDivElement>(null);
   const here = useRef<HTMLSpanElement>(null);
+  const grip = useRef<number | null>(null);
 
-  // The road is longer than a phone is wide: open it where you stand, not at the boss.
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
-    here.current?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+    const scroll = view.current!, box = pageBox(scroll), spot = here.current && pageBox(here.current);
+    scroll.scrollTop = spot ? scroll.scrollTop + spot.y + spot.height / 2 - box.y - box.height * STAND : scroll.scrollHeight;
   }, []);
 
   const current = delve.rooms[delve.currentRoomIdx];
@@ -60,7 +66,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   const reachable = useMemo(() => new Set(current?.next ?? []), [current]);
 
   /** Everything is placed in percent of the frame, so the whole road fits any window. */
-  const { placed, at } = useMemo(() => {
+  const { placed, at, layers } = useMemo(() => {
     const nodes = chapterMapNodes(delve, chapter);
     const layers = Math.max(0, ...nodes.map((n) => n.layer ?? 0));
     const rows = new Map<number, RoomSpec[]>();
@@ -69,15 +75,16 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       const layer = room.layer ?? 0;
       const row = rows.get(layer)!;
       const k = row.indexOf(room);
-      // A little sway, fixed per node, so it reads as paths and not a grid.
-      const sway = ((layer * 37 + k * 53) % 11) - 5;
+      // A little sway, fixed per node, so it reads as paths and not a grid. The first room and the boss stand in the middle.
+      const inside = layer > 0 && layer < layers;
+      const sway = (by: number) => (inside ? (((layer * 37 + k * 53 + by) % 11) - 5) / 5 : 0);
       return {
         room,
-        x: layers === 0 ? 50 : 5 + (layer / layers) * 90,
-        y: 50 + (k - (row.length - 1) / 2) * (row.length > 2 ? 36 : 44) + sway * (row.length > 2 ? 0.4 : 1.2),
+        x: 50 + (k - (row.length - 1) / 2) * (row.length > 2 ? 33 : 40) + sway(0) * (row.length > 2 ? 2.5 : 6),
+        y: layers === 0 ? 50 : 100 - (layer / layers) * 100 + sway(4) * 1.2,
       };
     });
-    return { placed: spots, at: new Map(spots.map((s) => [s.room.id, s])) };
+    return { placed: spots, at: new Map(spots.map((s) => [s.room.id, s])), layers };
   }, [delve, chapter]);
 
   const roads = useMemo(
@@ -111,7 +118,9 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
         .map((s) => ({ s, along: (s.x - from.x) * way[0] + (s.y - from.y) * way[1], aside: Math.abs((s.x - from.x) * way[1]) + Math.abs((s.y - from.y) * way[0]) }))
         .filter(({ along }) => along > 1)
         .sort((a, b) => a.along + a.aside * 0.5 - b.along - b.aside * 0.5);
-      nodes.find((n) => n.dataset.room === ahead[0]?.s.room.id)?.focus();
+      const next = nodes.find((n) => n.dataset.room === ahead[0]?.s.room.id);
+      next?.focus({ preventScroll: true });
+      next?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -135,8 +144,23 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
           </button>
         </RunBar>
       </div>
-      <div className="map-scroll">
-        <div className="map-frame">
+      <div
+        ref={view}
+        className="map-scroll"
+        onPointerDown={(e) => {
+          if (e.pointerType === 'touch' || e.button !== 0 || (e.target as Element).closest('button')) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          grip.current = e.clientY;
+        }}
+        onPointerMove={(e) => {
+          if (grip.current === null) return;
+          e.currentTarget.scrollTop += ((grip.current - e.clientY) * pageSize().height) / window.innerHeight;
+          grip.current = e.clientY;
+        }}
+        onPointerUp={() => (grip.current = null)}
+        onPointerCancel={() => (grip.current = null)}
+      >
+        <div className="map-frame" style={{ '--layers': layers } as CSSProperties}>
           <svg className="map-roads" aria-hidden="true">
             {roads.map((r) => (
               <line key={r.key} className={r.cls} x1={`${r.x}%`} y1={`${r.y}%`} x2={`${r.tx}%`} y2={`${r.ty}%`} />
@@ -183,10 +207,15 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
         {looking ? (
           <RoomNote delve={delve} character={character} room={looking} kind={kindOf(looking)} />
         ) : (
-          <div className="map-words">
-            <h2>{t('ui.map.chooseRoad')}</h2>
-            <p className="open-told">{t(`scenes.arrival.${chapter}`)}</p>
-          </div>
+          <>
+            <div className="map-place">
+              <Scene id={roomScene(current)} look={sceneSpot(roomScene(current)).x + 40} />
+            </div>
+            <div className="map-words">
+              <h2>{t('ui.map.chooseRoad')}</h2>
+              <p className="open-told">{t(`scenes.arrival.${chapter}`)}</p>
+            </div>
+          </>
         )}
       </Dissolve>
 

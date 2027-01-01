@@ -48,8 +48,8 @@ export interface ChapterRamp {
 }
 
 /**
- * A new hero used to get up twice at 1 HP. Without that, this keeps the first chapter as hard as it was:
- * Auto beats its boss with a hero of no upgrades in 58 runs of 100 (`sim-hero-difficulty.ts`).
+ * A new hero used to get up twice at 1 HP. Without that, this keeps the first chapter about as hard as it was:
+ * Auto beats its boss with a hero of no upgrades in 54 runs of 100, and it was 58 (`sim-hero-difficulty.ts`).
  */
 const FIRST_CHAPTER: ChapterRamp = { hpMult: 0.9, damageMult: 0.75 };
 /** Last chapter the ramp leaves untouched: Ch2-4 are exactly 1.0/1.0 (early-grind pillar). */

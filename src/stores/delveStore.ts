@@ -947,10 +947,9 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       return;
     }
     // Renown pays for PROGRESS — mobs felled + bosses broken + depth reached —
-    // on top of a tiny clear/fail floor, then scaled by soul-mark and ascension.
+    // on top of a tiny clear/fail floor, then scaled by ascension.
     // computeDelveRenown is the shared source of truth so DelveSummary's display
-    // and this banked amount can never drift apart. Settled BEFORE the wheel
-    // turns, since the soul-mark reads the quirks carried THIS run. A run that
+    // and this banked amount can never drift apart. A run that
     // already banked at its win moment (the ending re-entry, renownSettled) adds
     // nothing here so the soul is paid exactly once.
     const renownGain = s.delve.renownSettled

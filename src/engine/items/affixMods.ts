@@ -8,10 +8,9 @@ import { affixScaleForRef, scaleAffixMagnitude } from './twoHandedPremium';
 
 /**
  * Aggregated affix effect across a set of equipped items. Numeric channels sum
- * (gear is a deliberate, slot-limited choice — unlike blessings, which max-of
- * to avoid an "always pick this" stack); `resists` collects the damage types a
+ * (gear is a deliberate, slot-limited choice); `resists` collects the damage types a
  * worn affix halves. Read by the combat/derived pipeline exactly where the
- * matching blessing/quirk mods are read.
+ * matching blessing mods are read.
  */
 export interface AffixMods {
   acBonus: number;

@@ -19,5 +19,9 @@ export function clawsAfter({ character: caster, state: before, roller, spellId, 
   const target = livingFoes(state).find((foe) => foe.id === aimed) ?? attackTarget(state, character);
   if (!target) return spell;
   const told = tell(worked(state, 'greenmantle-vestments-3'), t('combat.log.clawsToo', { item: nameOf('greenmantle-vestments-3'), name: character.name }));
-  return { ...spell, ...strikeOnce({ roller, character, state: told }, target.id) };
+  const struck = strikeOnce({ roller, character, state: told }, target.id);
+  // The claws are shown as a blow of their own, so what the spell looked like has to go with them.
+  const own = state.spellEffectEvent, others = state.spellEffectEvents === before.spellEffectEvents ? [] : (state.spellEffectEvents ?? []);
+  if (!own || own.id === before.spellEffectEvent?.id || others.some((e) => e.id === own.id)) return { ...spell, ...struck };
+  return { ...spell, ...struck, state: { ...struck.state, spellEffectEvents: [own, ...others] } };
 }

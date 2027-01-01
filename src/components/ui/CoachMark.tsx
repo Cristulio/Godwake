@@ -81,6 +81,8 @@ interface CoachMarkProps {
   /** Darkened areas swallow taps, so only the lit control answers. */
   blocking?: boolean;
   tone?: 'amber' | 'blood';
+  /** What is below the lit control is also something to choose, so the words go over it. */
+  above?: boolean;
   /** Buttons under the text. */
   children?: ReactNode;
 }
@@ -90,7 +92,7 @@ interface CoachMarkProps {
  * It lives on <body>: the game screens carry transforms, and a transformed
  * ancestor would shift every fixed coordinate off the control.
  */
-export function CoachMark({ selector, text, label, blocking = false, tone = 'amber', children }: CoachMarkProps) {
+export function CoachMark({ selector, text, label, blocking = false, tone = 'amber', above = false, children }: CoachMarkProps) {
   const [box, setBox] = useState<Box | null>(null);
   const boxRef = useRef<Box | null>(null);
 
@@ -124,7 +126,7 @@ export function CoachMark({ selector, text, label, blocking = false, tone = 'amb
       <div className="coach-ring" style={{ top: y0, left: x0, width: w, height: h }} />
       <div
         className="coach-note animate-fade-in"
-        style={y0 > vh * 0.5 ? { bottom: Math.max(8, vh - y0 + 14) } : { top: y1 + 14 }}
+        style={above || y0 > vh * 0.5 ? { bottom: Math.max(8, vh - y0 + 14) } : { top: y1 + 14 }}
         aria-live="polite"
       >
         <p>{text}</p>

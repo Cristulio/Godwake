@@ -15,7 +15,7 @@ export function FightWindows({ fight, onAbandon, deckHasSpells }: { fight: Fight
   const {
     character, state, t, autoBattle, overlayActive, blockingModalOpen, confirmAbandon, setConfirmAbandon, pickingItem, setPickingItem, pickingFavour,
     setPickingFavour, pickingCunning, setPickingCunning, pickingSpell, setPickingSpell, coachActive, coachStep, castFirst, finishCoach, guardRound,
-    guardTold, setGuardTold, blowComing, handleSpellPicked, handleCunningAction, handleUseItem, handleFavour, isResolved,
+    guardTold, setGuardTold, blowComing, waiting, handleSpellPicked, handleCunningAction, handleUseItem, handleFavour, isResolved,
   } = fight;
   return (
     <>
@@ -81,6 +81,7 @@ export function FightWindows({ fight, onAbandon, deckHasSpells }: { fight: Fight
       {coachActive &&
         coachStep !== 'done' &&
         !isResolved &&
+        !waiting &&
         !blockingModalOpen &&
         !pickingSpell &&
         !autoBattle &&
@@ -94,7 +95,7 @@ export function FightWindows({ fight, onAbandon, deckHasSpells }: { fight: Fight
             onDismiss={finishCoach}
           />
         )}
-      {blowComing && guardRound === state.round && !guardTold && !blockingModalOpen && !pickingSpell && !overlayActive && (
+      {blowComing && guardRound === state.round && !guardTold && !waiting && !blockingModalOpen && !pickingSpell && !overlayActive && (
         <CoachMark selector='[data-tutorial="guard"]' text={t('combat.coach.guard')} label={t('combat.coach.tutorialLabel')}>
           <Button variant="primary" onClick={() => setGuardTold(true)}>
             {t('combat.coach.gotIt')}
