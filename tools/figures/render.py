@@ -297,6 +297,7 @@ beast = next((p for p in parts.values() if isinstance(p, Beast)), None)
 capes = [c for c in parts.values() if isinstance(c, Cape)]
 things = {p: v if isinstance(v, list) else v.objects for p, v in parts.items()}
 ONLY_MARKS = bool(os.environ.get('MARKS'))
+ONLY = {tuple(q.split(':')) for q in os.environ.get('FRAMES', '').split(',') if q}  # `idle:0,attack:9` draws just those, for a quick look.
 
 
 def blade(objs):
@@ -328,7 +329,7 @@ for move in MOVES:
                 for p, (o, co) in blades.items(): tip = o.matrix_world * co; path[p].append(seen(tip) + seen(tip.lerp(at('Hand.Right', True), .55)))
             info[move][-1]['blade'] = path
             if not ONLY_MARKS: pose(move, k)
-        if ONLY_MARKS: continue
+        if ONLY_MARKS or ONLY and (move, str(k)) not in ONLY: continue
         for p in PIECES:
             for q, objs in things.items():
                 for o in objs: o.hide_render = q != p

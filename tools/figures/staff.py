@@ -169,4 +169,13 @@ def scimitar(spec):
     return finish(pile, spec)
 
 
-GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw, 'crossbow': crossbow, 'flail': flail, 'crook': crook, 'scepter': scepter, 'scimitar': scimitar}
+def made(spec):
+    """A weapon or a shield from `bodies/arms.py`, with its color on its points. `of`: which one. `tint` colors it, `light` and `gamma` are as in a body."""
+    import numpy as np
+    d = np.load(ART + '/arms/' + spec['of'] + '.npz'); f = d['f']; me = bpy.data.meshes.new('staff'); me.from_pydata((d['v'] * spec.get('size', 1)).tolist(), [], f.tolist()); me.update()
+    for q in me.polygons: q.use_smooth = True
+    paint = tone(d['color'], dict({'gamma': .72, 'light': 1.05}, **spec)) * np.array(spec.get('tint', (1, 1, 1))); me.vertex_colors.new('paint').data.foreach_set('color', np.clip(paint, 0, 1)[f.ravel()].astype('float32').ravel())
+    m = bpy.data.materials.new('made'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .25); m.specular_hardness = 40; me.materials.append(m); return me
+
+
+GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw, 'crossbow': crossbow, 'flail': flail, 'crook': crook, 'scepter': scepter, 'scimitar': scimitar, 'made': made}
