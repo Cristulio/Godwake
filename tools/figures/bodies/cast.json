@@ -31,7 +31,8 @@
   "imp": "A small wretched devil: wrinkled leathery dark maroon skin like an old bat, thin hunched body with a hard round belly, small sharp black horns, big torn ears, sunken pale yellow eyes, snarling mouth with crooked teeth, long clawed hands, clawed feet, a ragged black hide wrapped around the hips down to the knees, no wings, no tail.",
   "imp-needler": "A cruel lean devil: leathery skin almost black with a dull violet sheen, rows of black needle spikes on shoulders and forearms, four short horns, narrow bony face, burning orange eyes, long needle claws, clawed feet, a dark leather apron with small glass vials strapped flat to the chest, a ragged dark hide wrapped around the hips down to the knees, no wings, no tail.",
   "dust-mephit": "A small elemental creature made of packed dust and dry cracked clay: gray tan crumbling skin with deep cracks, thin limbs, big head with two short stone horns, wide mouth, glowing pale yellow eyes, long pointed ears, clawed hands and feet, dust crumbling from the elbows, no wings, no tail.",
-  "dust-mephit-elder": "A larger old elemental creature made of packed dust and dry cracked clay: dark gray brown crumbling skin with deep cracks, thick belly, big head with two long stone horns and a small stolen golden crown between them, a beard of dry roots, glowing pale green eyes, long pointed ears, clawed hands and feet, no wings, no tail."
+  "dust-mephit-elder": "A larger old elemental creature made of packed dust and dry cracked clay: dark gray brown crumbling skin with deep cracks, thick belly, big head with two long stone horns and a small stolen golden crown between them, a beard of dry roots, glowing pale green eyes, long pointed ears, clawed hands and feet, no wings, no tail.",
+  "duergar-taskmaster": "A gray dwarf slave driver, short and very broad: ash gray skin, bald head, long braided white beard, milky eyes, dark iron shoulder plates over a thick black leather coat with rivets, a wide belt with a ring of iron keys, heavy iron boots."
  },
  "2": {
   "bandit-captain": "A roguish human bandit captain: weathered face with a short brown beard and a scar, brown leather tricorn hat, long dark red leather coat over a studded vest, wide belt, fingerless gloves, tall boots.",
@@ -169,7 +170,8 @@
   "nizidramaniiyt": "An ancient poison dragon seen without anything on its smooth back: long powerful lizard body with dark green and black scales, paler yellow green belly, long neck, narrow horned head with a frill and yellow eyes, thick legs with huge claws, long heavy tail, scars.",
   "abazigal": "A huge storm dragon seen with a bare smooth back: long powerful lizard body with deep blue scales and bronze edges, a glowing pale blue chest, long neck, broad head with one big nose horn and white eyes, thick legs with huge claws, long heavy tail.",
   "blue-wyrmling": "A young blue dragon the size of a calf with a bare smooth back: slim lizard body with bright blue scales, pale sand colored belly, short horn on the nose, big head and yellow eyes, sturdy legs with claws, long tail.",
-  "stormscale-drake": "A storm drake, a brutish dragon like guard beast with a bare smooth back: heavy muscular lizard body, slate blue gray scales with yellow lightning shaped stripes, wide jaws, spiky crest on the neck, thick legs with claws, thick tail."
+  "stormscale-drake": "A storm drake, a brutish dragon like guard beast with a bare smooth back: heavy muscular lizard body, slate blue gray scales with yellow lightning shaped stripes, wide jaws, spiky crest on the neck, thick legs with claws, thick tail.",
+  "plaguebound-cur": "A sick guard dog: a big starved mongrel hound with patchy dirty gray brown fur, bald spots with sores, ribs showing, yellow eyes, a heavy rusty iron collar with a short piece of broken chain, torn ears, thin tail."
  },
  "afloat": {
   "stirge": "A bloodsucking vermin the size of a goose: plump furry rust brown rodent body with a smooth back, a very long thin straight needle beak like a mosquito, small red eyes, big ragged ears, a swollen see-through dark red belly full of blood, four thin hooked legs hanging down, short stub of a tail.",
@@ -180,11 +182,77 @@
   "bhaal-essence-mote": "A floating clot of a dead god's blood: a lumpy ball of dark red wet flesh with a screaming skull like face pressing out of the front, short dripping strands underneath.",
   "heart-ember": "A giant's burning heart floating in the air: a big anatomical heart of black cracked rock with bright orange glowing cracks, cut thick arteries on top, iron chains wrapped tight around it.",
   "page-wraith": "A flying ghost made of book pages: a narrow twisting body of old yellow pages with black writing packed tightly together, a front shaped like a paper skull face, torn paper trailing behind.",
-  "tidebound-codex": "A giant monster book floating closed upright: thick dark teal leather cover with barnacles and brass corners, teeth of torn pages between the covers, one brass clasp shaped like an eye on the front, wet pages."
+  "tidebound-codex": "A giant closed old book standing upright on its own and floating: thick dark teal leather cover with barnacles and brass corners, rows of sharp teeth made of torn paper along the open side of the pages, one brass clasp shaped like a fish hook, a wet blue glow between the pages."
  },
  "heap": {
-  "sphere-aberration": "A crawling hill of old gray pink flesh, wider than tall, folded and scarred, stitched wounds, many mismatched wet eyes of different sizes all over it, three thick short tentacle limbs with bone hooks at the front.",
-  "godsblood-welter": "A big crawling mound of thick dark red golden blood, glossy and half see-through, human skulls and bones floating inside, a wave like crest at the front with two dripping limbs.",
+  "sphere-aberration": "A round blob monster without arms, legs or head: a low dome of old gray pink folded flesh, wider than tall, stitched wounds, dozens of wet eyes of different sizes all over it, three thick short tentacles at its base.",
+  "godsblood-welter": "A big slime monster without arms, legs or head: a round mound of thick dark red and gold jelly, glossy and half see-through, human skulls and bones floating inside it, slow drips around its base.",
   "devourer-of-selfishness": "A huge crawling demon that is mostly a mouth: a bloated purple black slug like body, one enormous open mouth full of rows of teeth and a thick tongue at the front, tiny greedy eyes above it, many small grasping hands along the lower edge."
+ },
+ "crawl": {
+  "cavern-hunting-spider": "A huge cave hunting spider the size of a horse: lean gray brown body with short coarse hair, eight long strong jointed legs, a cluster of pale shining eyes, big dark fangs, old scars on its back.",
+  "driderling": "A centaur like creature, half goblin and half spider: the thin upper body, two arms and head of a pale gray goblin with white eyes growing upright out of the front of a small gray spider body with eight thin legs.",
+  "drider": "A cursed dark elf turned half spider: a big glossy black spider body with eight strong armored legs and, where the head would be, the upper body of a muscular adult dark elf man with slate gray blue skin, long white hair, red eyes and a black spiked breastplate, both arms held away from the body, empty hands.",
+  "spider-broodmother": "A giant spider mother: an enormous swollen pale belly with dark red markings and egg sacs stuck to it, thick black hairy legs, eight legs spread wide, many red eyes, huge dripping fangs."
+ },
+ "arms": {
+  "longsword": "A plain knight's longsword: straight worn steel blade, simple crossguard, brown leather grip, round pommel.",
+  "greatsword": "A huge two handed sword: wide heavy nicked steel blade, long black leather grip, thick crossguard.",
+  "scimitar": "A scimitar: a strongly curved single edged steel blade shaped like a crescent, brass guard, red cord grip.",
+  "rapier": "A rapier: one thin straight steel blade pointing up, a big round silver basket of curved bars around the black grip at the bottom.",
+  "dagger": "A plain fighting dagger: short double edged steel blade, small guard, dark leather grip.",
+  "ritual-dagger": "A ritual dagger: wavy black blade, bone handle, a small red stone in the pommel.",
+  "cleaver": "A huge rusty butcher cleaver: wide rectangular blade with a chipped edge, wooden handle wrapped in rags.",
+  "battleaxe": "A one handed battle axe: bearded steel axe head, ash wood handle with leather wrapping.",
+  "greataxe": "A huge two handed axe: double steel axe head with old notches, long dark wooden handle with iron bands.",
+  "headsman-axe": "An executioner's axe: one very wide heavy curved blade, long dark wooden handle.",
+  "pickaxe-war": "A war pick: a wooden handle with a steel head on top, the head is a long curved beak on one side and a small hammer on the other.",
+  "warhammer": "A one handed war hammer: square steel head with a spike behind, leather wrapped handle.",
+  "maul": "A huge two handed maul: big dark iron block head with brass corners, long thick wooden handle.",
+  "mace": "A mace: a round steel head with seven thick vertical ridges, a short steel shaft, black leather grip.",
+  "morningstar": "A spiked iron ball fixed on top of a thick wooden handle.",
+  "club": "A rough wooden club: heavy knotted branch with iron nails.",
+  "spear": "A plain war spear: leaf shaped steel head, long straight ash shaft.",
+  "trident": "A barnacled bronze trident with a long greenish shaft.",
+  "halberd": "A halberd: axe blade, back hook and top spike on a long wooden shaft with steel strips.",
+  "glaive": "A glaive: a long pole with one big curved knife shaped blade on its top end, dark wood shaft, red cord under the blade.",
+  "scythe": "A war scythe: long curved dark blade on a long crooked wooden shaft.",
+  "wizard-staff": "A wizard's staff: long twisted dark wood with a rough blue crystal held by roots at the top.",
+  "druid-staff": "A druid's staff: living pale branch with moss, small leaves and a deer antler at the top.",
+  "bone-staff": "A necromancer's staff: long black iron shaft with a horned skull at the top.",
+  "gold-scepter": "A golden scepter with a sun shaped head and a worn red grip.",
+  "longbow": "A long yew bow without an arrow, dark leather grip, tight string.",
+  "crossbow": "A medieval crossbow lying flat seen from above: dark wooden rifle like stock, a short thick steel bow across its front end, a taut string, a trigger.",
+  "round-shield": "A round wooden shield with an iron rim and boss, old cuts and faded red paint, seen from the front.",
+  "kite-shield": "A steel kite shield with a brass edge and a worn plain field, seen from the front.",
+  "tower-shield": "A big flat rectangular shield, slightly curved, dark iron plate with rivets along the edge and dents, seen from the front.",
+  "lute": "A bard's lute: round back of striped wood, short neck, worn strings, seen from the front."
+ },
+ "folk": {
+  "merchant": "A traveling merchant: a stout middle aged woman with a tanned face, a wide brimmed hat, a long patched green coat with many pockets, a thick belt with coin purses, tall muddy boots.",
+  "smith": "A camp blacksmith: a broad bald man with a gray beard, burn scars on thick bare arms, a heavy dark leather apron over a linen shirt, big gloves, sturdy boots.",
+  "healer": "A battlefield healer: a thin calm woman with short gray hair, a stained white linen robe with a brown leather vest, rolled sleeves, a belt with small bottles.",
+  "librarian": "An old librarian monk: a tall thin man with round glasses, a long gray beard, an ink stained dark blue robe with a brown hood down, narrow sleeves.",
+  "relic-keeper": "A keeper of relics: a severe woman with a half shaved head, black and gold priest robes with narrow sleeves, a heavy chain with small silver bones around the neck.",
+  "grove-tender": "A grove tender: an old woman druid with bark like wrinkles, long white braids with leaves, a moss green cloak of layered leaves, bare feet.",
+  "innkeeper": "A tired innkeeper: a round man with a red nose and thick moustache, a dirty white shirt, a brown vest and an apron, simple shoes.",
+  "gravedigger": "A gravedigger: a hunched lean man with a hollow face, a flat cap, a long muddy gray coat, fingerless gloves, heavy boots."
+ },
+ "props": {
+  "campfire": "A campfire: burning logs inside a ring of stones with a small iron pot on a tripod.",
+  "anvil": "A blacksmith's anvil on a thick tree stump with a hammer lying on it.",
+  "forge": "A stone forge with glowing coals, a leather bellows and an iron hood.",
+  "market-stall": "A small wooden market stall with a torn dark red cloth roof, crates, bottles and lanterns.",
+  "tent": "A worn brown canvas adventurer's tent, open at the front, with a bedroll inside.",
+  "bookcase": "A tall dark wood bookcase full of old leather books, scrolls and a skull.",
+  "reliquary": "A golden reliquary shrine shaped like a small chapel with a glass front and a bone inside, on a stone base.",
+  "altar": "A cracked stone altar with melted candles and a dark red cloth.",
+  "brazier": "A tall black iron brazier with burning coals.",
+  "iron-chest": "A heavy iron bound chest, closed, with a big lock.",
+  "sarcophagus": "A carved stone sarcophagus with the figure of a sleeping knight on the lid.",
+  "standing-stone": "A tall mossy standing stone with softly glowing green runes.",
+  "elder-tree": "An ancient twisted tree with a hollow trunk, thick roots, few dark leaves and small glowing mushrooms.",
+  "statue-god": "A tall weathered stone statue of a hooded god holding a broken sword, on a square base.",
+  "portcullis": "A heavy iron portcullis gate inside a stone arch."
  }
 }
