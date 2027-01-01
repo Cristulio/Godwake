@@ -25,38 +25,9 @@
   },
   "header": {
     "soulLedger": "Registro del Alma",
-    "soulLedgerTitle": "Tus rarezas y bendiciones",
-    "quirks": "Rarezas",
-    "quirksNote": "Renaciste con ellas. Se quedan hasta que mueras.",
+    "soulLedgerTitle": "Tu regalo y tus bendiciones",
     "blessings": "Bendiciones",
     "blessingsNote": "Te las dieron en esta incursión. Terminan con ella."
-  },
-  "rest": {
-    "forkIntro": "Hay tiempo para una sola cosa",
-    "option": {
-      "rest": {
-        "title": "Descansar",
-        "text": "Te curas {n} PG y recuperas tus poderes y espacios de conjuro.",
-        "textUnhurt": "Tienes todos tus PG. Solo recuperas tus poderes y espacios de conjuro."
-      },
-      "hone": {
-        "title": "Afilar tu equipo",
-        "text": "+1 a un arma, escudo o armadura que lleves puesta. Dura toda la incursión."
-      }
-    },
-    "rested": "Descansaste.",
-    "honeUpgrade": "+{from} → +{to}",
-    "honeAtCap": "Ya no sube más",
-    "honeNone": "No llevas nada puesto que se pueda afilar.",
-    "honeAllCapped": "Todo lo que llevas ya está al máximo.",
-    "honeTaken": "+1, y te queda toda la incursión."
-  },
-  "shrine": {
-    "chooseBlessing": "Elige una bendición",
-    "leave": "Irte sin ninguna",
-    "accepts": "Es tuya hasta que mueras",
-    "empty": "Ya tienes todas las bendiciones que este altar puede darte",
-    "tithe": "Diezmo del santuario: +{n} de oro."
   },
   "elite": {
     "title": "Te cierra el paso",
@@ -64,32 +35,6 @@
     "goldHead": "Agarrar su oro y correr",
     "goldBody": "+{gold} de oro. Te pega al salir: pierdes {hp} PG.",
     "goldBodyLow": "+{gold} de oro. Te pega al salir y te deja en 1 PG."
-  },
-  "camp": {
-    "forkIntro": "Una noche junto al fuego",
-    "rest": {
-      "title": "Dormir",
-      "text": "Te curas por completo y recuperas todo.",
-      "taken": "Curación completa. Todo listo."
-    },
-    "attune": {
-      "title": "Quedarte a entrenar",
-      "text": "Elige una mejora para toda la incursión. Sigues sin curarte."
-    },
-    "risk": {
-      "title": "Tirar los huesos",
-      "text": "Un d20 contra la oscuridad. Puedes ganar una bendición o perder sangre.",
-      "high": "11 o más: una bendición y {gold} de oro. Si ya no quedan, {altGold} de oro.",
-      "low": "10 o menos: pierdes {damage} PG. Nunca te mata.",
-      "throwButton": "Tirar",
-      "win": "Sacaste {roll}: +{gold} de oro.",
-      "winBlessing": "Sacaste {roll}: {name} y +{gold} de oro.",
-      "loss": "Sacaste {roll}: pierdes {damage} PG.",
-      "diceWin": "Algo responde",
-      "diceLoss": "Cobra lo suyo"
-    },
-    "caravan": "Caravana",
-    "pressSouth": "Levantar campamento"
   },
   "intel": {
     "findWeakSpot": {
@@ -144,7 +89,9 @@
     "needHp": "Cuesta {cost} PG. Solo tienes {have}.",
     "friend": "{name} te debe un favor",
     "foe": "{name} no va a olvidar esto",
-    "shopPrices": "{n}% en los precios de los dos próximos mercaderes"
+    "shopPrices": "{n}% en los precios de los dos próximos mercaderes",
+    "hpLimit": "No puedes curarte más",
+    "potionFull": "{name}: no puedes llevar más pociones"
   },
   "promise": {
     "item": "1 objeto al azar. Rareza: {rarity}",
@@ -159,7 +106,6 @@
     "mystery": "No hay forma de saber qué hace"
   },
   "wares": {
-    "restores": "Cura {dice} PG.",
     "buy": "Comprar",
     "sold": "Vendido",
     "needMore": "Faltan {n}",
@@ -217,5 +163,45 @@
       "mend": "Cura el 40% de tu vida.",
       "stop": "Un enemigo pierde su próximo turno, y el ataque que estuviera cargando."
     }
-  }
+  },
+"camp": {
+  "intro": "Hay tiempo para una sola cosa",
+  "done": "Se acabó la noche",
+  "rest": {
+    "title": "Descansar",
+    "text": "Te curas {n} PG (la mitad de tus PG máximos), pierdes todas las condiciones y recuperas todos tus espacios de conjuro y puntos.",
+    "full": "Tienes los PG completos. Pierdes todas las condiciones y recuperas todos tus espacios de conjuro y puntos.",
+    "taken": "+{n} PG. Todo está listo.",
+    "takenFull": "Todo está listo."
+  },
+  "smith": {
+    "title": "Visitar al herrero",
+    "text": "Sube un arma, escudo o armadura que lleves puesta a +{n}, lo máximo que hay en este capítulo.",
+    "none": "No llevas ningún arma, escudo o armadura por debajo de +{n}.",
+    "from": "+{from} → +{to}",
+    "taken": "{item}: +{n}.",
+    "takenPlain": "El herrero ha hecho su trabajo.",
+    "free": "Esta la paga el Martillo de la forja honda: todavía te queda tiempo para una cosa."
+  },
+  "gamble": {
+    "title": "Apostar",
+    "text": "Apuesta una pieza que lleves puesta. La pierdes, y eliges 1 de otras 3 del mismo tipo y la misma rareza.",
+    "none": "No llevas nada puesto que puedas apostar.",
+    "stake": "La pierdes",
+    "pick": "Elige qué te llevas a cambio",
+    "taken": "{old} ya no está. Llevas {item}.",
+    "takenPlain": "Ya has jugado."
+  },
+  "caravan": "Caravana",
+  "go": "Seguir el camino"
+},
+"shrine": {
+  "chooseBlessing": "Elige una bendición",
+  "chooseMore": "Elige {n} más",
+  "leave": "Irte sin ninguna",
+  "accepts": "La conservas hasta que mueras o termine la incursión",
+  "empty": "Ya tienes todas las bendiciones que este altar puede darte",
+  "tithe": "Diezmo del santuario: +{n} de oro.",
+  "bothGods": "Dos dioses la ofrecen juntos, porque tienes una bendición de cada uno."
+}
 }

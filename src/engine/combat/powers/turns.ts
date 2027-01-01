@@ -5,13 +5,13 @@ import type { CombatState } from '../../../types/combat';
 import { characterHasMechanic } from '../../character/derived';
 import { getActiveRoller } from '../../dice';
 import { hasPower, wearsPowers } from '../../items/worn';
-import { evaluateCombatEnd, loseHealth } from '../attack/damage';
+import { applyDamage, evaluateCombatEnd, loseHealth } from '../attack/damage';
 import { bardInspirationLeft, bardInspirationMax, bardKnownSongs, fadeSongs } from '../bard';
 import { isMartialClass, martialFlavor } from '../martialResource';
 import { monkKitActive } from '../monk';
 import { combatResult, patchResources, type CombatActionResult } from '../types';
 import { grantTurn } from './extraTurn';
-import { livingFoes, nameOf, recall, recallTurn, remember, tell, worked } from './memory';
+import { livingFoes, nameOf, patchFoe, recall, recallTurn, remember, tell, worked } from './memory';
 
 const MOST_EMBERS = 4, INSPIRATION_EVERY = 3;
 
@@ -66,7 +66,8 @@ export function powersEnter(state: CombatState, character: Character, hpOnArriva
     next = remember(next, { prey: livingFoes(next).sort((a, b) => b.hp.current - a.hp.current)[0]?.id });
   }
   if (next.turnOrder[0] === 'player') next = pickFreeMove(next, character);
-  return hasPower(character, 'early-bird') ? grantTurn(next, character, 'early-bird') : combatResult(next, character);
+  const early = (['early-bird', 'featherlight'] as const).find((power) => hasPower(character, power));
+  return early ? grantTurn(next, character, early) : combatResult(next, character);
 }
 
 /** The hero's turn is over, whoever plays next. */
@@ -97,7 +98,7 @@ export function powersStartTurn(state: CombatState, character: Character, again:
     next = tell(worked(next, 'waiting-shoes'), t('combat.log.twoActions', { item: nameOf('waiting-shoes'), name: hero.name }));
   }
   if (!again) {
-    if (recall(next).fullGuard) next = remember(next, { fullGuard: false });
+    if (recall(next).fullGuard && !hero.guarding) next = remember(next, { fullGuard: false });
     if (hasPower(hero, 'long-goodbye') && !recall(next).hurt) {
       next = tell(remember(worked(next, 'long-goodbye'), { nextCrits: true }), t('combat.log.nextHitCrits', { item: nameOf('long-goodbye') }));
     }
@@ -106,9 +107,22 @@ export function powersStartTurn(state: CombatState, character: Character, again:
       next = tell(worked(next, 'troubadours-motley-2'), t('combat.log.inspirationBack', { name: hero.name }));
     }
     ({ state: next, character: hero } = payDebt(next, hero));
+    if (next.status === 'active') ({ state: next, character: hero } = venomBites(next, hero));
     if (next.status !== 'active') return combatResult(next, hero);
   }
   return combatResult(pickFreeMove(next, hero), hero);
+}
+
+/** Silvanus's Venom: every poisoned enemy loses what its poison says, whatever it resists. */
+function venomBites(state: CombatState, character: Character): CombatActionResult {
+  let next = state, hero = character;
+  for (const { id, venom, displayName } of livingFoes(state)) {
+    if (!venom) continue;
+    const bitten = applyDamage(patchFoe(next, id, { venom: venom.turns > 1 ? { ...venom, turns: venom.turns - 1 } : undefined }), id, venom.damage, hero, { settled: true });
+    next = tell(bitten.state, t('combat.log.venomBites', { item: nameOf('silvanus-venom'), name: displayName, dmg: bitten.landed }), 'damage');
+    hero = bitten.character;
+  }
+  return evaluateCombatEnd(next, hero);
 }
 
 /** Slow Debt: the thirds that were put off. */

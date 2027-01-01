@@ -1,7 +1,5 @@
 import type { GearRarity, ItemRef } from '../../schemas/item';
 import type { ClassId } from '../../schemas/ids';
-import type { CampBoonTier } from '../../content/campBoons';
-import { consumableIdsForChapter } from '../../content/items/consumables';
 import { getClass } from '../../content/classes';
 import { createDiceRoller } from '../../engine/dice';
 import {
@@ -25,33 +23,11 @@ import { ascensionAscendantLoot } from '../../engine/delve/ascension';
 
 /**
  * Shared merchant stock for both the camp caravan (CampRoom) and the route-map
- * merchant (ShopRoom). Draughts & charms come from a fixed, depth-scaled list;
+ * merchant (ShopRoom). The four potions are always there;
  * the arms rack is Diablo-style ROLLED gear (base + affixes, rarity-coloured,
  * priced by rarity — the gold sink). Wave 1.5: a small fixed rarity spread per
  * depth; the big rotating pool is Wave 2.
  */
-
-/**
- * Fixed consumable stock by CHAPTER depth. The gate is CONSUMABLE_CHAPTER_GATE
- * (content/items/consumables.ts) — re-stocking any draught is one line there.
- * `from`-gated rungs are cumulative (a deeper merchant carries everything the
- * shallower one did, plus more); `only`-gated ids (antitoxin) shelve solely in
- * their listed chapters — the vial on the shelf is the road's warning. Both
- * vendors (ShopRoom + the camp caravan) read this. Arms are rolled, not
- * listed here.
- */
-export function consumableStockForChapter(chapter: number | undefined): string[] {
-  return consumableIdsForChapter(chapter ?? 1);
-}
-
-/** Deeper chapters carry the pricier wares — maps a chapter to a stock tier.
- * Still the SIM scripts' depth knob for the rolled-gear rack; consumables now
- * gate on the raw chapter (consumableStockForChapter). */
-export function tierForChapter(chapter: number | undefined): CampBoonTier {
-  if (!chapter || chapter <= 1) return 1;
-  if (chapter === 2) return 2;
-  return 3;
-}
 
 /**
  * The four-slot rarity mix the merchant lays out, by CHAPTER (1–14). The rack

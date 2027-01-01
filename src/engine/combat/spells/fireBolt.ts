@@ -5,6 +5,7 @@ import { getSpell } from '../../../content/spells';
 import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
 import { applyDamage } from '../attack';
+import { resists } from '../powers/resist';
 import { appendLog } from '../log';
 import { scaleSpellDamage } from './scaling';
 import {
@@ -46,7 +47,7 @@ export function castFireBolt(ctx: CastSpellContext): CastResult {
   // nimble foe shrugs the burn to half more often than a sluggish one.
   const dexMod = abilityModifier(getMonster(target.instance.defId).abilityScores.dex ?? 10);
   const save = roller.d20('normal', dexMod);
-  const saved = save.total >= dc;
+  const saved = resists(state, nextCharacter, targetId, save, dc);
 
   const damageRoll = roller.roll({ count: 1, die: 10, modifier: 0 });
   const scaledDice = scaleSpellDamage(damageRoll.total, nextCharacter, 0);
@@ -88,7 +89,7 @@ export function castFireBolt(ctx: CastSpellContext): CastResult {
     ...logs,
   );
 
-  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter, { face: save.rolls[0], resisted: saved });
   nextState = isDruid
     ? attachSpellEffect(damaged.state, 'nature-flame', 'player', targetId, undefined, undefined, damaged.landed)
     : attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);

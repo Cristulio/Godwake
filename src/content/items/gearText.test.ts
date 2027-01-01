@@ -79,23 +79,12 @@ describe('gear rules text matches its payload', () => {
 describe('consumable text matches its payload', () => {
   const consumables = listItems().filter((i): i is Consumable => i.kind === 'consumable');
   it.each(consumables.map((c) => [c.id, c] as const))('%s', (_id, c) => {
-    const facts = [
-      c.healDice,
-      c.regenPerTurnDice,
-      c.regenTurns,
-      c.healPercent && `${c.healPercent}%`,
-      c.tempHpPercent && `${c.tempHpPercent}%`,
-      c.encounterDamageReduction,
-      c.encounterAttackBonus && `+${c.encounterAttackBonus}`,
-      c.encounterDamageBonus && `+${c.encounterDamageBonus}`,
-    ].filter((f) => f !== undefined);
+    const facts = [c.healPercent && `${c.healPercent}%`, c.lastsTurns && String(c.lastsTurns)].filter((f) => f !== undefined);
     for (const f of facts) {
-      expect(c.description).toContain(String(f));
-      expect(items[c.id].description).toContain(String(f));
+      expect(c.description).toContain(f);
+      expect(items[c.id].description).toContain(f);
     }
     expect(c.actionCost).toBe('bonus');
-    expect(c.description).toContain('Bonus action.');
-    expect(items[c.id].description).toContain('Acción adicional.');
   });
 });
 

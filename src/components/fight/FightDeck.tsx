@@ -4,6 +4,8 @@ import { NAMED_GEAR } from '../../content/items/named';
 import { getSpell } from '../../content/spells';
 import { casterSpellSlots } from '../../engine/character/actions';
 import { liveMonstersOf } from '../../engine/combat';
+import { canDrink, potionIsFree } from '../../engine/combat/useItem';
+import { PowerSigns } from '../ui/PowerSigns';
 import { computeAC } from '../../engine/character/derived';
 import { martialFlavor, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
@@ -120,8 +122,8 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const over = state.status !== 'active', mine = state.turnOrder[state.currentTurnIndex] === 'player' && !over;
   const belt = [...potions].map(([id, { index, count }]) => {
     const item = getItem(id);
-    const quick = item.kind === 'consumable' && item.actionCost === 'bonus';
-    return { id, item, count, quick, can: mine && !(quick ? bonusActionUsed : actionUsed), run: () => fight.handleUseItem(index) };
+    const quick = !potionIsFree(state, character);
+    return { id, item, count, quick, can: mine && canDrink(state, character, id), run: () => fight.handleUseItem(index) };
   });
 
   // One key per place. While a target is being chosen, the numbers belong to the enemies.
@@ -196,6 +198,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
               <Icon name={itemIconName(item)} />{t(`fight.gear.${item.id}.name`)}
             </Tip>
           ))}
+          <PowerSigns character={shown.character} chapter={state.chapter ?? 1} />
         </section>
         <div className="fight-moves">{list.map((m, i) => key(m, KEYS[i]))}</div>
       </div>
@@ -224,7 +227,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
 
       <section className="fight-always">
         {belt.map(({ id, item, count, quick, can, run }, i) => (
-          <Tip key={id} mode="wrap" className="contents" content={<MoveNote label={tc('items', id, 'name', item.name)} cost={quick ? 'bonus' : 'action'} text={tc('items', id, 'description', item.description ?? '')} />}>
+          <Tip key={id} mode="wrap" className="contents" content={<MoveNote label={tc('items', id, 'name', item.name)} cost={quick ? 'bonus' : 'free'} text={tc('items', id, 'description', item.description ?? '')} />}>
             <button type="button" className="fight-potion" disabled={!can || off} aria-label={tc('items', id, 'name', item.name)} onClick={() => press(run)}>
               <Icon name={itemIconName(item)} size={48} />
               {POTION_KEYS[i] && <kbd>{POTION_KEYS[i]}</kbd>}

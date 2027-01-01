@@ -3,6 +3,7 @@ import type { CombatState, CombatLogEntry } from '../../../types/combat';
 import { critRange } from '../../character/derived';
 import { enhancementOf } from '../../items/affixMods';
 import { applyDamage } from '../attack';
+import { cannotMiss } from '../powers/resist';
 import { appendLog } from '../log';
 import {
   type CastResult,
@@ -51,6 +52,7 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
   // same band the engine reads for weapons makes that loot matter to a caster.
   const critRolls = critRange(nextCharacter);
   const crown = hasPower(nextCharacter, 'crown-of-bad-ideas');
+  const sure = cannotMiss(state, nextCharacter, targetId);
   const advantage = isBlinded(state, targetId) || isDuel(state, nextCharacter) ? 'advantage' : 'normal';
 
   // Each ray is its own attack roll. Damage from hitting rays is summed and
@@ -69,7 +71,7 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
   for (let i = 0; i < rayCount; i++) {
     const toHit = roller.d20(advantage, attackBonus);
     const crit = critRolls.includes(toHit.rolls[0]);
-    const hit = crit || (toHit.total >= ac && !toHit.natural1);
+    const hit = crit || sure || (toHit.total >= ac && !toHit.natural1);
     if (crit) crits += 1;
     if (hit) {
       hits += 1;
@@ -109,7 +111,7 @@ export function castScorchingRay(ctx: CastSpellContext): CastResult {
   if (isDuel(state, nextCharacter)) nextState = duelBegins(nextState);
   if (crits > 0) nextState = critMade(nextState, nextCharacter);
   if (totalDamage > 0) {
-    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, totalDamage), nextCharacter);
+    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, totalDamage), nextCharacter, { crit: crits > 0 });
     nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {

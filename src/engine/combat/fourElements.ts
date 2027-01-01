@@ -5,7 +5,8 @@ import { abilityModifier } from '../../types/abilities';
 import { characterHasMechanic } from '../character/derived';
 import { combatResult, patchActionEconomy, type CombatActionResult } from './types';
 import { appendLog } from './log';
-import { spendFirstHit } from './powers/damage';
+import { critHit, spendFirstHit } from './powers/damage';
+import { resists } from './powers/resist';
 import { moveMade } from './powers/moves';
 import { canPay, pay, type Price } from './powers/pay';
 import { attachCombatVfx } from './vfx';
@@ -76,11 +77,12 @@ export function useElementalBurst(
     const dexMod = abilityModifier(getMonster(foe.instance.defId).abilityScores.dex ?? 10);
     const save = roller.d20('normal', dexMod);
     const roll = roller.roll({ count: diceN, die: 6, modifier: 0 });
-    const saved = save.total >= dc;
+    const saved = resists(nextState, nextCharacter, foe.id, save, dc);
     const dealt = saved ? Math.floor(roll.total / 2) : roll.total;
-    const damaged = applyDamage(nextState, foe.id, [{ amount: dealt, type: 'fire' }], nextCharacter, { hit: 'blast', embers: paid.embers });
+    const damaged = applyDamage(nextState, foe.id, [{ amount: dealt, type: 'fire' }], nextCharacter, { hit: 'blast', embers: paid.embers, face: save.rolls[0], resisted: saved });
     nextState = damaged.state;
     nextCharacter = damaged.character;
+    if (damaged.crit) ({ state: nextState, character: nextCharacter } = critHit(nextState, nextCharacter));
     nextState = appendLog(nextState, {
       id: nextState.log.length + 1,
       kind: 'damage',

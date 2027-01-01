@@ -11,7 +11,6 @@ import {
 import { wizardSpellSlots } from '../engine/character/actions';
 import { monkKiMax } from '../engine/combat/monk';
 import { wildShapeUsesMax } from '../engine/combat/wildShape';
-import { firstBoonQuirk } from '../engine/character/quirks';
 import {
   buildPlayerCharacter,
   presetCreationInput,
@@ -108,30 +107,6 @@ describe('Caster slot upgrade adds a usable spell slot (Wizard + Druid)', () => 
       {},
     );
     expect(fighter.resources.spellSlots).toBeUndefined();
-  });
-});
-
-// ── Issue 4: Wheelturner carries the first BOON, never a bane ──
-describe('firstBoonQuirk — Wheelturner only keeps a good thread', () => {
-  it('skips a leading bane and returns the first boon', () => {
-    expect(firstBoonQuirk(['glassbone', 'stonehide'])).toBe('stonehide');
-  });
-
-  it('returns the first boon when it leads', () => {
-    expect(firstBoonQuirk(['stonehide', 'glassbone'])).toBe('stonehide');
-  });
-
-  it('returns undefined when the soul holds only banes', () => {
-    expect(firstBoonQuirk(['glassbone', 'limping'])).toBeUndefined();
-  });
-
-  it('treats an odd-sentiment mark as not-a-boon', () => {
-    expect(firstBoonQuirk(['iron-stomach'])).toBeUndefined();
-  });
-
-  it('skips unknown ids without throwing', () => {
-    expect(firstBoonQuirk(['not-a-real-quirk', 'stonehide'])).toBe('stonehide');
-    expect(firstBoonQuirk([])).toBeUndefined();
   });
 });
 

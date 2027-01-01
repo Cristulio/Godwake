@@ -8,7 +8,7 @@ import { isSpent, recall } from './powers/memory';
 import { mayCastTwice } from './powers/spells';
 import { swingsFromPowers } from './powers/swing';
 import { isDagger } from './sneakAttack';
-import { attackTarget, avgOfExpr, liveMonstersOf, lowestHpTarget, monsterThreat } from './targets';
+import { attackTarget, liveMonstersOf, lowestHpTarget, monsterThreat } from './targets';
 import type { DiceRoller } from '../dice';
 import type { BardSongId, Character, SpellSlotLevel } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
@@ -23,17 +23,14 @@ import {
 } from '../character/derived';
 import { isRageUnlimited } from '../character/actions';
 import { rageBrokenByArmor } from '../character/equip';
-import { baneQuirkCount } from '../character/quirks';
-import { isNonStackingBlessing, blessingSignature } from '../character/blessings';
-import { getItem } from '../../content/items';
-import { getBlessing } from '../../content/blessings';
-import type { Blessing, BlessingModifiers } from '../../schemas/blessing';
+import { canHeal } from '../character/heal';
+import { hasSlots, pointsOf } from '../character/purse';
 import { playerAttack, attackWeaponId } from './attack';
 import { maxAttacksPerAction } from './attack/playerAttack';
 import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
-import { firstPotionIsDouble, useConsumable } from './useItem';
+import { canDrink, firstPotionIsDouble, potionIsFree, useConsumable } from './useItem';
 import { canGuard, guard, guardIsFree } from './guard';
 import { useSecondWind } from './secondWind';
 import { useActionSurge } from './actionSurge';
@@ -363,79 +360,26 @@ const BARD_NUKE_PRIORITY = [
   'dirge-of-despair',
 ] as const;
 
-/**
- * Tier-aware emergency-drink pick: the SMALLEST draught whose expected heal
- * fully covers the HP deficit (don't burn an 800gp rung on a scratch); when
- * nothing covers, the BIGGEST panic value, where Vigor's temp-HP over-shield
- * counts (it absorbs the blows the missing heal would have eaten). Ties prefer
- * the smaller panic value, so Superior is drunk before the dearer Vigor when
- * either covers. Expected heal = dice average + percent-of-max (the Vitality
- * regen tail is future turns, not emergency triage — uncounted). Returns the
- * inventory index, or -1.
- */
-function bestHealPotionIdx(character: Character): number {
-  const deficit = character.hp.max - character.hp.current;
-  let coverIdx = -1;
-  let coverPanic = Infinity;
-  let bigIdx = -1;
-  let bigPanic = 0;
-  character.inventory.forEach((ref, idx) => {
-    let item;
-    try {
-      item = getItem(ref.itemId);
-    } catch {
-      return;
-    }
-    if (item.kind !== 'consumable' || item.effect !== 'heal') return;
-    if (!item.healDice && !item.healPercent) return;
-    const heal =
-      (item.healDice ? avgOfExpr(item.healDice) : 0) +
-      (item.healPercent ? Math.ceil((character.hp.max * item.healPercent) / 100) : 0);
-    const panic =
-      heal +
-      (item.tempHpPercent ? Math.ceil((character.hp.max * item.tempHpPercent) / 100) : 0);
-    if (heal >= deficit && panic < coverPanic) {
-      coverPanic = panic;
-      coverIdx = idx;
-    }
-    if (panic > bigPanic) {
-      bigPanic = panic;
-      bigIdx = idx;
-    }
-  });
-  return coverIdx >= 0 ? coverIdx : bigIdx;
+/** Where a potion of this kind is in the pack, when drinking it now would do something. */
+function potionAt(state: CombatState, character: Character, id: string): number {
+  const index = character.inventory.findIndex((ref) => ref.itemId === id);
+  return index >= 0 && canDrink(state, character, id) ? index : -1;
 }
 
-/** Inventory index of an unconsumed encounter buff worth drinking — Elixir of
- *  Iron when hurt (the hide buys turns), Oil of Sharpness otherwise (the edge
- *  compounds over a long fight). -1 when none is carried or both are already
- *  running. */
-function encounterBuffIdx(character: Character, preferIron: boolean): number {
-  const wantIron = (character.damageReductionEncounter ?? 0) <= 0;
-  const wantOil =
-    (character.attackBonusEncounter ?? 0) <= 0 &&
-    (character.damageBonusEncounter ?? 0) <= 0;
-  let ironIdx = -1;
-  let oilIdx = -1;
-  character.inventory.forEach((ref, idx) => {
-    let item;
-    try {
-      item = getItem(ref.itemId);
-    } catch {
-      return;
-    }
-    if (item.kind !== 'consumable') return;
-    if (wantIron && ironIdx < 0 && item.encounterDamageReduction) ironIdx = idx;
-    if (
-      wantOil &&
-      oilIdx < 0 &&
-      (item.encounterAttackBonus || item.encounterDamageBonus)
-    ) {
-      oilIdx = idx;
-    }
-  });
-  if (preferIron) return ironIdx >= 0 ? ironIdx : oilIdx;
-  return oilIdx >= 0 ? oilIdx : ironIdx;
+/**
+ * The special potions, for fights that earn them: an elite or a boss on the
+ * field. Strength while there is a lot left to hit, stone before a turn that
+ * would take a third of the hero, clarity once the purse is empty.
+ */
+function specialPotion(state: CombatState, character: Character, live: MonsterCombatant[]): number {
+  const big = live.filter((m) => m.instance.rank);
+  if (big.length === 0) return -1;
+  const tries: [string, boolean][] = [
+    ['potion-of-stone', !character.drunk?.['potion-of-stone'] && live.reduce((sum, m) => sum + telegraphedDamage(m), 0) >= character.hp.current / 3],
+    ['potion-of-strength', !character.drunk?.['potion-of-strength'] && !character.actionEconomy.actionUsed && big.some((m) => m.instance.hp.current > m.instance.hp.max / 3)],
+    ['potion-of-clarity', hasSlots(character) ? !(Object.values(character.resources.spellSlots ?? {}).reduce((a, b) => a + b, 0) > 1) : pointsOf(character)?.left === 0],
+  ];
+  return tries.filter(([, now]) => now).map(([id]) => potionAt(state, character, id)).find((index) => index >= 0) ?? -1;
 }
 
 function fireBoltFullAvg(character: Character): number {
@@ -543,7 +487,7 @@ function guardPays(state: CombatState, character: Character, live: MonsterCombat
     return Math.max(...live.map((m) => m.instance.hp.current)) > 5 + 3 * character.level;
   }
   const crowd = attackers(live).length;
-  return (hasPower(character, 'briar-coat') && crowd >= 3) || (hasPower(character, 'low-door') && crowd >= 2);
+  return (hasPower(character, 'briar-coat') && crowd >= 3) || (hasPower(character, 'hedge') && crowd >= 3) || (hasPower(character, 'low-door') && crowd >= 2);
 }
 
 /** A free swing, a bell and the like: moves that only what is worn makes good. */
@@ -555,12 +499,12 @@ function choosePowerMove(state: CombatState, character: Character): PlannedActio
   if (canRingBell(state, character) && landsNow.length > 0 && (landsNow.some((foe) => foe.rank) || incoming >= character.hp.current / 2)) {
     return { kind: 'ring-bell' };
   }
-  if (firstPotionIsDouble(state, character)) {
-    const idx = bestHealPotionIdx(character), item = idx >= 0 ? getItem(character.inventory[idx].itemId) : undefined;
-    const heals = item?.kind === 'consumable' ? 2 * ((item.healDice ? avgOfExpr(item.healDice) : 0) + (character.hp.max * (item.healPercent ?? 0)) / 100) : 0;
-    if (heals > 0 && character.hp.max - character.hp.current >= heals * 0.75) return { kind: 'item', inventoryIndex: idx };
+  if (potionIsFree(state, character)) {
+    const heals = character.hp.max * 0.35 * (firstPotionIsDouble(state, character) ? 2 : 1);
+    const index = character.hp.max - character.hp.current >= heals * 0.75 ? potionAt(state, character, 'potion-of-healing') : specialPotion(state, character, live);
+    if (index >= 0) return { kind: 'item', inventoryIndex: index };
   }
-  if (hasPower(character, 'oathbound-regalia-2') && layOnHandsLeft(character) > 0 && !isPlayerParalyzed(character) && character.hp.current <= character.hp.max / 2) return { kind: 'lay-on-hands' };
+  if (hasPower(character, 'oathbound-regalia-2') && layOnHandsLeft(character) > 0 && !isPlayerParalyzed(character) && canHeal(character) && character.hp.current <= character.hp.max / 2) return { kind: 'lay-on-hands' };
   if (marksLeft(state, character) > 0 && !character.actionEconomy.bonusActionUsed) {
     return { kind: 'hunters-mark', targetId: lowestHpTarget(live.filter((m) => !isMarked(state, m.id)))!.id };
   }
@@ -609,7 +553,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
     if (
       isFighter &&
       secondWindCharge &&
-      character.hp.current < character.hp.max &&
+      canHeal(character) &&
       hpPct <= profile.secondWindHp
     ) {
       return { kind: 'second-wind' };
@@ -658,22 +602,13 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
       return { kind: 'wild-shape' };
     }
 
-    // Emergency potion (bonus action) for anyone genuinely low. Rage now only
-    // HALVES the draught rather than locking it out, so a low raging barbarian
-    // still reaches for it — a half heal beats none.
+    // A healing potion for anyone genuinely low. Rage only halves it.
     if (hpPct <= profile.emergencyHp) {
-      const healIdx = bestHealPotionIdx(character);
-      if (healIdx >= 0) return { kind: 'item', inventoryIndex: healIdx };
+      const index = potionAt(state, character, 'potion-of-healing');
+      if (index >= 0) return { kind: 'item', inventoryIndex: index };
     }
-
-    // Encounter buff (Elixir of Iron / Oil of Sharpness): one-fight bottled
-    // edges are spent on fights that EARN them — an elite or boss on the field
-    // — never trickled away on trash. Below the emergency drink (survival
-    // first); Iron when hurt enough that the hide buys turns, Oil otherwise.
-    if (live.some((m) => m.instance.rank)) {
-      const buffIdx = encounterBuffIdx(character, hpPct <= profile.secondWindHp);
-      if (buffIdx >= 0) return { kind: 'item', inventoryIndex: buffIdx };
-    }
+    const special = specialPotion(state, character, live);
+    if (special >= 0) return { kind: 'item', inventoryIndex: special };
 
     // Druid Entangling Roots — the signature AoE soft-control, now a BONUS
     // action: grasping roots sweep the floor and everything that fails its save
@@ -753,7 +688,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
         characterHasMechanic(character, 'lay-on-hands') &&
         hpPct <= profile.secondWindHp &&
         layOnHandsLeft(character) > 0 &&
-        character.hp.current < character.hp.max
+        canHeal(character)
       ) {
         return { kind: 'lay-on-hands' };
       }
@@ -804,7 +739,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
       hpPct <= profile.emergencyHp &&
       knows(character, 'misty-step') &&
       slotsAt(character, 2) > 0 &&
-      bestHealPotionIdx(character) < 0
+      potionAt(state, character, 'potion-of-healing') < 0
     ) {
       return { kind: 'cast', spellId: 'misty-step' };
     }
@@ -1762,143 +1697,3 @@ export function runAutoTurn(
   return { state: s, character: ch };
 }
 
-// ---- Shrine blessing policy ------------------------------------------------
-
-/**
- * Per-combat temp HP a blessing's temp-HP family would grant, mirroring the
- * `Math.max` fold in {@link createCombat}. Delve-level scaling reads
- * `character.level` — the exact value the engine multiplies by — so the score
- * tracks the real grant. Boss-only temp HP is excluded here (most rooms aren't
- * bosses); it's credited separately, discounted.
- */
-function blessingTempHpGrant(m: BlessingModifiers, character: Character, banes: number): number {
-  return Math.max(
-    m.extraTempHpPerRoom ?? 0,
-    (m.tempHpPerDelveLevel ?? 0) * character.level,
-    (m.tempHpPerBaneQuirk ?? 0) * banes,
-  );
-}
-
-/**
- * Score a single offered blessing for THIS build, in a shared "value" unit so
- * survival, offense, and synergy levers compare on one scale. Higher = better.
- *
- * The weights are calibrated to rank picks the way a careful player would, not
- * to predict exact win-rate (the sims measure the real lift). Three rules shape
- * them:
- *
- *  - **Defensive levers are renewable** (they fire every combat), so a point of
- *    AC / temp HP / regen is worth real value; a free death-save (stabilise
- *    charge) is worth the most of all.
- *  - **Offensive levers scale with how often they fire** — flat damage / crit
- *    range multiply by attacks-per-round (Fighter Extra Attack = ×2), while
- *    first-attack-only tricks are credited once. They're worth ~nothing to a
- *    Wizard, whose spells save-for-half or auto-hit (PR #105), so the whole
- *    offense block is gated to weapon classes.
- *  - **Synergy levers** (`*PerBaneQuirk`, `tempHpPerDelveLevel`) are scored at
- *    the soul's ACTUAL bane count / level, so a bare soul doesn't overvalue a
- *    card that needs curses it doesn't carry.
- *
- * A purely non-stacking lever the soul already owns folds with `Math.max`/OR in
- * {@link aggregateBlessingModifiers}, so a duplicate is a dead pick — scored
- * below "take nothing". The temp-HP family also doesn't stack, so only the
- * MARGINAL temp HP over the best source already held is credited.
- */
-export function scoreBlessing(blessingId: string, character: Character): number {
-  let b: Blessing;
-  try {
-    b = getBlessing(blessingId);
-  } catch {
-    return -1;
-  }
-
-  // A non-stacking lever already owned adds nothing — dead pick.
-  if (isNonStackingBlessing(b)) {
-    const sig = blessingSignature(b);
-    const dup = character.blessings.some((id) => {
-      try {
-        return blessingSignature(getBlessing(id)) === sig;
-      } catch {
-        return false;
-      }
-    });
-    if (dup) return -1;
-  }
-
-  const m = b.modifiers ?? {};
-  const isFighter = character.classId === 'fighter';
-  const isRogue = character.classId === 'rogue';
-  const weaponClass =
-    isFighter ||
-    isRogue ||
-    character.classId === 'barbarian' ||
-    character.classId === 'ranger' ||
-    character.classId === 'monk';
-  const banes = baneQuirkCount(character);
-  const attacks = characterHasMechanic(character, 'extra-attack') ? 2 : 1;
-
-  let s = 0;
-
-  // --- Survival (all classes) ---
-  if (m.acBonus) s += m.acBonus * 7;
-  if (m.acBonusWhileFull) s += m.acBonusWhileFull * 4; // you open every combat full
-  if (m.acBonusWhileBloodied) s += m.acBonusWhileBloodied * 4; // clutch exactly when low
-  if (m.acBonusPerBaneQuirk) s += m.acBonusPerBaneQuirk * banes * 6;
-
-  // Temp-HP family is max-of (doesn't stack) — credit the marginal gain only.
-  const candTempHp = blessingTempHpGrant(m, character, banes);
-  if (candTempHp > 0) {
-    let ownedTempHp = 0;
-    for (const id of character.blessings) {
-      try {
-        ownedTempHp = Math.max(
-          ownedTempHp,
-          blessingTempHpGrant(getBlessing(id).modifiers ?? {}, character, banes),
-        );
-      } catch {
-        /* unknown id — ignore */
-      }
-    }
-    s += Math.max(0, candTempHp - ownedTempHp) * 2.5;
-  }
-  if (m.bossTempHp) s += m.bossTempHp * 1; // boss-only gird, discounted
-
-  if (m.regenPerCombat) s += m.regenPerCombat * 3;
-  if (m.regenPctPerCombat) s += (m.regenPctPerCombat / 100) * character.hp.max * 3;
-  if (m.extraStabiliseCharges) s += m.extraStabiliseCharges * 12; // a free "don't die"
-
-  // --- Offense (weapon classes only; inert for the wizard's save/auto-hit kit) ---
-  if (weaponClass) {
-    if (m.damageBonus) s += m.damageBonus * attacks * 4;
-    if (m.holyDamageBonus) s += m.holyDamageBonus * attacks * 3.5;
-    if (m.firstAttackDamage) s += m.firstAttackDamage * 2;
-    if (m.firstAttackBonus) s += m.firstAttackBonus * 2;
-    if (m.firstAttackAdvantage) s += isRogue ? 8 : 5; // rogue: reliably enables Sneak Attack
-    if (m.critRangeBonus) s += m.critRangeBonus * 6;
-    if (m.critRangeBonusWhileFull) s += m.critRangeBonusWhileFull * 4;
-    if (m.critRangeBonusWhileBloodied) s += m.critRangeBonusWhileBloodied * 3;
-    if (m.rerollMissesPerEncounter) s += m.rerollMissesPerEncounter * 3;
-  }
-
-  return s;
-}
-
-/**
- * Pick the best blessing from a shrine offer for this build. PURE — reads
- * `character`, mutates nothing. Returns the chosen id, or `undefined` for an
- * empty offer. Used by the sim bots (so balance data reflects a player who
- * actually takes shrine buffs) and available to the in-game Auto path.
- */
-export function chooseBlessing(offer: string[], character: Character): string | undefined {
-  if (offer.length === 0) return undefined;
-  let best = offer[0];
-  let bestScore = scoreBlessing(best, character);
-  for (const id of offer.slice(1)) {
-    const sc = scoreBlessing(id, character);
-    if (sc > bestScore) {
-      bestScore = sc;
-      best = id;
-    }
-  }
-  return best;
-}

@@ -4,6 +4,7 @@ import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
 import { spellcastingMod } from '../../character/derived';
 import { applyDamage } from '../attack';
+import { resists } from '../powers/resist';
 import { appendLog } from '../log';
 import {
   type CastResult,
@@ -78,7 +79,7 @@ export function castPowerWordKill(ctx: CastSpellContext): CastResult {
   });
 
   const save = roller.d20('normal', conMod);
-  const resisted = save.total >= dc;
+  const resisted = resists(nextState, nextCharacter, targetId, save, dc);
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
     kind: 'roll',
@@ -123,7 +124,7 @@ export function castPowerWordKill(ctx: CastSpellContext): CastResult {
       scaleSpellDamage(roll.total, nextCharacter, 9) +
       spellcastingMod(nextCharacter) +
       spellDamageBonus(nextCharacter);
-    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+    const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter, { face: save.rolls[0], resisted });
     nextState = attachSpellEffect(
       damaged.state,
       'spell-bolt',

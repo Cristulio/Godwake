@@ -19,13 +19,8 @@ import { turnsUntilCunningRegen } from '../../engine/combat/cunningAction';
 import { spellAttackBonus, spellSaveDC } from '../../engine/combat/spells';
 import { monkKiMax } from '../../engine/combat/monk';
 import { bardInspirationMax, bardInspirationLeft, bardInspirationDieSize } from '../../engine/combat/bard';
-import { getBlessing } from '../../content/blessings';
 import { bossIntelBuffFor } from '../../content/bossIntel';
-import { baneQuirkCount } from '../../engine/character/quirks';
-import {
-  BLESSING_GOD_GLYPH,
-  type BlessingModifiers,
-} from '../../schemas/blessing';
+import { PowerSigns } from '../ui/PowerSigns';
 import { PlayerPortrait } from './PlayerPortrait';
 import { SlotPips } from './SlotPips';
 import { t } from '../../i18n';
@@ -55,35 +50,6 @@ function conditionEffect(name: ConditionName): string {
     default:
       return t('combat.cond.effect.default');
   }
-}
-
-/**
- * Resolve a blessing's run-scaling levers into the concrete totals for THIS
- * run, so the HUD shows "+4 temp HP" instead of the "+2 per soul-mark" formula.
- * Mirrors how createCombat/derived fold these same fields (N × bane count, N ×
- * delve level). Returns null for blessings with no run-scaling lever — their
- * `effect` line already reads as a fixed number.
- */
-export function resolveBlessingRunValue(
-  modifiers: BlessingModifiers,
-  character: Character,
-): string | null {
-  const banes = baneQuirkCount(character);
-  const s = banes === 1 ? '' : t('combat.hud.soulMarkPlural');
-  const parts: string[] = [];
-  const tempHpPerBane = modifiers.tempHpPerBaneQuirk ?? 0;
-  if (tempHpPerBane > 0) {
-    parts.push(t('combat.hud.tempHpBane', { n: tempHpPerBane * banes, banes, s }));
-  }
-  const tempHpPerLevel = modifiers.tempHpPerDelveLevel ?? 0;
-  if (tempHpPerLevel > 0) {
-    parts.push(t('combat.hud.tempHpLevel', { n: tempHpPerLevel * character.level, level: character.level }));
-  }
-  const acPerBane = modifiers.acBonusPerBaneQuirk ?? 0;
-  if (acPerBane > 0) {
-    parts.push(t('combat.hud.acBane', { n: acPerBane * banes, banes, s }));
-  }
-  return parts.length > 0 ? parts.join(', ') : null;
 }
 
 function HpBar({
@@ -127,6 +93,9 @@ function HpBar({
   );
 }
 
+export const LASTING_POTIONS = ['potion-of-strength', 'potion-of-stone'] as const;
+export const POTION_ICON = { 'potion-of-strength': 'power-attack', 'potion-of-stone': 'ac' } as const;
+
 export const CONDITION_ICON: Partial<Record<ConditionName, string>> = {
   paralyzed: 'paralyze',
   blinded: 'blind',
@@ -156,7 +125,7 @@ function Row({ icon, name, note, tone, children }: { icon: string; name: string;
 }
 
 export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHUDProps) {
-  const { tc } = useT();
+  const { t } = useT();
   const { classId, resources } = character;
   const ac = computeAC(character);
   const critBand = critRange(character, swingAffixMods(character, 'mainHand'));
@@ -192,14 +161,6 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         .find(Boolean) ?? null);
   const dodge = isRogue ? (character.level >= UNCANNY_DODGE_LEVEL ? 'ud' : 'nimble') : null;
   const dodgeReady = !character.actionEconomy.reactionUsed;
-
-  const blessings = character.blessings.flatMap((id) => {
-    try {
-      return [getBlessing(id)];
-    } catch {
-      return [];
-    }
-  });
 
   // The edge readied before a boss shows only while that boss is on the field.
   const bossEdge = (() => {
@@ -243,6 +204,12 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
 
       {character.conditions.map((c, i) => (
         <Row key={`${c.name}-${i}`} icon={CONDITION_ICON[c.name] ?? 'debuff'} name={t(`combat.cond.name.${c.name}`)} note={conditionEffect(c.name)} tone="blood" />
+      ))}
+
+      {LASTING_POTIONS.map((id) => character.drunk?.[id] !== undefined && (
+        <Row key={id} icon={POTION_ICON[id]} name={t(`fight.state.${id}`)} note={t(`fight.why.you.${id}`)} tone="on">
+          <b>{t('fight.turnsLeft', { n: character.drunk[id]! })}</b>
+        </Row>
       ))}
 
       {bossEdge && (
@@ -385,32 +352,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         <Row key={b} icon={b === 'mistyStep' ? 'misty-step' : 'ward'} name={t(`combat.hud.${b}Name`)} note={t(`combat.hud.${b}Desc`)} tone="on" />
       ))}
 
-      {blessings.length > 0 && (
-        <div className="hud-blessings">
-          <span className="hud-label">{t('combat.hud.blessings')}</span>
-          {blessings.map((b) => {
-            const name = tc('blessings', b.id, 'name', b.name);
-            const effect = tc('blessings', b.id, 'effect', b.effect);
-            const now = resolveBlessingRunValue(b.modifiers, character);
-            return (
-              <Tip
-                key={b.id}
-                className="hud-blessing"
-                label={`${name}: ${now ?? effect}`}
-                content={
-                  <>
-                    <b className="tip-title">{name}</b>
-                    {now && <b className="tip-now">{t('combat.hud.thisRun', { value: now })}</b>}
-                    <span>{effect}</span>
-                  </>
-                }
-              >
-                <span aria-hidden="true">{BLESSING_GOD_GLYPH[b.god]}</span>
-              </Tip>
-            );
-          })}
-        </div>
-      )}
+      <PowerSigns character={character} chapter={state.chapter ?? 1} />
     </div>
   );
 }

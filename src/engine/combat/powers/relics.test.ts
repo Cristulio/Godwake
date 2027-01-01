@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { patchFoe } from '../../../test/fight';
 import {
-  again, atHp, cast, CRIT, damageOf, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, lastPower, meet, MISS, noRescue, pass, sturdy, swing, type Moment,
+  again, atHp, cast, CRIT, damageOf, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, lastPower, meet, MISS, pass, sturdy, swing, type Moment, wholeSet,
 } from '../../../test/powers';
 import { useActionSurge as surge } from '../actionSurge';
 import { useCunningAction as cunning } from '../cunningAction';
@@ -96,7 +96,7 @@ describe('Wardstone of the Unbroken', () => {
 });
 
 describe('Ring of the Restless Lich', () => {
-  const dying = () => noRescue(atHp(meet(sturdy(hero('wizard', 3, 'ring-of-the-restless-lich')), ['goblin'], [900]), 1));
+  const dying = () => atHp(meet(sturdy(hero('wizard', 3, 'ring-of-the-restless-lich')), ['goblin'], [900]), 1);
 
   it('brings you back with 50% of your maximum HP, once a run', () => {
     const back = firstActs(dying(), HIT);
@@ -108,7 +108,7 @@ describe('Ring of the Restless Lich', () => {
   });
 
   it('is not used while something else keeps you up', () => {
-    const m = atHp(meet(sturdy(hero('wizard', 3, 'ring-of-the-restless-lich')), ['goblin'], [900]), 1);
+    const m = atHp(rage(meet(sturdy(hero('barbarian', 3, 'ring-of-the-restless-lich', ...wholeSet('bloodrage-wrath'))), ['goblin'], [900])), 1);
     const saved = firstActs(m, HIT);
     expect(saved.character.hp.current).toBe(1);
     expect(saved.character.delveBudgets?.cameBack).toBeUndefined();

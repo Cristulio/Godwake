@@ -1,12 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ShopRoom } from './ShopRoom';
-import { consumableStockForChapter } from './shopStock';
 import { useGameStore } from '../../stores/gameStore';
 import { useDelveStore } from '../../stores/delveStore';
 import { useCharacterStore } from '../../stores/characterStore';
 import { createCharacter, STANDARD_ARRAY } from '../../engine/character/initialize';
-import { getItem } from '../../content/items';
+import { ALL_CONSUMABLES } from '../../content/items/consumables';
 import { setPieceRef } from '../../engine/items';
 import { getSetPiece } from '../../content/sets';
 import { createGodwakeDelve } from '../../engine/delve';
@@ -52,15 +51,12 @@ describe('ShopRoom — merchant node', () => {
     useGameStore.setState({ delve: null, combat: null, unlockedSets: [] });
   });
 
-  it('lists the chapter-tiered draughts and rolled arms, and lets the player buy', () => {
-    const consumables = consumableStockForChapter(2);
+  it('lists the potions and rolled arms, and lets the player buy', () => {
     const startInv = useGameStore.getState().character!.inventory.length;
 
     render(<ShopRoom room={shopRoom} onContinue={() => {}} />);
 
-    // A representative draught from the tier-2 stock is shown by name.
-    const sample = getItem(consumables[0]);
-    expect(screen.getAllByText(new RegExp(sample.name, 'i')).length).toBeGreaterThan(0);
+    for (const potion of ALL_CONSUMABLES) expect(screen.getByText(potion.name)).toBeInTheDocument();
     // The rolled arms rack is laid out too.
     expect(screen.getByText(/Arms & Armour/i)).toBeInTheDocument();
 

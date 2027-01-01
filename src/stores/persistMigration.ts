@@ -3,12 +3,11 @@ import type { ClassId } from '../schemas/ids';
 import type { ItemRef } from '../schemas/item';
 import type { UnlockedUpgrades } from '../engine/character/upgrades';
 import { getAffix, getItem } from '../content/items';
-import { getCampBoon } from '../content/campBoons';
 import { isUnarmedStrikeId } from '../engine/combat/monk';
-import { getBlessing } from '../content/blessings';
-import { getQuirk } from '../content/quirks';
+import { isBlessing } from '../content/blessings';
 import { setForPiece } from '../content/sets';
 import type { RelicSlot } from '../content/legendaries';
+import { toGiftsAndBlessings } from './toGiftsAndBlessings';
 
 /**
  * Current persisted save shape version.
@@ -111,8 +110,12 @@ import type { RelicSlot } from '../content/legendaries';
  *             only the SET UNLOCK persists. `ownedSetPieces` (banked piece ids) is
  *             replaced by `unlockedSets` (set ids) — every set the player owned a
  *             piece of is grandfathered in as unlocked, so no progress is lost.
+ *  v22 → v23: Gifts and blessings (see toGiftsAndBlessings.ts). Quirks and camp
+ *             boons are gone, old blessings and potions become new ones, what a
+ *             race gave is part of the hero, and the two Grove nodes that left
+ *             pay their renown back.
  */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 /**
  * Convert legacy `string[]` of owned upgrade ids → the rank-aware
@@ -143,8 +146,6 @@ export function migrateCharacter(
   if (!character) return null;
   const c = { ...character } as Character & Record<string, unknown>;
 
-  // Field was undefined in older saves before the quirks system existed.
-  if (!Array.isArray(c.quirks)) c.quirks = [];
   // Engine started reading conditions explicitly later in the session.
   if (!Array.isArray(c.conditions)) c.conditions = [];
 
@@ -242,15 +243,6 @@ function isKnownAffix(id: string): boolean {
 function isKnownItem(id: string): boolean {
   try { getItem(id); return true; } catch { return false; }
 }
-function isKnownCampBoon(id: string): boolean {
-  try { getCampBoon(id); return true; } catch { return false; }
-}
-function isKnownBlessing(id: string): boolean {
-  try { getBlessing(id); return true; } catch { return false; }
-}
-function isKnownQuirk(id: string): boolean {
-  try { getQuirk(id); return true; } catch { return false; }
-}
 
 function pruneItem(ref: ItemRef | null): ItemRef | null {
   if (!ref || !isKnownItem(ref.itemId)) return null;
@@ -280,15 +272,11 @@ function pruneDeadContentIds(character: Character): Character {
     belt: pruneItem(eq.belt ?? null),
     boots: pruneItem(eq.boots ?? null),
   };
-  const nextBlessings = (character.blessings ?? []).filter(isKnownBlessing);
-  const nextQuirks = (character.quirks ?? []).filter(isKnownQuirk);
   return {
     ...character,
     equipped: nextEquipped,
     inventory: (character.inventory ?? []).map(pruneItem).filter((ref) => ref !== null),
-    blessings: nextBlessings,
-    campBoons: (character.campBoons ?? []).filter(isKnownCampBoon),
-    quirks: nextQuirks,
+    blessings: (character.blessings ?? []).filter(isBlessing),
   };
 }
 
@@ -357,6 +345,7 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
       ? migrateCharacter(state.character as Character, unlockedUpgrades)
       : null;
   state.character = character;
+  toGiftsAndBlessings(state, unlockedUpgrades);
 
   // 3. monsterEncounters: seed from discoveredMonsters if absent so the
   //    codex doesn't show "x 0" on known entries.
@@ -531,7 +520,7 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
     if (resources) delete resources.rageUsesRemaining;
   }
 
-  // v11 → v12: prune dead affix/blessing/quirk ids so renamed or removed
+  // v11 → v12: prune dead affix/blessing ids so renamed or removed
   // content never silently drops effects — unknown ids are filtered here.
   if (state.character) {
     state.character = pruneDeadContentIds(state.character as Character) as Character;

@@ -77,7 +77,7 @@ export interface AchievementContext {
   eliteFightWins: number;
   /** Times the elite's toll was paid to slip past (cumulative). */
   eliteGoldTaken: number;
-  /** Campfire "Tempt the Dark" gambles won (cumulative). */
+  /** Pieces of gear gambled at camps (cumulative). */
   darkGambleWins: number;
 }
 
@@ -311,7 +311,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'the-dark-answered',
     name: 'The Dark Answered',
-    description: 'Throw the bones at a camp and win.',
+    description: 'Gamble a piece of gear at a camp.',
     category: 'quirky',
     hidden: true,
     criteria: (c) => c.darkGambleWins >= 1,
@@ -319,7 +319,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'fortunes-fool',
     name: "Fortune's Fool",
-    description: 'Throw the bones at a camp and win, 5 times.',
+    description: 'Gamble a piece of gear at a camp, 5 times.',
     category: 'quirky',
     hidden: true,
     criteria: (c) => c.darkGambleWins >= 5,

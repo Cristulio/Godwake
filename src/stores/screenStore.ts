@@ -35,13 +35,12 @@ export type Heard = Partial<Pick<RoomSpec, 'kind' | 'chapter'>>;
 /**
  * Screen routing + transient UI overlays (taunt, tutorial gates).
  *
- * Persisted bits (`screen`, `introSeen`, `quirksTutorialSeen`) ride the
+ * Persisted bits (`screen`, `introSeen`) ride the
  * shared facade persist (godwake-save-slot-0). `taunt` is session-only.
  */
 interface ScreenStoreState {
   screen: Screen;
   introSeen: boolean;
-  quirksTutorialSeen: boolean;
   /**
    * Session-only: the player is inside the New Game+ run-launcher
    * (ascension-select → character-select → descend). It steers the shared
@@ -107,7 +106,6 @@ interface ScreenStoreState {
   playLoreBeat: (speaker: SoulVoiceSpeaker, context: TauntContext, line: string, at?: Heard) => void;
   dismissTaunt: () => void;
   setIntroSeen: (v: boolean) => void;
-  markQuirksTutorialSeen: () => void;
   /** Append unlock-tutorial ids to the reveal queue, skipping any already queued. */
   enqueueTutorials: (ids: string[]) => void;
   /** Drop the current tutorial off the front of the queue (after it's dismissed). */
@@ -129,7 +127,6 @@ interface ScreenStoreState {
 export const useScreenStore = create<ScreenStoreState>()((set) => ({
   screen: 'title',
   introSeen: false,
-  quirksTutorialSeen: false,
   newGamePlusFlow: false,
   taunt: null,
   tauntQueue: [],
@@ -175,7 +172,6 @@ export const useScreenStore = create<ScreenStoreState>()((set) => ({
       return head ? { taunt: head, tauntQueue: rest } : { taunt: null };
     }),
   setIntroSeen: (v) => set({ introSeen: v }),
-  markQuirksTutorialSeen: () => set({ quirksTutorialSeen: true }),
   enqueueTutorials: (ids) =>
     set((s) => {
       const fresh = ids.filter((id) => !s.tutorialQueue.includes(id));

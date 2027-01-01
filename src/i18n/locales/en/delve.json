@@ -25,38 +25,9 @@
   },
   "header": {
     "soulLedger": "Soul Ledger",
-    "soulLedgerTitle": "Your quirks and blessings",
-    "quirks": "Quirks",
-    "quirksNote": "You were reborn with these. They stay until you die.",
+    "soulLedgerTitle": "Your gift and your blessings",
     "blessings": "Blessings",
     "blessingsNote": "Given to you on this run. They end with it."
-  },
-  "rest": {
-    "forkIntro": "There's time for one",
-    "option": {
-      "rest": {
-        "title": "Rest",
-        "text": "Heal {n} HP and get your powers and spell slots back.",
-        "textUnhurt": "You have all your HP. You only get your powers and spell slots back."
-      },
-      "hone": {
-        "title": "Hone your gear",
-        "text": "+1 to one weapon, shield or armor you have on. It lasts the whole run."
-      }
-    },
-    "rested": "Rested.",
-    "honeUpgrade": "+{from} → +{to}",
-    "honeAtCap": "Can't go higher",
-    "honeNone": "You aren't wearing anything you can hone.",
-    "honeAllCapped": "Everything you wear is honed as far as it goes.",
-    "honeTaken": "+1, and it stays for the whole run."
-  },
-  "shrine": {
-    "chooseBlessing": "Take one blessing",
-    "leave": "Leave without one",
-    "accepts": "It's yours until you die",
-    "empty": "You already have every blessing this altar can give you",
-    "tithe": "Shrine Tithe: +{n} gold."
   },
   "elite": {
     "title": "It's in your way",
@@ -64,32 +35,6 @@
     "goldHead": "Grab its gold and run",
     "goldBody": "+{gold} gold. It hits you on the way out for {hp} HP.",
     "goldBodyLow": "+{gold} gold. It hits you on the way out and leaves you at 1 HP."
-  },
-  "camp": {
-    "forkIntro": "One night by the fire",
-    "rest": {
-      "title": "Sleep",
-      "text": "Heal to full and get everything back.",
-      "taken": "Healed to full. Everything is ready."
-    },
-    "attune": {
-      "title": "Stay up and train",
-      "text": "Pick one lasting boon for this run. You go on without healing."
-    },
-    "risk": {
-      "title": "Throw the bones",
-      "text": "One d20 against the dark. You could win a blessing or lose blood.",
-      "high": "11 or more: a blessing and {gold} gold. If there are none left, {altGold} gold.",
-      "low": "10 or less: you lose {damage} HP. It never kills you.",
-      "throwButton": "Throw",
-      "win": "You rolled {roll}: +{gold} gold.",
-      "winBlessing": "You rolled {roll}: {name} and +{gold} gold.",
-      "loss": "You rolled {roll}: you lose {damage} HP.",
-      "diceWin": "Something answers",
-      "diceLoss": "It takes its share"
-    },
-    "caravan": "Caravan",
-    "pressSouth": "Break camp"
   },
   "intel": {
     "findWeakSpot": {
@@ -144,7 +89,9 @@
     "needHp": "Costs {cost} HP. You only have {have}.",
     "friend": "{name} owes you a favour",
     "foe": "{name} won't forget this",
-    "shopPrices": "{n}% on the prices of the next two merchants"
+    "shopPrices": "{n}% on the prices of the next two merchants",
+    "hpLimit": "You can't heal any more than this",
+    "potionFull": "{name}: you can't carry more potions"
   },
   "promise": {
     "item": "1 random item. Rarity: {rarity}",
@@ -159,7 +106,6 @@
     "mystery": "There's no way to know what it does"
   },
   "wares": {
-    "restores": "Heals {dice} HP.",
     "buy": "Buy",
     "sold": "Sold",
     "needMore": "{n} short",
@@ -217,5 +163,45 @@
       "mend": "Heals 40% of your health.",
       "stop": "One enemy loses its next turn, along with any attack it was charging."
     }
-  }
+  },
+"camp": {
+  "intro": "There is time for one thing",
+  "done": "The night is over",
+  "rest": {
+    "title": "Rest",
+    "text": "Heal {n} HP (half of your max HP), lose every condition, and get back all your spell slots and points.",
+    "full": "Your HP is full. You lose every condition and get back all your spell slots and points.",
+    "taken": "+{n} HP. Everything is ready.",
+    "takenFull": "Everything is ready."
+  },
+  "smith": {
+    "title": "Visit the smith",
+    "text": "Raise one weapon, shield or armor you have on to +{n}, the most there is in this chapter.",
+    "none": "You have no weapon, shield or armor below +{n}.",
+    "from": "+{from} → +{to}",
+    "taken": "{item}: +{n}.",
+    "takenPlain": "The smith has done the work.",
+    "free": "The Hammer of the Deep Forge pays for this one: you still have time for one thing."
+  },
+  "gamble": {
+    "title": "Gamble",
+    "text": "Stake one piece you have on. You lose it, and choose 1 of 3 others of the same kind and rarity.",
+    "none": "You have nothing on that you could stake.",
+    "stake": "You lose it",
+    "pick": "Choose what you take for it",
+    "taken": "{old} is gone. You have {item} on.",
+    "takenPlain": "You have played."
+  },
+  "caravan": "Caravan",
+  "go": "Move on"
+},
+"shrine": {
+  "chooseBlessing": "Choose a blessing",
+  "chooseMore": "Choose {n} more",
+  "leave": "Leave without one",
+  "accepts": "You keep it until you die or your run ends",
+  "empty": "You already have every blessing this altar can give you",
+  "tithe": "Shrine Tithe: +{n} gold.",
+  "bothGods": "Two gods offer this one together, because you have a blessing of each."
+}
 }

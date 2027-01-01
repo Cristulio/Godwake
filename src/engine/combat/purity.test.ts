@@ -216,7 +216,6 @@ describe('engine internal purity — character is never mutated in place', () =>
         status: 'active',
         attackEventCounter: 0,
         playerHasAttacked: false,
-        rerollMissesEncounterRemaining: 0,
         playerAttacksThisTurn: 0,
       },
     });

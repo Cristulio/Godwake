@@ -6,7 +6,6 @@ import { modifierFor } from '../character/derived';
 import type { Character } from '../../types/character';
 import type { EventChoice, EventOutcome } from '../../schemas/event';
 import { listBlessings } from '../../content/blessings';
-import { getQuirk, listQuirks } from '../../content/quirks';
 import { getItem } from '../../content/items';
 import { listClasses } from '../../content/classes';
 import { classWeaponProficient } from '../character/equip';
@@ -144,95 +143,27 @@ describe('applyEventOutcome — effect kinds', () => {
     const char = makeChar();
     const r = applyEventOutcome(
       char,
-      outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['mystras-whisper'] }] }),
+      outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['ares-fury'] }] }),
       createDiceRoller(1),
     );
-    expect(r.character.blessings).toContain('mystras-whisper');
+    expect(r.character.blessings).toContain('ares-fury');
   });
 
   it('grant_blessing_id: gives a different blessing when the named one is already held', () => {
-    const char = makeChar({ blessings: ['mystras-whisper'] });
+    const char = makeChar({ blessings: ['ares-fury'] });
     const r = applyEventOutcome(
       char,
-      outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['mystras-whisper'] }] }),
+      outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['ares-fury'] }] }),
       createDiceRoller(1),
     );
     expect(r.character.blessings).toHaveLength(2);
     expect(new Set(r.character.blessings).size).toBe(2);
   });
 
-  it('grant_blessing_id: picks the first id the character can use (Selene for a fighter and a wizard)', () => {
-    const selene = outcome({
-      effects: [{ kind: 'grant_blessing_id', ids: ['selunes-veil', 'selunes-beacon'] }],
-    });
-    const fighter = applyEventOutcome(makeChar(), selene, createDiceRoller(1));
-    expect(fighter.character.blessings).toEqual(['selunes-veil']);
-    const wizard = applyEventOutcome(makeChar({ classId: 'wizard' }), selene, createDiceRoller(1));
-    expect(wizard.character.blessings).toEqual(['selunes-beacon']);
-  });
-
-  it('grant_quirk_reroll: replaces one bane quirk with a fresh roll', () => {
-    const banes = listQuirks().filter((q) => q.sentiment === 'bane');
-    expect(banes.length).toBeGreaterThan(1);
-    const baneId = banes[0].id;
-    const char = makeChar({ quirks: [baneId, 'sun-touched'] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-      createDiceRoller(11),
-    );
-    expect(r.character.quirks).toHaveLength(2);
-    expect(r.character.quirks[1]).toBe('sun-touched');
-    expect(r.character.quirks[0]).not.toBe(baneId);
-    const reroll = r.effectsApplied.find((e) => e.kind === 'grant_quirk_reroll');
-    expect(reroll?.detail).toBe(
-      `Quirk traded: ${getQuirk(baneId).name} for ${getQuirk(r.character.quirks[0]).name}`,
-    );
-  });
-
-  it('grant_quirk_reroll: never lands on a quirk that only works at the start of a run', () => {
-    const baneId = listQuirks().find((q) => q.sentiment === 'bane')!.id;
-    for (let seed = 1; seed <= 200; seed += 1) {
-      const r = applyEventOutcome(
-        makeChar({ quirks: [baneId] }),
-        outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-        createDiceRoller(seed),
-      );
-      const { startBonusGold, rerollMissesPerDelve } = getQuirk(r.character.quirks[0]).modifiers;
-      expect(startBonusGold ?? rerollMissesPerDelve, r.character.quirks[0]).toBeUndefined();
-    }
-  });
-
-  it('grant_quirk_reroll: a character with no bane gets gold, scaled by the chapter, and is told why', () => {
-    for (const quirks of [[], ['sun-touched']]) {
-      const r = applyEventOutcome(
-        makeChar({ goldInPocket: 10, quirks }),
-        outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-        createDiceRoller(1),
-        3,
-      );
-      expect(r.character.quirks).toEqual(quirks);
-      expect(r.character.goldInPocket).toBe(25);
-      expect(r.effectsApplied).toEqual([
-        { kind: 'gold_delta', detail: '+15 gold, because you have no bane to trade' },
-      ]);
-    }
-  });
-
-  it('grant_quirk_reroll: when a bane is present, fallback gold is NOT granted', () => {
-    // Regression guard for the L1 smart-fallback: only the no-bane path pays
-    // gold; characters with banes should still get the reroll and nothing else.
-    const banes = listQuirks().filter((q) => q.sentiment === 'bane');
-    const baneId = banes[0].id;
-    const char = makeChar({ goldInPocket: 10, quirks: [baneId] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_quirk_reroll' }] }),
-      createDiceRoller(11),
-    );
-    expect(r.character.goldInPocket).toBe(10);
-    expect(r.character.quirks[0]).not.toBe(baneId);
-    expect(r.effectsApplied.map((e) => e.kind)).toEqual(['grant_quirk_reroll']);
+  it('grant_blessing_id: gives the second one when the first is already held', () => {
+    const selene = outcome({ effects: [{ kind: 'grant_blessing_id', ids: ['selene-veil', 'selene-beacon'] }] });
+    const once = applyEventOutcome(makeChar(), selene, createDiceRoller(1)).character;
+    expect(applyEventOutcome(once, selene, createDiceRoller(1)).character.blessings).toEqual(['selene-veil', 'selene-beacon']);
   });
 
   it('apply_attack_bonus_run: adds to delveAttackBonus', () => {
@@ -662,8 +593,7 @@ describe('effect lines in Spanish', () => {
 
   it('every line and every blocker is translated, names included', () => {
     useSettingsStore.setState({ locale: 'es' });
-    const bane = listQuirks().find((q) => q.sentiment === 'bane')!;
-    const char = makeChar({ goldInPocket: 50, quirks: [bane.id], inventory: [] });
+    const char = makeChar({ goldInPocket: 50, inventory: [] });
     char.hp = { current: 10, max: 20, temp: 0 };
     const r = applyEventOutcome(
       char,
@@ -673,7 +603,7 @@ describe('effect lines in Spanish', () => {
           { kind: 'temp_hp', amount: 6 },
           { kind: 'gold_delta', amount: 12 },
           { kind: 'grant_item', item: 'rapier' },
-          { kind: 'grant_blessing_id', ids: ['selunes-veil'] },
+          { kind: 'grant_blessing_id', ids: ['selene-veil'] },
           { kind: 'spawn_ambush', monsterDefIds: ['goblin'] },
         ],
       }),

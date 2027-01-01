@@ -1,21 +1,21 @@
 import type { Character } from '../../types/character';
 import type { DelveState, RoomSpec } from '../../types/delve';
-import { characterQuirkMods, soulMarkMultiplier } from '../character/quirks';
 import { rollRoomGoldDrops } from '../combat/goldDrop';
 import { fixedRoller, type DiceRoller } from '../dice';
 import { rollGearDrop, rollLegendaryDrop, rollPotionDrop, rollSetPieceDrop } from '../items/drops';
 import { ascensionGoldFindMult } from './ascension';
 import { grudgeIn, roomFoes } from './bonds';
 
-/** What gold and experience come to once quirks, banes and ascension have had their say. */
+const OLD_SOLDIER_XP = 0.75;
+
+/** What gold and experience come to once the hero's gift and ascension have had their say. */
 export function earned(character: Character | null, ascension: number, gold: number, xp: number): { gold: number; xp: number } {
-  const mark = character ? soulMarkMultiplier(character) : 1;
-  const quirks = character ? (characterQuirkMods(character).goldMultiplier ?? 1) : 1;
-  return { gold: Math.floor(gold * (quirks * mark * ascensionGoldFindMult(ascension))), xp: Math.floor(xp * mark) };
+  return { gold: Math.floor(gold * ascensionGoldFindMult(ascension)), xp: character?.gift === 'old-soldier' ? Math.floor(xp * OLD_SOLDIER_XP) : xp };
 }
 
-/** Gold a won fight leaves: the room's, what the enemies had on them, and what a grudge carries. */
+/** Gold a won fight leaves: the room's, what the enemies had on them, and what a grudge carries. With an Empty Purse, none. */
 export function fightGold(character: Character, fight: RoomSpec, found: number, purse = 0): number {
+  if (character.gift === 'empty-purse') return 0;
   const gold = (fight.goldReward ?? 0) + found + purse;
   const boss = fight.kind === 'boss' ? fight.monsters?.[0]?.defId : undefined;
   return boss && character.boldApproachBosses?.includes(boss) ? Math.floor(gold * 1.1) : gold;
@@ -44,7 +44,7 @@ export function prizeOf(delve: DelveState, character: Character, room: RoomSpec,
     xp: low.xp,
     chance: {
       item: percent((r) => rollGearDrop(r, room.kind, room.chapter)),
-      potion: percent((r) => rollPotionDrop(r, room.kind, room.chapter)),
+      potion: percent((r) => rollPotionDrop(r, room.kind)),
       relic: open.relics ? percent((r) => rollLegendaryDrop(r, room.kind)) : 0,
       set: open.sets ? percent((r) => rollSetPieceDrop(r, room.kind)) : 0,
     },
@@ -59,7 +59,3 @@ export function eliteToll(character: Character, room: RoomSpec): { gold: number;
   return { gold: Math.round((room.goldReward ?? 0) * 0.5), blow: spared ? character.hp.current - 1 : blow, spared };
 }
 
-/** What resting in an alcove heals. */
-export function restHeal(character: Character): number {
-  return Math.min(Math.floor(character.hp.max * 0.7), character.hp.max - character.hp.current);
-}

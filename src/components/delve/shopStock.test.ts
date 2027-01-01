@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { consumableStockForChapter, rollGearStock, sellValue, tierForChapter } from './shopStock';
-import { CONSUMABLE_CHAPTER_GATE } from '../../content/items/consumables';
+import { rollGearStock, sellValue } from './shopStock';
 import { getItem } from '../../content/items';
 import { classWeaponProficient, classArmorProficient } from '../../engine/character/equip';
 import { rolledItemCost } from '../../engine/items';
@@ -14,91 +13,6 @@ const RARITY_RANK: Record<GearRarity, number> = {
   legendary: 4,
   set: 4,
 };
-
-/**
- * The merchant stock is the run's gold sink, shared by the camp caravan and the
- * route-map merchant. Draughts are a fixed, depth-scaled list; the arms rack is
- * rolled gear. Both halves must stay obtainable (no orphaned consumable ids, no
- * class-illegal rolled bases) and scale with depth.
- */
-describe('consumableStockForChapter', () => {
-  it('every stocked id resolves through getItem and is a consumable (no orphans)', () => {
-    for (const chapter of [1, 3, 8, 11, 14, undefined] as const) {
-      for (const id of consumableStockForChapter(chapter)) {
-        expect(() => getItem(id)).not.toThrow();
-        expect(getItem(id).kind).toBe('consumable');
-      }
-    }
-  });
-
-  it('from-gated rungs grow cumulatively with depth — a deeper merchant only adds', () => {
-    const fromGated = (ids: string[]) =>
-      ids.filter((id) => 'from' in CONSUMABLE_CHAPTER_GATE[id]);
-    let prev: string[] = [];
-    for (let chapter = 1; chapter <= 14; chapter++) {
-      const cur = fromGated(consumableStockForChapter(chapter));
-      expect(prev.every((id) => cur.includes(id))).toBe(true);
-      prev = cur;
-    }
-    expect(consumableStockForChapter(14).length).toBeGreaterThan(
-      consumableStockForChapter(1).length,
-    );
-  });
-
-  it('every consumable obeys its gate in every chapter — from-rungs enter and stay, only-rungs shelve solely in their chapters', () => {
-    for (const [id, gate] of Object.entries(CONSUMABLE_CHAPTER_GATE)) {
-      for (let chapter = 1; chapter <= 14; chapter++) {
-        const stocked = consumableStockForChapter(chapter).includes(id);
-        const expected = 'from' in gate ? chapter >= gate.from : gate.only.includes(chapter);
-        expect(stocked, `${id} @ ch${chapter}`).toBe(expected);
-      }
-    }
-  });
-
-  it('the deep ladder gates: Superior/Elixir/Oil at Ch8+, Vigor at Ch11+', () => {
-    const ch7 = consumableStockForChapter(7);
-    expect(ch7).not.toContain('potion-of-superior-healing');
-    expect(ch7).not.toContain('elixir-of-iron');
-    expect(ch7).not.toContain('oil-of-sharpness');
-    const ch8 = consumableStockForChapter(8);
-    expect(ch8).toContain('potion-of-superior-healing');
-    expect(ch8).toContain('elixir-of-iron');
-    expect(ch8).toContain('oil-of-sharpness');
-    expect(ch8).not.toContain('potion-of-vigor');
-    expect(consumableStockForChapter(11)).toContain('potion-of-vigor');
-  });
-
-  it("antitoxin shelves ONLY in the poisoner chapters (3/4/10/13) — the vial on the shelf is the road's warning", () => {
-    const poisonerChapters = [3, 4, 10, 13];
-    for (let chapter = 1; chapter <= 14; chapter++) {
-      expect(
-        consumableStockForChapter(chapter).includes('antitoxin'),
-        `antitoxin @ ch${chapter}`,
-      ).toBe(poisonerChapters.includes(chapter));
-    }
-  });
-
-  it('undefined chapter (defensive) falls back to the chapter-1 floor', () => {
-    expect(consumableStockForChapter(undefined)).toEqual(consumableStockForChapter(1));
-  });
-
-  it('deeper chapters carry the dearest draught — the gold sink', () => {
-    const maxCost = (ids: string[]) => Math.max(...ids.map((id) => getItem(id).cost));
-    expect(maxCost(consumableStockForChapter(11))).toBeGreaterThan(
-      maxCost(consumableStockForChapter(1)),
-    );
-  });
-});
-
-describe('tierForChapter', () => {
-  it('maps chapter depth to a stock tier (1/2/3+)', () => {
-    expect(tierForChapter(undefined)).toBe(1);
-    expect(tierForChapter(1)).toBe(1);
-    expect(tierForChapter(2)).toBe(2);
-    expect(tierForChapter(3)).toBe(3);
-    expect(tierForChapter(4)).toBe(3);
-  });
-});
 
 describe('rollGearStock', () => {
   it('is deterministic per seed so re-renders do not reroll', () => {

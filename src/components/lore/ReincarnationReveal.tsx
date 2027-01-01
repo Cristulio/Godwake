@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
-import { QuirkCard } from '../ui/QuirkCard';
 import { Scene } from '../ui/Scene';
 import { StoryText } from '../ui/StoryText';
 import { useTypewriter } from '../ui/useTypewriter';
@@ -32,12 +31,7 @@ export function ReincarnationReveal() {
         <StoryText line={line} />
         {line.done && (
           <div className="flex flex-col gap-3 animate-fade-in">
-            <p className="story-note">{t(character.quirks.length > 0 ? 'scenes.reincarnation.carries' : 'scenes.reincarnation.noQuirks')}</p>
-            <div className="grid md:grid-cols-2 gap-3 text-left">
-              {character.quirks.map((id) => (
-                <QuirkCard key={id} quirkId={id} />
-              ))}
-            </div>
+            <p className="story-note">{t('scenes.reincarnation.gift', { n: character.wheelturnerUnlocked ? 4 : 3 })}</p>
             <Button variant="primary" size="lg" className="self-center mt-1" onClick={finishDelve}>
               {t('scenes.reincarnation.walkBack')}
             </Button>

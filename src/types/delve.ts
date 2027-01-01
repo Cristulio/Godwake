@@ -1,3 +1,5 @@
+import type { BlessingId } from '../content/blessings';
+import type { CampState } from '../engine/delve/camp';
 import type { ItemRef } from '../schemas/item';
 import type { EventOutcomeResult } from '../engine/delve/applyEventOutcome';
 import type { SkillCheckResult } from '../engine/character/skillCheck';
@@ -72,15 +74,6 @@ export interface RoomSpec {
 
 export type DelvePhase = 'in-room' | 'between-rooms' | 'completed' | 'failed';
 
-/** Outcome of a campfire "Tempt the Dark" bones throw. */
-export interface CampRiskResult {
-  roll: number;
-  outcome: 'win' | 'loss';
-  blessingId: string | null;
-  gold: number;
-  damage: number;
-}
-
 export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush'> {
   roomId: string;
   choiceId: string;
@@ -143,58 +136,32 @@ export interface DelveState {
    */
   chapter1BossKilled?: boolean;
   /**
-   * The mutually-exclusive choice the player made at the CURRENT roadside camp.
-   * Set by `pickCampChoice`; locks the other two options while at that camp.
-   * Cleared on every room entry (and on delve end) so each camp offers a fresh
-   * fork — the per-camp boon resolution lives in `campBoons`, keyed by tier.
-   */
-  campChoice?: 'rest';
-  /**
-   * The mutually-exclusive choice made at the CURRENT rest room: 'rest' (the 70%
-   * heal + resource refresh, today's behaviour) or 'hone' (forgo the heal to
-   * raise one carried item's enhancement +1 for the rest of the run). Set by
-   * `pickRestChoice`; locks the other option. Cleared on every room entry (like
-   * `campChoice`) so each rest room offers a fresh fork — persisting it here, not
-   * in component state, keeps the gate alive across a trip to the backpack and
-   * back (the camp-bones unmount exploit, #444).
-   */
-  restChoice?: 'rest' | 'hone';
-  /**
    * Elite node risk/reward gate. Undefined while the decision is pending (the
    * EliteRoom panel shows); set true once the player chooses to FIGHT, which
    * lets the spawn-on-enter effect build the encounter. Taking the gold instead
    * advances past the node without engaging. Cleared on every room entry.
    */
   eliteEngaged?: boolean;
-  /**
-   * Per-camp boon resolutions: one entry appended each time the player
-   * picks a boon OR explicitly skips the picker at a camp. `boonId === null`
-   * means "skipped, do not offer again at this camp". `tier` is the
-   * number of the camp in this delve (1st, 2nd, 3rd...). Cleared on delve end.
-   */
-  campBoons?: Array<{ tier: number; boonId: string | null }>;
-  /**
-   * Resolution of the campfire "Tempt the Dark" gamble at the CURRENT camp.
-   * Set by `resolveCampRisk` once the bones are thrown; locks the fork so the
-   * throw can't be repeated. Cleared on every room entry (like `campChoice`)
-   * so each camp offers one fresh throw — persisting it here, rather than in
-   * component state, keeps the gate alive across a trip to the backpack and back.
-   */
-  campRisk?: CampRiskResult;
+  /** What has been done at a camp, stamped with its room like `eventPick`. */
+  camp?: CampState;
+  /** What the gift of this life still has to let the hero pick: an item, or a blessing. */
+  firstPick?: { items: string[] } | { blessings: BlessingId[] };
   /**
    * The choice made at an event room and how it went. Stamped with its room, so
    * entering the next one needs no reset. Lives here, not in component state, for
-   * the same reason as `restChoice`: a trip to the backpack must not offer the
+   * the same reason as `camp`: a trip to the backpack must not offer the
    * event again.
    */
   eventPick?: EventPick;
-  /** The blessings a shrine offered and the one taken, stamped with its room like `eventPick`. */
-  altar?: { roomId: string; options: string[]; chosen: string | null };
+  /** The blessings a shrine offered and the ones taken, stamped with its room like `eventPick`. */
+  altar?: { roomId: string; options: BlessingId[]; taken: BlessingId[] };
   bonds?: BondTie[];
   /** The last enemy of a fight, still breathing, and what the hero did about it. */
   survivor?: { roomId: string; defId: string; choice?: SurvivorChoice };
   /** The room whose grudge the hero has agreed to fight. */
   grudgeFaced?: string;
+  /** Percent that every merchant of this run asks on top (Cursed Coin). */
+  dearer?: number;
   /** What merchants have heard: every price changes by `percent` in the next `shops` of them. */
   rumour?: { percent: number; shops: number };
   rumourHere?: { roomId: string; percent: number };
@@ -244,6 +211,4 @@ export interface RenownBreakdown {
   mobsKilled: number;
   bossesKilled: number;
   roomsReached: number;
-  soulMarkMult: number;
-  ascensionMult: number;
 }

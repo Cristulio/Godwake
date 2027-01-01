@@ -3,13 +3,10 @@ import { abilityModifier } from '../../types/abilities';
 import type { Character } from '../../types/character';
 import type { Armor } from '../../schemas/item';
 import { FULL_CASTER_CLASS_IDS } from '../../schemas/ids';
-import { getRace } from '../../content/races';
 import { getItem } from '../../content/items';
 import { fitTo } from '../../content/items/powers';
 import { getClass } from '../../content/classes';
-import { characterQuirkMods, baneQuirkCount } from './quirks';
-import { characterBlessingMods } from './blessings';
-import { characterCampBoonMods } from './campBoons';
+import { armorOf, critsMore } from './luck';
 import { characterAffixMods, enhancementOf } from '../items/affixMods';
 import { APOTHEOSIS_AC_BONUS, isAscendant } from '../combat/apotheosis';
 import { BEAR_FORM_AC_BONUS, isBearForm } from '../combat/bearForm';
@@ -23,20 +20,10 @@ export function proficiencyBonus(level: number): number {
   return Math.ceil(1 + level / 4);
 }
 
-/**
- * Effective ability scores: base soul scores + racial bonuses + in-run ASI gains.
- * The base "soul" array is stable across reincarnations; the ASI gains layer on
- * top and are cleared at run boundaries.
- */
+/** Effective ability scores: the ones the hero was born with, and what this run's levels have added. */
 export function effectiveAbilityScores(character: Character): AbilityScores {
-  const race = getRace(character.raceId);
-  const base = character.baseAbilityScores;
-  const result: AbilityScores = { ...base };
-  for (const ability of Object.keys(race.abilityScoreBonuses) as AbilityName[]) {
-    result[ability] = (result[ability] ?? 0) + (race.abilityScoreBonuses[ability] ?? 0);
-  }
-  // In-run ASI gains (from level-up picks). Run-scoped: cleared at reincarnation
-  // and descent so they never compound across lives.
+  const result: AbilityScores = { ...character.baseAbilityScores };
+  // Run-scoped: cleared at reincarnation and descent so they never compound across lives.
   const runAsi = character.runAsiGains;
   if (runAsi) {
     for (const ability of Object.keys(runAsi) as AbilityName[]) {
@@ -51,7 +38,7 @@ export function modifierFor(character: Character, ability: AbilityName): number 
   return abilityModifier(scores[ability]);
 }
 
-/** At (or above) max HP — the trigger for "while at full HP" blessings. */
+/** At (or above) max HP. */
 function isFullHp(character: Character): boolean {
   return character.hp.max > 0 && character.hp.current >= character.hp.max;
 }
@@ -125,25 +112,16 @@ export function computeAC(character: Character): number {
     base += 1;
   }
 
-  const quirkMods = characterQuirkMods(character);
-  const blessingMods = characterBlessingMods(character);
-  const boonMods = characterCampBoonMods(character);
   const affixMods = characterAffixMods(character);
-  base += quirkMods.acMod ?? 0;
-  base += blessingMods.acBonus ?? 0;
-  base += boonMods.acBonus ?? 0;
+  base += armorOf(character);
   base += character.permanentBonuses?.ac ?? 0;
   // Equipped-gear affixes (Warded plate, etc.) — and hub legendary effects,
   // which characterAffixMods folds into the same accumulator.
   base += affixMods.acBonus;
 
-  // Conditional / soul-mark AC blessings. Full-HP and bloodied are mutually
-  // exclusive in practice; the per-bane lever is unconditional. Conditional
-  // armour affixes (Pristine / Stalwart) ride the same HP triggers.
-  if (isFullHp(character)) base += (blessingMods.acBonusWhileFull ?? 0) + affixMods.acBonusWhileFull;
-  if (isBloodied(character))
-    base += (blessingMods.acBonusWhileBloodied ?? 0) + affixMods.acBonusWhileBloodied;
-  base += (blessingMods.acBonusPerBaneQuirk ?? 0) * baneQuirkCount(character);
+  // Conditional armour affixes (Pristine / Stalwart) ride the hero's HP.
+  if (isFullHp(character)) base += affixMods.acBonusWhileFull;
+  if (isBloodied(character)) base += affixMods.acBonusWhileBloodied;
 
   // Wizard buffs.
   if (character.classId === 'wizard' && !bodyArmor) {
@@ -242,12 +220,10 @@ export function characterHasMechanic(character: Character, mechanicKey: string):
 }
 
 /**
- * Crit range. Default 20 only. Improved Critical (Champion lv3) → 19-20.
- * Ares's Edge (blessing) widens the band by N on the low end. Conditional
- * blessings widen it further while at full HP (Selene's Clarity) or while
- * bloodied (Ares's Bloodfury) — read live, so the band tracks current HP.
- * A weapon swing passes its own `gear` view (swingAffixMods), so a Keen blade
- * widens only its own crits.
+ * Crit range. Default 20 only. Improved Critical (Champion lv3) → 19-20, and
+ * blessings, gifts, gear and the Grove each start it earlier. A weapon swing
+ * passes its own `gear` view (swingAffixMods), so a Keen blade widens only its
+ * own crits.
  */
 export function critRange(character: Character, gear = characterAffixMods(character)): number[] {
   // Champion: Improved Critical (L2) opens the window to 19-20; Superior Critical
@@ -257,19 +233,14 @@ export function critRange(character: Character, gear = characterAffixMods(charac
     : characterHasMechanic(character, 'improved-critical')
       ? 19
       : 20;
-  const mods = characterBlessingMods(character);
-  let blessingBonus = mods.critRangeBonus ?? 0;
-  if (isFullHp(character)) blessingBonus += mods.critRangeBonusWhileFull ?? 0;
-  if (isBloodied(character)) blessingBonus += mods.critRangeBonusWhileBloodied ?? 0;
   const upgradeBonus = character.permanentBonuses?.critRange ?? 0;
   // affixBonus folds in hub legendary crit effects via characterAffixMods.
   const affixBonus = gear.critRangeBonus;
-  const boonBonus = characterCampBoonMods(character).critRangeBonus ?? 0;
   // Rogue Deadly Finesse (L13): the finisher's eye widens the crit window.
   const classBonus = characterHasMechanic(character, 'deadly-finesse') ? 1 : 0;
   const low = Math.max(
     2,
-    base - blessingBonus - upgradeBonus - affixBonus - boonBonus - classBonus,
+    base - critsMore(character) - upgradeBonus - affixBonus - classBonus,
   );
   const result: number[] = [];
   for (let n = low; n <= 20; n++) result.push(n);

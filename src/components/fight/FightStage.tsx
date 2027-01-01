@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AttackEvent, CombatState, MonsterCombatant, MonsterIntentKind } from '../../types/combat';
+import { nameOf } from '../../engine/combat/powers/memory';
+import type { Power } from '../../engine/items/worn';
 import type { Character } from '../../types/character';
 import { chapterScene } from '../../assets/scenes';
 import { CONDITION_ICON } from '../combat/CombatHUD';
@@ -273,7 +275,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
       }
     }
     const { powerEvent } = shown.state;
-    if (powerEvent && powerEvent.id !== was.power) say(HERO, t(`fight.gear.${powerEvent.itemId}.name`), 'power', 260);
+    if (powerEvent && powerEvent.id !== was.power) say(HERO, nameOf(powerEvent.itemId as Power), 'power', 260);
   }, [shown.state, shown.character, partiesOf, say, t]);
 
   // The fight is over when the last of them is on the floor, not when the rules say so.

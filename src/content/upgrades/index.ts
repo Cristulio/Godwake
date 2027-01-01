@@ -138,20 +138,6 @@ const RAW: Upgrade[] = [
     kind: 'permanent',
   },
   {
-    id: 'hardier-soul',
-    category: 'survival',
-    name: 'Hardier Soul',
-    flavor: "There's a mark over your heart. Atlas leaves it on people he means to pick up again.",
-    effectAtRank: (r) => fx('hardier-soul', { count: r, n: r }),
-    costForRank: (r) => rankCost(80, r),
-    maxRank: 3,
-    apply: (c, rank) => ({
-      ...c,
-      delveStabiliseBonus: rank,
-    }),
-    kind: 'delveStart',
-  },
-  {
     id: 'cloak-of-the-grove',
     category: 'survival',
     name: 'Grove Cloak',
@@ -363,25 +349,13 @@ const RAW: Upgrade[] = [
       ...c,
       delveBudgets: {
         ...c.delveBudgets,
-        quirkRerollMissesRemaining:
-          (c.delveBudgets?.quirkRerollMissesRemaining ?? 0) + rank,
+        rerollsLeft: rank,
       },
     }),
     kind: 'delveStart',
   },
 
   // ─── SOUL (shared) — the thread the wheel cannot cut ─────────────────────
-  {
-    id: 'soul-marrow',
-    category: 'soul',
-    name: 'Soul Marrow',
-    flavor: 'The druids say a soul that hurts is worth more. They say it kindly.',
-    effectAtRank: (r) => fx('soul-marrow', { n: 5 * r }),
-    costForRank: (r) => rankCost(200, r),
-    maxRank: 3,
-    apply: (c, rank) => ({ ...c, permanentRenownBonusPerBane: 0.05 * rank }),
-    kind: 'permanent',
-  },
   {
     id: 'wheelturner',
     category: 'soul',

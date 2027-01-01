@@ -137,7 +137,7 @@ describe('a save that names things the game no longer has', () => {
         ...hero(),
         inventory: [...hero().inventory, lost, { itemId: 'gone-item' }],
         equipped: { ...hero().equipped, mainHand: lost, helm: { itemId: 'gone-item' } },
-        campBoons: ['gone-boon'],
+        blessings: ['gone-blessing'],
       },
     });
     reload();
@@ -145,7 +145,7 @@ describe('a save that names things the game no longer has', () => {
     expect(hero().inventory.some((r) => r.itemId === 'gone-item')).toBe(false);
     expect(hero().equipped.mainHand?.rolled?.affixes).toEqual([]);
     expect(hero().equipped.helm).toBeNull();
-    expect(hero().campBoons).toEqual([]);
+    expect(hero().blessings).toEqual([]);
   });
 });
 

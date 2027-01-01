@@ -3,7 +3,9 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { TRIAL, passingStorage } from '../trial';
 import type { Character } from '../types/character';
 import type { CombatState } from '../types/combat';
-import type { SurvivorChoice, CampRiskResult, DelveState, RoomSpec } from '../types/delve';
+import type { BlessingId } from '../content/blessings';
+import type { GiftId } from '../content/gifts';
+import type { SurvivorChoice, DelveState, RoomSpec } from '../types/delve';
 import type { Postmortem } from '../types/postmortem';
 import { setActiveRoller, setActiveRollerFromState, getActiveRoller } from '../engine/dice';
 import {
@@ -113,7 +115,6 @@ interface GameState {
   introSeen: boolean;
   hasReincarnated: boolean;
   deathCount: number;
-  quirksTutorialSeen: boolean;
   discoveredMonsters: string[];
   monsterEncounters: Record<string, number>;
   monsterDefeats: Record<string, number>;
@@ -159,7 +160,7 @@ interface GameState {
   /**
    * Swap to a different class-character at the hub between runs. Re-creates the
    * vessel from the chosen class preset and carries the soul's renown, Grove
-   * payloads, and quirks across. metaStore (the Grove ledger + renown gates) is
+   * payloads, and gift offer across. metaStore (the Grove ledger + renown gates) is
    * left untouched; the new character starts a fresh L1 run on the next descent.
    */
   selectCharacter: (classId: ClassId) => void;
@@ -186,13 +187,17 @@ interface GameState {
   abandonDelve: () => void;
   markChapter1BossKilled: () => void;
   creditChapterClearGold: () => void;
-  pickCampChoice: (choice: 'rest') => string | null;
-  pickRestChoice: (choice: 'rest' | 'hone', slot?: EquipSlot) => boolean;
   pickEliteChoice: (choice: 'fight' | 'gold') => void;
   answerGrudge: (choice: 'fight' | 'pay') => void;
   answerSurvivor: (choice: SurvivorChoice) => void;
-  pickCampBoon: (tier: number, boonId: string | null) => void;
-  resolveCampRisk: (riskTier: number) => CampRiskResult | null;
+  chooseGift: (gift: GiftId) => void;
+  takeFirstPick: (id: string) => void;
+  restAtCamp: () => void;
+  visitSmith: (slot: EquipSlot) => void;
+  stakeAtCamp: (slot: EquipSlot) => void;
+  takeStake: (index: number) => void;
+  openAltar: () => void;
+  takeBlessing: (id: BlessingId) => void;
   purchaseFromMerchant: (itemId: string) => { ok: boolean; reason?: string };
   purchaseRolledGear: (ref: ItemRef, cost: number) => { ok: boolean; reason?: string };
   purchaseLegendary: (legendaryId: string, cost: number) => { ok: boolean; reason?: string };
@@ -233,7 +238,6 @@ interface GameState {
   addBlessing: (id: string) => void;
 
   // Tutorials
-  markQuirksTutorialSeen: () => void;
   markDialogueBeatSeen: (beatId: string) => void;
   markTutorialSeen: (tutorialId: string) => void;
 
@@ -282,7 +286,6 @@ interface PersistedSnapshot {
   introSeen: boolean;
   hasReincarnated: boolean;
   deathCount: number;
-  quirksTutorialSeen: boolean;
   discoveredMonsters: string[];
   monsterEncounters: Record<string, number>;
   monsterDefeats: Record<string, number>;
@@ -350,7 +353,6 @@ function gatherSnapshot(screenOverride?: Screen): PersistedSnapshot {
     introSeen: screen.introSeen,
     hasReincarnated: meta.hasReincarnated,
     deathCount: meta.deathCount,
-    quirksTutorialSeen: screen.quirksTutorialSeen,
     discoveredMonsters: meta.discoveredMonsters,
     monsterEncounters: meta.monsterEncounters,
     monsterDefeats: meta.monsterDefeats,
@@ -583,7 +585,6 @@ function scatterSnapshot(s: PersistedSnapshot) {
   useScreenStore.setState({
     screen: restoredScreen,
     introSeen: !!s.introSeen,
-    quirksTutorialSeen: !!s.quirksTutorialSeen,
     newGamePlusFlow: false,
     taunt: null,
     tauntQueue: [],
@@ -628,7 +629,7 @@ function scatterSnapshot(s: PersistedSnapshot) {
 
 /**
  * Adopt a class-soul: build a fresh vessel from the class preset and carry the
- * existing soul's renown / Grove payloads / quirks onto it (or use it bare for a
+ * existing soul's renown / Grove payloads onto it (or use it bare for a
  * brand-new soul), then re-validate equipped relics against the new class. Shared
  * by the hub swap ({@link GameState.selectCharacter}) and the New Game+ descend
  * launcher ({@link GameState.selectCharacterAndDescend}).
@@ -754,7 +755,6 @@ export const useGameStore = create<GameState>()(
         set({
           screen: sc.screen,
           introSeen: sc.introSeen,
-          quirksTutorialSeen: sc.quirksTutorialSeen,
           newGamePlusFlow: sc.newGamePlusFlow,
           taunt: sc.taunt,
           tutorialQueue: sc.tutorialQueue,
@@ -786,7 +786,6 @@ export const useGameStore = create<GameState>()(
         introSeen: useScreenStore.getState().introSeen,
         hasReincarnated: useMetaStore.getState().hasReincarnated,
         deathCount: useMetaStore.getState().deathCount,
-        quirksTutorialSeen: useScreenStore.getState().quirksTutorialSeen,
         discoveredMonsters: useMetaStore.getState().discoveredMonsters,
         monsterEncounters: useMetaStore.getState().monsterEncounters,
         monsterDefeats: useMetaStore.getState().monsterDefeats,
@@ -848,7 +847,6 @@ export const useGameStore = create<GameState>()(
           useScreenStore.setState({
             screen: 'character-creation',
             introSeen: false,
-            quirksTutorialSeen: false,
             newGamePlusFlow: false,
             taunt: null,
             tauntQueue: [],
@@ -920,18 +918,18 @@ export const useGameStore = create<GameState>()(
           useDelveStore.getState().markChapter1BossKilled(),
         creditChapterClearGold: () =>
           useDelveStore.getState().creditChapterClearGold(),
-        pickCampChoice: (choice) =>
-          useDelveStore.getState().pickCampChoice(choice),
-        pickRestChoice: (choice, slot) =>
-          useDelveStore.getState().pickRestChoice(choice, slot),
         pickEliteChoice: (choice) =>
           useDelveStore.getState().pickEliteChoice(choice),
         answerGrudge: (choice) => useDelveStore.getState().answerGrudge(choice),
         answerSurvivor: (choice) => useDelveStore.getState().answerSurvivor(choice),
-        pickCampBoon: (tier, boonId) =>
-          useDelveStore.getState().pickCampBoon(tier, boonId),
-        resolveCampRisk: (riskTier) =>
-          useDelveStore.getState().resolveCampRisk(riskTier),
+        chooseGift: (gift) => useDelveStore.getState().chooseGift(gift),
+        takeFirstPick: (id) => useDelveStore.getState().takeFirstPick(id),
+        restAtCamp: () => useDelveStore.getState().restAtCamp(),
+        visitSmith: (slot) => useDelveStore.getState().visitSmith(slot),
+        stakeAtCamp: (slot) => useDelveStore.getState().stakeAtCamp(slot),
+        takeStake: (index) => useDelveStore.getState().takeStake(index),
+        openAltar: () => useDelveStore.getState().openAltar(),
+        takeBlessing: (id) => useDelveStore.getState().takeBlessing(id),
         purchaseFromMerchant: (itemId) =>
           useDelveStore.getState().purchaseFromMerchant(itemId),
         purchaseRolledGear: (ref, cost) =>
@@ -995,8 +993,6 @@ export const useGameStore = create<GameState>()(
         unequipSlot: (slot) => useCharacterStore.getState().unequipSlot(slot),
         addBlessing: (id) => useCharacterStore.getState().addBlessing(id),
 
-        markQuirksTutorialSeen: () =>
-          useScreenStore.getState().markQuirksTutorialSeen(),
 
         markDialogueBeatSeen: (beatId) =>
           useMetaStore.getState().markDialogueBeatSeen(beatId),
@@ -1078,7 +1074,6 @@ export const useGameStore = create<GameState>()(
             useScreenStore.setState({
               screen: 'title',
               introSeen: false,
-              quirksTutorialSeen: false,
               taunt: null,
               tauntQueue: [],
               tutorialQueue: [],

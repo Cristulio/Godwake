@@ -29,7 +29,9 @@ import {
   bardSpitePulseDamage,
   bardWarSongTempHp,
 } from './bard';
-import { canGuard, guardIsFree } from './guard';
+import { canGuard, guardIsFree, lowerGuard } from './guard';
+import { canHeal, gainTempHp, heal } from '../character/heal';
+import { wearOff } from '../character/potions';
 import { marksLeft } from './huntersMark';
 import { secondBreath } from './namedGear';
 import { canRingBell } from './powers/choices';
@@ -142,7 +144,8 @@ function advanceTurn(
  */
 export function endTurn(state: CombatState, character: Readonly<Character>): CombatActionResult {
   if (state.status !== 'active') return combatResult(state, character);
-  return secondBreath(character, passTurn(isPlayerTurn(state) ? powersEndTurn(state, character) : state, character));
+  if (!isPlayerTurn(state)) return secondBreath(character, passTurn(state, character));
+  return secondBreath(character, passTurn(powersEndTurn(state, character), wearOff(character, 'potion-of-strength')));
 }
 
 function passTurn(state: CombatState, character: Readonly<Character>): CombatActionResult {
@@ -268,9 +271,7 @@ function passTurn(state: CombatState, character: Readonly<Character>): CombatAct
   // point is spent on declaration but the stagger lands on the hit — see
   // playerAttack). The one-spend-per-turn gate also resets here.
   if (order[nextIndex] === 'player') {
-    if (nextCharacter.guarding) {
-      nextCharacter = { ...nextCharacter, guarding: false };
-    }
+    ({ state: nextState, character: nextCharacter } = lowerGuard(nextState, wearOff(nextCharacter, 'potion-of-stone')));
     if (nextCharacter.martialOffenseActive) {
       nextCharacter = { ...nextCharacter, martialOffenseActive: false };
     }
@@ -433,10 +434,10 @@ function passTurn(state: CombatState, character: Readonly<Character>): CombatAct
       nextCharacter,
       characterAffixMods(nextCharacter).regenPerTurn,
     );
-    if (regenAmount > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
+    if (regenAmount > 0 && canHeal(nextCharacter)) {
       const before = nextCharacter.hp.current;
-      const after = Math.min(nextCharacter.hp.max, before + regenAmount);
-      nextCharacter = patchHp(nextCharacter, { current: after });
+      nextCharacter = heal(nextCharacter, regenAmount);
+      const after = nextCharacter.hp.current;
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'system',
@@ -458,12 +459,12 @@ function passTurn(state: CombatState, character: Readonly<Character>): CombatAct
     order[nextIndex] === 'player' &&
     (nextCharacter.resources.regrowthTurnsRemaining ?? 0) > 0
   ) {
-    const heal = nextCharacter.resources.regrowthHealPerTurn ?? 0;
+    const perTurn = nextCharacter.resources.regrowthHealPerTurn ?? 0;
     const remaining = (nextCharacter.resources.regrowthTurnsRemaining ?? 0) - 1;
-    if (heal > 0 && nextCharacter.hp.current > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
+    if (perTurn > 0 && nextCharacter.hp.current > 0 && canHeal(nextCharacter)) {
       const before = nextCharacter.hp.current;
-      const after = Math.min(nextCharacter.hp.max, before + heal);
-      nextCharacter = patchHp(nextCharacter, { current: after });
+      nextCharacter = heal(nextCharacter, perTurn);
+      const after = nextCharacter.hp.current;
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'system',
@@ -476,35 +477,6 @@ function passTurn(state: CombatState, character: Readonly<Character>): CombatAct
       ({ state: nextState, character: nextCharacter } = healedSelf(nextState, nextCharacter, after - before));
     }
     nextCharacter = patchResources(nextCharacter, { regrowthTurnsRemaining: remaining });
-  }
-
-  // Potion of Vitality (regen draught): knit the banked amount at the start of
-  // the player's turn for as many ticks as the drink granted, then expire. Runs
-  // alongside Mending and Regrowth without touching their counters. Rage halves
-  // each tick (rounded up) rather than suppressing it. A tick at full HP still
-  // counts down (runs on schedule).
-  if (
-    order[nextIndex] === 'player' &&
-    (nextCharacter.resources.vitalityRegenTurnsRemaining ?? 0) > 0
-  ) {
-    const heal = ragedHealAmount(nextCharacter, nextCharacter.resources.vitalityRegenHealPerTurn ?? 0);
-    const remaining = (nextCharacter.resources.vitalityRegenTurnsRemaining ?? 0) - 1;
-    if (heal > 0 && nextCharacter.hp.current > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
-      const before = nextCharacter.hp.current;
-      const after = Math.min(nextCharacter.hp.max, before + heal);
-      nextCharacter = patchHp(nextCharacter, { current: after });
-      nextState = appendLog(nextState, {
-        id: nextState.log.length + 1,
-        kind: 'system',
-        text: t('combat.log.vitalityTick', {
-          amount: after - before,
-          name: nextCharacter.name,
-          suffix: remaining > 0 ? t('combat.f.turnsLeft', { n: remaining }) : '',
-        }),
-      });
-      ({ state: nextState, character: nextCharacter } = healedSelf(nextState, nextCharacter, after - before));
-    }
-    nextCharacter = patchResources(nextCharacter, { vitalityRegenTurnsRemaining: remaining });
   }
 
   if (order[nextIndex] === 'player' && nextState.status === 'active') {
@@ -674,8 +646,9 @@ export function applyBardSongPulse(
   }
 
   const tempGrant = bardWarSongTempHp(nextCharacter);
-  if (tempGrant > nextCharacter.hp.temp && nextCharacter.hp.current > 0) {
-    nextCharacter = patchHp(nextCharacter, { temp: tempGrant });
+  const girded = tempGrant > 0 && nextCharacter.hp.current > 0 ? gainTempHp(nextCharacter, tempGrant) : nextCharacter;
+  if (girded !== nextCharacter) {
+    nextCharacter = girded;
     nextState = appendLog(nextState, {
       id: nextState.log.length + 1,
       kind: 'system',
@@ -861,7 +834,7 @@ export function hasRemainingTurnPlay(
     (character.resources.secondWindAvailable === true ||
       (character.resources.secondWindBonusRemaining ?? 0) > 0) &&
     !character.actionEconomy.bonusActionUsed &&
-    character.hp.current < character.hp.max;
+    canHeal(character);
   const hasUsableActionSurge =
     character.classId === 'fighter' &&
     (character.resources.actionSurgeRemaining ?? 0) > 0 &&
@@ -894,7 +867,7 @@ export function hasRemainingTurnPlay(
     (character.resources.knownSpells ?? []).includes('entangling-roots') &&
     canPay(state, character, slotOf(getSpell('entangling-roots')));
 
-  const hurt = character.hp.current < character.hp.max;
+  const hurt = canHeal(character);
   const hasUsableLayOnHands =
     isPaladin(character) &&
     characterHasMechanic(character, 'lay-on-hands') &&

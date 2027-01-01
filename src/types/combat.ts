@@ -107,6 +107,8 @@ export interface MonsterInstance {
   /** Bleed DOT: damage dealt at the start of each player turn for bleedTurnsRemaining turns. */
   bleedDamagePerTurn?: number;
   bleedTurnsRemaining?: number;
+  /** Poison from the hero's own hits (Silvanus's Venom): damage at the start of each of his turns, and the turns left. */
+  venom?: { damage: number; turns: number };
   /** Burn DOT (Fireball ignite): fire damage at the start of each player turn. */
   burnDamagePerTurn?: number;
   burnTurnsRemaining?: number;
@@ -472,8 +474,6 @@ export interface CombatState {
   saveEventCounter?: number;
   /** True after the player has made their first attack roll this combat. */
   playerHasAttacked: boolean;
-  /** Missed-attack rerolls remaining for this encounter (Tyche's Coin etc.). */
-  rerollMissesEncounterRemaining: number;
   /** Player attacks made on the current turn — supports Extra Attack at Fighter L5. Reset on turn change. */
   playerAttacksThisTurn: number;
   /** Rogue Sneak Attack already fired this turn. Reset on turn change. Optional so legacy saves rehydrate. */
@@ -504,12 +504,6 @@ export interface CombatState {
   vowedTargetId?: string;
   /** Ranger (Hunter) Colossus Slayer already fired this turn. Reset on turn change. Optional so legacy saves rehydrate. */
   colossusSlayerUsedThisTurn?: boolean;
-  /**
-   * Blade of the Vow (camp boon) re-roll budget for this encounter. Reset to 1
-   * on combat start when the boon is active; consumed on the first weapon
-   * damage roll by re-rolling the lowest die and keeping the higher result.
-   */
-  bladeOfVowRerollsRemaining?: number;
   /**
    * Ranged "kept at range" payoff: number of upcoming enemy attacks that resolve
    * at disadvantage. Set to 1 on combat start when the player wields a ranged
@@ -571,8 +565,8 @@ export interface CombatState {
   /**
    * Chapter (1–14) this encounter spawned in, stamped at createCombat time so
    * mid-fight summons inherit the base-game difficulty ramp (HP + damage; see
-   * {@link chapterRamp}) the same way they inherit ascension scaling. Absent when
-   * the ramp is neutral (Ch1-4 / no chapter); legacy saves rehydrate unramped.
+   * {@link chapterRamp}) the same way they inherit ascension scaling, and so a
+   * blessing that grows with the road knows how far it is.
    */
   chapter?: number;
 }

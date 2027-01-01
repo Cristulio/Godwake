@@ -40,10 +40,10 @@ export function createCharacter(input: CreateCharacterInput): Character {
   // for it, route the bonuses to the class's primary ability + a secondary
   // (DEX for martials, CON for casters) so wizard half-elves don't ship
   // with a -1 INT vs other race picks.
-  const baseAbilityScores: AbilityScores =
-    input.raceId === 'half-elf'
-      ? applyHalfElfAutoRoute(input.baseAbilityScores, cls)
-      : input.baseAbilityScores;
+  const baseAbilityScores = bornScores(
+    input.raceId === 'half-elf' ? applyHalfElfAutoRoute(input.baseAbilityScores, cls) : input.baseAbilityScores,
+    input.raceId,
+  );
 
   // Lv1 max HP = max hit die + CON mod (standard 5e rule for taking max at lv1)
   // Effective ability scores need race bonuses applied.
@@ -54,6 +54,7 @@ export function createCharacter(input: CreateCharacterInput): Character {
     classId: input.classId,
     subclassId: input.subclassId ?? null,
     baseAbilityScores,
+    born: bornWith(input.raceId),
     level: 1,
     xp: 0,
     // Skills were removed from the player flow — every soul starts untrained.
@@ -71,7 +72,6 @@ export function createCharacter(input: CreateCharacterInput): Character {
       bonusActionUsed: false,
       reactionUsed: false,
     },
-    quirks: [],
     blessings: [],
     goldInPocket: 0,
     renown: 0,
@@ -79,7 +79,7 @@ export function createCharacter(input: CreateCharacterInput): Character {
 
   const scores = effectiveAbilityScores(seedCharacter);
   const conMod = abilityModifier(scores.con);
-  const bonusHp = race.bonusHpPerLevel ?? 0;
+  const bonusHp = seedCharacter.born!.hpPerLevel;
   // Wizards get +1 HP/level baseline so a d6 hit die survives an opening
   // 3-mob room without burning a slot on Mage Armor first.
   const classBonusHp = input.classId === 'wizard' ? 1 : 0;
@@ -88,6 +88,14 @@ export function createCharacter(input: CreateCharacterInput): Character {
 
   return seedCharacter;
 }
+
+/** A race is only its looks and its story: what it gives is the hero's own from the start. */
+export function bornScores(scores: AbilityScores, raceId: RaceId): AbilityScores {
+  const gains = getRace(raceId).abilityScoreBonuses;
+  return Object.fromEntries((Object.keys(scores) as AbilityName[]).map((ability) => [ability, scores[ability] + (gains[ability] ?? 0)])) as unknown as AbilityScores;
+}
+
+export const bornWith = (raceId: RaceId): NonNullable<Character['born']> => ({ hpPerLevel: getRace(raceId).bonusHpPerLevel ?? 0, resists: [...(getRace(raceId).damageResistances ?? [])] });
 
 /**
  * Half-Elf's 5e "+1 to two other abilities" picker, auto-resolved by class.

@@ -3,13 +3,11 @@ import { HEADSMAN } from '../../content/items/named';
 import { t } from '../../i18n';
 import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
-import { abilityModifier } from '../../types/abilities';
-import { effectiveAbilityScores } from '../character/derived';
-import { parseDiceExpression } from '../dice';
 import { hasPower } from '../items/worn';
 import type { CombatActionResult } from './types';
 import { applyDamage, evaluateCombatEnd, nextLogId } from './attack/damage';
-import { attackWeaponId, weaponDamageDice } from './attack/playerAttack';
+import { attackWeaponId } from './attack/playerAttack';
+import { plainHit } from './plainHit';
 import { appendLog } from './log';
 import { grantTurn } from './powers/extraTurn';
 import { foeOf, livingFoes, tell, worked } from './powers/memory';
@@ -41,10 +39,7 @@ export function strikeBack(result: CombatActionResult, attackerId: string): Comb
   const { state, character } = result;
   const weapon = getItem(attackWeaponId(character) ?? HEADSMAN.id);
   if (!hasPower(character, 'tollgate') || character.hp.current <= 0 || healthOf(state, attackerId) <= 0 || weapon.kind !== 'weapon') return result;
-  const { count, die, modifier } = parseDiceExpression(weaponDamageDice(weapon, false));
-  const scores = effectiveAbilityScores(character);
-  const ability = weapon.properties.includes('finesse') ? Math.max(scores.str, scores.dex) : scores.str;
-  const amount = count * die + modifier + (weapon.damageMod ?? 0) + abilityModifier(ability);
+  const amount = plainHit(character, 'highest');
   const dealt = applyDamage(attachCombatVfx(worked(state, 'tollgate'), 'slash', 'player', attackerId), attackerId, [{ amount, type: weapon.damageType }], character);
   const foe = state.combatants.find((c) => c.id === attackerId);
   return {

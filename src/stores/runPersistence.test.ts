@@ -48,7 +48,6 @@ function resetAll() {
   useScreenStore.setState({
     screen: 'title',
     introSeen: false,
-    quirksTutorialSeen: false,
     taunt: null,
     tauntQueue: [],
     tutorialQueue: [],

@@ -19,7 +19,6 @@ import { swingAffixMods } from '../../engine/items/affixMods';
 import type { Item, ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { sceneSpot } from '../delve/roomScene';
-import { consumableBlurb } from '../delve/MerchantWares';
 import { ItemIcon } from './ItemIcon';
 import { ItemLines } from './ItemLines';
 import { GEAR_RARITY_COLOR, refRarity } from './rarity';
@@ -220,7 +219,7 @@ interface PackCardProps {
 }
 
 function PackCard({ itemRef, idx, character, count, onPoint, onLeave, onWear }: PackCardProps) {
-  const { t, tc } = useT();
+  const { t } = useT();
   const item = getItem(itemRef.itemId);
   const rarity = refRarity(itemRef);
   const color = rarity === 'white' ? undefined : GEAR_RARITY_COLOR[rarity];
@@ -245,7 +244,7 @@ function PackCard({ itemRef, idx, character, count, onPoint, onLeave, onWear }: 
           {localizedItemName(itemRef)}
           {count > 1 && ` ×${count}`}
         </div>
-        <div className="card-note">{item.kind === 'consumable' ? consumableBlurb(item, t, tc) : baseStatLine(item)}</div>
+        <div className="card-note">{baseStatLine(item)}</div>
         <ItemLines itemRef={itemRef} character={character} />
         {warning && <p className="card-note text-[var(--color-accent-amber)]">{warning}</p>}
         {denial && <p className="card-note text-[#ff8a74]">{denial}</p>}

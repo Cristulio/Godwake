@@ -2,8 +2,8 @@ import type { Character } from '../../types/character';
 import type { AbilityName, AbilityScores } from '../../types/abilities';
 import { abilityModifier } from '../../types/abilities';
 import { effectiveAbilityScores, characterHasMechanic } from './derived';
+import { fitMaxHp } from './maxHp';
 import { getClass } from '../../content/classes';
-import { getRace } from '../../content/races';
 import { casterSpellSlots, fighterActionSurgeMax } from './actions';
 import { listSpells } from '../../content/spells';
 import type { Spell, SpellLevel } from '../../schemas/spell';
@@ -77,12 +77,12 @@ export function hasPendingLevelUp(character: Character): boolean {
   return character.xp >= xpForLevel(character.level + 1);
 }
 
-/** Average HP gain per level: (hitDie/2 + 1) + CON modifier + race bonusHpPerLevel + class bonus (wizard +1). */
+/** Average HP gain per level: (hitDie/2 + 1) + CON modifier + what the hero was born with + class bonus (wizard +1). */
 export function hpGainForLevelUp(character: Character): number {
   const cls = getClass(character.classId);
   const avg = cls.hitDie / 2 + 1;
   const con = abilityModifier(effectiveAbilityScores(character).con);
-  const raceBonus = getRace(character.raceId).bonusHpPerLevel ?? 0;
+  const raceBonus = character.born?.hpPerLevel ?? 0;
   const classBonus = character.classId === 'wizard' ? 1 : 0;
   return Math.max(1, avg + con + raceBonus + classBonus);
 }
@@ -116,7 +116,6 @@ const DUAL_WIELD_OFFHAND_GRANT: Partial<Record<string, string>> = {
 export function applyLevelUp(character: Character): Character {
   const newLevel = character.level + 1;
   const hpDelta = hpGainForLevelUp(character);
-  const newMaxHp = character.hp.max + hpDelta;
   const resources = { ...character.resources };
 
   if (character.classId === 'fighter') {
@@ -175,16 +174,11 @@ export function applyLevelUp(character: Character): Character {
     inventory = [...inventory, { itemId: offHandId }];
   }
 
-  return {
+  const grown: Character = {
     ...character,
     level: newLevel,
     subclassId,
     inventory,
-    hp: {
-      max: newMaxHp,
-      current: character.hp.current + hpDelta,
-      temp: character.hp.temp,
-    },
     hitDice: {
       ...character.hitDice,
       max: character.hitDice.max + 1,
@@ -192,6 +186,7 @@ export function applyLevelUp(character: Character): Character {
     },
     resources,
   };
+  return fitMaxHp(grown, { bare: hpDelta });
 }
 
 /**

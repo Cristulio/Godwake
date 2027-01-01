@@ -2,11 +2,14 @@ import { t } from '../../../i18n';
 import type { Character } from '../../../types/character';
 import type { CombatState, MonsterInstance } from '../../../types/combat';
 import type { PowerMemory, SpellInFlight, TurnMemory } from '../../../types/powers';
-import { isWildShaped, ragedHealAmount } from '../../character/derived';
+import { critRange, isWildShaped, ragedHealAmount } from '../../character/derived';
+import { heal, healOf } from '../../character/heal';
+import { carry, potionRoom } from '../../character/potions';
+import { getActiveRoller } from '../../dice';
 import { hasPower, wearsPowers, type Power } from '../../items/worn';
 import { combatResult, patchHp, patchResources, type CombatActionResult } from '../types';
 import { grantTurn } from './extraTurn';
-import { foeOf, heroesTurn, livingFoes, nameOf, patchFoe, recall, recallTurn, remember, rememberTurn, tell, withId, worked, workedOnce } from './memory';
+import { foeOf, heroesTurn, isLucky, livingFoes, nameOf, patchFoe, recall, recallTurn, remember, rememberTurn, tell, withId, worked, workedOnce } from './memory';
 
 /** How damage gets to an enemy. With nothing said it is the hero's but no hit: it burns, bleeds or spills over. */
 export interface Blow {
@@ -16,6 +19,12 @@ export interface Blow {
   embers?: number;
   /** A crit with the crown on is three normal hits. `once`: the share of the damage that only crits do, which isn't tripled. */
   tripled?: { once: number };
+  /** What the enemy's d20 showed when it tried to resist. */
+  face?: number;
+  /** It was resisted, or missed, and only part of it gets through. */
+  resisted?: boolean;
+  /** The hero's own d20 made it a crit, and the amount counts that already. */
+  crit?: boolean;
   /** The amount is final: it is a share of damage that was already worked out. */
   settled?: boolean;
   /** Somebody else's blow: none of the hero's powers care about it. */
@@ -24,6 +33,7 @@ export interface Blow {
 
 interface Look {
   state: CombatState;
+  hero: Readonly<Character>;
   memory: PowerMemory;
   turn: TurnMemory;
   foe: MonsterInstance;
@@ -33,7 +43,9 @@ interface Look {
   isHit: boolean;
 }
 
-const EMBER_SHARE = 0.25, STREAK_SHARE = 0.1, STREAK_MOST = 5, LATE = 5;
+const EMBER_SHARE = 0.25, STREAK_SHARE = 0.1, STREAK_MOST = 5, LATE = 5, MARCH_SHARE = 0.1;
+
+const isHurt = (hero: Readonly<Character>): boolean => hero.hp.current < hero.hp.max / 2;
 
 /** What each power multiplies the damage by, 1 when it has nothing to say. Several of them multiply together. */
 const FACTORS: Partial<Record<Power, (look: Look) => number>> = {
@@ -57,15 +69,43 @@ const FACTORS: Partial<Record<Power, (look: Look) => number>> = {
   cinderwick: ({ memory, foe, spell }) => (spell?.type && memory.element?.[foe.id] && memory.element[foe.id] !== spell.type ? 2 : 1),
   'crowd-pleaser': ({ spell }) => (spell?.shared ? 0.5 : 1),
   'arcanists-study-2': ({ memory, foe, spell }) => (spell?.free && memory.spellHurt?.includes(foe.id) ? 2 : 1),
+  glassbone: () => 1.4,
+  'berserkers-patience': ({ hero }) => (isHurt(hero) ? 1.5 : 1),
+  'potion-of-strength': () => 1.5,
+  'ares-fury': ({ memory, isHit }) => (isHit && !memory.hasHit ? 2 : 1),
+  'ares-bloodfury': ({ hero }) => (isHurt(hero) ? 1.3 : 1),
+  'ares-march': ({ memory }) => 1 + MARCH_SHARE * (memory.marched ?? 0),
+  'winning-streak': ({ memory }) => 1 + MARCH_SHARE * (memory.streaked ?? 0),
+  'hecate-surge': ({ spell }) => (spell && !spell.free ? 1.3 : 1),
+  'hecate-echo': ({ spell }) => (spell?.echo ? 0.6 : 1),
+  'new-moon': ({ spell }) => (spell?.first ? 2 : 1),
+  'tyche-gambit': ({ isHit }) => (isHit ? 0.5 + ((getActiveRoller().roll('1d100').total - 1) / 99) * 1.5 : 1),
 };
 
-const ALL_THE_TIME: readonly Power[] = ['blindfold', 'early-bird', 'hunters-eye'];
+const ALL_THE_TIME: readonly Power[] = [
+  'blindfold', 'early-bird', 'hunters-eye', 'glassbone', 'berserkers-patience', 'potion-of-strength', 'ares-bloodfury', 'ares-march', 'winning-streak', 'hecate-surge', 'hecate-echo', 'tyche-gambit',
+];
+
+/** With any of these, spells can crit as well. */
+const CARES_ABOUT_CRITS: readonly Power[] = ['tyche-wink', 'ares-hunger', 'winning-streak', 'gamblers-soul'];
+
+/** Spells have no d20 of the hero's, so the enemy's says it, the other way round: a 1 where a weapon needs a 20. */
+function spellCrits({ state, hero, blow, spell }: Look): Power | undefined {
+  if (!(spell || blow.face !== undefined) || blow.crit) return undefined;
+  if (tideIsIn(state, hero)) return 'selene-tide';
+  if (blow.face === undefined || blow.resisted) return undefined;
+  return blow.face <= 21 - critRange(hero)[0] ? CARES_ABOUT_CRITS.find((power) => hasPower(hero, power)) : undefined;
+}
+
+/** Selene's Tide: whether the next hit is the first one of a third round. */
+export const tideIsIn = (state: CombatState, character: Readonly<Character>): boolean =>
+  state.round % 3 === 0 && recall(state).hitInRound !== state.round && hasPower(character, 'selene-tide');
 
 /** Damage about to land on an enemy, with everything the hero wears counted in. */
-export function raise(state: CombatState, character: Readonly<Character>, foe: MonsterInstance, amount: number, blow: Blow): { state: CombatState; amount: number; note: string } {
+export function raise(state: CombatState, character: Readonly<Character>, foe: MonsterInstance, amount: number, blow: Blow): { state: CombatState; amount: number; note: string; crit?: boolean } {
   if (amount <= 0 || blow.settled || blow.friend || !wearsPowers(character)) return { state, amount, note: '' };
   const memory = recall(state), spell = state.spellInFlight, isHit = !!(blow.hit || spell);
-  const look: Look = { state, memory, turn: recallTurn(state), foe, blow, spell, isHit };
+  const look: Look = { state, hero: character, memory, turn: recallTurn(state), foe, blow, spell, isHit };
   const by: Power[] = [];
   let times = 1, added = 0;
   for (const [power, factor] of Object.entries(FACTORS) as [Power, (look: Look) => number][]) {
@@ -75,6 +115,11 @@ export function raise(state: CombatState, character: Readonly<Character>, foe: M
     times *= f;
     by.push(power);
   }
+  const crit = spellCrits(look);
+  if (crit) {
+    times *= 2;
+    by.push(crit);
+  }
   if (isHit && memory.scars && hasPower(character, 'scar-coat')) {
     added = memory.scars;
     by.push('scar-coat');
@@ -82,10 +127,12 @@ export function raise(state: CombatState, character: Readonly<Character>, foe: M
   if (by.length === 0) return { state, amount, note: '' };
   // Scars go on top of what a crit triples: they are not part of a normal hit.
   const to = Math.max(1, Math.round((amount + added / (blow.tripled ? 3 : 1)) * times));
-  const told = by.reduce((now, power) => (ALL_THE_TIME.includes(power) ? workedOnce(now, power) : worked(now, power)), state);
+  let told = by.reduce((now, power) => (ALL_THE_TIME.includes(power) ? workedOnce(now, power) : worked(now, power)), state);
+  if (crit && spell) told = { ...told, spellInFlight: { ...spell, crits: (spell.crits ?? 0) + 1 } };
   return {
     state: told,
     amount: to,
+    crit: crit !== undefined,
     note: ` ${t('combat.log.powerDamage', { item: by.map(nameOf).join(', '), from: amount, to })}`,
   };
 }
@@ -93,8 +140,10 @@ export function raise(state: CombatState, character: Readonly<Character>, foe: M
 /** A hit, by weapon or by spell, has reached this enemy. */
 export function afterHit(state: CombatState, character: Readonly<Character>, id: string, blow: Blow): CombatState {
   if (!(blow.hit || state.spellInFlight) || blow.settled || blow.friend || !wearsPowers(character)) return state;
-  const memory = recall(state);
+  const memory = recall(state), spell = state.spellInFlight;
   let next = state;
+  if (spell) next = { ...next, spellInFlight: { ...spell, landed: spell.landed || !blow.resisted, crits: (spell.crits ?? 0) + (blow.crit ? 1 : 0) } };
+  if (hasPower(character, 'silvanus-venom')) next = envenom(next, id);
   if (hasPower(character, 'duelists-whetstone')) {
     next = remember(next, { streak: { id, hits: memory.streak?.id === id ? memory.streak.hits + 1 : 1 } });
   }
@@ -116,8 +165,33 @@ export function struck(state: CombatState, character: Readonly<Character>, id: s
 }
 
 /** The powers that wait for one hit have had it. A spell or a blast is one hit, over when all its enemies have been hit. */
-export const spendFirstHit = (state: CombatState): CombatState =>
-  recall(state).afterGuard || recall(state).tripleHit ? remember(state, { afterGuard: false, tripleHit: false }) : state;
+export function spendFirstHit(state: CombatState): CombatState {
+  const { afterGuard, tripleHit, hitInRound } = recall(state);
+  if (afterGuard || tripleHit) return remember(state, { afterGuard: false, tripleHit: false, hasHit: true, hitInRound: state.round });
+  return hitInRound === state.round ? state : remember(state, { hasHit: true, hitInRound: state.round });
+}
+
+const VENOM_TURNS = 3;
+
+/** Silvanus's Venom: 3 damage a turn, and 1 more for every 2 chapters. */
+export const venomOf = (chapter: number): number => 3 + Math.floor(chapter / 2);
+
+const envenom = (state: CombatState, id: string): CombatState =>
+  (foeOf(state, id)?.hp.current ?? 0) > 0 ? patchFoe(state, id, { venom: { damage: venomOf(state.chapter ?? 1), turns: VENOM_TURNS } }) : state;
+
+const HUNGER_SHARE = 0.08;
+
+/** A crit has hit, by weapon, blast or spell. */
+export function critHit(state: CombatState, character: Character): CombatActionResult {
+  let next = state, hero = character;
+  if (hasPower(hero, 'winning-streak')) next = remember(next, { streaked: (recall(next).streaked ?? 0) + 1 });
+  const healed = healOf(hero, ragedHealAmount(hero, Math.round(hero.hp.max * HUNGER_SHARE)));
+  if (healed > 0 && hero.hp.current > 0 && hasPower(hero, 'ares-hunger')) {
+    hero = patchHp(hero, { current: hero.hp.current + healed });
+    next = tell(worked(next, 'ares-hunger'), t('combat.log.powerHeals', { item: nameOf('ares-hunger'), n: healed }));
+  }
+  return combatResult(next, hero);
+}
 
 export const attacked = (state: CombatState, id: string): CombatState => rememberTurn(state, { attacked: withId(recallTurn(state).attacked, id) });
 
@@ -138,7 +212,7 @@ export function sizeUp(state: CombatState, character: Readonly<Character>, foe: 
   return rememberTurn(state, { fromFull: withId(recallTurn(state).fromFull, foe.id) });
 }
 
-const FINISH_BELOW = 0.12;
+const FINISH_BELOW = 0.12, PURSE_CHANCE = 20;
 
 /** Reaver's Chain: a hit that leaves an enemy with next to nothing finishes it. */
 export function finishes(state: CombatState, character: Readonly<Character>, hp: number, max: number, blow: Blow): boolean {
@@ -149,10 +223,15 @@ export function finishes(state: CombatState, character: Readonly<Character>, hp:
 export function afterKill(state: CombatState, character: Character, id: string, spare: number, blow: Blow): CombatActionResult {
   if (blow.friend || !wearsPowers(character)) return combatResult(state, character);
   let next = state, hero = character;
-  if (hasPower(hero, 'heartwood-talisman') && hero.hp.current > 0 && hero.hp.current < hero.hp.max) {
-    const healed = Math.min(hero.hp.max - hero.hp.current, ragedHealAmount(hero, Math.round(hero.hp.max / 10)));
-    hero = patchHp(hero, { current: hero.hp.current + healed });
-    next = tell(worked(next, 'heartwood-talisman'), t('combat.log.powerHeals', { item: nameOf('heartwood-talisman'), n: healed }));
+  const rested = ragedHealAmount(hero, Math.round(hero.hp.max / 10));
+  if (hasPower(hero, 'heartwood-talisman') && hero.hp.current > 0 && healOf(hero, rested) > 0) {
+    next = tell(worked(next, 'heartwood-talisman'), t('combat.log.powerHeals', { item: nameOf('heartwood-talisman'), n: healOf(hero, rested) }));
+    hero = heal(hero, rested);
+  }
+  if (hasPower(hero, 'ares-march')) next = worked(remember(next, { marched: (recall(next).marched ?? 0) + 1 }), 'ares-march');
+  if (hasPower(hero, 'tyche-purse') && potionRoom(hero) > 0 && isLucky(PURSE_CHANCE)) {
+    hero = carry(hero, { itemId: 'potion-of-healing' });
+    next = tell(worked(next, 'tyche-purse'), t('combat.log.dropsPotion', { item: nameOf('tyche-purse'), target: foeOf(next, id)?.displayName ?? '' }));
   }
   if (spare > 0 && hasPower(hero, 'bears-share') && isWildShaped(hero)) {
     hero = patchHp(hero, { temp: hero.hp.temp + spare });

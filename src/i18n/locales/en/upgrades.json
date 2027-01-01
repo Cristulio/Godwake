@@ -8,12 +8,6 @@
   "mantle-of-the-wakened": {
     "effect": "+{n} max HP."
   },
-  "hardier-soul": {
-    "effect": {
-      "one": "{n} more time per run, a killing blow leaves you at 1 HP.",
-      "other": "{n} more times per run, a killing blow leaves you at 1 HP."
-    }
-  },
   "cloak-of-the-grove": {
     "effect": "+{n} AC."
   },
@@ -71,11 +65,8 @@
       "other": "{n} times per run, reroll a weapon attack that missed."
     }
   },
-  "soul-marrow": {
-    "effect": "+{n}% renown for each bane you carry, on top of the soul mark."
-  },
   "wheelturner": {
-    "effect": "Your first boon quirk comes with you to the next life. The rest are rolled again."
+    "effect": "You choose your gift from 4 instead of 3."
   },
   "wheel-quickened": {
     "effect": "Unlocks ×2 speed for fights, dice and travel."

@@ -52,7 +52,7 @@ beforeEach(() => {
     ownedLegendaries: [],
     equippedRelics: {},
   });
-  useScreenStore.setState({ screen: 'druid-grove', introSeen: true, quirksTutorialSeen: true });
+  useScreenStore.setState({ screen: 'druid-grove', introSeen: true });
 });
 
 describe('Grove HP upgrade — raises live max HP on purchase (the header bug)', () => {
@@ -208,7 +208,6 @@ describe('persist round-trip — fresh boot rehydrates the meta loop', () => {
         introSeen: true,
         hasReincarnated: true,
         deathCount: 4,
-        quirksTutorialSeen: true,
         discoveredMonsters: [],
         monsterEncounters: {},
         monsterDefeats: {},
@@ -250,7 +249,6 @@ describe('persist round-trip — fresh boot rehydrates the meta loop', () => {
         introSeen: true,
         hasReincarnated: true,
         deathCount: 5,
-        quirksTutorialSeen: true,
         discoveredMonsters: ['goblin'],
         monsterEncounters: { goblin: 3 },
         unlockedUpgrades: { 'mantle-of-the-wakened': 4 },

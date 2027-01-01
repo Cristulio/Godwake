@@ -32,6 +32,9 @@ export interface SkillCheckResult {
   expert: boolean;
 }
 
+/** Silver Tongue: 20% more chance is 4 more on a d20. */
+const silverTongue = (character: Character): number => (character.gift === 'silver-tongue' ? 4 : 0);
+
 /**
  * The flat bonus a character brings to a skill: governing-ability modifier plus
  * proficiency (doubled for expertise). Used both by `skillCheck` and by the UI
@@ -45,7 +48,7 @@ export function skillBonus(character: Character, skill: SkillName): number {
   const proficient = expert || character.skillProficiencies.includes(skill);
   const prof = proficiencyBonus(character.level);
   const proficiencyMod = expert ? prof * 2 : proficient ? prof : 0;
-  return abilityMod + proficiencyMod + jackOfAllTradesBonus(character, proficient);
+  return abilityMod + proficiencyMod + jackOfAllTradesBonus(character, proficient) + silverTongue(character);
 }
 
 /**
@@ -67,7 +70,7 @@ export function skillCheck(
   const proficient = expert || character.skillProficiencies.includes(skill);
   const prof = proficiencyBonus(character.level);
   const proficiencyMod =
-    (expert ? prof * 2 : proficient ? prof : 0) + jackOfAllTradesBonus(character, proficient);
+    (expert ? prof * 2 : proficient ? prof : 0) + jackOfAllTradesBonus(character, proficient) + silverTongue(character);
 
   const roll = roller.d20();
   const d20 = roll.rolls[0];

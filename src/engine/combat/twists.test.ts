@@ -247,7 +247,7 @@ describe('dungeon twist combat effects', () => {
     const bare = { ...everyBlessing, blessings: [] };
     const wounded = { ...everyBlessing, hp: { current: 1, max: 40, temp: 0 } };
     const { state, character } = createCombat({
-      character: { ...wounded, delveBudgets: { stabilisesUsed: 2 } },
+      character: wounded,
       monsters: [{ def: getDef('goblin') }],
       twistId: 'sealed-wards',
     });
@@ -255,7 +255,6 @@ describe('dungeon twist combat effects', () => {
     expect(computeAC(character)).toBe(computeAC({ ...bare, hp: character.hp }));
     expect(critRange(everyBlessing)).not.toEqual(critRange(bare));
     expect(critRange(character)).toEqual(critRange(bare));
-    // Both free second chances are gone; the blessings' own must not answer.
     expect(applyDamage(state, 'player', 999, character).character.hp.current).toBe(0);
 
     const goblin = primary(state).id;

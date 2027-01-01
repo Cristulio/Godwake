@@ -4,7 +4,6 @@ import { withResetActionEconomy, longRest } from '../../engine/character/actions
 import { buildPlayerCharacter, presetCreationInput } from '../../engine/character/defaultCharacter';
 import { applyLevelUp } from '../../engine/character/leveling';
 import { createCombat } from '../../engine/combat';
-import { BASE_STABILISE_CHARGES } from '../../engine/combat/attack/damage';
 import { refreshMonsterIntents } from '../../engine/combat/attack/monsterIntent';
 import { setActiveRoller } from '../../engine/dice';
 import type { ClassId } from '../../schemas/ids';
@@ -30,11 +29,10 @@ export type TrialFight = 0 | 1 | 2;
 export function trialHero(classId: ClassId): Character {
   let c = buildPlayerCharacter(presetCreationInput(classId));
   while (c.level < LEVEL) c = applyLevelUp(c.level + 1 >= getClass(classId).subclassLevel ? { ...c, subclassId: getClass(classId).subclasses[0].id } : c);
-  // Here a killing blow kills. The two free saves at 1 HP leave the whole game with the new balance (step 3).
   // Guard already is the way to take less damage, so nobody needs a second one. The warrior swings twice from the start:
   // with one swing the ranger and the wizard did double the damage, and the same fight took the warrior ten rounds.
   const mechanics = { 'martial-defense': false, ...(classId === 'fighter' ? { 'extra-attack': true } : {}) };
-  return { ...longRest(c), delveStabiliseBonus: -BASE_STABILISE_CHARGES, mechanics };
+  return { ...longRest(c), mechanics };
 }
 
 export function openTrialFight(hero: Character, n: TrialFight, seed: string, nameOf = (id: string) => getMonster(id).name): { state: CombatState; character: Character } {

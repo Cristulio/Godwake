@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  again, atHp, cast, CRIT, damageOf, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, lastPower, meet, MISS, noRescue, pass, sturdy, swing, type Moment,
+  again, atHp, cast, CRIT, damageOf, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, lastPower, meet, MISS, pass, sturdy, swing, type Moment,
 } from '../../../test/powers';
 import { useCunningAction as cunning } from '../cunningAction';
 import { useDivineSmite as smite } from '../paladin';
@@ -77,7 +77,7 @@ describe('Slow Debt', () => {
   });
 
   it('can still kill you later', () => {
-    const hit = noRescue(atHp(firstActs(start(), HIT), 2));
+    const hit = atHp(firstActs(start(), HIT), 2);
     expect(pass(hit).state.status).toBe('player-defeat');
   });
 });

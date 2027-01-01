@@ -1,0 +1,86 @@
+{
+  "choose": {
+    "title": "Otra vida",
+    "told": "Despiertas, y algo ha vuelto contigo. Elige un regalo. Lo conservas hasta que mueras o termine la incursión.",
+    "get": "Ganas",
+    "pay": "Pagas"
+  },
+  "item": {
+    "title": "Elige un objeto",
+    "told": "Te quedas con uno. Te lo pones ahora mismo."
+  },
+  "blessing": {
+    "title": "Elige una bendición",
+    "told": "La conservas hasta que mueras o termine la incursión."
+  },
+  "ledger": "Tu regalo",
+  "points": {
+    "resolve": "Temple",
+    "fury": "Furia",
+    "focus": "Concentración",
+    "ki": "Ki",
+    "inspiration": "Inspiración",
+    "cunning": "Acción astuta"
+  },
+  "glassbone": {
+    "name": "Huesos de vidrio",
+    "get": "Haces un 40% más de daño.",
+    "pay": "Tienes un 30% menos de PG máximos: {hp} en vez de {was}.",
+    "paid": "Tienes un 30% menos de PG máximos."
+  },
+  "stonehide": {
+    "name": "Piel de piedra",
+    "get": "+3 de Armadura.",
+    "pay": "Tienes un 15% menos de probabilidad de acertar."
+  },
+  "cursed-coin": {
+    "name": "Moneda maldita",
+    "get": "Empiezas con 200 de oro más.",
+    "pay": "Los mercaderes te cobran un 30% más."
+  },
+  "old-soldier": {
+    "name": "Viejo soldado",
+    "get": "Empiezas en el nivel 3.",
+    "pay": "Ganas un 25% menos de experiencia."
+  },
+  "magpies-eye": {
+    "name": "Ojo de urraca",
+    "get": "Eliges 1 de 3 objetos con poder y empiezas con él.",
+    "pay": "Los enemigos de élite y los jefes te dejan elegir entre 1 objeto menos."
+  },
+  "berserkers-patience": {
+    "name": "Paciencia del berserker",
+    "get": "Haces un 50% más de daño mientras tengas menos de la mitad de tus PG.",
+    "pay": "No puedes curarte por encima del 75% de tus PG máximos."
+  },
+  "plaguebound": {
+    "name": "Hijo de la peste",
+    "get": "No te pueden envenenar, cegar ni asustar.",
+    "pay": "Las pociones te curan un 50% menos."
+  },
+  "gamblers-soul": {
+    "name": "Alma de apostador",
+    "get": "Haces un crítico cuando el d20 muestra {from} o más, en vez de {crit}.",
+    "pay": "Cuando tu d20 muestra 1, 2 o 3, pierdes el 5% de tus PG máximos. Nunca te mata."
+  },
+  "featherlight": {
+    "name": "Peso pluma",
+    "get": "Juegas 2 turnos seguidos al empezar cada pelea.",
+    "pay": "-3 de Armadura."
+  },
+  "iron-stomach": {
+    "name": "Estómago de hierro",
+    "get": "Las pociones no cuestan acción.",
+    "pay": "No puedes llevar más de 2 pociones."
+  },
+  "silver-tongue": {
+    "name": "Lengua de plata",
+    "get": "Tienes un 20% más de probabilidad en todos los eventos.",
+    "pay": "Todos los enemigos tienen un 10% más de PG."
+  },
+  "empty-purse": {
+    "name": "Bolsa vacía",
+    "get": "Eliges 1 de 3 bendiciones y empiezas con ella.",
+    "pay": "Las peleas no te dan oro."
+  }
+}

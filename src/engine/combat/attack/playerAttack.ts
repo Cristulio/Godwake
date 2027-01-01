@@ -60,9 +60,8 @@ import {
 } from '../monk';
 import { gearOverHands, isRangedWeapon, offHandIsFree, offHandWeaponRef, rageBrokenByArmor } from '../../character/equip';
 import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
-import { characterQuirkMods } from '../../character/quirks';
-import { characterBlessingMods } from '../../character/blessings';
-import { characterCampBoonMods } from '../../character/campBoons';
+import { canHeal, heal } from '../../character/heal';
+import { aimOf } from '../../character/luck';
 import { enhancementOf, swingAffixMods } from '../../items/affixMods';
 import { getItem } from '../../../content/items';
 import { playerConditionMods } from '../playerConditions';
@@ -79,6 +78,7 @@ import { applyDamage, evaluateCombatEnd, nextLogId, type TypedDamage } from './d
 import { carryOn } from '../namedGear';
 import { duelBegins, isBlinded, isDuel, isMarked } from '../powers/damage';
 import { isSpent, livingFoes, nameOf, recall, remember, spend, tell, worked } from '../powers/memory';
+import { hurtByOwnDie, tossCoin } from '../powers/luck';
 import { moveMade } from '../powers/moves';
 import {
   afterSwing,
@@ -110,13 +110,10 @@ export function sneakAttackDiceForLevel(level: number): number {
 // parenthetical math reads in the active language. An unmapped label falls back
 // to itself (so a new source is never silently dropped).
 const PART_KEY: Record<string, string> = {
-  blessing: 'blessing',
   gear: 'gear',
   enhancement: 'enhancement',
   weapon: 'weapon',
   affinity: 'affinity',
-  Hangry: 'hangry',
-  'first strike': 'firstStrike',
   Whetstone: 'whetstone',
   mastery: 'mastery',
   heavy: 'heavy',
@@ -131,7 +128,6 @@ const PART_KEY: Record<string, string> = {
   'First Cut': 'firstCut',
   'Bleed-Out': 'bleedOut',
   Fellfast: 'fellfast',
-  Mountain: 'mountain',
   Rage: 'rageCap',
   Furious: 'furious',
   'heavy haft': 'heavyHaft',
@@ -146,7 +142,6 @@ const PART_KEY: Record<string, string> = {
   rend: 'rend',
   paired: 'paired',
   song: 'song',
-  oil: 'oil',
 };
 
 function partLabel(label: string): string {
@@ -326,7 +321,7 @@ export function attackFoe(ctx: AttackContext, targetId: string, weaponItemId: st
   // follow inherits the opener's Sneak window — the second chance to LAND it.
   const openerWindow = !state.playerHasAttacked;
 
-  const main = carryOn(state, targetId, weaponItemId, resolveSwing(ctx, targetId, weaponItemId));
+  const main = tossCoin(ctx, carryOn(state, targetId, weaponItemId, resolveSwing(ctx, targetId, weaponItemId)), (now) => strikeOnce({ ...ctx, ...now }, targetId));
   if (!followEligible || main.state.status !== 'active') return main;
   const offRef = offHandWeaponRef(main.character);
   if (!offRef) return main;
@@ -466,9 +461,6 @@ function resolveSwing(
   const monkUnarmedStrike = monkFightsUnarmed(nextCharacter);
   const monkKitOn = monkKitActive(nextCharacter);
 
-  const quirkMods = characterQuirkMods(nextCharacter);
-  const blessingMods = characterBlessingMods(nextCharacter);
-  const boonMods = characterCampBoonMods(nextCharacter);
   // Per-SWING affix view: while dual wielding, each weapon's affixes ride its
   // own swings only — the resting hand's blade contributes nothing here.
   const affixMods = swingAffixMods(nextCharacter, isOffHandSwing ? 'offHand' : 'mainHand');
@@ -479,7 +471,6 @@ function resolveSwing(
     target.instance.hp.current <= target.instance.hp.max / 2;
   const targetFullHp =
     target.kind === 'monster' && target.instance.hp.current >= target.instance.hp.max;
-  const playerWounded = nextCharacter.hp.current <= nextCharacter.hp.max / 2;
   // Swashbuckler Rakish Duelist (L11): in a true 1-on-1 the duelist reads the
   // sole foe cold — +2 to hit and a guaranteed Sneak (folded into the triggers).
   const soleLiveFoe =
@@ -489,7 +480,7 @@ function resolveSwing(
   let attackBonus = abilMod + profBonus;
   attackBonus += nextCharacter.permanentBonuses?.attack ?? 0;
   attackBonus += nextCharacter.delveAttackBonus ?? 0;
-  attackBonus += boonMods.attackBonus ?? 0;
+  attackBonus += aimOf(nextCharacter);
   // Honed weapon affix: flat +to-hit.
   attackBonus += affixMods.attackBonus;
   // Weapon enhancement (+N): a flat axis on the swung weapon's own slot,
@@ -501,9 +492,6 @@ function resolveSwing(
   attackBonus += weaponEnhancement;
   // Weapon accuracy lever: the shortbow's inherent +to-hit, traded for a smaller die.
   attackBonus += w.attackMod ?? 0;
-  // Oil of Sharpness: the anointed weapon bites surer for the rest of this
-  // combat (damage half lands in the hit block). Cleared in combat resolution.
-  attackBonus += nextCharacter.attackBonusEncounter ?? 0;
   // Class affinity: a weapon that fits the wielder's hands. The edge is applied
   // as bonus damage in the hit block below (accuracy is the tradeoff lever's job).
   const hasAffinity = w.affinity === nextCharacter.classId;
@@ -530,14 +518,6 @@ function resolveSwing(
   // — +2 to hit — so a class that misses often lands surer, not just harder.
   const offenseStrike = nextCharacter.martialOffenseActive === true;
   if (offenseStrike) attackBonus += martialOffenseAttackBonus(nextCharacter);
-  if (isFirstAttack) {
-    attackBonus += quirkMods.firstTurnAttackBonus ?? 0;
-    attackBonus += quirkMods.firstAttackPenalty ?? 0;
-  }
-  if (targetWounded) attackBonus += quirkMods.woundedAttackBonus ?? 0;
-  if (isFirstAttack && blessingMods.firstAttackBonus) {
-    attackBonus += blessingMods.firstAttackBonus;
-  }
   // One-shot flat-to-hit bonus consumed by the next attack roll (reserved
   // hook — Dash now grants a bonus swing instead of accuracy).
   const nextBonus = nextCharacter.nextAttackBonus ?? 0;
@@ -569,7 +549,6 @@ function resolveSwing(
   // larger half of the edge — more crits means more Divine Smite fuel.
   const vowStrike = state.vowedTargetId === targetId && hasVowOfEnmity(nextCharacter);
   const hasAdvantage =
-    (isFirstAttack && !!blessingMods.firstAttackAdvantage) ||
     hideAdvantage ||
     recklessAdvantage ||
     shadowOpener ||
@@ -603,7 +582,7 @@ function resolveSwing(
   let crit =
     !offHandIsTwoHanded &&
     (mortalStrikeOpener || critRange(nextCharacter, affixMods).includes(toHit.rolls[0]));
-  const cannotMiss = surelyHits(state, nextCharacter);
+  const cannotMiss = surelyHits(state, nextCharacter, targetId);
   const crits = surelyCrits(state, nextCharacter, targetId);
   let hit = sure || cannotMiss !== undefined || crit || (toHit.total >= ac && !toHit.natural1);
   crit ||= hit && crits !== undefined;
@@ -639,34 +618,25 @@ function resolveSwing(
         }),
   });
 
-  // Auto-reroll a miss if a reroll budget is available. Prefer the
-  // per-encounter budget (Tyche's Coin) before the per-delve one (Tyche's Eye).
-  let usedEncounterReroll = 0;
-  let usedDelveReroll = 0;
-  if (!hit) {
-    let source: 'encounter' | 'delve' | null = null;
-    if (state.rerollMissesEncounterRemaining > 0) source = 'encounter';
-    else if ((nextCharacter.delveBudgets?.quirkRerollMissesRemaining ?? 0) > 0) source = 'delve';
-    if (source) {
-      if (source === 'encounter') usedEncounterReroll = 1;
-      else usedDelveReroll = 1;
-      toHit = roller.d20(advantage, attackBonus);
-      crit = !offHandIsTwoHanded && critRange(nextCharacter, affixMods).includes(toHit.rolls[0]);
-      hit = crit || (toHit.total >= ac && !toHit.natural1);
-      crit ||= hit && crits !== undefined;
-      const sourceLabel = source === 'encounter' ? "Tyche's Coin" : "Tyche's Eye";
-      logEntries.push({
-        id: newLogId + 1,
-        kind: 'roll',
-        text: t('combat.log.reroll', {
-          source: sourceLabel,
-          mod: signed(attackBonus),
-          total: toHit.total,
-          ac,
-          result: rollResult(crit, hit),
-        }),
-      });
-    }
+  // Tyche's Wager: a miss is rolled again while there are rolls left in this run.
+  const rerolled = !hit && (nextCharacter.delveBudgets?.rerollsLeft ?? 0) > 0;
+  if (rerolled) {
+    toHit = roller.d20(advantage, attackBonus);
+    crit = !offHandIsTwoHanded && critRange(nextCharacter, affixMods).includes(toHit.rolls[0]);
+    hit = crit || (toHit.total >= ac && !toHit.natural1);
+    crit ||= hit && crits !== undefined;
+    nextCharacter = patchDelveBudgets(nextCharacter, { rerollsLeft: nextCharacter.delveBudgets!.rerollsLeft! - 1 });
+    logEntries.push({
+      id: newLogId + 1,
+      kind: 'roll',
+      text: t('combat.log.reroll', {
+        source: t('upgrades.tymoras-wager.name'),
+        mod: signed(attackBonus),
+        total: toHit.total,
+        ac,
+        result: rollResult(crit, hit),
+      }),
+    });
   }
 
   const attackEvent: AttackEvent = {
@@ -713,7 +683,6 @@ function resolveSwing(
 
   let sneakAttackFiredFlag = false;
   let colossusFiredFlag = false;
-  let bladeOfVowUsed = false;
   if (hit) {
     const damageExpr = parseDiceExpression(weaponDamageDice(w, offHandIsFree(nextCharacter)));
     // On crit, double the dice (not the modifier).
@@ -728,28 +697,6 @@ function resolveSwing(
         modifier: 0,
       },
     );
-
-    // Blade of the Vow (camp boon): once per combat, reroll the lowest weapon
-    // damage die and keep the higher result. Consumed on the first damaging
-    // strike where the boon budget is still > 0.
-    let bladeOfVowDelta = 0;
-    if (
-      (nextState.bladeOfVowRerollsRemaining ?? 0) > 0 &&
-      damageRoll.rolls.length > 0
-    ) {
-      let lowestIdx = 0;
-      for (let i = 1; i < damageRoll.rolls.length; i++) {
-        if (damageRoll.rolls[i] < damageRoll.rolls[lowestIdx]) lowestIdx = i;
-      }
-      const original = damageRoll.rolls[lowestIdx];
-      const reroll = roller.roll({ count: 1, die: damageExpr.die, modifier: 0 });
-      if (reroll.rolls[0] > original) {
-        damageRoll.rolls[lowestIdx] = reroll.rolls[0];
-        damageRoll.total = damageRoll.total - original + reroll.rolls[0];
-        bladeOfVowDelta = reroll.rolls[0] - original;
-      }
-      bladeOfVowUsed = true;
-    }
 
     // Barbarian Twin Fury's two-handed off-hand follow: a glancing second great
     // swing. Scale its weapon dice (and, below, its raging melee riders) by the
@@ -772,7 +719,6 @@ function resolveSwing(
     // headline segment — never folded into / mislabeled as the weapon type.
     const onTypeParts: { amount: number; label: string }[] = [];
     const offTypeParts: TypedDamage[] = [];
-    const damageNotes: string[] = [];
 
     // Extra-strike compounding guard. A Flurry strike fires AFTER the Attack
     // action is spent (a bonus-action extra), so on entry the action is already
@@ -791,11 +737,6 @@ function resolveSwing(
     const scaleExtraEdge = (v: number): number =>
       diminishedExtraEdge ? Math.floor(v / 2) : v;
 
-    const flatBonus = scale2hFollow(blessingMods.damageBonus ?? 0);
-    if (flatBonus) {
-      bonusDamage += flatBonus;
-      onTypeParts.push({ amount: flatBonus, label: 'blessing' });
-    }
     // Weapon affixes: flat damage bonus (Cruel). Bleed is a DOT applied below.
     // Halved on a Monk's Flurry extras so the gear edge doesn't multiply per strike.
     if (affixMods.damageBonus) {
@@ -821,31 +762,10 @@ function resolveSwing(
       bonusDamage += weaponMod;
       onTypeParts.push({ amount: weaponMod, label: 'weapon' });
     }
-    // Oil of Sharpness: the anointed edge bites deeper every strike this combat.
-    // Full on every swing (a one-fight paid effect, not stacked gear edge — the
-    // Flurry halving is for permanent per-hit edges that compound by level).
-    if (nextCharacter.damageBonusEncounter) {
-      bonusDamage += nextCharacter.damageBonusEncounter;
-      onTypeParts.push({ amount: nextCharacter.damageBonusEncounter, label: 'oil' });
-    }
     // Class affinity: the matched weapon bites a little deeper in its owner's hands.
     if (hasAffinity) {
       bonusDamage += 1;
       onTypeParts.push({ amount: 1, label: 'affinity' });
-    }
-    const holyBonus = blessingMods.holyDamageBonus ?? 0;
-    if (holyBonus) {
-      bonusDamage += holyBonus;
-      offTypeDamage += holyBonus;
-      offTypeParts.push({ amount: holyBonus, type: 'radiant' });
-    }
-    if (playerWounded && quirkMods.hangryDamageBonus) {
-      bonusDamage += quirkMods.hangryDamageBonus;
-      onTypeParts.push({ amount: quirkMods.hangryDamageBonus, label: 'Hangry' });
-    }
-    if (isFirstAttack && blessingMods.firstAttackDamage) {
-      bonusDamage += blessingMods.firstAttackDamage;
-      onTypeParts.push({ amount: blessingMods.firstAttackDamage, label: 'first strike' });
     }
     // Grove upgrades — permanent damage bonuses baked into the soul. Halved on a
     // Monk's Flurry extras so the per-hit Grove edge doesn't compound per strike.
@@ -965,12 +885,6 @@ function resolveSwing(
       bonusDamage += cd;
       onTypeParts.push({ amount: cd, label: 'Fellfast' });
     }
-    // Camp boons (Mountain's Might and the later ones): flat damage on every weapon hit.
-    const mountainBonus = boonMods.damageBonus ?? 0;
-    if (mountainBonus) {
-      bonusDamage += mountainBonus;
-      onTypeParts.push({ amount: mountainBonus, label: 'Mountain' });
-    }
     // Barbarian Rage: bonus damage on melee hits while the fury burns
     // (Berserker's Frenzy folds its extra into rageDamageBonus). Heavy armour
     // smothers the fury — no bonus rides plate (defense-in-depth: rage also
@@ -1017,12 +931,6 @@ function resolveSwing(
       bonusDamage += affixMods.offHandDamageBonus;
       onTypeParts.push({ amount: affixMods.offHandDamageBonus, label: 'paired' });
     }
-    // Vow reroll is already baked into the dice total — a note, not a summand,
-    // or the breakdown would double-count it.
-    if (bladeOfVowUsed && bladeOfVowDelta > 0) {
-      damageNotes.push(t('combat.part.vowReroll', { n: bladeOfVowDelta }));
-    }
-
     // Rogue Sneak Attack, once per turn. The off-hand follow of the opening pair
     // inherits its window: a whiffed main hand hands the gap to the second knife.
     const sneakTriggers =
@@ -1254,14 +1162,12 @@ function resolveSwing(
         ? `${weaponTypeDamage} ${t(`combat.dmgOf.${weapon.damageType}`)}` +
           offTypeParts.map((p) => ` + ${p.amount} ${t(`combat.dmgOf.${p.type}`)}`).join('')
         : `${weaponTypeDamage} ${t(`combat.dmgOf.${weapon.damageType}`)}`;
-    const noteSuffix = damageNotes.length > 0 ? ` [${damageNotes.join(', ')}]` : '';
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
       text: t('combat.log.damageLine', {
         headline,
         breakdown: breakdown.join(' '),
-        note: noteSuffix,
       }) + damaged.note,
     });
 
@@ -1289,7 +1195,7 @@ function resolveSwing(
     if (
       affixMods.lifestealPct > 0 &&
       !offHandIsTwoHanded &&
-      nextCharacter.hp.current < nextCharacter.hp.max
+      canHeal(nextCharacter)
     ) {
       const healed = ragedHealAmount(
         nextCharacter,
@@ -1299,12 +1205,11 @@ function resolveSwing(
       );
       if (healed > 0) {
         const before = nextCharacter.hp.current;
-        const after = Math.min(nextCharacter.hp.max, before + healed);
-        nextCharacter = { ...nextCharacter, hp: { ...nextCharacter.hp, current: after } };
+        nextCharacter = heal(nextCharacter, healed);
         nextState = appendLog(nextState, {
           id: nextLogId(nextState),
           kind: 'system',
-          text: t('combat.log.lifesteal', { name: nextCharacter.name, amount: after - before }),
+          text: t('combat.log.lifesteal', { name: nextCharacter.name, amount: nextCharacter.hp.current - before }),
         });
       }
     }
@@ -1563,11 +1468,6 @@ function resolveSwing(
   nextState = {
     ...nextState,
     playerHasAttacked: true,
-    rerollMissesEncounterRemaining:
-      nextState.rerollMissesEncounterRemaining - usedEncounterReroll,
-    bladeOfVowRerollsRemaining: bladeOfVowUsed
-      ? Math.max(0, (nextState.bladeOfVowRerollsRemaining ?? 0) - 1)
-      : nextState.bladeOfVowRerollsRemaining,
   };
   if (hit && sneakAttackFiredFlag) {
     nextState = { ...nextState, sneakAttackUsedThisTurn: true };
@@ -1575,13 +1475,7 @@ function resolveSwing(
   if (hit && colossusFiredFlag) {
     nextState = { ...nextState, colossusSlayerUsedThisTurn: true };
   }
-  if (usedDelveReroll > 0 && nextCharacter.delveBudgets) {
-    nextCharacter = patchDelveBudgets(nextCharacter, {
-      quirkRerollMissesRemaining:
-        (nextCharacter.delveBudgets.quirkRerollMissesRemaining ?? 0) - usedDelveReroll,
-    });
-  }
-
+  ({ state: nextState, character: nextCharacter } = hurtByOwnDie(nextState, nextCharacter, toHit.rolls[0]));
   const ended = evaluateCombatEnd(nextState, nextCharacter);
   return combatResult(markPlayerLog(ended.state, beforeLog), ended.character);
 }

@@ -1,21 +1,9 @@
 {
-  "quirks": {
-    "title": "Rarezas",
-    "boon": "Don",
-    "boonDesc": "Te ayuda.",
-    "bane": "Lastre",
-    "baneDesc": "Te estorba, y a cambio ganas más oro, XP y renombre.",
-    "odd": "Rara",
-    "oddDesc": "Da con una mano y quita con la otra.",
-    "understand": "Entendido",
-    "body": "La Arboleda te devuelve en un cuerpo distinto cada vez, y cada uno trae sus rarezas. Cuando mueras, te tocarán otras."
-  },
   "reincarnation": {
     "headline": "Sales del agua tosiendo. Las manos son nuevas. El alma es la misma.",
-    "carries": "Este cuerpo trae sus rarezas:",
-    "noQuirks": "Sin rarezas. Un cuerpo limpio, para variar.",
     "walkBack": "Volver a Wakeford",
-    "life": "Vida {n}"
+    "life": "Vida {n}",
+    "gift": "Algo volvió contigo. Cuando salgas de Wakeford, eliges 1 de {n} regalos."
   },
   "ending": {
     "pitTitle": "Fuera del Pozo",

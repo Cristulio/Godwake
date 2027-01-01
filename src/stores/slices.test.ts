@@ -257,7 +257,6 @@ describe('useScreenStore — basic CRUD', () => {
     useScreenStore.setState({
       screen: 'title',
       introSeen: false,
-      quirksTutorialSeen: false,
       taunt: null,
     });
   });
@@ -283,11 +282,6 @@ describe('useScreenStore — basic CRUD', () => {
     expect(useScreenStore.getState().taunt?.speaker).toBe('irenicus');
     useScreenStore.getState().dismissTaunt();
     expect(useScreenStore.getState().taunt).toBeNull();
-  });
-
-  it('markQuirksTutorialSeen flips the flag', () => {
-    useScreenStore.getState().markQuirksTutorialSeen();
-    expect(useScreenStore.getState().quirksTutorialSeen).toBe(true);
   });
 
   it('setIntroSeen mutates introSeen', () => {

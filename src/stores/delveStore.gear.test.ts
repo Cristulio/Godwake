@@ -78,7 +78,6 @@ describe('delveStore — found/bought gear is intra-delve', () => {
   it('a found weapon is wiped on the next descent (reset to the class kit)', () => {
     seed(
       makeFighter({
-        quirks: [],
         inventory: [{ itemId: 'longsword' }, { itemId: 'greatsword' }],
       }),
     );
@@ -95,7 +94,6 @@ describe('delveStore — found/bought gear is intra-delve', () => {
   it('a found weapon does not survive reincarnation (death)', () => {
     seed(
       makeFighter({
-        quirks: [],
         inventory: [{ itemId: 'longsword' }, { itemId: 'greatsword' }],
       }),
     );
@@ -110,7 +108,6 @@ describe('delveStore — found/bought gear is intra-delve', () => {
     const legendaryRef: ItemRef = { itemId: 'soulpiercer' };
     seed(
       makeFighter({
-        quirks: [],
         inventory: [legendaryRef, { itemId: 'greatsword' }],
         equipped: { mainHand: legendaryRef, offHand: null, armor: null },
       }),
@@ -127,7 +124,6 @@ describe('delveStore — found/bought gear is intra-delve', () => {
   it('legendary-rarity gear resets to kit on death (no cross-delve carry)', () => {
     seed(
       makeFighter({
-        quirks: [],
         inventory: [{ itemId: 'soulpiercer' }, { itemId: 'greatsword' }],
       }),
     );
@@ -146,7 +142,7 @@ describe('delveStore — selling to a merchant', () => {
 
   it('removes the item and credits its sell value', () => {
     const greatsword: ItemRef = { itemId: 'greatsword' };
-    seed(makeFighter({ quirks: [], goldInPocket: 100, inventory: [greatsword] }));
+    seed(makeFighter({ goldInPocket: 100, inventory: [greatsword] }));
     const expected = sellValue(greatsword);
 
     const r = useDelveStore.getState().sellItem(0);
@@ -159,7 +155,7 @@ describe('delveStore — selling to a merchant', () => {
 
   it('sells a SET piece from the pack (run-scoped loot now; the set stays unlocked)', () => {
     const setRef = setPieceRef(getSetPiece('vigil-helm')!);
-    seed(makeFighter({ quirks: [], goldInPocket: 0, inventory: [setRef] }));
+    seed(makeFighter({ goldInPocket: 0, inventory: [setRef] }));
     const expected = sellValue(setRef);
     expect(expected).toBeGreaterThan(0);
 
@@ -175,7 +171,6 @@ describe('delveStore — selling to a merchant', () => {
     const sword: ItemRef = { itemId: 'longsword' };
     seed(
       makeFighter({
-        quirks: [],
         goldInPocket: 0,
         inventory: [sword],
         equipped: { mainHand: sword, offHand: null, armor: null },
@@ -197,7 +192,6 @@ describe('delveStore — selling to a merchant', () => {
     const reloaded = JSON.parse(
       JSON.stringify(
         makeFighter({
-          quirks: [],
           goldInPocket: 0,
           inventory: [{ itemId: 'longsword' }],
           equipped: { mainHand: { itemId: 'longsword' }, offHand: null, armor: null },
@@ -217,7 +211,7 @@ describe('delveStore — selling to a merchant', () => {
 
   it('buyback undoes a misclicked sale at the same price (net-zero gold, item restored)', () => {
     const greatsword: ItemRef = { itemId: 'greatsword' };
-    seed(makeFighter({ quirks: [], goldInPocket: 100, inventory: [greatsword] }));
+    seed(makeFighter({ goldInPocket: 100, inventory: [greatsword] }));
     const price = sellValue(greatsword);
     expect(price).toBeGreaterThan(0);
 
@@ -237,7 +231,7 @@ describe('delveStore — selling to a merchant', () => {
 
   it('refuses buyback once the sale proceeds have been spent; the item stays on the stack', () => {
     const greatsword: ItemRef = { itemId: 'greatsword' };
-    seed(makeFighter({ quirks: [], goldInPocket: 0, inventory: [greatsword] }));
+    seed(makeFighter({ goldInPocket: 0, inventory: [greatsword] }));
     expect(sellValue(greatsword)).toBeGreaterThan(0);
 
     useDelveStore.getState().sellItem(0);
@@ -251,7 +245,7 @@ describe('delveStore — selling to a merchant', () => {
 
   it('clears the buyback stack on room entry (leaving the shop ends the window)', () => {
     const greatsword: ItemRef = { itemId: 'greatsword' };
-    seed(makeFighter({ quirks: [], goldInPocket: 50, inventory: [greatsword] }));
+    seed(makeFighter({ goldInPocket: 50, inventory: [greatsword] }));
     useDelveStore.getState().sellItem(0);
     expect(useDelveStore.getState().delve?.recentlySold).toHaveLength(1);
 

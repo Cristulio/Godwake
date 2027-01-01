@@ -18,16 +18,6 @@ import type { GearStock, LegendaryOffer, SetPieceStock } from './shopStock';
 import { useT } from '../../i18n/useT';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
-type TcFn = (namespace: string, id: string, field: string, fallbackEnglish: string) => string;
-
-/** Most wares carry their own flavour; the rest say what they do. */
-export function consumableBlurb(item: Item, t: TFn, tc: TcFn): string {
-  if (item.description) return tc('items', item.id, 'description', item.description);
-  if (item.kind === 'consumable') {
-    return item.healDice ? t('delve.wares.restores', { dice: item.healDice }) : item.effect;
-  }
-  return '';
-}
 
 interface WareCardProps {
   picture: ReactNode;
@@ -165,7 +155,7 @@ export function ConsumableWareRow({ item, ...buy }: BuyProps & { item: Item }) {
   const { t, tc } = useT();
   return (
     <WareCard picture={<ItemIcon item={item} />} name={tc('items', item.id, 'name', item.name)} {...buyProps(t, buy, item.cost)}>
-      {consumableBlurb(item, t, tc)}
+      {tc('items', item.id, 'description', item.description ?? '')}
     </WareCard>
   );
 }

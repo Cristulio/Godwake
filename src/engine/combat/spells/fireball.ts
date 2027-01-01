@@ -5,6 +5,7 @@ import { abilityModifier } from '../../../types/abilities';
 import { characterHasMechanic } from '../../character/derived';
 import { appendLog } from '../log';
 import { applyDamage } from '../attack';
+import { resists } from '../powers/resist';
 import {
   type CastResult,
   type CastSpellContext,
@@ -60,7 +61,7 @@ export function castFireball(ctx: CastSpellContext): CastResult {
     const monsterDef = getMonster(m.instance.defId);
     const dexMod = abilityModifier(monsterDef.abilityScores.dex ?? 10);
     const save = roller.d20('normal', dexMod);
-    const success = save.total >= dc;
+    const success = resists(nextState, nextCharacter, m.id, save, dc);
     const dmg = success ? Math.floor(fullDmg / 2) : fullDmg;
     if (!success) failedIds.add(m.id);
 
@@ -83,7 +84,7 @@ export function castFireball(ctx: CastSpellContext): CastResult {
         result: success ? t('combat.f.successHalf') : t('combat.f.failFullIgnited'),
       }),
     });
-    const damaged = applyDamage(nextState, m.id, spellDamage(ctx.spellId, dmg), nextCharacter);
+    const damaged = applyDamage(nextState, m.id, spellDamage(ctx.spellId, dmg), nextCharacter, { face: save.rolls[0], resisted: success });
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {

@@ -229,8 +229,7 @@ function startingKitFor(classId: ClassId): StartingKit {
 
 /**
  * Builds the character from the player's character-creation choices and
- * outfits them with their class's starting kit. New lives wear no quirks
- * until they fall — the soul earns no marks before its first death.
+ * outfits them with their class's starting kit.
  */
 export function buildPlayerCharacter(input: CharacterCreationInput): Character {
   const kit = startingKitFor(input.classId);
@@ -245,7 +244,6 @@ export function buildPlayerCharacter(input: CharacterCreationInput): Character {
     inventory: kit.inventory,
     equipped: kit.equipped,
     goldInPocket: kit.goldInPocket,
-    quirks: [],
   };
 }
 
@@ -274,8 +272,8 @@ export function presetCreationInput(classId: ClassId): CharacterCreationInput {
  * Overlay the soul/account-level progress that survives a hub character swap
  * onto a freshly-built vessel. Renown is the only persistent currency; the
  * rest are Druid Grove permanent-upgrade payloads baked onto the character at
- * purchase. Quirks are soul marks and ride along — a swap is not a death, so
- * they are not rerolled. The Grove ledger + renown gates live in metaStore and
+ * purchase. The gifts on offer ride along too — a swap is not a death, so
+ * they are not drawn again. The Grove ledger + renown gates live in metaStore and
  * are untouched; only these baked character fields move to the new body. HP is
  * recomputed to the fresh L1 ceiling plus the permanent HP bonus so the hub
  * reads the same number `startDelve` will rebuild on descent.
@@ -286,13 +284,13 @@ export function carrySoulProgress(fresh: Character, soul: Character): Character 
   return {
     ...fresh,
     renown: soul.renown,
-    quirks: soul.quirks,
+    gift: soul.gift,
+    giftOffer: soul.giftOffer,
     permanentBonuses: soul.permanentBonuses,
     legendaryEffects: soul.legendaryEffects,
     permanentFirstAttackDamage: soul.permanentFirstAttackDamage,
     permanentWoundedTargetDamage: soul.permanentWoundedTargetDamage,
     permanentCritDamageBonus: soul.permanentCritDamageBonus,
-    permanentRenownBonusPerBane: soul.permanentRenownBonusPerBane,
     wheelturnerUnlocked: soul.wheelturnerUnlocked,
     hp: { current: max, max, temp: 0 },
   };

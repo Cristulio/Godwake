@@ -25,11 +25,9 @@ import { getMonster } from '../content/monsters';
 import type { RoomSpec } from '../types/delve';
 import { createCharacter, STANDARD_ARRAY } from '../engine/character/initialize';
 import { presetCreationInput } from '../engine/character/defaultCharacter';
-import { renownSoulMarkMultiplier } from '../engine/character/quirks';
 import { effectiveAbilityScores } from '../engine/character/derived';
 import { abilityModifier } from '../types/abilities';
 import { getClass } from '../content/classes';
-import { getRace } from '../content/races';
 import type { Character } from '../types/character';
 import { LORE_BEATS } from '../content/loreBeats';
 
@@ -37,7 +35,7 @@ import { LORE_BEATS } from '../content/loreBeats';
 function level1HpMax(ch: Character): number {
   const cls = getClass(ch.classId);
   const conMod = abilityModifier(effectiveAbilityScores(ch).con);
-  const raceBonusHp = getRace(ch.raceId).bonusHpPerLevel ?? 0;
+  const raceBonusHp = ch.born?.hpPerLevel ?? 0;
   const classBonusHp = ch.classId === 'wizard' ? 1 : 0;
   const permanentHp = ch.permanentBonuses?.hp ?? 0;
   return cls.hitDie + conMod + raceBonusHp + classBonusHp + permanentHp;
@@ -96,8 +94,8 @@ describe('delveStore.finishDelve — reincarnate on clear', () => {
     seedRun();
   });
 
-  it('a clear reincarnates the soul: rerolls quirks and resets level/xp + wipes the life', () => {
-    seedRun({ quirks: [], level: 5, xp: 999, blessings: ['glob'], renown: 10 });
+  it('a clear reincarnates the soul: resets level/xp and wipes the life, its gift included', () => {
+    seedRun({ level: 5, xp: 999, blessings: ['ares-fury'], gift: 'glassbone', giftOffer: ['glassbone', 'stonehide', 'featherlight'], renown: 10 });
     setDelve({ phase: 'completed', currentRoomIdx: 36 });
 
     useDelveStore.getState().finishDelve();
@@ -106,15 +104,14 @@ describe('delveStore.finishDelve — reincarnate on clear', () => {
     expect(c.level).toBe(1);
     expect(c.xp).toBe(0);
     expect(c.blessings).toEqual([]);
-    expect(c.campBoons).toEqual([]);
-    expect(c.quirks.length).toBeGreaterThanOrEqual(2);
+    expect([c.gift, c.giftOffer]).toEqual([undefined, undefined]);
     expect(useMetaStore.getState().hasReincarnated).toBe(true);
     expect(useDelveStore.getState().delve).toBeNull();
     expect(useScreenStore.getState().screen).toBe('hub');
   });
 
-  it('a clear settles the clear premium + boss + depth credit (soul-mark = 0)', () => {
-    seedRun({ quirks: [], renown: 10 });
+  it('a clear settles the clear premium + boss + depth credit', () => {
+    seedRun({ renown: 10 });
     // Boss count is read from the flat slice up to the current node (independent
     // of node numbering); depth credit reads the route ACTUALLY VISITED — a real
     // route walks fewer nodes than the flat index spans, so the two differ.
@@ -134,7 +131,7 @@ describe('delveStore.finishDelve — reincarnate on clear', () => {
   });
 
   it('a clear records the chapter-progression high-water mark', () => {
-    seedRun({ quirks: [] });
+    seedRun();
     setDelve({ phase: 'completed', currentRoomIdx: 36 });
 
     useDelveStore.getState().finishDelve();
@@ -142,19 +139,6 @@ describe('delveStore.finishDelve — reincarnate on clear', () => {
     expect(useMetaStore.getState().chaptersCleared).toBeGreaterThanOrEqual(1);
     expect(useMetaStore.getState().chapter1Cleared).toBe(true);
   });
-
-  it('Wheelturner carries the first BOON through a clear, skipping a leading bane', () => {
-    // glassbone = bane (skipped), stonehide = boon (the bright thread kept).
-    seedRun({ quirks: ['glassbone', 'stonehide'], wheelturnerUnlocked: true });
-    setDelve({ phase: 'completed', currentRoomIdx: 36 });
-
-    useDelveStore.getState().finishDelve();
-
-    const c = char();
-    expect(c.quirks[0]).toBe('stonehide');
-    expect(c.quirks.length).toBeGreaterThanOrEqual(2);
-  });
-
 });
 
 describe('delveStore.finishDelve — true-ending capstone', () => {
@@ -176,17 +160,17 @@ describe('delveStore.finishDelve — true-ending capstone', () => {
 
   beforeEach(() => {
     setActiveRoller('ending-seed');
-    seedCapstoneRun({ quirks: [] });
+    seedCapstoneRun();
     useMetaStore.setState({ gameCompleted: false });
   });
 
   it('records completion AND banks renown at the WIN MOMENT, then detours to the ending before settling', () => {
-    seedCapstoneRun({ quirks: [], level: 6, renown: 0 });
+    seedCapstoneRun({ level: 6, renown: 0 });
     useMetaStore.setState({ gameCompleted: false });
     setDelve({ phase: 'completed', currentRoomIdx: melissanIdx() });
 
     // The amount DelveSummary just displayed — the win-moment bank must match it.
-    const expectedGain = computeDelveRenown(useDelveStore.getState().delve!, char()).total;
+    const expectedGain = computeDelveRenown(useDelveStore.getState().delve!).total;
     expect(expectedGain).toBeGreaterThan(0);
 
     useDelveStore.getState().finishDelve();
@@ -206,7 +190,7 @@ describe('delveStore.finishDelve — true-ending capstone', () => {
   });
 
   it('concluding the flavor ending (finishDelve re-entry) runs the normal clear path', () => {
-    seedCapstoneRun({ quirks: [], level: 6, renown: 0 });
+    seedCapstoneRun({ level: 6, renown: 0 });
     useMetaStore.setState({ gameCompleted: false });
     setDelve({ phase: 'completed', currentRoomIdx: melissanIdx() });
 
@@ -237,13 +221,13 @@ describe('delveStore.finishDelve — true-ending capstone', () => {
     // A base delve ends on Velnaris at Ch11 — the full chain's Maevra capstone
     // doesn't exist here. seedRun lays down a base (11-chapter) delve; the same
     // win-moment bank must hold, gated on gameCompleted rather than throneCompleted.
-    seedRun({ quirks: [], level: 6, renown: 0 });
+    seedRun({ level: 6, renown: 0 });
     const rooms = useDelveStore.getState().delve!.rooms;
     const irenicusIdx = rooms.findIndex((r) => r.monsters?.[0]?.defId === 'irenicus');
     expect(irenicusIdx).toBeGreaterThanOrEqual(0);
     setDelve({ phase: 'completed', currentRoomIdx: irenicusIdx });
 
-    const expectedGain = computeDelveRenown(useDelveStore.getState().delve!, char()).total;
+    const expectedGain = computeDelveRenown(useDelveStore.getState().delve!).total;
     expect(expectedGain).toBeGreaterThan(0);
 
     // First pass = the win moment: base game marked complete (unlocking New
@@ -268,11 +252,11 @@ describe('delveStore.finishDelve — true-ending capstone', () => {
     // record fires even if the credits never rendered — crashed lazy chunk,
     // refresh, straight to NG+; gameStore hydration also recovers it from
     // chaptersCleared >= 14). The true-clear payoff must still play.
-    seedCapstoneRun({ quirks: [], level: 6, renown: 0 });
+    seedCapstoneRun({ level: 6, renown: 0 });
     useMetaStore.setState({ gameCompleted: true, throneCompleted: true });
     setDelve({ phase: 'completed', currentRoomIdx: melissanIdx() });
 
-    const expectedGain = computeDelveRenown(useDelveStore.getState().delve!, char()).total;
+    const expectedGain = computeDelveRenown(useDelveStore.getState().delve!).total;
     expect(expectedGain).toBeGreaterThan(0);
 
     useDelveStore.getState().finishDelve();
@@ -292,7 +276,7 @@ describe('delveStore.finishDelve — true-ending capstone', () => {
   it('does NOT replay the base Pit ending once the base game is already complete', () => {
     // The base (Velnaris, Ch11) ending stays first-time — gated on gameCompleted,
     // not the Throne flag. A veteran replaying the base chain skips straight to hub.
-    seedRun({ quirks: [], level: 6, renown: 0 });
+    seedRun({ level: 6, renown: 0 });
     useMetaStore.setState({ gameCompleted: true });
     const rooms = useDelveStore.getState().delve!.rooms;
     const irenicusIdx = rooms.findIndex((r) => r.monsters?.[0]?.defId === 'irenicus');
@@ -341,34 +325,16 @@ describe('delveStore.failDelve — reincarnation', () => {
     seedRun();
   });
 
-  it('death reincarnates: marks failed, rerolls quirks, resets and wipes the life', () => {
-    seedRun({ quirks: ['glass-jaw', 'ironhide'], blessings: ['glob'], level: 4 });
+  it('death reincarnates: marks failed, resets and wipes the life, its gift included', () => {
+    seedRun({ blessings: ['ares-fury'], gift: 'glassbone', giftOffer: ['glassbone', 'stonehide', 'featherlight'], level: 4 });
 
     useDelveStore.getState().failDelve();
 
     const c = char();
     expect(useDelveStore.getState().delve!.phase).toBe('failed');
-    expect(c.quirks.length).toBeGreaterThanOrEqual(2);
-    expect(c.blessings).toEqual([]);
-    expect(c.campBoons).toEqual([]);
+    expect([c.gift, c.giftOffer, c.blessings]).toEqual([undefined, undefined, []]);
     expect(c.level).toBe(1);
     expect(useMetaStore.getState().hasReincarnated).toBe(true);
-  });
-
-  it('guarantees >= 2 quirks even when the soul carried fewer', () => {
-    seedRun({ quirks: ['glass-jaw'], wheelturnerUnlocked: false });
-
-    useDelveStore.getState().failDelve();
-
-    expect(char().quirks.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('guarantees >= 2 quirks starting from none', () => {
-    seedRun({ quirks: [] });
-
-    useDelveStore.getState().failDelve();
-
-    expect(char().quirks.length).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -424,7 +390,7 @@ describe('delveStore — the chosen school resets for a new life/run', () => {
   });
 
   it('a clear clears the chosen school', () => {
-    seedWizardRun({ quirks: [] });
+    seedWizardRun();
     setDelve({ phase: 'completed', currentRoomIdx: 36 });
 
     useDelveStore.getState().finishDelve();
@@ -443,7 +409,7 @@ describe('delveStore — the chosen school resets for a new life/run', () => {
 describe('delveStore — Druid Grove arrives at the first reincarnation', () => {
   beforeEach(() => {
     setActiveRoller('grove-intro-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     useScreenStore.setState({ tutorialQueue: [], hubUnlockQueue: [] });
     useMetaStore.setState({ seenTutorials: [] });
   });
@@ -508,7 +474,7 @@ describe('delveStore — reincarnation refills HP for the between-lives screen',
   });
 
   it('death fills hp.current to max and clears temp (a whole soul, not a corpse at 0)', () => {
-    seedRun({ quirks: [], hp: { current: 0, max: 19, temp: 4 } });
+    seedRun({ hp: { current: 0, max: 19, temp: 4 } });
 
     useDelveStore.getState().failDelve();
 
@@ -519,7 +485,7 @@ describe('delveStore — reincarnation refills HP for the between-lives screen',
   });
 
   it('a clear also reincarnates with a full body', () => {
-    seedRun({ quirks: [], hp: { current: 0, max: 25, temp: 0 } });
+    seedRun({ hp: { current: 0, max: 25, temp: 0 } });
     setDelve({ phase: 'completed', currentRoomIdx: 36 });
 
     useDelveStore.getState().finishDelve();
@@ -533,7 +499,7 @@ describe('delveStore — reincarnation refills HP for the between-lives screen',
     // A level-6 soul carrying a leveled max of 46 dies. The between-lives screen
     // must show the level-1 ceiling it will actually descend with (~13 for this
     // fighter), so HP no longer reads 46/46 then snaps down on Descend.
-    seedRun({ quirks: [], level: 6, hp: { current: 5, max: 46, temp: 0 } });
+    seedRun({ level: 6, hp: { current: 5, max: 46, temp: 0 } });
     const expected = level1HpMax(char());
 
     useDelveStore.getState().failDelve();
@@ -552,13 +518,13 @@ describe('delveStore — permanent Grove bonuses survive reincarnation', () => {
 
   it('a purchased permanent HP upgrade survives the wheel and re-applies on descent', () => {
     // Baseline: identical soul, no upgrade, descended fresh.
-    seedRun({ quirks: [] });
+    seedRun();
     useMetaStore.setState({ ascensionUnlocked: 0, unlockedUpgrades: {} });
     useDelveStore.getState().startDelve(createGodwakeDelve(1));
     const baselineMax = char().hp.max;
 
     // Buy +5 permanent HP (Mantle of the Wakened, rank 1).
-    seedRun({ quirks: [], renown: 1000 });
+    seedRun({ renown: 1000 });
     useMetaStore.setState({ ascensionUnlocked: 0, unlockedUpgrades: {} });
     expect(useMetaStore.getState().purchaseUpgrade('mantle-of-the-wakened').ok).toBe(true);
     expect(char().permanentBonuses?.hp).toBe(5);
@@ -581,18 +547,17 @@ describe('delveStore.abandonDelve — wipe without reincarnation', () => {
 
   it('long-rests, wipes run buffs, drops the delve, and does NOT reincarnate', () => {
     seedRun({
-      quirks: ['glass-jaw', 'ironhide'],
-      blessings: ['glob'],
-      campBoons: ['boon'],
+      blessings: ['ares-fury'],
+      gift: 'glassbone',
+      giftOffer: ['glassbone', 'stonehide', 'featherlight'],
     });
 
     useDelveStore.getState().abandonDelve();
 
     const c = char();
     expect(c.blessings).toEqual([]);
-    expect(c.campBoons).toEqual([]);
-    // Abandon is not death — the soul keeps its quirks and never turns the wheel.
-    expect(c.quirks).toEqual(['glass-jaw', 'ironhide']);
+    // Abandon is not death: the same life picks again from the same gifts.
+    expect([c.gift, c.giftOffer]).toEqual([undefined, ['glassbone', 'stonehide', 'featherlight']]);
     expect(useMetaStore.getState().hasReincarnated).toBe(false);
     expect(useDelveStore.getState().delve).toBeNull();
     expect(useScreenStore.getState().screen).toBe('hub');
@@ -602,7 +567,7 @@ describe('delveStore.abandonDelve — wipe without reincarnation', () => {
 describe('delveStore — gold stacking', () => {
   beforeEach(() => {
     setActiveRoller('gold-seed');
-    seedRun({ quirks: [] });
+    seedRun();
   });
 
   it('addDelveReward stacks onto both purse and run ledger', () => {
@@ -638,7 +603,7 @@ describe('delveStore — gold stacking', () => {
 describe('delveStore — ascension ladder', () => {
   beforeEach(() => {
     setActiveRoller('ascension-seed');
-    seedRun({ quirks: [] });
+    seedRun();
   });
 
   it('clearing the chain at the current highest unlocked opens the next rung', () => {
@@ -677,10 +642,8 @@ describe('delveStore — ascension ladder', () => {
     expect(useMetaStore.getState().ascensionUnlocked).toBe(MAX_ASCENSION);
   });
 
-  it('renown composes the soul-mark and ascension multipliers multiplicatively', () => {
-    // Two banes give a non-trivial soul-mark; Ascension 4 gives a non-trivial
-    // reward bump. The payout must reflect BOTH, multiplied.
-    const character = makeFighter({ level: 3, quirks: ['vertigo', 'glassbone'], renown: 0 });
+  it('renown is multiplied by the ascension', () => {
+    const character = makeFighter({ level: 3, renown: 0 });
     useCharacterStore.setState({ character, saveSeed: null });
     useMetaStore.setState({ ascensionUnlocked: 4, hasReincarnated: false });
     const fresh = createGodwakeDelve(1);
@@ -695,9 +658,7 @@ describe('delveStore — ascension ladder', () => {
       },
     });
 
-    const soulMark = renownSoulMarkMultiplier(character);
     const ascMult = getAscensionLevel(4).renownMult;
-    expect(soulMark).toBeGreaterThan(1);
     expect(ascMult).toBeGreaterThan(1);
     // base = clear premium + bosses behind the current node + depth (the route
     // actually visited), read from the layout rather than hard-coded indices.
@@ -707,20 +668,16 @@ describe('delveStore — ascension ladder', () => {
       RENOWN_PER_DELVE_CLEAR +
       RENOWN_PER_CHAPTER_BOSS * bosses +
       RENOWN_PER_ROOM_REACHED * (visited.length - 1);
-    const expected = Math.floor(base * soulMark * ascMult);
+    const expected = Math.floor(base * ascMult);
 
     useDelveStore.getState().finishDelve();
 
     expect(char().renown).toBe(expected);
-    // Sanity: applying only one multiplier would land short of the product.
-    expect(expected).toBeGreaterThan(Math.floor(base * ascMult));
-    expect(expected).toBeGreaterThan(Math.floor(base * soulMark));
   });
 
   it('startDelve scales seeded starting gold by the ascension startingGoldMult', () => {
     const character = makeFighter({
       level: 3,
-      quirks: [],
       permanentBonuses: { startingGold: 100 },
     });
     useCharacterStore.setState({ character, saveSeed: null });
@@ -733,14 +690,11 @@ describe('delveStore — ascension ladder', () => {
     expect(expected).toBeLessThan(100);
   });
 
-  it("startDelve adds Tyche's Wager rerolls to the ones a quirk gives", () => {
+  it("startDelve sets the rerolls of Tyche's Wager, whatever was left of the last run", () => {
     useMetaStore.setState({ unlockedUpgrades: { 'tymoras-wager': 2 } });
-    for (const [quirks, rerolls] of [[[], 2], [['tymoras-eye'], 3]] as const) {
-      const character = makeFighter({ quirks: [...quirks], delveBudgets: { quirkRerollMissesRemaining: 9 } });
-      useCharacterStore.setState({ character, saveSeed: null });
-      useDelveStore.getState().startDelve(createGodwakeDelve(1));
-      expect(char().delveBudgets?.quirkRerollMissesRemaining).toBe(rerolls);
-    }
+    useCharacterStore.setState({ character: makeFighter({ delveBudgets: { rerollsLeft: 9, cameBack: true } }), saveSeed: null });
+    useDelveStore.getState().startDelve(createGodwakeDelve(1));
+    expect(char().delveBudgets).toEqual({ rerollsLeft: 2 });
   });
 });
 
@@ -816,7 +770,7 @@ describe('delveStore.acceptSpoils — mid-run chapter-unlock reveals', () => {
 
   beforeEach(() => {
     setActiveRoller('midrun-unlock-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     // hasReincarnated: true keeps the first-reincarnation Grove reveal (fired in
     // reincarnateSoul on a won finishDelve) from polluting these chapter-card
     // assertions — grove-on-first-death is covered in its own suite.
@@ -910,7 +864,7 @@ describe('delveStore.acceptSpoils — who speaks when a chapter falls', () => {
 
   beforeEach(() => {
     setActiveRoller('chapter-voices-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     useMetaStore.setState({ seenTutorials: [], seenDialogueBeats: [], hasReincarnated: true });
   });
 
@@ -967,7 +921,7 @@ describe('delveStore.acceptSpoils — Inara after the first fight of a run', () 
 
   beforeEach(() => {
     setActiveRoller('first-win-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     useMetaStore.setState({ delveCount: 1, seenDialogueBeats: [], hasReincarnated: true });
   });
 
@@ -985,7 +939,7 @@ describe('delveStore.acceptSpoils — Inara after the first fight of a run', () 
 describe('delveStore.resolveRoomVictory — monsters called in mid-fight reach the bestiary', () => {
   it('discovers a summoned monster once, and does not count the room\'s own monsters twice', () => {
     setActiveRoller('summon-discovery-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     const room = createGodwakeDelve({ seed: 1, fullChain: true }).rooms.filter((r) => r.kind === 'boss')[11];
     const inFight = ['yaga-shura', 'heart-ember'].map((id) => ({ def: getMonster(id), displayName: id }));
     const { state } = createCombat({ roller: createDiceRoller('summon-discovery-seed'), character: char(), monsters: inFight });
@@ -1002,7 +956,7 @@ describe('delveStore.resolveRoomVictory — monsters called in mid-fight reach t
 describe('delveStore — dialogue plays BEFORE the fight, never over it', () => {
   beforeEach(() => {
     setActiveRoller('dialogue-before-fight-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     useScreenStore.setState({ screen: 'hub', taunt: null, tauntQueue: [], hubUnlockQueue: [], pendingDescent: false });
     // Fresh first-ever soul at the start of the arc: the descent must drip beat 1.
     useMetaStore.setState({ delveCount: 0, seenDialogueBeats: [], knownNpcs: [] });
@@ -1045,13 +999,13 @@ describe('delveStore — dialogue plays BEFORE the fight, never over it', () => 
 describe('delveStore — a pending level-up is forced before the next fight', () => {
   beforeEach(() => {
     setActiveRoller('levelup-gate-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     useScreenStore.setState({ screen: 'delve', taunt: null, tauntQueue: [], tutorialQueue: [] });
   });
 
   it('acceptSpoils routes to the level-up screen when the clear crossed a threshold', () => {
     // Level 3 carrying L4 XP (xpForLevel(4) = 1000) → a level-up is owed.
-    seedRun({ quirks: [], level: 3, xp: 1000 });
+    seedRun({ level: 3, xp: 1000 });
     const combat = useDelveStore.getState().delve!.rooms.find((r) => r.kind === 'combat')!;
     const idx = useDelveStore.getState().delve!.rooms.findIndex((r) => r.id === combat.id);
     setDelve({ currentRoomIdx: idx, currentRoomId: combat.id });
@@ -1063,7 +1017,7 @@ describe('delveStore — a pending level-up is forced before the next fight', ()
   });
 
   it('chooseRoom will not enter a node while a level-up is owed — it routes to level-up and the run stays put', () => {
-    seedRun({ quirks: [], level: 3, xp: 1000 });
+    seedRun({ level: 3, xp: 1000 });
     setDelve({ phase: 'between-rooms', currentRoomIdx: 0 });
     useScreenStore.setState({ screen: 'delve' });
     const entry = useDelveStore.getState().delve!.rooms[0];
@@ -1082,7 +1036,7 @@ describe('delveStore — a pending level-up is forced before the next fight', ()
 
   it('chooseRoom steps into the node normally once nothing is owed (gate is transparent)', () => {
     // Level 3, default xp 0 → no pending level-up.
-    seedRun({ quirks: [] });
+    seedRun();
     setDelve({ phase: 'between-rooms', currentRoomIdx: 0 });
     const entry = useDelveStore.getState().delve!.rooms[0];
     const target = entry.next![0];
@@ -1143,8 +1097,8 @@ describe('run ledger survives a mid-run persist round-trip (the deploy-reload pa
   });
 });
 
-describe('death settles renown with the DYING soul (bane marks pay on deaths)', () => {
-  it('banks the marked-soul payout and stashes the exact breakdown', async () => {
+describe('death settles renown at once', () => {
+  it('banks the payout and stashes the exact breakdown', async () => {
     const { useDelveStore, computeDelveRenown } = await import('./delveStore');
     const { useCharacterStore } = await import('./characterStore');
     const { buildPlayerCharacter, presetCreationInput } = await import(
@@ -1152,8 +1106,7 @@ describe('death settles renown with the DYING soul (bane marks pay on deaths)', 
     );
 
     let soul = buildPlayerCharacter(presetCreationInput('fighter'));
-    // Carry banes so the soul-mark multiplier exceeds the fresh soul's 1.0.
-    soul = { ...soul, quirks: ['touched-by-the-beyond'], renown: 0 };
+    soul = { ...soul, renown: 0 };
     useCharacterStore.setState({ character: soul, saveSeed: 'dying-soul' });
     const midRun = {
       rooms: Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, kind: i % 5 === 4 ? 'boss' : 'combat' })),
@@ -1163,10 +1116,7 @@ describe('death settles renown with the DYING soul (bane marks pay on deaths)', 
       visitedRoomIds: Array.from({ length: 8 }, (_, i) => `r${i}`),
     } as never;
     useDelveStore.setState({ delve: midRun });
-    const expected = computeDelveRenown(
-      { ...(midRun as object), phase: 'failed' } as never,
-      soul,
-    );
+    const expected = computeDelveRenown({ ...(midRun as object), phase: 'failed' } as never);
 
     useDelveStore.getState().failDelve();
 
@@ -1199,7 +1149,7 @@ describe('delveStore.resolveRoomVictory: a fight started by an event', () => {
 
   /** Win the room as the same soul with the same dice, and report what it paid. */
   function win(room: RoomSpec, goldGained = 0) {
-    seedRun({ quirks: ['glass-jaw'], xp: 0 });
+    seedRun({ xp: 0 });
     useDelveStore.setState({ pendingSpoilsRoom: null, lastLoot: null });
     setDelve({
       ascensionLevel: 3,
@@ -1238,7 +1188,7 @@ describe('delveStore.resolveRoomVictory: a fight started by an event', () => {
 
   it('gold the event already handed over is not paid again', () => {
     setActiveRoller('ambush-seed');
-    seedRun({ quirks: [] });
+    seedRun();
     const full = win(EVENT);
     const topUp = win(EVENT, 100);
     expect(topUp.xp).toBe(full.xp);

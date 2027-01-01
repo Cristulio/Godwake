@@ -40,7 +40,6 @@ function dummyCharacter(): Character {
       bonusActionUsed: false,
       reactionUsed: false,
     },
-    quirks: [],
     blessings: [],
     goldInPocket: 100,
     renown: 0,

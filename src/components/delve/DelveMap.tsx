@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character } from '../../types/character';
 import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
-import { chapterMapNodes, getTwist, grudgeIn, restHeal, roomById, roomFoes } from '../../engine/delve';
+import { chapterMapNodes, getTwist, grudgeIn, roomById, roomFoes } from '../../engine/delve';
 import { altarSize } from '../../engine/character/blessings';
+import { restHeals } from '../../engine/delve/camp';
 import { useGameStore } from '../../stores/gameStore';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
@@ -222,7 +223,7 @@ function RoomNote({ delve, character, room, kind }: { delve: DelveState; charact
   const boss = delve.rooms.find((r) => r.chapter === room.chapter && r.kind === 'boss')?.monsters?.[0]?.defId;
   const bossName = boss ? tc('monsters', boss, 'name', getMonster(boss).name) : '';
   const foes = roomFoes(delve, room).reduce((n, m) => n + m.count, 0);
-  const heal = restHeal(character);
+  const heal = restHeals(character);
   const told =
     kind === 'combat' || kind === 'elite'
       ? t('ui.map.foes', { count: foes })

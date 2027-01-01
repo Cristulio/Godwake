@@ -1,0 +1,86 @@
+{
+  "choose": {
+    "title": "A new life",
+    "told": "You wake up, and something has come back with you. Choose one gift. You keep it until you die or your run ends.",
+    "get": "You get",
+    "pay": "You pay"
+  },
+  "item": {
+    "title": "Choose an item",
+    "told": "You keep one of them. It goes on you right now."
+  },
+  "blessing": {
+    "title": "Choose a blessing",
+    "told": "You keep it until you die or your run ends."
+  },
+  "ledger": "Your gift",
+  "points": {
+    "resolve": "Resolve",
+    "fury": "Fury",
+    "focus": "Focus",
+    "ki": "Ki",
+    "inspiration": "Inspiration",
+    "cunning": "Cunning Action"
+  },
+  "glassbone": {
+    "name": "Glassbone",
+    "get": "You do 40% more damage.",
+    "pay": "You have 30% less max HP: {hp} instead of {was}.",
+    "paid": "You have 30% less max HP."
+  },
+  "stonehide": {
+    "name": "Stonehide",
+    "get": "+3 Armor.",
+    "pay": "You have 15% less chance to hit."
+  },
+  "cursed-coin": {
+    "name": "Cursed Coin",
+    "get": "You start with 200 more gold.",
+    "pay": "Merchants charge you 30% more."
+  },
+  "old-soldier": {
+    "name": "Old Soldier",
+    "get": "You start at level 3.",
+    "pay": "You get 25% less experience."
+  },
+  "magpies-eye": {
+    "name": "Magpie's Eye",
+    "get": "You choose 1 of 3 items with a power and start with it.",
+    "pay": "Elites and bosses offer you 1 item less to choose from."
+  },
+  "berserkers-patience": {
+    "name": "Berserker's Patience",
+    "get": "You do 50% more damage while you are below half HP.",
+    "pay": "You can't heal above 75% of your max HP."
+  },
+  "plaguebound": {
+    "name": "Plaguebound",
+    "get": "You can't be poisoned, blinded or frightened.",
+    "pay": "Potions heal you 50% less."
+  },
+  "gamblers-soul": {
+    "name": "Gambler's Soul",
+    "get": "You crit when the d20 shows {from} or more, instead of {crit}.",
+    "pay": "When your d20 shows 1, 2 or 3, you lose 5% of your max HP. It never kills you."
+  },
+  "featherlight": {
+    "name": "Featherlight",
+    "get": "You play 2 turns in a row when each fight starts.",
+    "pay": "-3 Armor."
+  },
+  "iron-stomach": {
+    "name": "Iron Stomach",
+    "get": "Potions cost no action.",
+    "pay": "You can't carry more than 2 potions."
+  },
+  "silver-tongue": {
+    "name": "Silver Tongue",
+    "get": "You have 20% more chance in every event.",
+    "pay": "Every enemy has 10% more HP."
+  },
+  "empty-purse": {
+    "name": "Empty Purse",
+    "get": "You choose 1 of 3 blessings and start with it.",
+    "pay": "Fights give you no gold."
+  }
+}

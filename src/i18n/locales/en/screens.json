@@ -113,7 +113,6 @@
       "baseAc": "Base AC",
       "strReq": "Needs Strength",
       "action": "Action",
-      "heal": "Heal",
       "value": "Value"
     },
     "noneCaster": "none",
@@ -142,7 +141,6 @@
     "robeNoAc": "robe · no AC",
     "orbNoAc": "orb · caster focus",
     "armorAc": "{cat} · AC {n}",
-    "heal": "heal {dice}",
     "weaponLabel": "Weapon",
     "shieldLabel": "Shield",
     "robeLabel": "Robe",
@@ -233,18 +231,6 @@
   },
   "unlockTutorial": {
     "gotIt": "Got it"
-  },
-  "blessing": {
-    "forThisSoul": "Right now: {effect}",
-    "acBonus": "+{n} AC",
-    "tempHpEach": "+{n} temp HP each combat"
-  },
-  "quirk": {
-    "boon": "boon",
-    "bane": "bane",
-    "odd": "odd",
-    "noQuirks": "No quirks yet",
-    "soulMarkRate": "Pays {pct}% more gold, XP and renown."
   },
   "rarity": {
     "gear": {

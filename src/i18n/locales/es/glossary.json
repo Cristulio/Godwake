@@ -41,10 +41,6 @@
     "term": "Puntos de golpe (PG)",
     "desc": "Tu vida. Si llega a 0 mueres, y despiertas en Wakeford para empezar de nuevo."
   },
-  "last-breath": {
-    "term": "A salvo con 1 PG",
-    "desc": "Dos veces por incursión, un golpe que te mataría te deja con 1 PG. Algunos regalos te dan más."
-  },
   "temp-hp": {
     "term": "PG temporales",
     "desc": "PG extra que el daño gasta primero. No se suman: si te los dan dos veces, te quedas con la cantidad mayor."
@@ -169,22 +165,6 @@
     "term": "Incursión",
     "desc": "Un viaje desde Wakeford, hasta que mueres o terminas el camino. Tu oro y tus niveles se acaban con él."
   },
-  "rest": {
-    "term": "Descanso y campamento",
-    "desc": "Un descanso te cura el 70% de tus PG y te devuelve tus poderes y tus espacios de conjuro, o usas ese tiempo para mejorar una pieza de tu equipo. Un campamento te cura del todo, o te quedas entrenando y ganas una mejora que dura toda la incursión."
-  },
-  "blessing": {
-    "term": "Bendiciones",
-    "desc": "Regalos de los dioses, que se encuentran en los santuarios. Duran hasta el final de la incursión."
-  },
-  "quirks-blessings": {
-    "term": "Rarezas",
-    "desc": "Lo que trae tu alma al nacer. Los dones te ayudan, las maldiciones te perjudican, y cada vida nueva trae otras."
-  },
-  "soul-mark": {
-    "term": "Marca del alma",
-    "desc": "Cada maldición que llevas te da cerca de un 20% más de oro, XP y renombre. Una vida difícil paga mejor."
-  },
   "renown": {
     "term": "Renombre",
     "desc": "Lo que se cuenta de ti cuando mueres. Lo conservas, y los druidas de la Arboleda lo cambian por mejoras que duran para siempre."
@@ -192,5 +172,17 @@
   "relic": {
     "term": "Reliquias",
     "desc": "Equipo raro que sueltan las élites. Lo conservas al morir, y eliges cuál llevar en el Relicario de Wakeford."
-  }
+  },
+"rest": {
+  "term": "Campamento",
+  "desc": "Junto al fuego hay tiempo para una sola cosa. Descansar: te curas el 50% de tus PG máximos y recuperas todos tus espacios de conjuro y puntos. Herrero: un arma, escudo o armadura sube al mejor número del capítulo. Apostar: pierdes una pieza que llevas puesta y eliges 1 de otras 3 parecidas."
+},
+"blessing": {
+  "term": "Bendiciones",
+  "desc": "Poderes de los dioses, que se encuentran en los santuarios. Un santuario ofrece 3, cada una de un dios distinto, y conservas una hasta que termine la incursión. Con una bendición de dos dioses, el próximo santuario puede ofrecerte una que dan entre los dos."
+},
+"gift": {
+  "term": "Regalo",
+  "desc": "Cada vida nueva empieza con una elección de regalos, y conservas uno hasta que termina. Cada uno te da algo bueno y te quita algo."
+}
 }

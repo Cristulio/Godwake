@@ -124,7 +124,6 @@ function renderStats(item: Item, t: TFn, rolledCost?: number, rolled?: RolledIte
       t('screens.itemTooltip.stat.action'),
       item.actionCost === 'bonus' ? t('screens.itemTooltip.actionBonus') : t('screens.itemTooltip.actionAction'),
     ]);
-    if (item.healDice) rows.push([t('screens.itemTooltip.stat.heal'), item.healDice]);
   }
   rows.push([t('screens.itemTooltip.stat.value'), t('screens.itemTooltip.gp', { n: rolledCost ?? item.cost })]);
 

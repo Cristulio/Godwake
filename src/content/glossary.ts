@@ -83,12 +83,6 @@ export const GLOSSARY: GlossarySection[] = [
         desc: 'Your life. At 0 you die and wake up in Wakeford to start again.',
       },
       {
-        id: 'last-breath',
-        term: 'Saved at 1 HP',
-        desc:
-          'Twice per run, a blow that would kill you leaves you at 1 HP instead. Some gifts give you more of these.',
-      },
-      {
         id: 'temp-hp',
         term: 'Temporary HP',
         desc:
@@ -273,26 +267,20 @@ export const GLOSSARY: GlossarySection[] = [
       },
       {
         id: 'rest',
-        term: 'Rest and Camp',
+        term: 'Camp',
         desc:
-          'A rest heals 70% of your HP and gives back your powers and spell slots, or you use the time to improve one piece of gear. A camp heals everything, or you skip that and train for a boon that lasts the whole run.',
+          'At a fire there is time for one thing. Rest: you heal 50% of your max HP and get back all your spell slots and points. Smith: one weapon, shield or armor goes up to the best number of the chapter. Gamble: you lose a piece you have on, and choose 1 of 3 others like it.',
       },
       {
         id: 'blessing',
         term: 'Blessings',
-        desc: 'Gifts from the gods, found at shrines. They last until the end of the run.',
+        desc: 'Powers from the gods, found at shrines. A shrine offers 3, each from a different god, and you keep one until the run ends. With a blessing of two gods, the next shrine may offer one that both give together.',
       },
       {
-        id: 'quirks-blessings',
-        term: 'Quirks',
+        id: 'gift',
+        term: 'Gift',
         desc:
-          'What your soul is born with. Boons help you, banes hurt you, and every new life brings different ones.',
-      },
-      {
-        id: 'soul-mark',
-        term: 'Soul Mark',
-        desc:
-          'Every bane you carry gives you about 20% more gold, XP and renown. A hard life pays better.',
+          'Every new life starts with a choice of gifts, and you keep one until it ends. Each gives you something good and takes something from you.',
       },
       {
         id: 'renown',

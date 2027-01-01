@@ -113,7 +113,6 @@
       "baseAc": "CA base",
       "strReq": "Requiere Fuerza",
       "action": "Acción",
-      "heal": "Cura",
       "value": "Valor"
     },
     "noneCaster": "ninguna",
@@ -142,7 +141,6 @@
     "robeNoAc": "túnica · sin CA",
     "orbNoAc": "orbe · foco de conjuros",
     "armorAc": "{cat} · CA {n}",
-    "heal": "cura {dice}",
     "weaponLabel": "Arma",
     "shieldLabel": "Escudo",
     "robeLabel": "Túnica",
@@ -233,18 +231,6 @@
   },
   "unlockTutorial": {
     "gotIt": "Entendido"
-  },
-  "blessing": {
-    "forThisSoul": "Ahora mismo: {effect}",
-    "acBonus": "+{n} CA",
-    "tempHpEach": "+{n} PG temp en cada combate"
-  },
-  "quirk": {
-    "boon": "don",
-    "bane": "maldición",
-    "odd": "rara",
-    "noQuirks": "Sin rarezas todavía",
-    "soulMarkRate": "Da un {pct}% más de oro, XP y renombre."
   },
   "rarity": {
     "gear": {

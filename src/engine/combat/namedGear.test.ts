@@ -15,14 +15,13 @@ const wearing = (gear: Partial<Record<'mainHand' | 'offHand' | 'armor', string>>
   const worn = Object.fromEntries(Object.entries(gear).map(([slot, itemId]) => [slot, itemId ? { itemId, quantity: 1 } : null]));
   return { ...hero, equipped: { ...hero.equipped, ...worn } };
 };
-const sure = { rerollMissesEncounterRemaining: 0 };
 const health = (s: Parameters<typeof foes>[0]) => foes(s).map((f) => f.instance.hp.current);
 
 /** Swings until it hits: what matters here is what a hit does. */
 function hit(hero: ReturnType<typeof makeHero>, monsters: string[], left: number[], weapon: string) {
   for (let seed = 1; seed < 60; seed++) {
     const opened = openFight(hero, monsters, { seed });
-    let state = { ...opened.state, ...sure };
+    let state = opened.state;
     left.forEach((n, i) => { state = patchFoe(state, i, { hp: { max: 30, current: n, temp: 0 } }); });
     const after = playerAttack({ roller: opened.roller, character: opened.character, state }, foes(state)[0].id, weapon);
     if (after.state.lastAttack?.hit) return after;

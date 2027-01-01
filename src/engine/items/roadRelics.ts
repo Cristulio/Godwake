@@ -8,8 +8,9 @@ import { hasPower } from './worn';
  * items an elite offers, whether a room can be skipped, what a merchant charges.
  */
 
-/** Items an elite or a boss lets the hero choose from. */
-export const itemsToChooseFrom = (character: Readonly<Character>): number => (hasPower(character, 'idol-of-the-threefold-hunt') ? 4 : 3);
+/** Items an elite or a boss lets the hero choose from. Magpie's Eye costs one of them. */
+export const itemsToChooseFrom = (character: Readonly<Character>): number =>
+  (hasPower(character, 'idol-of-the-threefold-hunt') ? 4 : 3) - (hasPower(character, 'magpies-eye') ? 1 : 0);
 
 /** Pieces of gear the smith improves for nothing at each camp. */
 export const freeUpgradesAtCamp = (character: Readonly<Character>): number => (hasPower(character, 'hammer-of-the-deep-forge') ? 1 : 0);

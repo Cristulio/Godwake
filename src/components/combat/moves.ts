@@ -1,7 +1,9 @@
 import { attackWeaponId, weaponDamageDice } from '../../engine/combat/attack/playerAttack';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
+import { canHeal } from '../../engine/character/heal';
 import { canCallFavour, isPlayerTurn } from '../../engine/combat';
+import { canDrink } from '../../engine/combat/useItem';
 import { maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { characterHasMechanic, isFullCaster, isWildShaped } from '../../engine/character/derived';
 import { isRageUnlimited, rageRoundsFor } from '../../engine/character/actions';
@@ -128,7 +130,7 @@ export function useMoves({
     isFighter &&
     secondWindHasCharge &&
     !character.actionEconomy.bonusActionUsed &&
-    character.hp.current < character.hp.max;
+    canHeal(character);
   const canSecondWind = playersTurn && active && secondWindUsable && !midMultiattack;
   const secondWindCount =
     (character.resources.secondWindAvailable === true ? 1 : 0) + secondWindBonus;
@@ -316,7 +318,7 @@ export function useMoves({
     active &&
     hasLayOnHands &&
     layPool > 0 &&
-    character.hp.current < character.hp.max &&
+    canHeal(character) &&
     !character.actionEconomy.bonusActionUsed &&
     !midMultiattack;
 
@@ -372,21 +374,7 @@ export function useMoves({
       return false;
     }
   }).length;
-  // Gate on action economy by the consumable's own cost. Draughts/charms are
-  // bonus-action items, so once the bonus action is spent (e.g. after Hunter's
-  // Mark) the button must grey out — useConsumable silently no-ops otherwise.
-  const hasUsableConsumable = character.inventory.some((ref) => {
-    let item;
-    try {
-      item = getItem(ref.itemId);
-    } catch {
-      return false;
-    }
-    if (item.kind !== 'consumable') return false;
-    return item.actionCost === 'bonus'
-      ? !character.actionEconomy.bonusActionUsed
-      : !character.actionEconomy.actionUsed;
-  });
+  const hasUsableConsumable = character.inventory.some((ref) => canDrink(state, character, ref.itemId));
   const canUseItem = playersTurn && active && hasUsableConsumable && !midMultiattack;
 
   const canEndTurn = playersTurn && active;

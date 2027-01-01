@@ -1,6 +1,7 @@
 import type { Character } from '../../types/character';
 import type { CombatState, CombatLogEntry } from '../../types/combat';
 import { characterHasMechanic } from '../character/derived';
+import { gainTempHp, healOf } from '../character/heal';
 import {
   combatResult,
   patchActionEconomy,
@@ -113,7 +114,7 @@ export function useWildShape(ctx: WildShapeContext): CombatActionResult {
   });
   // Temp HP doesn't stack — take the higher of the beast's vitality and any
   // temp HP already on the sheet (RAW), mirroring the createCombat fold.
-  nextCharacter = patchHp(nextCharacter, { temp: Math.max(nextCharacter.hp.temp, tempHp) });
+  nextCharacter = gainTempHp(nextCharacter, tempHp);
   nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
 
   const log: CombatLogEntry = {
@@ -122,7 +123,7 @@ export function useWildShape(ctx: WildShapeContext): CombatActionResult {
     text: t('combat.log.wildShape', { name: nextCharacter.name, temp: tempHp }),
   };
   let changed = attachCombatVfx(appendLog(state, log), 'rage', 'player');
-  const healed = Math.min(nextCharacter.hp.max - nextCharacter.hp.current, Math.round(nextCharacter.hp.max / 4));
+  const healed = healOf(nextCharacter, Math.round(nextCharacter.hp.max / 4));
   if (healed > 0 && hasPower(nextCharacter, 'greenmantle-vestments-2')) {
     nextCharacter = patchHp(nextCharacter, { current: nextCharacter.hp.current + healed });
     changed = tell(worked(changed, 'greenmantle-vestments-2'), t('combat.log.powerHeals', { item: nameOf('greenmantle-vestments-2'), n: healed }));
