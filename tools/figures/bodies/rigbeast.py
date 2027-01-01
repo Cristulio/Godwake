@@ -15,6 +15,7 @@ from surface import even, skin
 from glb import Glb
 
 CALLED = {'plaguebound-cur': 'cur'}
+BONES = {'F': ('FrontUpperLeg', 'FrontLowerLeg', 'FF'), 'B': ('BackLeg', 'BackUpperLeg', 'BackLowerLeg', 'FFB')}; HANGS = {'F': 'Torso2', 'B': 'Back'}
 
 
 def wolf():
@@ -97,10 +98,10 @@ def fit(job):
     def bone(joint, a, b, over=None): seg[joint] = (np.array(a, float), np.array(b, float)); near[joint] = over
     bone('Back', rump, loin); bone('Torso', loin, chest, 'Back'); bone('Torso2', chest, neck, 'Torso'); bone('Neck1', neck, nape, 'Torso2'); bone('Neck2', nape, skull, 'Neck1'); bone('Neck3', skull, nose, 'Neck2')
     spine = tail(P[(full[:, sorted(leg)].sum(1) < .3) & (P[:, 2] > rump[2] - .01 * long)], rump, long)
-    for i, (n, over) in enumerate((('Tail2', 'Back'), ('Tail4', 'Tail2'), ('Tail6', 'Tail4'), ('Tail8', 'Tail6'))): bone(n, spine[i], spine[i + 1], over)
-    for s in 'LR':
-        for i, n in enumerate(('FrontUpperLeg', 'FrontLowerLeg', 'FF')): bone(f'{n}.{s}', *L['F', s][i:i + 2], 'Torso2' if not i else f"{('FrontUpperLeg', 'FrontLowerLeg')[i - 1]}.{s}")
-        for i, n in enumerate(('BackLeg', 'BackUpperLeg', 'BackLowerLeg', 'FFB')): bone(f'{n}.{s}', *L['B', s][i:i + 2], 'Back' if not i else f"{('BackLeg', 'BackUpperLeg', 'BackLowerLeg')[i - 1]}.{s}")
+    stub = sum(np.linalg.norm(b - a) for a, b in zip(spine, spine[1:])) < .2 * long  # A bear's moves with its back.
+    for i, (n, over) in enumerate(() if stub else (('Tail2', 'Back'), ('Tail4', 'Tail2'), ('Tail6', 'Tail4'), ('Tail8', 'Tail6'))): bone(n, spine[i], spine[i + 1], over)
+    for end, s in L:
+        for i, n in enumerate(BONES[end]): bone(f'{n}.{s}', *L[end, s][i:i + 2], f'{BONES[end][i - 1]}.{s}' if i else HANGS[end])
     order = list(seg); start, tip = (np.array([q[i] for q in seg.values()]) for i in (0, 1))
 
     # Which leg a point belongs to comes with the file. How far down that leg, and where along the trunk, is measured.
@@ -108,6 +109,9 @@ def fit(job):
     flip = lambda q: q[:, [2, 0, 1]]; back = lambda q: q[:, [1, 2, 0]]; fine = long / cells * np.ptp(v[:, 1]) / long  # `even` measures by the third column, the height.
     n = int(round(cells * np.ptp(v[:, 1]) / long)); v, c, f, share = even(flip(v), c, f, n * 2, share); f = skin(v, f); used, f = np.unique(f, return_inverse=True); v, c, f, share = even(v[used], c[used], f.reshape(-1, 3), n, share[used]); v = back(v)
     weights = np.zeros((len(v), len(order)))
+    # Some files tie a paw to the middle of the body. This low, whatever is nearer to a leg than to the tail is that leg's.
+    def off(bones): a, b = start[bones], tip[bones]; ab = b - a; t = np.clip(((v[:, None] - a) * ab).sum(-1) / (ab ** 2).sum(-1), 0, 1); return np.linalg.norm(v[:, None] - a - t[..., None] * ab, axis=-1).min(1)
+    mine = [[order.index(f'{n}.{s}') for n in BONES[end]] for end, s in L]; gap = np.stack([off(q) for q in mine] + [off([i for i, n in enumerate(order) if n.startswith('Tail') or n == 'Back'])], 1); low = (v[:, 1] < .42 * hips[1]) & (gap.argmin(1) < len(L)); share[low] = np.eye(len(L))[gap[low].argmin(1)]
     def spread(points, much, chain_, soft):
         """Every point between two bones of a chain turns with both, over `soft` on each side of the joint."""
         a, b = start[chain_], tip[chain_]; ab = b - a; t = np.clip(((points[:, None] - a) * ab).sum(-1) / (ab ** 2).sum(-1), 0, 1); d = np.linalg.norm(points[:, None] - a - t[..., None] * ab, axis=-1); size = np.linalg.norm(ab, axis=1); before = np.r_[0, np.cumsum(size)[:-1]]
@@ -115,8 +119,8 @@ def fit(job):
         for i, joint in enumerate(before[1:]): u = np.clip((at - joint) / (2 * soft) + .5, 0, 1); u = u * u * (3 - 2 * u); w[:, i + 1:] *= u[:, None]; w[:, :i + 1] *= 1 - u[:, None]
         weights[:, chain_] += w / np.maximum(w.sum(1, keepdims=True), 1e-9) * much[:, None]
     share /= np.maximum(share.sum(1, keepdims=True), 1); soft = marks.get('soft', 1)
-    for i, (end, s) in enumerate(L): spread(v, share[:, i], [order.index(f'{n}.{s}') for n in (('FrontUpperLeg', 'FrontLowerLeg', 'FF') if end == 'F' else ('BackLeg', 'BackUpperLeg', 'BackLowerLeg', 'FFB'))], .022 * long * soft)
-    trunk = [order.index(n) for n in ('Tail8', 'Tail6', 'Tail4', 'Tail2', 'Back', 'Torso', 'Torso2', 'Neck1', 'Neck2', 'Neck3')]; turned = [i for i in trunk[:4]]; start[turned], tip[turned] = tip[turned].copy(), start[turned].copy(); spread(v, 1 - share.sum(1), trunk, .05 * long * soft); start[turned], tip[turned] = tip[turned].copy(), start[turned].copy()
+    for i, q in enumerate(mine): spread(v, share[:, i], q, .022 * long * soft)
+    trunk = [order.index(n) for n in ('Tail8', 'Tail6', 'Tail4', 'Tail2', 'Back', 'Torso', 'Torso2', 'Neck1', 'Neck2', 'Neck3') if n in order]; turned = [i for i in trunk if order[i].startswith('Tail')]; start[turned], tip[turned] = tip[turned].copy(), start[turned].copy(); spread(v, 1 - share.sum(1), trunk, .05 * long * soft); start[turned], tip[turned] = tip[turned].copy(), start[turned].copy()
     e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); A = sparse.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(v), len(v))).tocsr(); A = A + A.T; near_by = sparse.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
     for _ in range(marks.get('soften', 6)): weights = .5 * weights + .5 * (near_by @ weights)
     top4 = np.argsort(-weights, 1)[:, :4]; w4 = np.take_along_axis(weights, top4, 1); w4 /= w4.sum(1, keepdims=True)

@@ -31,7 +31,7 @@ class Crawler(Beast):
         for side in (1, -1):
             mine = sorted((j for j, q in enumerate(self.legs) if self.tip[q[2], 0] * side > 0), key=lambda j: self.tip[self.legs[j][2], 1])
             for r, j in enumerate(mine): self.rank[j] = r; self.beat[j] = ((r + (side < 0)) % 2) * .5
-        self.sole = np.array([self.tip[q[2]] for q in self.legs]); self.stiff = (self.weights * np.array([q.startswith('palp') for q in self.names])[self.bones]).sum(1) < .2; self.belly = self.v[(self.weights * (self.bones < 2)).sum(1) > .8, 2].min()
+        self.sole = np.array([self.tip[q[2]] for q in self.legs]); soft = lambda *names: (self.weights * np.array([q.startswith(names) for q in self.names])[self.bones]).sum(1) < .2; self.stiff, self.firm = soft('palp'), soft('palp', 'belly'); self.belly = self.v[(self.weights * (self.bones < 2)).sum(1) > .8, 2].min()
 
     def act(self, move, k):
         """What the body does (slide, lift, pitch, roll, yaw), the turns of its other bones, where every foot is in the room, how far each leg is folded under the body, and if it may leave the floor."""
@@ -52,14 +52,14 @@ class Crawler(Beast):
             if bite: rear = curve(k, (0, 0), (4.5, 1), (6, 1), (8.4, 0)); hit = curve(k, (6.2, 0), (8.6, 1), (11.5, 1), (16, 0)); hop = math.sin(math.pi * np.clip((k - 5.8) / 3., 0, 1)) + .6 * math.sin(math.pi * np.clip((k - 12.) / 4.5, 0, 1))
             else: rear = curve(k, (0, 0), (7, 1), (11.6, 1.06), (13.2, 0)); hit = curve(k, (11.8, 0), (13.4, 1), (15.5, 1), (20, 0)); hop = 0
             b.update(slide=(.07 * rear - .07 * hit) * S, lift=(.05 * rear - .025 * hit + .09 * hop) * S, pitch=-17 * rear + 12 * hit); j['belly'] = ((8 * rear - 6 * hit) if bite else (38 * rear - 10 * hit + 3 * rear * wave(6)), 0, 0); feel(-25 * rear + 20 * hit)
-            j.update(waist=(-14 * rear + (30 if not bite or 'upper.L' in self.names else 40) * hit, 0, 0), chest=(-8 * rear + 10 * hit, 0, 0), head=(10 * rear - 16 * hit, 0, 0)); arm(-105 * rear - 52 * hit, 16 * rear - 6 * hit, -38 * rear - 8 * hit, -10 * rear)
+            j.update(waist=(-14 * rear + (30 if not bite or 'upper.L' in self.names else 40) * hit, 0, 0), chest=(-8 * rear + 10 * hit, 0, 0), head=(10 * rear - 34 * hit, 0, 0)); arm(-105 * rear - 52 * hit, 16 * rear - 6 * hit, -38 * rear - 8 * hit, -10 * rear)
             for who, much in ((front, 1), (second, .55 if bite else .2)):
                 feet[who, 2] += .3 * S * rear * much; feet[who, 1] -= (.02 * rear + .13 * hit) * S * much; feet[who, 0] *= 1 - .22 * hit * much
             feet[:, 2] += .1 * S * hop; feet[:, :2] *= 1 - .1 * min(1, hop)
         elif move == 'hurt':
             u = curve(k, (0, 0), (1.8, 1), (4, .8), (n, 0)); b.update(slide=.06 * S * u, lift=-.02 * S * u, pitch=-11 * u, roll=8 * u, yaw=-5 * u); j.update(belly=(-10 * u, 0, 6 * u), waist=(-16 * u, 9 * u, 8 * u), chest=(-6 * u, 4 * u, 0), head=(14 * u, 8 * u, -12 * u)); arm(-46 * u, 14 * u, -40 * u); feel(-30 * u); feet[front, 2] += .17 * S * u; feet[front, 0] *= 1 - .3 * u; feet[second, 2] += .05 * S * u
         elif move == 'weak':
-            shake = .5 * wave(5) + .4 * wave(3, 1); b.update(lift=(-.05 + .008 * wave()) * S, pitch=6 + 1.5 * wave(1, .8) + .4 * shake, roll=4 + shake); j.update(belly=(-7 + 2 * wave(1, 1.1), 0, 0), waist=(20 + 3 * wave(1, .6), 5, 0), chest=(9 + 2 * wave(1, 1), 0, 0), head=(16 - 2 * wave(1, 1.5), 6, 0)); arm(-16 + 2 * wave(1, 1.2), -3, 8 + shake); feel(12 + 3 * shake); drag = front & (out > 0); feet[drag, 1] += .05 * S; feet[drag, 0] *= .8; feet[~front, :2] *= 1.05
+            shake = .5 * wave(5) + .4 * wave(3, 1); b.update(lift=(-.05 + .008 * wave()) * S, pitch=6 + 1.5 * wave(1, .8) + .4 * shake, roll=4 + shake); j.update(belly=(-7 + 2 * wave(1, 1.1), 0, 0), waist=(20 + 3 * wave(1, .6), 5, 0), chest=(9 + 2 * wave(1, 1), 0, 0), head=(6 - 2 * wave(1, 1.5), 6, 0)); arm(-16 + 2 * wave(1, 1.2), -3, 8 + shake); feel(12 + 3 * shake); drag = front & (out > 0); feet[drag, 1] += .05 * S; feet[drag, 0] *= .8; feet[~front, :2] *= 1.05
         elif move == 'death' and not self.half:
             jolt = curve(k, (0, 0), (2, 1), (4, 0)); over = curve(k, (2.5, 0), (9.5, 1)); b.update(falls=.11 * S * math.sin(math.pi * np.clip((k - 2.5) / 7., 0, 1)) + .03 * S * math.sin(math.pi * np.clip((k - 9.5) / 2.5, 0, 1)), pitch=-14 * jolt + 5 * over, roll=168 * over + 7 * math.sin(math.pi * np.clip((k - 9.5) / 4., 0, 1)), slide=.05 * S * jolt); j['belly'] = (-9 * over, 0, 0); feel(40 * over)
             fold[:] = curve(k, (2, 0), (8, .78), (12, .82), (n, .9)); fold += [.1 * math.sin(k * 2.2 + 1.7 * i) * (11 < k < n - 2) for i in range(len(fold))]
@@ -72,7 +72,7 @@ class Crawler(Beast):
 
     def bent(self, move, k):
         b, j, feet, fold = self.act(move, k); m = len(self.names); turn = np.zeros((m, 3, 3)); at = np.zeros((m, 3)); S = self.size; falls = b['falls'] is not False
-        turn[0] = spun(b['pitch'], b['roll'], b['yaw']); hang = self.start[0] * [1, 1, 0] + [0, 0, np.mean([self.start[q[0], 2] for q in self.legs])]; at[0] = hang + [0, b['slide'], b['lift']] + turn[0].dot(self.start[0] - hang)
+        turn[0] = spun(b['pitch'], b['roll'], b['yaw']); hang = self.start[0] * [1, 1, 0] + [0, 0, np.mean([self.start[q[0], 2] for q in self.legs])]; at[0] = hang + [0, b['slide'], b['lift'] + (0 if falls or move == 'weak' else max(0, .03 * S - self.belly))] + turn[0].dot(self.start[0] - hang)
         for i in range(1, m):
             if self.names[i].startswith(('femur', 'shin', 'foot')): continue
             q = self.parent[i]; at[i] = at[q] + turn[q].dot(self.start[i] - self.start[q]); turn[i] = turn[q].dot(spun(*j.get(self.names[i], (0, 0, 0))))
@@ -87,7 +87,7 @@ class Crawler(Beast):
             r = -.9 * u; s = side / np.linalg.norm(side); K = np.array([[0, -s[2], s[1]], [s[2], 0, -s[0]], [-s[1], s[0], 0]]); turn[e] = (np.eye(3) + math.sin(r) * K + (1 - math.cos(r)) * K.dot(K)).dot(turn[c])
         v = np.zeros_like(self.v)
         for n in range(self.bones.shape[1]): q = self.bones[:, n]; v += self.weights[:, n, None] * (at[q] + np.einsum('vij,vj->vi', turn[q], self.v - self.start[q]))
-        deep = -v[self.stiff, 2].min(); u = min(1, fold.max() / .3) if falls else 0; shift = np.array([0, 0, max(0, deep) * (1 - u) + (deep + b['falls']) * u]); self.soles = [at[e] + turn[e].dot(self.tip[e] - self.start[e]) + shift for _, _, e in self.legs]; top = self.names.index('head') if self.half else 0; self.face = at[top] + turn[top].dot((self.tip[top] - self.start[top]) * (.5 if self.half else 1)) + shift; v += shift; v[:, 2] = np.maximum(v[:, 2], 0); return v
+        deep = -v[self.stiff if falls else self.firm, 2].min(); u = min(1, fold.max() / .3) if falls else 0; shift = np.array([0, 0, max(0, deep) * (1 - u) + (deep + b['falls']) * u]); self.soles = [at[e] + turn[e].dot(self.tip[e] - self.start[e]) + shift for _, _, e in self.legs]; top = self.names.index('head') if self.half else 0; self.face = at[top] + turn[top].dot((self.tip[top] - self.start[top]) * (.5 if self.half else 1)) + shift; v += shift; v[:, 2] = np.maximum(v[:, 2], 0); return v
 
     def pose(self, move, k):
         v = self.bent(move, k); me = self.objects[0].data; me.vertices.foreach_set('co', v.ravel()); me.update(); self.head = Vector(self.face); self.paws = [Vector(q) for q in self.soles]

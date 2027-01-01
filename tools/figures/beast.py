@@ -72,22 +72,25 @@ class Beast:
 
     def ready(self):
         """A tail hangs or curls as it was drawn. To swing like the wolf's it starts from where the wolf's is. `wag` under 1 is for a heavy one, that swings less."""
-        o = self.own; self.rest = None; self.names = [self.j['nodes'][self.joints[j]].get('name') for j in o['joints']]; self.lay = np.array([np.eye(3)] * len(self.names)); home = lambda n: np.linalg.inv(self.bind[next(i for i, j in enumerate(self.joints) if self.j['nodes'][j].get('name') == n)])[:3, 3]
-        self.tail = [self.names.index(n) for n in ('Tail2', 'Tail4', 'Tail6', 'Tail8') if n in self.names]; self.loose = sum((o['weights'] * (o['bones'] == i)).sum(1) for i in self.tail) > .02
+        o = self.own; self.rest = None; self.bend = {}; self.names = [self.j['nodes'][self.joints[j]].get('name') for j in o['joints']]; self.lay = np.array([np.eye(3)] * len(self.names)); home = lambda n: np.linalg.inv(self.bind[next(i for i, j in enumerate(self.joints) if self.j['nodes'][j].get('name') == n)])[:3, 3]
+        self.tail = [self.names.index(n) for n in ('Tail2', 'Tail4', 'Tail6', 'Tail8') if n in self.names]; self.loose = sum([(o['weights'] * (o['bones'] == i)).sum(1) for i in self.tail], np.zeros(len(o['v']))) > .02
         for i, n, then in zip(self.tail, ('Tail2', 'Tail4', 'Tail6', 'Tail7'), ('Tail4', 'Tail6', 'Tail8', 'Tail8')):
-            a, b = [q / np.linalg.norm(q) for q in (o['tip'][i] - o['start'][i], home(then) - home(n))]; self.lay[i] = self.swing(a, b)
+            a, b = [q / np.linalg.norm(q) for q in (o['tip'][i] - o['start'][i], home(then) - home(n))]; self.lay[i] = self.swing(a, b, 1.3)  # Further than that, a curl would be wrung.
 
     @staticmethod
-    def swing(a, b):
-        """The turn that takes one direction to another."""
+    def swing(a, b, most=math.pi):
+        """The turn that takes one direction to another, or as far as `most`."""
         k = np.cross(a, b); s = np.linalg.norm(k)
         if s < 1e-6: return np.eye(3)
-        t = math.atan2(s, a.dot(b)); x, y, z = k / s; K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]); return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K.dot(K)
+        t = min(most, math.atan2(s, a.dot(b))); x, y, z = k / s; K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]); return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K.dot(K)
 
     def turned(self, full):
         """The animal's own bones, each turned as the wolf's is now. As high over the floor as the wolf is, and never under it."""
         o = self.own; m = [full(self.joints[j]).dot(self.bind[j]) for j in o['joints']]; big = np.linalg.det(m[0][:3, :3]) ** (1 / 3.); turn = np.array([q[:3, :3] / np.linalg.det(q[:3, :3]) ** (1 / 3.) for q in m]); at = np.zeros((len(m), 3)); back = turn[self.names.index('Back')]
         for i in self.tail: s, u, t = np.linalg.svd(back + (turn[i] - back) * self.spec.get('wag', 1)); turn[i] = s.dot(t)
+        nod = {}  # What a move adds to the wolf's: a neck that rears and comes down. Whatever hangs from a bone goes with it.
+        for i in sorted(range(len(m)), key=self.deep):
+            if self.names[i].startswith(('Torso', 'Neck')): a = math.radians(self.bend.get(self.names[i], 0)); q = nod.get(o['parent'][i], np.eye(3)).dot([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]); nod[i] = q; turn[i] = q.dot(turn[i])
         turn = np.array([q.dot(c) for q, c in zip(turn, self.lay)]) * big
         def place(i): q = o['parent'][i]; at[i] = m[i].dot(np.r_[o['hip'], 1])[:3] if q < 0 else at[q] + turn[q].dot(o['start'][i] - o['start'][q])
         order = sorted(range(len(m)), key=self.deep)
@@ -114,7 +117,7 @@ class Beast:
         front = (own(self.at[chest]) - own(self.at[back])).normalized(); across = front.cross(Vector((0, 0, 1))).normalized(); up = across.cross(front); return own(self.at[chest]).lerp(own(self.at[neck]), .6) + up * self.spec.get('withers', .22) * size, across, front, up, up
 
     def pose(self, move, k):
-        m = FIG['moves'][move]; clip = m['clip']; self.limp = curve(k, (3, 0), (10, 1)) if move == 'death' else 0; long = max(c[2][-1] for c in self.clips[clip]); a, b = m.get('part', [0, 1]); full = self.world(clip, long * (a + (b - a) * k / float(m['frames'])))
+        m = FIG['moves'][move]; clip = m['clip']; self.limp = curve(k, (3, 0), (10, 1)) if move == 'death' else 0; self.bend = {n: curve(k, *keys) for n, keys in m.get('bend', {}).items()}; long = max(c[2][-1] for c in self.clips[clip]); a, b = m.get('part', [0, 1]); full = self.world(clip, long * (a + (b - a) * k / float(m['frames'])))
         bones = np.array([full(j).dot(self.bind[i]) for i, j in enumerate(self.joints)]); size = self.spec['size']
         own = hasattr(self, 'own')
         for i, o in enumerate(self.objects):

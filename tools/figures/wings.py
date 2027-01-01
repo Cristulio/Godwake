@@ -17,7 +17,7 @@ class Wings(Cape):
         self.objects.append(o); return o
 
     def fall(self, go, phase, wind=1, steps=6):
-        size = self.spec.get('size', .8); self.x = True; up = Vector((0, 0, 1))
+        size = self.spec.get('size', .8); self.x = True; up = Vector((0, 0, 1)); limp = getattr(beast, 'limp', 0)
         if beast: root, across, front, lean, up = beast.shoulders()
         else:
             L, R = at('Upperarm.Left').copy(), at('Upperarm.Right').copy(); across = R - L; across.z = 0; across.normalize(); front = up.cross(across)
@@ -26,8 +26,10 @@ class Wings(Cape):
         beat = lambda late: math.sin(2 * math.pi * self.spec.get('beats', 1) * phase - late + .5 * math.sin(2 * math.pi * self.spec.get('beats', 1) * phase - late))
         for k, side in enumerate((1, -1)):
             def spot(u, w):
-                a = math.radians(self.spec.get('rest', 14) + self.spec.get('beat', 34) * wind * beat(.7 * u)); out = across * side * math.cos(a) + up * math.sin(a)
-                return root + (out * u + (lean * math.cos(a) - across * side * math.sin(a) * .5) * w - front * (.42 * u + .1 * abs(w))) * size
+                a = math.radians(self.spec.get('rest', 14) + self.spec.get('beat', 34) * wind * beat(.7 * u)) * (1 - limp); out = across * side * math.cos(a) + up * math.sin(a)
+                p = root + (out * u + (lean * math.cos(a) - across * side * math.sin(a) * .5) * w - front * (.42 * u + .1 * abs(w))) * size
+                if limp: p.z = max(p.z, .015)
+                return p
             base = root + across * side * .05; points = [base]
             for (u0, w0), (u1, w1) in zip(self.TIPS, self.TIPS[1:]):
                 for i in range(self.STEPS + 1): t = i / float(self.STEPS); cut = 1 - self.CUT * math.sin(math.pi * t); points.append(spot((u0 + (u1 - u0) * t) * cut, (w0 + (w1 - w0) * t) * cut))
@@ -84,7 +86,7 @@ class Sails(Wings):
 
 class Drift(Beast):
     """A small thing with no bones that hangs in the air: it bobs, tips and darts whole. Its wings are apart. `path` in a move: [[frame, height, how far the nose points down in degrees, roll], ...].
-    `trail` is what hangs from it, and sways: [how much of it is behind, how much below, where it begins from 0 in the middle to 1 at the end, how far it swings]. `throb` is how much it swells with each beat."""
+    `trail` is what hangs from it, and sways: [how much of it is behind, how much below, where it begins from 0 in the middle to 1 at the end, how far it swings]. `throb` is how much it swells with each beat, `crumple` how tall what is left of it is once dead."""
     def __init__(self, spec):
         self.spec = spec; d = np.load(ART + '/' + spec['drift']); v = d['v'].astype(float); low, high = v.min(0), v.max(0); long = (high - low).max()
         # The drawing is a side view looking left: its x is the length. The figure looks along -y.
@@ -93,7 +95,10 @@ class Drift(Beast):
 
     def pose(self, move, k):
         m = FIG['moves'][move]; path = m['path']; high, tip, roll = [float(np.interp(k, [q[0] for q in path], [q[i] for q in path])) for i in (1, 2, 3)]
-        self.turn = Matrix.Translation((0, 0, high + .04 * math.sin(2 * math.pi * self.round(k, m)) * (high > .3))) * Matrix.Rotation(math.radians(tip), 4, 'X') * Matrix.Rotation(math.radians(roll), 4, 'Y')
+        turn = Matrix.Rotation(math.radians(tip), 4, 'X') * Matrix.Rotation(math.radians(roll), 4, 'Y'); self.limp = 0
+        if move == 'death':  # However it falls, it ends on the floor and not in it.
+            u = self.limp = curve(k, (3, 0), (9, 1)); turn = Matrix.Scale(1 + (self.spec.get('crumple', 1) - 1) * u, 4, (0, 0, 1)) * turn; lies = max(0, high - path[-1][1]) - self.rest.dot(np.array(turn)[:3, :3].T)[:, 2].min(); high += (lies - high) * u
+        self.turn = Matrix.Translation((0, 0, high + .04 * math.sin(2 * math.pi * self.round(k, m)) * (high > .3) * (1 - self.limp))) * turn
         self.objects[0].matrix_world = self.turn; self.hang(k, m); S.update(); self.head = self.turn * Vector((0, -.3 * self.spec['size'], .1 * self.spec['size'])); self.paws = [self.turn * Vector((0, 0, 0))] * 2
         keys = m.get('go'); return 0 if not keys else float(np.interp(k, [q[0] for q in keys], [q[1] for q in keys]))
 
@@ -104,9 +109,9 @@ class Drift(Beast):
         trail, throb = self.spec.get('trail'), self.spec.get('throb', 0)
         if not trail and not throb: return
         v, t = self.rest.copy(), 2 * math.pi * self.round(k, m); S_ = self.spec['size']
-        if throb: v *= 1 + throb * max(0, math.sin(2 * t)) ** 3 + .6 * throb * max(0, math.sin(2 * t - 1.1)) ** 3
+        if throb and not self.limp: v *= 1 + throb * max(0, math.sin(2 * t)) ** 3 + .6 * throb * max(0, math.sin(2 * t - 1.1)) ** 3
         if trail:
-            back, down, begins, much = trail; big = np.abs(self.rest).max(0); u = np.clip((back * v[:, 1] / big[1] - down * v[:, 2] / big[2] - begins) / (1.02 - begins), 0, 1.3); u *= u; late = 3.2 * u + 1.5 * np.sign(v[:, 0])
+            back, down, begins, much = trail; much *= 1 - self.limp; big = np.abs(self.rest).max(0); u = np.clip((back * v[:, 1] / big[1] - down * v[:, 2] / big[2] - begins) / (1.02 - begins), 0, 1.3); u *= u; late = 3.2 * u + 1.5 * np.sign(v[:, 0])
             v[:, 0] += much * S_ * u * np.sin(t - late); v[:, 1] += much * S_ * u * (.5 * np.sin(t - late - 1) + (.9 if m is FIG['moves'].get('run') else 0)); v[:, 2] += .35 * much * S_ * u * np.sin(t - late - 2)
         me = self.objects[0].data; me.vertices.foreach_set('co', v.ravel()); me.update()
 
