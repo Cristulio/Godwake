@@ -28,7 +28,7 @@ import { heroMove } from './heroCards';
 /** Moves go by number, and the open spell book takes the whole keyboard. */
 const KEYS = [...'1234567890'];
 const BOOK_KEYS = [...'1234567890QWERTYUIOPASDFGHJKL'];
-const POTION_KEYS = ['Q', 'W', 'R'];
+const POTION_KEYS = ['Q', 'W', 'R', 'T'];
 const END_KEY = 'E';
 /** Spells kept at hand, next to the book. */
 const QUICK = 3;
