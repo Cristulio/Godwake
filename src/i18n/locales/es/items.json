@@ -860,20 +860,20 @@
     "name": "Coraza de la viuda",
     "gender": "f"
   },
-"potion-of-healing": {
-  "name": "Poción de curación",
-  "description": "Te cura el 35% de tus PG máximos."
-},
-"potion-of-strength": {
-  "name": "Poción de fuerza",
-  "description": "Haces un 50% más de daño durante 2 turnos, contando este."
-},
-"potion-of-stone": {
-  "name": "Poción de piedra",
-  "description": "Recibes la mitad de daño en los 2 próximos turnos de los enemigos."
-},
-"potion-of-clarity": {
-  "name": "Poción de claridad",
-  "description": "Recuperas el espacio de conjuro más alto que hayas gastado. Un héroe sin espacios recupera todos sus puntos."
-}
+  "potion-of-healing": {
+    "name": "Poción de curación",
+    "description": "Te cura el 35% de tus PG máximos."
+  },
+  "potion-of-strength": {
+    "name": "Poción de fuerza",
+    "description": "Haces un 50% más de daño durante 2 turnos, contando este."
+  },
+  "potion-of-stone": {
+    "name": "Poción de piedra",
+    "description": "Recibes la mitad de daño en los 2 próximos turnos de los enemigos."
+  },
+  "potion-of-clarity": {
+    "name": "Poción de claridad",
+    "description": "Recuperas el espacio de conjuro más alto que hayas gastado. Un héroe sin espacios recupera todos sus puntos."
+  }
 }

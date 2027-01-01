@@ -133,9 +133,11 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
             onPick={() => toggle('gamble')}
             result={camp?.taken && camp.piece ? t('delve.camp.gamble.taken', { old: localizedItemName(camp.piece), item: localizedItemName(camp.taken) }) : t('delve.camp.gamble.takenPlain')}
           >
-            {toStake.map((slot) => (
-              <PieceButton key={slot} piece={character.equipped[slot]!} note={t('delve.camp.gamble.stake')} onPick={() => act(() => stakeAtCamp(slot), 'ui_click')} />
-            ))}
+            <div className="fork-pairs">
+              {toStake.map((slot) => (
+                <PieceButton key={slot} piece={character.equipped[slot]!} onPick={() => act(() => stakeAtCamp(slot), 'ui_click')} />
+              ))}
+            </div>
           </ForkCard>
         </>
       )}

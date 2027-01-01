@@ -1870,6 +1870,9 @@ header > .open-told { margin-top: 14px; }
 .choice-way > b { flex: none; width: 50px; font-family: var(--font-display); font-size: 21px; line-height: 25px; text-align: right; }
 .choice-good { color: #b6e04a; }
 .choice-bad { color: #ff8a74; }
+.card-head { display: flex; flex-direction: column; gap: 4px; }
+.fork-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fork-pairs > .card { align-items: center; padding: 8px 10px 8px 28px; }
 .gift-line { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; font-size: 18px; line-height: 1.25; }
 .choice-does { display: flex; flex-wrap: wrap; gap: 2px 20px; }
 .choice-does > span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; }
@@ -1880,6 +1883,9 @@ header > .open-told { margin-top: 14px; }
 [data-short='lowest'] .open-told { font-size: 18px; line-height: 1.32; }
 [data-short='lowest'] header > .open-told { margin-top: 8px; }
 [data-short='lowest'] .open-body { gap: 6px; }
+[data-short='lowest'] .open-body:has(> .card:nth-of-type(4)) { gap: 5px; }
+[data-short='lowest'] .open-body:has(> .card:nth-of-type(4)) .card-flavor { display: none; }
+[data-short='lowest'] .open-body:has(> .card:nth-of-type(4)) .card-head { flex-flow: wrap; align-items: baseline; gap: 0 12px; }
 [data-short='lowest'] .open .card.choice { gap: 2px 14px; padding-block: 7px 8px; }
 [data-short='lowest'] .choice-way { font-size: 17px; line-height: 1.22; }
 .choice-mystery { align-items: center; color: #d8c4a0; }

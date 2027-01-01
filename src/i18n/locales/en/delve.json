@@ -144,44 +144,43 @@
       "stop": "One enemy loses its next turn, along with any attack it was charging."
     }
   },
-"camp": {
-  "intro": "There is time for one thing",
-  "done": "No time for anything else",
-  "rest": {
-    "title": "Rest",
-    "text": "Heal {n} HP (a rest heals up to 50% of your max HP). Every condition ends, and all your spell slots, points and limited moves come back.",
-    "full": "Your HP is full. Every condition ends, and all your spell slots, points and limited moves come back.",
-    "taken": "+{n} HP. Everything is ready.",
-    "takenFull": "Everything is ready."
+  "camp": {
+    "intro": "There is time for one thing",
+    "done": "No time for anything else",
+    "rest": {
+      "title": "Rest",
+      "text": "Heal {n} HP (a rest heals up to 50% of your max HP). Every condition ends, and all your spell slots, points and limited moves come back.",
+      "full": "Your HP is full. Every condition ends, and all your spell slots, points and limited moves come back.",
+      "taken": "+{n} HP. Everything is ready.",
+      "takenFull": "Everything is ready."
+    },
+    "smith": {
+      "title": "Visit the smith",
+      "text": "Raise one weapon, shield or armor you have on to +{n}, the most there is in this chapter.",
+      "none": "You have no weapon, shield or armor below +{n}.",
+      "from": "+{from} → +{to}",
+      "taken": "You now have {item}.",
+      "takenPlain": "The smith has done the work.",
+      "free": "The Hammer of the Deep Forge pays for this one: you still have time for one thing."
+    },
+    "gamble": {
+      "title": "Gamble",
+      "text": "Stake one piece you have on. You lose it, and choose 1 of 3 others of the same kind and rarity.",
+      "none": "You have nothing on that you could stake.",
+      "pick": "Choose what you take for your {item}",
+      "taken": "{old} is gone. You have {item} on.",
+      "takenPlain": "You have played."
+    },
+    "caravan": "Caravan",
+    "go": "Move on"
   },
-  "smith": {
-    "title": "Visit the smith",
-    "text": "Raise one weapon, shield or armor you have on to +{n}, the most there is in this chapter.",
-    "none": "You have no weapon, shield or armor below +{n}.",
-    "from": "+{from} → +{to}",
-    "taken": "You now have {item}.",
-    "takenPlain": "The smith has done the work.",
-    "free": "The Hammer of the Deep Forge pays for this one: you still have time for one thing."
-  },
-  "gamble": {
-    "title": "Gamble",
-    "text": "Stake one piece you have on. You lose it, and choose 1 of 3 others of the same kind and rarity.",
-    "none": "You have nothing on that you could stake.",
-    "stake": "You lose it",
-    "pick": "Choose what you take for your {item}",
-    "taken": "{old} is gone. You have {item} on.",
-    "takenPlain": "You have played."
-  },
-  "caravan": "Caravan",
-  "go": "Move on"
-},
-"shrine": {
-  "chooseBlessing": "Choose a blessing",
-  "chooseMore": "Choose {n} more",
-  "leave": "Leave without one",
-  "accepts": "You keep it until you die or your run ends",
-  "empty": "You already have every blessing this altar can give you",
-  "tithe": "Shrine Tithe: +{n} gold.",
-  "bothGods": "Two gods offer this one together, because you have a blessing of each."
-}
+  "shrine": {
+    "chooseBlessing": "Choose a blessing",
+    "chooseMore": "Choose {n} more",
+    "leave": "Leave without one",
+    "accepts": "You keep it until you die or your run ends",
+    "empty": "You already have every blessing this altar can give you",
+    "tithe": "Shrine Tithe: +{n} gold.",
+    "bothGods": "Two gods offer this one together, because you have a blessing of each."
+  }
 }

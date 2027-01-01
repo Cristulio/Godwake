@@ -207,5 +207,5 @@
     "effect": "Temporary HP adds up. Without this blessing, only the largest amount counts.",
     "flavor": "The sun comes up and Atlas asks it to wait."
   },
-"sealed": "Sealed: it does nothing in this fight."
+  "sealed": "Sealed: it does nothing in this fight."
 }

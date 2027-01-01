@@ -173,16 +173,16 @@
     "term": "Reliquias",
     "desc": "Equipo raro que sueltan las élites. Lo conservas al morir, y eliges cuál llevar en el Relicario de Wakeford."
   },
-"rest": {
-  "term": "Campamento",
-  "desc": "Junto al fuego hay tiempo para una sola cosa. Descansar: te curas el 50% de tus PG máximos y recuperas todos tus espacios de conjuro y puntos. Herrero: un arma, escudo o armadura sube al mejor número del capítulo. Apostar: pierdes una pieza que llevas puesta y eliges 1 de otras 3 parecidas."
-},
-"blessing": {
-  "term": "Bendiciones",
-  "desc": "Poderes de los dioses, que se encuentran en los santuarios. Un santuario ofrece 3, cada una de un dios distinto, y conservas una hasta que termine la incursión. Con una bendición de dos dioses, el próximo santuario puede ofrecerte una que dan entre los dos."
-},
-"gift": {
-  "term": "Regalo",
-  "desc": "Cada vida nueva empieza con una elección de regalos, y conservas uno hasta que termina. Cada uno te da algo bueno y te quita algo."
-}
+  "rest": {
+    "term": "Campamento",
+    "desc": "Junto al fuego hay tiempo para una sola cosa. Descansar: te curas el 50% de tus PG máximos y recuperas todos tus espacios de conjuro y puntos. Herrero: un arma, escudo o armadura sube al mejor número del capítulo. Apostar: pierdes una pieza que llevas puesta y eliges 1 de otras 3 parecidas."
+  },
+  "blessing": {
+    "term": "Bendiciones",
+    "desc": "Poderes de los dioses, que se encuentran en los santuarios. Un santuario ofrece 3, cada una de un dios distinto, y conservas una hasta que termine la incursión. Con una bendición de dos dioses, el próximo santuario puede ofrecerte una que dan entre los dos."
+  },
+  "gift": {
+    "term": "Regalo",
+    "desc": "Cada vida nueva empieza con una elección de regalos, y conservas uno hasta que termina. Cada uno te da algo bueno y te quita algo."
+  }
 }

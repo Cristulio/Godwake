@@ -28,11 +28,13 @@ export function BlessingCard({ blessingId, onPick }: BlessingCardProps) {
         {gods.map((god) => <Icon key={god} name={GOD_ICON[god]} size={48} />)}
       </span>
       <span className="flex flex-col gap-1 min-w-0">
-        <span className="card-title">{t(`${say}.name`)}</span>
-        <span className="card-note">{names.length > 1 ? t('blessings.ofTwo', { a: names[0], b: names[1] }) : `${names[0]}, ${t(`blessings.about.${gods[0]}`)}`}</span>
+        <span className="card-head">
+          <span className="card-title">{t(`${say}.name`)}</span>
+          <span className="card-note">{names.length > 1 ? t('blessings.ofTwo', { a: names[0], b: names[1] }) : `${names[0]}, ${t(`blessings.about.${gods[0]}`)}`}</span>
+        </span>
         <span className="card-text">{t(`${say}.${effect}`, n)}</span>
         {spells && TELL_SPELLS.has(blessingId) && <span className="card-text">{t(`${say}.spells`, n)}</span>}
-        <span className="card-note font-narrative italic">{t(`${say}.flavor`)}</span>
+        <span className="card-note card-flavor font-narrative italic">{t(`${say}.flavor`)}</span>
       </span>
     </>
   );

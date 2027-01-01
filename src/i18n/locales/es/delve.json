@@ -144,44 +144,43 @@
       "stop": "Un enemigo pierde su próximo turno, y el ataque que estuviera cargando."
     }
   },
-"camp": {
-  "intro": "Hay tiempo para una sola cosa",
-  "done": "No queda tiempo para nada más",
-  "rest": {
-    "title": "Descansar",
-    "text": "Te curas {n} PG (un descanso cura hasta el 50% de tus PG máximos). Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
-    "full": "Tienes los PG completos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
-    "taken": "+{n} PG. Todo está listo.",
-    "takenFull": "Todo está listo."
+  "camp": {
+    "intro": "Hay tiempo para una sola cosa",
+    "done": "No queda tiempo para nada más",
+    "rest": {
+      "title": "Descansar",
+      "text": "Te curas {n} PG (un descanso cura hasta el 50% de tus PG máximos). Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+      "full": "Tienes los PG completos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+      "taken": "+{n} PG. Todo está listo.",
+      "takenFull": "Todo está listo."
+    },
+    "smith": {
+      "title": "Visitar al herrero",
+      "text": "Sube un arma, escudo o armadura que lleves puesta a +{n}, lo máximo que hay en este capítulo.",
+      "none": "No llevas ningún arma, escudo o armadura por debajo de +{n}.",
+      "from": "+{from} → +{to}",
+      "taken": "Ahora llevas {item}.",
+      "takenPlain": "El herrero ha hecho su trabajo.",
+      "free": "Esta la paga el Martillo de la forja honda: todavía te queda tiempo para una cosa."
+    },
+    "gamble": {
+      "title": "Apostar",
+      "text": "Apuesta una pieza que lleves puesta. La pierdes, y eliges 1 de otras 3 del mismo tipo y la misma rareza.",
+      "none": "No llevas nada puesto que puedas apostar.",
+      "pick": "Elige qué te llevas a cambio de: {item}",
+      "taken": "{old} ya no está. Llevas {item}.",
+      "takenPlain": "Ya has jugado."
+    },
+    "caravan": "Caravana",
+    "go": "Seguir el camino"
   },
-  "smith": {
-    "title": "Visitar al herrero",
-    "text": "Sube un arma, escudo o armadura que lleves puesta a +{n}, lo máximo que hay en este capítulo.",
-    "none": "No llevas ningún arma, escudo o armadura por debajo de +{n}.",
-    "from": "+{from} → +{to}",
-    "taken": "Ahora llevas {item}.",
-    "takenPlain": "El herrero ha hecho su trabajo.",
-    "free": "Esta la paga el Martillo de la forja honda: todavía te queda tiempo para una cosa."
-  },
-  "gamble": {
-    "title": "Apostar",
-    "text": "Apuesta una pieza que lleves puesta. La pierdes, y eliges 1 de otras 3 del mismo tipo y la misma rareza.",
-    "none": "No llevas nada puesto que puedas apostar.",
-    "stake": "La pierdes",
-    "pick": "Elige qué te llevas a cambio de: {item}",
-    "taken": "{old} ya no está. Llevas {item}.",
-    "takenPlain": "Ya has jugado."
-  },
-  "caravan": "Caravana",
-  "go": "Seguir el camino"
-},
-"shrine": {
-  "chooseBlessing": "Elige una bendición",
-  "chooseMore": "Elige {n} más",
-  "leave": "Irte sin ninguna",
-  "accepts": "La conservas hasta que mueras o termine la incursión",
-  "empty": "Ya tienes todas las bendiciones que este altar puede darte",
-  "tithe": "Diezmo del santuario: +{n} de oro.",
-  "bothGods": "Dos dioses la ofrecen juntos, porque tienes una bendición de cada uno."
-}
+  "shrine": {
+    "chooseBlessing": "Elige una bendición",
+    "chooseMore": "Elige {n} más",
+    "leave": "Irte sin ninguna",
+    "accepts": "La conservas hasta que mueras o termine la incursión",
+    "empty": "Ya tienes todas las bendiciones que este altar puede darte",
+    "tithe": "Diezmo del santuario: +{n} de oro.",
+    "bothGods": "Dos dioses la ofrecen juntos, porque tienes una bendición de cada uno."
+  }
 }
