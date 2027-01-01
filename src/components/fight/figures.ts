@@ -121,6 +121,11 @@ const ready = new Map<string, Promise<Figure>>();
 
 export function loadFigure({ name, pieces }: Outfit): Promise<Figure> {
   const key = `${name}:${pieces.join()}`;
-  if (!ready.has(key)) ready.set(key, dress(name, pieces));
-  return ready.get(key)!;
+  const known = ready.get(key);
+  if (known) return known;
+  const made = dress(name, pieces);
+  ready.set(key, made);
+  // One that failed is tried again the next time somebody asks.
+  made.catch(() => ready.delete(key));
+  return made;
 }

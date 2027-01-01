@@ -81,7 +81,7 @@ interface EliteCoachProps {
 export function EliteCoach({ onDismiss }: EliteCoachProps) {
   const { t } = useT();
   return (
-    <CoachMark selector='[data-tutorial="elite"]' text={t('delve.coach.copy')} label={t('delve.coach.aria')} tone="blood">
+    <CoachMark selector='[data-tutorial="elite"]' text={t('delve.coach.copy')} label={t('delve.coach.aria')} tone="blood" above>
       <Button variant="danger" onClick={onDismiss}>
         {t('delve.coach.gotIt')}
       </Button>

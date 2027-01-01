@@ -14,8 +14,8 @@ import './fight.css';
 /** A fight with the room filling the window: the hero's moves on the left, what has happened on the right, and light, bodies and blows between them. */
 export function FightScreen(props: FightProps) {
   const { roomTitle, caption, roomLabel, scene = 'combat', chapter = 0, onAbandon } = props;
-  const fight = useFight(props, true);
-  const { t, tc, twist, shown, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, prompt, overlayActive, setOverlayActive, lastAttack, rolls, settle, isResolved, won, handleContinue, setConfirmAbandon } = fight;
+  const fight = useFight(props, { wide: true, staged: true });
+  const { t, tc, twist, drawn, shown, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, prompt, overlayActive, setOverlayActive, lastAttack, rolls, settle, isResolved, won, handleContinue, setConfirmAbandon } = fight;
   const [low, setLow] = useState(false);
   const turn = shown.state.combatants.find((c) => c.id === shown.state.turnOrder[shown.state.currentTurnIndex]);
   const over = shown.state.status !== 'active';
@@ -30,7 +30,7 @@ export function FightScreen(props: FightProps) {
           <p>{roomLabel ?? t('combat.screen.round', { n: shown.state.round })}</p>
           {twist && <Tip className="combat-twist" content={tc('twists', twist.id, 'flavorText', twist.flavorText)}><Icon name="death" />{tc('twists', twist.id, 'telegraph', twist.telegraph)}</Tip>}
         </div>
-        <p className={`fight-turn ${foe ? 'fight-turn-foe' : ''}`} hidden={over} aria-live="polite">{foe ? t('fight.turnTheirs', { name: foe }) : (prompt ?? t('fight.turnMine'))}</p>
+        <p className={`fight-turn ${foe ? 'fight-turn-foe' : ''}`} hidden={over || !drawn} aria-live="polite">{foe ? t('fight.turnTheirs', { name: foe }) : (prompt ?? t('fight.turnMine'))}</p>
         <div className="fight-menu">
           <button type="button" className={`stage-btn ${autoBattle ? 'stage-btn-on' : ''}`} aria-pressed={autoBattle} onClick={() => setAutoBattle(!autoBattle)}>{t('combat.screen.auto')}</button>
           {speedCeiling > 1 && <button type="button" className="stage-btn" onClick={() => setSpeed(speed >= speedCeiling ? 1 : ((speed * 2) as 1 | 2 | 4))}>{speed}×</button>}

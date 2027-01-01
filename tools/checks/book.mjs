@@ -24,7 +24,7 @@ await check('the full spell book', async ({ url }) => {
       window.__screens.fight(1, ['duergar-ilyich'], 'boss', 'checks', false);
       return c.resources.knownSpells.length;
     });
-    await page.waitForSelector('.fight-ready', { timeout: 20000 });
+    await page.waitForSelector('.fight-ready ~ .fight-side .fight-key:enabled', { timeout: 20000 });
     await page.keyboard.press('2');
     await page.waitForSelector('.fight-book', { timeout: 5000 }).catch(() => say('the book never opened'));
     await page.waitForTimeout(500);
