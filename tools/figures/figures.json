@@ -9414,7 +9414,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.86,
+       "scale": 0.62,
        "grown": {
         "kind": "made",
         "of": "greatsword"
@@ -9722,7 +9722,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.78,
+       "scale": 0.72,
        "grown": {
         "kind": "made",
         "of": "warhammer"
@@ -11318,7 +11318,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.8,
+       "scale": 0.66,
        "grown": {
         "kind": "made",
         "of": "greatsword"
@@ -13640,7 +13640,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.8,
+       "scale": 0.7,
        "grown": {
         "kind": "made",
         "of": "longsword"
@@ -14351,7 +14351,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.68,
+       "scale": 0.58,
        "grown": {
         "kind": "made",
         "of": "greataxe"
@@ -14418,7 +14418,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.74,
+       "scale": 0.58,
        "grown": {
         "kind": "made",
         "of": "greatsword"
@@ -14552,7 +14552,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.64,
+       "scale": 0.6,
        "grown": {
         "kind": "made",
         "of": "maul"
@@ -14686,7 +14686,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.7,
+       "scale": 0.56,
        "grown": {
         "kind": "made",
         "of": "maul"
@@ -14753,7 +14753,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.76,
+       "scale": 0.68,
        "grown": {
         "kind": "made",
         "of": "greatsword"
@@ -15545,7 +15545,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.8,
+       "scale": 0.68,
        "grown": {
         "kind": "made",
         "of": "longsword"
@@ -15920,7 +15920,7 @@
       {
        "file": "greatstaff",
        "bone": "Hand.Right",
-       "scale": 0.76,
+       "scale": 0.68,
        "grown": {
         "kind": "made",
         "of": "greatsword"
