@@ -17088,13 +17088,13 @@
   },
   "devourer-of-selfishness": {
    "yaw": 52,
-   "side": 400,
+   "side": 480,
    "rest": "idle",
    "pieces": {
     "figure": {
      "drift": "bodies/devourer-of-selfishness.npz",
      "heap": true,
-     "size": 4.3,
+     "size": 5.6,
      "light": 1.02,
      "gamma": 0.8,
      "maw": true,
