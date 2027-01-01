@@ -17,7 +17,6 @@ import { OFF_BALANCE_MULT } from '../guard';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchDelveBudgets, patchHp } from '../types';
 import { useMetaStore } from '../../../stores/metaStore';
-import { wearsHeavierThanLight } from '../../character/equip';
 import { paladinAuraDamageReduction, reconcileVow } from '../paladin';
 import { bardSteelReduction, dreadTerrorBonus } from '../bard';
 import { characterCampBoonMods } from '../../character/campBoons';
@@ -291,7 +290,6 @@ export function applyDamage(
     state.evasionWindowActive === true &&
     nextCharacter.classId === 'rogue' &&
     characterHasMechanic(nextCharacter, 'evasion') &&
-    !wearsHeavierThanLight(nextCharacter) &&
     workingAmount > 0;
   if (evasionApplies) {
     const evaded = Math.floor(workingAmount / 2);
@@ -307,7 +305,6 @@ export function applyDamage(
     nextCharacter.classId === 'rogue' &&
     nextCharacter.level >= UNCANNY_DODGE_LEVEL &&
     !nextCharacter.actionEconomy.reactionUsed &&
-    !wearsHeavierThanLight(nextCharacter) &&
     workingAmount > 0
   ) {
     const halved = Math.floor(workingAmount / 2);

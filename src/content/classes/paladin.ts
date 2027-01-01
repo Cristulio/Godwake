@@ -9,14 +9,6 @@ export const PALADIN: Class = ClassSchema.parse({
   // the Oath decides which leads.
   primaryAbility: ['str', 'cha'],
   savingThrowProficiencies: ['wis', 'cha'],
-  // Every simple and martial arm — the holy warrior trains with the whole rack.
-  weaponProficiency: {
-    categories: ['simple', 'martial'],
-  },
-  // The second heavy-armour class (after the Fighter): light through heavy plate,
-  // and a shield. STR 15 clears the heavy-armour requirement (the same gate that
-  // keeps a STR-8 caster out of plate).
-  armorProficiency: { categories: ['light', 'medium', 'heavy', 'shield'] },
   subclassLevel: 3,
   featuresByLevel: {
     '1': [

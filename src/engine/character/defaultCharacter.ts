@@ -2,7 +2,6 @@ import type { Character } from '../../types/character';
 import type { AbilityScores } from '../../types/abilities';
 import type { ClassId, RaceId } from '../../schemas/ids';
 import type { ItemRef } from '../../schemas/item';
-import type { EquipmentSlots } from '../../types/character';
 import { getClass } from '../../content/classes';
 import { createCharacter, STANDARD_ARRAY } from './initialize';
 import { getLocalized } from '../../i18n';
@@ -15,217 +14,25 @@ export interface CharacterCreationInput {
 }
 
 interface StartingKit {
-  inventory: ItemRef[];
-  equipped: EquipmentSlots;
-  goldInPocket: number;
+  hands: [main: string | null, off?: string];
+  armor?: string;
+  /** The ones who can't take a blow start with more to drink. */
+  potions: number;
+  gold: number;
 }
 
-function startingKitFor(classId: ClassId): StartingKit {
-  switch (classId) {
-    case 'fighter': {
-      // No spare dagger: the off-hand blade is the Battle Master's dual-wield
-      // weapon, granted when that school is chosen at L2 (see DUAL_WIELD_OFFHAND_GRANT),
-      // not clutter carried from the start.
-      const longsword: ItemRef = { itemId: 'longsword' };
-      const leatherArmor: ItemRef = { itemId: 'leather-armor' };
-      const shield: ItemRef = { itemId: 'shield' };
-      return {
-        inventory: [
-          longsword,
-          leatherArmor,
-          shield,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: longsword,
-          offHand: shield,
-          armor: leatherArmor,
-        },
-        goldInPocket: 25,
-      };
-    }
-    case 'rogue': {
-      // The shortbow stays (the ranged backup any rogue uses); the off-hand
-      // dagger does not — it's the Thief's Second Knife, granted when that
-      // school lands at L3 (DUAL_WIELD_OFFHAND_GRANT), not a starting spare.
-      const rapier: ItemRef = { itemId: 'rapier' };
-      const leatherArmor: ItemRef = { itemId: 'leather-armor' };
-      return {
-        inventory: [
-          rapier,
-          { itemId: 'shortbow' },
-          leatherArmor,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: rapier,
-          offHand: null,
-          armor: leatherArmor,
-        },
-        goldInPocket: 15,
-      };
-    }
-    case 'wizard': {
-      const dagger: ItemRef = { itemId: 'dagger' };
-      return {
-        // The glass-cannon caster opens with a deep cushion — three draughts.
-        inventory: [
-          dagger,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: dagger,
-          offHand: null,
-          armor: null,
-        },
-        goldInPocket: 20,
-      };
-    }
-    case 'barbarian': {
-      // No armor — Unarmored Defense does the work.
-      const greataxe: ItemRef = { itemId: 'greataxe' };
-      return {
-        inventory: [
-          greataxe,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: greataxe,
-          offHand: null,
-          armor: null,
-        },
-        goldInPocket: 20,
-      };
-    }
-    case 'druid': {
-      // A sickle for when something gets close before a spell can answer, and
-      // hide leather to keep a little skin on. Produce Flame opens at range;
-      // Wild Shape is the real melee answer. Three potions — the squishy caster
-      // wants a deep cushion.
-      const sickle: ItemRef = { itemId: 'sickle' };
-      const leatherArmor: ItemRef = { itemId: 'leather-armor' };
-      return {
-        inventory: [
-          sickle,
-          leatherArmor,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: sickle,
-          offHand: null,
-          armor: leatherArmor,
-        },
-        goldInPocket: 20,
-      };
-    }
-    case 'monk': {
-      // No armour and no arms — Unarmored Defense (DEX + WIS) guards, and the
-      // EMPTY main-hand is the weapon: the unarmed state is a bare slot, never a
-      // phantom "Fists" item (the attack dispatch swaps in the level-scaled
-      // Martial Arts die). Temple arms (staff/kama/glaive) are found, not
-      // started with. Two potions for the squishy striker's cushion.
-      return {
-        inventory: [
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: null,
-          offHand: null,
-          armor: null,
-        },
-        goldInPocket: 15,
-      };
-    }
-    case 'bard': {
-      // The War Lute is the caster-bard's arm — a one-handed CHA main-hand that
-      // strikes with thunder. A rapier rides along for the Valor build (finesse,
-      // DEX), and a shield for Valor's front-line kit: martial training grants the
-      // proficiency at L3, so it waits in the bag until then (a Lore bard never
-      // equips it, and STR 8 keeps both colleges out of medium armour). Light
-      // leather keeps a little skin on; three draughts cushion the squishy
-      // support. Vicious Mockery answers at range from turn one.
-      const warLute: ItemRef = { itemId: 'war-lute' };
-      const leatherArmor: ItemRef = { itemId: 'leather-armor' };
-      return {
-        inventory: [
-          warLute,
-          { itemId: 'rapier' },
-          { itemId: 'shield' },
-          leatherArmor,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: warLute,
-          offHand: null,
-          armor: leatherArmor,
-        },
-        goldInPocket: 20,
-      };
-    }
-    case 'paladin': {
-      // The second heavy wearer: a longsword + shield in chain mail, the front-
-      // line plate its STR 15 clears. A dagger for reach and two draughts atop
-      // Lay on Hands. Shield of Faith and the smite kit do the rest.
-      const longsword: ItemRef = { itemId: 'longsword' };
-      const chainMail: ItemRef = { itemId: 'chain-mail' };
-      const shield: ItemRef = { itemId: 'shield' };
-      return {
-        inventory: [
-          longsword,
-          shield,
-          chainMail,
-          { itemId: 'dagger' },
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: longsword,
-          offHand: shield,
-          armor: chainMail,
-        },
-        goldInPocket: 25,
-      };
-    }
-    case 'ranger': {
-      // Longbow opens the room; the shortsword is for when something closes.
-      // Light armor keeps the archer mobile. (Ammunition isn't tracked — the
-      // bow is self-supplied, same as the rogue's shortbow.)
-      const longbow: ItemRef = { itemId: 'longbow' };
-      const leatherArmor: ItemRef = { itemId: 'leather-armor' };
-      return {
-        inventory: [
-          longbow,
-          { itemId: 'shortsword' },
-          leatherArmor,
-          { itemId: 'potion-of-healing' },
-          { itemId: 'potion-of-healing' },
-        ],
-        equipped: {
-          mainHand: longbow,
-          offHand: null,
-          armor: leatherArmor,
-        },
-        goldInPocket: 15,
-      };
-    }
-    default:
-      return {
-        inventory: [],
-        equipped: { mainHand: null, offHand: null, armor: null },
-        goldInPocket: 10,
-      };
-  }
-}
+/** What each hero starts with: plain gear, without powers. A monk has bare hands, and a barbarian bare skin. */
+const KITS: Partial<Record<ClassId, StartingKit>> = {
+  fighter: { hands: ['longsword', 'shield'], armor: 'leather-armor', potions: 2, gold: 25 },
+  rogue: { hands: ['rapier'], armor: 'leather-armor', potions: 2, gold: 15 },
+  wizard: { hands: ['quarterstaff'], potions: 3, gold: 20 },
+  barbarian: { hands: ['greataxe'], potions: 2, gold: 20 },
+  druid: { hands: ['sickle'], armor: 'leather-armor', potions: 3, gold: 20 },
+  monk: { hands: [null], potions: 2, gold: 15 },
+  bard: { hands: ['war-lute'], armor: 'leather-armor', potions: 3, gold: 20 },
+  paladin: { hands: ['longsword', 'shield'], armor: 'chain-mail', potions: 2, gold: 25 },
+  ranger: { hands: ['longbow'], armor: 'leather-armor', potions: 2, gold: 15 },
+};
 
 /**
  * Builds the character from the player's character-creation choices and
@@ -233,7 +40,8 @@ function startingKitFor(classId: ClassId): StartingKit {
  * until they fall — the soul earns no marks before its first death.
  */
 export function buildPlayerCharacter(input: CharacterCreationInput): Character {
-  const kit = startingKitFor(input.classId);
+  const { hands: [main, off], armor, potions, gold } = KITS[input.classId] ?? { hands: [null], potions: 0, gold: 10 };
+  const plain = (itemId: string | null | undefined): ItemRef | null => (itemId ? { itemId } : null);
   return {
     ...createCharacter({
       id: 'player-1',
@@ -242,9 +50,9 @@ export function buildPlayerCharacter(input: CharacterCreationInput): Character {
       classId: input.classId,
       baseAbilityScores: input.baseAbilityScores,
     }),
-    inventory: kit.inventory,
-    equipped: kit.equipped,
-    goldInPocket: kit.goldInPocket,
+    inventory: Array.from({ length: potions }, () => ({ itemId: 'potion-of-healing' })),
+    equipped: { mainHand: plain(main), offHand: plain(off), helm: null, armor: plain(armor), boots: null },
+    goldInPocket: gold,
     quirks: [],
   };
 }
@@ -288,7 +96,7 @@ export function carrySoulProgress(fresh: Character, soul: Character): Character 
     renown: soul.renown,
     quirks: soul.quirks,
     permanentBonuses: soul.permanentBonuses,
-    legendaryEffects: soul.legendaryEffects,
+    powerRelics: soul.powerRelics,
     permanentFirstAttackDamage: soul.permanentFirstAttackDamage,
     permanentWoundedTargetDamage: soul.permanentWoundedTargetDamage,
     permanentCritDamageBonus: soul.permanentCritDamageBonus,

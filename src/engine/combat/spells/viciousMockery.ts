@@ -6,7 +6,6 @@ import { getSpell } from '../../../content/spells';
 import { getMonster } from '../../../content/monsters';
 import { applyDamage } from '../attack';
 import { appendLog } from '../log';
-import { enhancementOf } from '../../items/affixMods';
 import { bardInspirationDieSize, bardSongPlaying, bardViciousMockeryDice } from '../bard';
 import {
   type CastResult,
@@ -62,8 +61,7 @@ export function castViciousMockery(ctx: CastSpellContext): CastResult {
     ? roller.roll({ count: 1, die: bardInspirationDieSize(nextCharacter), modifier: 0 }).total
     : 0;
   const bonus = spellDamageBonus(nextCharacter) + spellcastingMod(nextCharacter);
-  const fullDamage =
-    damageRoll.total + songSharpen + bonus + enhancementOf(nextCharacter.equipped.mainHand);
+  const fullDamage = damageRoll.total + songSharpen + bonus;
   const dealt = saved ? Math.floor(fullDamage / 2) : fullDamage;
 
   const logs: CombatLogEntry[] = [

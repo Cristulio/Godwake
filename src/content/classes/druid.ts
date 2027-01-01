@@ -6,15 +6,6 @@ export const DRUID: Class = ClassSchema.parse({
   hitDie: 8,
   primaryAbility: ['wis'],
   savingThrowProficiencies: ['int', 'wis'],
-  // The old faith carries no edged steel into a fight it can help — sickle,
-  // club, quarterstaff, sling. Simple arms only; the real weapons are word
-  // and claw.
-  weaponProficiency: { categories: ['simple'] },
-  // Hide and leather, and a shield of living wood — nothing worked from metal,
-  // by the oath of the Circle. Light armour keeps the squishy caster squishy;
-  // Wild Shape is the survival lever, not plate. An orb (off-hand caster focus)
-  // suits the druid's spell side too.
-  armorProficiency: { categories: ['light', 'shield', 'orb'] },
   subclassLevel: 2,
   featuresByLevel: {
     '1': [

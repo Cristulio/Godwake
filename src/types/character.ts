@@ -1,7 +1,7 @@
 import type { AbilityScores } from './abilities';
 import type { ActiveCondition } from './conditions';
 import type { SkillName } from './skills';
-import type { ItemRef, AffixModifiers } from '../schemas/item';
+import type { ItemRef } from '../schemas/item';
 import type { ClassId, RaceId } from '../schemas/ids';
 
 /** Action economy state during a combat turn. */
@@ -23,22 +23,12 @@ export interface HitDice {
   die: 6 | 8 | 10 | 12;
 }
 
-/**
- * What's equipped on the body right now (refs into inventory). The three combat
- * slots (main hand / off hand / body) are always present; Wave 2 adds accessory
- * slots — helm, amulet, two rings, belt, boots — that carry rolled affixes.
- * The accessory slots are optional so legacy saves rehydrate without migration
- * (an absent slot reads the same as an empty one).
- */
+/** The five places gear goes in. */
 export interface EquipmentSlots {
   mainHand: ItemRef | null;
   offHand: ItemRef | null;
   armor: ItemRef | null;
   helm?: ItemRef | null;
-  amulet?: ItemRef | null;
-  ring1?: ItemRef | null;
-  ring2?: ItemRef | null;
-  belt?: ItemRef | null;
   boots?: ItemRef | null;
 }
 
@@ -266,10 +256,10 @@ export interface Character {
   hitDice: HitDice;
   conditions: ActiveCondition[];
 
-  // Gear
+  /** Potions. Gear goes on when it is taken, so there is no pack. */
   inventory: ItemRef[];
   equipped: EquipmentSlots;
-  /** The relics with powers worn in this run, by id: one of each kind (content/relicPowers). */
+  /** The relics worn in this run, by id: one of each kind (content/relics). */
   powerRelics?: string[];
 
   // Resources (per-class)
@@ -351,13 +341,6 @@ export interface Character {
     /** Coin in the Pocket: gold credited each time a chapter boss falls. Read by creditChapterClearGold (stacks with Quartermaster's Stipend's `chapterClearGoldBonus`). */
     chapterClearGold?: number;
   };
-  /**
-   * Effect payloads of the player's EQUIPPED legendary relics (hub-managed,
-   * cross-delve persistent boons). Pure effects — no AC, no weapon damage. Baked
-   * on by `applyRelicLoadout` and carried across the wheel; folded into the affix
-   * pipeline by `characterAffixMods`. Optional; undefined = no relics equipped.
-   */
-  legendaryEffects?: AffixModifiers[];
   /** Grove upgrade: +N damage on the first attack of each combat. */
   permanentFirstAttackDamage?: number;
   /** Grove upgrade: +N damage against wounded targets (HP at half or less). */

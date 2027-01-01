@@ -273,7 +273,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
       }
     }
     const { powerEvent } = shown.state;
-    if (powerEvent && powerEvent.id !== was.power) say(HERO, t(`fight.gear.${powerEvent.itemId}.name`), 'power', 260);
+    if (powerEvent && powerEvent.id !== was.power) say(HERO, t(`powers.${powerEvent.itemId}.name`), 'power', 260);
   }, [shown.state, shown.character, partiesOf, say, t]);
 
   // The fight is over when the last of them is on the floor, not when the rules say so.

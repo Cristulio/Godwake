@@ -53,6 +53,7 @@ const LevelUpScreen = lazy(() =>
 const QuirksTutorial = lazy(() =>
   import('./components/lore/QuirksTutorial').then((m) => ({ default: m.QuirksTutorial })),
 );
+const PaidBackCard = lazy(() => import('./components/system/PaidBackCard').then((m) => ({ default: m.PaidBackCard })));
 const UnlockTutorialCard = lazy(() =>
   import('./components/system/UnlockTutorialCard').then((m) => ({
     default: m.UnlockTutorialCard,
@@ -168,8 +169,9 @@ function App() {
   // opened mid-run, then (in town) the quirks, then town unlocks.
   const pendingUnlock = voice ? undefined : tutorialQueue[0];
   const calmInTown = !voice && !pendingUnlock && screen === 'hub';
-  const showQuirksTutorial = calmInTown && hasReincarnated && !quirksTutorialSeen;
-  const pendingHubUnlock = calmInTown && !showQuirksTutorial ? hubUnlockQueue[0] : undefined;
+  const paidBack = useGameStore((s) => s.paidBack !== null) && calmInTown;
+  const showQuirksTutorial = calmInTown && !paidBack && hasReincarnated && !quirksTutorialSeen;
+  const pendingHubUnlock = calmInTown && !paidBack && !showQuirksTutorial ? hubUnlockQueue[0] : undefined;
 
   let content;
   switch (screen) {
@@ -228,6 +230,11 @@ function App() {
         <ScreenMusic />
         <Curtain />
       </Suspense>
+      {paidBack && (
+        <Suspense fallback={null}>
+          <PaidBackCard />
+        </Suspense>
+      )}
       {showQuirksTutorial && (
         <Suspense fallback={null}>
           <QuirksTutorial onDismiss={markQuirksTutorialSeen} />

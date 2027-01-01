@@ -8,7 +8,7 @@ import { hasPower, setPiecesWorn, SLOT_OF, wearsPowers } from '../../engine/item
 import { makeHero } from '../../test/fight';
 import { dress, wholeSet } from '../../test/powers';
 import type { Character } from '../../types/character';
-import { RELIC_KINDS, relicKind } from '../relicPowers';
+import { RELIC_KINDS, relicKind } from '../relics';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getItem, listItems } from '.';
 import { POWER_GEAR, POWER_SETS, type Place } from './powers';

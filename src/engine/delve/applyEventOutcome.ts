@@ -1,7 +1,6 @@
 import type { Character } from '../../types/character';
 import type { DiceRoller } from '../dice';
 import type { EventChoice, EventEffect, EventOutcome } from '../../schemas/event';
-import type { ItemRef } from '../../schemas/item';
 import type { QuirkModifiers } from '../../schemas/quirk';
 import { getBlessing } from '../../content/blessings';
 import { getBond } from '../../content/bonds';
@@ -12,10 +11,8 @@ import { listQuirks, getQuirk } from '../../content/quirks';
 import { modifierFor } from '../character/derived';
 import { t, getLocalized } from '../../i18n';
 import { bondName } from '../../i18n/bonds';
-import { localizedItemName } from '../../components/inventory/itemDisplay';
 import { skillCheck, type SkillCheckResult } from '../character/skillCheck';
 import { bossIntelBuffFor, type BossIntelBuff } from '../../content/bossIntel';
-import { rollItem } from '../items/rollItem';
 import { scaleGold } from './eventGoldScale';
 
 /** Plain-text record of a single effect that landed. Useful for UI summaries. */
@@ -49,6 +46,8 @@ export interface EventOutcomeResult {
    * advancing the room. Created by `spawn_ambush` effects.
    */
   ambush?: { monsterDefIds: string[] };
+  /** Items to choose one from. The run puts them in a chest, because what it holds depends on the room. */
+  find?: Pick<Extract<EventEffect, { kind: 'grant_item' }>, 'count' | 'place'>;
 }
 
 /**
@@ -230,8 +229,7 @@ function bossBuffDetail(buff: BossIntelBuff): string {
  *
  * `hpScale` does the same for `hp_delta` and `temp_hp`: a flat heal/cost grows
  * with the chapter's HP pool (the hotter `eventHpScale` ramp) so it stays a
- * constant slice of the bar instead of going stale deep. `depth` is the chapter
- * a rolled item drops at. The other effects (blessings, run buffs, quirk
+ * constant slice of the bar instead of going stale deep. The other effects (blessings, run buffs, quirk
  * rerolls) are depth-agnostic and stay flat.
  */
 export function applyEventOutcome(
@@ -240,13 +238,13 @@ export function applyEventOutcome(
   roller: DiceRoller,
   goldScale = 1,
   hpScale = 1,
-  depth = 1,
 ): EventOutcomeResult {
   let next: Character = { ...character };
   const effectsApplied: AppliedEffect[] = [];
   const promises: AppliedEffect[] = [];
   let goldGained = 0;
   let ambush: EventOutcomeResult['ambush'];
+  let find: EventOutcomeResult['find'];
   const earn = (gold: number) => {
     next = { ...next, goldInPocket: next.goldInPocket + gold };
     goldGained += gold;
@@ -309,19 +307,9 @@ export function applyEventOutcome(
         break;
       }
       case 'grant_item': {
-        const ref: ItemRef =
-          typeof effect.item === 'string'
-            ? { itemId: effect.item }
-            : rollItem(roller, { ...effect.item, classId: next.classId, depth });
-        next = { ...next, inventory: [...next.inventory, ref] };
-        const detail = t('delve.outcome.item', { name: localizedItemName(ref) });
-        report(
-          effect.kind,
-          detail,
-          typeof effect.item === 'string'
-            ? detail
-            : t(`delve.promise.${effect.item.kind ?? 'item'}`, { rarity: t(`screens.rarity.gear.${effect.item.rarity}`) }),
-        );
+        const { count, place } = effect;
+        find = { count, place };
+        report(effect.kind, t(`delve.outcome.${place ?? 'item'}`, { count }));
         break;
       }
       case 'grant_blessing':
@@ -444,5 +432,5 @@ export function applyEventOutcome(
     }
   }
 
-  return { character: next, effectsApplied, promises, goldGained, ambush };
+  return { character: next, effectsApplied, promises, goldGained, ambush, find };
 }

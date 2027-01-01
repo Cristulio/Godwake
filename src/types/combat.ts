@@ -519,12 +519,6 @@ export interface CombatState {
    */
   rangedEvasionRemaining?: number;
   /**
-   * Regen stacks remaining (of Mending affix). At the start of each player turn,
-   * if > 0, heal regenPerTurn HP and decrement. Refreshed to 3 on every hit with
-   * a regen weapon. Optional so legacy saves rehydrate (absent = 0).
-   */
-  playerRegenStacks?: number;
-  /**
    * Ascension dungeon twist — Cursed Ground: the damage the hero takes at the
    * start of their CURRENT turn this fight. Front-loaded: set at combat start
    * from the room's twist, then decayed by {@link cursedGroundChipDecay} after

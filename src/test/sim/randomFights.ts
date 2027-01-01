@@ -8,7 +8,7 @@
  */
 import { listBonds } from '../../content/bonds';
 import { POWER_GEAR, type Place } from '../../content/items/powers';
-import { RELIC_KINDS } from '../../content/relicPowers';
+import { RELIC_KINDS } from '../../content/relics';
 import { canChoosePrey, choosePrey } from '../../engine/combat/powers/choices';
 import { hasPower, wearsPowers } from '../../engine/items/worn';
 import type { BardSongId, Character } from '../../types/character';

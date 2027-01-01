@@ -1,6 +1,5 @@
 import type { Character, SpellSlots } from '../../types/character';
 import { characterHasMechanic, isFullCaster, isHalfCaster } from './derived';
-import { characterAffixMods } from '../items/affixMods';
 
 /** Returns a character object with fresh action economy for a new turn. */
 export function withResetActionEconomy(character: Character): Character {
@@ -137,11 +136,8 @@ export function wizardSpellSlotsForLevel(level: number): SpellSlots {
  */
 export function wizardSpellSlots(character: Readonly<Character>): SpellSlots {
   const slots = wizardSpellSlotsForLevel(character.level);
-  // Gear "Runic" affix + the Grove caster slot upgrade (Wellspring of Mysteries /
-  // Deep Roots) both widen the 1st-level well; they stack.
-  const bonusL1 =
-    characterAffixMods(character).bonusSpellSlotsL1 +
-    (character.permanentBonuses?.bonusSpellSlotsL1 ?? 0);
+  // The Grove caster slot upgrade (Wellspring of Mysteries / Deep Roots).
+  const bonusL1 = character.permanentBonuses?.bonusSpellSlotsL1 ?? 0;
   if (bonusL1 > 0) slots[1] = (slots[1] ?? 0) + bonusL1;
   return slots;
 }
@@ -178,13 +174,11 @@ const PALADIN_SLOT_TABLE: Record<number, SpellSlots> = {
 };
 
 /** The Paladin's refilled half-caster slot pool, including any bonus 1st-level
- *  slot from caster gear / Grove (mirrors {@link wizardSpellSlots}). */
+ *  slot from the Grove (mirrors {@link wizardSpellSlots}). */
 export function paladinSpellSlots(character: Readonly<Character>): SpellSlots {
   const clamped = Math.max(1, Math.min(20, Math.floor(character.level)));
   const slots = { ...PALADIN_SLOT_TABLE[clamped] };
-  const bonusL1 =
-    characterAffixMods(character).bonusSpellSlotsL1 +
-    (character.permanentBonuses?.bonusSpellSlotsL1 ?? 0);
+  const bonusL1 = character.permanentBonuses?.bonusSpellSlotsL1 ?? 0;
   if (bonusL1 > 0) slots[1] = (slots[1] ?? 0) + bonusL1;
   return slots;
 }

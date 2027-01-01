@@ -11,7 +11,6 @@ import type { Monster } from '../../schemas/monster';
 import { characterBlessingMods } from '../character/blessings';
 import { baneQuirkCount } from '../character/quirks';
 import { characterCampBoonMods } from '../character/campBoons';
-import { characterAffixMods } from '../items/affixMods';
 import { rogueCunningActionMax } from '../character/actions';
 import { characterHasMechanic } from '../character/derived';
 import {
@@ -27,7 +26,7 @@ import { refreshMonsterIntents } from './attack/monsterIntent';
 import { clearEncounterConsumables } from './attack/damage';
 import { attackFoe } from './attack/playerAttack';
 import { powersEnter } from './powers/turns';
-import { wieldsRangedWeapon, wearsHeavierThanLight } from '../character/equip';
+import { wieldsRangedWeapon } from '../character/equip';
 import { getActiveRoller } from '../dice';
 import { getLocalized, t } from '../../i18n';
 import {
@@ -301,7 +300,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     };
     nextCharacter = patchResources(nextCharacter, {
       sneakAttackUsedThisTurn: false,
-      cunningActionUsesRemaining: wearsHeavierThanLight(nextCharacter) ? 0 : rogueCunningActionMax(nextCharacter),
+      cunningActionUsesRemaining: rogueCunningActionMax(nextCharacter),
     });
   }
 
@@ -436,9 +435,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // stack — take the single largest source, then the higher of that and any
   // temp HP already on the sheet (RAW).
   const blessingMods = characterBlessingMods(nextCharacter);
-  // Stoneblood armour affix folds into the same pool (temp HP doesn't stack —
-  // the single largest source wins, RAW).
-  const affixMods = characterAffixMods(nextCharacter);
   // Abjurer's Arcane Ward + Totem (Bear) endurance: a per-combat temp-HP layer
   // scaling with level. Temp HP doesn't stack — it joins the same
   // single-largest-source pool below.
@@ -461,7 +457,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     (blessingMods.tempHpPerDelveLevel ?? 0) * nextCharacter.level,
     (blessingMods.tempHpPerBaneQuirk ?? 0) * baneQuirkCount(nextCharacter),
     isBoss ? (blessingMods.bossTempHp ?? 0) : 0,
-    affixMods.tempHpPerCombat,
     archetypeWardTempHp,
     // Paladin Oath of the Bulwark: the self-buff aura girds the holy warrior with
     // per-combat temp HP — front-line staying power, deeper at L10.
@@ -560,10 +555,9 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     playerAttacksThisTurn: 0,
     bladeOfVowRerollsRemaining: boonMods.weaponDamageRerollPerCombat ?? 0,
     // Ranged "kept at range": the first enemy swing comes at disadvantage while
-    // a bow is in hand and the Ranger isn't encumbered by medium/heavy armor.
+    // a bow is in hand.
     // Consumed by the first enemy attack (monsterAttack).
-    rangedEvasionRemaining:
-      wieldsRangedWeapon(nextCharacter) && !wearsHeavierThanLight(nextCharacter) ? 1 : 0,
+    rangedEvasionRemaining: wieldsRangedWeapon(nextCharacter) ? 1 : 0,
     // Ascension dungeon twist state — neutral fields are omitted so untwisted
     // fights (and every fight below Asc 4) carry no extra combat-state weight.
     ...(twist.cursedGroundChipPct ? resolveCursedGround(nextCharacter.hp.max, twist.cursedGroundChipPct) : {}),
@@ -656,8 +650,6 @@ function resolveRangedOpeningVolley(
   if (state.status !== 'active') return { state, character };
   if (isPlayerParalyzed(character)) return { state, character };
   if (!wieldsRangedWeapon(character)) return { state, character };
-  // Heavier armor suppresses agile perks — no free shot in half plate.
-  if (wearsHeavierThanLight(character)) return { state, character };
   const mainHand = character.equipped.mainHand;
   if (!mainHand) return { state, character };
   const target = state.combatants.find(

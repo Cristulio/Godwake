@@ -1,0 +1,110 @@
+"""python tools/art/paint_items.py [<id,id> | all] <seed> ...: one painting for each item, set piece and relic. They land in styles/items.
+
+Runs with styles/.venv (Z-Image-Turbo, Apache 2.0). `item_picks.json` says which seed goes in the game, and `cut.py items` puts it there."""
+import os, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).resolve().parents[4] / 'godwake-rework-2026-12/styles')) / 'items'; WORK.mkdir(parents=True, exist_ok=True)
+REAL = "Realistic grim dark fantasy, detailed matte painting for a modern isometric role playing game, worn believable materials, muted natural colors with one warm accent."
+ALONE = "One single object, centered, seen whole, isolated on a plain flat medium gray background, soft light from the upper left. No text, no letters, no frame, no people, no hands, no body."
+SUIT = "displayed empty and alone as if on an invisible stand, seen from the front"
+THINGS = {
+ # Weapons
+ "the-patient-man": "A huge two handed great axe with one broad dark steel crescent blade, a long straight ash haft wrapped in old leather, a tiny calm bearded face carved in the iron above the blade, shown diagonally",
+ "old-grudge": "A one handed arming sword, its steel blade full of dozens of small tally marks scratched in rows, a plain iron crossguard, a grip of dark red leather, shown diagonally",
+ "last-coin": "A short sword with a narrow bright blade and an old worn gold coin set in the middle of its crossguard, a frayed black grip, shown diagonally",
+ "first-impression": "An elegant slim silver dagger with a polished mirror blade, a black handle and a small violet gem, shown diagonally",
+ "quiet-word": "A dark thief's dagger with a blackened steel blade and a strip of soft gray cloth tied around its handle, shown diagonally",
+ "two-birds": "A tall wooden longbow with two small carved birds, one at each tip, a taut string and dark green leather in the middle, shown diagonally",
+ "third-time": "A tall dark longbow with three red feathers hanging from its middle and three rings of brass on the wood, a taut string, shown diagonally",
+ "long-goodbye": "A very long pale white ash longbow with curved bone tips, a taut string and a faded blue ribbon tied to it, shown diagonally",
+ "spent-candle": "A wizard's wooden staff with a thick half melted white candle on its top, one small flame, wax running down the wood, shown diagonally",
+ "cinderwick": "A wizard's staff of black charred wood whose top splits in two: one half glowing with embers, the other half covered in blue ice, shown diagonally",
+ "crowd-pleaser": "A wizard's staff whose top opens like a fork with five short prongs, a small orange spark on the point of each prong, shown diagonally",
+ "loud-knuckles": "A pair of fighter's hand wraps of dirty white cloth with small bronze studs over the knuckles, rolled as if around fists, lying side by side",
+ "open-door": "A pair of hand wraps of dark green cloth with a round bronze plate on the back of each, lying side by side, one cloth end loose",
+ "borrowed-breath": "A pair of hand wraps of orange and black striped cloth, faintly steaming, lying side by side",
+ "bears-share": "A pair of leather gloves with five long curved real bear claws on each, brown fur at the wrists, lying side by side",
+ "encore": "A medieval lute of dark red wood with a round carved sound hole, worn varnish, silver strings and a long neck, shown diagonally",
+ # Off hand
+ "low-door": "A wide low rectangular wooden shield that looks like a heavy cellar door, dark oak planks, iron hinges and an iron ring handle in the middle, seen from the front",
+ "second-opinion": "A short left hand parrying dagger with a wide basket guard of steel and a broad short blade, shown diagonally",
+ "crows-foot": "A dried black crow's foot with sharp claws hanging from a loop of red string, a charm",
+ "hollow-quiver": "A long cylindrical leather quiver full of arrows with gray feathers, its front worn through with round holes, a strap, shown diagonally",
+ "small-bell": "A small old bronze hand bell with a dark wooden handle and a crack on its side",
+ "ember-jar": "A round glass jar with an iron lid full of glowing red embers and ash",
+ "index-of-small-mistakes": "A thick old closed book with a worn brown leather cover, a brass clasp and dozens of small paper bookmarks sticking out of its pages, seen from the front and slightly above",
+ # Head
+ "the-tally": "A butcher's iron skullcap helmet with rows of scratched tally marks on its brow and a leather chin strap",
+ "crown-of-bad-ideas": "A crooked homemade iron crown with one point bent and another one missing, a playing die set in its front as a jewel",
+ "blindfold": "A long strip of black silk cloth tied in a knot, folded as a blindfold, with one embroidered closed eye in gold thread",
+ "plague-mask": "A plague doctor's mask of dark leather with a long beak, round glass eyes and brass rivets",
+ "jacks-cap": "A jester's cap of patched red and black cloth with three drooping points and a little brass bell on each",
+ "duelists-mask": "A fencer's half mask of polished steel that covers the eyes, with fine engraving and a black ribbon to tie it",
+ "drunkards-hat": "A battered brown felt hat with a wide brim, a cork and a small glass flask tucked in its band, wine stains",
+ # Body
+ "briar-coat": f"A long dark leather coat covered with real thorny bramble branches sewn all over its shoulders and arms, {SUIT}",
+ "slow-debt": f"A thick padded gambeson of quilted brown cloth with three rows of iron buckles across the chest, {SUIT}",
+ "fencers-coat": f"An elegant fitted white duelist's jacket with high collar, silver buttons and one clean cut mended on the chest, {SUIT}",
+ "red-ledger": f"A long dark red coat with many pockets, rows of handwritten marks sewn in black thread on its front and a small iron lock as the clasp, {SUIT}",
+ "scar-coat": f"A leather cuirass full of old cuts stitched up again with thick pale thread like scars, {SUIT}",
+ "fools-motley": f"A jester's coat of worn diamonds of green, purple and ochre cloth with brass buttons, {SUIT}",
+ # Boots
+ "dead-mans-boots": "A pair of tall old black leather boots with grave mud on them and one tarnished silver buckle each, standing side by side",
+ "early-bird": "A pair of light brown running boots with a small gray feather sewn on each ankle, standing side by side",
+ "waiting-shoes": "A pair of soft dark gray felt shoes with cobwebs between them, standing side by side",
+ "wandering-soles": "A pair of very worn traveler's boots with thick patched soles, dust and a bit of grass, standing side by side",
+ "dancing-shoes": "A pair of fine red leather dancing shoes with a low heel and gold stitching, standing side by side",
+ "road-worn": "A pair of broken old marching boots with holes in the toes, one tied up with rope, standing side by side",
+ # Sets
+ "warlords-panoply-head": "A warlord's closed steel helm with a tall crest of red horsehair and gold trim",
+ "warlords-panoply-body": f"A warlord's full steel breastplate and pauldrons with gold trim and a red sash, {SUIT}",
+ "warlords-panoply-boots": "A pair of steel sabaton armored boots with gold trim and red leather, standing side by side",
+ "bloodrage-wrath-head": "A barbarian's horned iron helmet with fur and a streak of dried red war paint",
+ "bloodrage-wrath-body": f"A barbarian's harness of wide leather straps and a thick wolf pelt with red painted bones, {SUIT}",
+ "bloodrage-wrath-boots": "A pair of barbarian boots of heavy fur bound with red leather straps, standing side by side",
+ "nightveil-garb-head": "A deep black cloth hood with a half mask and dark violet lining",
+ "nightveil-garb-body": f"A thief's black leather jerkin with many small straps, hidden knives and dark violet lining, {SUIT}",
+ "nightveil-garb-boots": "A pair of tall soft black leather thief's boots with violet laces, standing side by side",
+ "oathbound-regalia-head": "A paladin's white enamelled steel helm with a gold sunburst on its brow",
+ "oathbound-regalia-body": f"A paladin's white enamelled plate armor with a gold sunburst on the chest and a blue tabard, {SUIT}",
+ "oathbound-regalia-boots": "A pair of white enamelled armored boots with gold trim, standing side by side",
+ "wolfpack-kit-head": "A hunter's hood made of a gray wolf's pelt with the wolf's upper jaw over the brow",
+ "wolfpack-kit-body": f"A hunter's coat of green wool and gray wolf fur with a bone clasp and a bandolier, {SUIT}",
+ "wolfpack-kit-boots": "A pair of hunter's boots of gray wolf fur and brown leather, standing side by side",
+ "cloudstep-regalia-head": "A monk's headband of pale blue cloth with a white cloud embroidered on it, its two ends floating",
+ "cloudstep-regalia-body": f"A monk's robe of pale blue and white cloth with a wide sash and embroidered clouds, {SUIT}",
+ "cloudstep-regalia-boots": "A pair of simple straw and leather sandals with pale blue cloth straps, standing side by side",
+ "arcanists-study-head": "A wizard's deep blue hood with silver stars and runes embroidered on its edge",
+ "arcanists-study-body": f"A wizard's long deep blue robe with silver runes on its edges and a belt with small scroll cases, {SUIT}",
+ "arcanists-study-boots": "A pair of deep blue velvet slippers with curled toes and silver embroidery, standing side by side",
+ "greenmantle-vestments-head": "A druid's hood of moss and green leaves with two small deer antlers",
+ "greenmantle-vestments-body": f"A druid's hide robe covered with living leaves, moss and bark plates on the shoulders, {SUIT}",
+ "greenmantle-vestments-boots": "A pair of druid's boots of bark and green hide with small mushrooms growing on them, standing side by side",
+ "troubadours-motley-head": "A troubadour's wide velvet hat of wine red with a long white feather and a gold pin",
+ "troubadours-motley-body": f"A troubadour's wine red velvet doublet with gold embroidery and slashed puffed sleeves, {SUIT}",
+ "troubadours-motley-boots": "A pair of troubadour's pointed wine red shoes with gold buckles, standing side by side",
+ # Relics
+ "heartwood-talisman": "A talisman made of a knot of living wood with a small green leaf growing from it, on a leather cord",
+ "bulwark-sigil": "An old round iron shield boss with a glowing pale blue ward hammered into it",
+ "ironheart-brooch": "A heavy dwarven iron brooch shaped like an anatomical heart with a dent in its middle and a pin",
+ "band-of-renewal": "A plain smooth ring carved from pale green jade",
+ "wardstone-of-the-unbroken": "A square gray keystone with a carved tower on it, cracked but held together with gold in its cracks",
+ "ring-of-the-restless-lich": "A black gold ring still on a dry skeletal finger bone, with a sickly green gem",
+ "sages-diadem": "A thin silver diadem with one blue sapphire in the middle that glows faintly",
+ "hunters-eye": "A hawk's amber eye turned to stone, set in a bronze amulet",
+ "gauntlets-of-the-titan": "A pair of enormous thick bronze gauntlets with worn plates, lying side by side",
+ "reavers-chain": "A coiled heavy iron chain with barbed hooks on its links, rust and dried blood",
+ "duelists-whetstone": "A long gray whetstone worn in the middle, in an open leather case with brass corners",
+ "mask-of-the-perfect-kill": "A blank white porcelain face mask with one small chip under the left eye",
+ "idol-of-the-threefold-hunt": "A small dark wooden idol whose single body has three heads: a wolf, a hawk and a snake",
+ "hammer-of-the-deep-forge": "A short massive dwarven smith's hammer with glowing orange runes on its black steel head, shown diagonally",
+ "cloak-of-the-nightwind": "A folded cloak of black wool with a silver crescent clasp, its edge blowing in the wind",
+ "codex-of-the-veiled-star": "A closed dark blue book with a silver star half hidden behind an engraved veil on its cover, seen from the front and slightly above",
+ "the-last-oath": "A broken shard of a paladin's bright sword blade tied with a strip of white cloth and a red wax seal",
+ "serpent-fang-ring": "A silver ring shaped like a coiled viper biting, one long fang with a green drop of venom on its point",
+}
+if __name__ == '__main__':
+    who = list(THINGS) if sys.argv[1] == 'all' else sys.argv[1].split(','); seeds = [int(s) for s in sys.argv[2:]] or [1]
+    jobs = [(f"{THINGS[w]}. {ALONE} {REAL}", 704, 704, s, WORK / f"{w}-{s}.png") for s in seeds for w in who]
+    from zimage import paint
+    paint([j for j in jobs if not j[4].exists()])

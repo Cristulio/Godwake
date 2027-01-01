@@ -49,6 +49,12 @@ export function canPay(state: CombatState | undefined, character: Readonly<Chara
   return hasPower(character, 'red-ledger') && character.hp.current > bloodPrice(character, price);
 }
 
+/** What a power does to the price of a move right now: nothing to pay, or HP in place of what is missing. Null when it is the usual price. */
+export function priceNow(state: CombatState, character: Readonly<Character>, price: Price): 'free' | { hp: number } | null {
+  if (freeBy(state, character, price)) return 'free';
+  return left(character, price.purse) < price.cost && hasPower(character, 'red-ledger') ? { hp: bloodPrice(character, price) } : null;
+}
+
 /** What the saved-up turns of the Ember Jar can go into. A move that does no damage leaves them in the jar. */
 const BURNS = ['flurry-of-blows', 'stunning-strike', 'elemental-burst'];
 function takesEmbers({ move, purse }: Price): boolean {

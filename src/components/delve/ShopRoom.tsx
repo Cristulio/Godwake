@@ -3,7 +3,7 @@ import type { RoomSpec } from '../../types/delve';
 import { Button } from '../ui/Button';
 import { playMusic, stopMusic } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
-import { RoomStage } from './RoomStage';
+import { OpenRoom } from './OpenRoom';
 import { WareShelves } from './WareShelves';
 
 interface ShopRoomProps {
@@ -19,9 +19,9 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
   }, []);
 
   return (
-    <RoomStage
+    <OpenRoom
       room={room}
-      wide
+      className="open-level"
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
       actions={
@@ -31,6 +31,6 @@ export function ShopRoom({ room, onContinue }: ShopRoomProps) {
       }
     >
       <WareShelves room={room} full />
-    </RoomStage>
+    </OpenRoom>
   );
 }

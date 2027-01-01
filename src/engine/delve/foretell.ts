@@ -20,10 +20,10 @@ export function choiceOdds(choice: EventChoice, character: Character): number {
 }
 
 /** What a choice will do, told before it's made. It plays the outcome on a copy of the hero, so the numbers are the ones that land. */
-export function foretellChoice(character: Character, choice: EventChoice, goldScale = 1, hpScale = 1, depth = 1): Foretold {
+export function foretellChoice(character: Character, choice: EventChoice, goldScale = 1, hpScale = 1): Foretold {
   const gamble = choice.skillCheck !== undefined || choice.successChance !== undefined;
   const play = (face: number) =>
-    applyEventOutcome(character, rollChoiceCheck(choice, fixedRoller(() => face), character).outcome, createDiceRoller('foretell'), goldScale, hpScale, depth).promises;
+    applyEventOutcome(character, rollChoiceCheck(choice, fixedRoller(() => face), character).outcome, createDiceRoller('foretell'), goldScale, hpScale).promises;
   if (!gamble) return { gains: play(1), losses: [] };
   return { chance: choiceOdds(choice, character), gains: play(choice.skillCheck ? 20 : 1), losses: play(choice.skillCheck ? 1 : 100) };
 }

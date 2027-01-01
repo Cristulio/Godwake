@@ -1,12 +1,15 @@
 import type { Character } from '../../types/character';
 import type { AbilityName, AbilityScores } from '../../types/abilities';
 import { abilityModifier } from '../../types/abilities';
-import { effectiveAbilityScores, characterHasMechanic } from './derived';
+import { effectiveAbilityScores } from './derived';
 import { getClass } from '../../content/classes';
 import { getRace } from '../../content/races';
 import { casterSpellSlots, fighterActionSurgeMax } from './actions';
 import { listSpells } from '../../content/spells';
 import type { Spell, SpellLevel } from '../../schemas/spell';
+import type { ItemRef } from '../../schemas/item';
+import { POWER_GEAR } from '../../content/items/powers';
+import { takesBothHands, withGear } from './equip';
 
 /**
  * XP-to-level table, fit to level 20. Index 0 = level 1 = 0 xp.
@@ -87,23 +90,27 @@ export function hpGainForLevelUp(character: Character): number {
   return Math.max(1, avg + con + raceBonus + classBonus);
 }
 
-/**
- * The off-hand weapon handed to a dual-wield school the moment it gains the
- * `dual-wielder` mechanic (its subclass-pick level). The weapon used to ride in
- * the starting bag from L1 — clutter until the school was both reached AND
- * chosen — so it now appears exactly when it becomes usable. Keyed by subclass
- * id so each school gets its own off-hand: the light-blade schools (Battle
- * Master, Thief) take a dagger, the bow→blades ranger (Blade Dancer) a second
- * shortsword to complete its pair, and the barbarian's Berserker (whose Twin
- * Fury feature carries the mechanic) its SECOND great weapon. Same item the kit
- * shipped before; this only changes WHEN it lands, never the balance.
- */
-const DUAL_WIELD_OFFHAND_GRANT: Partial<Record<string, string>> = {
-  'battle-master': 'dagger',
-  thief: 'dagger',
-  'blade-dancer': 'shortsword',
-  berserker: 'greataxe',
+/** What a school puts in the hero's hands when it is chosen. */
+const SCHOOL_GEAR: Partial<Record<string, { mainHand?: string; offHand: string }>> = {
+  'battle-master': { offHand: 'dagger' },
+  thief: { offHand: 'dagger' },
+  'blade-dancer': { mainHand: 'shortsword', offHand: 'shortsword' },
+  berserker: { offHand: 'greataxe' },
+  valor: { offHand: 'shield' },
 };
+
+/** It takes the place of what the hero started with, never of an item with a power. */
+function armForSchool(character: Character, subclassId: string): Character {
+  const gear = SCHOOL_GEAR[subclassId];
+  const { mainHand, offHand } = character.equipped;
+  const level = mainHand?.level;
+  const keeps = (ref: ItemRef | null) => ref !== null && POWER_GEAR.has(ref.itemId);
+  if (!gear || keeps(offHand)) return character;
+  const swapsMain = gear.mainHand && !keeps(mainHand);
+  // What needs both hands and stays leaves no room for anything else.
+  if (!swapsMain && mainHand && takesBothHands(character, mainHand.itemId)) return character;
+  return withGear(character, { offHand: { itemId: gear.offHand, level }, ...(swapsMain ? { mainHand: { itemId: gear.mainHand!, level } } : {}) });
+}
 
 /**
  * Apply one level-up to a character. Advances level by 1, increases max HP
@@ -160,26 +167,10 @@ export function applyLevelUp(character: Character): Character {
     resources.spellSlots = refilledSlots;
   }
 
-  // Hand the dual-wield off-hand weapon at the level its school grants the
-  // ability — not from the starting bag. Fire only on the level-up that newly
-  // crosses the `dual-wielder` threshold (the resolved subclass at newLevel has
-  // it, the character at its old level did not), so it lands once and tracks
-  // whichever school was actually chosen.
-  let inventory = character.inventory;
-  const offHandId = subclassId ? DUAL_WIELD_OFFHAND_GRANT[subclassId] : undefined;
-  if (
-    offHandId &&
-    characterHasMechanic({ ...character, level: newLevel, subclassId }, 'dual-wielder') &&
-    !characterHasMechanic(character, 'dual-wielder')
-  ) {
-    inventory = [...inventory, { itemId: offHandId }];
-  }
-
-  return {
+  const leveled: Character = {
     ...character,
     level: newLevel,
     subclassId,
-    inventory,
     hp: {
       max: newMaxHp,
       current: character.hp.current + hpDelta,
@@ -192,6 +183,7 @@ export function applyLevelUp(character: Character): Character {
     },
     resources,
   };
+  return subclassId && newLevel === getClass(character.classId).subclassLevel ? armForSchool(leveled, subclassId) : leveled;
 }
 
 /**

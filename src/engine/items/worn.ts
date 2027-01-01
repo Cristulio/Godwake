@@ -1,5 +1,5 @@
 import { POWER_GEAR, POWER_SETS, type ItemPower, type Place, type PowerSetId } from '../../content/items/powers';
-import type { RelicPower } from '../../content/relicPowers';
+import type { RelicPower } from '../../content/relics';
 import type { Character } from '../../types/character';
 import type { EquipSlot } from '../character/equip';
 
@@ -25,7 +25,7 @@ export function hasPower(character: Readonly<Character>, power: Power): boolean 
   return bonus ? setPiecesWorn(character, bonus.set) >= bonus.pieces : character.powerRelics?.includes(power) === true;
 }
 
-/** False for nearly every hero of today, and then no other question about powers is worth asking. */
+/** False for a hero with only what they started with, and then no other question about powers is worth asking. */
 export function wearsPowers(character: Readonly<Character>): boolean {
   return (character.powerRelics?.length ?? 0) > 0 || FIVE_SLOTS.some((slot) => POWER_GEAR.has(character.equipped[slot]?.itemId ?? ''));
 }

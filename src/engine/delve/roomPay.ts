@@ -3,7 +3,8 @@ import type { DelveState, RoomSpec } from '../../types/delve';
 import { characterQuirkMods, soulMarkMultiplier } from '../character/quirks';
 import { rollRoomGoldDrops } from '../combat/goldDrop';
 import { fixedRoller, type DiceRoller } from '../dice';
-import { rollGearDrop, rollLegendaryDrop, rollPotionDrop, rollSetPieceDrop } from '../items/drops';
+import { hasChest, rollPotionDrop, rollRelicDrop } from '../items/drops';
+import { itemsToChooseFrom, mapShowsItems } from '../items/roadRelics';
 import { ascensionGoldFindMult } from './ascension';
 import { grudgeIn, roomFoes } from './bonds';
 
@@ -25,16 +26,18 @@ export interface Prize {
   gold: [low: number, high: number];
   xp: number;
   /** In percent, each on its own roll. */
-  chance: Record<'item' | 'potion' | 'relic' | 'set', number>;
-  /** Somebody waits here with a rare item, besides whatever drops. */
-  grudge: boolean;
+  chance: Record<'potion' | 'relic', number>;
+  /** Items in the chest, to choose one from. 0 when there is none. */
+  items: number;
+  /** The Codex has read what those items are. */
+  known: boolean;
 }
 
 /** Faces of a d100 for which a roll gives something. */
 const percent = (drops: (roller: DiceRoller) => unknown) => Array.from({ length: 100 }, (_, i) => drops(fixedRoller((die) => Math.min(die, i + 1)))).filter(Boolean).length;
 
 /** What winning the fight in this room pays, from the rules that pay it. */
-export function prizeOf(delve: DelveState, character: Character, room: RoomSpec, open: { relics: boolean; sets: boolean }): Prize {
+export function prizeOf(delve: DelveState, character: Character, room: RoomSpec, relics: boolean): Prize {
   const foes = roomFoes(delve, room).flatMap((m) => Array<string>(m.count).fill(m.defId));
   const purse = grudgeIn(delve, room)?.debt ?? 0;
   const pay = (roller: DiceRoller) => earned(character, delve.ascensionLevel ?? 0, fightGold(character, room, rollRoomGoldDrops(roller, foes), purse), room.xpReward ?? 0);
@@ -43,12 +46,11 @@ export function prizeOf(delve: DelveState, character: Character, room: RoomSpec,
     gold: [low.gold, pay(fixedRoller((die) => die)).gold],
     xp: low.xp,
     chance: {
-      item: percent((r) => rollGearDrop(r, room.kind, room.chapter)),
       potion: percent((r) => rollPotionDrop(r, room.kind, room.chapter)),
-      relic: open.relics ? percent((r) => rollLegendaryDrop(r, room.kind)) : 0,
-      set: open.sets ? percent((r) => rollSetPieceDrop(r, room.kind)) : 0,
+      relic: relics ? percent((r) => rollRelicDrop(r, room.kind)) : 0,
     },
-    grudge: purse > 0,
+    items: hasChest(room.kind) || purse > 0 ? itemsToChooseFrom(character) : 0,
+    known: mapShowsItems(character),
   };
 }
 
