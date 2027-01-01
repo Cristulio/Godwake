@@ -140,6 +140,8 @@ await check('the trial', async ({ url }) => {
         steps.push(at);
         await page.waitForTimeout(700);
         if (at === 'fight') {
+          // The ranger shoots once before anything else.
+          await page.waitForSelector('.fight-key:enabled', { timeout: 20000 });
           await look('fight');
           const foe = await page.locator('.fight-body').first().boundingBox();
           await page.mouse.move(foe.x + foe.width / 2, foe.y + foe.height / 2);
