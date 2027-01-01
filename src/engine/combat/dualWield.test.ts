@@ -5,7 +5,6 @@ import { presetCreationInput } from '../character/defaultCharacter';
 import { canDualWield, placesItTakes, wear } from '../character/equip';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
 import { playerAttack } from './attack';
-import { endTurn } from './turn';
 import { createDiceRoller } from '../dice';
 import { getMonster } from '../../content/monsters';
 import type { CombatState, CombatLogEntry, MonsterCombatant } from '../../types/combat';

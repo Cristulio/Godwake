@@ -7,8 +7,6 @@ import type { Character } from '../../types/character';
 import type { EventChoice, EventOutcome } from '../../schemas/event';
 import { listBlessings } from '../../content/blessings';
 import { getQuirk, listQuirks } from '../../content/quirks';
-import { getItem } from '../../content/items';
-import { listClasses } from '../../content/classes';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getEvent, listEvents } from '../../content/events';
 

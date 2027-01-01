@@ -35,7 +35,6 @@ import {
 } from './paladin';
 import { useLayOnHands } from './layOnHands';
 import { parseDiceExpression, type DiceRoller } from '../dice';
-import { getItem } from '../../content/items';
 import { getMonster } from '../../content/monsters';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';

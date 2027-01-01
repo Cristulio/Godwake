@@ -134,10 +134,10 @@ describe('the merchant', () => {
     })!;
     const room = enter('shop');
     useDelveStore.setState({ delve: { ...delve(), seed: many } });
-    useCharacterStore.setState({ character: { ...hero(), goldInPocket: 2000 } });
+    useCharacterStore.setState({ character: { ...hero(), goldInPocket: 3000 } });
     const sale = relicOffer(delve(), hero(), room)!;
     expect(run().buyRelic()).toBe(true);
-    expect(hero().goldInPocket).toBe(2000 - sale.cost);
+    expect(hero().goldInPocket).toBe(3000 - sale.cost);
     expect(useMetaStore.getState().ownedRelics).toEqual([sale.id]);
     expect(hero().powerRelics).toEqual([sale.id]);
     expect(run().buyRelic()).toBe(false);
@@ -147,7 +147,7 @@ describe('the merchant', () => {
 describe('the smith at camp', () => {
   it('raises as many pieces as the hero can pay', () => {
     enter('camp', 3);
-    useCharacterStore.setState({ character: { ...hero(), goldInPocket: 180 } });
+    useCharacterStore.setState({ character: { ...hero(), goldInPocket: 240 } });
     expect([run().raiseItem('mainHand'), run().raiseItem('offHand')]).toEqual([true, true]);
     expect(hero().equipped).toMatchObject({ mainHand: { itemId: 'longsword', level: 3 }, offHand: { itemId: 'shield', level: 3 } });
     expect(hero().goldInPocket).toBe(0);
@@ -160,7 +160,7 @@ describe('the smith at camp', () => {
     run().raiseItem('mainHand');
     expect(hero().goldInPocket).toBe(gold);
     run().raiseItem('offHand');
-    expect(hero().goldInPocket).toBe(gold - 90);
+    expect(hero().goldInPocket).toBe(gold - 120);
   });
 
   it('in an alcove it takes the place of resting', () => {

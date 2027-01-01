@@ -156,14 +156,14 @@ describe('gold', () => {
 
   it('merchants charge 25% more after the theft, for items and for relics', () => {
     const thief = robbed(dress(fighter, 'serpent-fang-ring')), ref = { itemId: 'old-grudge', level: 3 };
-    expect([buyPrice(fighter, ref), buyPrice(thief, ref)]).toEqual([240, 300]);
-    expect([relicPrice(fighter, 0), relicPrice(thief, 0)]).toEqual([500, 625]);
-    expect(relicPrice(fighter, 5)).toBe(800);
+    expect([buyPrice(fighter, ref), buyPrice(thief, ref)]).toEqual([400, 500]);
+    expect([relicPrice(fighter, 0, 1), relicPrice(thief, 0, 1)]).toEqual([500, 625]);
+    expect([relicPrice(fighter, 5, 1), relicPrice(fighter, 0, 10)]).toEqual([800, 2900]);
   });
 
   it('the smith asks less than a new item, and nothing can be raised twice', () => {
     const worn = on(fighter, 'old-grudge', 2);
-    expect(smithPrice(worn.equipped.mainHand!, 5)).toBe(90);
+    expect([3, 5, 7, 14].map((chapter) => smithPrice(worn.equipped.mainHand!, chapter))).toEqual([40, 210, 500, 1025]);
     expect(smithPrice(worn.equipped.mainHand!, 5)).toBeLessThan(buyPrice(fighter, { itemId: 'old-grudge', level: 5 }));
     expect([canRaise(worn, 'mainHand', 5), canRaise(worn, 'mainHand', 2), canRaise(worn, 'mainHand', 1), canRaise(worn, 'boots', 5)]).toEqual([true, false, false, false]);
     // From chapter 1 to 2 a suit gets no better, so there is nothing to pay for.

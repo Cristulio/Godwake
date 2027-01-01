@@ -406,7 +406,7 @@ export function relicOffer(delve: DelveState, character: Character, room: RoomSp
   const meta = useMetaStore.getState();
   if (!isFeatureUnlocked('relics', meta)) return null;
   const id = relicForSale(offerSeed(delve, room.id), room.chapter ?? 1, meta.ownedRelics);
-  return id && { id, cost: relicPrice(character, meta.ownedRelics.length, priceFactor(delve, room.id)) };
+  return id && { id, cost: relicPrice(character, meta.ownedRelics.length, room.chapter ?? 1, priceFactor(delve, room.id)) };
 }
 
 /** Pieces the smith still improves for nothing at this camp. */

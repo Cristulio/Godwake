@@ -40,7 +40,6 @@ import { monsterAttack } from './attack/monsterAttack';
 import { endTurn } from './turn';
 import { castSpell } from './spells';
 import { parseDiceExpression, type DiceRoller } from '../dice';
-import { getItem } from '../../content/items';
 import { getMonster } from '../../content/monsters';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';

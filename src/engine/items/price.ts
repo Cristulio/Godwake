@@ -6,11 +6,11 @@ import { growth } from './number';
 import { merchantPrice } from './roadRelics';
 
 /**
- * What gear is worth. Everything follows from the price of an item of its chapter:
- * an old piece pays back a third of it, a chest left alone half, and the smith asks
- * for part of the difference between two chapters.
+ * What gear is worth. Everything follows from the price of an item of its chapter, which is
+ * about half of what that chapter's fights pay: an old piece gives back a third of it and a
+ * chest left alone half.
  */
-const itemPrice = (chapter: number): number => 60 + chapter * 60;
+const itemPrice = (chapter: number): number => Math.max(50, chapter * 150 - 50);
 
 const PLAIN = 10;
 
@@ -36,18 +36,16 @@ export function takeItem(character: Character, ref: ItemRef): Character {
   return next === character ? character : { ...next, goldInPocket: next.goldInPocket + gold };
 }
 
-const RELIC_BASE = 500, RELIC_MORE = 60;
+const RELIC_LEAST = 500, RELIC_MORE = 60;
 
-/** A relic is for good, so each one costs more than the last. */
-export const relicPrice = (character: Readonly<Character>, owned: number, factor = 1): number =>
-  round5(merchantPrice(character, (RELIC_BASE + owned * RELIC_MORE) * factor));
+/** A relic is for good: it costs as much as two items, and each one more than the last. */
+export const relicPrice = (character: Readonly<Character>, owned: number, chapter: number, factor = 1): number =>
+  round5(merchantPrice(character, (Math.max(RELIC_LEAST, 2 * itemPrice(chapter)) + owned * RELIC_MORE) * factor));
 
 // ─── The smith ───────────────────────────────────────────────────────────────
 
-const SMITH_SHARE = 0.5;
-
-/** What the smith asks to bring this piece up to the chapter. */
-export const smithPrice = (ref: ItemRef, chapter: number): number => round5((itemPrice(chapter) - itemPrice(ref.level ?? 0)) * SMITH_SHARE);
+/** What the smith asks to bring this piece up to the chapter: a tenth of a new one for each chapter it is behind, and never more than half. */
+export const smithPrice = (ref: ItemRef, chapter: number): number => round5(itemPrice(chapter) * Math.min(0.5, (chapter - (ref.level ?? 0)) / 10));
 
 /** Whether the smith can do anything for what is in this place. */
 export function canRaise(character: Readonly<Character>, slot: EquipSlot, chapter: number): boolean {
