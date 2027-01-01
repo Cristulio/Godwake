@@ -19,8 +19,8 @@ describe('what an item would change', () => {
     const thief = makeHero('rogue', 3, { subclassId: 'thief' });
     expect(thief.equipped.offHand?.itemId).toBe('dagger');
     const [damage] = changes(thief, 'second-opinion');
-    // A bigger die and the number of chapter 3, in the other hand.
-    expect(damage).toMatchObject({ fact: 'damage', from: [damage.from[0], damage.from[1]], to: [damage.from[0] + 2, damage.from[1] + 4], worse: false });
+    // The low end is a first blow alone. The high end is both: a d6 for a d4, 2 more of its own and 2 of chapter 3.
+    expect(damage).toMatchObject({ fact: 'damage', to: [damage.from[0], damage.from[1] + 6], worse: false });
   });
 
   it('the same for a hurt hero, whatever their relics', () => {

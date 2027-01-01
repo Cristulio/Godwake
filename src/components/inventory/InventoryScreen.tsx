@@ -135,14 +135,14 @@ function Worn({ slot, character }: { slot: EquipSlot; character: Character }) {
     );
   }
   const level = ref.level ?? 0, flavor = flavorOf(ref.itemId);
-  const more = growth(slot, ref.itemId, level);
+  const more = growth(slot, ref.itemId, level), stat = statOf(slot, ref.itemId);
   return (
     <article className="card">
       <ItemIcon id={ref.itemId} size={72} />
       <div className="ware-words">
         <h3 className="card-title">{nameOf(ref.itemId)}</h3>
         <span className="item-place">{placeOf(ref.itemId)}</span>
-        {level > 0 && <span className="item-number">{t('gear.number', { n: more, fact: t(`gear.fact.${statOf(slot, ref.itemId)}`), chapter: level })}</span>}
+        {level > 0 && <span className="item-number">{t('gear.number', { n: more, fact: t(`gear.fact.${stat === 'damage' && character.classId === 'wizard' ? 'spells' : stat}`), chapter: level })}</span>}
         <Rules id={ref.itemId} character={character} />
         {flavor && <span className="item-flavor">{flavor}</span>}
       </div>

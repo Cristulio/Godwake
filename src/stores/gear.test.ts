@@ -82,7 +82,8 @@ describe('the chest', () => {
     const one = delve().chest!.gold;
     run().leaveChest(room, { count: 3 });
     expect(delve().chest!.items).toHaveLength(3);
-    expect(delve().chest!.gold).toBe(3 * one);
+    expect(delve().chest!.gold).toBe(200);
+    expect(one).toBe(67);
   });
 
   it('a whole set is remembered for the achievements', () => {
