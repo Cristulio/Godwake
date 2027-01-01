@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { foes, makeHero, openFight } from '../../test/fight';
-import { dice, HIT, type Moment } from '../../test/powers';
+import { again, cast, dice, hero, HIT, knowing, meet, sturdy, wholeSet, type Moment } from '../../test/powers';
+import { useWildShape as wildShape } from '../../engine/combat/wildShape';
 import { audioEngine } from '../../engine/audio';
 import { useCharacterStore } from '../../stores/characterStore';
 import { useCombatStore } from '../../stores/combatStore';
@@ -67,6 +68,7 @@ const arrive = (name?: string) => act(async () => {
 });
 const die = () => document.querySelector('.dice-overlay');
 const health = () => [...document.querySelectorAll('.fight-bar > b')].map((b) => b.textContent);
+const numbers = () => [...document.querySelectorAll('.fight-float')].map((f) => f.textContent);
 
 const BLOW = /swing|dice|hit|hurt|block|miss|death/;
 const blows = () => heard.filter((id) => BLOW.test(id));
@@ -137,4 +139,27 @@ describe('how a fight opens', () => {
     await pass(1500);
     expect(die()).not.toBeNull();
   });
+});
+
+it.each([['leaves it standing', 900], ['finishes it', 30], ['would have been enough with either', 29]])('a spell and the claws that come with it each show their number: %s', async (_, hp) => {
+  const before = again(wildShape(meet(knowing(sturdy(hero('druid', 5, ...wholeSet('greenmantle-vestments'))), 'thornlash'), ['goblin'], [hp])));
+  const after = cast(before, 'thornlash', 0, HIT);
+  const claws = after.state.lastAttack!.damageDealt!, spell = after.state.spellEffectEvents![0].damage!;
+  expect(claws).toBe(17);
+  expect(spell).toBe(28);
+
+  open(before);
+  await arrive();
+  await pass(1500);
+  act(() => { useCharacterStore.setState({ character: after.character }); useCombatStore.getState().setCombat(after.state); });
+  const seen = new Set<string>();
+  for (let i = 0; i < 16; i++) {
+    await pass(100);
+    for (const n of numbers()) seen.add(n!);
+    if (!i) expect(health()[0]).toBe(`${hp} / 1000`);
+  }
+  expect([...seen]).toEqual(expect.arrayContaining([`${claws}`, `${spell}`]));
+  const left = Math.max(0, hp - claws - spell);
+  if (left) expect(health()[0]).toBe(`${left} / 1000`);
+  else expect(document.querySelector('.fight-body')).toBeNull();
 });

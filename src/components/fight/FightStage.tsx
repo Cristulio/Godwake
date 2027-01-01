@@ -13,7 +13,7 @@ import { Tip } from '../ui/Tip';
 import { Icon } from '../ui/Icon';
 import { getLocalizedMonsterActionName } from '../../i18n';
 import { useT } from '../../i18n/useT';
-import { Director } from './director';
+import { Director, flightOf } from './director';
 import { loadFigure } from './figures';
 import { foeOutfit, lightOf, heroOutfit, type Outfit } from './wardrobe';
 import { Painter, type SheetOnCard } from './painter';
@@ -222,17 +222,27 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
     if (!director) return;
     const lost = (id: string) => (was.health.get(id) ?? health.get(id) ?? 0) - (health.get(id) ?? 0);
     const done = new Set<string>();
-    const reveal = (id: string) => setTold((all) => new Map(all).set(id, health.get(id) ?? 0));
+    const reveal = (id: string, more = 0) => setTold((all) => new Map(all).set(id, (health.get(id) ?? 0) + more));
+    const one = shown.state.spellEffectEvent, many = shown.state.spellEffectEvents ?? [];
+    const events = spells > was.spell ? [...many.filter((e) => e.id > was.spell), ...(one && one.id > was.spell && !many.some((e) => e.id === one.id) ? [one] : [])] : [];
+    /** What weapons took from each one, and what is left for a spell that is still on its way. */
+    const struck = new Map<string, number>(), flies = events.some((e) => flightOf(e.kind) > 0);
+    const rest = (id: string) => (flies || !struck.has(id) ? Math.max(0, lost(id) - (struck.get(id) ?? 0)) : 0);
 
     if (attack && attack.id !== was.attack) {
-      const batch = shown.state.attackEvents?.some((e) => e.id === attack.id) ? shown.state.attackEvents : [attack];
-      batch.filter((e) => e.id > (was.attack ?? 0)).forEach((e, i, blows) => {
+      const batch = (shown.state.attackEvents?.some((e) => e.id === attack.id) ? shown.state.attackEvents : [attack]).filter((e) => e.id > (was.attack ?? 0));
+      for (const e of batch) {
+        const [, to] = partiesOf(e, all);
+        if (to) struck.set(to, (struck.get(to) ?? 0) + (e.damageDealt ?? 0));
+      }
+      batch.forEach((e, i, blows) => {
         const [from, to] = partiesOf(e, all);
         if (!to) return;
-        done.add(to);
+        const more = rest(to);
+        if (!more) done.add(to);
         const landing = () => {
-          if (i === blows.length - 1) reveal(to);
-          const dead = i === blows.length - 1 && (health.get(to) ?? 0) <= 0;
+          if (i === blows.length - 1) reveal(to, more);
+          const dead = i === blows.length - 1 && (health.get(to) ?? 0) + more <= 0;
           director.land({ targetId: to, hit: e.hit || !!e.graze, crit: e.crit, dead, damage: e.damageDealt, type: e.damageType, guarded: to === HERO && shown.character.guarding });
           if (e.damageDealt) say(to, `${e.damageDealt}`, e.crit ? 'crit' : 'hurt');
           else say(to, t('fight.miss'), 'miss');
@@ -244,35 +254,32 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
     }
 
     let arrival = 0, element: string | undefined;
-    if (spells > was.spell) {
-      const one = shown.state.spellEffectEvent, many = shown.state.spellEffectEvents ?? [];
-      const events = [...many.filter((e) => e.id > was.spell), ...(one && one.id > was.spell && !many.some((e) => e.id === one.id) ? [one] : [])];
-      events.forEach((e, i) => {
-        const after = director.cast(e.kind, e.attackerId, e.targetId, e.element, i === 0);
-        const who = e.targetId;
-        if (after !== null && after > arrival) [arrival, element] = [after, e.element ?? (e.kind === 'burning-hands' ? 'fire' : undefined)];
-        if (after === null && who && !done.has(who) && lost(who) > 0) {
-          // A blow outside anybody's turn: the answer to one that met the guard.
-          done.add(who);
-          const pain = lost(who);
-          director.wait(460, () => director.swing(e.attackerId, who, 300));
-          director.wait(760, () => { reveal(who); director.land({ targetId: who, hit: true, crit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain }); });
-          say(who, `${pain}`, 'crit', 760);
-          return;
-        }
-        if (after === null || !who) return;
-        const pain = e.damage ?? lost(who);
-        if (!done.has(who) && lost(who) > 0) {
-          done.add(who);
-          director.wait(after, () => { reveal(who); director.land({ targetId: who, hit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain, type: e.element }); });
-          say(who, `${pain}`, 'hurt', after);
-        } else if (e.outcome === 'resisted') say(who, t('fight.resisted'), 'miss', after);
-      });
-    }
+    events.forEach((e, i) => {
+      const after = director.cast(e.kind, e.attackerId, e.targetId, e.element, i === 0);
+      const who = e.targetId;
+      if (after !== null && after > arrival) [arrival, element] = [after, e.element ?? (e.kind === 'burning-hands' ? 'fire' : undefined)];
+      if (after === null && who && !struck.has(who) && !done.has(who) && lost(who) > 0) {
+        // A blow outside anybody's turn: the answer to one that met the guard.
+        done.add(who);
+        const pain = lost(who);
+        director.wait(460, () => director.swing(e.attackerId, who, 300));
+        director.wait(760, () => { reveal(who); director.land({ targetId: who, hit: true, crit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain }); });
+        say(who, `${pain}`, 'crit', 760);
+        return;
+      }
+      if (after === null || !who) return;
+      const pain = e.damage ?? rest(who);
+      if (!done.has(who) && rest(who) > 0) {
+        done.add(who);
+        director.wait(after, () => { reveal(who); director.land({ targetId: who, hit: true, dead: (health.get(who) ?? 0) <= 0, damage: pain, type: e.element }); });
+        say(who, `${pain}`, 'hurt', after);
+      } else if (e.damage && struck.has(who)) say(who, `${e.damage}`, 'hurt', after);
+      else if (e.outcome === 'resisted') say(who, t('fight.resisted'), 'miss', after);
+    });
 
     for (const id of health.keys()) {
       if (done.has(id)) continue;
-      const pain = lost(id);
+      const pain = rest(id) || lost(id);
       if (pain > 0 && arrival) {
         // The spell reached more than the one it was aimed at.
         director.wait(arrival, () => { reveal(id); director.land({ targetId: id, hit: true, dead: (health.get(id) ?? 0) <= 0, damage: pain, type: element }); });
@@ -384,9 +391,11 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
           <States all={heroStates(hero, shown.state, live.find((c) => c.id === aimedAt) ?? live[0], t)} />
         </div>
       </div>
-      {floats.map((f) => {
+      {floats.map((f, i) => {
         const at = f.who === HERO ? places.hero : places.foes.get(f.who);
-        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * step }}>{f.text}</span>;
+        // A new number pushes the ones before it up, so both can be read.
+        const newer = floats.slice(i + 1).filter((g) => g.who === f.who).length;
+        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * step + newer * 46 }}>{f.text}</span>;
       })}
     </div>
   );
