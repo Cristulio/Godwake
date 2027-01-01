@@ -154,8 +154,9 @@ const SHOW = {
     useCharacterStore.setState({ character: { ...hero, level: 1, subclassId: undefined, xp: xpForLevel(2) } });
     go('level-up');
   },
-  spoils: () => wonWithChest('elite', 3),
+  // Before `spoils`: these two are the same room, and no curtain comes down between them.
   found: () => wonWithChest('elite', 3, 1),
+  spoils: () => wonWithChest('elite', 3),
   survivor: () => {
     enter('combat', 1);
     const at = useDelveStore.getState().delve!;

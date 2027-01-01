@@ -1,9 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { loadAhead } from '../../assets/pictures';
 import type { RoomSpec } from '../../types/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { useT } from '../../i18n/useT';
 import { Chest } from './Chest';
+import { lootPicture } from './lootPicture';
+import { openerOf } from './openers';
+
+const CHEST = ['chest', 'chest-open', 'lock', 'gold'];
 
 /**
  * The chest of this room, if it has one. While it waits, `button` takes the place of the way on,
@@ -15,7 +20,13 @@ export function useChest(room: RoomSpec | null): { waits: boolean; button: React
   const character = useGameStore((s) => s.character);
   const take = useGameStore((s) => s.takeFromChest);
   const [open, setOpen] = useState(false);
-  if (!room || !character || chest?.roomId !== room.id || chest.taken !== undefined) return { waits: false, button: null, opened: null };
+  const waiting = character && room && chest?.roomId === room.id && chest.taken === undefined ? chest : null;
+  const classId = character?.classId;
+  useEffect(() => {
+    if (!waiting || !classId) return;
+    loadAhead([...CHEST, `opener-${openerOf(classId).how}`, ...waiting.items.map((i) => i.itemId)].flatMap((id) => lootPicture(id) ?? []));
+  }, [waiting, classId]);
+  if (!waiting || !character) return { waits: false, button: null, opened: null };
   return {
     waits: true,
     button: (
@@ -23,6 +34,6 @@ export function useChest(room: RoomSpec | null): { waits: boolean; button: React
         {t('gear.openChest')}
       </Button>
     ),
-    opened: open && <Chest character={character} items={chest.items} gold={chest.gold} onTake={take} onLeave={() => take(null)} />,
+    opened: open && <Chest character={character} items={waiting.items} gold={waiting.gold} onTake={take} onLeave={() => take(null)} />,
   };
 }
