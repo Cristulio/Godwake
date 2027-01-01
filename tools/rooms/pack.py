@@ -2,7 +2,10 @@
 
 src/assets/rooms/<room>.paint.webp is the drawing, 540 rows tall. <room>.way.webp is where each spot looks (red, green)
 and how far it comes out of the back wall (blue), worked out with Depth Anything V2 Small (Apache 2.0).
-rooms.json has what the game puts in: fires, light and eyes in the dark, in pixels of the picture. `from` names the drawing, `wipe` the fires to take out of it."""
+rooms.json has what the game puts in: fires, light and eyes in the dark, in pixels of the picture. `from` names the drawing, `wipe` the fires to take out of it.
+`crop` is the part of the drawing to use, for one seen from too far: left, top and width in its own pixels.
+`lift` is for a floor drawn too low: the row where it begins, how many rows it goes up, and how many of those are cut off the top.
+The wall shrinks for the rest, and the floor stretches to fill what it leaves."""
 import json, os, pathlib, sys
 import numpy as np, torch
 from PIL import Image
@@ -27,6 +30,12 @@ for name in sys.argv[1:] or PLANS:
         t = np.linspace(0, 1, x1 - x0)[None, :, None]; new = raw[y0:y1, x0 - 6:x0].mean(1, keepdims=True) * (1 - t) + raw[y0:y1, x1:x1 + 6].mean(1, keepdims=True) * t
         rough = raw[y0:y1, x1 + 8:x1 + 8 + x1 - x0]; edge = np.minimum(np.linspace(0, 6, y1 - y0), 1)[:, None, None]
         raw[y0:y1, x0:x1] = raw[y0:y1, x0:x1] * (1 - edge) + (new + (rough - rough.mean((0, 1))) * .6).clip(0, 255) * edge
+    if 'crop' in plan:
+        left, top, wide = plan['crop']; raw = raw[top:top + round(wide * big.height / big.width), left:left + wide]
+    if 'lift' in plan:
+        line, up, cut = (v * len(raw) / ROWS for v in plan['lift']); out = np.arange(len(raw)); end = len(raw) - 1
+        row = np.where(out < line - up, cut + out * (line - cut) / (line - up), end - (end - out) * (end - line) / (end - line + up))
+        low = row.astype(int).clip(0, len(raw) - 2); part = (row - low)[:, None, None]; raw = raw[low] * (1 - part) + raw[low + 1] * part
     big = Image.fromarray(raw.astype('uint8')); w = round(big.width * ROWS / big.height)
     with torch.no_grad(): d = model(**look(images=big, return_tensors='pt')).predicted_depth[None]
     near = torch.nn.functional.interpolate(d, (ROWS, w), mode='bicubic')[0, 0].numpy(); floor = plan['floor']; y = np.arange(ROWS)[:, None] * np.ones((1, w))
