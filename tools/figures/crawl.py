@@ -48,7 +48,7 @@ class Crawler(Beast):
                 if u < .5: feet[i, 1] += (2 * u - .5) * stride
                 else: w = 2 * u - 1; feet[i, 1] += (.5 - w * w * (3 - 2 * w)) * stride; feet[i, 2] += high * math.sin(math.pi * w)
         elif move in ('attack', 'cast'):
-            bite = move == 'attack'; last = n
+            bite = move == 'attack'
             if bite: rear = curve(k, (0, 0), (4.5, 1), (6, 1), (8.4, 0)); hit = curve(k, (6.2, 0), (8.6, 1), (11.5, 1), (16, 0)); hop = math.sin(math.pi * np.clip((k - 5.8) / 3., 0, 1)) + .6 * math.sin(math.pi * np.clip((k - 12.) / 4.5, 0, 1))
             else: rear = curve(k, (0, 0), (7, 1), (11.6, 1.06), (13.2, 0)); hit = curve(k, (11.8, 0), (13.4, 1), (15.5, 1), (20, 0)); hop = 0
             b.update(slide=(.07 * rear - .07 * hit) * S, lift=(.05 * rear - .025 * hit + .09 * hop) * S, pitch=-17 * rear + 12 * hit); j['belly'] = ((8 * rear - 6 * hit) if bite else (38 * rear - 10 * hit + 3 * rear * wave(6)), 0, 0); feel(-25 * rear + 20 * hit)
@@ -76,7 +76,6 @@ class Crawler(Beast):
         for i in range(1, m):
             if self.names[i].startswith(('femur', 'shin', 'foot')): continue
             q = self.parent[i]; at[i] = at[q] + turn[q].dot(self.start[i] - self.start[q]); turn[i] = turn[q].dot(spun(*j.get(self.names[i], (0, 0, 0))))
-        up = turn[0][:, 2]
         for (a, c, e), goal, u in zip(self.legs, feet, fold):
             hip, knee, sole = self.start[a], self.start[c], self.tip[e]; here = at[0] + turn[0].dot(hip - self.start[0]); reach = sole - hip; pole = knee - hip; pole = pole - reach * pole.dot(reach) / reach.dot(reach); pole /= np.linalg.norm(pole)
             # Folded, the knees stick out and the feet meet under the belly.

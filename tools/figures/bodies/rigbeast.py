@@ -121,6 +121,8 @@ def fit(job):
     share /= np.maximum(share.sum(1, keepdims=True), 1); soft = marks.get('soft', 1)
     for i, q in enumerate(mine): spread(v, share[:, i], q, .022 * long * soft)
     trunk = [order.index(n) for n in ('Tail8', 'Tail6', 'Tail4', 'Tail2', 'Back', 'Torso', 'Torso2', 'Neck1', 'Neck2', 'Neck3') if n in order]; turned = [i for i in trunk if order[i].startswith('Tail')]; start[turned], tip[turned] = tip[turned].copy(), start[turned].copy(); spread(v, 1 - share.sum(1), trunk, .05 * long * soft); start[turned], tip[turned] = tip[turned].copy(), start[turned].copy()
+    for i in [q for q in turned if order[q] in ('Tail2', 'Tail4')]:  # A tail is only what is as thin as a tail. The skin behind the thighs is near it too, and would fly after it.
+        d = off([i]); near_it = weights[:, i] > .5; thin = 1.7 * np.percentile(d[near_it], 30) if near_it.any() else 1; lost = weights[:, i] * np.clip((d / thin - 1) / .35, 0, 1); weights[:, i] -= lost; weights[:, order.index('Back')] += lost
     e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); A = sparse.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(v), len(v))).tocsr(); A = A + A.T; near_by = sparse.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
     for _ in range(marks.get('soften', 6)): weights = .5 * weights + .5 * (near_by @ weights)
     top4 = np.argsort(-weights, 1)[:, :4]; w4 = np.take_along_axis(weights, top4, 1); w4 /= w4.sum(1, keepdims=True)
