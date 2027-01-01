@@ -15,7 +15,7 @@ import { forecastAttack, forecastSpell } from '../../engine/combat/forecast';
 import { getItem } from '../../content/items';
 import { getTwist } from '../../engine/delve/twists';
 import { useStagedCombat, DIE_SETTLE_MS } from './useStagedCombat';
-import { playMusic, stopMusic, playSfx, pickCombatMusic, withHeldSfx, type MusicId } from '../../engine/audio';
+import { playMusic, playOpening, stopMusic, playSfx, pickCombatMusic, withHeldSfx, type MusicId } from '../../engine/audio';
 import { flightOf } from '../fight/director';
 import { useBlockingModalOpen } from '../ui/useInputBlock';
 import { combatIntroEligible, type CoachStep } from './CombatCoach';
@@ -47,6 +47,10 @@ const ENEMY_LEAD_MS = 250;
 const ENEMY_READ_MS = 1150;
 const CROWD_PACE = 1.3;
 const HURRY = 3;
+/** Nothing happens by itself until everyone has walked to their place. */
+const ENTRANCE_MS = 400;
+/** A picture that hasn't arrived by now may never come, and the fight goes on without it. */
+const LONGEST_LOAD = 8000;
 /** The last blow and the fall after it never take longer than this. */
 const LONGEST_END = 5000;
 /** Time to look at the field once the last enemy has fallen. */
@@ -56,8 +60,11 @@ const WON_PAUSE_MS = 1100;
 const FOE = 'foe:';
 export const foeIn = (id: string | null) => (id?.startsWith(FOE) ? id.slice(FOE.length) : null);
 
-/** A fight as it's played: whose turn it is, what each button does, what the enemies do in between. How it looks is up to the screen. */
-export function useFight({ character, state, onCombatResolved, roomTitle, scene = 'combat', chapter = 0, twistId, leavesOnWin }: FightProps, wide: boolean) {
+/**
+ * A fight as it's played: whose turn it is, what each button does, what the enemies do in between. How it looks is up to
+ * the screen, which has to call `raise` once the room and everyone in it can be seen. `staged`: it's the new stage.
+ */
+export function useFight({ character, state, onCombatResolved, roomTitle, scene = 'combat', chapter = 0, twistId, leavesOnWin }: FightProps, { wide, staged = false }: { wide: boolean; staged?: boolean }) {
   const { t, tc } = useT();
   const twist = getTwist(twistId);
   const setCombat = useGameStore((s) => s.setCombat);
@@ -147,7 +154,25 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     }
   }, [coachActive]);
 
-  const { rolling, shown, settle } = useStagedCombat(character, state);
+  const [drawn, setDrawn] = useState(false);
+  const raise = useCallback(() => setDrawn(true), []);
+  useEffect(() => {
+    const timer = setTimeout(raise, LONGEST_LOAD);
+    return () => clearTimeout(timer);
+  }, [raise]);
+  const [begun, setBegun] = useState(false);
+  useEffect(() => {
+    if (!drawn || begun || blockingModalOpen) return;
+    const timer = setTimeout(() => setBegun(true), ENTRANCE_MS / paceRef.current);
+    return () => clearTimeout(timer);
+  }, [drawn, begun, blockingModalOpen]);
+
+  const { opening, pending, rolling, shown, settle } = useStagedCombat(character, state, begun);
+  /** The hero can't do anything yet: not everyone is here, or a die is on the table. */
+  const waiting = !drawn || pending;
+  useEffect(() => {
+    if (opening && begun) playOpening(DIE_SETTLE_MS / paceRef.current);
+  }, [opening, begun]);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const { at: pointedAt, settled: noteOf, point, leave } = useRest<string>({ rest: 200, linger: 380 });
   const dock = useMemo(() => (wide && panel ? { panel, shown: noteOf, point, leave } : null), [wide, panel, noteOf, point, leave]);
@@ -163,18 +188,19 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   }
   const aimed = shown.state.combatants.find((c) => c.id === aimedAt);
   const foe = aimed?.kind === 'monster' && aimed.instance.hp.current > 0 ? aimed.instance : null;
-  const canPromise = foe !== null && !rolling && !markingTarget && isPlayerTurn(state);
+  const canPromise = foe !== null && !waiting && !markingTarget && isPlayerTurn(state);
   const forecast = useMemo(
     () => (canPromise && aimedAt ? (castingSpellId ? forecastSpell(character, state, castingSpellId, aimedAt) : forecastAttack(character, state, aimedAt)) : null),
     [canPromise, aimedAt, castingSpellId, character, state],
   );
 
+  const thrown = rolling ? state.lastAttack?.id : undefined, cleared = !state.lastAttack;
   useEffect(() => {
-    // If the last attack ever clears while the dice are up, nothing would lower
+    if (thrown !== undefined) setOverlayActive(true);
+    // If the last attack ever clears while the dice are up, nothing else would lower
     // the flag that holds the turn timers.
-    setOverlayActive(!!state.lastAttack);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.lastAttack?.id]);
+    else if (cleared) setOverlayActive(false);
+  }, [thrown, cleared]);
 
   // The blow lands once the die has settled: a critical flashes and shakes the
   // room, a heavy hit only nudges it.
@@ -200,11 +226,11 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   const curtain = useCallback(() => setFallen(true), []);
   const decided = shown.state.status !== 'active';
   useEffect(() => {
-    if (!wide || !decided) return;
+    if (!staged || !decided) return;
     const timer = setTimeout(curtain, LONGEST_END);
     return () => clearTimeout(timer);
-  }, [wide, decided, curtain]);
-  const shownStatus = wide && !fallen ? 'active' : shown.state.status;
+  }, [staged, decided, curtain]);
+  const shownStatus = staged && !fallen ? 'active' : shown.state.status;
   // Combat music: the theme is picked from the lead foe's id so different
   // creatures feel different, never repeating the previous fight's track, and
   // is locked in for the rest of the fight. Boss rooms draw from the boss pool
@@ -271,13 +297,14 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   function struck<T extends { state: CombatState }>(before: CombatState, act: () => T): T {
     return withHeldSfx(act, (r) =>
       r.state.lastAttack?.id !== before.lastAttack?.id ? DIE_SETTLE_MS / speed : 0,
-      (r) => (wide && r.state.spellEffectEvent?.id !== before.spellEffectEvent?.id ? flightOf(r.state.spellEffectEvent?.kind) / speed : 0),
+      (r) => (staged && r.state.spellEffectEvent?.id !== before.spellEffectEvent?.id ? flightOf(r.state.spellEffectEvent?.kind) / speed : 0),
     );
   }
 
   // Enemy turns play by themselves: a beat, the swing, time to read it. `finishEnemyStep`
   // holds what is still to come this turn, so hurrying can never make a foe act twice.
   useEffect(() => {
+    if (!begun) return;
     if (state.status !== 'active') return;
     if (blockingModalOpen) return;
     if (isPlayerTurn(state)) return;
@@ -324,11 +351,11 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
       finishEnemyStep.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.currentTurnIndex, state.status, blockingModalOpen]);
+  }, [begun, state.currentTurnIndex, state.status, blockingModalOpen]);
 
   /** Click the field while the enemies act: this step ends now and the rest of the round runs fast. */
   function hurryEnemies() {
-    if (state.status !== 'active' || isPlayerTurn(state)) return;
+    if (!begun || state.status !== 'active' || isPlayerTurn(state)) return;
     setHurriedRound(state.round);
     paceRef.current = speed * HURRY;
     finishEnemyStep.current?.();
@@ -340,7 +367,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   // can track): 2nd-level slots gate the druid's bonus-action Entangle hold.
   const secondLevelSlots = character.resources.spellSlots?.[2];
   useEffect(() => {
-    if (autoBattle) return;
+    if (autoBattle || !begun) return;
     if (state.status !== 'active') return;
     if (!isPlayerTurn(state)) return;
     if (overlayActive) return;
@@ -385,6 +412,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     character.flurryStrikesRemaining,
     character.hp.current,
     state.currentTurnIndex,
+    begun,
     overlayActive,
     blockingModalOpen,
     autoBattle,
@@ -417,7 +445,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   // dispatches against a stale closure, and bails on any open picker/overlay
   // so manual flows aren't interrupted.
   useEffect(() => {
-    if (!autoBattle) return;
+    if (!autoBattle || !begun) return;
     if (state.status !== 'active') return;
     if (!isPlayerTurn(state)) return;
     if (overlayActive) return;
@@ -472,6 +500,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     autoBattle,
+    begun,
     state,
     character,
     overlayActive,
@@ -812,6 +841,9 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     guardTold,
     setGuardTold,
     blowComing,
+    drawn,
+    raise,
+    waiting,
     rolling,
     shown,
     settle,

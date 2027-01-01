@@ -39,6 +39,7 @@ function choosing() {
   useCharacterStore.setState({ character: wizard });
   useCombatStore.getState().setCombat(start.state);
   render(<Fight />);
+  act(() => void vi.advanceTimersByTime(500)); // everyone walks in
   fireEvent.click(screen.getByRole('button', { name: /^spells/i }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /magic missile/i }));
   expect(targets()).toHaveLength(2);

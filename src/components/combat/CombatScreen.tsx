@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { CombatLog } from './CombatLog';
 import { ActionBar } from './ActionBar';
 import { CombatHUD } from './CombatHUD';
@@ -50,15 +50,27 @@ export function CombatScreen(props: FightProps) {
     };
   }, []);
 
-  const fight = useFight(props, wide);
+  const fight = useFight(props, { wide });
   const {
     character, state, t, tc, twist, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, selectingTarget, overlayActive, setOverlayActive, shake,
-    screenFlash, setConfirmAbandon, setPickingItem, setPickingFavour, setPickingCunning, setPickingSpell, rolling, shown, settle, setPanel, pointedAt,
+    screenFlash, setConfirmAbandon, setPickingItem, setPickingFavour, setPickingCunning, setPickingSpell, raise, waiting, shown, settle, setPanel, pointedAt,
     dock, aimedAt, aim, foe, forecast, hurryEnemies, obviousTarget, handleAttackClick, handleTargetPicked, handleWildShape, handleEndTurn,
     handleGuard, handleSecondWind, handleActionSurge, handleMartialOffense, handleMartialDefense, handleRage, handleMartialDisrupt, handleFlurry,
     handlePatientDefense, handleStunningStrike, handleElementalBurst, handleBardSong, handleLayOnHands, handleDivineSmite, handleHuntersMarkClick,
     handleToggleShieldAutoFire, handleContinue, isResolved, won, lastAttack, rolls, prompt, means,
   } = fight;
+
+  // Who fights is a picture inside a drawing, which doesn't say when it has arrived: the same file, asked for again, does.
+  useEffect(() => {
+    const files = [...frameRef.current!.querySelectorAll('.scene-plate > img, image')].map((e) => {
+      const file = new Image();
+      file.src = e.getAttribute('src') ?? e.getAttribute('href')!;
+      return file;
+    });
+    const late = files.filter((f) => !f.complete);
+    if (!late.length) raise();
+    else void Promise.allSettled(late.map((f) => f.decode())).then(raise);
+  }, [raise]);
 
   const screen = (
     <div className="combat-screen animate-room-enter" data-title={roomTitle}>
@@ -82,7 +94,7 @@ export function CombatScreen(props: FightProps) {
               chapter={chapter}
               width={field}
               scale={bfScale}
-              selectingTarget={selectingTarget && !rolling}
+              selectingTarget={selectingTarget && !waiting}
               onSelectTarget={handleTargetPicked}
               pointedAt={foeIn(pointedAt)}
               aim={foe && aimedAt ? { id: aimedAt, left: forecast && forecast.damage[1] > 0 ? forecast.left : undefined } : undefined}
@@ -156,7 +168,7 @@ export function CombatScreen(props: FightProps) {
 
       <div className="combat-deck" style={{ maxWidth: Math.max(field * bfScale, 1240) }}>
         <CombatHUD character={shown.character} state={shown.state} onToggleShieldAutoFire={handleToggleShieldAutoFire} />
-        <fieldset className="combat-actions" disabled={rolling || isResolved}>
+        <fieldset className="combat-actions" disabled={waiting || isResolved}>
           <ActionBar
             character={character}
             state={state}

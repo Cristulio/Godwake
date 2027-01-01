@@ -69,11 +69,12 @@ function States({ all }: { all: Lasting[] }) {
 /** The room, everyone in it, and what is written over them. */
 export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void }) {
   const { t } = useT();
-  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain } = fight;
+  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain, drawn, raise } = fight;
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const box = useRef<HTMLDivElement>(null);
-  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }> } | null>(null);
+  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; arrived: (what: 'room' | 'cast') => void; open: () => void } | null>(null);
   const [size, setSize] = useState<Size>({ width: 0, height: 0, cell: 2, menu: 0 });
+  /** The light is going up, with everyone in their place. */
   const [ready, setReady] = useState(false);
   /** Goes up when Windows takes the graphics card away, and everything is drawn anew. */
   const [life, setLife] = useState(0);
@@ -82,6 +83,8 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
   const [told, setTold] = useState(() => healthOf(shown.character, shown.state));
   const pace = useRef(speed);
   const frame = useRef(size);
+  /** From then on, whoever joins comes running from the dark. */
+  const began = useRef(false);
   useEffect(() => { pace.current = speed; }, [speed]);
   useEffect(() => { frame.current = size; }, [size]);
 
@@ -107,24 +110,36 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
     box.current!.prepend(canvas);
     const painter = new Painter(canvas);
     const director = new Director(plan, calm, lightAt(chapter));
-    const here = { painter, director, sheets: new Map() };
-    stage.current = here;
     const loop = (now: number) => {
       const { width, height, cell } = frame.current;
       if (width) {
         painter.resize(width, height);
         Object.assign(canvas.style, { width: `${width * cell}px`, height: `${height * cell}px` });
-        painter.draw(director.tick(now - last, pace.current, width, height));
+        const picture = director.tick(now - last, pace.current, width, height);
+        painter.draw(picture);
+        if (picture.dim >= 1) raise();
       }
       last = now;
       raf = requestAnimationFrame(loop);
     };
-    void loadRoom(room).then((art) => {
-      if (gone) return;
-      painter.setRoom(art);
+    const open = () => {
+      if (gone || raf) return;
+      began.current = true;
+      setReady(true);
       last = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+    };
+    const missing = new Set(['room', 'cast']);
+    const arrived = (what: string) => {
+      missing.delete(what);
+      if (!missing.size) open();
+    };
+    stage.current = { painter, director, sheets: new Map(), arrived, open };
+    void loadRoom(room).catch(() => loadRoom(room)).then((art) => {
+      if (gone) return;
+      painter.setRoom(art);
+      arrived('room');
+    }, () => {});
     return () => { gone = true; cancelAnimationFrame(raf); painter.dispose(); canvas.remove(); stage.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, life]);
@@ -139,14 +154,13 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
   /** Bodies take a moment to load, and by then the window has been measured. */
   const here = useRef(places);
   useEffect(() => { here.current = places; });
-  const began = useRef(false);
   useEffect(() => {
     let gone = false;
-    void Promise.all(outfits.map(async ([id, outfit, , dead]) => {
-      const now = stage.current;
+    const { current: now } = stage;
+    void Promise.allSettled(outfits.map(async ([id, outfit, , dead]) => {
       const key = JSON.stringify(outfit);
       if (!now || now.sheets.get(id)?.key === key) return;
-      const figure = await loadFigure(outfit);
+      const figure = await loadFigure(outfit).catch(() => loadFigure(outfit));
       if (gone || stage.current !== now) return;
       const place = id === HERO ? here.current.hero : here.current.foes.get(id)!;
       const old = now.sheets.get(id), sheet = now.painter.sheet(figure.color, figure.way);
@@ -161,10 +175,12 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
         else if (began.current) now.director.moveTo(id, place.x, place.ground, place.x + 190);
       }
       if (old) now.painter.forget(old.sheet);
-    })).then(() => { if (gone) return; began.current = true; setReady(true); });
+    })).then(() => !gone && now?.arrived('cast'));
     return () => { gone = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cast, room, life]);
+  // The fight stopped waiting for a picture: whoever is here begins, and the rest come in when they can.
+  useEffect(() => { if (drawn) stage.current?.open(); }, [drawn, room, life]);
   useEffect(() => {
     for (const [id, , p] of outfits) stage.current?.director.moveTo(id, p.x, p.ground);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -279,12 +295,12 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
   // The fight is over when the last of them is on the floor, not when the rules say so.
   const over = shown.state.status !== 'active', won = shown.state.status === 'player-victory';
   useEffect(() => {
-    if (!over || !ready) return;
+    if (!over || !drawn) return;
     stage.current?.director.whenStill(() => {
       if (won) stage.current?.director.cheer(HERO);
       curtain();
     });
-  }, [over, won, ready, life, curtain]);
+  }, [over, won, drawn, life, curtain]);
 
   // How they stand between blows.
   const hero = shown.character;

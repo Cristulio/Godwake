@@ -32,6 +32,29 @@ export function withHeldSfx<T>(act: () => T, delayFor: (result: T) => number, fl
   return result;
 }
 
+let opening: SfxId[] = [];
+let keeping = false;
+
+/** Resolve a blow struck while the fight is still being set up. It is heard when `playOpening` says that everyone is on screen. */
+export function withOpeningSfx<T>(act: () => T): T {
+  if (silent) return act();
+  opening = [];
+  keeping = true;
+  try {
+    return act();
+  } finally {
+    keeping = false;
+  }
+}
+
+/** `settle`: how long the die of that blow takes to stop. */
+export function playOpening(settle: number): void {
+  const kept = opening;
+  opening = [];
+  impactAt = Date.now() + settle;
+  for (const id of kept) (IMPACT_SFX.has(id) ? playImpactSfx : playSfx)(id);
+}
+
 let silent = false;
 
 /** Resolve something only to see what it would do. */
@@ -66,6 +89,10 @@ let swing: { lands: SfxId; at: number } | null = null;
 
 export function playSfx(id: SfxId): void {
   if (silent) return;
+  if (keeping) {
+    opening.push(id);
+    return;
+  }
   if (heldQueue && IMPACT_SFX.has(id)) {
     heldQueue.push(id);
     return;
