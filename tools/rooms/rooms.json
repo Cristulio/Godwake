@@ -74,7 +74,7 @@
     "eyes": []
   },
   "ch3-elite": {
-    "from": "ch3-elite-8.png", "floor": 368, "tone": 0.3, "lift": [435, 42, 14],
+    "from": "ch3-elite-8.png", "floor": 368, "tone": 0.27, "lift": [435, 42, 14],
     "lights": [
       { "x": 145, "y": 211, "z": 85, "reach": 165, "color": [0.4, 0.9, 0.68], "power": 3.0, "flame": false },
       { "x": 452, "y": 211, "z": 85, "reach": 165, "color": [0.4, 0.9, 0.68], "power": 3.2, "flame": false },
@@ -108,26 +108,47 @@
     "flames": [],
     "eyes": []
   },
+  "ch4-elite": {
+    "from": "ch4-elite-12.png", "floor": 392, "tone": 0.44, "lift": [414, 20, 4],
+    "lights": [
+      { "x": 145, "y": 236, "z": 95, "reach": 240, "color": [0.62, 0.36, 1], "power": 3.0, "flame": true },
+      { "x": 1090, "y": 236, "z": 95, "reach": 240, "color": [0.62, 0.36, 1], "power": 3.0, "flame": true },
+      { "x": 640, "y": 188, "z": 150, "reach": 240, "color": [0.62, 0.68, 1], "power": 2.6, "flame": false }
+    ],
+    "flames": [],
+    "eyes": []
+  },
+  "ch5-combat": {
+    "from": "ch5-combat-23.png", "floor": 383, "tone": 0.2,
+    "lights": [
+      { "x": 250, "y": 110, "z": 190, "reach": 290, "color": [1, 0.7, 0.36], "power": 4.6, "flame": false },
+      { "x": 640, "y": 60, "z": 170, "reach": 240, "color": [1, 0.7, 0.36], "power": 2.4, "flame": false },
+      { "x": 1020, "y": 170, "z": 150, "reach": 230, "color": [1, 0.7, 0.36], "power": 1.5, "flame": false },
+      { "x": 420, "y": 400, "z": 210, "reach": 240, "color": [1, 0.7, 0.36], "power": 1.4, "flame": false }
+    ],
+    "flames": [],
+    "eyes": []
+  },
   "ch5-elite": {
-    "from": "ch5-elite-2.png", "floor": 369, "tone": 0.3, "lift": [422, 32, 18],
+    "from": "ch5-elite-2.png", "floor": 369, "tone": 0.21, "lift": [422, 32, 18],
     "lights": [
       { "x": 473, "y": 243, "z": 70, "reach": 190, "color": [1, 0.62, 0.3], "power": 3.0, "flame": true },
       { "x": 791, "y": 243, "z": 70, "reach": 190, "color": [1, 0.62, 0.3], "power": 3.0, "flame": true },
-      { "x": 634, "y": 70, "z": 150, "reach": 260, "color": [1, 0.84, 0.56], "power": 2.3, "flame": false },
-      { "x": 130, "y": 98, "z": 170, "reach": 240, "color": [1, 0.84, 0.56], "power": 1.3, "flame": false },
-      { "x": 1130, "y": 98, "z": 170, "reach": 240, "color": [1, 0.84, 0.56], "power": 1.3, "flame": false }
+      { "x": 634, "y": 70, "z": 150, "reach": 260, "color": [1, 0.84, 0.56], "power": 2.2, "flame": false },
+      { "x": 130, "y": 98, "z": 170, "reach": 240, "color": [1, 0.84, 0.56], "power": 1.0, "flame": false },
+      { "x": 1130, "y": 98, "z": 170, "reach": 240, "color": [1, 0.84, 0.56], "power": 1.0, "flame": false }
     ],
     "flames": [[473, 265, 0.8], [791, 265, 0.8]],
     "eyes": []
   },
   "ch5-boss": {
-    "from": "ch5-boss-3.png", "floor": 392, "tone": 0.3,
+    "from": "ch5-boss-3.png", "floor": 392, "tone": 0.19,
     "lights": [
-      { "x": 113, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 2.6, "flame": true },
-      { "x": 330, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 3.0, "flame": true },
-      { "x": 935, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 3.0, "flame": true },
-      { "x": 1153, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 2.6, "flame": true },
-      { "x": 635, "y": 60, "z": 210, "reach": 340, "color": [1, 0.84, 0.56], "power": 3.0, "flame": false }
+      { "x": 113, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 2.5, "flame": true },
+      { "x": 330, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 2.8, "flame": true },
+      { "x": 935, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 2.8, "flame": true },
+      { "x": 1153, "y": 285, "z": 80, "reach": 200, "color": [1, 0.62, 0.3], "power": 2.5, "flame": true },
+      { "x": 635, "y": 60, "z": 210, "reach": 320, "color": [1, 0.84, 0.56], "power": 2.9, "flame": false }
     ],
     "flames": [[113, 314, 1.3], [330, 314, 1.3], [935, 314, 1.3], [1153, 314, 1.3]],
     "eyes": []
@@ -154,6 +175,145 @@
       { "x": 635, "y": 420, "z": 210, "reach": 220, "color": [0.45, 0.5, 1], "power": 1.2, "flame": false }
     ],
     "flames": [],
+    "eyes": []
+  },
+  "ch6-boss": {
+    "from": "ch6-boss-21.png", "floor": 387, "tone": 0.38, "lift": [420, 28, 18],
+    "lights": [
+      { "x": 480, "y": 70, "z": 120, "reach": 230, "color": [1, 0.7, 0.32], "power": 3.0, "flame": false },
+      { "x": 750, "y": 70, "z": 120, "reach": 230, "color": [1, 0.7, 0.32], "power": 3.0, "flame": false },
+      { "x": 190, "y": 197, "z": 140, "reach": 220, "color": [0.45, 0.5, 1], "power": 2.0, "flame": false },
+      { "x": 1060, "y": 197, "z": 140, "reach": 220, "color": [0.45, 0.5, 1], "power": 2.0, "flame": false },
+      { "x": 625, "y": 382, "z": 200, "reach": 240, "color": [1, 0.7, 0.32], "power": 1.2, "flame": false }
+    ],
+    "flames": [],
+    "eyes": []
+  },
+  "ch8-combat": {
+    "from": "ch8-combat-13.png", "floor": 388, "tone": 0.34, "crop": [200, 80, 1500],
+    "lights": [
+      { "x": 71, "y": 350, "z": 55, "reach": 170, "color": [1, 0.4, 0.13], "power": 2.8, "flame": true },
+      { "x": 730, "y": 356, "z": 55, "reach": 170, "color": [1, 0.4, 0.13], "power": 2.8, "flame": true },
+      { "x": 1267, "y": 350, "z": 55, "reach": 170, "color": [1, 0.4, 0.13], "power": 2.8, "flame": true },
+      { "x": 346, "y": 10, "z": 70, "reach": 330, "color": [1, 0.38, 0.14], "power": 2.1, "flame": false },
+      { "x": 986, "y": 10, "z": 70, "reach": 330, "color": [1, 0.38, 0.14], "power": 2.1, "flame": false }
+    ],
+    "flames": [[71, 374, 0.6], [730, 382, 0.6], [1267, 374, 0.6]],
+    "eyes": []
+  },
+  "ch8-elite": {
+    "from": "ch8-elite-12.png", "floor": 387, "tone": 0.36, "crop": [110, 30, 1700],
+    "lights": [
+      { "x": 47, "y": 210, "z": 60, "reach": 210, "color": [1, 0.4, 0.13], "power": 3.4, "flame": true },
+      { "x": 885, "y": 210, "z": 60, "reach": 210, "color": [1, 0.4, 0.13], "power": 3.6, "flame": true },
+      { "x": 1192, "y": 210, "z": 60, "reach": 210, "color": [1, 0.4, 0.13], "power": 3.4, "flame": true },
+      { "x": 642, "y": 283, "z": 30, "reach": 110, "color": [1, 0.4, 0.13], "power": 2.6, "flame": false },
+      { "x": 484, "y": 1, "z": 80, "reach": 360, "color": [1, 0.38, 0.14], "power": 1.8, "flame": false }
+    ],
+    "flames": [[47, 229, 0.9], [885, 229, 0.9], [1192, 229, 0.9]],
+    "eyes": []
+  },
+  "ch8-boss": {
+    "from": "ch8-boss-13.png", "floor": 388, "tone": 0.38, "wipe": [[205, 415, 262, 447], [1575, 412, 1640, 447]], "crop": [170, 32, 1640],
+    "lights": [
+      { "x": 46, "y": 292, "z": 80, "reach": 220, "color": [1, 0.4, 0.13], "power": 3.6, "flame": true },
+      { "x": 1092, "y": 292, "z": 80, "reach": 220, "color": [1, 0.4, 0.13], "power": 3.6, "flame": true },
+      { "x": 620, "y": 175, "z": 30, "reach": 170, "color": [1, 0.4, 0.13], "power": 2.6, "flame": false },
+      { "x": 257, "y": 46, "z": 100, "reach": 260, "color": [1, 0.38, 0.14], "power": 1.6, "flame": false },
+      { "x": 983, "y": 46, "z": 100, "reach": 260, "color": [1, 0.38, 0.14], "power": 1.6, "flame": false }
+    ],
+    "flames": [[46, 316, 1.1], [1092, 316, 1.1]],
+    "eyes": []
+  },
+  "ch9-combat": {
+    "from": "ch9-combat-12.png", "floor": 400, "tone": 0.33,
+    "lights": [
+      { "x": 494, "y": 140, "z": 60, "reach": 210, "color": [1, 0.62, 0.3], "power": 3.6, "flame": true },
+      { "x": 779, "y": 140, "z": 60, "reach": 210, "color": [1, 0.62, 0.3], "power": 3.6, "flame": true },
+      { "x": 170, "y": 200, "z": 130, "reach": 200, "color": [0.85, 0.55, 0.95], "power": 1.3, "flame": false },
+      { "x": 1100, "y": 200, "z": 130, "reach": 200, "color": [0.85, 0.55, 0.95], "power": 1.3, "flame": false }
+    ],
+    "flames": [[473, 151, 0.3], [494, 147, 0.3], [514, 151, 0.3], [758, 151, 0.3], [779, 147, 0.3], [800, 151, 0.3]],
+    "eyes": []
+  },
+  "ch9-elite": {
+    "from": "ch9-elite-12.png", "floor": 402, "tone": 0.3,
+    "lights": [
+      { "x": 520, "y": 185, "z": 60, "reach": 220, "color": [1, 0.62, 0.3], "power": 3.6, "flame": true },
+      { "x": 727, "y": 185, "z": 60, "reach": 220, "color": [1, 0.62, 0.3], "power": 3.6, "flame": true },
+      { "x": 180, "y": 160, "z": 150, "reach": 220, "color": [0.85, 0.55, 0.95], "power": 1.3, "flame": false },
+      { "x": 1080, "y": 160, "z": 150, "reach": 220, "color": [0.85, 0.55, 0.95], "power": 1.3, "flame": false }
+    ],
+    "flames": [[520, 197, 0.35], [727, 197, 0.35]],
+    "eyes": []
+  },
+  "ch9-boss": {
+    "from": "ch9-boss-12.png", "floor": 392, "tone": 0.36,
+    "lights": [
+      { "x": 194, "y": 165, "z": 70, "reach": 230, "color": [1, 0.62, 0.3], "power": 3.4, "flame": true },
+      { "x": 1028, "y": 165, "z": 70, "reach": 230, "color": [1, 0.62, 0.3], "power": 3.4, "flame": true },
+      { "x": 612, "y": 90, "z": 120, "reach": 200, "color": [1, 0.74, 0.42], "power": 2.6, "flame": false },
+      { "x": 612, "y": 330, "z": 190, "reach": 220, "color": [1, 0.62, 0.3], "power": 1.1, "flame": false }
+    ],
+    "flames": [[194, 181, 0.45], [1028, 181, 0.45]],
+    "eyes": []
+  },
+  "ch10-combat": {
+    "from": "ch10-combat-23.png", "floor": 396, "tone": 0.42, "rough": 2,
+    "lights": [
+      { "x": 487, "y": 78, "z": 70, "reach": 230, "color": [0.95, 0.95, 0.55], "power": 3.4, "flame": true },
+      { "x": 775, "y": 78, "z": 70, "reach": 230, "color": [0.95, 0.95, 0.55], "power": 3.4, "flame": true },
+      { "x": 1228, "y": 80, "z": 70, "reach": 200, "color": [0.95, 0.95, 0.55], "power": 2.6, "flame": true },
+      { "x": 200, "y": 180, "z": 160, "reach": 230, "color": [0.62, 1, 0.42], "power": 1.5, "flame": false },
+      { "x": 980, "y": 250, "z": 170, "reach": 200, "color": [0.62, 1, 0.42], "power": 1.2, "flame": false }
+    ],
+    "flames": [],
+    "eyes": []
+  },
+  "ch10-elite": {
+    "from": "ch10-elite-22.png", "floor": 368, "tone": 0.28, "rough": 2,
+    "lights": [
+      { "x": 170, "y": 275, "z": 80, "reach": 220, "color": [1, 0.62, 0.3], "power": 3.2, "flame": true },
+      { "x": 1077, "y": 275, "z": 80, "reach": 220, "color": [1, 0.62, 0.3], "power": 3.2, "flame": true },
+      { "x": 640, "y": 120, "z": 150, "reach": 230, "color": [0.62, 1, 0.42], "power": 1.9, "flame": false },
+      { "x": 380, "y": 60, "z": 140, "reach": 200, "color": [0.62, 1, 0.42], "power": 1.3, "flame": false },
+      { "x": 900, "y": 60, "z": 140, "reach": 200, "color": [0.62, 1, 0.42], "power": 1.3, "flame": false }
+    ],
+    "flames": [[170, 294, 1.2], [1077, 294, 1.2]],
+    "eyes": []
+  },
+  "ch10-boss": {
+    "from": "ch10-boss-22.png", "floor": 394, "tone": 0.45, "rough": 2,
+    "lights": [
+      { "x": 634, "y": 190, "z": 120, "reach": 230, "color": [0.5, 0.95, 0.32], "power": 2.6, "flame": true },
+      { "x": 300, "y": 60, "z": 150, "reach": 260, "color": [0.55, 0.68, 0.9], "power": 2.0, "flame": false },
+      { "x": 980, "y": 60, "z": 150, "reach": 260, "color": [0.55, 0.68, 0.9], "power": 2.0, "flame": false },
+      { "x": 634, "y": 400, "z": 200, "reach": 210, "color": [0.5, 0.95, 0.32], "power": 1.0, "flame": false }
+    ],
+    "flames": [],
+    "eyes": []
+  },
+  "ch11-combat": {
+    "from": "ch11-combat-21.png", "floor": 390, "tone": 0.5, "rough": 2, "crop": [120, 48, 1680], "lift": [408, 18, 2],
+    "lights": [
+      { "x": 271, "y": 140, "z": 55, "reach": 190, "color": [1, 0.28, 0.08], "power": 3.4, "flame": true },
+      { "x": 660, "y": 172, "z": 55, "reach": 200, "color": [1, 0.28, 0.08], "power": 3.6, "flame": true },
+      { "x": 1014, "y": 172, "z": 55, "reach": 190, "color": [1, 0.28, 0.08], "power": 3.4, "flame": true },
+      { "x": 642, "y": 444, "z": 210, "reach": 260, "color": [1, 0.28, 0.08], "power": 1.5, "flame": false },
+      { "x": 642, "y": 8, "z": 160, "reach": 330, "color": [0.9, 0.5, 0.45], "power": 1.3, "flame": false }
+    ],
+    "flames": [],
+    "eyes": []
+  },
+  "ch11-elite": {
+    "from": "ch11-elite-22.png", "floor": 388, "tone": 0.44, "wipe": [[345, 408, 405, 458], [1570, 402, 1628, 458]],
+    "lights": [
+      { "x": 243, "y": 272, "z": 80, "reach": 230, "color": [1, 0.4, 0.13], "power": 3.6, "flame": true },
+      { "x": 1037, "y": 272, "z": 80, "reach": 230, "color": [1, 0.4, 0.13], "power": 3.6, "flame": true },
+      { "x": 633, "y": 130, "z": 150, "reach": 250, "color": [1, 0.2, 0.14], "power": 2.6, "flame": false },
+      { "x": 633, "y": 340, "z": 190, "reach": 200, "color": [1, 0.4, 0.13], "power": 1.3, "flame": false }
+    ],
+    "flames": [[243, 295, 1.2], [1037, 295, 1.2]],
     "eyes": []
   }
 }
