@@ -113,7 +113,7 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
             state={state('smith')}
             blocked={toRaise.length > 0 || did ? undefined : t('delve.camp.smith.none', { n: best })}
             onPick={() => toggle('smith')}
-            result={camp?.piece ? t('delve.camp.smith.taken', { item: localizedItemName(camp.piece), n: numberOf(camp.piece) }) : t('delve.camp.smith.takenPlain')}
+            result={camp?.piece ? t('delve.camp.smith.taken', { item: localizedItemName(camp.piece) }) : t('delve.camp.smith.takenPlain')}
           >
             {toRaise.map((slot) => (
               <PieceButton

@@ -49,23 +49,16 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
     expect(init.state.chapter).toBe(10);
   });
 
-  it('a Ch1 spawn is untouched — no HP scaling, no damage mult', () => {
-    const roller = createDiceRoller(7);
-    const base = getDef('goblin').maxHp;
-    const init = createCombat({
-      roller,
-      character: makeFighter(),
-      monsters: [{ def: getDef('goblin') }],
-      chapter: 1,
-    });
+  it('the first chapter is a little softer, now that nobody gets up at 1 HP', () => {
+    const init = createCombat({ roller: createDiceRoller(7), character: makeFighter(), monsters: [{ def: getDef('goblin') }], chapter: 1 });
     const inst = monstersOf(init.state, 'goblin')[0].instance;
-    expect(inst.hp.max).toBe(base);
-    expect(inst.damageMult).toBeUndefined();
+    expect(inst.hp.max).toBe(Math.round(getDef('goblin').maxHp * 0.9));
+    expect(inst.damageMult).toBe(0.75);
   });
 
-  it('chapters 1-4 are all exactly neutral (the early grind never moves)', () => {
+  it('chapters 2-4 are all exactly neutral (the early grind never moves)', () => {
     const base = getDef('goblin').maxHp;
-    for (const chapter of [1, 2, 3, 4]) {
+    for (const chapter of [2, 3, 4]) {
       _resetMonsterInstanceCounter();
       const init = createCombat({
         roller: createDiceRoller(7),
@@ -129,7 +122,7 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
       roller,
       character: makeFighter(),
       monsters: [{ def: getDef('duergar-taskmaster') }],
-      chapter: 1,
+      chapter: 2,
     });
     const tid = monstersOf(init.state, 'duergar-taskmaster')[0].id;
     const r = monsterAttack({ roller, character: init.character, state: init.state }, tid);

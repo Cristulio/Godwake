@@ -5,7 +5,6 @@ import { getSpell } from '../../content/spells';
 import { casterSpellSlots } from '../../engine/character/actions';
 import { liveMonstersOf } from '../../engine/combat';
 import { canDrink, potionIsFree } from '../../engine/combat/useItem';
-import { PowerSigns } from '../ui/PowerSigns';
 import { computeAC } from '../../engine/character/derived';
 import { martialFlavor, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
@@ -198,7 +197,6 @@ export function FightDeck({ fight }: { fight: Fight }) {
               <Icon name={itemIconName(item)} />{t(`fight.gear.${item.id}.name`)}
             </Tip>
           ))}
-          <PowerSigns character={shown.character} chapter={state.chapter ?? 1} />
         </section>
         <div className="fight-moves">{list.map((m, i) => key(m, KEYS[i]))}</div>
       </div>

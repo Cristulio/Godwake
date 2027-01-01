@@ -146,10 +146,10 @@
   },
 "camp": {
   "intro": "There is time for one thing",
-  "done": "The night is over",
+  "done": "No time for anything else",
   "rest": {
     "title": "Rest",
-    "text": "Heal {n} HP: half of your max HP. Every condition ends, and all your spell slots, points and limited moves come back.",
+    "text": "Heal {n} HP (a rest heals up to 50% of your max HP). Every condition ends, and all your spell slots, points and limited moves come back.",
     "full": "Your HP is full. Every condition ends, and all your spell slots, points and limited moves come back.",
     "taken": "+{n} HP. Everything is ready.",
     "takenFull": "Everything is ready."
@@ -159,7 +159,7 @@
     "text": "Raise one weapon, shield or armor you have on to +{n}, the most there is in this chapter.",
     "none": "You have no weapon, shield or armor below +{n}.",
     "from": "+{from} → +{to}",
-    "taken": "{item}: +{n}.",
+    "taken": "You now have {item}.",
     "takenPlain": "The smith has done the work.",
     "free": "The Hammer of the Deep Forge pays for this one: you still have time for one thing."
   },

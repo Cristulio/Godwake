@@ -12,7 +12,8 @@
  * which becomes the hardest content in the game.
  *
  * Shape:
- *  - Ch1-4: EXACTLY 1.0 / 1.0. The early grind is a design pillar and must not move.
+ *  - Ch1: a little under 1, see {@link FIRST_CHAPTER}.
+ *  - Ch2-4: EXACTLY 1.0 / 1.0. The early grind is a design pillar and must not move.
  *  - Ch5-12: geometric growth per chapter past the Ch4 anchor.
  *  - Ch13-14 (Throne of the Slain God): a steeper kicker compounded on top of the
  *    geometric growth, so reaching Maevra demands a Grove-carried soul.
@@ -46,7 +47,12 @@ export interface ChapterRamp {
   damageMult: number;
 }
 
-/** Last chapter the ramp leaves untouched — Ch1-4 are exactly 1.0/1.0 (early-grind pillar). */
+/**
+ * A new hero used to get up twice at 1 HP. Without that, this keeps the first chapter as hard as it was:
+ * Auto beats its boss with a hero of no upgrades in 58 runs of 100 (`sim-hero-difficulty.ts`).
+ */
+const FIRST_CHAPTER: ChapterRamp = { hpMult: 0.9, damageMult: 0.75 };
+/** Last chapter the ramp leaves untouched — Ch2-4 are exactly 1.0/1.0 (early-grind pillar). */
 const RAMP_ANCHOR_CHAPTER = 4;
 /** Per-chapter geometric growth past the anchor, applied Ch5→12. SIM-TUNED (see header). */
 const HP_GROWTH_PER_CHAPTER = 1.1;
@@ -73,9 +79,10 @@ const MAX_DAMAGE_MULT = 5;
 /**
  * The HP + damage multipliers an Ascension-0 fight in `chapter` carries from the
  * difficulty ramp. Pure, data-driven, monotonic non-decreasing in `chapter`, and
- * exactly neutral (1.0/1.0) through {@link RAMP_ANCHOR_CHAPTER}.
+ * exactly neutral (1.0/1.0) from chapter 2 through {@link RAMP_ANCHOR_CHAPTER}.
  */
 export function chapterRamp(chapter: number): ChapterRamp {
+  if (chapter === 1) return FIRST_CHAPTER;
   if (!Number.isFinite(chapter) || chapter <= RAMP_ANCHOR_CHAPTER) {
     return { hpMult: 1, damageMult: 1 };
   }

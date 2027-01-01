@@ -146,10 +146,10 @@
   },
 "camp": {
   "intro": "Hay tiempo para una sola cosa",
-  "done": "Se acabó la noche",
+  "done": "No queda tiempo para nada más",
   "rest": {
     "title": "Descansar",
-    "text": "Te curas {n} PG: la mitad de tus PG máximos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+    "text": "Te curas {n} PG (un descanso cura hasta el 50% de tus PG máximos). Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
     "full": "Tienes los PG completos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
     "taken": "+{n} PG. Todo está listo.",
     "takenFull": "Todo está listo."
@@ -159,7 +159,7 @@
     "text": "Sube un arma, escudo o armadura que lleves puesta a +{n}, lo máximo que hay en este capítulo.",
     "none": "No llevas ningún arma, escudo o armadura por debajo de +{n}.",
     "from": "+{from} → +{to}",
-    "taken": "{item}: +{n}.",
+    "taken": "Ahora llevas {item}.",
     "takenPlain": "El herrero ha hecho su trabajo.",
     "free": "Esta la paga el Martillo de la forja honda: todavía te queda tiempo para una cosa."
   },
