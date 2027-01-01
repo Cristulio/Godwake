@@ -17,7 +17,7 @@ import { Director } from './director';
 import { loadFigure } from './figures';
 import { foeOutfit, lightOf, heroOutfit, type Outfit } from './wardrobe';
 import { Painter, type SheetOnCard } from './painter';
-import { loadRoom, roomPlan } from './rooms';
+import { lightAt, loadRoom, roomPlan } from './rooms';
 import { CROWD, FINE, placeCast, type Place } from './places';
 
 const HERO = 'player';
@@ -29,9 +29,6 @@ const PLAN_ICON: Partial<Record<MonsterIntentKind, string>> = { attack: 'attack'
 const ROWS = 540, LOW = 440;
 /** The column of moves and its margins, in page units (`--side` in fight.css). */
 const MENU = 346, MENU_NARROW = 306;
-
-/** Each chapter is a little further down, and a little darker. */
-const lightAt = (chapter: number) => Math.max(0.6, 1 - 0.03 * (chapter - 1));
 
 interface Size { width: number; height: number; cell: number; menu: number }
 
