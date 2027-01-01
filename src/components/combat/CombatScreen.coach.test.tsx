@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
-import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, render, cleanup, fireEvent, screen } from '@testing-library/react';
 import { CombatScreen } from './CombatScreen';
 import { combatIntroEligible } from './CombatCoach';
 import { useMetaStore } from '../../stores/metaStore';
@@ -112,7 +112,7 @@ describe('CombatScreen: the coach reaches every lesson', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('lights Guard once, the first time a charged blow is about to land', () => {
+  it('lights Guard once, the first time a charged blow is about to land', async () => {
     useMetaStore.setState({ hasReincarnated: true, seenTutorials: [] });
     const { character, state } = createCombat({ roller: createDiceRoller(1), character: make('fighter'), monsters: [{ def: getMonster('bugbear') }] });
     const winding = (imminent: boolean) => ({
@@ -124,6 +124,7 @@ describe('CombatScreen: the coach reaches every lesson', () => {
     });
     const show = (imminent: boolean) => <CombatScreen character={character} state={winding(imminent)} onCombatResolved={() => {}} scene="combat" />;
     const { rerender, unmount } = render(show(false));
+    await act(async () => {}); // the pictures arrive
     expect(screen.queryByText(/that blow lands/i)).toBeNull();
     rerender(show(true));
     expect(screen.getByText(/that blow lands/i)).toBeInTheDocument();
@@ -132,10 +133,11 @@ describe('CombatScreen: the coach reaches every lesson', () => {
     expect(useMetaStore.getState().seenTutorials).toContain(GUARD_INTRO_TUTORIAL_ID);
     unmount();
     render(show(true));
+    await act(async () => {});
     expect(screen.queryByText(/that blow lands/i)).toBeNull();
   });
 
-  it('lights the enemies to pick from, and keeps the class moves for a turn that can use them', () => {
+  it('lights the enemies to pick from, and keeps the class moves for a turn that can use them', async () => {
     const hero = make('fighter');
     const { character, state } = createCombat({
       roller: createDiceRoller(1),
@@ -146,6 +148,7 @@ describe('CombatScreen: the coach reaches every lesson', () => {
     const spent = { ...character, actionEconomy: { ...character.actionEconomy, actionUsed: true, bonusActionUsed: true } };
     const show = (c: Character) => <CombatScreen character={c} state={mine} onCombatResolved={() => {}} scene="combat" />;
     const { rerender, container } = render(show(character));
+    await act(async () => {}); // the pictures arrive
     expect(screen.getByText('Press Attack.')).toBeInTheDocument();
 
     fireEvent.click(container.querySelector('.move-attack')!);
