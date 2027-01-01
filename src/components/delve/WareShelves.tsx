@@ -5,7 +5,7 @@ import { useGameStore } from '../../stores/gameStore';
 import { getItem } from '../../content/items';
 import { playSfx } from '../../engine/audio';
 import { equippedInventoryIndices } from '../../engine/character/equip';
-import { ALL_CONSUMABLES } from '../../content/items/consumables';
+import { potionsOnSale } from '../../engine/items/potionsOnSale';
 import { priceFactor } from '../../engine/delve';
 import { potionPrice } from '../../engine/delve/eventGoldScale';
 import { isSetPieceRef } from '../../engine/items';
@@ -51,7 +51,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
 
   const classId = character?.classId;
   const chapter = room.chapter ?? 1;
-  const consumables = useMemo(() => ALL_CONSUMABLES.map((potion) => ({ ...potion, cost: potionPrice(potion, chapter) })), [chapter]);
+  const consumables = useMemo(() => potionsOnSale(stockKey).map((potion) => ({ ...potion, cost: potionPrice(potion, chapter) })), [stockKey, chapter]);
   const gear = useMemo(() => (classId ? rollGearStock(stockKey, chapter, classId, room.layer ?? 0) : []), [stockKey, chapter, classId, room.layer]);
   // Rolled without looking at what's owned, then hidden once owned: buying it
   // must not roll another one into view.

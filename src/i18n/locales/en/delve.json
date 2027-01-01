@@ -74,9 +74,6 @@
     "item": "{name}, in your pack",
     "blessing": "Blessing: {name}",
     "noBlessing": "You already have every blessing you can use",
-    "quirk": "Quirk traded: {old} for {new}",
-    "noQuirk": "There's no other quirk left to trade for",
-    "noBane": "+{n} gold, because you have no bane to trade",
     "ambush": {
       "one": "1 enemy attacks",
       "other": "{count} enemies attack"
@@ -99,7 +96,6 @@
     "armor": "1 random armor or shield. Rarity: {rarity}",
     "accessory": "1 random accessory. Rarity: {rarity}",
     "blessing": "1 random blessing for this run",
-    "quirk": "You lose your bane {old} and get a random quirk",
     "ambush": "A fight: {foes}",
     "friend": "1 favour, for a later fight. {does}",
     "foe": "1 grudge: one more enemy in a later fight",
@@ -124,22 +120,6 @@
     "copy": "That skull is an elite: a harder fight with better loot. You can always take another road.",
     "gotIt": "Got it",
     "aria": "About elites"
-  },
-  "campScene": {
-    "1": "A roadside fire at dusk, the road bending south",
-    "2": "A lamp at the end of a jetty, Stormhaven across the water",
-    "3": "A smokeless fire in a brass bowl, in a smuggler's cave",
-    "4": "A cold fire beside a crack in the ground full of pale light",
-    "5": "A fire on a floating rock under a huge wheel",
-    "6": "A lamp at the top of a stair going down into dark water",
-    "7": "A fire on the last wet stone before a field of ash",
-    "8": "A small fire on a cracked dance floor among broken mirrors",
-    "9": "A low fire in a forest whose treetops are burning",
-    "10": "A pale light on a ledge above a red pit",
-    "11": "Refugees' fire on a hill above a burning city",
-    "12": "A watch fire where the road splits towards two dark doors",
-    "13": "A fire on a rock adrift in nothing, a single door behind it",
-    "14": "An empty throne, a low fire at the foot of its steps"
   },
   "grudge": {
     "title": "They've been waiting for you",

@@ -96,7 +96,7 @@ export function castAlone(ctx: CastSpellContext): CastResult {
     result = { ...result, state: kindleMending(result.state, result.character) };
   }
   const drunk = applySpellLifesteal(result, dealt);
-  return { ...drunk, verdict: result.verdict, missed: result.missed, state: markPlayerLog(drunk.state, beforeLog) };
+  return { ...drunk, verdict: result.verdict, missed: result.missed, crit: result.crit, state: markPlayerLog(drunk.state, beforeLog) };
 }
 
 function isLiveFoe(state: CombatState, id: string): boolean {

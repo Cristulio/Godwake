@@ -79,6 +79,7 @@ import { canOffHandWeapon, equipItem, equipItemToSlot } from '../src/engine/char
 import { characterAffixMods, enhancementOf } from '../src/engine/items/affixMods';
 import { rollGearDrop, rollPotionDrop, rollLegendaryDrop } from '../src/engine/items/drops';
 import { buyShopConsumables } from '../src/engine/character/shopPolicy';
+import { potionsOnSale } from '../src/engine/items/potionsOnSale';
 import { rollItem } from '../src/engine/items/rollItem';
 import { rollRoomGoldDrops } from '../src/engine/combat/goldDrop';
 import {
@@ -469,7 +470,7 @@ function visitShop(
   // Leftover gold → tier-aware consumable buys (shared engine policy): the
   // dearest legal heal rungs first, then one Elixir of Iron / Oil of Sharpness
   // at depth (the policy drinks them in a pinch / against elites).
-  c = buyShopConsumables({ ...c, goldInPocket: gold }, room.chapter);
+  c = buyShopConsumables({ ...c, goldInPocket: gold }, room.chapter, potionsOnSale(seed));
 
   const goldSpent = character.goldInPocket - c.goldInPocket;
   return { character: c, goldSpent, newLegendaries };

@@ -9,6 +9,7 @@ import { getActiveRoller } from '../../dice';
 import { hasPower, wearsPowers, type Power } from '../../items/worn';
 import { combatResult, patchHp, patchResources, type CombatActionResult } from '../types';
 import { grantTurn } from './extraTurn';
+import { atRandom } from '../rehearsal';
 import { foeOf, heroesTurn, isLucky, livingFoes, nameOf, patchFoe, recall, recallTurn, remember, rememberTurn, tell, withId, worked, workedOnce } from './memory';
 
 /** How damage gets to an enemy. With nothing said it is the hero's but no hit: it burns, bleeds or spills over. */
@@ -79,7 +80,7 @@ const FACTORS: Partial<Record<Power, (look: Look) => number>> = {
   'hecate-surge': ({ spell }) => (spell && !spell.free ? 1.3 : 1),
   'hecate-echo': ({ spell }) => (spell?.echo ? 0.6 : 1),
   'new-moon': ({ spell }) => (spell?.first ? 2 : 1),
-  'tyche-gambit': ({ isHit }) => (isHit ? 0.5 + ((getActiveRoller().roll('1d100').total - 1) / 99) * 1.5 : 1),
+  'tyche-gambit': ({ isHit }) => (isHit ? atRandom(0.5, 2, () => (getActiveRoller().roll('1d100').total - 1) / 99) : 1),
 };
 
 const ALL_THE_TIME: readonly Power[] = [

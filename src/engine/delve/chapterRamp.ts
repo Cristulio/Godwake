@@ -30,6 +30,9 @@
  * owner-approved shape — ToB is the hardest content, carried by the kicker.
  * The damage kicker was flattened later: Ch13 now hits as hard as Ch14 climbs to
  * (docs/sim-findings/overhaul-2026-12.md), because Ch13 was easier than Ch11.
+ * Steeper again on 2027-01-01 (1.045 → 1.1 for both), because blessings, gifts and
+ * potions multiply instead of adding: with the old climb Auto won 8 runs of 10 with
+ * a developed soul (`sim-tiers.ts`, tier full; the target is 22%). Ch1-4 as before.
  * Band: bare soul walls early/mid with ToB ≈ 0 (never impossible — owner
  * ruling "brutally unlikely"); mid-Grove walls ~Ch9-12; full-Grove reaches ToB
  * and dies there, not before. Do NOT hand-tune the numbers here — change them
@@ -46,8 +49,8 @@ export interface ChapterRamp {
 /** Last chapter the ramp leaves untouched — Ch1-4 are exactly 1.0/1.0 (early-grind pillar). */
 const RAMP_ANCHOR_CHAPTER = 4;
 /** Per-chapter geometric growth past the anchor, applied Ch5→12. SIM-TUNED (see header). */
-const HP_GROWTH_PER_CHAPTER = 1.045;
-const DAMAGE_GROWTH_PER_CHAPTER = 1.045;
+const HP_GROWTH_PER_CHAPTER = 1.1;
+const DAMAGE_GROWTH_PER_CHAPTER = 1.1;
 /** First Throne-of-the Slain God chapter — Ch13-14 carry the steeper kicker. */
 const TOB_FIRST_CHAPTER = 13;
 /**
@@ -59,13 +62,13 @@ const TOB_KICKER_PER_CHAPTER = 1.18;
 const TOB_DAMAGE_KICKER = 1.39;
 /**
  * Safety clamp so a stray/legacy chapter index can't produce a degenerate fight.
- * At the provisional constants the deepest chapter (Ch14) lands well inside this
- * band (≈2.25× both), so the cap is a guard rail, not an active lever — but the
+ * The deepest chapter (Ch14) lands inside this
+ * band (≈3.6× both), so the cap is a guard rail, not an active lever — but the
  * tuning pass should watch boss-fight TIMEOUTS at deep chapters (the HP lever
  * lengthens fights; see the MAX_BOSS_HP_MULT lesson in ascension.ts).
  */
-const MAX_HP_MULT = 3;
-const MAX_DAMAGE_MULT = 2.5;
+const MAX_HP_MULT = 5;
+const MAX_DAMAGE_MULT = 5;
 
 /**
  * The HP + damage multipliers an Ascension-0 fight in `chapter` carries from the

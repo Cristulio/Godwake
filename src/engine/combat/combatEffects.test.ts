@@ -63,7 +63,7 @@ describe('combat effects — temp HP absorbs damage', () => {
 
   it('drains temp HP before regular HP', () => {
     const goblin = getMonster('goblin');
-    let blessed = makeHuman({ blessings: ['lathanders-dawn'] });
+    let blessed = makeHuman({ blessings: ['eos-dawn'], hp: { max: 20, current: 20, temp: 0 } });
     const roller = createDiceRoller(11);
     const init = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] });
     const initial = init.state;

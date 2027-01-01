@@ -222,7 +222,7 @@ In the Windows version only, behind "Try the new fight". The game and the websit
 163. **One camp, three things to do, and time for one** (`engine/delve/camp.ts`). Resting heals half instead of everything, so the smith and the game are real choices. The caravan still waits at the camps between chapters: buying was never the thing you did that night.
 164. **The smith raises a piece to the best number of its chapter,** not by 1. A piece found long ago is worth keeping again.
 165. **Gambling is a choice, not a throw.** The old bones gave a blessing or took a quarter of your HP. Now a worn piece is gone for good and 1 of 3 like it comes back, so the risk is known. Its two deeds count pieces staked.
-166. **Four potions, always on sale.** Healing is a share of max HP, so one potion is useful the whole way and its price follows the gold of the chapter. One that would do nothing can't be drunk. 6 of 10 found are healing.
+166. **Four potions.** A merchant has healing and one of the three special ones, so what you drink depends on the road. Healing is a share of max HP: one potion is useful the whole way, and its price follows the gold of the chapter. One that would do nothing can't be drunk. 6 of 10 found are healing.
 167. **The two free saves at 1 HP are gone,** with everything that added more. A killing blow kills, and the ring that brings you back means something. What the two Grove nodes cost is paid back in full.
 168. **Quirks took their bonus with them.** Each bane gave 20% more gold, experience and renown, so a hard life paid better. Gifts carry their price themselves.
 169. **A race is its looks and its story.** What it gave is written into the hero at birth (`born`), so nobody has to compare races, and old heroes keep every point.

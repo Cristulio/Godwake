@@ -96,6 +96,7 @@ import { bardActiveSongs } from '../src/engine/combat/bard';
 import { characterAffixMods } from '../src/engine/items/affixMods';
 import { rollGearDrop, rollPotionDrop, rollLegendaryDrop } from '../src/engine/items/drops';
 import { buyShopConsumables } from '../src/engine/character/shopPolicy';
+import { potionsOnSale } from '../src/engine/items/potionsOnSale';
 import { rollItem } from '../src/engine/items/rollItem';
 import { rollRoomGoldDrops } from '../src/engine/combat/goldDrop';
 import {
@@ -524,7 +525,7 @@ function visitShop(
     }
   }
 
-  c = buyShopConsumables({ ...c, goldInPocket: gold }, room.chapter);
+  c = buyShopConsumables({ ...c, goldInPocket: gold }, room.chapter, potionsOnSale(seed));
   return { character: c, newLegendaries };
 }
 

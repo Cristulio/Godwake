@@ -56,7 +56,8 @@ describe('ShopRoom — merchant node', () => {
 
     render(<ShopRoom room={shopRoom} onContinue={() => {}} />);
 
-    for (const potion of ALL_CONSUMABLES) expect(screen.getByText(potion.name)).toBeInTheDocument();
+    expect(ALL_CONSUMABLES.filter((potion) => screen.queryByText(potion.name)).length).toBe(2);
+    expect(screen.getByText('Potion of Healing')).toBeInTheDocument();
     // The rolled arms rack is laid out too.
     expect(screen.getByText(/Arms & Armour/i)).toBeInTheDocument();
 

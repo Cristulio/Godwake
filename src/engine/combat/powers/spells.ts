@@ -153,5 +153,5 @@ export function settleSpell(ctx: CastSpellContext, ready: ReadySpell, result: Ca
   for (let n = flown?.crits ?? 0; n > 0 && state.status === 'active'; n--) ({ state, character } = critHit(state, character));
   ({ state, character } = hurtByOwnDie(state, character, ready.worst()));
   if (spell.effectKey === 'regrowth') ({ state, character } = healedSelf(state, character, character.hp.current - ready.character.hp.current));
-  return { ...result, state, character, missed: spell.damageType !== undefined && !flown?.landed };
+  return { ...result, state, character, missed: spell.damageType !== undefined && !flown?.landed, crit: (flown?.crits ?? 0) > 0 };
 }

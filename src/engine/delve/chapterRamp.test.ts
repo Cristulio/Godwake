@@ -43,16 +43,16 @@ describe('chapterRamp', () => {
 
   it('clamps to a sane band so a stray chapter index can never produce a degenerate fight', () => {
     const r = chapterRamp(9999);
-    expect(r.hpMult).toBeLessThanOrEqual(3);
-    expect(r.damageMult).toBeLessThanOrEqual(2.5);
+    expect(r.hpMult).toBeLessThanOrEqual(5);
+    expect(r.damageMult).toBeLessThanOrEqual(5);
     expect(r.hpMult).toBeGreaterThanOrEqual(1);
     expect(r.damageMult).toBeGreaterThanOrEqual(1);
   });
 
-  it('the deepest real chapter (Ch14) stays inside the clamp band at the provisional constants', () => {
+  it('the deepest real chapter (Ch14) stays inside the clamp band', () => {
     const r = chapterRamp(14);
     expect(r.hpMult).toBeGreaterThan(chapterRamp(13).hpMult);
-    expect(r.hpMult).toBeLessThan(3);
-    expect(r.damageMult).toBeLessThan(2.5);
+    expect(r.hpMult).toBeLessThan(5);
+    expect(r.damageMult).toBeLessThan(5);
   });
 });

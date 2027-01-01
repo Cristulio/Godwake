@@ -49,6 +49,8 @@ export interface CastResult {
   verdict?: { landed: boolean; crit?: boolean; attack?: boolean };
   /** A spell that does damage, and nobody took it in full. */
   missed?: boolean;
+  /** It was a crit on somebody, for a hero whose spells can be. */
+  crit?: boolean;
 }
 
 export function nextLogId(state: CombatState): number {

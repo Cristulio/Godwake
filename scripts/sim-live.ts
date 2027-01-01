@@ -70,6 +70,7 @@ import {
   slotForItem,
 } from '../src/engine/character/equip';
 import { characterAffixMods } from '../src/engine/items/affixMods';
+import { potionsOnSale } from '../src/engine/items/potionsOnSale';
 import { rollGearStock, rollLegendaryOffer, rollSetPieceStock } from '../src/components/delve/shopStock';
 import { isFeatureUnlocked } from '../src/engine/progression/unlocks';
 import { useCharacterStore } from '../src/stores/characterStore';
@@ -308,9 +309,10 @@ function shop(room: RoomSpec) {
     }
   };
   if (room.kind === 'shop') sell();
-  // Two draughts before a new blade: nobody walks past the merchant empty-handed.
-  const drinks = hero().inventory.filter((r) => getItem(r.itemId).kind === 'consumable').length;
-  if (drinks < 2) setHero(buyShopConsumables(hero(), chapter));
+  // Two potions before a new blade: nobody walks past the merchant empty-handed. Each one is sold once.
+  const thirsty = hero().inventory.filter((r) => getItem(r.itemId).kind === 'consumable').length < 2;
+  const drinks = () => setHero(buyShopConsumables(hero(), chapter, potionsOnSale(`${useDelveStore.getState().delve!.seed ?? ''}${room.id}`)));
+  if (thirsty) drinks();
   const owned = useMetaStore.getState().ownedLegendaries;
   const offer = rollLegendaryOffer(room.id, chapter, classId, [], 0, owned.length);
   if (offer && !owned.includes(offer.legendaryId)) store.purchaseLegendary(offer.legendaryId, offer.cost);
@@ -326,7 +328,7 @@ function shop(room: RoomSpec) {
     store.purchaseRolledGear(ref, cost);
     wearBest();
   }
-  setHero(buyShopConsumables(hero(), chapter));
+  if (!thirsty) drinks();
   if (room.kind === 'shop') sell();
 }
 

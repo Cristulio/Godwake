@@ -74,9 +74,6 @@
     "item": "{name}, en tu mochila",
     "blessing": "Bendición: {name}",
     "noBlessing": "Ya tienes todas las bendiciones que puedes usar",
-    "quirk": "Rareza cambiada: {old} por {new}",
-    "noQuirk": "No queda otra rareza por la que cambiarla",
-    "noBane": "+{n} de oro, porque no tienes ninguna maldición que cambiar",
     "ambush": {
       "one": "Te ataca 1 enemigo",
       "other": "Te atacan {count} enemigos"
@@ -99,7 +96,6 @@
     "armor": "1 armadura o escudo al azar. Rareza: {rarity}",
     "accessory": "1 accesorio al azar. Rareza: {rarity}",
     "blessing": "1 bendición al azar para esta incursión",
-    "quirk": "Pierdes tu maldición {old} y ganas una rareza al azar",
     "ambush": "Una pelea: {foes}",
     "friend": "1 favor, para una pelea futura. {does}",
     "foe": "1 cuenta pendiente: un enemigo más en una pelea futura",
@@ -124,22 +120,6 @@
     "copy": "Esa calavera es una élite: una pelea más dura con mejor botín. Siempre puedes tomar otro camino.",
     "gotIt": "Entendido",
     "aria": "Sobre las élites"
-  },
-  "campScene": {
-    "1": "Un fuego junto al camino al anochecer, con la ruta doblando al sur",
-    "2": "Una lámpara al final de un muelle, con Stormhaven del otro lado del agua",
-    "3": "Un fuego sin humo en un cuenco de bronce, en una cueva de contrabandistas",
-    "4": "Un fuego frío junto a una grieta llena de luz pálida",
-    "5": "Un fuego sobre una roca que flota bajo una rueda enorme",
-    "6": "Una lámpara en lo alto de una escalera que baja al agua oscura",
-    "7": "Un fuego en la última piedra mojada antes de un campo de ceniza",
-    "8": "Un fuego chico en una pista de baile rota, entre espejos partidos",
-    "9": "Un fuego bajo en un bosque con las copas en llamas",
-    "10": "Una luz pálida en una cornisa sobre un pozo rojo",
-    "11": "Un fuego de refugiados en una loma sobre una ciudad en llamas",
-    "12": "Una fogata donde el camino se abre hacia dos puertas oscuras",
-    "13": "Un fuego sobre una roca a la deriva en la nada, con una sola puerta detrás",
-    "14": "Un trono vacío y un fuego bajo al pie de sus escalones"
   },
   "grudge": {
     "title": "Te estaban esperando",
