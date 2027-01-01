@@ -25,7 +25,7 @@ export interface AscensionModifiers {
    * soul earns gold, so squeezing the find-rate is an always-on economic penalty.
    */
   goldFindMult: number;
-  /** Multiplier on renown earned from the run. Composes MULTIPLICATIVELY with the soul-mark. */
+  /** Multiplier on renown earned from the run. */
   renownMult: number;
   /**
    * Multiplier on the renown PRICE of every Grove upgrade. Climbs with the ladder

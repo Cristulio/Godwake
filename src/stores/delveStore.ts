@@ -932,8 +932,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // Bank renown NOW, at the win moment — the deferral to the ending screen's
       // conclude lost the ENTIRE run's renown whenever the player left the finale
       // any other way (a refresh, or straight on to New Game+): the re-entry that
-      // settled it simply never fired. computeDelveRenown reads the same delve +
-      // soul-marks DelveSummary just displayed, so the banked amount matches what
+      // settled it simply never fired. computeDelveRenown reads the same delve
+      // DelveSummary just displayed, so the banked amount matches what
       // the player was shown. `renownSettled` marks the held delve so the conclude
       // re-entry's fall-through settle pays the soul exactly once. Reincarnation
       // and the move to hub stay deferred to that re-entry (the soul is still
@@ -1009,11 +1009,9 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const character = charSlice.character;
     if (!s.delve || s.delve.phase === 'failed' || !character) return;
     // Death turns the wheel — but the run's renown belongs to the soul that
-    // WALKED it: settle here with the DYING character (its bane soul-marks
-    // boost the payout, per design), bank onto the reincarnated soul, and
+    // WALKED it: settle here with the DYING character, bank onto the
+    // reincarnated soul, and
     // mark the delve settled so finishDelve's fall-through pays exactly once.
-    // (Previously the settle happened post-wheel with the fresh soul, so the
-    // mark multiplier silently never applied to deaths.)
     const failed = { ...s.delve, phase: 'failed' as const };
     const breakdown = computeDelveRenown(failed);
     const reborn = reincarnateSoul(character);
