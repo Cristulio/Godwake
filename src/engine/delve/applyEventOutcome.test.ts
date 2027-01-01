@@ -606,17 +606,17 @@ describe('event content — road gambles, weapon finds & CHA payoffs', () => {
     expect(fail.effects.some((e) => e.kind === 'hp_delta' && e.amount < 0)).toBe(true);
   });
 
-  it('dead-mans-steel "take-blade" rolls a weapon for the class', () => {
+  it('dead-mans-steel "take-blade" gives a weapon to choose', () => {
     const take = getEvent('dead-mans-steel').choices.find((c) => c.id === 'take-blade');
     const { effects } = take!.outcome as EventOutcome;
-    expect(effects).toContainEqual({ kind: 'grant_item', item: { rarity: 'white', kind: 'weapon' } });
+    expect(effects).toContainEqual({ kind: 'grant_item', count: 1, place: 'weapon' });
   });
 
   it('pilgrim-road-smith sells the same item at full price or at a persuasion-checked discount', () => {
     const ev = getEvent('pilgrim-road-smith');
     const buy = ev.choices.find((c) => c.id === 'buy-blade')!;
     const haggle = ev.choices.find((c) => c.id === 'haggle-smith')!;
-    const item = { kind: 'grant_item', item: { rarity: 'green' } };
+    const item = { kind: 'grant_item', count: 1 };
     expect((buy.outcome as EventOutcome).effects).toContainEqual(item);
     expect((haggle.outcome as EventOutcome).effects).toContainEqual(item);
     expect(haggle.requiresGold).toBeLessThan(buy.requiresGold!);

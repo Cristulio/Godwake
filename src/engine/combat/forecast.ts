@@ -33,8 +33,8 @@ interface LoadedDice extends DiceRoller {
 /** `spell`: how the spell left things by itself, and the d20s it took. Claws may have come after it. */
 type Act = (roller: LoadedDice) => { state: CombatState; verdict?: CastResult['verdict']; spell?: { state: CombatState; d20s: number } } | null;
 
-/** Dice that fall as told. Every d20 shows the next of `faces`; the rest all come up lowest or highest. */
-function loadedDice(faces: number[], high: boolean): LoadedDice {
+/** Dice that fall as told. Every d20 shows the next of `faces`; the rest all come up lowest or highest. `later`: highest from the second d20 on. */
+function loadedDice(faces: number[], high: boolean | 'later'): LoadedDice {
   const asked: RollAdvantage[] = [];
   const d20 = (advantage: RollAdvantage = 'normal', modifier = 0): RollResult => {
     const face = faces[asked.length] ?? 10;
@@ -55,7 +55,7 @@ function loadedDice(faces: number[], high: boolean): LoadedDice {
     roll(expression, advantage) {
       const expr = typeof expression === 'string' ? parseDiceExpression(expression) : expression;
       if (expr.die === 20 && expr.count === 1) return d20(advantage, expr.modifier);
-      const rolls = Array.from({ length: expr.count }, () => (high ? expr.die : 1));
+      const rolls = Array.from({ length: expr.count }, () => ((high === 'later' ? asked.length > 1 : high) ? expr.die : 1));
       return { expression: expr, rolls, modifier: expr.modifier, total: rolls.reduce((a, b) => a + b, 0) + expr.modifier, natural20: false, natural1: false, advantage: 'normal' };
     },
     serialize: () => ({ state: 0 }),
@@ -108,7 +108,7 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
   const start = target(before);
   if (start?.kind !== 'monster') return null;
 
-  const play = (faces: number[], high: boolean) => {
+  const play = (faces: number[], high: boolean | 'later') => {
     const dice = loadedDice(faces, high);
     const result = act(dice);
     if (!result) return null;
@@ -118,12 +118,15 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
     const claws = spell && fresh ? state.lastAttack : undefined;
     const alone = spell?.state ?? state;
     const cast = alone.spellEffectEvent && alone.spellEffectEvent.id !== before.spellEffectEvent?.id ? alone.spellEffectEvent : undefined;
-    const told = swings.filter((s) => s.targetName === swings[0].targetName).reduce((sum, s) => sum + (s.damageDealt ?? 0), 0) || (cast?.targetId === targetId ? (cast.damage ?? 0) : 0);
+    /** What each swing at this foe did. Once it's dead the next one goes for somebody else. */
+    const blows = swings.filter((s) => s.targetName === swings[0].targetName).map((s) => s.damageDealt ?? 0);
+    const told = blows.reduce((a, b) => a + b, 0) || (cast?.targetId === targetId ? (cast.damage ?? 0) : 0);
     const own = { damage: Math.max(told, health(before) - health(alone)), left: current(alone), hold: holdOn(alone) };
     // Claws that found this foe already dead went for another one.
     const clawed = claws && own.left > 0 ? Math.max(claws.damageDealt ?? 0, health(alone) - health(state)) : 0;
     return {
       asked: dice.asked,
+      blows,
       d20s: spell?.d20s ?? dice.asked.length,
       attacked: swings.length > 0 || verdict?.attack === true,
       landed: swings.length > 0 ? swings[0].hit : verdict ? verdict.landed : cast?.outcome ? cast.outcome === 'landed' : null,
@@ -146,6 +149,13 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
       const high = play(path, true);
       if (!low || !high) return false;
       attacked ||= low.attacked;
+      // The strongest first blow kills, so the second goes elsewhere. One that leaves the foe at 1 HP and the strongest second one do more.
+      if (high.blows.length < low.blows.length) {
+        const [, ...rest] = play(path, 'later')!.blows;
+        const most = Math.min(high.blows[0], health(before) - 1) + rest.reduce((a, b) => a + b, 0);
+        high.damage = Math.max(high.damage, most);
+        high.own.damage = Math.max(high.own.damage, most);
+      }
       const between = (a: { damage: number; left: number; hold: number }, b: typeof a): Suffered => ({ hold: a.hold, damage: [a.damage, b.damage], left: [b.left, a.left] });
       const outcome = { landed: low.landed, crit: low.crit, claws: low.claws, ...between(low, high), own: between(low.own, high.own) };
       // No d20 at all: one path says everything.

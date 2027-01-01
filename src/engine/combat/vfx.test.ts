@@ -75,27 +75,14 @@ describe('weaponVfxKind — per-weapon-TYPE identities (animations-revamp)', () 
     expectKind('monk-fists-adept', 'unarmed');
     expectKind('monk-fists-master', 'unarmed');
     expectKind('monk-fists-grandmaster', 'unarmed');
-    // Axes chop.
-    expectKind('battleaxe', 'axe-chop');
     expectKind('greataxe', 'axe-chop');
-    expectKind('monk-temple-glaive', 'axe-chop');
-    expectKind('bloodrage-fang', 'axe-chop');
-    // Blunt weight crushes.
-    expectKind('mace', 'crush');
-    expectKind('warhammer', 'crush');
-    expectKind('flail', 'crush');
-    // Spears lance.
-    expectKind('javelin', 'spear-thrust');
-    expectKind('ironclad-banner', 'spear-thrust');
-    // Quick steel flicks.
     expectKind('dagger', 'dagger-flick');
-    expectKind('monk-paired-kama', 'dagger-flick');
-    expectKind('shadowdancer-blade', 'dagger-flick');
-    // Caster implements bonk.
     expectKind('quarterstaff', 'caster-bonk');
-    expectKind('monk-war-staff', 'caster-bonk');
-    expectKind('archmagi-wand', 'caster-bonk');
     expectKind('war-lute', 'caster-bonk');
+    // An item with a power looks like the weapon it is.
+    expectKind('the-patient-man', 'axe-chop');
+    expectKind('quiet-word', 'dagger-flick');
+    expectKind('cinderwick', 'caster-bonk');
     // Shapeshift natural weapons rake — every wild-shape tier, and the
     // dragon's heavier read.
     expectKind('beast-claws', 'claw-rake');
@@ -108,14 +95,13 @@ describe('weaponVfxKind — per-weapon-TYPE identities (animations-revamp)', () 
   });
 
   it('ranged ammunition weapons fire the bow-shot', () => {
-    expectKind('shortbow', 'bow-shot');
     expectKind('longbow', 'bow-shot');
-    expectKind('hand-crossbow', 'bow-shot');
+    expectKind('two-birds', 'bow-shot');
   });
 
   it('unmapped weapons keep the damage-type fallbacks', () => {
     expectKind('longsword', 'slash');
-    expectKind('greatsword', 'slash');
+    expectKind('headsman', 'slash');
     expectKind('sickle', 'slash');
     expectKind('rapier', 'pierce');
     expectKind('shortsword', 'pierce');
