@@ -3,16 +3,16 @@ import { Director } from '../../src/components/fight/director';
 import { loadFigure } from '../../src/components/fight/figures';
 import { Painter, type Picture } from '../../src/components/fight/painter';
 import { FINE, placeCast, type Place } from '../../src/components/fight/places';
-import { loadRoom, roomPlan } from '../../src/components/fight/rooms';
+import { lightAt, loadRoom, roomPlan } from '../../src/components/fight/rooms';
 import { foeOutfit, lightOf, heroOutfit, type Outfit } from '../../src/components/fight/wardrobe';
 import { buildPlayerCharacter, presetCreationInput } from '../../src/engine/character/defaultCharacter';
 import type { ClassId } from '../../src/schemas/ids';
 
-export interface Setup { room: string; hero: ClassId; pieces?: string[]; foes: string[]; width?: number; height?: number }
+export interface Setup { room: string; hero: ClassId; pieces?: string[]; foes: string[]; width?: number; height?: number; chapter?: number }
 
-export async function booth({ room, hero, pieces, foes, width = 960, height = 500 }: Setup) {
+export async function booth({ room, hero, pieces, foes, width = 960, height = 500, chapter = 1 }: Setup) {
   const plan = roomPlan(room)!, canvas = document.createElement('canvas');
-  const painter = new Painter(canvas), director = new Director(plan);
+  const painter = new Painter(canvas), director = new Director(plan, false, lightAt(chapter));
   painter.resize(width, height);
   painter.setRoom(await loadRoom(room));
   const cast = placeCast(foes.map((name, i) => ({ id: `foe${i}`, name, dead: false })), plan.width, width / FINE, 0, hero !== 'fighter');
