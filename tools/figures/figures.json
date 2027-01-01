@@ -13824,7 +13824,7 @@
    "pieces": {
     "figure": {
      "glb": "../../free-3d-cc0/Wolf.glb",
-     "size": 0.85,
+     "size": 0.83,
      "body": "bodies/nizidramaniiyt.npz",
      "light": 1.02,
      "gamma": 0.78,
@@ -13843,7 +13843,7 @@
        0.16,
        0.09
       ],
-      "size": 1.2,
+      "size": 1.05,
       "beats": 1,
       "beat": 14,
       "rest": 0
@@ -13851,7 +13851,7 @@
     }
    },
    "yaw": 50,
-   "side": 530,
+   "side": 540,
    "moves": {
     "cast": {
      "clip": "Idle_2_HeadLow",
@@ -14008,7 +14008,7 @@
        0.17,
        0.36
       ],
-      "size": 1.28,
+      "size": 1.12,
       "beats": 1,
       "beat": 14,
       "rest": 0
@@ -14016,7 +14016,7 @@
     }
    },
    "yaw": 50,
-   "side": 530,
+   "side": 560,
    "moves": {
     "cast": {
      "clip": "Idle_2_HeadLow",
