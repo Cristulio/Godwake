@@ -93,7 +93,7 @@ describe('combat effects — temp HP absorbs damage', () => {
   });
 });
 
-describe("combat effects — Tyche's Wager", () => {
+describe("combat effects: Tyche's Wager", () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
   it('rolls a miss again and takes it from the rolls of the run', () => {

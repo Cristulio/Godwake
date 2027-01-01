@@ -276,8 +276,8 @@ function main() {
 
   // Principle 1 — value composition. After the tuning pass, every NUMERIC reward
   // scales with depth: gold (eventGoldScale) and HP/temp-HP (eventHpScale). The
-  // only value left flat is QUALITATIVE — blessings, run buffs, items
-  // — which are chapter-invariant by nature (a blessing is a blessing at
+  // only value left flat is QUALITATIVE (blessings, run buffs, items), which
+  // is chapter-invariant by nature (a blessing is a blessing at
   // any depth). So a high flat-share is now EXPECTED, not a staleness bug; the
   // genuine "+5 heal goes stale by the Throne" problem is fixed.
   const qualitative = rows.filter((r) => r.flatShare >= 0.8).sort((a, b) => b.bestTotal - a.bestTotal);

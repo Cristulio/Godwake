@@ -242,7 +242,7 @@ export function applyDamage(
       text: t('combat.log.disengage', { name: nextCharacter.name, reduction }),
     });
   }
-  // Paladin Oath of the Bulwark — Unbreakable Aura:
+  // Paladin Oath of the Bulwark, Unbreakable Aura:
   // a flat cushion shaves every incoming hit (a persistent passive, so it gets
   // no line of its own, only a few words on the damage line). Never below zero.
   const auraReduction = paladinAuraDamageReduction(nextCharacter);

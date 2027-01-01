@@ -272,7 +272,7 @@ export function presetCreationInput(classId: ClassId): CharacterCreationInput {
  * Overlay the soul/account-level progress that survives a hub character swap
  * onto a freshly-built vessel. Renown is the only persistent currency; the
  * rest are Druid Grove permanent-upgrade payloads baked onto the character at
- * purchase. The gifts on offer ride along too — a swap is not a death, so
+ * purchase. The gifts on offer ride along too: a swap is not a death, so
  * they are not drawn again. The Grove ledger + renown gates live in metaStore and
  * are untouched; only these baked character fields move to the new body. HP is
  * recomputed to the fresh L1 ceiling plus the permanent HP bonus so the hub

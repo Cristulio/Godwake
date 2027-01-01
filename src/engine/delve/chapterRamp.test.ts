@@ -6,7 +6,7 @@ describe('chapterRamp', () => {
     expect(chapterRamp(1)).toEqual({ hpMult: 0.9, damageMult: 0.75 });
   });
 
-  it('is exactly neutral (1.0/1.0) from chapter 2 through 4 — the early grind never moves', () => {
+  it('is exactly neutral (1.0/1.0) from chapter 2 through 4: the early grind never moves', () => {
     for (const ch of [2, 3, 4]) {
       const r = chapterRamp(ch);
       expect(r.hpMult).toBe(1);

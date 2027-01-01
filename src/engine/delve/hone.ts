@@ -19,7 +19,7 @@ export const numberOf = (ref: ItemRef | null | undefined): number => ref?.rolled
 
 /**
  * Whether the +N on the item in this slot is actually READ by the combat / AC /
- * spell pipeline — the only items worth raising. A robe, a caster ORB off-hand,
+ * spell pipeline. Only those are worth raising. A robe, a caster ORB off-hand,
  * and every accessory carry no +N the engine reads.
  */
 export function slotTakesNumber(character: Character, slot: EquipSlot): boolean {

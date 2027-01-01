@@ -243,8 +243,8 @@ function enterRoom(
 
 /**
  * Turn the wheel: the soul reincarnates into a fresh life. Level/xp reset to the
- * baseline, and everything that belonged to the life just ended — its gift,
- * blessings, conditions, delve buffs, boss intel — is left behind. The next life
+ * baseline, and everything that belonged to the life just ended (its gift,
+ * blessings, conditions, delve buffs, boss intel) is left behind. The next life
  * picks its gift when it starts its run.
  *
  * This is the single reincarnation routine shared by BOTH death (`failDelve`)

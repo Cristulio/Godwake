@@ -52,7 +52,7 @@ export interface ChapterRamp {
  * Auto beats its boss with a hero of no upgrades in 58 runs of 100 (`sim-hero-difficulty.ts`).
  */
 const FIRST_CHAPTER: ChapterRamp = { hpMult: 0.9, damageMult: 0.75 };
-/** Last chapter the ramp leaves untouched — Ch2-4 are exactly 1.0/1.0 (early-grind pillar). */
+/** Last chapter the ramp leaves untouched: Ch2-4 are exactly 1.0/1.0 (early-grind pillar). */
 const RAMP_ANCHOR_CHAPTER = 4;
 /** Per-chapter geometric growth past the anchor, applied Ch5→12. SIM-TUNED (see header). */
 const HP_GROWTH_PER_CHAPTER = 1.1;
@@ -69,7 +69,7 @@ const TOB_DAMAGE_KICKER = 1.39;
 /**
  * Safety clamp so a stray/legacy chapter index can't produce a degenerate fight.
  * The deepest chapter (Ch14) lands inside this
- * band (≈3.6× both), so the cap is a guard rail, not an active lever — but the
+ * band (≈3.6× both), so the cap is a guard rail and not an active lever. The
  * tuning pass should watch boss-fight TIMEOUTS at deep chapters (the HP lever
  * lengthens fights; see the MAX_BOSS_HP_MULT lesson in ascension.ts).
  */
