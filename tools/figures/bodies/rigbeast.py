@@ -1,4 +1,4 @@
-"""Puts an animal that comes with its own skeleton (a Tripo .glb) on the wolf's, so it moves like one. python tools/figures/bodies/rigbeast.py <name> ... [--cells 240] [--show folder]
+"""Puts an animal that comes with its own skeleton (a Tripo .glb) on the wolf's, so it moves like one. python tools/figures/bodies/rigbeast.py <name> ... [--cells 220] [--show folder]
 
 Reads styles/tripo/models/<name>.glb and writes what `fitbeast.py` writes. Every animal names its bones in its own way, so joints are told apart by where they are and by what hangs from what.
 What has no bones at all floats or lies in a heap in one piece (`Drift` in wings.py, `Heap` in heap.py): it is only cleaned and turned to look ahead.
@@ -73,8 +73,8 @@ def whole(name, marks, cells):
 
 def fit(job):
     name, cells, show = job; marks = json.loads((HERE / 'landmarks.json').read_text()).get(name, {})
-    if not Glb(WORK / f'tripo/models/{name}.glb').skin: return whole(name, marks, cells)
-    names, W = wolf(); g, P, J, up, full, head = upright(name); long = np.ptp(P[:, 2]); ways, mid = legs(P, J, up)
+    if not Glb(WORK / f'tripo/models/{name}.glb').skin: return whole(name, marks, cells or 180)
+    cells = cells or 220; names, W = wolf(); g, P, J, up, full, head = upright(name); long = np.ptp(P[:, 2]); ways, mid = legs(P, J, up)
     P[:, 0] -= mid; J[:, 0] -= mid; floor = P[:, 1].min(); P[:, 1] -= floor; J[:, 1] -= floor; L, belongs = {}, {}
     hips = np.mean([J[ways['B', s][0]] for s in 'LR'], 0)
     for (end, s), way in ways.items():
@@ -147,6 +147,6 @@ def picture(path, v, weights, seg, order):
 
 
 if __name__ == '__main__':
-    args = sys.argv[1:]; take = lambda flag, other: args.pop(args.index(flag) + 1) if flag in args else other; cells, show = int(take('--cells', 240)), take('--show', None); names = [a for a in args if not a.startswith('--')]
+    args = sys.argv[1:]; take = lambda flag, other: args.pop(args.index(flag) + 1) if flag in args else other; cells, show = int(take('--cells', 0)), take('--show', None); names = [a for a in args if not a.startswith('--')]
     with Pool(min(3, len(names))) as pool:
         for line in pool.imap(fit, [(n, cells, show) for n in names]): print(line, flush=True)
