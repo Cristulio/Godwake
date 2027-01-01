@@ -8,28 +8,12 @@ import json, os, pathlib, sys
 import numpy as np
 from PIL import Image
 from scipy import sparse
-import scipy.sparse.csgraph
+from surface import align, even, skin, whole
 
 HERE = pathlib.Path(__file__).resolve().parent; WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', pathlib.Path(__file__).resolve().parents[5] / 'godwake-rework-2026-12/styles'))
 name = sys.argv[1]; want = int(sys.argv[2]) if len(sys.argv) > 2 else 240
 marks = json.load(open(HERE / "landmarks.json"))[name]; B = json.load(open(HERE / marks.get("bones", "bones.json"))); d = np.load(WORK / f"models/{name}.npz"); v, f, c = d["v"].astype(float), d["f"], d["color"].astype(float)
 v = v @ np.array(marks.get("turn", np.eye(3).tolist())).T
-def skin(v, f, looks=60, R=430):
-    """Only what can be seen from outside, all of it facing out. The generator also makes inner layers, which waste points and spoil the light."""
-    _, back = np.unique(np.round(v, 4), axis=0, return_inverse=True); g = back.ravel()[f]; f = f[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]
-    t = v[f]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; mid3 = t.mean(1); dots = np.concatenate([mid3, t[:, 0], t[:, 1], t[:, 2], t[:, :2].mean(1), t[:, 1:].mean(1), t[:, [0, 2]].mean(1)])
-    seen, out = np.zeros(len(f)), np.zeros(len(f)); px = np.ptp(v, axis=0).max() / R
-    for i in range(looks):
-        z = 1 - 2 * (i + .5) / looks; a = i * 2.399963; d = np.array([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z]); x = np.cross(d, [0, 0, 1.0]); x /= np.linalg.norm(x); y = np.cross(d, x)
-        cell = lambda p: (np.floor(p @ x / px).astype(int) + R) * (R * 2 + 1) + np.floor(p @ y / px).astype(int) + R
-        near = np.full((R * 2 + 1) ** 2, 9.0); np.minimum.at(near, cell(dots), -(dots @ d)); ok = -(mid3 @ d) <= near[cell(mid3)] + px * 1.2; seen += ok; out += ok * (n @ d)
-    f = f.copy(); turn = out < 0; f[turn] = f[turn][:, ::-1]; return f[seen >= 2]
-def even(v, c, f, cells):
-    """One point per cell, with the average place and color of what was in it: even triangles, and colors as clean as a pixel of the game."""
-    cell = np.unique(np.floor(v / (np.ptp(v[:, 2]) / cells)).astype(np.int64) @ np.array([1 << 40, 1 << 20, 1]), return_inverse=True)[1].ravel(); many = np.bincount(cell).astype(float)
-    mean = lambda q: np.stack([np.bincount(cell, q[:, i]) / many for i in range(3)], 1); f = cell[f]; f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
-    return mean(v), mean(c), f[np.unique(np.sort(f, 1), axis=0, return_index=True)[1]]
-
 v, c, f = even(v, c, f, want * 2); f = skin(v, f); used, f = np.unique(f, return_inverse=True); v, c, f = even(v[used], c[used], f.reshape(-1, 3), want)
 
 # From the drawing to the model: same box, seen from the front (the model looks along -y, its right hand at -x).
@@ -99,17 +83,11 @@ for _ in range(marks.get("smooth", 14)): Z = .45 * Z + .55 * (A @ Z)
 W = Z[back.ravel()]; top = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, top, 1); w4 /= w4.sum(1, keepdims=True)
 
 # Each bone carries its points from the drawing's pose to the skeleton's.
-def align(R, y):
-    a = R[:, 1] / np.linalg.norm(R[:, 1]); k = np.cross(a, y); s, co = np.linalg.norm(k), a @ y
-    if s < 1e-8: return R.copy()
-    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return (np.eye(3) + K + K @ K * ((1 - co) / s ** 2)) @ R
 out = np.zeros_like(v); full = np.zeros((len(v), len(names)));  np.put_along_axis(full, top, w4, 1)
 for i, bone in enumerate(names):
     a, b = seg[bone]; long = np.linalg.norm(b - a); R = np.array(B[bone]["axes"]); R /= np.linalg.norm(R, axis=0); N = align(R, (b - a) / long); fl = np.linalg.norm(np.subtract(B[bone]["tail"], B[bone]["head"]))
     along = fl / long if bone != "Head" else size * marks.get("bighead", 1); girth = size * marks.get("girth", 1) if bone != "Head" else size * marks.get("bighead", 1)
     p = (v - a) @ N * np.array([girth, along, girth]); out += full[:, i:i + 1] * (p @ R.T + np.array(B[bone]["head"]))
-# A glove that touched a hip plate in the drawing is joined to it by a few triangles. With the arms out they stretch many times over: those go.
-ends = lambda q: np.stack([np.linalg.norm(q[f[:, i]] - q[f[:, i - 1]], axis=1) for i in range(3)], 1); was, now = ends(v) * size, ends(out); torn = ((now > was * 3.5) & (now > .012)).any(1); f = f[~torn]; print("torn", torn.sum())
-label = sparse.csgraph.connected_components(sparse.coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (len(v), len(v))))[1]; f = f[np.bincount(label)[label[f[:, 0]]] >= 150]
+f = whole(v, out, f, size)
 np.savez_compressed(WORK.parent / f"workspace/bl/art/bodies/{name}.npz", v=out.astype("float32"), f=f.astype("int32"), color=np.clip(c, 0, 1).astype("float32"), names=np.array(names), bones=top.astype("int16"), weights=w4.astype("float32"))
 print(name, len(v), "points", len(f), "faces, size", round(size, 3), "now", out.min(0).round(2), out.max(0).round(2))
