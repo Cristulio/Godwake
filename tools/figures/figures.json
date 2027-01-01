@@ -6441,7 +6441,12 @@
        "bone": "Hand.Right",
        "scale": 0.5,
        "grown": {
-        "kind": "whip"
+        "kind": "whip",
+        "hide": [
+         0.5,
+         0.32,
+         0.18
+        ]
        }
       }
      ]
@@ -7131,7 +7136,12 @@
        "scale": 0.52,
        "grown": {
         "kind": "whip",
-        "barbs": 6
+        "barbs": 6,
+        "hide": [
+         0.5,
+         0.32,
+         0.18
+        ]
        }
       }
      ]
@@ -7198,7 +7208,12 @@
        "scale": 0.56,
        "grown": {
         "kind": "whip",
-        "barbs": 9
+        "barbs": 9,
+        "hide": [
+         0.52,
+         0.33,
+         0.19
+        ]
        }
       }
      ]
@@ -14808,7 +14823,12 @@
        "scale": 0.5,
        "grown": {
         "kind": "whip",
-        "barbs": 7
+        "barbs": 7,
+        "hide": [
+         0.46,
+         0.3,
+         0.34
+        ]
        }
       }
      ]
