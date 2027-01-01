@@ -15,11 +15,11 @@ def read(path, bits=8):
 
 
 def small(folder, piece, move, k):
-    """color (0-255), direction (-1..1), distance (0 near, 1 far) and the mask, each SIDE x SIDE."""
+    """color (0-255), direction (-1..1), distance (0 near, 1 far) and the mask, one of each per art pixel."""
     path = lambda name: glob.glob(f'{folder}/{piece}_{move}_{k:02d}_{name}_*.png')[0]
     c, way, far = read(path('color')), read(path('way')), read(path('far'))
     if far.ndim == 3: far = far[..., 0]
-    cell = lambda a: a.reshape(SIDE, SS, SIDE, SS, -1)
+    side = len(c) // SS; cell = lambda a: a.reshape(side, SS, side, SS, -1)
     cover = c[..., 3]; share = cell(cover).mean((1, 3))[..., 0]; mask = share >= .3
     # A bowstring covers a tenth of its pixels. What is the most of its row, with nothing solid at its sides, is a line and stays.
     left, right = np.roll(share, 1, 1), np.roll(share, -1, 1); mask |= (share > .08) & (share >= left) & (share > right) & (left < .3) & (right < .3)
@@ -32,7 +32,7 @@ def small(folder, piece, move, k):
 
 def join(parts):
     """The nearest part wins each pixel."""
-    color = np.zeros((SIDE, SIDE, 3)); way = np.zeros((SIDE, SIDE, 3)); dist = np.full((SIDE, SIDE), 2.); mask = np.zeros((SIDE, SIDE), bool)
+    side = len(parts[0][3]); color = np.zeros((side, side, 3)); way = np.zeros((side, side, 3)); dist = np.full((side, side), 2.); mask = np.zeros((side, side), bool)
     for c, w, d, m in parts:
         near = m & (d < dist); color[near] = c[near]; way[near] = w[near]; dist[near] = d[near]; mask |= m
     return color, way, dist, mask
