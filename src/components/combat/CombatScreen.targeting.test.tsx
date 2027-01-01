@@ -29,7 +29,7 @@ const log = () => useCombatStore.getState().combat!.log.map((l) => l.text).join(
 const pressAttack = () => fireEvent.click(document.querySelector('.move-attack')!);
 
 /** A wizard facing two goblins, with Magic Missile chosen and waiting for a target. */
-function choosing() {
+async function choosing() {
   const wizard = buildPlayerCharacter(presetCreationInput('wizard'));
   let seed = 1;
   let start = createCombat({ roller: createDiceRoller(seed), character: wizard, monsters: [{ def: getMonster('goblin') }, { def: getMonster('goblin') }] });
@@ -39,18 +39,19 @@ function choosing() {
   useCharacterStore.setState({ character: wizard });
   useCombatStore.getState().setCombat(start.state);
   render(<Fight />);
-  act(() => void vi.advanceTimersByTime(500)); // everyone walks in
+  await act(async () => {}); // the pictures arrive
+  act(() => void vi.advanceTimersByTime(500)); // and everyone walks in
   fireEvent.click(screen.getByRole('button', { name: /^spells/i }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /magic missile/i }));
   expect(targets()).toHaveLength(2);
 }
 
 describe('changing your mind while a spell waits for its target', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.useFakeTimers();
     useMetaStore.setState({ hasReincarnated: true });
     useSettingsStore.setState({ autoBattle: false, locale: 'en' });
-    choosing();
+    await choosing();
   });
   afterEach(() => {
     cleanup();

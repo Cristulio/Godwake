@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { loadPicture, missingPictures } from '../../assets/pictures';
 import { CombatLog } from './CombatLog';
 import { ActionBar } from './ActionBar';
 import { CombatHUD } from './CombatHUD';
@@ -60,16 +61,8 @@ export function CombatScreen(props: FightProps) {
     handleToggleShieldAutoFire, handleContinue, isResolved, won, lastAttack, rolls, prompt, means,
   } = fight;
 
-  // Who fights is a picture inside a drawing, which doesn't say when it has arrived: the same file, asked for again, does.
   useEffect(() => {
-    const files = [...frameRef.current!.querySelectorAll('.scene-plate > img, image')].map((e) => {
-      const file = new Image();
-      file.src = e.getAttribute('src') ?? e.getAttribute('href')!;
-      return file;
-    });
-    const late = files.filter((f) => !f.complete);
-    if (!late.length) raise();
-    else void Promise.allSettled(late.map((f) => f.decode())).then(raise);
+    void Promise.all(missingPictures(frameRef.current!).map(loadPicture)).then(raise);
   }, [raise]);
 
   const screen = (

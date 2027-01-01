@@ -25,7 +25,7 @@ async function watch() {
   const { Painter } = await import('/src/components/fight/painter.ts');
   const { audioEngine } = await import('/src/engine/audio/AudioEngine.ts');
   const { useGameStore } = await import('/src/stores/gameStore.ts');
-  const seen = (window.__opening = { start: 0, painted: null, acts: [] });
+  const seen = (window.__opening = { start: 0, mounted: null, painted: null, acts: [] });
   const now = () => Math.round(performance.now() - seen.start);
   const note = (what) => seen.start && seen.acts.push([now(), what]);
   const { draw } = Painter.prototype, { playSfx } = audioEngine;
@@ -37,6 +37,7 @@ async function watch() {
   audioEngine.playSfx = function (id) { note(id); return playSfx.call(this, id); };
   let health = '', dice = false;
   const look = () => {
+    if (seen.start && document.querySelector('.fight, .combat-screen')) seen.mounted ??= now();
     const said = [...document.querySelectorAll('.fight-bar > b, .cast-hp')].map((e) => e.textContent).join();
     if (health && said !== health) note(`health ${health} to ${said}`);
     health = said;
@@ -72,13 +73,13 @@ await check('fights wait for everyone', async ({ url }) => {
     await page.evaluate((o) => window.__begin(o), { ...o, lost: undefined, late: undefined });
     await page.waitForFunction((lost) => lost ? window.__opening.acts.some(([, what]) => what === 'the die') : window.__opening.painted !== null, !!o.lost, { timeout: 40000 }).catch(() => {});
     await page.waitForTimeout(3500);
-    const { painted, acts } = await page.evaluate(() => window.__opening);
+    const { mounted, painted, acts } = await page.evaluate(() => window.__opening);
     await page.screenshot({ path: `.screens/opening-${o.name.replaceAll(' ', '-')}.png` });
     const blows = acts.filter(([, what]) => BLOWS.test(what) || / to |die/.test(what));
     console.log(`  ${o.name}: everyone painted at ${painted} ms, then ${blows.slice(0, 5).map(([at, what]) => `${what} at ${at}`).join(', ')}`);
     const die = acts.find(([, what]) => what === 'the die')?.[0];
     if (die === undefined) problems.push(`${o.name}: no die ever rolled`);
-    else if (o.lost ? die > GIVES_UP : die > painted + 4000) problems.push(`${o.name}: the first die took until ${die} ms`);
+    else if (o.lost ? die - mounted > GIVES_UP : die > painted + 4000) problems.push(`${o.name}: the first die took until ${die} ms`);
     if (!acts.some(([, what]) => what.startsWith('health'))) problems.push(`${o.name}: nobody was hurt`);
     if (!o.lost && painted === null) problems.push(`${o.name}: not everybody was ever painted`);
     if (!o.lost) for (const [at, what] of blows) if (painted === null || at < painted) problems.push(`${o.name}: ${what} at ${at} ms, and everyone was painted at ${painted} ms`);

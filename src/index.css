@@ -1141,10 +1141,10 @@ img, svg.pixel {
 .bm-node-foe { right: auto; left: -10px; }
 .map-here { position: absolute; left: -24px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-left: 14px solid #ffe2a8; border-right: 0; filter: drop-shadow(0 2px 0 #000); animation: map-here 700ms steps(4) infinite; }
 @keyframes map-here { 50% { transform: translateX(-5px); } }
-.map-told { position: absolute; z-index: 2; left: 20px; top: 104px; width: var(--side); height: calc(100 * var(--vh) - 120px); pointer-events: none; }
+.map-told { position: absolute; z-index: 2; left: round(up, 20px, var(--snap)); top: round(104px, var(--snap)); width: var(--side); height: calc(100 * var(--vh) - 120px); pointer-events: none; }
 .map-told > .dissolve-layer { display: grid; grid-template-rows: 210px minmax(0, 1fr); }
-.map-place { position: relative; border: 2px solid var(--color-border-warm); box-shadow: 0 0 0 2px #000, 0 10px 30px rgba(0, 0, 0, 0.6); }
-.map-words { display: flex; flex-direction: column; gap: 8px; padding: 18px 2px; font-size: 18px; line-height: 1.34; text-shadow: 0 2px 0 #000, 0 0 10px #000; }
+.map-place { position: relative; box-shadow: 0 0 0 2px var(--color-border-warm), 0 0 0 4px #000, 0 10px 30px rgba(0, 0, 0, 0.6); }
+.map-words { display: flex; flex-direction: column; gap: 8px; padding: 18px 0; font-size: 18px; line-height: 1.34; text-shadow: 0 2px 0 #000, 0 0 10px #000; }
 .map-words h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1.1; color: #ffd890; }
 .map-words h2 small { font-family: var(--font-body); font-weight: 400; font-size: 18px; color: #bca484; }
 .prizes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; color: #ffe2a8; }
