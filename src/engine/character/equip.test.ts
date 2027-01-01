@@ -64,8 +64,8 @@ describe('the smith', () => {
 
 describe('what a school hands out', () => {
   const join = (id: Parameters<typeof makeHero>[0], subclassId: string, before: (hero: Character) => Character = (c) => c) => {
-    let hero = before({ ...makeHero(id, 1), subclassId: undefined });
-    while (hero.level < 3) hero = applyLevelUp({ ...hero, subclassId: hero.level + 1 >= getClass(id).subclassLevel ? subclassId : undefined });
+    let hero = before({ ...makeHero(id, 1), subclassId: null });
+    while (hero.level < 3) hero = applyLevelUp({ ...hero, subclassId: hero.level + 1 >= getClass(id).subclassLevel ? subclassId : null });
     return hero.equipped;
   };
 

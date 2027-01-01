@@ -14,11 +14,10 @@ import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
 import { useT } from '../../i18n/useT';
 
-function Shelf({ title, note, children, className = 'shelf' }: { title: string; note?: string; children: ReactNode; className?: string }) {
+function Shelf({ title, children, className }: { title: string; children: ReactNode; className: string }) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="section-title">{title}</h2>
-      {note && <p className="card-note">{note}</p>}
       <div className={className}>{children}</div>
     </section>
   );
@@ -88,7 +87,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
       )}
       {full && canSteal(character) && <p className="card-note">{t('gear.stealNote')}</p>}
       {relic && (
-        <Shelf title={t('gear.relic')}>
+        <Shelf title={t('gear.relic')} className="grid">
           <article className="card items-center">
             <ItemIcon id={relic.id} size={80} />
             <div className="ware-words">

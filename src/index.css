@@ -1634,8 +1634,7 @@ img, svg.pixel {
 .move-lead { flex: 1 0 50px; display: grid; grid-template-columns: 2fr 1fr; gap: 7px; }
 .move-grid { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(50px, 1fr); gap: 7px; }
 .move-grid > :only-child { grid-column: 1 / -1; }
-.move-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.move-foot-3 { grid-template-columns: 1fr 1fr 1fr; }
+.move-foot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
 .combat-ally { animation: ally-arrives 420ms steps(6) both; }
 @keyframes ally-arrives { from { transform: translateX(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
 .chip-foe { color: #ffb09a; border-color: #7a3226; }
@@ -1664,7 +1663,7 @@ img, svg.pixel {
 .tip-wrap { cursor: inherit; display: inline-flex; }
 .tip-wrap.contents { display: contents; }
 .tip-wrap > :disabled { pointer-events: none; }
-.tip { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: min(320px, calc(calc(100 * var(--vw)) - 16px)); padding: 10px 14px 12px; font-size: 17px; line-height: 1.34; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 10px 26px rgba(0, 0, 0, 0.75); }
+.tip { position: fixed; left: 0; top: 0; z-index: 330; pointer-events: none; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: min(320px, calc(calc(100 * var(--vw)) - 16px)); padding: 10px 14px 12px; font-size: 17px; line-height: 1.34; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 10px 26px rgba(0, 0, 0, 0.75); }
 .tip { animation: dissolve-in 160ms ease-out both; }
 .tip-bare { padding: 0; gap: 4px; background: none; border: 0; box-shadow: none; }
 /* In a fight, notes and enemies share one panel beside the actions. */

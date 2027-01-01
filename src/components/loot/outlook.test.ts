@@ -15,6 +15,19 @@ describe('what an item would change', () => {
     expect(axe.map(({ fact, worse }) => [fact, worse])).toEqual([['damage', false], ['armor', true]]);
   });
 
+  it('a second blade shows in the damage when it strikes', () => {
+    const thief = makeHero('rogue', 3, { subclassId: 'thief' });
+    expect(thief.equipped.offHand?.itemId).toBe('dagger');
+    const [damage] = changes(thief, 'second-opinion');
+    // A bigger die and the number of chapter 3, in the other hand.
+    expect(damage).toMatchObject({ fact: 'damage', from: [damage.from[0], damage.from[1]], to: [damage.from[0] + 2, damage.from[1] + 4], worse: false });
+  });
+
+  it('the same for a hurt hero, whatever their relics', () => {
+    const worn = wear(makeHero('fighter', 3), { itemId: 'road-worn', level: 1 });
+    expect(factsOf({ ...worn, hp: { ...worn.hp, current: 1 }, powerRelics: ['gauntlets-of-the-titan'] }).damage).toEqual(factsOf(makeHero('fighter', 3)).damage);
+  });
+
   it('a caster hears about spells, and a wizard not about how hard the staff hits', () => {
     expect(changes(makeHero('wizard', 3), 'cinderwick')).toEqual([{ fact: 'spells', from: [0, 0], to: [3, 3], worse: false }]);
     expect(changes(makeHero('druid', 3), 'cinderwick').map((c) => c.fact)).toContain('spells');

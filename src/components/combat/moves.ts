@@ -4,9 +4,7 @@ import type { CombatState } from '../../types/combat';
 import { canCallFavour, canChoosePrey, canRingBell, isPlayerTurn } from '../../engine/combat';
 import { firstPotionIsDouble } from '../../engine/combat/useItem';
 import { layOnHandsIsFree } from '../../engine/combat/layOnHands';
-import { isSpent } from '../../engine/combat/powers/memory';
 import { canPay, priceNow, type Price } from '../../engine/combat/powers/pay';
-import { hasPower } from '../../engine/items/worn';
 import { maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { characterHasMechanic, isFullCaster, isWildShaped } from '../../engine/character/derived';
 import { isRageUnlimited, rageRoundsFor } from '../../engine/character/actions';
@@ -36,6 +34,8 @@ export interface Move {
   run: () => void;
   tip: string;
   tutorial?: string;
+  /** The item or relic that gives this move. */
+  from?: string;
 }
 
 export interface MoveProps {
@@ -530,11 +530,12 @@ export function useMoves({
     });
   }
 
-  if (hasPower(character, 'small-bell') && !isSpent(state, 'small-bell')) {
-    moves.push({ id: 'small-bell', icon: 'song', label: t('powers.small-bell.name'), cost: 'free', can: canRingBell(state, character), run: onRingBell, tip: t('powers.small-bell.power') });
+  // These two show up at the moment they can be used.
+  if (canRingBell(state, character)) {
+    moves.push({ id: 'small-bell', from: 'small-bell', icon: 'song', label: t('powers.small-bell.name'), cost: 'free', can: true, run: onRingBell, tip: t('powers.small-bell.power') });
   }
   if (canChoosePrey(state, character)) {
-    moves.push({ id: 'hunters-eye', icon: 'mark', label: t('powers.hunters-eye.name'), cost: 'free', can: true, run: onChoosePrey, tip: t('powers.hunters-eye.power') });
+    moves.push({ id: 'hunters-eye', from: 'hunters-eye', icon: 'mark', label: t('powers.hunters-eye.name'), cost: 'free', can: true, run: onChoosePrey, tip: t('powers.hunters-eye.power') });
   }
 
   return {

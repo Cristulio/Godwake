@@ -22,7 +22,7 @@ import {
   isClassUnlocked,
 } from '../progression/unlocks';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
-import { playerAttack } from './attack/playerAttack';
+import { attackWeaponId, playerAttack } from './attack/playerAttack';
 import { monsterAttack } from './attack/monsterAttack';
 import { chooseCombatAction, applyPlannedAction, runAutoTurn } from './actionPolicy';
 import { endTurn } from './turn';

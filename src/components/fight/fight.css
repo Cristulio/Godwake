@@ -143,7 +143,8 @@
 .fight-key:disabled { border-color: #35261d; }
 .fight-key:disabled .fight-box { border-color: #35261d; }
 .fight-key:disabled :is(b, .fight-says, .fight-cost, .fight-cost em) { color: #86725c; }
-.fight-key:disabled :is(.icon, .hud-pips, .fight-dot) { opacity: 0.35; }
+.fight-box img { width: 48px; height: 48px; object-fit: contain; }
+.fight-key:disabled :is(.icon, .fight-box img, .hud-pips, .fight-dot) { opacity: 0.35; }
 .fight-key-on { border-color: #9ee070; box-shadow: inset 0 0 0 1px #3f6a2c; }
 .fight-cost { display: flex; align-items: center; justify-content: flex-end; gap: 7px; padding: 2px 4px 2px 0; font-size: 15px; line-height: 1.1; color: #bca484; }
 .fight-cost em { font-style: normal; color: #ffd890; }

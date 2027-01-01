@@ -7,6 +7,7 @@ import { computeAC } from '../../engine/character/derived';
 import { martialFlavor, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
 import { firstPotionIsDouble } from '../../engine/combat/useItem';
+import { lootPicture } from '../loot/lootPicture';
 import { powersWorn } from '../loot/powersWorn';
 import { attackWeaponId, maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -105,11 +106,13 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const keep = (id: string) => saveQuick(character.classId, quick.includes(id) ? quick.filter((q) => q !== id) : [...quick, id]);
 
   // Guard already is the way to take less damage, for everybody.
-  const others = [...moves.filter((m) => m.id !== 'defense'), ...(favour ? [favour] : [])];
+  const others = [...moves.filter((m) => m.id !== 'defense' && !m.from), ...(favour ? [favour] : [])];
   const list: Card[] = [
-    { ...card({ ...attack, left: undefined }), icon: weapon ? itemIconName(weapon) : attack.icon },
+    { ...card({ ...attack, left: undefined }), icon: weapon ? itemIconName(weapon) : attack.icon, from: weapon ?? undefined },
     ...others.flatMap((m) => (m.id === 'spells' ? [card(m), ...quick.map((id) => book.find((b) => b.id === id)!)] : [card(m)])),
     card(guard),
+    // Last, so that no other move changes its number when one of these shows up.
+    ...moves.filter((m) => m.from).map(card),
   ];
 
   const potions = new Map<string, { index: number; count: number }>();
@@ -163,7 +166,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
     <Tip key={m.id} mode="wrap" className="contents" content={m.tip && !(pointAt(m) && obviousTarget()) && <MoveNote label={m.label} cost={m.cost} price={m.note ?? m.price} text={m.tip} />}>
       <button type="button" data-tutorial={m.tutorial} disabled={!m.can || off} aria-pressed={m.on} className={`fight-key ${m.on ? 'fight-key-on' : ''}`} onClick={() => press(m.run)}
         onPointerEnter={() => pointAt(m) && aimAhead()} onPointerLeave={() => pointAt(m) && aim(null)} onFocus={(e) => pointAt(m) && e.target.matches(':focus-visible') && aimAhead(true)} onBlur={() => pointAt(m) && aim(null)}>
-        <span className="fight-box"><Icon name={m.icon} size={48} />{by && <kbd>{by}</kbd>}</span>
+        <span className="fight-box">{m.from && lootPicture(m.from) ? <img src={lootPicture(m.from)} alt="" draggable={false} /> : <Icon name={m.icon} size={48} />}{by && <kbd>{by}</kbd>}</span>
         <b>{m.label}</b>
         <span className="fight-cost">
           {m.slot && <span className="fight-slot"><i>{m.slot.level}</i><SlotPips left={m.slot.left} max={m.slot.max} /></span>}
