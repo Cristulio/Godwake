@@ -17,7 +17,7 @@ FIG = DATA['figures'][args[0]]
 OUT = os.path.abspath(args[1]).replace('\\', '/')
 PIECES = args[2].split(',') if len(args) > 2 and args[2] != '-' else list(FIG['pieces'])
 MOVES = args[3].split(',') if len(args) > 3 else list(FIG['moves'])
-SIDE, SS, SPAN, FAR = DATA['side'], DATA['ss'], DATA['span'], DATA['far']
+SIDE, SS, SPAN, FAR = FIG.get('side', DATA['side']), DATA['ss'], DATA['span'] * FIG.get('side', DATA['side']) / DATA['side'], DATA['far']  # A dragon needs a bigger picture. Its pixels and its floor are everybody's.
 S = bpy.context.scene
 S.layers = [True] * 20
 SKIP = ('Camera', 'RenderPlat', 'Shadow', 'Sun', 'Lamp', 'MaleArm', 'FemaleArm', 'UCord', 'HumanFemale', 'Plane')
@@ -36,7 +36,7 @@ def camera(yaw, pitch):
     r.use_antialiasing = False; r.use_compositing = True; r.use_sequencer = False; r.threads_mode = 'FIXED'; r.threads = 3
     c = S.camera; c.parent = None; c.data.type = 'ORTHO'; c.data.ortho_scale = SPAN; c.data.clip_end = 60
     y, p = math.radians(yaw), math.radians(pitch); d = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
-    c.location = Vector(DATA['target']) + d * 12; c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    c.location = Vector(DATA['target']) - Vector((0, 0, (SPAN - DATA['span']) / 2 / math.cos(p))) + d * 12; c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     turn = c.rotation_euler.to_matrix()
     # Soft, mostly from above and in front: the game's own torches do the rest.
     for way, energy, shadow in (((-.25, .85, .6), .85, True), ((.2, .1, 1), .5, False), ((.8, -.1, .3), .12, False)):
@@ -279,12 +279,14 @@ exec(open(HERE + '/cape.py').read())
 exec(open(HERE + '/staff.py').read())
 exec(open(HERE + '/beast.py').read())
 exec(open(HERE + '/wings.py').read())
+exec(open(HERE + '/crawl.py').read())
+exec(open(HERE + '/heap.py').read())
 camera(FIG['yaw'], DATA['pitch']); slots = outputs()
 if 'keys' in FIG['moves'][FIG['rest']] or 'stand' in FIG['moves'][FIG['rest']]: pose(FIG['rest'], 0)
 parts = {}
 for p in PIECES:
     spec = FIG['pieces'][p]
-    parts[p] = Cape(spec['cape']) if 'cape' in spec else Wings(spec['wings']) if 'wings' in spec else Drift(spec) if 'drift' in spec else Beast(spec) if 'glb' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
+    parts[p] = Cape(spec['cape']) if 'cape' in spec else (Sails if spec['wings'].get('arm') else Wings)(spec['wings']) if 'wings' in spec else (Heap if spec.get('heap') else Drift)(spec) if 'drift' in spec else Beast(spec) if 'glb' in spec else Crawler(spec) if 'crawl' in spec else [bpy.data.objects[n] for n in spec.get('own', [])] + [o for one in spec.get('models', []) for o in bring(one)] + [o for one in spec.get('extras', []) for o in extra(one)]
 for o in S.objects: o.layers = [True] * 20
 # A bigger or smaller body: everything hangs from one scaled point, so skin and skeleton shrink together.
 SIZE = FIG.get('size', [1, 1, 1]); root = bpy.data.objects.new('root', None); S.objects.link(root); root.scale = SIZE
@@ -312,7 +314,7 @@ blades = {p: b for p, b in ((p, blade(o)) for p, o in things.items()) if b}
 info = {}
 for move in MOVES:
     m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') or m.get('loop') else m['frames'] + 1; info[move] = []
-    for cape in [] if ONLY_MARKS else capes:
+    for cape in [] if ONLY_MARKS else [c for c in capes if not isinstance(c, Wings)]:
         cape.x = None
         for k in range(42): (beast.pose if beast else pose)(FIG['rest'], k % 14); cape.fall(0, k / 14.)
     for k in range(frames):

@@ -90,7 +90,7 @@ if __name__ == '__main__':
             books[f] = json.loads((OUT / f / 'figure.json').read_text()); jobs.append((f, piece, {m: v['frames'] for m, v in books[f]['moves'].items()})); continue
         moves = json.load(open(f'.figures/{f}/moves.json')); at = 0; marks = {}
         for m, ks in moves.items(): marks[m] = {'at': at, **({'steps': stride(ks)} if m == 'run' else {}), 'frames': ks}; at += len(ks)
-        books[f] = {'side': SIDE, 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]
+        books[f] = {'side': DATA['figures'][f].get('side', SIDE), 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]
     with ProcessPoolExecutor(10) as pool:
         for f, p, where in pool.map(pack, jobs): books[f]['pieces'][p] = where
     sizes = json.loads((OUT / 'sizes.json').read_text()) if (OUT / 'sizes.json').exists() else {}
