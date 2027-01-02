@@ -1155,6 +1155,22 @@ describe('death settles renown at once', () => {
   });
 });
 
+describe('delveStore.resolveRoomVictory: temporary HP lasts one fight', () => {
+  /** What the hero walks into the next fight with. */
+  const nextFight = () => createCombat({ roller: createDiceRoller('next'), character: char(), monsters: [{ def: getMonster('goblin') }] }).character.hp.temp;
+
+  it('does not pile up with Long Morning, and what an event gives before a fight still counts', () => {
+    seedRun({ level: 5, blessings: ['eos-dawn', 'long-morning'], hp: { current: 100, max: 100, temp: 0 } });
+    const room = useDelveStore.getState().delve!.rooms.find((r) => r.kind === 'combat')!;
+    expect(nextFight()).toBe(15);
+    useCharacterStore.setState({ character: { ...char(), hp: { ...char().hp, temp: 15 } } });
+    useDelveStore.getState().resolveRoomVictory(room);
+    expect(char().hp.temp).toBe(0);
+    useCharacterStore.setState({ character: { ...char(), hp: { ...char().hp, temp: 10 } } });
+    expect(nextFight()).toBe(25);
+  });
+});
+
 describe('delveStore.resolveRoomVictory: a fight started by an event', () => {
   const CHAPTER = 6;
   const MOBS = ['loom-apostle', 'threadbare-penitent'];

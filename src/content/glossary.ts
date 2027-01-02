@@ -86,7 +86,7 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'temp-hp',
         term: 'Temporary HP',
         desc:
-          "Extra HP that damage takes first. It doesn't add up: if you get it twice, you keep the bigger amount.",
+          "Extra HP that damage takes first. It doesn't add up: if you get it twice, you keep the bigger amount. It's gone once you win a fight.",
       },
       {
         id: 'ac',

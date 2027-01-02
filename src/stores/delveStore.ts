@@ -594,6 +594,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const character = charSlice.character;
     // A room still waiting on its spoils has been paid already.
     if (!s.delve || !character || s.pendingSpoilsRoom) return;
+    // Temporary HP lasts one fight. It goes now and not when the next one starts, because an event may give some in between.
+    charSlice.setCharacter({ ...character, hp: { ...character.hp, temp: 0 } });
     const pick = s.delve.eventPick?.roomId === room.id ? s.delve.eventPick : undefined;
     // An event's ambush is one more fight of its chapter.
     const fight: RoomSpec = pick?.ambush
