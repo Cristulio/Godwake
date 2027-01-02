@@ -2,6 +2,7 @@ import type { RoomSpec } from '../../types/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { getMonster } from '../../content/monsters';
 import { earned, eliteToll } from '../../engine/delve';
+import { FLOOR_Y } from '../../assets/scenes';
 import { SceneActor } from '../ui/Scene';
 import { useT } from '../../i18n/useT';
 import { ForkCard } from './ForkCard';
@@ -26,7 +27,7 @@ export function EliteRoom({ room }: { room: RoomSpec }) {
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
       cast={foes.map((id, i) => (
-        <SceneActor key={i} id={id} label={tc('monsters', id, 'name', getMonster(id).name)} x={280 - 22 * foes.length + i * 34} y={184 - (i % 2) * 8} />
+        <SceneActor key={i} id={id} label={tc('monsters', id, 'name', getMonster(id).name)} x={640 + i * 86} y={FLOOR_Y - (i % 2) * 16} />
       ))}
     >
       <h2 className="section-title">{t('delve.elite.title')}</h2>

@@ -1,31 +1,42 @@
-import manifest from './manifest.json';
+import BOOK from './scenes.json';
 
-/** A light that moves: x, y and radius in scene pixels, colour, and how it behaves. */
-export type SceneLight = [number, number, number, string, string];
+/** x, y and reach in pixels of the picture, color, power, and how it behaves. */
+export type SceneLight = [x: number, y: number, reach: number, color: string, power: number, kind: 'flame' | 'still' | 'storm'];
+export type Air = 'embers' | 'dust' | 'motes' | 'ash' | 'rain' | 'bubbles' | 'none';
 
-export const SCENE_W = 412;
-export const SCENE_H = 210;
+interface SceneBook {
+  /** Of the picture, when it isn't the usual one. */
+  size?: [width: number, height: number];
+  /** Shown whole, at any size. The others, like the rooms of the fights, are drawn at a whole number of screen pixels to each of theirs. */
+  whole?: boolean;
+  lights?: SceneLight[];
+  /** x, y of the base, and its size: 1 is a torch. */
+  flames?: [number, number, number][];
+  /** Where the hero's feet go. */
+  stand?: [x: number, y: number];
+  /** The hero looks left here. */
+  flip?: boolean;
+  air?: Air;
+}
 
-const LIGHTS = manifest as unknown as Record<string, SceneLight[]>;
-const URLS = import.meta.glob<string>('./*.webp', { eager: true, query: '?url', import: 'default' });
+const SCENES = BOOK as unknown as Record<string, SceneBook>;
+const PICTURES = import.meta.glob<string>('./*.webp', { eager: true, query: '?url', import: 'default' });
+/** The rooms of the fights, lit and small: on the map, and while the room itself loads. */
+const SMALL = import.meta.glob<string>('./rooms/*.webp', { eager: true, query: '?url', import: 'default' });
+
+export const SCENE_W = 1246;
+export const SCENE_H = 540;
+/** The row of the floor where people stand, here and in the fights. */
+export const FLOOR_Y = 442;
 
 export type SceneKind = 'combat' | 'elite' | 'boss' | 'event' | 'vista';
 
-export function hasScene(id: string): boolean {
-  return id in LIGHTS;
-}
-
-export function sceneIds(): string[] {
-  return Object.keys(LIGHTS);
-}
-
-export function sceneUrl(id: string): string {
-  return URLS[`./${id}.webp`];
-}
-
-export function sceneLights(id: string): SceneLight[] {
-  return LIGHTS[id] ?? [];
-}
+const isRoom = (id: string) => `./rooms/${id}.webp` in SMALL;
+export const hasScene = (id: string): boolean => id in SCENES || isRoom(id);
+export const sceneIds = (): string[] => Object.keys(SCENES);
+export const sceneUrl = (id: string): string => PICTURES[`./${id}.webp`] ?? SMALL[`./rooms/${id}.webp`];
+export const sceneBook = (id: string): SceneBook => SCENES[id] ?? {};
+export const sceneSize = (id: string): [width: number, height: number] => sceneBook(id).size ?? [SCENE_W, SCENE_H];
 
 /** The painted place for a chapter; chapters outside the road fall back to the first. */
 export function chapterScene(chapter: number | undefined, kind: SceneKind): string {
@@ -33,24 +44,13 @@ export function chapterScene(chapter: number | undefined, kind: SceneKind): stri
   return hasScene(id) ? id : `ch1-${kind}`;
 }
 
-export type Air = 'embers' | 'dust' | 'motes' | 'ash' | 'rain' | 'bubbles' | 'none';
-
 const CHAPTER_AIR: Air[] = [
   'dust', 'dust', 'motes', 'dust', 'motes', 'motes', 'bubbles',
   'ash', 'motes', 'motes', 'embers', 'embers', 'rain', 'embers',
 ];
 
-const SCENE_AIR: Record<string, Air> = {
-  title: 'embers', hub: 'embers', grove: 'motes', shrine: 'dust', shop: 'dust', treasure: 'dust',
-  library: 'dust', souls: 'motes', omen: 'ash', fallen: 'dust',
-  'intro-0': 'dust', 'intro-1': 'dust', 'intro-3': 'dust', 'intro-4': 'dust', 'intro-5': 'dust', 'intro-7': 'embers',
-  'rebirth-0': 'motes', 'rebirth-1': 'motes', 'rebirth-2': 'ash', 'rebirth-3': 'embers', 'rebirth-4': 'rain',
-  'end-pit': 'embers', 'end-road': 'embers', 'end-throne': 'embers', 'end-ascend': 'embers', 'end-mortal': 'motes',
-};
-
 /** What drifts through the air of a scene. */
 export function sceneAir(id: string): Air {
-  const m = /^(?:ch|camp-)(\d+)/.exec(id);
-  if (m) return CHAPTER_AIR[Number(m[1]) - 1] ?? 'dust';
-  return SCENE_AIR[id] ?? 'none';
+  const chapter = /^(?:ch|camp-)(\d+)/.exec(id)?.[1];
+  return sceneBook(id).air ?? (chapter ? (CHAPTER_AIR[Number(chapter) - 1] ?? 'dust') : 'none');
 }

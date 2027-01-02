@@ -7,8 +7,9 @@ import { useEscape } from '../ui/useEscape';
 import { useGameStore } from '../../stores/gameStore';
 import { getMonster } from '../../content/monsters';
 import { monsterHomes } from '../../engine/delve';
-import { chapterScene } from '../../assets/scenes';
+import { chapterScene, SCENE_W } from '../../assets/scenes';
 import { getClass } from '../../content/classes';
+import { sceneSpot } from '../delve/roomScene';
 import { useT } from '../../i18n/useT';
 import { Bestiary } from './Bestiary';
 import { MonsterEntry } from './MonsterEntry';
@@ -46,9 +47,9 @@ export function LibraryScreen() {
       caption={monster?.flavorText && tc('monsters', monster.id, 'flavorText', monster.flavorText)}
       cast={
         monster ? (
-          <SceneActor id={monster.id} label={tc('monsters', monster.id, 'name', monster.name)} x={214} y={178} />
+          <SceneActor id={monster.id} label={tc('monsters', monster.id, 'name', monster.name)} x={SCENE_W / 2} needed />
         ) : (
-          classId && <SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={172} y={192} />
+          classId && <SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={sceneSpot('library').x} />
         )
       }
       bar={
