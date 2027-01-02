@@ -7,7 +7,7 @@ from PIL import Image
 FIGURES, OUT = pathlib.Path('src/assets/figures'), pathlib.Path('src/assets/stills')
 SOLE = 159 * 1.625  # The row where everybody stands: SOLE in src/components/fight/director.ts, in pixels.
 # What the heroes wear when nobody says: what they begin with. Everybody else wears all they have.
-WORN = {'fighter': ['body-chain', 'off-shield', 'main-longsword', 'cape-red'], 'barbarian': ['figure', 'main-greataxe'], 'paladin': ['figure', 'main-longsword', 'off-shield'], 'rogue': ['figure', 'main-rapier', 'off-dagger'],
+WORN = {'fighter': ['body-leather', 'off-shield', 'main-longsword', 'cape-red'], 'barbarian': ['figure', 'main-greataxe'], 'paladin': ['figure', 'main-longsword', 'off-shield'], 'rogue': ['figure', 'main-rapier', 'off-dagger'],
         'bard': ['figure', 'main-lute'], 'druid': ['figure', 'main-sickle'], 'monk': ['figure']}
 # GAIN in src/components/fight/wardrobe.ts
 GAIN = dict(fighter=.82, ranger=1.35, wizard=1.6, goblin=1.1, skeleton=.75, karzok=.95, cur=2, rogue=2.5, bard=1.3, druid=1.35, monk=1.5, barbarian=1.05, bear=1.2, imp=1.5, stirge=1.6, bugbear=2.6, drillmaster=1.5) | {
