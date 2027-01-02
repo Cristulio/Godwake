@@ -22,7 +22,9 @@ describe('the trail of a swing', () => {
 it.each(['fighter', 'wizard', 'rogue', 'barbarian', 'ranger', 'druid', 'monk', 'bard', 'paladin'])('the %s can stand at ease, whatever they hold', (id) => {
   const { moves, pieces } = BOOKS[`../../assets/figures/${id}/figure.json`], { at, frames } = moves.stand ?? { at: 0, frames: [] };
   expect(frames.length).toBeGreaterThan(0);
-  for (const [piece, spots] of Object.entries(pieces)) expect(spots.slice(at, at + frames.length).filter(Boolean), piece).toHaveLength(frames.length);
+  const all = Object.values(moves), before = all.filter((m) => m.at < at).reduce((n, m) => n + m.frames.length, 0), every = all.reduce((n, m) => n + m.frames.length, 0);
+  expect(at).toBe(before);
+  for (const [piece, spots] of Object.entries(pieces)) expect([spots.length, spots.slice(at, at + frames.length).filter(Boolean).length], piece).toEqual([every, frames.length]);
 });
 
 describe('nobody asks for a drawing that was never made', () => {

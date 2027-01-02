@@ -94,7 +94,9 @@ def add_move(move, names):
     for f in names:
         book = books[f] = json.loads((OUT / f / 'figure.json').read_text()); frames = json.load(open(f'.figures/{f}/moves.json'))[move]; before = sum(len(v['frames']) for m, v in book['moves'].items() if m != move)
         if book['moves'].get(move, {'at': before})['at'] != before: sys.exit(f'{f}: {move} is not the last move of its sheets, so build the whole figure')
-        book['moves'][move] = {'at': before, 'frames': frames}; book['pieces'] = {p: spots[:before] for p, spots in book['pieces'].items()}
+        lost = [p for p in book['pieces'] if not any(pathlib.Path('.figures', f).glob(f'{p}_{move}_{len(frames) - 1:02d}_color_*.png'))]
+        if lost: sys.exit(f'{f}: {", ".join(lost)} not rendered in {move}')
+        book['moves'][move] = {'at': before, **({'steps': stride(frames)} if move == 'run' else {}), 'frames': frames}; book['pieces'] = {p: spots[:before] for p, spots in book['pieces'].items()}
         jobs += [(f, p, move, len(frames), spots) for p, spots in book['pieces'].items()]
     with ProcessPoolExecutor(6) as pool:
         for f, p, where in pool.map(pack_move, jobs): books[f]['pieces'][p] += where

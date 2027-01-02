@@ -262,6 +262,7 @@ def pose(move, k):
     if planted and HOME[move]: plant(*HOME[move])
     elif m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
+    if not m.get('carry'): let_go()
     if m.get('staff') and parts: lean_on(m['staff'], k)
     for side, way in sorted(m.get('arms', {}).items()): hang(side, *way)
     for p, how in sorted(m.get('carry', {}).items()):

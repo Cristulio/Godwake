@@ -1,5 +1,10 @@
 # Part of render.py. Somebody at ease: both arms hang, and what they hold points at the floor or stands on it.
-HELD, LIFTED = {}, {}
+HELD, LIFTED, GRIPS = {}, {}, {}
+
+
+def let_go():
+    """Everything back in the hands as it was made, for the moves that come after somebody stood at ease."""
+    for o, was in GRIPS.values(): o.matrix_basis = was.copy()
 
 
 def hang(side, way, much=.97):
@@ -16,7 +21,7 @@ def carry(piece, spec):
     objs = [o for o in parts[piece] if o.type == 'MESH' and (o.parent_bone or '').startswith(('Hand', 'Forearm')) and spec.get('of', '') in o.name.lower()]
     for o in objs:
         hand = arm.pose.bones[o.parent_bone]; hold = arm.matrix_world * hand.matrix
-        if o.name not in HELD: HELD[o.name] = hold.inverted() * o.matrix_world
+        if o.name not in HELD: HELD[o.name] = hold.inverted() * o.matrix_world; GRIPS[o.name] = o, o.matrix_basis.copy()
         here = hold * HELD[o.name]; grip = hold * Vector((0, hand.length * .6, 0)); ends = [here * v.co for v in o.data.vertices]; far = max(ends, key=lambda q: (q - grip).length); axis = (far - grip).normalized() * spec.get('sign', 1)
         side, front, up = spec['point']; up = LIFTED.get(o.name, up)
         while True:

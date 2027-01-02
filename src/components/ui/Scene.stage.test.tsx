@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Director } from '../fight/director';
 import { Scene, SceneActor } from './Scene';
 
-const card = vi.hoisted(() => ({ broken: false, figures: true, wait: null as Promise<void> | null }));
+const card = vi.hoisted(() => ({ broken: false, figures: true, wait: null as Promise<void> | null, moves: ['idle'] }));
 vi.mock('../fight/hasStage', async (real) => ({ ...(await real<object>()), hasQuickCard: () => true }));
 vi.mock('../fight/painter', () => ({
   Painter: class {
@@ -19,7 +20,7 @@ vi.mock('../fight/painter', () => ({
 }));
 vi.mock('../fight/rooms', async (real) => ({ ...(await real<object>()), loadRoom: () => Promise.resolve({}) }));
 vi.mock('../fight/figures', () => ({
-  loadFigure: async () => (await card.wait, card.figures ? Promise.resolve({ book: { side: 200, moves: { idle: { at: 0, frames: [{ go: 0, head: [100, 80] }] } }, pieces: {} }, spots: [0], feet: [[100, 12]] }) : Promise.reject(new Error('404'))),
+  loadFigure: async () => (await card.wait, card.figures ? Promise.resolve({ book: { side: 200, moves: Object.fromEntries(card.moves.map((m) => [m, { at: 0, frames: [{ go: 0, head: [100, 80] }] }])), pieces: {} }, spots: [0], feet: [[100, 12]] }) : Promise.reject(new Error('404'))),
 }));
 
 const wide = (matches: boolean) => vi.stubGlobal('matchMedia', () => ({ matches, addEventListener() {}, removeEventListener() {} }));
@@ -41,13 +42,21 @@ const open = async () => {
 
 describe('the stage behind a screen', () => {
   beforeEach(() => {
-    Object.assign(card, { broken: false, figures: true, wait: null });
+    Object.assign(card, { broken: false, figures: true, wait: null, moves: ['idle'] });
     wide(true);
   });
 
   it('opens once the place and everybody in it are there', async () => {
     await open();
     expect(stage()!.dataset.ready).toBe('');
+  });
+
+  it.each([[['idle', 'stand'], 'stand'], [['idle'], 'idle']])('whoever knows %j waits in %s', async (moves, waits) => {
+    card.moves = moves;
+    const tick = vi.spyOn(Director.prototype, 'tick');
+    await open();
+    const { actors } = tick.mock.contexts.at(-1) as Director;
+    expect([...actors.values()].map((a) => a.idle)).toEqual([waits]);
   });
 
   it('leaves the picture and the still when the card fails', async () => {
