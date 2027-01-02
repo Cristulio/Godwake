@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character } from '../../types/character';
 import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
-import { chapterMapNodes, getTwist, grudgeIn, roomById, roomFoes } from '../../engine/delve';
+import { chapterMapNodes, getTwist, grudgeIn, roomById, roomFoes, roomToCome } from '../../engine/delve';
 import { altarSize } from '../../engine/character/blessings';
 import { restHeals } from '../../engine/delve/camp';
 import { canSkipRoom } from '../../engine/items';
@@ -202,7 +202,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
                     else chooseRoom(room.id);
                   }}
                   className={`bm-node bm-node-${state} ${room.kind === 'boss' ? 'bm-node-boss' : ''}`}
-                  aria-label={`${tag}: ${roomTitle(room)}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}
+                  aria-label={`${tag}: ${roomTitle(roomToCome(delve, room))}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}
                 >
                   {isCurrent && <span className="map-here" />}
                   <Icon name={kindOf(room) === 'intel' ? 'intel' : NODE_ICON[room.kind]} size={72} />
@@ -263,7 +263,7 @@ function RoomNote({ delve, character, room, kind }: { delve: DelveState; charact
       </div>
       <div className="map-words">
         <h2>
-          {roomTitle(room)}
+          {roomTitle(roomToCome(delve, room))}
           <small>{t(`ui.map.tag.${kind}`)}</small>
         </h2>
         <p>{told}</p>

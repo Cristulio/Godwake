@@ -4,6 +4,7 @@ import { getBond, SURVIVORS, type Bond } from '../../content/bonds';
 import { listSequels } from '../../content/events';
 import { getMonster } from '../../content/monsters';
 import { hashString } from '../dice';
+import { TOTAL_CHAPTERS } from './constants';
 import { eventGoldScale, scaleGold } from './eventGoldScale';
 
 /** Merchants a rumour reaches before it dies down. */
@@ -128,7 +129,7 @@ export function rememberOutcome(delve: DelveState, effects: readonly EventEffect
     if (e.kind === 'bond') next = { ...next, bonds: [...(next.bonds ?? []), { who: e.who, as: e.as, chapter }] };
     if (e.kind === 'shop_prices') next = { ...next, rumour: { percent: e.percent, shops: RUMOUR_SHOPS } };
   }
-  return next === delve ? delve : placeGrudges(next);
+  return next === delve ? delve : placeSequels(placeGrudges(next));
 }
 
 /** What this merchant multiplies every price by. */
@@ -137,16 +138,34 @@ export function priceFactor(delve: DelveState | null, roomId: string): number {
   return (1 + heard / 100) * (1 + (delve?.dearer ?? 0) / 100);
 }
 
-function sequelFor(delve: DelveState, room: RoomSpec): EventTemplate | undefined {
-  const chapter = chapterOf(room);
+/** Whether this event can follow, in this chapter, from something the hero did in an earlier one. */
+const follows = (delve: DelveState, { minChapter = 1, maxChapter = TOTAL_CHAPTERS, sequelTo }: EventTemplate, chapter: number): boolean =>
+  minChapter <= chapter && chapter <= maxChapter && delve.bonds?.some((b) => b.as === sequelTo!.as && (!sequelTo!.who || b.who === sequelTo!.who) && b.chapter < chapter) === true;
+
+const leadsToBoss = (delve: DelveState, room: RoomSpec): boolean => (room.next ?? []).some((id) => delve.rooms.find((r) => r.id === id)?.kind === 'boss');
+
+/**
+ * Gives every event that follows from what the hero did a room of its own: the nearest event ahead, in place of the one
+ * that was there. The map can say so from that moment. Walk around it and it takes another one further on.
+ */
+function placeSequels(delve: DelveState): DelveState {
   const met = new Set(delve.rooms.map((r) => r.eventTemplateId));
-  return listSequels().find(
-    (e) =>
-      !met.has(e.id) &&
-      (e.minChapter ?? 1) <= chapter &&
-      chapter <= (e.maxChapter ?? chapter) &&
-      delve.bonds?.some((b) => b.as === e.sequelTo!.as && (!e.sequelTo!.who || b.who === e.sequelTo!.who) && b.chapter < chapter),
-  );
+  const due = delve.bonds?.length ? listSequels().filter((e) => !met.has(e.id)) : [];
+  const road = roadAhead(delve).filter(({ room }) => room.kind === 'event' && !leadsToBoss(delve, room));
+  const sequels = (delve.sequels ?? []).filter((s) => due.some((e) => e.id === s.eventId) && road.some(({ room }) => room.id === s.roomId));
+  for (const e of due) {
+    if (sequels.some((s) => s.eventId === e.id)) continue;
+    const spot = road.find(({ room }) => follows(delve, e, chapterOf(room)) && !sequels.some((s) => s.roomId === room.id));
+    if (spot) sequels.push({ eventId: e.id, roomId: spot.room.id });
+  }
+  return sequels.length > 0 || delve.sequels ? { ...delve, sequels } : delve;
+}
+
+/** A room as the hero will find it: its event may be one that follows from what they did. */
+export function roomToCome(delve: DelveState, room: RoomSpec): RoomSpec {
+  const eventId = delve.sequels?.find((s) => s.roomId === room.id)?.eventId;
+  const sequel = eventId && listSequels().find((e) => e.id === eventId);
+  return sequel ? { ...room, title: sequel.title, flavorText: sequel.flavor, eventTemplateId: sequel.id } : room;
 }
 
 /** What the run remembers changes the room the hero just walked into. */
@@ -157,11 +176,7 @@ export function arrive(delve: DelveState): DelveState {
     const { percent, shops } = next.rumour;
     next = { ...next, rumourHere: { roomId: room.id, percent }, rumour: shops > 1 ? { percent, shops: shops - 1 } : undefined };
   }
-  const isIntel = (room.next ?? []).some((id) => delve.rooms.find((r) => r.id === id)?.kind === 'boss');
-  const sequel = room.kind === 'event' && !isIntel ? sequelFor(next, room) : undefined;
-  if (sequel) {
-    const changed: RoomSpec = { ...room, title: sequel.title, flavorText: sequel.flavor, eventTemplateId: sequel.id };
-    next = { ...next, rooms: next.rooms.map((r) => (r.id === room.id ? changed : r)) };
-  }
-  return next;
+  const found = roomToCome(next, room);
+  if (found !== room) next = { ...next, rooms: next.rooms.map((r) => (r.id === room.id ? found : r)) };
+  return placeSequels(next);
 }

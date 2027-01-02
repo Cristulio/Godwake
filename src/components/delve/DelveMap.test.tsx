@@ -70,6 +70,15 @@ describe('DelveMap — route choice UI', () => {
     expect(after.currentRoomId).toBe(targetId);
   });
 
+  it('names the event that waits in a room because of something the hero did', () => {
+    const made = useDelveStore.getState().delve!;
+    const { id, title } = made.rooms.find((r) => r.chapter === 1 && r.kind === 'event')!;
+    const { container } = render(<DelveMap delve={{ ...made, sequels: [{ eventId: 'wanted-poster', roomId: id }] }} character={useGameStore.getState().character!} />);
+    const name = container.querySelector(`[data-room="${id}"]`)!.getAttribute('aria-label');
+    expect(name).toContain('Wanted: You');
+    expect(name).not.toContain(title);
+  });
+
   it('before turning back it says how much renown comes home', () => {
     const delve = { ...useDelveStore.getState().delve!, mobsKilled: 20 };
     useGameStore.setState({ delve });

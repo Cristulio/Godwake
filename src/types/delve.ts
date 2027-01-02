@@ -156,6 +156,8 @@ export interface DelveState {
   /** The blessings a shrine offered and the ones taken, stamped with its room like `eventPick`. */
   altar?: { roomId: string; options: BlessingId[]; taken: BlessingId[] };
   bonds?: BondTie[];
+  /** The events that follow from those, each with the room it waits in. */
+  sequels?: { eventId: string; roomId: string }[];
   /** The last enemy of a fight, still breathing, and what the hero did about it. */
   survivor?: { roomId: string; defId: string; choice?: SurvivorChoice };
   /** The room whose grudge the hero has agreed to fight. */
