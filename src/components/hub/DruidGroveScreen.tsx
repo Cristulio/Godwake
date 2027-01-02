@@ -18,6 +18,7 @@ import {
 import { playMusic, stopMusic, playSfx } from '../../engine/audio';
 import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { getClass } from '../../content/classes';
+import { sceneSpot } from '../delve/roomScene';
 import { useT } from '../../i18n/useT';
 
 type GroveTab = UpgradeCategory | 'class';
@@ -73,8 +74,8 @@ export function DruidGroveScreen() {
     <Stage
       wide
       scene="grove"
-      focus={0.5}
-      cast={<SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={206} y={186} />}
+      look={sceneSpot('grove').x + 90}
+      cast={<SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={sceneSpot('grove').x} />}
       title={t('hub.grove.title')}
       caption={t('hub.grove.intro')}
       bar={

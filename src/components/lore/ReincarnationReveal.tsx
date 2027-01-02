@@ -5,10 +5,8 @@ import { Scene } from '../ui/Scene';
 import { StoryText } from '../ui/StoryText';
 import { useTypewriter } from '../ui/useTypewriter';
 import { playSfx } from '../../engine/audio';
+import { SKIES } from '../../assets/scenes';
 import { useT } from '../../i18n/useT';
-
-/** Skies the grove cycles through, one per death. */
-const SKIES = 5;
 
 export function ReincarnationReveal() {
   const { t } = useT();

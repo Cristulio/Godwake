@@ -9,7 +9,7 @@ import { currentRoom } from '../../engine/delve';
 import { growth, statOf } from '../../engine/items';
 import type { Character } from '../../types/character';
 import { RunBar } from '../delve/RunBar';
-import { sceneSpot } from '../delve/roomScene';
+import { FAR_RIGHT } from '../delve/roomScene';
 import { Rules } from '../loot/ItemWords';
 import { factsOf, type Fact } from '../loot/outlook';
 import { useItemWords } from '../loot/useItemWords';
@@ -21,8 +21,6 @@ import { useEscape } from '../ui/useEscape';
 import { useT } from '../../i18n/useT';
 import { ItemIcon } from './ItemIcon';
 
-/** In scene pixels: to the right of everything there is to read. */
-const HERO_X = 306;
 const EMPTY: Record<EquipSlot, string> = { mainHand: 'fists', offHand: 'charm', helm: 'helm', armor: 'medium', boots: 'boots' };
 const FACT_ICON: Record<Fact, string> = { damage: 'attack', spells: 'spells', armor: 'ac', hp: 'hp' };
 
@@ -38,7 +36,7 @@ export function InventoryScreen() {
   useEscape(back);
   if (!character) return null;
 
-  const scene = delve ? chapterScene(currentRoom(delve)?.chapter ?? 1, 'vista') : 'souls';
+  const scene = delve ? chapterScene(currentRoom(delve)?.chapter ?? 1, 'event') : 'souls';
   const facts = factsOf(character), crit = critRange(character)[0] ?? 20;
   const potions = [...new Set(character.inventory.map((r) => r.itemId))];
   const relics = character.powerRelics ?? [];
@@ -47,8 +45,8 @@ export function InventoryScreen() {
     <OpenStage
       className="open-level"
       scene={scene}
-      look={HERO_X}
-      cast={<SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={HERO_X} y={delve ? sceneSpot(scene).y : 196} flip />}
+      look={FAR_RIGHT}
+      cast={<SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={FAR_RIGHT} flip />}
       title={t('gear.title')}
       kicker={character.name}
       bar={delve ? <RunBar /> : undefined}

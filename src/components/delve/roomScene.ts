@@ -1,5 +1,5 @@
 import type { RoomSpec } from '../../types/delve';
-import { chapterScene, hasScene } from '../../assets/scenes';
+import { chapterScene, FLOOR_Y, hasScene, sceneBook } from '../../assets/scenes';
 
 /** The painting a room is played in. */
 export function roomScene(room: Partial<Pick<RoomSpec, 'kind' | 'chapter'>> | undefined): string {
@@ -28,35 +28,16 @@ export function roomScene(room: Partial<Pick<RoomSpec, 'kind' | 'chapter'>> | un
 export interface Spot {
   /** Where the hero's feet go, in scene pixels. */
   x: number;
-  y?: number;
+  y: number;
   flip?: boolean;
-  /** Which part of the painting stays in frame when the window is narrow. */
-  focus: number;
 }
 
-const SPOTS: Record<string, Spot> = {
-  shrine: { x: 142, focus: 0.45 },
-  shop: { x: 163, y: 197, focus: 0.49 },
-  treasure: { x: 138, focus: 0.45 },
-  'ch1-event': { x: 258, focus: 0.86 },
-  'ch2-event': { x: 216, focus: 0.8 },
-  'ch3-event': { x: 262, focus: 0.7 },
-  'ch4-event': { x: 172, focus: 0.5 },
-  'ch5-event': { x: 246, y: 190, focus: 0.84 },
-  'ch6-event': { x: 196, y: 196, focus: 0.62 },
-  'ch7-event': { x: 142, focus: 0.45 },
-  'ch8-event': { x: 158, focus: 0.45 },
-  'ch9-event': { x: 142, flip: true, focus: 0.1 },
-  'ch10-event': { x: 148, y: 194, focus: 0.45 },
-  'ch11-event': { x: 152, focus: 0.45 },
-  'ch12-event': { x: 152, focus: 0.45 },
-  'ch13-event': { x: 190, focus: 0.5 },
-  'ch14-event': { x: 158, y: 188, focus: 0.45 },
-};
+/** In the rooms of the fights: far enough from the left for what is written there. */
+const IN_A_ROOM = 430;
+/** Beside the widest column, in any painting. */
+export const FAR_RIGHT = 990;
 
 export function sceneSpot(id: string): Spot {
-  if (SPOTS[id]) return SPOTS[id];
-  if (id.startsWith('camp-')) return { x: 164, focus: 0.46 };
-  if (id.endsWith('-vista')) return { x: 120, y: 200, focus: 0.35 };
-  return { x: 150, focus: 0.48 };
+  const { stand: [x, y] = [IN_A_ROOM, FLOOR_Y], flip } = sceneBook(id);
+  return { x, y, flip };
 }

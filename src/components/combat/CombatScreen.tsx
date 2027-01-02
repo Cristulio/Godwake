@@ -62,7 +62,7 @@ export function CombatScreen(props: FightProps) {
   } = fight;
 
   useEffect(() => {
-    void Promise.all(missingPictures(frameRef.current!).map(loadPicture)).then(raise);
+    void Promise.all(missingPictures(frameRef.current!).map((url) => loadPicture(url))).then(raise);
   }, [raise]);
 
   const screen = (

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Scene, SceneActor } from '../ui/Scene';
-import { CastSprite } from '../combat/CastSprite';
+import { Likeness } from '../fight/Likeness';
+import { sceneSpot } from '../delve/roomScene';
 import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { getRace } from '../../content/races';
@@ -104,13 +105,13 @@ export function HubScreen() {
   const setAscension = useMetaStore.getState().setSelectedAscension;
 
   const places: Place[] = [
-    { id: 'cells', icon: 'descend', box: [2, 38, 21, 37], note: t('hub.place.cellsNote'), go: descend },
-    { id: 'inn', icon: 'souls', box: [26, 24, 18, 48], note: t('hub.place.innNote'), go: goToCharacterSelect },
-    { id: 'tower', icon: 'codex', box: [47, 12, 12, 60], note: t('hub.place.towerNote'), go: goToCodex },
+    { id: 'cells', icon: 'descend', box: [4, 40, 15, 36], note: t('hub.place.cellsNote'), go: descend },
+    { id: 'inn', icon: 'souls', box: [20.5, 31, 17, 38], note: t('hub.place.innNote'), go: goToCharacterSelect },
+    { id: 'tower', icon: 'codex', box: [39.5, 6, 10, 60], note: t('hub.place.towerNote'), go: goToCodex },
     {
       id: 'reliquary',
       icon: 'relics',
-      box: [61, 32, 17, 39],
+      box: [51.5, 33, 11.5, 33],
       note: relicsAwake ? t('hub.place.reliquaryNote', { n: ownedRelics.length, total: RELICS.length }) : t('hub.place.reliquaryLocked'),
       locked: !relicsAwake,
       go: () => setRelicsOpen(true),
@@ -118,7 +119,7 @@ export function HubScreen() {
     {
       id: 'grove',
       icon: 'grove',
-      box: [81, 34, 18, 41],
+      box: [63, 12, 16, 54],
       note: groveOpen ? t('hub.place.groveNote', { n: character.renown }) : t('hub.place.groveLocked'),
       locked: !groveOpen,
       go: goToDruidGrove,
@@ -128,8 +129,8 @@ export function HubScreen() {
   return (
     <div className="hub scene-enter">
       <div className="hub-view">
-        <Scene id="hub" focus={0.5}>
-          <SceneActor id={`hero-${character.classId}`} label={tc('classes', cls.id, 'name', cls.name)} x={92} y={199} />
+        <Scene id="hub" focus={0.2}>
+          <SceneActor id={`hero-${character.classId}`} label={tc('classes', cls.id, 'name', cls.name)} {...sceneSpot('hub')} />
           {places.map((p) => (
             <button
               key={p.id}
@@ -154,7 +155,7 @@ export function HubScreen() {
 
       <div className="hub-deck">
         <div className="hub-hero">
-          <CastSprite id={`hero-${character.classId}`} label="" face={92} className="hub-face" />
+          <Likeness id={`hero-${character.classId}`} label="" face={92} className="hub-face" />
           <div className="min-w-0">
             <h2 className="card-title">{character.name}</h2>
             <p className="card-note">

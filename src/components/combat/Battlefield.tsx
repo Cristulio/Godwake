@@ -7,7 +7,7 @@ import { t, getLocalizedMonsterPhaseName } from '../../i18n';
 import { bondName } from '../../i18n/bonds';
 import { getBond } from '../../content/bonds';
 import { chapterScene } from '../../assets/scenes';
-import { Scene } from '../ui/Scene';
+import { OldRoom } from './OldRoom';
 import { BattlefieldSprite } from './BattlefieldSprite';
 import { FIELD_HEIGHT, GROUND_Y, PIXEL, heroX, layoutMonsterSprites } from './battlefieldLayout';
 import { CastSprite } from './CastSprite';
@@ -84,7 +84,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
 
   return (
     <div className="relative overflow-hidden bg-[var(--color-bg-deep)]" style={{ width, height: FIELD_HEIGHT }}>
-      <Scene id={chapterScene(chapter, scene)} />
+      <OldRoom id={chapterScene(chapter, scene)} />
 
       <div className="absolute z-[3]" style={{ left: heroX(width), top: GROUND_Y }}>
         <BattlefieldSprite

@@ -23,7 +23,7 @@ export function FightScreen(props: FightProps) {
 
   return (
     <div className={`fight ${low ? 'fight-low' : ''}`} data-title={roomTitle}>
-      <FightStage fight={fight} scene={scene} chapter={chapter} onLow={setLow} />
+      <FightStage fight={fight} scene={scene} chapter={chapter} onLow={setLow} onCardLost={props.onCardLost} />
       <header className="fight-top">
         <div className="min-w-0">
           <h1>{roomTitle ?? t('combat.screen.encounter')}</h1>

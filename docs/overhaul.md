@@ -52,7 +52,7 @@ Feel
 3. **Creatures have poses.** Idle breath, attack, and hurt frames come from the same spec. Monsters face left, heroes face right.
 4. **The outcome waits for the die.** Damage numbers, HP and sounds appear when the d20 lands, never before.
 5. **Three fonts.** Jersey 20 for titles, Alegreya Sans for the interface, Alegreya for the story. The logo is drawn art.
-6. **Every chapter has its own view and arrival text on the map.** There are 112 painted scenes.
+6. **Every chapter has its own view and arrival text on the map.** The places outside the fights are painted in the style of the rooms of the fights, each with its own light (`tools/scenes`), and the same bodies as in the fights stand in them.
 7. **The three voices have large portraits.** Inara, Velnaris and Maevra.
 8. **One icon set.** 24 px icons, drawn by code, used everywhere.
 9. **Scenes are alive.** Flicker, dust, embers, rain, water.

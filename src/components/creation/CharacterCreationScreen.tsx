@@ -4,7 +4,7 @@ import { Icon } from '../ui/Icon';
 import { OpenStage } from '../ui/OpenStage';
 import { Tip } from '../ui/Tip';
 import { useEscape } from '../ui/useEscape';
-import { CastSprite } from '../combat/CastSprite';
+import { Likeness } from '../fight/Likeness';
 import { useGameStore } from '../../stores/gameStore';
 import { getRace } from '../../content/races';
 import { getClass } from '../../content/classes';
@@ -115,13 +115,13 @@ export function CharacterCreationScreen() {
       <div className="heroes">
         {open.map((id) => (
           <button key={id} type="button" className="hero-tile" aria-pressed={id === picked} onClick={() => setPicked(id)}>
-            <CastSprite id={`hero-${id}`} label="" fit={[112, 112]} zoom={2} />
+            <Likeness id={`hero-${id}`} label="" fit={[112, 116]} />
             <b>{className(id)}</b>
           </button>
         ))}
         {sealed.map((id, i) => (
           <div key={id} className="hero-tile hero-sealed" role="img" aria-label={i === 0 ? className(id) : t('screens.charCreation.sealed')}>
-            <CastSprite id={`hero-${id}`} label="" fit={[112, 112]} zoom={2} />
+            <Likeness id={`hero-${id}`} label="" fit={[112, 116]} />
             {i === 0 && <b>{className(id)}</b>}
           </div>
         ))}

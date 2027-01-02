@@ -1109,7 +1109,7 @@ img, svg.pixel {
 .map { --corner: 116px; --side: 416px; position: relative; height: calc(100 * var(--vh)); overflow: hidden; background: #060405; }
 .app:has(.corner > :nth-child(3)) .map { --corner: 164px; }
 .app:has(.map)::after { opacity: 0.35; }
-.map > .scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(6, 4, 6, 0.9), rgba(6, 4, 6, 0.75) 26%, transparent 52%), linear-gradient(to bottom, rgba(6, 4, 6, 0.8), rgba(6, 4, 6, 0.62) 20%, rgba(6, 4, 6, 0.72) 70%, rgba(6, 4, 6, 0.95)); }
+.map > .scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(6, 4, 6, 0.9), rgba(6, 4, 6, 0.75) 26%, transparent 52%), linear-gradient(to bottom, rgba(6, 4, 6, 0.7), rgba(6, 4, 6, 0.3) 20%, rgba(6, 4, 6, 0.42) 70%, rgba(6, 4, 6, 0.9)); }
 .map-head { position: absolute; z-index: 2; left: 20px; top: 18px; pointer-events: none; }
 .map-head h1 { font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1; color: #ffd890; text-shadow: 0 2px 0 #000, 0 0 14px #000; }
 .map-scroll { position: absolute; inset: 0; padding: 138px 20px 88px calc(var(--side) + 60px); overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent 52px, #000 112px, #000 calc(100% - 26px), transparent); }
@@ -1493,6 +1493,8 @@ img, svg.pixel {
 .cast-breathe { animation: cast-breathe 1.6s step-end infinite; }
 .cast-crop { position: relative; display: block; flex-shrink: 0; overflow: hidden; }
 .cast-crop > i { position: absolute; left: var(--x); top: var(--y); background-repeat: no-repeat; image-rendering: pixelated; }
+/* Any size: a body, unlike a sprite, has no pixels to keep square. */
+.cast-crop > .likeness { position: absolute; max-width: none; }
 @supports (width: round(up, 1px, 1px)) { .cast-crop > i { left: round(var(--x), var(--dp)); top: round(var(--y), var(--dp)); } }
 
 /* When someone joins or leaves, the others walk to their new place. */
@@ -1746,9 +1748,24 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 /* ------------------------------------------------------------------ */
 .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; background: #07050a; }
 /* Fills the box at a whole pixel size, so it may run past the edges a little. */
-.scene-plate { --w: round(up, max(100cqw, 100cqh * 412 / 210), 412 * var(--dp)); position: absolute; width: var(--w); aspect-ratio: 412 / 210; left: round((100cqw - var(--w)) * var(--fx, 0.5), var(--snap)); top: round((100cqh - var(--w) * 210 / 412) * 0.6, var(--snap)); }
+.scene-plate { --w: round(up, max(100cqw, 100cqh * var(--aw) / var(--ah)), var(--aw) * var(--dp)); --h: calc(var(--w) * var(--ah) / var(--aw)); position: absolute; width: var(--w); height: var(--h); left: round((100cqw - var(--w)) * var(--fx, 0.5), var(--snap)); top: round((100cqh - var(--h)) * var(--fy, 0.75), var(--snap)); }
+/* Shown whole at any size: only the edges that don't fit the window are left out. */
+.scene-whole .scene-plate { --w: max(100cqw, 100cqh * var(--aw) / var(--ah)); --fy: 0.5; }
+/* A room of the fights is a small picture until its stage has loaded. */
+.scene-plate > img.scene-sketch, .scene-whole .scene-plate > img, .scene-whole :is(.scene-stage canvas, .scene-actor > img) { image-rendering: auto; }
 .combat-stage .scene-plate { --w: max(100cqw, 100cqh * 412 / 210); left: calc((100cqw - var(--w)) / 2); top: 0; }
 .scene-look { left: round(clamp(100cqw - var(--w), 50cqw - var(--w) * var(--look), 0px), var(--snap)); }
+.scene-plate > img[data-behind] { opacity: 0; }
+.scene-plate > img[data-ready] { opacity: 1; transition: opacity 240ms; }
+.scene-stage { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms; }
+.scene-stage[data-ready] { opacity: 1; }
+.scene-stage canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+/* Gone once the stage is up, and back in the same moment if it falls. */
+.scene-stage[data-ready] ~ .scene-standin > img { opacity: 0; transition: opacity 240ms 120ms; }
+.scene-fire { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+.scene-fire-flame { animation: scene-fire 2.7s steps(9) infinite; }
+@keyframes scene-fire { 0%, 100% { opacity: 0.02; } 13% { opacity: calc(0.16 * var(--power)); } 27% { opacity: 0; } 41% { opacity: calc(0.2 * var(--power)); } 58% { opacity: calc(0.05 * var(--power)); } 72% { opacity: calc(0.24 * var(--power)); } 86% { opacity: 0.01; } }
+.scene-fire-storm { animation: scene-storm 7s steps(1) infinite; }
 .scene-plate > img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; }
 .scene-light { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0.2; pointer-events: none; animation: scene-flicker 2.7s steps(9) infinite; }
 @keyframes scene-flicker { 0%, 100% { opacity: 0.2; } 13% { opacity: 0.3; } 27% { opacity: 0.17; } 41% { opacity: 0.34; } 58% { opacity: 0.22; } 72% { opacity: 0.38; } 86% { opacity: 0.18; } }
@@ -1813,6 +1830,9 @@ button.card:disabled { opacity: 0.55; }
 .app:has(.corner > :nth-child(3)) .open { --corner: 164px; }
 .open-view { position: absolute; inset: 0; }
 .open-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 3, 4, 0.6), transparent 18%, transparent 74%, rgba(5, 3, 4, 0.75)); }
+/* While there is something to choose, the place stands back. It lights up again once that is done. */
+.open-view::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: #050304; opacity: 0; transition: opacity 400ms; }
+.open:has(:is(button.card, .wares button):not(:disabled)) .open-view::before { opacity: 0.24; }
 .open .scene-look { left: round(clamp(100cqw - var(--w), var(--stand) - var(--w) * var(--look), 0px), var(--snap)); }
 .open-side { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: calc(var(--col) + 48px); display: flex; flex-direction: column; gap: 16px; padding: 18px 48px 18px 20px; background: linear-gradient(to right, rgba(6, 4, 5, 0.9), rgba(6, 4, 5, 0.78) 76%, transparent); }
 .open-flip .open-side { left: auto; right: 0; padding: 66px 20px 84px 48px; background: linear-gradient(to left, rgba(6, 4, 5, 0.9), rgba(6, 4, 5, 0.78) 76%, transparent); }
@@ -1862,8 +1882,7 @@ header > .open-told { margin-top: 14px; }
 .choice-mystery { align-items: center; color: #d8c4a0; }
 .open-heroes { --stand: 52cqw; }
 .open-heroes .open-body { gap: 14px; }
-/* Closer than any other place: the hero is what matters. The feet stay where the floor is. */
-.open-heroes .scene-plate { --w: round(up, max(100cqw, 100cqh * 412 / 210) * 1.36, 412 * var(--dp)); top: round(93cqh - var(--w) * 196 / 412, var(--snap)); }
+.open-heroes .scene-plate { --fy: 1; }
 .heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hero-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: clamp(156px, calc(21 * var(--vh)), 186px); padding: 8px 4px 9px; background: rgba(16, 10, 8, 0.88); border: 2px solid var(--color-border-warm); }
 .hero-tile b { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1; color: #ffd890; }
@@ -1902,7 +1921,6 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 @media (max-width: 1023px) {
   .open-level .shelf { grid-template-columns: 1fr; }
   .open-heroes .open-aside { order: 1; }
-  .open-heroes .scene-plate { --w: round(up, max(100cqw, 100cqh * 412 / 210), 412 * var(--dp)); }
   .hero-tile { height: 132px; }
   .hero-tile b { font-size: 16px; }
   .hero-sealed:not(:has(b)) { display: none; }
@@ -1932,7 +1950,7 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 4px 26px 24px; position: relative; z-index: 1; }
 
 .scene-actor { position: absolute; }
-.scene-actor-shadow { position: absolute; height: 7%; transform: translateY(45%); border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.8) 30%, transparent 72%); }
+.scene-actor > img { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.7)); }
 .corner { position: fixed; top: 12px; right: 14px; z-index: 40; display: flex; gap: 6px; }
 .corner button { width: 42px; height: 40px; display: grid; place-items: center; background: rgba(16, 10, 8, 0.86); border: 2px solid var(--color-border-warm); }
 .corner button:hover, .corner button:focus-visible { border-color: var(--color-accent-amber); outline: none; }
@@ -1940,10 +1958,10 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 /* Story screen: the painting fills everything, words sit at its foot */
 .story { position: relative; height: calc(100 * var(--vh)); overflow: hidden; }
 .story::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, transparent 46%, rgba(4, 2, 3, 0.86) 82%); }
-/* The people in these paintings stand low, so the words get a strip of their own. */
-.story-ending .scene { bottom: 26%; }
-.story-ending .scene-plate { top: round((100cqh - var(--w) * 210 / 412) * 0.68, var(--snap)); }
-.story-ending::after { background: linear-gradient(to bottom, transparent 60%, #07050a 74%); }
+/* The picture is shown whole, so the words get a strip of their own. */
+.story-told, .story-tall { background: #07050a; }
+.story-told .scene, .story-tall .scene { bottom: 22%; }
+.story-told::after, .story-tall::after { background: linear-gradient(to bottom, transparent 58%, #07050a 78%); }
 .story-words { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(5 * var(--vh)); width: min(860px, calc(92 * var(--vw))); text-align: center; }
 .story-text { font-family: var(--font-narrative); font-size: clamp(21px, calc(1.9 * var(--vw)), 28px); line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 14px #000, 0 0 30px #000; }
 .scene-enter { animation: scene-enter 900ms ease-out both; }
@@ -1976,7 +1994,7 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 }
 @media (prefers-reduced-motion: reduce) {
   .dissolve-in, .dissolve-words > .dissolve-in, .dissolve-words > .dissolve-out { animation-duration: 1ms; animation-delay: 0ms; }
-  .scene-light, .scene-air i, .cast-breathe { animation: none; }
+  .scene-light, .scene-fire, .scene-air i, .cast-breathe { animation: none; }
   .scene-air { display: none; }
 }
 
@@ -2056,8 +2074,8 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .voice::after { background: linear-gradient(to bottom, transparent 40%, rgba(4, 2, 3, 0.8) 88%); }
 .voice-row { position: absolute; z-index: 3; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: flex-end; width: min(1160px, calc(100% - 40px)); padding-bottom: 26px; }
 .voice-irenicus .voice-row { flex-direction: row-reverse; }
-.bust { width: calc(96 * var(--px3)); height: calc(96 * var(--px3)); flex-shrink: 0; image-rendering: pixelated; margin: 0 -14px 0 0; filter: drop-shadow(0 0 30px rgba(0, 0, 0, 0.9)); animation: bust-in 420ms ease-out both; }
-.voice-irenicus .bust { margin: 0 0 0 -14px; }
+.bust { width: 252px; height: 294px; flex-shrink: 0; margin: 0 -2px 0 0; border: 2px solid var(--color-border-warm); box-shadow: 0 0 40px rgba(0, 0, 0, 0.7); animation: bust-in 420ms ease-out both; }
+.voice-irenicus .bust { margin: 0 0 0 -2px; }
 @keyframes bust-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .voice-box { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px 22px 18px; min-height: 184px; background: rgba(16, 10, 8, 0.9); border: 2px solid var(--color-border-warm); }
 .voice-box h2 { font-family: var(--font-display); font-weight: 700; font-size: 27px; line-height: 1; color: #ffd890; }
@@ -2071,10 +2089,6 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .hub-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 3, 4, 0.62), transparent 24%, transparent 82%, rgba(5, 3, 4, 0.6)); }
 .hub .split-title { right: auto; pointer-events: none; }
 .place { position: absolute; z-index: 2; display: grid; place-items: end center; }
-/* Every place has to stay on screen, so the town would rather leave a thin edge than lose its ends. */
-.hub .scene-plate { --w: round(down, max(100cqw, 100cqh * 412 / 210) * 1.15, 412 * var(--dp)); top: round((100cqh - var(--w) * 210 / 412) / 2, var(--snap)); }
-.place:last-of-type { place-items: end start; }
-
 .place::before { content: ""; position: absolute; inset: -6% -10%; background: radial-gradient(ellipse, rgba(255, 196, 96, 0.42), transparent 68%); opacity: 0; transition: opacity 160ms; mix-blend-mode: screen; }
 .place:hover::before, .place:focus-visible::before { opacity: 1; }
 .place:focus-visible { outline: none; }
@@ -2138,7 +2152,7 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
   .title-menu nav { width: 100%; max-width: 360px; margin-top: 6px; }
   .title-save { text-align: center; }
   .voice-row, .voice-irenicus .voice-row { flex-direction: column; align-items: center; width: calc(100% - 20px); padding-bottom: 12px; }
-  .bust, .voice-irenicus .bust { width: calc(96 * var(--px2)); height: calc(96 * var(--px2)); margin: 0 0 -10px; }
+  .bust, .voice-irenicus .bust { width: 180px; height: 210px; margin: 0 0 -2px; }
   .voice-box { width: 100%; padding: 16px 18px; }
   .voice-text { font-size: 20px; }
   .hub { display: block; height: auto; min-height: calc(100 * var(--vh)); }
@@ -2163,7 +2177,6 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
 .gain b { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1; color: #ffe2a8; }
 .gain small { font-size: 18px; color: var(--color-text-secondary); }
 .path-tag { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1; padding: 4px 9px; border: 2px solid currentColor; }
-.level-glow { filter: drop-shadow(0 0 14px rgba(255, 190, 80, 0.9)); }
 .death::after { background: linear-gradient(to right, rgba(4, 2, 3, 0.9) 30%, transparent 68%); }
 .death .story-title { color: #ff8a74; }
 .death .story-words { left: clamp(20px, calc(6 * var(--vw)), 120px); bottom: calc(12 * var(--vh)); transform: none; width: min(620px, calc(90 * var(--vw))); text-align: left; gap: 14px; }
@@ -2191,7 +2204,6 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
 /* Browsers from before mid 2024 can't round a length. They get the rooms at any size, as before. */
 @supports not (width: round(up, 1px, 1px)) {
   .combat-stage { margin-inline: auto; }
-  .scene-plate, .hub .scene-plate { --w: max(100cqw, 100cqh * 412 / 210); left: calc((100cqw - var(--w)) * var(--fx, 0.5)); top: calc((100cqh - var(--w) * 210 / 412) * 0.6); }
+  .scene-plate { --w: max(100cqw, 100cqh * var(--aw) / var(--ah)); left: calc((100cqw - var(--w)) * var(--fx, 0.5)); top: calc((100cqh - var(--h)) * var(--fy, 0.75)); }
   .scene-look { left: clamp(100cqw - var(--w), 50cqw - var(--w) * var(--look), 0px); }
-  .story-ending .scene-plate { top: calc((100cqh - var(--w) * 210 / 412) * 0.68); }
 }

@@ -23,7 +23,7 @@ interface OpenRoomProps {
 }
 
 /** Scene pixels between two people talking. */
-const FACE_TO_FACE = 62;
+const FACE_TO_FACE = 180;
 
 /** A quiet room of the run, with the hero standing in it. */
 export function OpenRoom({ room, scene = roomScene(room), cast, figure, title, ...rest }: OpenRoomProps) {

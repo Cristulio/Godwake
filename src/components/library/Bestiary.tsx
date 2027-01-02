@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { listMonsters } from '../../content/monsters';
 import type { MonsterHome } from '../../engine/delve';
-import { CastSprite } from '../combat/CastSprite';
+import { Likeness } from '../fight/Likeness';
 import { Tip } from '../ui/Tip';
 import { useT } from '../../i18n/useT';
 
@@ -38,7 +38,7 @@ export function Bestiary({ homes, onOpen }: { homes: Map<string, MonsterHome>; o
                 if (!known.has(m.id)) {
                   return (
                     <div key={m.id} className="beast beast-unknown" aria-label={t('screens.codex.unknownAria')}>
-                      <CastSprite id={m.id} label="" fit={[120, 100]} className="beast-sprite" />
+                      <Likeness id={m.id} label="" fit={[120, 100]} className="beast-sprite" />
                       <span className="beast-name">?</span>
                     </div>
                   );
@@ -47,7 +47,7 @@ export function Bestiary({ homes, onOpen }: { homes: Map<string, MonsterHome>; o
                 return (
                   <Tip key={m.id} mode="wrap" className="contents" content={unbeaten && t('screens.codex.unbeatenTitle')}>
                     <button type="button" className={`beast ${unbeaten ? 'beast-unbeaten' : ''}`} onClick={() => onOpen(m.id)}>
-                      <CastSprite id={m.id} label="" fit={[120, 100]} className="beast-sprite" />
+                      <Likeness id={m.id} label="" fit={[120, 100]} className="beast-sprite" />
                       <span className="beast-name">{name}</span>
                     </button>
                   </Tip>

@@ -17,6 +17,6 @@ const run = (name) =>
     });
   });
 
-const results = [await run('flicker'), ...(await Promise.all(['pixels', 'hover', 'look', 'sight', 'book'].map(run))), await run('fights'), await run('opening'), await run('trial')];
+const results = [await run('flicker'), ...(await Promise.all(['pixels', 'hover', 'look', 'sight', 'book'].map(run))), await run('fights'), await run('opening'), await run('lost'), await run('trial')];
 await server.close();
 process.exitCode = results.every(Boolean) ? 0 : 1;

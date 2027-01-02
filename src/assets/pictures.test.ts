@@ -25,10 +25,10 @@ const settle = () => new Promise((r) => setTimeout(r));
 describe('loadAhead', () => {
   it('takes a few at a time, in order, and never the same one twice', async () => {
     pictures.loadAhead(['1', '2', '3', '4', '5', '6', '7', '8', '1']);
-    expect(started).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(started).toEqual(['1', '2', '3', '4']);
     finish.get('2')!(true);
     await settle();
-    expect(started.at(-1)).toBe('7');
+    expect(started.at(-1)).toBe('5');
     pictures.loadAhead(['1', '8']);
     finish.get('1')!(true);
     await settle();
@@ -45,7 +45,28 @@ describe('loadAhead', () => {
   });
 });
 
+describe('quiet', () => {
+  it('comes once nothing is being fetched ahead', async () => {
+    const heavy = vi.fn();
+    pictures.loadAhead(['1', '2']);
+    void pictures.quiet().then(heavy);
+    finish.get('1')!(true);
+    await settle();
+    expect(heavy).not.toHaveBeenCalled();
+    finish.get('2')!(false);
+    await settle();
+    expect(heavy).toHaveBeenCalled();
+  });
+});
+
 describe('missingPictures', () => {
+  it('never waits for what is behind the words', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<img src="/a.webp" data-behind>';
+    expect(pictures.missingPictures(root)).toEqual([]);
+  });
+
+
   it('lists what a screen shows and has not been decoded', async () => {
     const root = document.createElement('div');
     root.innerHTML = '<img src="/a.webp"><svg><image href="/b.png"></image></svg><span class="icon" style="background-image:url(/c.png)"></span>';

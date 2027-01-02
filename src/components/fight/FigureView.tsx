@@ -1,27 +1,33 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { wholePixel } from '../ui/pixels';
 import { Director, SOLE } from './director';
 import { loadFigure } from './figures';
 import { FINE, FRONT } from './places';
-import { Painter } from './painter';
+import { openPainter } from './openPainter';
 import { loadRoom, roomPlan } from './rooms';
 import { lightOf, type Outfit } from './wardrobe';
 
 const ROOM = 'ch1-combat';
 
-/** Someone standing in a corner of the cells, breathing, dressed as asked. `lit`: the light falls on them. The size is in small pixels of the interface. */
-export function FigureView({ outfit, width, height, lit = false }: { outfit: Outfit; width: number; height: number; lit?: boolean }) {
+/** Someone standing in a corner of the cells, breathing, dressed as asked. `lit`: the light falls on them. The size is in small pixels of the interface. `instead`: what to show when the graphics card fails. */
+export function FigureView({ outfit, width, height, lit = false, instead }: { outfit: Outfit; width: number; height: number; lit?: boolean; instead?: ReactNode }) {
+  const [broken, setBroken] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const key = JSON.stringify(outfit);
   const stage = useRef<Director>(null);
   useEffect(() => stage.current?.heed(lit ? 'who' : null, null), [lit]);
   useEffect(() => {
+    if (broken) return;
     let raf = 0, gone = false, last = 0;
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement('canvas'), painter = openPainter(canvas);
+    if (!painter) {
+      setBroken(true);
+      return;
+    }
+    canvas.addEventListener('webglcontextlost', () => !gone && setBroken(true));
     const cell = wholePixel(2), [w, h] = [width, height].map((n) => Math.round((n * wholePixel(3)) / cell));
     Object.assign(canvas.style, { width: `${w * cell}px`, height: `${h * cell}px`, imageRendering: 'pixelated' });
     box.current!.prepend(canvas);
-    const painter = new Painter(canvas);
     painter.resize(w, h);
     const plan = roomPlan(ROOM)!;
     const director = new Director(plan);
@@ -46,6 +52,6 @@ export function FigureView({ outfit, width, height, lit = false }: { outfit: Out
       raf = requestAnimationFrame(loop);
     });
     return () => { gone = true; cancelAnimationFrame(raf); painter.dispose(); canvas.remove(); };
-  }, [key, width, height]);
-  return <div ref={box} className="figure-view" aria-hidden="true" />;
+  }, [key, width, height, broken]);
+  return broken ? instead : <div ref={box} className="figure-view" aria-hidden="true" />;
 }

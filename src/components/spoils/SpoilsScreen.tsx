@@ -53,7 +53,7 @@ export function SpoilsScreen() {
       flip={spot.flip}
       cast={
         <>
-          {undecided && <SceneActor id={survivor.defId} label={bondName(survivorBond(survivor.defId))} x={spot.x + (spot.flip ? -58 : 58)} y={spot.y} flip={spot.flip} pose="hurt" still down />}
+          {undecided && <SceneActor id={survivor.defId} label={bondName(survivorBond(survivor.defId))} x={spot.x + (spot.flip ? -150 : 150)} y={spot.y} flip={spot.flip} down />}
           <SceneActor id={`hero-${character.classId}`} label={tc('classes', character.classId, 'name', getClass(character.classId).name)} x={spot.x} y={spot.y} flip={spot.flip} />
         </>
       }

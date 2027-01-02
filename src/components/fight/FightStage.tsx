@@ -18,7 +18,8 @@ import { useT } from '../../i18n/useT';
 import { Director, flightOf } from './director';
 import { loadFigure } from './figures';
 import { foeOutfit, lightOf, heroOutfit, type Outfit } from './wardrobe';
-import { Painter, type SheetOnCard } from './painter';
+import { openPainter } from './openPainter';
+import type { Painter, SheetOnCard } from './painter';
 import { lightAt, loadRoom, roomPlan } from './rooms';
 import { CROWD, FINE, placeCast, type Place } from './places';
 
@@ -66,7 +67,7 @@ function States({ all }: { all: Lasting[] }) {
 }
 
 /** The room, everyone in it, and what is written over them. */
-export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void }) {
+export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void; onCardLost?: () => void }) {
   const { t } = useT();
   const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain, drawn, raise } = fight;
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
@@ -105,9 +106,13 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
   useEffect(() => {
     let raf = 0, last = performance.now(), gone = false;
     const canvas = document.createElement('canvas');
+    const painter = openPainter(canvas);
+    if (!painter) {
+      onCardLost?.();
+      return;
+    }
     canvas.addEventListener('webglcontextlost', () => !gone && setLife((n) => n + 1));
     box.current!.prepend(canvas);
-    const painter = new Painter(canvas);
     const director = new Director(plan, calm, lightAt(chapter));
     const loop = (now: number) => {
       const { width, height, cell } = frame.current;

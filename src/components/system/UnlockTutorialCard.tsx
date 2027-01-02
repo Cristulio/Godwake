@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { useEscape } from '../ui/useEscape';
-import { CastSprite } from '../combat/CastSprite';
+import { Likeness } from '../fight/Likeness';
 import { getTutorial, CLASS_TUTORIALS } from '../../content/tutorials';
 import { playSfx } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
@@ -45,7 +45,7 @@ export function UnlockTutorialCard({ featureId, onDismiss }: UnlockTutorialCardP
       }
     >
       <div className="flex items-center gap-5">
-        {isHero && <CastSprite id={`hero-${featureId}`} label="" className="w-40 h-40 shrink-0" />}
+        {isHero && <Likeness id={`hero-${featureId}`} label="" fit={[160, 160]} />}
         <p className="flex-1">{tc('tutorials', featureId, 'body', tutorial.body)}</p>
       </div>
     </Modal>
