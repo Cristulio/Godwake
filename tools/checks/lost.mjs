@@ -1,5 +1,5 @@
-// Takes the graphics card away from the screens that draw somebody, as Windows does when its driver starts again.
-// Fails if the game stops, if the hero is gone, or if the stage doesn't come back the first time.
+// Takes the graphics card away from the screens that draw somebody, as Windows does when its driver starts again, and from a fight.
+// Fails if the game stops, if the hero is gone, if the stage doesn't come back the first time, or if the fight can't go on without it.
 import { chromium } from 'playwright';
 import { check, openGame, show } from './browser.mjs';
 
@@ -28,6 +28,15 @@ await check('a lost card', async ({ url }) => {
   await show(page, 'camp');
   await page.keyboard.press('1');
   await page.waitForFunction(() => document.querySelector('.open-on > .btn-main'), null, { timeout: 3000 }).catch(() => problems.push('camp: nothing can be chosen after that'));
+  // In the middle of a fight, with no way to get the card back: it goes on as an old one.
+  await page.evaluate(() => window.__screens.fight(1, ['goblin', 'skeleton'], 'combat', 'checks', false));
+  await page.waitForSelector('.fight-ready', { timeout: 20000 }).catch(() => problems.push('fight: it never opened on the stage'));
+  await page.evaluate(() => {
+    const canvas = document.querySelector('.fight-stage canvas'), card = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+    HTMLCanvasElement.prototype.getContext = () => null;
+    card.loseContext();
+  });
+  await page.waitForSelector('.combat-stage', { timeout: 8000 }).catch(() => problems.push('fight: it ended with the card'));
   problems.push(...errors);
   await close();
   await browser.close();

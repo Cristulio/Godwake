@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Scene, SceneActor } from './Scene';
 
-const card = vi.hoisted(() => ({ broken: false, figures: true }));
+const card = vi.hoisted(() => ({ broken: false, figures: true, wait: null as Promise<void> | null }));
 vi.mock('../fight/hasStage', async (real) => ({ ...(await real<object>()), hasQuickCard: () => true }));
 vi.mock('../fight/painter', () => ({
   Painter: class {
@@ -19,7 +19,7 @@ vi.mock('../fight/painter', () => ({
 }));
 vi.mock('../fight/rooms', async (real) => ({ ...(await real<object>()), loadRoom: () => Promise.resolve({}) }));
 vi.mock('../fight/figures', () => ({
-  loadFigure: () => (card.figures ? Promise.resolve({ book: { side: 200, moves: { idle: { at: 0, frames: [{ go: 0, head: [100, 80] }] } }, pieces: {} }, spots: [0], feet: [[100, 12]] }) : Promise.reject(new Error('404'))),
+  loadFigure: async () => (await card.wait, card.figures ? Promise.resolve({ book: { side: 200, moves: { idle: { at: 0, frames: [{ go: 0, head: [100, 80] }] } }, pieces: {} }, spots: [0], feet: [[100, 12]] }) : Promise.reject(new Error('404'))),
 }));
 
 const wide = (matches: boolean) => vi.stubGlobal('matchMedia', () => ({ matches, addEventListener() {}, removeEventListener() {} }));
@@ -41,7 +41,7 @@ const open = async () => {
 
 describe('the stage behind a screen', () => {
   beforeEach(() => {
-    Object.assign(card, { broken: false, figures: true });
+    Object.assign(card, { broken: false, figures: true, wait: null });
     wide(true);
   });
 
@@ -62,6 +62,19 @@ describe('the stage behind a screen', () => {
     card.figures = false;
     await open();
     expect(stage()!.dataset.ready).toBeUndefined();
+  });
+
+  it('waits for whoever comes in after it opened', async () => {
+    const { rerender } = render(<Scene id="ch1-combat">{null}</Scene>);
+    await waitFor(() => expect(stage()?.dataset.ready).toBe(''), { timeout: 5000 });
+    let come = () => {};
+    card.wait = new Promise((r) => (come = r));
+    rerender(room);
+    await settle();
+    expect(stage()!.dataset.ready).toBeUndefined();
+    come();
+    await settle();
+    expect(stage()!.dataset.ready).toBe('');
   });
 
   it('gives up when the card goes away twice', async () => {

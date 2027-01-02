@@ -145,12 +145,14 @@ export function SceneActor({ id, label, x, y = FLOOR_Y, flip, down, glow, needed
   const box = (left: number, top: number, wide: number): CSSProperties => ({ left: `${(left / width) * 100}%`, top: `${(top / height) * 100}%`, width: `${(wide / width) * 100}%`, transform: flip ? 'scaleX(-1)' : undefined });
   const still = stillOf(id);
   // Under a stage it only stands in until the stage is ready, and then it says who is there.
-  if (still && (standing || !down))
+  if (still) {
+    const { width: wide, height: tall, feet } = still;
     return (
-      <span className={`scene-actor ${standing ? 'scene-standin' : ''} ${className}`} style={box(x - (flip ? still.width - still.feet[0] : still.feet[0]), y - still.feet[1], still.width)}>
-        <img src={still.url} alt={label} draggable={false} data-behind="" className={down ? 'invisible' : undefined} />
+      <span className={`scene-actor ${standing ? 'scene-standin' : ''} ${className}`} style={box(x - (flip ? wide - feet[0] : feet[0]), y - feet[1], wide)}>
+        <img src={still.url} alt={label} draggable={false} data-behind="" style={down ? { transform: `translate(${((-tall * 0.5) / wide) * 100}%, ${((-wide * 0.3) / tall) * 100}%) rotate(90deg)`, transformOrigin: `${(feet[0] / wide) * 100}% ${(feet[1] / tall) * 100}%` } : undefined} />
       </span>
     );
+  }
   if (!needed) return null;
   const f = castFrame(id);
   return (

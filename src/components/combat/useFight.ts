@@ -40,6 +40,8 @@ export interface FightProps {
   chapter?: number;
   /** A won fight is left without a click, because the next screen is the one that says Victory. */
   leavesOnWin?: boolean;
+  /** The graphics card can't draw this fight any more. */
+  onCardLost?: () => void;
 }
 
 /** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */

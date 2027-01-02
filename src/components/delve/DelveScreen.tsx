@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useReducer, useRef } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { useScreenStore } from '../../stores/screenStore';
@@ -10,7 +10,7 @@ import { choosesGift } from '../../engine/character/gifts';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
-import { hasStage } from '../fight/hasStage';
+import { hasStage, loseCard } from '../fight/hasStage';
 import { combatShouldSpawn } from './combatSpawn';
 import { roomScene } from './roomScene';
 import { roomTitle } from './roomTitle';
@@ -54,6 +54,8 @@ export function DelveScreen() {
   const resolveRoomVictory = useGameStore((s) => s.resolveRoomVictory);
   const finishDelve = useGameStore((s) => s.finishDelve);
   const failDelve = useGameStore((s) => s.failDelve);
+
+  const [, drawAgain] = useReducer((n: number) => n + 1, 0);
 
   const room = delve ? currentRoom(delve) : null;
   const choosing = character !== null && (choosesGift(character) || delve?.firstPick !== undefined);
@@ -212,6 +214,10 @@ export function DelveScreen() {
           roomLabel={`${isBossRoom ? t('delve.screen.bossPrefix') : isEliteRoom ? t('delve.screen.elitePrefix') : ''}${t('delve.screen.round', { n: combat.round })}`}
           leavesOnWin
           onAbandon={() => useGameStore.getState().abandonDelve()}
+          onCardLost={() => {
+            loseCard();
+            drawAgain();
+          }}
           onCombatResolved={(outcome) => {
             if (outcome === 'victory') {
               resolveRoomVictory(room);

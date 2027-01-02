@@ -21,7 +21,8 @@ const figure = (): Figure => {
 };
 const late = <T,>(name: string, made: () => T) => new Promise<T>((give, lose) => files.waiting.push({ name, give: () => give(made()), lose: () => lose(new Error(name)) }));
 
-vi.mock('./painter', () => ({ Painter: class { resize() {} draw() {} setRoom() {} sheet() { return {}; } forget() {} dispose() {} } }));
+const card = vi.hoisted(() => ({ broken: false }));
+vi.mock('./painter', () => ({ Painter: class { constructor() { if (card.broken) throw new Error('no WebGL2'); } resize() {} draw() {} setRoom() {} sheet() { return {}; } forget() {} dispose() {} } }));
 vi.mock('./figures', () => ({ loadFigure: ({ name }: { name: string }) => late(name, figure) }));
 vi.mock('./rooms', async (real) => ({ ...(await real<object>()), loadRoom: () => late('room', () => ({})) }));
 
@@ -39,6 +40,7 @@ let heard: string[] = [];
 beforeEach(() => {
   vi.useFakeTimers();
   files.waiting = [];
+  card.broken = false;
   heard = [];
   vi.spyOn(audioEngine, 'playSfx').mockImplementation((id) => void heard.push(id));
   useMetaStore.setState({ hasReincarnated: true });
@@ -72,6 +74,14 @@ const numbers = () => [...document.querySelectorAll('.fight-float')].map((f) => 
 
 const BLOW = /swing|dice|hit|hurt|block|miss|death/;
 const blows = () => heard.filter((id) => BLOW.test(id));
+
+it('says so when the card cannot draw the fight, instead of breaking the game', () => {
+  card.broken = true;
+  const lost = vi.fn(), { character, state } = openFight(makeHero('fighter'), ['goblin']);
+  render(<FightScreen character={character} state={state} chapter={1} onCombatResolved={() => {}} onCardLost={lost} />);
+  expect(lost).toHaveBeenCalled();
+  expect(document.querySelector('.fight-stage canvas')).toBeNull();
+});
 
 describe('how a fight opens', () => {
   const enemiesFirst = () => {

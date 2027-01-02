@@ -15,6 +15,9 @@ export function hasQuickCard(): boolean {
   return quick;
 }
 
+/** From now on every fight is an old one: the card failed in the middle of something. */
+export const loseCard = (): void => void (card = false);
+
 /** Phones and narrow windows, where the card has better things to do. */
 export const isWide = (): boolean => window.matchMedia?.('(min-width: 1024px)').matches ?? false;
 

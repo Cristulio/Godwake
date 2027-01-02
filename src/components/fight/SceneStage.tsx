@@ -61,7 +61,7 @@ export interface SceneStageProps {
 /** Draws a place again, over its picture, with everybody who stands in it. */
 export function SceneStage({ id, people }: SceneStageProps) {
   const box = useRef<HTMLDivElement>(null);
-  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; flipped: Map<SheetOnCard, number>; arrived: (what: string) => void; giveUp: () => void } | null>(null);
+  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; flipped: Map<SheetOnCard, number>; arrived: (what: string) => void; hold: () => void } | null>(null);
   /** Goes up when Windows takes the graphics card away, and everything is drawn anew. */
   const [life, setLife] = useState(0);
 
@@ -73,6 +73,7 @@ export function SceneStage({ id, people }: SceneStageProps) {
       painter = new Painter(canvas);
     } catch {
       // The picture and the stills are there already.
+      canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
       return;
     }
     canvas.addEventListener('webglcontextlost', () => !gone && setLife((n) => n + 1));
@@ -100,14 +101,14 @@ export function SceneStage({ id, people }: SceneStageProps) {
       missing.delete(what);
       if (!missing.size && !gone && !raf) raf = requestAnimationFrame(loop);
     };
-    /** Somebody can't come. A stage without them would only hide their still. */
-    const giveUp = () => {
+    /** Somebody isn't here yet, or can't come. A stage without them would only hide their still. */
+    const hold = () => {
       missing.add('cast');
       cancelAnimationFrame(raf);
       raf = last = 0;
       delete el.dataset.ready;
     };
-    stage.current = { painter, director, sheets: new Map(), flipped, arrived, giveUp };
+    stage.current = { painter, director, sheets: new Map(), flipped, arrived, hold };
     const load = () => (painted ? loadPainted(id) : loadRoom(id));
     void afterTheRest(id).then(load).catch(load).then((art) => {
       if (gone) return;
@@ -128,6 +129,7 @@ export function SceneStage({ id, people }: SceneStageProps) {
         now.sheets.delete(who);
         now.painter.forget(sheet);
       }
+    if (wanted.some(([who]) => !now.sheets.has(who))) now.hold();
     void Promise.all(wanted.map(async ([who, { outfit, x, y, hero, flip, down, glow }]) => {
       const key = JSON.stringify(outfit), old = now.sheets.get(who);
       if (old?.key !== key) {
@@ -146,7 +148,7 @@ export function SceneStage({ id, people }: SceneStageProps) {
       else now.flipped.delete(sheet);
       if (down) now.director.lie(who);
       if (glow) now.director.heed(who, null);
-    })).then(() => !gone && now.arrived('cast'), () => !gone && now.giveUp());
+    })).then(() => !gone && now.arrived('cast'), () => !gone && now.hold());
     return () => { gone = true; };
   }, [cast, id, life]);
 

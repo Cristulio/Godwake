@@ -18,6 +18,7 @@ import { SettingsButton } from '../ui/SettingsButton';
 import { pageSize } from '../ui/pixels';
 import { FightScreen } from './FightScreen';
 import { FigureView } from './FigureView';
+import { Likeness } from './Likeness';
 import { FIGHTS, HEROES, openTrialFight, trialHero, type TrialFight } from './trialFights';
 import { heroOutfit } from './wardrobe';
 import './fight.css';
@@ -95,7 +96,7 @@ export function Trial() {
           {heroes.map(({ id, body }, i) => (
             <button key={id} type="button" className="take-card" onClick={() => choose(i)} onPointerEnter={() => setLit(id)} onPointerLeave={() => setLit(null)} onFocus={() => setLit(id)} onBlur={() => setLit(null)}>
               <kbd>{i + 1}</kbd>
-              <FigureView outfit={heroOutfit(body)} width={124} height={Math.min(134, Math.floor((pageSize().height - 372) / 3))} lit={lit === id} />
+              <FigureView outfit={heroOutfit(body)} width={124} height={Math.min(134, Math.floor((pageSize().height - 372) / 3))} lit={lit === id} instead={<Likeness id={`hero-${id}`} label="" fit={[240, 240]} />} />
               <span className="take-words">
                 <b>{tc('classes', id, 'name', getClass(id).name)}</b>
                 <span>{t(`fight.trial.${id}`)}</span>

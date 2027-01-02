@@ -66,7 +66,7 @@ function States({ all }: { all: Lasting[] }) {
 }
 
 /** The room, everyone in it, and what is written over them. */
-export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void }) {
+export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void; onCardLost?: () => void }) {
   const { t } = useT();
   const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain, drawn, raise } = fight;
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
@@ -103,11 +103,16 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
   }, [onLow]);
 
   useEffect(() => {
-    let raf = 0, last = performance.now(), gone = false;
+    let raf = 0, last = performance.now(), gone = false, painter: Painter;
     const canvas = document.createElement('canvas');
+    try {
+      painter = new Painter(canvas);
+    } catch {
+      onCardLost?.();
+      return;
+    }
     canvas.addEventListener('webglcontextlost', () => !gone && setLife((n) => n + 1));
     box.current!.prepend(canvas);
-    const painter = new Painter(canvas);
     const director = new Director(plan, calm, lightAt(chapter));
     const loop = (now: number) => {
       const { width, height, cell } = frame.current;
