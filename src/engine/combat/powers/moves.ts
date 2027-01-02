@@ -15,8 +15,9 @@ const MOVES_FOR_A_TURN = 4;
  */
 export function moveMade<R extends CombatActionResult>(before: { state: CombatState; character: Character }, after: R, move: string): R {
   if (after.state === before.state && after.character === before.character) return after;
-  if (!wearsPowers(before.character)) return after;
   let { state, character } = after;
+  // The first power of a hero who had none is a potion of strength or stone.
+  if (!wearsPowers(before.character)) return wearsPowers(character) && state.status === 'active' ? { ...after, state: announce(state, character) } : after;
 
   if (recallTurn(state).secondAction && state.status === 'active' && !before.character.actionEconomy.actionUsed && character.actionEconomy.actionUsed) {
     state = tell(worked(rememberTurn({ ...state, playerAttacksThisTurn: 0 }, { secondAction: false }), 'waiting-shoes'), t('combat.log.secondAction', { name: character.name }));

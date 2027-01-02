@@ -22,14 +22,14 @@ import {
   spellcastingMod,
 } from '../character/derived';
 import { isRageUnlimited } from '../character/actions';
-import { canHeal } from '../character/heal';
+import { canHeal, healOf } from '../character/heal';
 import { hasSlots, pointsOf } from '../character/purse';
 import { playerAttack, attackWeaponId } from './attack';
 import { maxAttacksPerAction } from './attack/playerAttack';
 import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
-import { canDrink, firstPotionIsDouble, potionIsFree, useConsumable } from './useItem';
+import { canDrink, firstPotionIsDouble, potionHeals, potionIsFree, useConsumable } from './useItem';
 import { canGuard, guard, guardIsFree } from './guard';
 import { useSecondWind } from './secondWind';
 import { useActionSurge } from './actionSurge';
@@ -68,8 +68,8 @@ import {
   bardViciousMockeryDice,
   startBardSong,
 } from './bard';
-import { useLayOnHands } from './layOnHands';
-import { useDivineSmite, isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from './paladin';
+import { layOnHandsIsFree, useLayOnHands } from './layOnHands';
+import { useDivineSmite, isPaladin, layOnHandsChunk, layOnHandsLeft, paladinHasSmiteSlot } from './paladin';
 
 /**
  * A single structured combat decision. Callers map it onto the real engine
@@ -418,8 +418,7 @@ function chargeWorthGuarding(character: Character, live: MonsterCombatant[]): bo
   const chargers = live.filter((m) => m.instance.intent?.imminent);
   // A foe already off balance is the moment to strike, not to guard again.
   if (chargers.length === 0 || live.some((m) => m.instance.offBalance)) return false;
-  const oneTurn = 5 + 3 * character.level;
-  if (chargers.length === 1 && chargers[0].instance.hp.current <= oneTurn) return false;
+  if (chargers.length === 1 && chargers[0].instance.hp.current <= oneTurn(character)) return false;
   const incoming = live.reduce((sum, m) => sum + telegraphedDamage(m), 0);
   return incoming >= character.hp.current;
 }
@@ -481,10 +480,53 @@ function guardPays(state: CombatState, character: Character, live: MonsterCombat
   // Every other turn at most: a hero who only guards never ends a fight.
   if (state.round % 2 === 0) return false;
   if (hasPower(character, 'the-patient-man') && !recall(state).afterGuard && maxAttacksPerAction(character) === 1) {
-    return Math.max(...live.map((m) => m.instance.hp.current)) > 5 + 3 * character.level;
+    return Math.max(...live.map((m) => m.instance.hp.current)) > oneTurn(character);
   }
   const crowd = attackers(live).length;
   return (hasPower(character, 'briar-coat') && crowd >= 3) || (hasPower(character, 'hedge') && crowd >= 3) || (hasPower(character, 'low-door') && crowd >= 2);
+}
+
+const canRage = (character: Character): boolean =>
+  character.classId === 'barbarian' &&
+  !character.actionEconomy.bonusActionUsed &&
+  !isRaging(character) &&
+  characterHasMechanic(character, 'rage') &&
+  (isRageUnlimited(character) || (character.resources.rageChargesRemaining ?? 0) > 0);
+
+/** About what an attack of this hero takes from an enemy. */
+const oneTurn = (character: Character): number => 5 + 3 * character.level;
+
+/**
+ * When everything they have announced could bring the hero down if it all hits: the quick move that keeps them standing.
+ * The ones that come back go first. If none is enough, the one that leaves them closest, unless it would heal next to nothing.
+ */
+function stayAlive(state: CombatState, character: Character, live: MonsterCombatant[]): PlannedAction | null {
+  // A Rage halves most of what is coming, so it goes before any of this.
+  if (isPlayerParalyzed(character) || canRage(character) || (live.length === 1 && live[0].instance.hp.current <= oneTurn(character))) return null;
+  const halves = (character.guarding ? 0.5 : 1) * (isRaging(character) ? 0.5 : 1);
+  const coming = attackers(live).reduce((sum, m) => sum + telegraphedDamage(m), 0) * halves, has = character.hp.current + character.hp.temp;
+  if (coming < has) return null;
+
+  const ways: { action: PlannedAction; left: number; wasted?: boolean }[] = [];
+  const bonusFree = !character.actionEconomy.bonusActionUsed;
+  const healing = (action: PlannedAction, gives: number, whole: number) => ways.push({ action, left: has + gives - coming, wasted: gives < whole * 0.75 });
+  if (bonusFree && character.classId === 'fighter' && canHeal(character) && (character.resources.secondWindAvailable === true || (character.resources.secondWindBonusRemaining ?? 0) > 0)) {
+    const roll = 11 + character.level;
+    healing({ kind: 'second-wind' }, healOf(character, roll), roll);
+  }
+  if ((bonusFree || layOnHandsIsFree(character)) && isPaladin(character) && characterHasMechanic(character, 'lay-on-hands') && layOnHandsLeft(character) > 0 && canHeal(character)) {
+    const chunk = layOnHandsChunk(character);
+    healing({ kind: 'lay-on-hands' }, healOf(character, Math.min(chunk, layOnHandsLeft(character))), chunk);
+  }
+  const stone = character.drunk?.['potion-of-stone'] ? -1 : potionAt(state, character, 'potion-of-stone');
+  if (stone >= 0) ways.push({ action: { kind: 'item', inventoryIndex: stone }, left: has - coming / 2 });
+  const potion = potionAt(state, character, 'potion-of-healing');
+  if (potion >= 0) {
+    const { gives, whole } = potionHeals(state, character);
+    healing({ kind: 'item', inventoryIndex: potion }, gives, whole);
+  }
+  const enough = ways.find((way) => way.left > 0);
+  return (enough ?? ways.filter((way) => !way.wasted).sort((a, b) => b.left - a.left)[0])?.action ?? null;
 }
 
 /** A free swing, a bell and the like: moves that only what is worn makes good. */
@@ -496,6 +538,8 @@ function choosePowerMove(state: CombatState, character: Character): PlannedActio
   if (canRingBell(state, character) && landsNow.length > 0 && (landsNow.some((foe) => foe.rank) || incoming >= character.hp.current / 2)) {
     return { kind: 'ring-bell' };
   }
+  const help = stayAlive(state, character, live);
+  if (help) return help;
   if (potionIsFree(state, character)) {
     const heals = character.hp.max * 0.35 * (firstPotionIsDouble(state, character) ? 2 : 1);
     const index = character.hp.max - character.hp.current >= heals * 0.75 ? potionAt(state, character, 'potion-of-healing') : specialPotion(state, character, live);
@@ -519,6 +563,8 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
   if (live.length === 0) return { kind: 'end-turn' };
   const who = favourWorthCalling(state, character);
   if (who) return { kind: 'favour', who };
+  const help = stayAlive(state, character, live);
+  if (help) return help;
 
   const actionFree = !character.actionEconomy.actionUsed;
   const bonusFree = !character.actionEconomy.bonusActionUsed;
@@ -526,7 +572,6 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
   const isFighter = character.classId === 'fighter';
   const isRogue = character.classId === 'rogue';
   const isWizard = character.classId === 'wizard';
-  const isBarbarian = character.classId === 'barbarian';
   const isRanger = character.classId === 'ranger';
   const isDruid = character.classId === 'druid';
   const isMonk = character.classId === 'monk';
@@ -560,16 +605,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
     // it — not a per-fight hold-back. A charge kept in reserve is just damage and
     // damage-resistance left unspent, so enter the fury whenever a charge is in
     // hand (including the last one). The L20 capstone rages without limit.
-    if (
-      isBarbarian &&
-      !isRaging(character) &&
-      characterHasMechanic(character, 'rage')
-    ) {
-      const rageCharges = character.resources.rageChargesRemaining ?? 0;
-      if (isRageUnlimited(character) || rageCharges > 0) {
-        return { kind: 'rage' };
-      }
-    }
+    if (canRage(character)) return { kind: 'rage' };
 
     // Ranger Hunter's Mark: brand the focus target so every swing bites deeper;
     // re-brand once the quarry falls (the mark no longer rides a live enemy).

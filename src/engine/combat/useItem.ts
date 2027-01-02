@@ -70,6 +70,13 @@ export function canDrink(state: CombatState, character: Character, itemId: strin
   return drink(character, item, firstPotionIsDouble(state, character) ? 2 : 1) !== null;
 }
 
+/** What a healing potion gives this hero now, and what it would give one who is badly hurt. */
+export function potionHeals(state: CombatState, character: Character): { gives: number; whole: number } {
+  const item = getItem('potion-of-healing'), times = firstPotionIsDouble(state, character) ? 2 : 1;
+  const from = (hero: Character) => (item.kind === 'consumable' ? (drink(hero, item, times)?.healed ?? 0) : 0);
+  return { gives: from(character), whole: from({ ...character, hp: { ...character.hp, current: 1 } }) };
+}
+
 /** Drinks the potion at this place of the pack. One that would do nothing stays there. */
 export function useConsumable(ctx: UseItemContext, inventoryIndex: number): CombatActionResult {
   const { character, state } = ctx;
