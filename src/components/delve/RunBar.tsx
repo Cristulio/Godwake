@@ -25,7 +25,7 @@ export function RunBar({ children }: { children?: React.ReactNode }) {
       </Tip>
       <button type="button" className="chip" onClick={goToInventory}>
         <Icon name="pack" />
-        {t('ui.map.pack')}
+        {t('gear.title')}
       </button>
       <SoulLedger />
       <BondChips />

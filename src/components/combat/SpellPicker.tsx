@@ -1,11 +1,12 @@
 import type { Character, SpellSlotLevel } from '../../types/character';
+import type { CombatState } from '../../types/combat';
 import type { Spell } from '../../schemas/spell';
 import { getSpell } from '../../content/spells';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
 import { casterSpellSlots } from '../../engine/character/actions';
-import { localizedDamageType } from '../inventory/itemDisplay';
+import { damageWord } from '../../i18n/damageWords';
 import { useT } from '../../i18n/useT';
 import { SlotPips } from './SlotPips';
 
@@ -41,12 +42,13 @@ export const SPELL_ICON: Record<string, string> = {
 
 interface SpellPickerProps {
   character: Character;
+  state: CombatState;
   /** Picked a spell to cast. Caller resolves target selection (if needed) before applying. */
   onPick: (spellId: string) => void;
   onCancel: () => void;
 }
 
-export function SpellPicker({ character, onPick, onCancel }: SpellPickerProps) {
+export function SpellPicker({ character, state, onPick, onCancel }: SpellPickerProps) {
   const { t, tc } = useT();
   const max = casterSpellSlots(character) ?? {};
   // A book can hold spells whose slots open levels later; those stay out of
@@ -72,7 +74,7 @@ export function SpellPicker({ character, onPick, onCancel }: SpellPickerProps) {
             {known
               .filter((s) => s.level === level)
               .map((spell) => {
-                const check = canCastSpell(character, spell.id);
+                const check = canCastSpell(character, spell.id, state);
                 const cost = spell.castTime === 'bonus' ? 'bonus' : 'action';
                 return (
                   <button
@@ -87,7 +89,7 @@ export function SpellPicker({ character, onPick, onCancel }: SpellPickerProps) {
                       <span className="card-title">{tc('spells', spell.id, 'name', spell.name)}</span>
                       <span className="card-note">
                         {t(SCOPE[spell.target])}
-                        {spell.damageType && `, ${localizedDamageType(spell.damageType)}`}
+                        {spell.damageType && `, ${damageWord(spell.damageType)}`}
                       </span>
                       <span className="card-text">{tc('spells', spell.id, 'description', spell.description)}</span>
                       <span className={`tip-cost tip-cost-${cost}`}>

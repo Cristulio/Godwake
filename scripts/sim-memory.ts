@@ -11,7 +11,7 @@ import type { ClassId } from '../src/schemas/ids';
 import { useDelveStore } from '../src/stores/delveStore';
 import { useSettingsStore } from '../src/stores/settingsStore';
 import { getClass } from '../src/content/classes';
-import { avg, buyCheapestFirst, installSoul, liveLife, relicsForSlots, share, table, type LifeOptions, type SoulSpec } from './sim-live';
+import { avg, buyCheapestFirst, installSoul, liveLife, relicsOfEachKind, share, table, type LifeOptions, type SoulSpec } from './sim-live';
 
 const LIVES = Number(process.argv[2] ?? 40);
 const SEED = Number(process.argv[3] ?? 1);
@@ -33,7 +33,7 @@ for (const manners of ['kind', 'greedy', undefined] as LifeOptions['manners'][])
       const off = useDelveStore.subscribe((s) => { if (s.delve) last = s.delve; });
       const subs = getClass(classId).subclasses;
       const subclassId = subs[i % subs.length].id;
-      const spec: SoulSpec = { classId, subclassId, upgrades: buyCheapestFirst({ classId, subclassId }, RENOWN), relics: relicsForSlots(classId, RENOWN >= 1000 ? 3 : 0, i), chaptersCleared: RENOWN >= 1000 ? 6 : 3 };
+      const spec: SoulSpec = { classId, subclassId, upgrades: buyCheapestFirst({ classId, subclassId }, RENOWN), relics: relicsOfEachKind(RENOWN >= 1000 ? 3 : 0, i), chaptersCleared: RENOWN >= 1000 ? 6 : 3 };
       installSoul(spec);
       const life = liveLife(spec, { seed: SEED * 1000 + i, manners, fullChain: true });
       off();

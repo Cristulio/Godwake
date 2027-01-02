@@ -64,8 +64,7 @@ export function attachCombatVfxBatch(
 
 /**
  * Per-weapon-TYPE VFX identity, keyed off the weapon's base id. An axe chops,
- * a hammer cracks the ground, a spear drives a lance line, a dagger flicks,
- * a staff bonks — not just three damage-type swooshes. Content untouched:
+ * a dagger flicks, a staff bonks, not just three damage-type swooshes. Content untouched:
  * this table is the only place a weapon id meets a look. Weapons absent here
  * fall through to the damage-type read below, so a new weapon always renders
  * something sane.
@@ -76,26 +75,9 @@ const WEAPON_VFX_BY_ID: Record<string, SpellEffectKind> = {
   'monk-fists-adept': 'unarmed',
   'monk-fists-master': 'unarmed',
   'monk-fists-grandmaster': 'unarmed',
-  // Axes and axe-like sweeps — the heavy descending chop.
-  battleaxe: 'axe-chop',
   greataxe: 'axe-chop',
-  'monk-temple-glaive': 'axe-chop',
-  'bloodrage-fang': 'axe-chop',
-  // Maces, hammers, flails — the ground-cracking crush.
-  mace: 'crush',
-  warhammer: 'crush',
-  flail: 'crush',
-  // Spears and hafted points — the long lance thrust.
-  javelin: 'spear-thrust',
-  'ironclad-banner': 'spear-thrust',
-  // Quick paired steel — the double flick.
   dagger: 'dagger-flick',
-  'monk-paired-kama': 'dagger-flick',
-  'shadowdancer-blade': 'dagger-flick',
-  // Caster implements — the indignant staff/wand bonk.
   quarterstaff: 'caster-bonk',
-  'monk-war-staff': 'caster-bonk',
-  'archmagi-wand': 'caster-bonk',
   'war-lute': 'caster-bonk',
   // Shapeshift natural weapons — the rending claw rake (three parallel
   // tear-lines), not a steel slash. The dragon's swing is the same language

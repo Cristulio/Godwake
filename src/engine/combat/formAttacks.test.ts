@@ -345,7 +345,7 @@ describe('beast form — to-hit and damage off Wisdom, not the dumped STR/DEX', 
     expect(claw.state.lastAttack?.hit).toBe(true);
   });
 
-  it('a connecting claw lands its dice + WIS mod + claw mod + affinity', () => {
+  it('a connecting claw lands its dice + WIS mod + claw mod', () => {
     const init = createCombat({
       character: makeDruid(9, 'circle-of-the-moon'),
       monsters: [{ def: getMonster('goblin') }],
@@ -369,7 +369,6 @@ describe('beast form — to-hit and damage off Wisdom, not the dumped STR/DEX', 
       dice.count * face +
       spellcastingMod(druid) +
       (claw.damageMod ?? 0) +
-      1 +
       PRIMAL_STRIKE_DAMAGE_BONUS;
     expect(r.state.lastAttack?.damageDealt).toBe(expected);
   });

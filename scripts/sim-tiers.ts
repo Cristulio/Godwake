@@ -6,7 +6,7 @@
  *   bare  no Grove, no relics
  *   mid   350 renown in the Grove, bought cheapest first (casters skip weapon nodes)
  *   full  1200 renown and 3 relics
- *   max   every Grove node and 9 relics
+ *   max   every Grove node and 3 relics
  *
  * Read: the class band (relative, not flat), how deep each tier gets, how hard and how
  * long the fights of each chapter are.
@@ -25,7 +25,7 @@ import {
   installSoul,
   liveLife,
   mean,
-  relicsForSlots,
+  relicsOfEachKind,
   share,
   table,
   type FightRecord,
@@ -41,7 +41,7 @@ const TIERS = {
   bare: { renown: 0, relics: 0, chapters: 0 },
   mid: { renown: 350, relics: 0, chapters: 3 },
   full: { renown: 1200, relics: 3, chapters: 6 },
-  max: { renown: Infinity, relics: 9, chapters: 11 },
+  max: { renown: Infinity, relics: 3, chapters: 11 },
 } as const;
 type Tier = keyof typeof TIERS;
 const tiers = (process.env.TIERS?.split(',') ?? Object.keys(TIERS)) as Tier[];
@@ -60,7 +60,7 @@ for (const classId of process.env.FROM ? [] : classes) {
     for (let i = 0; i < LIVES; i++) {
       const subclassId = subs[i % subs.length].id;
       const upgrades = buyCheapestFirst({ classId, subclassId }, t.renown);
-      const spec: SoulSpec = { classId, subclassId, upgrades, relics: relicsForSlots(classId, t.relics, i), chaptersCleared: t.chapters };
+      const spec: SoulSpec = { classId, subclassId, upgrades, relics: relicsOfEachKind(t.relics, i), chaptersCleared: t.chapters };
       installSoul(spec);
       lives.push({ classId, subclassId, tier, rec: liveLife(spec, { seed: 90_000 + i, fullChain: true, ascension: ASCENSION }) });
     }

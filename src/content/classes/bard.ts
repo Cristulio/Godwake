@@ -6,17 +6,6 @@ export const BARD: Class = ClassSchema.parse({
   hitDie: 8,
   primaryAbility: ['cha'],
   savingThrowProficiencies: ['dex', 'cha'],
-  // The lyric craft, not the smith's: every simple arm, plus the finesse blades
-  // (rapier, shortsword, dagger), the hand crossbow, and the War Lute — a CHA
-  // caster-weapon. The College of Valor opens the full martial rack on top.
-  weaponProficiency: {
-    categories: ['simple'],
-    properties: ['finesse'],
-    ids: ['war-lute', 'hand-crossbow'],
-  },
-  // Light leathers and a caster orb off-hand — the support stays nimble. Valor's
-  // Martial Training adds medium armour + shields atop this (enforced in equip).
-  armorProficiency: { categories: ['light', 'orb'] },
   subclassLevel: 3,
   featuresByLevel: {
     '1': [
@@ -182,7 +171,7 @@ export const BARD: Class = ClassSchema.parse({
       bottomLine: {
         archetype: 'Striker',
         levers: [
-          'Wear medium armor, carry a shield and use any weapon.',
+          'You get a shield: +2 AC.',
           '+1 song die of damage on every weapon hit (d6, up to d12), and temporary HP each round.',
           'Level 6: strike twice each time you Attack.',
         ],
@@ -192,7 +181,7 @@ export const BARD: Class = ClassSchema.parse({
           {
             id: 'martial-training',
             name: 'Martial Training',
-            description: 'You can wear medium armor, carry a shield and use any weapon.',
+            description: 'You get a shield: +2 AC. If your off hand has an item with a power, you keep that instead.',
             mechanicKey: 'martial-training',
           },
           {

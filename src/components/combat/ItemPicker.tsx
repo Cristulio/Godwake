@@ -1,4 +1,6 @@
 import type { Character } from '../../types/character';
+import type { CombatState } from '../../types/combat';
+import { firstPotionIsDouble } from '../../engine/combat/useItem';
 import { getItem } from '../../content/items';
 import { Modal } from '../ui/Modal';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -6,11 +8,12 @@ import { useT } from '../../i18n/useT';
 
 interface ItemPickerProps {
   character: Character;
+  state: CombatState;
   onPick: (inventoryIndex: number) => void;
   onCancel: () => void;
 }
 
-export function ItemPicker({ character, onPick, onCancel }: ItemPickerProps) {
+export function ItemPicker({ character, state, onPick, onCancel }: ItemPickerProps) {
   const { t, tc } = useT();
   const stacks = new Map<string, { index: number; count: number }>();
   character.inventory.forEach((ref, index) => {
@@ -27,10 +30,10 @@ export function ItemPicker({ character, onPick, onCancel }: ItemPickerProps) {
         const item = getItem(id);
         if (item.kind !== 'consumable') return null;
         const bonus = item.actionCost === 'bonus';
-        const spent = bonus ? character.actionEconomy.bonusActionUsed : character.actionEconomy.actionUsed;
+        const spent = firstPotionIsDouble(state, character) ? false : bonus ? character.actionEconomy.bonusActionUsed : character.actionEconomy.actionUsed;
         return (
           <button key={id} type="button" className={`card card-pick ${spent ? 'card-off' : ''}`} disabled={spent} onClick={() => onPick(index)}>
-            <ItemIcon item={item} />
+            <ItemIcon id={id} />
             <span className="flex flex-col gap-0.5 min-w-0">
               <span className="card-title">{tc('items', id, 'name', item.name)}</span>
               <span className="card-text">{tc('items', id, 'description', item.description ?? '')}</span>

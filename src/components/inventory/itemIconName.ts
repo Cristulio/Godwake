@@ -1,18 +1,6 @@
-import type { Item } from '../../schemas/item';
+import { getItem } from '../../content/items';
+import { isRelic } from '../../content/relics';
 import { hasIcon } from '../ui/Icon';
-
-const WEAPON_ICONS: Array<[RegExp, string]> = [
-  [/claws|fang$/, 'claws'],
-  [/monk-fists/, 'fists'],
-  [/kama/, 'kama'],
-  [/glaive/, 'glaive'],
-  [/staff/, 'quarterstaff'],
-  [/lute/, 'lute'],
-  [/wand/, 'wand'],
-  [/banner/, 'banner'],
-  [/shadowdancer/, 'shortsword'],
-  [/blade/, 'longsword'],
-];
 
 const POTION_ICONS: Record<string, string> = {
   'potion-of-healing': 'potion',
@@ -25,26 +13,23 @@ const POTION_ICONS: Record<string, string> = {
   'oil-of-sharpness': 'oil',
 };
 
-/** The atlas picture for an item: its own shape where one was drawn, its kind otherwise. */
-export function itemIconName(item: Item): string {
+/** The small picture for an item: its own shape where one was drawn, its kind otherwise. */
+export function itemIconName(itemId: string): string {
+  if (isRelic(itemId)) return 'relics';
+  const item = getItem(itemId);
   switch (item.kind) {
-    case 'weapon':
-      if (item.id === 'bloodrage-fang') return 'greataxe';
-      if (hasIcon(item.id)) return item.id;
-      return WEAPON_ICONS.find(([re]) => re.test(item.id))?.[1] ?? 'attack';
+    case 'weapon': {
+      const like = item.countsAs ?? item.id;
+      if (/claws/.test(like)) return 'claws';
+      if (/fists/.test(like)) return 'fists';
+      if (/lute/.test(like)) return 'lute';
+      return hasIcon(like) ? like : 'attack';
+    }
     case 'armor':
-      if (/hide|pelt/.test(item.id)) return 'hide';
-      if (/padded/.test(item.id)) return 'padded';
-      if (/cloak|mantle/.test(item.id)) return 'cloak';
-      return item.category;
+      return item.category === 'trinket' ? 'charm' : item.category === 'light' && item.fitted ? 'medium' : item.category;
     case 'consumable':
       return POTION_ICONS[item.id] ?? 'potion';
     case 'accessory':
-      if (/crown|circlet/.test(item.id)) return 'crown';
-      if (/hood|cowl/.test(item.id)) return 'hood';
-      if (/quiver/.test(item.id)) return 'quiver';
-      if (/gauntlet/.test(item.id)) return 'gauntlet';
-      if (/shroud/.test(item.id)) return 'cloak';
       return item.accessorySlot;
   }
 }

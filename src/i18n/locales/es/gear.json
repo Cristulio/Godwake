@@ -1,0 +1,74 @@
+{
+  "title": "Lo que llevas",
+  "back": "Volver al camino",
+  "empty": "Nada todavía",
+  "place": {
+    "weapon": "Arma",
+    "off": "Mano secundaria",
+    "head": "Cabeza",
+    "body": "Cuerpo",
+    "boots": "Botas"
+  },
+  "bothHands": "Arma, a dos manos",
+  "fact": {
+    "damage": "Daño",
+    "spells": "Daño de conjuros",
+    "armor": "Armadura",
+    "hp": "PG"
+  },
+  "range": "{a} a {b}",
+  "crit": "Crítico con",
+  "number": "{fact} +{n} (capítulo {chapter})",
+  "pieces": "{n} piezas:",
+  "setOf": "Conjunto {name}, llevas {n} de 3",
+  "lose": "Pierdes {name} y recibes {gold} de oro",
+  "loseTwo": "Pierdes {name} y {other}, y recibes {gold} de oro",
+  "chest": "Un cofre",
+  "open": "Abrirlo",
+  "openChest": "Abrir el cofre",
+  "keepOne": "Quédate con uno",
+  "keepIt": "¿Te lo quedas?",
+  "goldFound": "{n} de oro",
+  "leave": "Dejarlos y tomar {n} de oro",
+  "wornNow": "Lo llevas puesto",
+  "relicWorn": "Una reliquia, tuya para siempre. La llevas puesta.",
+  "relicKept": "Una reliquia, tuya para siempre. Puedes ponértela en el Relicario de Wakeford.",
+  "potionKept": "Una poción más",
+  "items": "Objetos",
+  "potions": "Pociones",
+  "noPotions": "No tienes pociones.",
+  "relic": "Reliquia",
+  "relics": "Reliquias",
+  "relicStays": "La conservas al morir",
+  "sold": "Vendido",
+  "short": "{n}, te faltan {short}",
+  "buyFor": "Comprar por {n}",
+  "steal": "Robarlo",
+  "stealNote": "Puedes robar 1 objeto en toda la incursión. Después, todos los mercaderes te cobran un 25% más.",
+  "smith": "Herrero",
+  "smithLine": "El herrero deja una pieza tan buena como las que se encuentran en el capítulo {n}.",
+  "improveFor": "Mejorar por {n}",
+  "improveFree": "Mejorar gratis",
+  "asGood": "Aquí ya no puede mejorar más",
+  "cloak": "Saltar una sala",
+  "cloakNote": "Pulsa aquí y luego elige una sala: pasas de largo. Ni pelea ni recompensa. Una vez por capítulo, y nunca con un jefe.",
+  "kind": {
+    "blood": "Sangre",
+    "blade": "Filo",
+    "road": "Camino"
+  },
+  "kindLine": {
+    "blood": "Seguir con vida",
+    "blade": "Hacer daño",
+    "road": "Entre peleas"
+  },
+  "paidBack": {
+    "title": "Tu equipo ha cambiado",
+    "body": "Ahora llevas cinco objetos, y cada uno tiene un poder. Los eliges en los cofres y en los mercaderes.",
+    "run": "La incursión que tenías en marcha terminó aquí. Te pagó {n} de renombre.",
+    "relics": {
+      "one": "1 de tus reliquias ya no existe. Recibiste {n} de renombre por ella.",
+      "other": "{count} de tus reliquias ya no existen. Recibiste {n} de renombre por ellas."
+    }
+  }
+}

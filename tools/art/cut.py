@@ -1,4 +1,4 @@
-"""python tools/art/cut.py [big] [icons]: takes the paintings out of their backgrounds and puts them in the game. Runs with styles/.cut (rembg, MIT; IS-Net, Apache 2.0).
+"""python tools/art/cut.py [big] [items] [icons]: takes the paintings out of their backgrounds and puts them in the game. Runs with styles/.cut (rembg, MIT; IS-Net, Apache 2.0).
 
 `picks.json` next to this file says which drawing of each thing goes in."""
 import json, os, pathlib, sys
@@ -15,6 +15,17 @@ def alone(path, box=None):
     im = remove(path if isinstance(path, Image.Image) else Image.open(path).convert('RGB'), session=session, post_process_mask=False).convert('RGBA'); a = np.asarray(im)[..., 3]; ys, xs = np.nonzero(a > 40)
     if box is not None: box[:] = [int(xs.min()), int(ys.min()), int(xs.max() + 1), int(ys.max() + 1)]
     return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
+def whole(im):
+    """Without the small things the painter left around it, like a pair of shoes under a coat."""
+    from scipy import ndimage as nd
+    a = np.asarray(im).copy(); parts, n = nd.label(nd.binary_dilation(a[..., 3] > 40, iterations=3)); size = nd.sum(a[..., 3] > 40, parts, range(1, n + 1)); a[~np.isin(parts, 1 + np.nonzero(size > .25 * size.max())[0])] = 0
+    im = Image.fromarray(a); return im.crop(im.getbbox())
+
+
+def across(im):
+    im = im.convert('RGBa').rotate(-45, Image.BICUBIC, expand=True).convert('RGBA'); return im.crop(im.getbbox())
 
 
 def inside(size, points): m = Image.new('L', size); ImageDraw.Draw(m).polygon(points, fill=255); return np.asarray(m) > 0
@@ -88,6 +99,13 @@ if 'big' in sys.argv:
     im.convert('RGBa').resize((w, round(im.height * w / im.width)), Image.LANCZOS).convert('RGBA').save(ASSETS / 'ui/logo.webp', quality=92, method=6)
     im = Image.open(big / f'title-{PICKS["big"]["title"]}.png').convert('RGB'); im.resize((round(im.width * 540 / im.height), 540), Image.LANCZOS).save(ASSETS / 'ui/title.webp', quality=90, method=6)
     print({f.name: f.stat().st_size // 1024 for d in ('loot', 'ui') for f in (ASSETS / d).glob('*.webp')})
+if 'items' in sys.argv:
+    from paint_items import THINGS
+    UPRIGHT = {'two-birds', 'third-time', 'the-last-oath'}  # So thin that they can't be seen small. They lie across the square.
+    for n in THINGS:
+        k = PICKS['items'].get(n, 1); f = STYLES / 'items' / f'{n}-{abs(k)}.png'; to = ASSETS / f'loot/{n}.webp'
+        if not f.exists(): print('not painted yet:', n)
+        elif not to.exists() or to.stat().st_mtime < f.stat().st_mtime: fit(across(whole(alone(picked('items', n, k)))) if n in UPRIGHT else whole(alone(picked('items', n, k))), 384, .96).save(to, quality=86, method=6)
 if 'icons' in sys.argv:
     POINT_DOWN = {'dagger', 'shortsword', 'longsword', 'greatsword', 'rapier', 'combat', 'offense', 'power-attack', 'javelin'}  # Painted with the point down.
     FLAT = {'drain', 'gold', 'belt', 'blind', 'abandon', 'amulet', 'level', 'cloudstep', 'potion', 'quiver'}  # Long, but they stay as they are.

@@ -21,7 +21,6 @@ import { tickPlayerConditions } from './playerConditions';
 import { refreshMonsterIntents } from './attack/monsterIntent';
 import type { ConditionName } from '../../types/conditions';
 import { getSpell } from '../../content/spells';
-import { characterAffixMods } from '../items/affixMods';
 import { applyDamage, evaluateCombatEnd, logTraitNote } from './attack/damage';
 import {
   bardActiveSongs,
@@ -43,11 +42,11 @@ import { powersEndTurn, powersStartTurn } from './powers/turns';
 import { hasPower } from '../items/worn';
 import { attachCombatVfx } from './vfx';
 import { characterHasMechanic, ragedHealAmount } from '../character/derived';
-import { rageBrokenByArmor } from '../character/equip';
 import { isRageUnlimited } from '../character/actions';
 import { isMartialClass, martialFlavor, regenMartialPoolForRound } from './martialResource';
 import { regenCunningActionForRound } from './cunningAction';
 import { monkHasPendingTurnAction } from './monk';
+import { layOnHandsIsFree } from './layOnHands';
 import { isPaladin, layOnHandsLeft } from './paladin';
 import { applyDread } from './whispers';
 import { t } from '../../i18n';
@@ -421,33 +420,6 @@ function passTurn(state: CombatState, character: Readonly<Character>): CombatAct
     const cursed = applyCursedGroundChip(nextState, nextCharacter);
     nextState = cursed.state;
     nextCharacter = cursed.character;
-  }
-
-  // Regen (of Mending affix): tick one stack at the start of the player's
-  // turn. Rage halves the tick (rounded up), it no longer suppresses it.
-  if (
-    order[nextIndex] === 'player' &&
-    (nextState.playerRegenStacks ?? 0) > 0
-  ) {
-    const regenAmount = ragedHealAmount(
-      nextCharacter,
-      characterAffixMods(nextCharacter).regenPerTurn,
-    );
-    if (regenAmount > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
-      const before = nextCharacter.hp.current;
-      const after = Math.min(nextCharacter.hp.max, before + regenAmount);
-      nextCharacter = patchHp(nextCharacter, { current: after });
-      nextState = appendLog(nextState, {
-        id: nextState.log.length + 1,
-        kind: 'system',
-        text: t('combat.log.regenMend', {
-          name: nextCharacter.name,
-          amount: after - before,
-          turns: (nextState.playerRegenStacks ?? 1) - 1,
-        }),
-      });
-    }
-    nextState = { ...nextState, playerRegenStacks: (nextState.playerRegenStacks ?? 1) - 1 };
   }
 
   // Regrowth (Druid HOT): knit a fixed amount at the start of the player's turn
@@ -873,7 +845,6 @@ export function hasRemainingTurnPlay(
   const hasUsableRage =
     character.classId === 'barbarian' &&
     (character.resources.rageRoundsRemaining ?? 0) <= 0 &&
-    !rageBrokenByArmor(character) &&
     (isRageUnlimited(character) || (character.resources.rageChargesRemaining ?? 0) > 0) &&
     !character.actionEconomy.bonusActionUsed;
   // Worth waiting on only if the mark isn't already riding a live quarry —
@@ -900,7 +871,7 @@ export function hasRemainingTurnPlay(
     characterHasMechanic(character, 'lay-on-hands') &&
     hurt &&
     layOnHandsLeft(character) > 0 &&
-    (!character.actionEconomy.bonusActionUsed || (hasPower(character, 'oathbound-regalia-2') && !isPlayerParalyzed(character)));
+    (!character.actionEconomy.bonusActionUsed || layOnHandsIsFree(character));
   // The bard's Healing Word and the paladin's Cure Wounds: a heal on the bonus
   // action, worth waiting for like Second Wind.
   const hasUsableBonusHeal =

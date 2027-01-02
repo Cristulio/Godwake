@@ -194,15 +194,6 @@ export function applyAscensionToMonster(def: Monster, level: number, isBoss: boo
 export const ELITE_VARIANTS_FROM = 2;
 export const BOSS_EXTRA_PHASE_FROM = 3;
 export const DUNGEON_TWISTS_FROM = 4;
-export const ASCENDANT_LOOT_FROM = 3;
-/**
- * The whole ascension-exclusive loot layer (class signature sets + the new global
- * sets) switches on the moment a soul leaves the first chain behind. A first /
- * normal playthrough (Ascension 0) never rolls or is offered any of it; every
- * New Game+ run can. The apex `ascendant` tier sits ABOVE this, at
- * ASCENDANT_LOOT_FROM.
- */
-export const ASCENSION_EXCLUSIVE_LOOT_FROM = 1;
 
 /** Whether ascension-only elite variants enter the encounter pool at this level. */
 export function ascensionEliteVariants(level: number): boolean {
@@ -217,20 +208,6 @@ export function ascensionBossExtraPhase(level: number): boolean {
 /** Whether per-room twists/hazards are active at this level. */
 export function ascensionDungeonTwists(level: number): boolean {
   return clampAscension(level) >= DUNGEON_TWISTS_FROM;
-}
-
-/** Whether the "ascendant" legendary tier is obtainable at this level. */
-export function ascensionAscendantLoot(level: number): boolean {
-  return clampAscension(level) >= ASCENDANT_LOOT_FROM;
-}
-
-/**
- * Whether the ascension-EXCLUSIVE loot layer (signature class sets + new global
- * sets) is obtainable at this level. False on a first/normal run (Ascension 0),
- * true on every New Game+ run.
- */
-export function ascensionExclusiveLoot(level: number): boolean {
-  return clampAscension(level) >= ASCENSION_EXCLUSIVE_LOOT_FROM;
 }
 
 /** Renown-price multiplier on Grove upgrades at the given ascension standing. */

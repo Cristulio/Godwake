@@ -20,13 +20,9 @@ export const TUTORIALS: Record<FeatureId, TutorialContent> = {
     title: 'Boss secrets',
     body: "The last stop before a boss sells what's known about it: how it fights, and what it saves for the end. The price goes up with every chapter.",
   },
-  legendaries: {
+  relics: {
     title: 'The Reliquary is open',
-    body: 'Elites can now drop relics. A relic stays with you when you die. Choose which ones to wear at the Reliquary in Wakeford, before you go down.',
-  },
-  sets: {
-    title: 'Set gear',
-    body: "Some gear now belongs to a set, and it's waiting in your pack at the start of every life. Wear two pieces of the same set and they give you an extra bonus. More pieces give more.",
+    body: 'Elites can now drop relics, and merchants can sell them. Relics stay with you when you die. You wear three, one of each kind, and choose them at the Reliquary in Wakeford.',
   },
   'grove-deep': {
     title: 'The Grove goes deeper',
@@ -75,14 +71,6 @@ export const CLASS_TUTORIALS: Partial<Record<ClassId, TutorialContent>> = {
 };
 
 /**
- * The seenTutorials key for the first-gear reveal : fired once, the first time
- * any weapon/armour/accessory enters the pack (a road drop or a shop buy), to
- * point a green soul at the Pack where gear is read and worn. Not on the feature
- * ladder (no FeatureId), so it lives in its own keyspace alongside the others.
- */
-export const FIRST_GEAR_TUTORIAL_ID = 'first-gear';
-
-/**
  * The seenTutorials key for the first-combat coach : the spotlight/coachmark
  * onboarding shown ONCE, on a brand-new soul's very first combat (see
  * CombatCoach). Shares the seenTutorials keyspace so a single markTutorialSeen
@@ -107,26 +95,9 @@ export const ELITE_INTRO_TUTORIAL_ID = 'elite-intro';
 export const GUARD_INTRO_TUTORIAL_ID = 'guard-intro';
 
 /**
- * One-off reveals not tied to the feature ladder or a soul unlock, keyed by a
- * bare seenTutorials id. Shares the same queue + seen-once machinery as the
- * ladder cards; resolved by getTutorial after the typed registries.
- */
-export const STANDALONE_TUTORIALS: Record<string, TutorialContent> = {
-  [FIRST_GEAR_TUTORIAL_ID]: {
-    title: 'Your first find',
-    body: "It's in your pack. Gear does nothing until you put it on, so open the pack and compare it with what you're wearing.",
-  },
-};
-
-/**
  * Look up reveal copy by id : a FeatureId card (feature ladder), a ClassId card
- * (soul unlock), or a standalone one-off. All share the seenTutorials key
- * namespace; they never collide.
+ * (soul unlock). Both share the seenTutorials key namespace; they never collide.
  */
 export function getTutorial(id: string): TutorialContent | undefined {
-  return (
-    TUTORIALS[id as FeatureId] ??
-    CLASS_TUTORIALS[id as ClassId] ??
-    STANDALONE_TUTORIALS[id]
-  );
+  return TUTORIALS[id as FeatureId] ?? CLASS_TUTORIALS[id as ClassId];
 }

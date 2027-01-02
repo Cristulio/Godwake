@@ -26,6 +26,7 @@ import type { EventChoice } from '../../schemas/event';
 import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { useT } from '../../i18n/useT';
 import { EventDiceRoll } from './EventDiceRoll';
+import { useChest } from '../loot/useChest';
 import { OpenRoom } from './OpenRoom';
 import { eventFigure } from './eventCast';
 import { bossDefIdForRoom } from './roomTitle';
@@ -81,6 +82,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
   const pick = useDelveStore((s) => (s.delve?.eventPick?.roomId === room.id ? s.delve.eventPick : null));
   const [rolling, setRolling] = useState<{ check: SkillCheckResult; skillName: string } | null>(null);
   const resolved = rolling ? null : pick;
+  const chest = useChest(room);
   const delveCount = useGameStore((s) => s.delveCount);
   const chaptersCleared = useGameStore((s) => s.chaptersCleared);
   const renownSpent = useGameStore((s) => s.renownSpent);
@@ -149,7 +151,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     const roller = getActiveRoller();
     const checked = rollChoiceCheck(choice, roller, character);
     const { outcome } = checked;
-    const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale, room.chapter ?? 1);
+    const result = applyEventOutcome(character, outcome, roller, goldScale, hpScale);
     setCharacter(result.character);
     const made: EventPick = {
       roomId: room.id,
@@ -159,6 +161,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       effectsApplied: result.effectsApplied,
       goldGained: result.goldGained,
       ambush: result.ambush,
+      find: result.find,
       check: checked.skillCheck,
     };
     useDelveStore.setState((s) =>
@@ -166,6 +169,7 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
         ? { delve: { ...rememberOutcome(s.delve, outcome.effects, room.chapter ?? 1), eventPick: made, goldEarned: s.delve.goldEarned + made.goldGained } }
         : s,
     );
+    if (result.find) useDelveStore.getState().leaveChest(room, result.find);
     playSfx('ui_click');
     // A contested choice shows the die first (BG3-style); the resolution panel
     // commits when the roll finishes. Uncontested choices resolve immediately.
@@ -179,6 +183,8 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
     else onContinue();
   }
 
+  if (resolved && chest.opened) return chest.opened;
+
   return (
     <OpenRoom
       room={room}
@@ -187,11 +193,12 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
       figure={eventFigure(template.id, character.classId)}
       scene={template.id === 'trial-of-greed' ? 'treasure' : undefined}
       actions={
-        resolved && (
+        resolved &&
+        (chest.button ?? (
           <Button variant="primary" onClick={handleContinue}>
             {resolved.ambush ? t('delve.event.drawSteel') : t('delve.common.continueDeeper')}
           </Button>
-        )
+        ))
       }
     >
       {resolved ? (
@@ -205,7 +212,6 @@ export function EventRoom({ room, onContinue, onAmbush }: EventRoomProps) {
             character={character}
             goldScale={goldScale}
             hpScale={hpScale}
-            chapter={room.chapter ?? 1}
             bossDefId={bossDefId}
             onPick={() => handlePick(choice)}
           />
@@ -229,7 +235,6 @@ interface ChoiceButtonProps {
   /** Chapter gold multiplier: scales what the choice gives and takes, and the gate check. */
   goldScale: number;
   hpScale: number;
-  chapter: number;
   /** Set on a boss-intel room, whose three choices are the same for every boss. */
   bossDefId: string | null;
   onPick: () => void;
@@ -243,13 +248,13 @@ const INTEL_CHOICE_KEY: Record<string, string> = {
 };
 
 /** A choice says what it gives and takes before it's made, and how likely each way is. */
-function ChoiceButton({ templateId, choice, character, goldScale, hpScale, chapter, bossDefId, onPick }: ChoiceButtonProps) {
+function ChoiceButton({ templateId, choice, character, goldScale, hpScale, bossDefId, onPick }: ChoiceButtonProps) {
   const { t, tc } = useT();
   const label = bossDefId
     ? t(`delve.intel.${INTEL_CHOICE_KEY[choice.id]}.label`)
     : tc('events', templateId, `choice.${choice.id}.label`, choice.label);
   const availability = canTakeChoice(character, choice, goldScale, hpScale);
-  const { chance, gains, losses } = foretellChoice(character, choice, goldScale, hpScale, chapter);
+  const { chance, gains, losses } = foretellChoice(character, choice, goldScale, hpScale);
   const percent = chance === undefined ? null : Math.round(chance * 100);
   return (
     <button type="button" onClick={onPick} disabled={!availability.ok} className="card choice">

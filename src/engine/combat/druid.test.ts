@@ -195,12 +195,12 @@ describe('Druid — Wild Shape is a worthwhile spike (buffed temp HP + claws)', 
     expect(claws.kind).toBe('weapon');
     expect(dire.kind).toBe('weapon');
     if (claws.kind === 'weapon') {
-      expect(claws.damage).toBe('1d8'); // was 1d6 — now out-bites the 1d6 sickle
-      expect(claws.damageMod).toBe(1);
+      expect(claws.damage).toBe('1d8'); // The sickle's is 1d6.
+      expect(claws.damageMod).toBe(2);
     }
     if (dire.kind === 'weapon') {
-      expect(dire.damage).toBe('1d10'); // was 1d8
-      expect(dire.damageMod).toBe(3); // was 2
+      expect(dire.damage).toBe('1d10');
+      expect(dire.damageMod).toBe(4);
     }
   });
 });

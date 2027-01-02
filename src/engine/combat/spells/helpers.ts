@@ -18,7 +18,7 @@ import {
 } from '../../character/derived';
 import { characterCampBoonMods } from '../../character/campBoons';
 import { characterBlessingMods } from '../../character/blessings';
-import { characterAffixMods } from '../../items/affixMods';
+import { spellBonus } from '../../items/number';
 import { APOTHEOSIS_BONUS_DAMAGE, isAscendant } from '../apotheosis';
 import { bardLoreAmpDamage, bardLoreAmpDc } from '../bard';
 import type { DamageType } from '../../../types/damage';
@@ -61,8 +61,7 @@ export function spellAttackBonus(character: Readonly<Character>): number {
     (character.permanentBonuses?.spellAttack ?? 0) +
     (character.delveSpellAttackBonus ?? 0) +
     boonBonus +
-    blessingBonus +
-    characterAffixMods(character).spellAttackBonus
+    blessingBonus
   );
 }
 
@@ -91,8 +90,7 @@ export function spellSaveDC(character: Readonly<Character>): number {
     tempestBonus +
     (character.permanentBonuses?.spellDc ?? 0) +
     boonBonus +
-    blessingBonus +
-    characterAffixMods(character).spellDcBonus
+    blessingBonus
   );
 }
 
@@ -164,7 +162,7 @@ export function spellDamageBonus(character: Readonly<Character>): number {
     // Bard College of Lore — Resonant Lore: the playing song amplifies every
     // working's damage (scales with the song-die tier).
     bardLoreAmpDamage(character) +
-    characterAffixMods(character).spellDamageBonus
+    spellBonus(character)
   );
 }
 

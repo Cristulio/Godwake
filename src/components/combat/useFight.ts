@@ -6,7 +6,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useGameSpeed } from '../../hooks/useGameSpeed';
 import { maxUnlockedSpeed } from '../../content/upgrades';
 import { getActiveRoller } from '../../engine/dice';
-import { endTurn, isPlayerTurn, monsterAttack, playerAttack, canGuard, guard, liveMonstersOf, useSecondWind, useActionSurge, useMartialOffense, useMartialDefense, useMartialDisrupt, useCunningAction, type CunningActionChoice, useRage, useHuntersMark, useFlurryOfBlows, usePatientDefense, useStunningStrike, startBardSong, useLayOnHands, useDivineSmite, useWildShape, hasRemainingTurnPlay, attackWeaponId, useConsumable, castSpell, chooseCombatAction, applyPlannedAction, callFavour } from '../../engine/combat';
+import { endTurn, isPlayerTurn, monsterAttack, playerAttack, canGuard, guard, liveMonstersOf, useSecondWind, useActionSurge, useMartialOffense, useMartialDefense, useMartialDisrupt, useCunningAction, type CunningActionChoice, useRage, useHuntersMark, useFlurryOfBlows, usePatientDefense, useStunningStrike, startBardSong, useLayOnHands, useDivineSmite, useWildShape, hasRemainingTurnPlay, attackWeaponId, useConsumable, castSpell, chooseCombatAction, applyPlannedAction, callFavour, choosePrey, intentsHidden, ringBell, withoutPlans } from '../../engine/combat';
 import { buildPostmortem } from '../../engine/combat/postmortem';
 import { useElementalBurst } from '../../engine/combat/fourElements';
 import { getSpell } from '../../content/spells';
@@ -98,6 +98,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   const [pickingFavour, setPickingFavour] = useState(false);
   const [pickingCunning, setPickingCunning] = useState(false);
   const [markingTarget, setMarkingTarget] = useState(false);
+  const [choosingPrey, setChoosingPrey] = useState(false);
   const [pickingSpell, setPickingSpell] = useState(false);
   const [castingSpellId, setCastingSpellId] = useState<string | null>(null);
   const bedChoiceRef = useRef<MusicId | null>(null);
@@ -134,6 +135,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     !(coachActive && coachStep !== 'done') &&
     isPlayerTurn(state) &&
     canGuard(state, character) &&
+    !intentsHidden(character) &&
     liveMonstersOf(state).some((m) => m.instance.intent?.imminent && m.instance.intent.damageMax !== undefined);
   useEffect(() => {
     if (!blowComing) return;
@@ -167,7 +169,9 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     return () => clearTimeout(timer);
   }, [drawn, begun, blockingModalOpen]);
 
-  const { opening, pending, rolling, shown, settle } = useStagedCombat(character, state, begun);
+  const { opening, pending, rolling, shown: dealt, settle } = useStagedCombat(character, state, begun);
+  const blind = intentsHidden(character);
+  const shown = useMemo(() => (blind ? { ...dealt, state: withoutPlans(dealt.state) } : dealt), [blind, dealt]);
   /** The hero can't do anything yet: not everyone is here, or a die is on the table. */
   const waiting = !drawn || pending;
   useEffect(() => {
@@ -188,7 +192,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   }
   const aimed = shown.state.combatants.find((c) => c.id === aimedAt);
   const foe = aimed?.kind === 'monster' && aimed.instance.hp.current > 0 ? aimed.instance : null;
-  const canPromise = foe !== null && !waiting && !markingTarget && isPlayerTurn(state);
+  const canPromise = foe !== null && !waiting && !markingTarget && !choosingPrey && isPlayerTurn(state);
   const forecast = useMemo(
     () => (canPromise && aimedAt ? (castingSpellId ? forecastSpell(character, state, castingSpellId, aimedAt) : forecastAttack(character, state, aimedAt)) : null),
     [canPromise, aimedAt, castingSpellId, character, state],
@@ -541,6 +545,10 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   function handleTargetPicked(targetId: string) {
     if (castingSpellId) doCastSpell(castingSpellId, targetId);
     else if (markingTarget) doHuntersMark(targetId);
+    else if (choosingPrey) {
+      cancelTargeting();
+      setCombat(choosePrey(state, character, targetId));
+    }
     else doAttack(targetId);
   }
 
@@ -620,6 +628,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   function cancelTargeting() {
     setSelectingTarget(false);
     setMarkingTarget(false);
+    setChoosingPrey(false);
     setCastingSpellId(null);
     if (coachStep === 'target') setCoachStep('attack');
   }
@@ -771,6 +780,20 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     setCombat(result.state);
   }
 
+  function handleRingBell() {
+    cancelTargeting();
+    const result = ringBell({ character, state });
+    playSfx('shrine_chime');
+    setCharacter(result.character);
+    setCombat(result.state);
+  }
+
+  function handleChoosePrey() {
+    cancelTargeting();
+    setChoosingPrey(true);
+    setSelectingTarget(true);
+  }
+
   function handleToggleShieldAutoFire() {
     const current = character.resources.shieldAutoFire !== false;
     setCharacter({ ...character, resources: { ...character.resources, shieldAutoFire: !current } });
@@ -794,7 +817,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   const rolls =
     lastAttack && batch?.some((e) => e.id === lastAttack.id) ? batch.slice(-4) : lastAttack ? [lastAttack] : [];
   const prompt = selectingTarget
-    ? markingTarget
+    ? markingTarget || choosingPrey
       ? t('combat.screen.selectQuarry')
       : t('combat.screen.selectTarget')
     : character.conditions.some((c) => c.name === 'paralyzed')
@@ -877,6 +900,8 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     handleLayOnHands,
     handleDivineSmite,
     handleHuntersMarkClick,
+    handleRingBell,
+    handleChoosePrey,
     handleUseItem,
     handleFavour,
     handleToggleShieldAutoFire,

@@ -151,7 +151,7 @@ let recs: Rec[] = [];
 try {
   recs = JSON.parse(readFileSync(resolve(process.cwd(), 'docs/sim-findings/life-records.json'), 'utf8'));
 } catch {
-  console.log('  (no life-records.json — run sim-class-viability first)');
+  console.log('  (no life-records.json)');
 }
 if (recs.length) {
   // Bare soul (no banes) => soulMark 1.0; all sim lives are Asc0 here.

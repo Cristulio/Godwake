@@ -51,3 +51,9 @@ export function choosePrey(state: CombatState, character: Readonly<Character>, t
 
 /** Blindfold: the screens must not say what the enemies will do. */
 export const intentsHidden = (character: Readonly<Character>): boolean => hasPower(character, 'blindfold');
+
+/** The fight as somebody with the Blindfold on sees it. */
+export const withoutPlans = (state: CombatState): CombatState => ({
+  ...state,
+  combatants: state.combatants.map((c) => (c.kind === 'monster' && c.instance.intent ? { ...c, instance: { ...c.instance, intent: undefined } } : c)),
+});

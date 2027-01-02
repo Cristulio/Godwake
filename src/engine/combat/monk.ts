@@ -1,7 +1,6 @@
 import type { Character } from '../../types/character';
 import type { CombatState, CombatLogEntry } from '../../types/combat';
 import { abilityModifier } from '../../types/abilities';
-import { getItem } from '../../content/items';
 import {
   characterHasMechanic,
   effectiveAbilityScores,
@@ -21,12 +20,11 @@ import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
 /**
- * Per-hit damage edge a monk earns for going weaponless — the stand-in for the
- * bigger die, rolled affixes, and +N enhancement a weapon-class stacks onto
- * every swing. SCALES with the school so the bare hand keeps pace with the gear
+ * Per-hit damage edge of a monk's bare hands, the stand-in for the bigger die of
+ * a weapon. SCALES with the school so the bare hand keeps pace with the gear
  * a wielder accrues (owner 2026-06-28: the fist should rival an armed class):
  * +3 → +4 (L5) → +5 (L11) → +6 (L17). Rides every bare-handed strike (each
- * Flurry strike included), but goes dark the moment a monk picks up ANY weapon.
+ * Flurry strike included). Wraps go over the fists and leave it alone.
  */
 export function monkUnarmedDamageEdge(character: Readonly<Character>): number {
   const lvl = character.level;
@@ -39,7 +37,7 @@ export function monkUnarmedDamageEdge(character: Readonly<Character>): number {
  * are never owned, dealt, or equipped — a monk's empty main-hand IS the unarmed
  * state, and the dispatch resolves one of these ids only at the moment of the
  * swing. These — and an empty hand — are the only things that count as
- * "unarmed". A real weapon, even a themed monk weapon, does not.
+ * "unarmed".
  */
 const UNARMED_STRIKE_IDS: ReadonlySet<string> = new Set([
   'monk-fists',
@@ -54,46 +52,6 @@ export function isUnarmedStrikeId(itemId: string): boolean {
   return UNARMED_STRIKE_IDS.has(itemId);
 }
 
-/** Whether this item id is a themed monk weapon (war staff / paired kama /
- *  temple glaive — the `monkWeapon` content flag): an arm drilled into the
- *  forms, so the Ki kit keeps flowing around it (see {@link monkKitActive}).
- *  The virtual fists are "unarmed", not a weapon, and don't carry the flag. */
-export function isMonkWeaponId(itemId: string): boolean {
-  const item = getItem(itemId);
-  return item.kind === 'weapon' && item.monkWeapon === true;
-}
-
-/**
- * Is this monk striking TRULY unarmed — and thus rolling the level-scaled
- * Martial Arts die plus the unarmed damage edge? The ONLY unarmed state is an
- * EMPTY main-hand, or one with nothing but wraps on it (owner ruling 2026-06-12): the virtual fists ids live solely
- * inside the attack dispatch, are refused at equip, and legacy saves holding a
- * rolled Fists item are stripped at load (persistMigration). ANY equipped
- * weapon turns this off, including a themed monk weapon: a wielded arm swings
- * its own die, affixes, and enhancement instead. Non-monks are never "unarmed".
- */
-export function monkFightsUnarmed(character: Readonly<Character>): boolean {
-  if (character.classId !== 'monk') return false;
-  const { mainHand } = character.equipped;
-  if (!mainHand) return true;
-  const item = getItem(mainHand.itemId);
-  return item.kind === 'weapon' && item.overHands === 'fists';
-}
-
-/**
- * Does the monk's Ki kit fire — Flurry of Blows, Patient Defense, Stunning
- * Strike, and the Ki-flavoured per-hit riders (Ki-Empowered, Open Hand, Shadow)?
- * True bare-handed AND with a themed monk weapon in hand: those arms are drilled
- * into the forms, so wielding one trades only the Martial Arts die + unarmed
- * edge for the weapon's die, affixes, and enhancement — the Ki keeps flowing.
- * An ordinary weapon (a found shortsword, a longbow) stills the whole kit.
- */
-export function monkKitActive(character: Readonly<Character>): boolean {
-  if (character.classId !== 'monk') return false;
-  if (monkFightsUnarmed(character)) return true;
-  const mainHand = character.equipped.mainHand;
-  return mainHand != null && isMonkWeaponId(mainHand.itemId);
-}
 
 /** Max Ki points for a monk: one per level, +2 at the L20 capstone (Perfect Self),
  *  plus any Grove "Brimming Well" reservoir (permanentBonuses.kiPoints). */
@@ -152,7 +110,7 @@ export function monkHasPendingTurnAction(character: Readonly<Character>, state?:
   // An affordable Ki bonus only holds the turn while the kit can actually fire —
   // a monk who took up an ordinary weapon has no Flurry to wait for.
   const usableKi =
-    monkKitActive(character) &&
+    character.classId === 'monk' &&
     characterHasMechanic(character, 'flurry-of-blows') &&
     ['flurry-of-blows', 'patient-defense', 'stunning-strike'].some((move) => canPay(state, character, { move, purse: 'ki', cost: 1 })) &&
     !character.actionEconomy.bonusActionUsed;
@@ -173,7 +131,7 @@ export interface MonkActionContext {
 export function useFlurryOfBlows(ctx: MonkActionContext): CombatActionResult {
   const { character, state } = ctx;
   if (character.classId !== 'monk') return combatResult(state, character);
-  if (!monkKitActive(character)) return combatResult(state, character);
+  if (character.classId !== 'monk') return combatResult(state, character);
   if (!characterHasMechanic(character, 'flurry-of-blows')) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
   if ((character.flurryStrikesRemaining ?? 0) > 0) return combatResult(state, character);
@@ -201,7 +159,7 @@ export function useFlurryOfBlows(ctx: MonkActionContext): CombatActionResult {
 export function usePatientDefense(ctx: MonkActionContext): CombatActionResult {
   const { character, state } = ctx;
   if (character.classId !== 'monk') return combatResult(state, character);
-  if (!monkKitActive(character)) return combatResult(state, character);
+  if (character.classId !== 'monk') return combatResult(state, character);
   if (!characterHasMechanic(character, 'patient-defense')) return combatResult(state, character);
   if (character.patientDefenseActive === true) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
@@ -231,7 +189,7 @@ export function usePatientDefense(ctx: MonkActionContext): CombatActionResult {
 export function useStunningStrike(ctx: MonkActionContext): CombatActionResult {
   const { character, state } = ctx;
   if (character.classId !== 'monk') return combatResult(state, character);
-  if (!monkKitActive(character)) return combatResult(state, character);
+  if (character.classId !== 'monk') return combatResult(state, character);
   if (!characterHasMechanic(character, 'stunning-strike')) return combatResult(state, character);
   if (character.stunningStrikeActive === true) return combatResult(state, character);
   if (isPlayerParalyzed(character)) return combatResult(state, character);

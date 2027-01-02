@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { listSpells } from '../../../content/spells';
 import { listClasses } from '../../../content/classes';
-import { listItems, listAffixes } from '../../../content/items';
-import { NAMED_GEAR } from '../../../content/items/named';
+import { listItems } from '../../../content/items';
+import { POWER_GEAR } from '../../../content/items/powers';
 import { listBlessings } from '../../../content/blessings';
 import { listAllQuirks } from '../../../content/quirks';
 import { listRaces } from '../../../content/races';
@@ -90,14 +90,14 @@ describe('es/classes.json completeness', () => {
 
 describe('es/items.json completeness', () => {
   const expected: Expected = {};
-  for (const it of [...listItems(), ...NAMED_GEAR]) {
+  // Items with a power have their name beside its text, in powers.json.
+  for (const it of listItems().filter((i) => !POWER_GEAR.has(i.id))) {
     const fields = ['name'];
     if (typeof (it as { description?: unknown }).description === 'string') fields.push('description');
     expected[it.id] = fields;
   }
-  for (const a of listAffixes()) expected[a.id] = ['word', 'effect'];
 
-  it('covers every item (+ description where the source has one) and affix with no orphans', () => {
+  it('covers every item (+ description where the source has one) with no orphans', () => {
     const { missing, orphans } = audit(itemsEs as Overlay, expected);
     expect(missing).toEqual([]);
     expect(orphans).toEqual([]);

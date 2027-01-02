@@ -17,18 +17,16 @@ describe('Barbarian + Ranger — class definitions', () => {
     expect(ids).toContain('ranger');
   });
 
-  it('Barbarian is a d12 STR brute with full martial training', () => {
+  it('Barbarian is a d12 STR brute', () => {
     const b = getClass('barbarian');
     expect(b.hitDie).toBe(12);
     expect(b.primaryAbility).toContain('str');
-    expect(b.weaponProficiency?.categories).toEqual(['simple', 'martial']);
   });
 
-  it('Ranger is a d10 DEX martial with full martial training', () => {
+  it('Ranger is a d10 DEX martial', () => {
     const r = getClass('ranger');
     expect(r.hitDie).toBe(10);
     expect(r.primaryAbility).toContain('dex');
-    expect(r.weaponProficiency?.categories).toEqual(['simple', 'martial']);
   });
 
   it('exposes the signature mechanic keys at the reachable levels', () => {

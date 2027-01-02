@@ -1,7 +1,6 @@
 import type { AbilityName, AbilityScores } from '../../types/abilities';
 import { abilityModifier } from '../../types/abilities';
 import type { Character } from '../../types/character';
-import type { Armor } from '../../schemas/item';
 import { FULL_CASTER_CLASS_IDS } from '../../schemas/ids';
 import { getRace } from '../../content/races';
 import { getItem } from '../../content/items';
@@ -10,7 +9,7 @@ import { getClass } from '../../content/classes';
 import { characterQuirkMods, baneQuirkCount } from './quirks';
 import { characterBlessingMods } from './blessings';
 import { characterCampBoonMods } from './campBoons';
-import { characterAffixMods, enhancementOf } from '../items/affixMods';
+import { armorBonus } from '../items/number';
 import { APOTHEOSIS_AC_BONUS, isAscendant } from '../combat/apotheosis';
 import { BEAR_FORM_AC_BONUS, isBearForm } from '../combat/bearForm';
 
@@ -63,34 +62,19 @@ function isBloodied(character: Character): boolean {
 
 /**
  * Compute current AC.
- * Armor (light/medium/heavy) + DEX with caps + shield + Defense fighting style (+1 if any armor).
- * Magic AC bonuses and temp effects added later.
+ * The suit (heavy armor ignores DEX) + shield + what both add for their chapter + Defense fighting style (+1 if any armor).
+ * Temp effects added later.
  */
 export function computeAC(character: Character): number {
   const dexMod = modifierFor(character, 'dex');
   const equipped = character.equipped;
 
   let base = 10 + dexMod;
-  let bodyArmor: Armor | null = null;
-
-  if (equipped.armor) {
-    const item = getItem(equipped.armor.itemId);
-    const fit = item.kind === 'armor' ? fitTo(item, character.classId) : null;
-    // A robe sits in the body slot but is not armour: it sets no AC base and
-    // stays invisible here, so Mage Armour's `!bodyArmor` +4 still lands.
-    if (item.kind === 'armor' && fit && fit.category !== 'shield' && fit.category !== 'robe') {
-      bodyArmor = item;
-      if (fit.category === 'light') {
-        base = fit.baseAC + dexMod;
-      } else if (fit.category === 'medium') {
-        base = fit.baseAC + Math.min(dexMod, 2);
-      } else if (fit.category === 'heavy') {
-        base = fit.baseAC;
-      }
-      // Armour enhancement (+N): a flat bonus to the body-armour AC.
-      base += enhancementOf(equipped.armor);
-    }
-  }
+  const item = equipped.armor ? getItem(equipped.armor.itemId) : null;
+  const suit = item?.kind === 'armor' ? fitTo(item, character.classId) : null;
+  // A robe is no armor: it sets no base, so the bare-skin guards below still count under it.
+  const bodyArmor = suit !== null && suit.category !== 'robe';
+  if (bodyArmor) base = suit.category === 'heavy' ? suit.baseAC : suit.baseAC + dexMod;
 
   // Barbarian Unarmored Defense: with no body armor, the guard is bone and
   // instinct — AC becomes 10 + DEX + CON. A shield (added below) still stacks.
@@ -107,18 +91,9 @@ export function computeAC(character: Character): number {
     base = 10 + dexMod + modifierFor(character, 'wis') + 2;
   }
 
-  if (equipped.offHand) {
-    const item = getItem(equipped.offHand.itemId);
-    if (item.kind === 'armor' && item.category === 'shield') {
-      // A +N shield carries its enhancement onto the AC bonus it grants.
-      base += item.baseAC + enhancementOf(equipped.offHand);
-    }
-  }
-
-  for (const ref of [equipped.helm, equipped.boots]) {
-    const item = ref ? getItem(ref.itemId) : null;
-    if (item?.kind === 'accessory') base += item.baseAC ?? 0;
-  }
+  const held = equipped.offHand ? getItem(equipped.offHand.itemId) : null;
+  if (held?.kind === 'armor') base += held.baseAC;
+  base += armorBonus(character);
 
   // Fighter Defense fighting style: +1 AC while wearing armor.
   if (bodyArmor && characterHasMechanic(character, 'fighting-style-defense')) {
@@ -128,21 +103,15 @@ export function computeAC(character: Character): number {
   const quirkMods = characterQuirkMods(character);
   const blessingMods = characterBlessingMods(character);
   const boonMods = characterCampBoonMods(character);
-  const affixMods = characterAffixMods(character);
   base += quirkMods.acMod ?? 0;
   base += blessingMods.acBonus ?? 0;
   base += boonMods.acBonus ?? 0;
   base += character.permanentBonuses?.ac ?? 0;
-  // Equipped-gear affixes (Warded plate, etc.) — and hub legendary effects,
-  // which characterAffixMods folds into the same accumulator.
-  base += affixMods.acBonus;
 
   // Conditional / soul-mark AC blessings. Full-HP and bloodied are mutually
-  // exclusive in practice; the per-bane lever is unconditional. Conditional
-  // armour affixes (Pristine / Stalwart) ride the same HP triggers.
-  if (isFullHp(character)) base += (blessingMods.acBonusWhileFull ?? 0) + affixMods.acBonusWhileFull;
-  if (isBloodied(character))
-    base += (blessingMods.acBonusWhileBloodied ?? 0) + affixMods.acBonusWhileBloodied;
+  // exclusive in practice; the per-bane lever is unconditional.
+  if (isFullHp(character)) base += blessingMods.acBonusWhileFull ?? 0;
+  if (isBloodied(character)) base += blessingMods.acBonusWhileBloodied ?? 0;
   base += (blessingMods.acBonusPerBaneQuirk ?? 0) * baneQuirkCount(character);
 
   // Wizard buffs.
@@ -246,10 +215,8 @@ export function characterHasMechanic(character: Character, mechanicKey: string):
  * Ares's Edge (blessing) widens the band by N on the low end. Conditional
  * blessings widen it further while at full HP (Selene's Clarity) or while
  * bloodied (Ares's Bloodfury) — read live, so the band tracks current HP.
- * A weapon swing passes its own `gear` view (swingAffixMods), so a Keen blade
- * widens only its own crits.
  */
-export function critRange(character: Character, gear = characterAffixMods(character)): number[] {
+export function critRange(character: Character): number[] {
   // Champion: Improved Critical (L2) opens the window to 19-20; Superior Critical
   // (L10) widens it again to 18-20.
   const base = characterHasMechanic(character, 'superior-critical')
@@ -262,14 +229,12 @@ export function critRange(character: Character, gear = characterAffixMods(charac
   if (isFullHp(character)) blessingBonus += mods.critRangeBonusWhileFull ?? 0;
   if (isBloodied(character)) blessingBonus += mods.critRangeBonusWhileBloodied ?? 0;
   const upgradeBonus = character.permanentBonuses?.critRange ?? 0;
-  // affixBonus folds in hub legendary crit effects via characterAffixMods.
-  const affixBonus = gear.critRangeBonus;
   const boonBonus = characterCampBoonMods(character).critRangeBonus ?? 0;
   // Rogue Deadly Finesse (L13): the finisher's eye widens the crit window.
   const classBonus = characterHasMechanic(character, 'deadly-finesse') ? 1 : 0;
   const low = Math.max(
     2,
-    base - blessingBonus - upgradeBonus - affixBonus - boonBonus - classBonus,
+    base - blessingBonus - upgradeBonus - boonBonus - classBonus,
   );
   const result: number[] = [];
   for (let n = low; n <= 20; n++) result.push(n);

@@ -1,11 +1,16 @@
 import { create } from 'zustand';
 import type { Character } from '../types/character';
-import type { CampRiskResult, DelveState, RoomSpec, SurvivorChoice } from '../types/delve';
-import type { ItemRef, GearRarity } from '../schemas/item';
+import type { CampRiskResult, DelveState, EventPick, RoomSpec, SurvivorChoice } from '../types/delve';
+import type { ItemRef } from '../schemas/item';
+import type { RelicPower } from '../content/relics';
 import { getActiveRoller } from '../engine/dice';
 import { rollRoomGoldDrops } from '../engine/combat/goldDrop';
-import { rollItem, rollGearDrop, rollPotionDrop, rollLegendaryDrop, rollSetPieceDrop, injectSetPieces } from '../engine/items';
-import { getSetPiece, canEquipSetPiece } from '../content/sets';
+import {
+  buyPrice, canRaise, canSkipRoom, canSteal, chestGold, freeUpgradesAtCamp, hasChest, itemsToChooseFrom, merchantPrice, offerItems,
+  relicForSale, relicPrice, robbed, rollPotionDrop, rollRelicDrop, skipRoom, smithPrice, takeItem,
+} from '../engine/items';
+import { setPiecesWorn } from '../engine/items/worn';
+import { POWER_GEAR } from '../content/items/powers';
 import { classStartingResources } from '../engine/character/initialize';
 import { buildPlayerCharacter, presetCreationInput } from '../engine/character/defaultCharacter';
 import { effectiveAbilityScores } from '../engine/character/derived';
@@ -13,21 +18,18 @@ import { abilityModifier } from '../types/abilities';
 import { getRace } from '../content/races';
 import { getClass } from '../content/classes';
 import { longRest, shortRestHeal, withResetActionEconomy } from '../engine/character/actions';
-import { honeItem, canHoneSlot } from '../engine/delve/hone';
 import { rollBlessingOptions } from '../engine/character/blessings';
 import {
   rollQuirks,
   characterQuirkMods,
-  renownSoulMarkMultiplier,
   firstBoonQuirk,
 } from '../engine/character/quirks';
 import { applyDelveStartUpgrades } from '../engine/character/upgrades';
 import { hasPendingLevelUp } from '../engine/character/leveling';
 import {
   getAscensionLevel,
-  ascensionAscendantLoot,
-  ascensionExclusiveLoot,
 } from '../engine/delve/ascension';
+import { computeDelveRenown, roomRenownReward } from '../engine/delve/renown';
 import { earned, eliteToll, fightGold, restHeal } from '../engine/delve/roomPay';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { normalFightReward } from '../engine/delve/createDelve';
@@ -36,10 +38,8 @@ import { survivorBond } from '../content/bonds';
 import { getItem } from '../content/items';
 import { getCampBoon } from '../content/campBoons';
 import { chapterBeats, nextLoreBeat, type LoreBeat } from '../content/loreBeats';
-import { equippedInventoryIndices, type EquipSlot } from '../engine/character/equip';
-import { sellValue } from '../components/delve/shopStock';
+import { raise, type EquipSlot } from '../engine/character/equip';
 import { newlyUnlocked, newlyUnlockedByChapter } from '../engine/progression';
-import { FIRST_GEAR_TUTORIAL_ID } from '../content/tutorials';
 import { useCharacterStore } from './characterStore';
 import { useCombatStore } from './combatStore';
 import { useScreenStore, type Heard } from './screenStore';
@@ -82,99 +82,11 @@ function queueChapterUnlockTutorials(prevChapters: number, nextChapters: number)
   if (fresh.length > 0) useScreenStore.getState().enqueueTutorials(fresh);
 }
 
-/**
- * Fire the one-time first-gear reveal the moment a found/bought piece enters the
- * pack — pointing a green soul at the Pack where gear is read and worn. Gated by
- * seenTutorials so it shows once per account; the enqueue dedupes if two pieces
- * arrive before the card is dismissed. Called from every inventory-add path
- * (road drop, merchant buy, rolled-gear buy); the class starting kit is seeded
- * by buildPlayerCharacter, never through these, so it doesn't trip the reveal.
- */
-function queueFirstGearTutorial() {
-  if (useMetaStore.getState().seenTutorials.includes(FIRST_GEAR_TUTORIAL_ID)) return;
-  useScreenStore.getState().enqueueTutorials([FIRST_GEAR_TUTORIAL_ID]);
-}
-
-/** Renown granted per successful delve clear (final boss felled). */
-export const RENOWN_PER_DELVE_CLEAR = 50;
-/**
- * Flat consolation for a failed delve. Deliberately tiny — an early death
- * should pay almost nothing. Real renown comes from PROGRESS (mobs felled,
- * bosses broken, depth reached), not from showing up and dying in room one.
- */
-export const RENOWN_PER_DELVE_FAILURE = 3;
-/**
- * Progress credit: renown for every monster felled this run. The bread of the
- * payout — a run that actually fought its way deep banks far more than one
- * that died shallow, regardless of the flat floor.
- */
-export const RENOWN_PER_MOB_KILLED = 2;
-/**
- * Hades-style partial credit: a fat bonus per chapter boss broken. Dying at
- * the Matron's door is worth far more than dying to a goblin in room one — and
- * a boss is worth many trash mobs.
- */
-export const RENOWN_PER_CHAPTER_BOSS = 25;
-/**
- * Depth credit: renown per room reached this run, paid on BOTH clear and
- * death. Rewards pushing deeper even between bosses, so dying at the Ch2 boss
- * after clearing twenty rooms pays far more than dying in room 1 — fixing the
- * old flat-failure formula where only boss kills moved the needle.
- */
-export const RENOWN_PER_ROOM_REACHED = 1;
-
-/** Renown a single cleared room contributes, before run-end multipliers. */
-export function roomRenownReward(room: Pick<RoomSpec, 'kind' | 'monsters'>): number {
-  const isCombat =
-    room.kind === 'combat' || room.kind === 'elite' || room.kind === 'boss';
-  if (!isCombat) return 0;
-  const mobs = (room.monsters ?? []).reduce((n, m) => n + m.count, 0);
-  const bossBonus = room.kind === 'boss' ? RENOWN_PER_CHAPTER_BOSS : 0;
-  return RENOWN_PER_MOB_KILLED * mobs + bossBonus;
-}
-
-import type { RenownBreakdown } from '../types/delve';
+export {
+  RENOWN_PER_DELVE_CLEAR, RENOWN_PER_DELVE_FAILURE, RENOWN_PER_MOB_KILLED, RENOWN_PER_CHAPTER_BOSS, RENOWN_PER_ROOM_REACHED,
+  roomRenownReward, computeDelveRenown,
+} from '../engine/delve/renown';
 export type { RenownBreakdown } from '../types/delve';
-
-/**
- * The single source of truth for a run's renown payout. `finishDelve` banks
- * exactly this, and `DelveSummary` displays exactly this — they must never
- * drift. Pays for PROGRESS: mobs felled + bosses broken + depth reached, on
- * top of a tiny clear/fail floor, then scaled by soul-mark and ascension.
- */
-export function computeDelveRenown(delve: DelveState, character: Character): RenownBreakdown {
-  const wonBoss = delve.phase === 'completed';
-  const bossLimitIdx = wonBoss ? delve.currentRoomIdx + 1 : delve.currentRoomIdx;
-  const bossesKilled = delve.rooms
-    .slice(0, bossLimitIdx)
-    .filter((r) => r.kind === 'boss').length;
-  const roomsVisited = delve.visitedRoomIds?.length;
-  const roomsReached =
-    roomsVisited !== undefined ? Math.max(0, roomsVisited - 1) : delve.currentRoomIdx;
-  const mobsKilled = delve.mobsKilled ?? 0;
-  const base =
-    (wonBoss ? RENOWN_PER_DELVE_CLEAR : RENOWN_PER_DELVE_FAILURE) +
-    RENOWN_PER_MOB_KILLED * mobsKilled +
-    RENOWN_PER_CHAPTER_BOSS * bossesKilled +
-    RENOWN_PER_ROOM_REACHED * roomsReached;
-  // Soul-mark and ascension reward multipliers compose MULTIPLICATIVELY.
-  const soulMarkMult = renownSoulMarkMultiplier(character);
-  const ascensionMult = getAscensionLevel(delve.ascensionLevel ?? 0).renownMult;
-  const multiplier = soulMarkMult * ascensionMult;
-  return {
-    base,
-    multiplier,
-    total: Math.floor(base * multiplier),
-    // The run ledger, surfaced so the summary can SHOW the arithmetic — a
-    // wiped or under-counted ledger is then visible at a glance (owner's
-    // 204-renown Maevra run was undiagnosable from the bare total).
-    mobsKilled,
-    bossesKilled,
-    roomsReached,
-    soulMarkMult,
-    ascensionMult,
-  };
-}
 
 /** Renown threshold that reveals the Druid Grove on the hub. */
 export const GROVE_UNLOCK_THRESHOLD = 30;
@@ -198,12 +110,8 @@ function level1HpMax(ch: Character): number {
 }
 
 /**
- * All found/bought gear is INTRA-DELVE: descent (`startDelve`) and reincarnation
- * (`reincarnateSoul`) reset inventory + equipped to the class starting kit so
- * shop weapons, road drops, AND set pieces never carry across lives — set pieces
- * are run-scoped loot now (only the SET UNLOCK persists, metaStore.unlockedSets;
- * the player re-buys the kit each life). Returns only the gear fields — gold and
- * HP are owned by the callers.
+ * Gear belongs to one life: going down and being reborn both put the class's starting kit
+ * back on. Returns only the gear fields, because gold and HP are up to the callers.
  */
 function gearResetToKit(
   character: Character,
@@ -244,13 +152,14 @@ function enterRoom(
     // The bones-throw gate is part of the same per-camp fork — reset it too so
     // each camp grants one fresh throw.
     campRisk: undefined,
+    chest: undefined,
+    stall: undefined,
+    forgedAt: undefined,
     // The rest-room Rest/Hone fork is per-room: clear it so the next alcove offers
     // a fresh pick (and the gate can't be re-armed by leaving for the backpack).
     restChoice: undefined,
     // The elite fight/gold gate is per-node: reset so each elite re-prompts.
     eliteEngaged: undefined,
-    // The buyback stack is per-shop: leaving the room ends the buyback window.
-    recentlySold: undefined,
     ...(roomsCleared !== undefined ? { roomsCleared } : {}),
   });
 }
@@ -365,17 +274,10 @@ function reincarnateSoul(character: Character): Character {
 export interface LootSummary {
   gold: number;
   xp: number;
-  /**
-   * Dropped loot, as the structured `ItemRef`s rolled this fight. The spoils
-   * screen recomposes the LOCALIZED display name / description at render time
-   * (rolled.name is a baked-English string built at roll time, so storing the
-   * ref lets the spoils screen show Spanish under the es locale).
-   */
-  items: ItemRef[];
-  /** Id of a legendary relic banked to the reliquary this fight, if any. */
-  bankedLegendaryId?: string;
-  /** Id of a SET-gear piece found into the run this fight (its set now unlocked), if any. */
-  foundSetPieceId?: string;
+  /** Potions that were lying around, by item id. */
+  potions: string[];
+  /** A relic found here. `worn`: it went on at once, because nothing of its kind was. */
+  relic?: { id: RelicPower; worn: boolean };
   /**
    * Renown this fight earned toward the run total (mobs felled + boss bonus,
    * pre run-end multipliers). Surfaced on the spoils screen so the player sees
@@ -392,9 +294,8 @@ export interface LootSummary {
 interface DelveStoreState {
   delve: DelveState | null;
   /**
-   * Everything the most recent fight dropped — shown on the blocking spoils
-   * screen before the player may advance. Set on a combat-room clear, cleared by acceptSpoils. Gathers gold + xp + each rolled item, plus
-   * a `bankedLegendary` name when an elite coughs up a relic.
+   * What the last fight left, shown on the spoils screen before the player may go on.
+   * Set when a fight is won, cleared by acceptSpoils. The chest of an elite or a boss is on the delve.
    */
   lastLoot: LootSummary | null;
   /**
@@ -403,13 +304,9 @@ interface DelveStoreState {
    */
   pendingSpoilsRoom: RoomSpec | null;
   /**
-   * Per-shop record of bought stock keys — a gear slot id (`gear-N`), a
-   * consumable's item id, or the `legendary` marker. Lets a merchant rack keep a
-   * purchased ware SOLD when the player steps away to the pack and returns within
-   * the same delve (the buy-state used to live in component state and reset on
-   * unmount, so bought items re-appeared and were re-buyable). Keyed by room id
-   * so each shop tracks its own sold-state and a different shop starts fresh;
-   * cleared on every descent since room ids repeat across delves.
+   * What each merchant has sold, by room id: `item-N`, a potion's id or `relic`. It keeps the
+   * shelf empty when the player looks at their gear and comes back. Room ids repeat in every
+   * run, so it is cleared on each descent.
    */
   purchasedShopKeys: Record<string, string[]>;
 
@@ -444,15 +341,14 @@ interface DelveStoreState {
   pickCampChoice: (choice: 'rest') => string | null;
   /**
    * Resolve the rest-room fork. 'rest' knits 70% of max HP and refreshes class
-   * resources (today's behaviour); 'hone' forgoes the heal to raise the equipped
-   * item at `slot` by +1 enhancement for the rest of the run (engine/delve/hone).
+   * resources; 'hone' forgoes the heal to bring the piece in `slot` up to this chapter.
    * The lock lives on the delve so it survives an unmount/remount. No-op once a
-   * choice is made (or a 'hone' with no honeable slot). Returns true when applied.
+   * choice is made (or a 'hone' that would change nothing). Returns true when applied.
    */
   pickRestChoice: (choice: 'rest' | 'hone', slot?: EquipSlot) => boolean;
   /**
    * Resolve the elite node's risk/reward decision. 'fight' engages the encounter
-   * (the spawn-on-enter effect builds it; a win may yield a legendary relic);
+   * (the spawn-on-enter effect builds it; a win may yield a relic);
    * 'gold' takes the safe purse and advances past the node with no fight, no loot,
    * and no relic.
    */
@@ -475,26 +371,19 @@ interface DelveStoreState {
    */
   resolveCampRisk: (riskTier: number) => CampRiskResult | null;
   purchaseFromMerchant: (itemId: string) => { ok: boolean; reason?: string };
-  /** Buy a pre-rolled shop item (carries its rolled payload) at the given price. */
-  purchaseRolledGear: (ref: ItemRef, cost: number) => { ok: boolean; reason?: string };
-  /**
-   * Buy a legendary relic from the shop "reliquary": deducts gold and BANKS it to
-   * the persistent collection (it does not enter the pack and isn't equipped this
-   * run). Caller removes the offer from stock on success.
-   */
-  purchaseLegendary: (legendaryId: string, cost: number) => { ok: boolean; reason?: string };
+  /** Puts items to choose one from in this room. */
+  leaveChest: (room: RoomSpec, find: NonNullable<EventPick['find']>) => void;
+  /** Keeps one thing from the chest, worn at once, or leaves everything for the gold (null). */
+  takeFromChest: (index: number | null) => void;
+  /** Buys an item from this merchant, or steals it. It goes on at once. */
+  takeFromMerchant: (index: number, steal?: boolean) => boolean;
+  buyRelic: () => boolean;
+  /** The smith brings the piece in this place up to the chapter, for gold or for the Hammer's free turn. */
+  raiseItem: (slot: EquipSlot) => boolean;
+  /** Walks through a room on the map without stopping (Cloak of the Nightwind). */
+  skipRoom: (id: string) => void;
   /** Record a shop stock key as bought so the rack disables/hides it on re-entry. */
   recordShopPurchase: (roomId: string, key: string) => void;
-  /**
-   * Sell a carried (non-equipped) item to a merchant: removes it from the pack
-   * and credits a fraction of its value. Returns the gold paid on success.
-   */
-  sellItem: (inventoryIdx: number) => { ok: boolean; reason?: string; gold?: number };
-  /**
-   * Undo a misclicked sale: rebuy an item from this shop's buyback stack
-   * (`delve.recentlySold`) at the same price it fetched. Returns the gold spent.
-   */
-  buyBackItem: (soldIndex: number) => { ok: boolean; reason?: string; gold?: number };
   /**
    * Accept the spoils screen: advance the room, fire boss taunts/bookkeeping,
    * then route to level-up (if the fight leveled up the character) or back to
@@ -503,6 +392,35 @@ interface DelveStoreState {
   acceptSpoils: () => void;
   /** Clear the loot summary without advancing (internal / legacy). */
   clearLastLoot: () => void;
+}
+
+/** What a room has for the hero depends on the run and the room, never on when they look. */
+export const offerSeed = (delve: DelveState, roomId: string): string => `${delve.seed ?? ''}${roomId}`;
+
+/** The items a merchant has out: the same ones for the whole visit. */
+export const stallOf = (delve: DelveState, character: Character, room: RoomSpec): ItemRef[] =>
+  delve.stall?.roomId === room.id ? delve.stall.items : offerItems(character, { seed: offerSeed(delve, room.id), chapter: room.chapter ?? 1, count: 3 });
+
+/** The relic this merchant sells, once relics are open. What was bought here stays on the shelf, marked as sold. */
+export function relicOffer(delve: DelveState, character: Character, room: RoomSpec): { id: RelicPower; cost: number } | null {
+  const meta = useMetaStore.getState();
+  if (!isFeatureUnlocked('relics', meta)) return null;
+  const id = relicForSale(offerSeed(delve, room.id), room.chapter ?? 1, meta.ownedRelics);
+  return id && { id, cost: relicPrice(character, meta.ownedRelics.length, room.chapter ?? 1, priceFactor(delve, room.id)) };
+}
+
+/** Pieces the smith still improves for nothing at this camp. */
+export const freeRaises = (delve: DelveState, character: Character, room: RoomSpec): number =>
+  room.kind === 'camp' && delve.forgedAt !== room.id ? freeUpgradesAtCamp(character) : 0;
+
+/** The Cloak goes past any room but the boss's. */
+export const mayWalkThrough = (character: Character, room: RoomSpec): boolean => room.kind !== 'boss' && !room.locked && canSkipRoom(character, room.chapter ?? 1);
+
+/** The third piece of a set has gone on. */
+function noteWholeSet(ref: ItemRef): void {
+  const set = POWER_GEAR.get(ref.itemId)?.set;
+  const { character } = useCharacterStore.getState();
+  if (set && character && setPiecesWorn(character, set) === 3) useMetaStore.getState().recordSetWorn(set);
 }
 
 /** Play a story beat once: queue it, remember it, and name the speaker if it does. */
@@ -661,7 +579,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
             campChoice: undefined,
             restChoice: undefined,
             eliteEngaged: undefined,
-            recentlySold: undefined,
           },
         };
       }
@@ -669,16 +586,15 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       const nextIds = cur?.next ?? [];
       // Terminal node (the final boss) — the chain has fallen.
       if (nextIds.length === 0) {
-        return { delve: { ...d, phase: 'completed', roomsCleared, recentlySold: undefined } };
+        return { delve: { ...d, phase: 'completed', roomsCleared } };
       }
       // A forced single step (intel→boss, boss→camp, camp→next entry): walk
       // straight through. Only a real fork opens the route map.
       if (nextIds.length === 1) {
         return { delve: enterRoom(d, nextIds[0], roomsCleared) };
       }
-      // A real fork opens the route map; clear the per-shop buyback window here too
-      // (enterRoom isn't reached until the player picks the next node).
-      return { delve: { ...d, phase: 'between-rooms', roomsCleared, recentlySold: undefined } };
+      // A real fork opens the route map.
+      return { delve: { ...d, phase: 'between-rooms', roomsCleared } };
     }),
 
   chooseRoom: (nextId) => {
@@ -769,9 +685,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
 
     const goldBefore = character.goldInPocket;
     const xpBefore = character.xp ?? 0;
-    const droppedItems: LootSummary['items'] = [];
-    let bankedLegendaryId: string | undefined;
-    let foundSetPieceId: string | undefined;
+    const potions: string[] = [];
+    let relic: LootSummary['relic'];
 
     if (isRegularCombat) {
       const xpDrop = fight.xpReward ?? 0;
@@ -785,76 +700,21 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       if (pick?.ambush) goldDrop = Math.max(0, goldDrop - pick.goldGained);
       // Skip level-up routing — acceptSpoils handles that after the room advances.
       if (goldDrop || xpDrop) get().addDelveReward(goldDrop, xpDrop, true);
-      // Gear drop: a low-chance rolled item from the combat-room clear. Re-read
-      // the character so the new item layers onto the gold/xp just credited.
-      // Rarity is gated by the run's CURRENT chapter inside rollGearDrop (a fresh
-      // run starts at greens, epic only deep in) — no cross-run rarity unlock.
       const meta = useMetaStore.getState();
-      const dropRarity: GearRarity | null = rollGearDrop(getActiveRoller(), fight.kind, fight.chapter ?? 1);
-      if (dropRarity) {
-        const cur = useCharacterStore.getState().character;
-        if (cur) {
-          const ref = rollItem(getActiveRoller(), {
-            rarity: dropRarity,
-            classId: cur.classId,
-            depth: fight.chapter ?? 1,
-          });
-          useCharacterStore.getState().setCharacter({
-            ...cur,
-            inventory: [...cur.inventory, ref],
-          });
-          queueFirstGearTutorial();
-          if (ref.rolled) droppedItems.push(ref);
-        }
-      }
       // Whoever came back for the hero came well armed.
-      const armed = useCharacterStore.getState().character;
-      if (purse > 0 && armed) {
-        const ref = rollItem(getActiveRoller(), { rarity: 'blue', classId: armed.classId, depth: fight.chapter ?? 1 });
-        useCharacterStore.getState().setCharacter({ ...armed, inventory: [...armed.inventory, ref] });
-        queueFirstGearTutorial();
-        droppedItems.push(ref);
-      }
-      // Healing-draught drop: a rarer side channel beside the gear roll. The
-      // rung pool tiers with the run's chapter (the same CONSUMABLE_CHAPTER_GATE
+      if (hasChest(fight.kind) || purse > 0) get().leaveChest(fight, { count: 3 });
+      // Healing-draught drop. The rung pool tiers with the run's chapter (the same CONSUMABLE_CHAPTER_GATE
       // the shops read), so deep clears pay in deep potions.
       const potionId = rollPotionDrop(getActiveRoller(), fight.kind, fight.chapter ?? 1);
       if (potionId) {
         const cur = useCharacterStore.getState().character;
         if (cur) {
-          const ref = { itemId: potionId };
-          useCharacterStore.getState().setCharacter({
-            ...cur,
-            inventory: [...cur.inventory, ref],
-          });
-          droppedItems.push(ref);
+          useCharacterStore.getState().setCharacter({ ...cur, inventory: [...cur.inventory, { itemId: potionId }] });
+          potions.push(potionId);
         }
       }
-      // Rare legendary relic drop: banked to the collection, not equipped this run.
-      // Gate: elite legendary drops are only available once the legendaries feature is unlocked.
-      if (isFeatureUnlocked('legendaries', meta) && rollLegendaryDrop(getActiveRoller(), fight.kind)) {
-        const allowAscendant = ascensionAscendantLoot(s.delve.ascensionLevel ?? 0);
-        const bankedId = useMetaStore.getState().grantLegendaryDrop(allowAscendant);
-        if (bankedId) bankedLegendaryId = bankedId;
-      }
-      // Unlock-on-find SET drop (elite/boss): the find permanently UNLOCKS its set
-      // (grantSetPieceDrop → metaStore.unlockedSets) and hands over one class-legal
-      // piece for THIS run. Gated on the sets feature; NG+ runs fold in the
-      // exclusive sets. The piece is run-scoped loot (wiped next descent); only the
-      // unlock persists, opening the set for purchase in shops.
-      if (isFeatureUnlocked('sets', meta) && rollSetPieceDrop(getActiveRoller(), fight.kind)) {
-        const allowExclusive = ascensionExclusiveLoot(s.delve.ascensionLevel ?? 0);
-        const droppedPieceId = useMetaStore.getState().grantSetPieceDrop(allowExclusive);
-        if (droppedPieceId) {
-          foundSetPieceId = droppedPieceId;
-          // Surface the found piece in the live backpack now (the drop pool is
-          // class-legal, so it always fits) — usable this run, not banked forever.
-          const cur = useCharacterStore.getState().character;
-          const piece = getSetPiece(droppedPieceId);
-          if (cur && piece && canEquipSetPiece(droppedPieceId, cur.classId)) {
-            useCharacterStore.getState().setCharacter(injectSetPieces(cur, [piece]));
-          }
-        }
+      if (isFeatureUnlocked('relics', meta) && rollRelicDrop(getActiveRoller(), fight.kind)) {
+        relic = meta.findNewRelic() ?? undefined;
       }
       // Achievement counters: a win ending on a single hit point, and elites
       // felled in open battle (the fight path — the toll path never reaches here).
@@ -885,9 +745,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       lastLoot: {
         gold: goldGained,
         xp: xpGained,
-        items: droppedItems,
-        bankedLegendaryId,
-        foundSetPieceId,
+        potions,
+        relic,
         renown: fightRenown,
       },
       pendingSpoilsRoom: room,
@@ -923,7 +782,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
           : 1;
       // Fire the chapter-unlock reveal the INSTANT this chapter falls — and advance
       // the chaptersCleared high-water now so whatever this clear just unlocked
-      // (legendary drops, epic affixes, …) goes live for the REST of this run, not
+      // goes live for the REST of this run, not
       // only the next one. recordChapterCleared is an idempotent Math.max and
       // seenTutorials dedupes, so finishDelve's run-end re-fire stays a no-op.
       const prevChapters = useMetaStore.getState().chaptersCleared;
@@ -1069,8 +928,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // "every soul", "eight masters"). classId rides reincarnation unchanged.
       meta.recordClassChapterClear(character.classId, chaptersThisRun);
       // Reaching a new depth opens the next advantage — fire the reveal for any
-      // power feature this clear just unlocked (boss-intel, class swapping, epic
-      // gear, legendaries, sets at completion).
+      // power feature this clear just unlocked (boss-intel, relics).
       queueChapterUnlockTutorials(prevChapters, useMetaStore.getState().chaptersCleared);
     }
     // A clear of the full chain advances the world: clearing at the current
@@ -1082,9 +940,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // separately the deepest ascension the FULL chain (Maevra) fell at.
       meta.recordClearAscension(s.delve.ascensionLevel ?? 0);
       if (isFullChain) meta.recordThroneAscension(s.delve.ascensionLevel ?? 0);
-      // Legendaries are no longer a guaranteed per-clear grant (Wave 2): they
-      // drop rarely from any combat source mid-run and bank to the collection
-      // (see resolveRoomVictory). Clearing the chain only advances ascension.
     }
     if (!meta.druidGroveUnlocked && settled.renown >= GROVE_UNLOCK_THRESHOLD) {
       meta.setDruidGroveUnlocked(true);
@@ -1181,8 +1036,9 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     if (s.delve.restChoice) return false;
 
     if (choice === 'hone') {
-      if (!slot || !canHoneSlot(character, slot)) return false;
-      charSlice.setCharacter(honeItem(character, slot));
+      const chapter = s.delve.rooms[s.delve.currentRoomIdx]?.chapter ?? 1;
+      if (!slot || !canRaise(character, slot, chapter)) return false;
+      charSlice.setCharacter(raise(character, slot, chapter));
     } else {
       charSlice.setCharacter(shortRestHeal(character, restHeal(character)));
     }
@@ -1293,7 +1149,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     if (room.kind !== 'elite') return;
     if (choice === 'fight') {
       // Engage: the DelveScreen spawn-on-enter effect builds the encounter once
-      // this flips. A win rolls the elite-only legendary drop in resolveRoomVictory.
+      // this flips. A win leaves a chest, and sometimes a relic, in resolveRoomVictory.
       set({ delve: { ...s.delve, eliteEngaged: true } });
       return;
     }
@@ -1362,7 +1218,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       return { ok: false, reason: 'Unknown item.' };
     }
     const delve = get().delve;
-    const cost = Math.round(item.cost * priceFactor(delve, delve?.rooms[delve.currentRoomIdx]?.id ?? ''));
+    if (item.kind !== 'consumable') return { ok: false, reason: 'Unknown item.' };
+    const cost = merchantPrice(character, Math.round(item.cost * priceFactor(delve, delve?.rooms[delve.currentRoomIdx]?.id ?? '')));
     if (character.goldInPocket < cost) {
       return { ok: false, reason: 'Not enough gold.' };
     }
@@ -1371,39 +1228,89 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       goldInPocket: character.goldInPocket - cost,
       inventory: [...character.inventory, { itemId }],
     });
-    queueFirstGearTutorial();
     return { ok: true };
   },
 
-  purchaseRolledGear: (ref, cost) => {
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character) return { ok: false, reason: 'No character.' };
-    if (character.goldInPocket < cost) {
-      return { ok: false, reason: 'Not enough gold.' };
-    }
-    charSlice.setCharacter({
-      ...character,
-      goldInPocket: character.goldInPocket - cost,
-      inventory: [...character.inventory, ref],
+  leaveChest: (room, { count, place }) => {
+    const { character } = useCharacterStore.getState();
+    const { delve } = get();
+    if (!character || !delve) return;
+    const chapter = room.chapter ?? 1;
+    const items = offerItems(character, {
+      seed: offerSeed(delve, room.id), chapter, place, boss: room.kind === 'boss',
+      count: room.kind === 'event' ? count : itemsToChooseFrom(character),
     });
-    queueFirstGearTutorial();
-    return { ok: true };
+    if (items.length > 0) set({ delve: { ...delve, chest: { roomId: room.id, items, gold: Math.round((chestGold(chapter) * count) / 3) } } });
   },
 
-  purchaseLegendary: (legendaryId, cost) => {
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character) return { ok: false, reason: 'No character.' };
-    if (character.goldInPocket < cost) return { ok: false, reason: 'Not enough gold.' };
-    // Bank first so we never charge for a relic that can't be added.
-    const banked = useMetaStore.getState().bankLegendary(legendaryId);
-    if (!banked) return { ok: false, reason: 'Already in your reliquary.' };
-    charSlice.setCharacter({
-      ...character,
-      goldInPocket: character.goldInPocket - cost,
-    });
-    return { ok: true };
+  takeFromChest: (index) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    if (!delve?.chest || delve.chest.taken !== undefined || !character) return;
+    const ref = index === null ? undefined : delve.chest.items[index];
+    set({ delve: { ...delve, chest: { ...delve.chest, taken: ref ? index : null } } });
+    if (!ref) return get().grantTitheGold(delve.chest.gold);
+    setCharacter(takeItem(character, ref));
+    noteWholeSet(ref);
+  },
+
+  takeFromMerchant: (index, steal = false) => {
+    const { delve, purchasedShopKeys } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const room = delve?.rooms[delve.currentRoomIdx];
+    if (!delve || !character || !room) return false;
+    const items = stallOf(delve, character, room);
+    const ref = items[index], key = `item-${index}`;
+    if (!ref || purchasedShopKeys[room.id]?.includes(key)) return false;
+    const cost = steal ? 0 : buyPrice(character, ref, priceFactor(delve, room.id));
+    if (steal ? !canSteal(character) : character.goldInPocket < cost) return false;
+    const paid = steal ? robbed(character) : { ...character, goldInPocket: character.goldInPocket - cost };
+    setCharacter(takeItem(paid, ref));
+    set({ delve: { ...delve, stall: { roomId: room.id, items } } });
+    get().recordShopPurchase(room.id, key);
+    noteWholeSet(ref);
+    return true;
+  },
+
+  buyRelic: () => {
+    const { delve, purchasedShopKeys } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const room = delve?.rooms[delve.currentRoomIdx];
+    if (!delve || !character || !room || purchasedShopKeys[room.id]?.includes('relic')) return false;
+    const sale = relicOffer(delve, character, room);
+    if (!sale || character.goldInPocket < sale.cost) return false;
+    setCharacter({ ...character, goldInPocket: character.goldInPocket - sale.cost });
+    useMetaStore.getState().keepRelic(sale.id);
+    get().recordShopPurchase(room.id, 'relic');
+    runAchievementCheck();
+    return true;
+  },
+
+  raiseItem: (slot) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const room = delve?.rooms[delve.currentRoomIdx];
+    const ref = character?.equipped[slot];
+    if (!delve || !character || !room || !ref) return false;
+    const chapter = room.chapter ?? 1;
+    if (!canRaise(character, slot, chapter)) return false;
+    const free = freeRaises(delve, character, room) > 0;
+    const cost = free ? 0 : smithPrice(ref, chapter);
+    if (character.goldInPocket < cost) return false;
+    setCharacter({ ...raise(character, slot, chapter), goldInPocket: character.goldInPocket - cost });
+    if (free) set({ delve: { ...delve, forgedAt: room.id } });
+    return true;
+  },
+
+  skipRoom: (id) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const room = delve?.rooms.find((r) => r.id === id);
+    if (!character || !room || !mayWalkThrough(character, room)) return;
+    get().chooseRoom(id);
+    if (get().delve?.currentRoomId !== id) return;
+    setCharacter(skipRoom(character, room.chapter ?? 1));
+    get().advanceRoom();
   },
 
   recordShopPurchase: (roomId, key) =>
@@ -1414,51 +1321,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
         purchasedShopKeys: { ...s.purchasedShopKeys, [roomId]: [...existing, key] },
       };
     }),
-
-  sellItem: (inventoryIdx) => {
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character) return { ok: false, reason: 'No character.' };
-    const ref = character.inventory[inventoryIdx];
-    if (!ref) return { ok: false, reason: 'No such item.' };
-    // Set pieces are run-scoped loot now — sellable like rolled gear (the SET stays
-    // unlocked, so it can always be re-bought). Worn gear can't be sold out from
-    // under you — unequip it first. Resolve by
-    // index (not object identity) so the guard still holds after a reload, where
-    // the rehydrated equipped ref is a distinct object from the bag entry.
-    if (equippedInventoryIndices(character).has(inventoryIdx)) {
-      return { ok: false, reason: 'Unequip it first.' };
-    }
-    const gold = sellValue(ref);
-    charSlice.setCharacter({
-      ...character,
-      inventory: character.inventory.filter((_, i) => i !== inventoryIdx),
-      goldInPocket: character.goldInPocket + gold,
-    });
-    // Push onto the buyback stack so an accidental sale can be undone (until the
-    // player leaves the shop, which clears it on room entry).
-    set((s) => (s.delve ? { delve: { ...s.delve, recentlySold: [...(s.delve.recentlySold ?? []), ref] } } : s));
-    return { ok: true, gold };
-  },
-
-  buyBackItem: (soldIndex) => {
-    const s = get();
-    const sold = s.delve?.recentlySold ?? [];
-    const ref = sold[soldIndex];
-    if (!s.delve || !ref) return { ok: false, reason: 'Nothing to buy back.' };
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character) return { ok: false, reason: 'No character.' };
-    const cost = sellValue(ref);
-    if (character.goldInPocket < cost) return { ok: false, reason: 'Not enough gold.' };
-    charSlice.setCharacter({
-      ...character,
-      inventory: [...character.inventory, ref],
-      goldInPocket: character.goldInPocket - cost,
-    });
-    set({ delve: { ...s.delve, recentlySold: sold.filter((_, i) => i !== soldIndex) } });
-    return { ok: true, gold: cost };
-  },
 
   clearLastLoot: () => set({ lastLoot: null }),
 }));

@@ -14,8 +14,7 @@ import {
 } from '../engine/character/defaultCharacter';
 import { type ClassId } from '../schemas/ids';
 import { listClasses } from '../content/classes';
-import type { RelicSlot } from '../content/legendaries';
-import type { ItemRef } from '../schemas/item';
+import { isRelic, type RelicKind, type RelicPower } from '../content/relics';
 import { type UnlockedUpgrades } from '../engine/character/upgrades';
 import { type EquipSlot } from '../engine/character/equip';
 import { useCharacterStore } from './characterStore';
@@ -23,7 +22,7 @@ import { NOTHING_CARRIED, useDelveStore, type LootSummary } from './delveStore';
 import { useCombatStore } from './combatStore';
 import { useMetaStore, type UpgradePurchaseError } from './metaStore';
 import { useScreenStore, type Screen, type Taunt } from './screenStore';
-import { migrateV1ToV2, SAVE_VERSION } from './persistMigration';
+import { migrateV1ToV2, SAVE_VERSION, type PaidBack } from './persistMigration';
 import { getMonster } from '../content/monsters';
 import { getEvent } from '../content/events';
 import { newlyUnlockedClasses } from '../engine/progression/unlocks';
@@ -131,9 +130,11 @@ interface GameState {
   delveCount: number;
   renownSpent: number;
   originClass: ClassId | null;
-  ownedLegendaries: string[];
-  equippedRelics: Partial<Record<RelicSlot, string>>;
-  unlockedSets: string[];
+  ownedRelics: RelicPower[];
+  equippedRelics: Partial<Record<RelicKind, RelicPower>>;
+  setsWorn: string[];
+  /** What the old items were paid back as, until the player has read it. */
+  paidBack: PaidBack | null;
   gameCompleted: boolean;
   selectedAscension: number;
   newGamePlusActive: boolean;
@@ -194,11 +195,12 @@ interface GameState {
   pickCampBoon: (tier: number, boonId: string | null) => void;
   resolveCampRisk: (riskTier: number) => CampRiskResult | null;
   purchaseFromMerchant: (itemId: string) => { ok: boolean; reason?: string };
-  purchaseRolledGear: (ref: ItemRef, cost: number) => { ok: boolean; reason?: string };
-  purchaseLegendary: (legendaryId: string, cost: number) => { ok: boolean; reason?: string };
+  takeFromChest: (index: number | null) => void;
+  takeFromMerchant: (index: number, steal?: boolean) => boolean;
+  buyRelic: () => boolean;
+  raiseItem: (slot: EquipSlot) => boolean;
+  skipRoom: (id: string) => void;
   recordShopPurchase: (roomId: string, key: string) => void;
-  sellItem: (inventoryIdx: number) => { ok: boolean; reason?: string; gold?: number };
-  buyBackItem: (soldIndex: number) => { ok: boolean; reason?: string; gold?: number };
   acceptSpoils: () => void;
   clearLastLoot: () => void;
 
@@ -225,9 +227,6 @@ interface GameState {
 
   // Inventory
   goToInventory: () => void;
-  equipFromInventory: (inventoryIdx: number) => void;
-  equipToSlot: (inventoryIdx: number, slot: EquipSlot) => void;
-  unequipSlot: (slot: EquipSlot) => void;
 
   // Blessings
   addBlessing: (id: string) => void;
@@ -240,9 +239,9 @@ interface GameState {
   // Renown shop
   purchaseUpgrade: (upgradeId: string) => { ok: boolean; reason?: UpgradePurchaseError };
 
-  // Legendary relics
-  equipRelic: (relicId: string) => void;
-  unequipRelicSlot: (slot: RelicSlot) => void;
+  equipRelic: (id: RelicPower) => void;
+  unequipRelic: (kind: RelicKind) => void;
+  dismissPaidBack: () => void;
 
   // Ending capstone
   markGameCompleted: () => void;
@@ -299,9 +298,11 @@ interface PersistedSnapshot {
   delveCount: number;
   renownSpent: number;
   originClass: ClassId | null;
-  ownedLegendaries: string[];
-  equippedRelics: Partial<Record<RelicSlot, string>>;
-  unlockedSets: string[];
+  ownedRelics: RelicPower[];
+  equippedRelics: Partial<Record<RelicKind, RelicPower>>;
+  setsWorn: string[];
+  /** What the old items were paid back as, until the player has read it. */
+  paidBack: PaidBack | null;
   gameCompleted: boolean;
   selectedAscension: number;
   newGamePlusActive: boolean;
@@ -367,9 +368,10 @@ function gatherSnapshot(screenOverride?: Screen): PersistedSnapshot {
     delveCount: meta.delveCount,
     renownSpent: meta.renownSpent,
     originClass: meta.originClass,
-    ownedLegendaries: meta.ownedLegendaries,
+    ownedRelics: meta.ownedRelics,
     equippedRelics: meta.equippedRelics,
-    unlockedSets: meta.unlockedSets,
+    setsWorn: meta.setsWorn,
+    paidBack: screen.paidBack,
     gameCompleted: meta.gameCompleted,
     selectedAscension: meta.selectedAscension,
     newGamePlusActive: meta.newGamePlusActive,
@@ -501,12 +503,9 @@ function scatterSnapshot(s: PersistedSnapshot) {
     // it → fall back to the worn body's class (null with no soul yet, so the
     // first forge stamps it cleanly).
     originClass: s.originClass ?? s.character?.classId ?? null,
-    ownedLegendaries: Array.isArray(s.ownedLegendaries) ? s.ownedLegendaries : [],
-    equippedRelics:
-      s.equippedRelics && typeof s.equippedRelics === 'object' && !Array.isArray(s.equippedRelics)
-        ? (s.equippedRelics as Partial<Record<RelicSlot, string>>)
-        : {},
-    unlockedSets: Array.isArray(s.unlockedSets) ? s.unlockedSets : [],
+    ownedRelics: Array.isArray(s.ownedRelics) ? s.ownedRelics.filter(isRelic) : [],
+    equippedRelics: s.equippedRelics && typeof s.equippedRelics === 'object' ? s.equippedRelics : {},
+    setsWorn: Array.isArray(s.setsWorn) ? s.setsWorn : [],
     // Recovery: a save whose deepest run cleared the BASE chain (Velnaris, Ch11)
     // but never flipped gameCompleted — e.g. an older build whose lazy ending
     // screen crashed before recording it — has beaten the base game. Restore the
@@ -592,6 +591,7 @@ function scatterSnapshot(s: PersistedSnapshot) {
     pendingDescent: false,
     achievementToasts: [],
     postmortem: null,
+    paidBack: s.paidBack ?? null,
   });
   useDelveStore.setState({
     delve: restoredDelve,
@@ -610,10 +610,7 @@ function scatterSnapshot(s: PersistedSnapshot) {
   } else if (s.saveSeed) {
     setActiveRoller(s.saveSeed);
   }
-  // Re-bake the equipped-legendary effect payloads onto the loaded character
-  // (and drop any off-class relics the current class can't equip). Idempotent
-  // for current saves; for pre-v10 saves it converts the stripped stat field to
-  // the new effect form so equipped relics actually apply.
+  // The hero wears what the soul has chosen.
   useMetaStore.getState().applyRelicLoadout();
   // The hub never holds a run. One found there was cut short by closing the page
   // on the ending, on the rebirth, or on a card shown before the descent.
@@ -629,7 +626,7 @@ function scatterSnapshot(s: PersistedSnapshot) {
 /**
  * Adopt a class-soul: build a fresh vessel from the class preset and carry the
  * existing soul's renown / Grove payloads / quirks onto it (or use it bare for a
- * brand-new soul), then re-validate equipped relics against the new class. Shared
+ * brand-new soul), with the relics on. Shared
  * by the hub swap ({@link GameState.selectCharacter}) and the New Game+ descend
  * launcher ({@link GameState.selectCharacterAndDescend}).
  */
@@ -638,10 +635,7 @@ function adoptSoul(classId: ClassId) {
   const soul = charSlice.character;
   const fresh = buildPlayerCharacter(presetCreationInput(classId));
   const body = soul ? carrySoulProgress(fresh, soul) : fresh;
-  // Set pieces no longer surface at the hub — they're run-scoped loot, re-bought
-  // each life from shops (the unlock is what persists). Just adopt the body.
   charSlice.setCharacter(body);
-  // Class-bound relics the new body can't wield drop; the effect payloads re-bake.
   useMetaStore.getState().applyRelicLoadout();
 }
 
@@ -739,9 +733,9 @@ export const useGameStore = create<GameState>()(
           renownSpent: m.renownSpent,
           originClass: m.originClass,
           druidGroveUnlocked: m.druidGroveUnlocked,
-          ownedLegendaries: m.ownedLegendaries,
+          ownedRelics: m.ownedRelics,
           equippedRelics: m.equippedRelics,
-          unlockedSets: m.unlockedSets,
+          setsWorn: m.setsWorn,
           gameCompleted: m.gameCompleted,
           selectedAscension: m.selectedAscension,
           newGamePlusActive: m.newGamePlusActive,
@@ -761,6 +755,7 @@ export const useGameStore = create<GameState>()(
           hubUnlockQueue: sc.hubUnlockQueue,
           achievementToasts: sc.achievementToasts,
           postmortem: sc.postmortem,
+          paidBack: sc.paidBack,
         });
       };
 
@@ -804,9 +799,10 @@ export const useGameStore = create<GameState>()(
         delveCount: useMetaStore.getState().delveCount,
         renownSpent: useMetaStore.getState().renownSpent,
         originClass: useMetaStore.getState().originClass,
-        ownedLegendaries: useMetaStore.getState().ownedLegendaries,
+        ownedRelics: useMetaStore.getState().ownedRelics,
         equippedRelics: useMetaStore.getState().equippedRelics,
-        unlockedSets: useMetaStore.getState().unlockedSets,
+        setsWorn: useMetaStore.getState().setsWorn,
+        paidBack: useScreenStore.getState().paidBack,
         gameCompleted: useMetaStore.getState().gameCompleted,
         selectedAscension: useMetaStore.getState().selectedAscension,
         newGamePlusActive: useMetaStore.getState().newGamePlusActive,
@@ -934,14 +930,13 @@ export const useGameStore = create<GameState>()(
           useDelveStore.getState().resolveCampRisk(riskTier),
         purchaseFromMerchant: (itemId) =>
           useDelveStore.getState().purchaseFromMerchant(itemId),
-        purchaseRolledGear: (ref, cost) =>
-          useDelveStore.getState().purchaseRolledGear(ref, cost),
-        purchaseLegendary: (legendaryId, cost) =>
-          useDelveStore.getState().purchaseLegendary(legendaryId, cost),
+        takeFromChest: (index) => useDelveStore.getState().takeFromChest(index),
+        takeFromMerchant: (index, steal) => useDelveStore.getState().takeFromMerchant(index, steal),
+        buyRelic: () => useDelveStore.getState().buyRelic(),
+        raiseItem: (slot) => useDelveStore.getState().raiseItem(slot),
+        skipRoom: (id) => useDelveStore.getState().skipRoom(id),
         recordShopPurchase: (roomId, key) =>
           useDelveStore.getState().recordShopPurchase(roomId, key),
-        sellItem: (idx) => useDelveStore.getState().sellItem(idx),
-        buyBackItem: (idx) => useDelveStore.getState().buyBackItem(idx),
         acceptSpoils: () => useDelveStore.getState().acceptSpoils(),
         clearLastLoot: () => useDelveStore.getState().clearLastLoot(),
 
@@ -989,10 +984,6 @@ export const useGameStore = create<GameState>()(
         setPostmortem: (p) => useScreenStore.getState().setPostmortem(p),
         clearPostmortem: () => useScreenStore.getState().clearPostmortem(),
 
-        equipFromInventory: (idx) =>
-          useCharacterStore.getState().equipFromInventory(idx),
-        equipToSlot: (idx, slot) => useCharacterStore.getState().equipToSlot(idx, slot),
-        unequipSlot: (slot) => useCharacterStore.getState().unequipSlot(slot),
         addBlessing: (id) => useCharacterStore.getState().addBlessing(id),
 
         markQuirksTutorialSeen: () =>
@@ -1013,8 +1004,9 @@ export const useGameStore = create<GameState>()(
           return res;
         },
 
-        equipRelic: (relicId) => useMetaStore.getState().equipRelic(relicId),
-        unequipRelicSlot: (slot) => useMetaStore.getState().unequipRelicSlot(slot),
+        equipRelic: (id) => useMetaStore.getState().equipRelic(id),
+        unequipRelic: (kind) => useMetaStore.getState().unequipRelic(kind),
+        dismissPaidBack: () => useScreenStore.setState({ paidBack: null }),
 
         markGameCompleted: () => useMetaStore.getState().markGameCompleted(),
 

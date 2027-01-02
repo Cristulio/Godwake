@@ -14,6 +14,9 @@ import { t } from '../../i18n';
 // Lives apart from paladin.ts on purpose: a heal can hurt (Oathbound Regalia), so it
 // needs applyDamage, and applyDamage needs paladin.ts. Same split as fourElements.ts.
 
+/** Oathbound Regalia: two pieces and it takes no bonus action. */
+export const layOnHandsIsFree = (character: Readonly<Character>): boolean => hasPower(character, 'oathbound-regalia-2') && !isPlayerParalyzed(character);
+
 /**
  * Lay on Hands. Bonus action: spend a chunk of the renewable pool to heal the
  * Paladin itself. Heals the lesser of the chunk, the pool left, and the wound to
@@ -25,7 +28,7 @@ export function useLayOnHands(ctx: PaladinContext): CombatActionResult {
   const { character, state } = ctx;
   if (!isPaladin(character)) return combatResult(state, character);
   if (!characterHasMechanic(character, 'lay-on-hands')) return combatResult(state, character);
-  const free = hasPower(character, 'oathbound-regalia-2') && !isPlayerParalyzed(character);
+  const free = layOnHandsIsFree(character);
   if (character.actionEconomy.bonusActionUsed && !free) return combatResult(state, character);
   const pool = layOnHandsLeft(character);
   if (pool <= 0) return combatResult(state, character);

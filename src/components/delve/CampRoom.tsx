@@ -11,6 +11,7 @@ import { boonsForCampTier, campBoonTier, type CampBoon } from '../../content/cam
 import { RollScene } from '../ui/RollScene';
 import { ForkCard, type ForkState } from './ForkCard';
 import { RoomStage } from './RoomStage';
+import { Smith } from './Smith';
 import { WareShelves } from './WareShelves';
 import { roomScene } from './roomScene';
 import { useT } from '../../i18n/useT';
@@ -163,6 +164,9 @@ export function CampRoom({ room, onPressSouth }: CampRoomProps) {
             <Icon name="gold" />
             {character.goldInPocket}
           </span>
+          <h2 className="section-title">{t('gear.smith')}</h2>
+          <p className="card-note">{t('gear.smithLine', { n: room.chapter ?? 1 })}</p>
+          <Smith room={room} />
           <WareShelves room={room} />
         </Modal>
       )}

@@ -1,20 +1,19 @@
 import { AccessorySchema, ArmorSchema, WeaponSchema, type Armor, type Item, type Weapon } from '../../schemas/item';
 import type { ClassId } from '../../schemas/ids';
-import { HEADSMAN, TOLLGATE, WIDOWS_PLATE } from './named';
 
 /** The five places a hero wears something in. */
 export type Place = 'weapon' | 'off' | 'head' | 'body' | 'boots';
 
 const EVERYONE: readonly ClassId[] = ['fighter', 'barbarian', 'rogue', 'paladin', 'ranger', 'monk', 'wizard', 'druid', 'bard'];
 const FIGHTERS: readonly ClassId[] = ['fighter', 'barbarian', 'paladin'];
-const COST = { cost: 400, rarity: 'legendary' } as const;
 
-type Blade = Omit<Weapon, 'id' | 'kind' | 'name' | 'cost' | 'rarity'>;
-const weapon = (id: string, name: string, blade: Blade): Item => WeaponSchema.parse({ id, kind: 'weapon', name, ...blade, ...COST });
-const offHand = (id: string, name: string, kind: Pick<Armor, 'category' | 'baseAC' | 'handsFree'>): Item => ArmorSchema.parse({ id, kind: 'armor', name, ...kind, ...COST });
-const coat = (id: string, name: string): Item => ArmorSchema.parse({ id, kind: 'armor', name, category: 'light', baseAC: 12, fitted: true, ...COST });
-const worn = (id: string, name: string, accessorySlot: 'helm' | 'boots'): Item => AccessorySchema.parse({ id, kind: 'accessory', name, accessorySlot, baseAC: 1, ...COST });
+type Blade = Omit<Weapon, 'id' | 'kind' | 'name'>;
+const weapon = (id: string, name: string, blade: Blade): Item => WeaponSchema.parse({ id, kind: 'weapon', name, ...blade });
+const offHand = (id: string, name: string, kind: Pick<Armor, 'category' | 'baseAC' | 'handsFree'>): Item => ArmorSchema.parse({ id, kind: 'armor', name, ...kind });
+const coat = (id: string, name: string): Item => ArmorSchema.parse({ id, kind: 'armor', name, category: 'light', baseAC: 12, fitted: true });
+const worn = (id: string, name: string, accessorySlot: 'helm' | 'boots'): Item => AccessorySchema.parse({ id, kind: 'accessory', name, accessorySlot });
 
+const GREATSWORD: Blade = { category: 'martial', damage: '1d12', damageType: 'slashing', properties: ['heavy', 'two-handed'], damageMod: 4, countsAs: 'greatsword' };
 const GREATAXE: Blade = { category: 'martial', damage: '1d12', damageType: 'slashing', properties: ['heavy', 'two-handed'], damageMod: 4, countsAs: 'greataxe' };
 const SWORD: Blade = { category: 'martial', damage: '1d8', versatileDamage: '1d10', damageType: 'slashing', properties: ['finesse', 'versatile'], damageMod: 2, countsAs: 'longsword' };
 const SHORT_SWORD: Blade = { category: 'martial', damage: '1d6', damageType: 'piercing', properties: ['finesse', 'light'], damageMod: 3, countsAs: 'shortsword' };
@@ -26,12 +25,12 @@ const CLAWS: Blade = { category: 'simple', damage: '1d6', damageType: 'slashing'
 const LUTE: Blade = { category: 'simple', damage: '1d8', damageType: 'thunder', properties: [], casterWeapon: true, damageMod: 2, countsAs: 'war-lute' };
 const SHIELD = { category: 'shield', baseAC: 3 } as const;
 /** An orb or a book takes the hand. A charm, a quiver or a bell doesn't. */
-const HELD = { category: 'orb', baseAC: 0 } as const;
+const HELD = { category: 'trinket', baseAC: 0 } as const;
 const HUNG = { ...HELD, handsFree: true } as const;
 
 /** Each weapon, armor and trinket with a power: where it goes, who can wear it, and its plain numbers. */
 const WEAPONS = {
-  headsman: [FIGHTERS, HEADSMAN],
+  headsman: [FIGHTERS, weapon('headsman', 'Headsman', GREATSWORD)],
   'the-patient-man': [FIGHTERS, weapon('the-patient-man', 'The Patient Man', GREATAXE)],
   'old-grudge': [['fighter', 'barbarian', 'paladin', 'ranger', 'bard'], weapon('old-grudge', 'Old Grudge', SWORD)],
   'last-coin': [['fighter', 'barbarian', 'paladin', 'rogue', 'ranger', 'bard'], weapon('last-coin', 'Last Coin', SHORT_SWORD)],
@@ -51,7 +50,7 @@ const WEAPONS = {
 } satisfies Pieces;
 
 const OFF_HAND = {
-  tollgate: [FIGHTERS, TOLLGATE],
+  tollgate: [FIGHTERS, offHand('tollgate', 'Tollgate', SHIELD)],
   'low-door': [FIGHTERS, offHand('low-door', 'Low Door', SHIELD)],
   'second-opinion': [['fighter', 'barbarian', 'rogue', 'ranger'], weapon('second-opinion', 'Second Opinion', { ...SHORT_SWORD, damageMod: 2 })],
   'crows-foot': [['rogue', 'ranger', 'monk', 'bard'], offHand('crows-foot', "Crow's Foot", HUNG)],
@@ -72,7 +71,7 @@ const HEAD = {
 } satisfies Pieces;
 
 const BODY = {
-  'widows-plate': [EVERYONE, WIDOWS_PLATE],
+  'widows-plate': [EVERYONE, coat('widows-plate', "Widow's Plate")],
   'briar-coat': [EVERYONE, coat('briar-coat', 'Briar Coat')],
   'slow-debt': [EVERYONE, coat('slow-debt', 'Slow Debt')],
   'fencers-coat': [EVERYONE, coat('fencers-coat', "Fencer's Coat")],
@@ -131,7 +130,7 @@ const setPieces = (set: PowerSetId): PowerGear[] => {
   ];
 };
 
-/** Everything with a power, by item id. Shops and spoils don't know about it yet. */
+/** Everything with a power, by item id: what elites, bosses and merchants have. */
 export const POWER_GEAR: ReadonlyMap<string, PowerGear> = new Map(
   [
     ...inPlace('weapon', WEAPONS),

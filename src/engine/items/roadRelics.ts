@@ -1,4 +1,3 @@
-import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { patchDelveBudgets } from '../combat/types';
 import { hasPower } from './worn';
@@ -30,11 +29,8 @@ export function skipRoom(character: Character, chapter: number): Character {
 
 export const canSteal = (character: Readonly<Character>): boolean => hasPower(character, 'serpent-fang-ring') && !character.delveBudgets?.robbed;
 
-/** Into the bag for nothing. Every merchant hears about it. */
-export function steal(character: Character, item: ItemRef): Character {
-  if (!canSteal(character)) return character;
-  return patchDelveBudgets({ ...character, inventory: [...character.inventory, item] }, { robbed: true });
-}
+/** The one theft of a run. Every merchant hears about it. */
+export const robbed = (character: Character): Character => (canSteal(character) ? patchDelveBudgets(character, { robbed: true }) : character);
 
 const GRUDGE = 1.25;
 export const merchantPrice = (character: Readonly<Character>, price: number): number =>

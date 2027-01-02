@@ -1,3 +1,4 @@
+import { ItemIcon } from '../inventory/ItemIcon';
 import { Icon } from '../ui/Icon';
 import { Tip } from '../ui/Tip';
 import { playSfx } from '../../engine/audio';
@@ -47,7 +48,7 @@ export function ActionBar({ onAimAttack, aiming, ...props }: ActionBarProps) {
         </Tip>
       </div>
       <div className="move-grid">
-        {moves.map((m) => (
+        {moves.filter((m) => !m.from).map((m) => (
           <Tip key={m.id} mode="wrap" content={<MoveNote label={m.label} cost={m.cost} price={m.price} text={m.tip} />}>
             <button
               type="button"
@@ -67,7 +68,15 @@ export function ActionBar({ onAimAttack, aiming, ...props }: ActionBarProps) {
           </Tip>
         ))}
       </div>
-      <div className={`move-foot ${favour ? 'move-foot-3' : ''}`}>
+      <div className="move-foot">
+        {moves.filter((m) => m.from).map((m) => (
+          <Tip key={m.id} mode="wrap" content={<MoveNote label={m.label} cost={m.cost} text={m.tip} />}>
+            <button type="button" className="move move-next" onClick={() => press(m.run)}>
+              <ItemIcon id={m.from!} size={34} />
+              <span>{m.label}</span>
+            </button>
+          </Tip>
+        ))}
         {favour && (
           <button type="button" className="move" disabled={!favour.can} onClick={() => press(favour.run)}>
             <Icon name="favour" />
