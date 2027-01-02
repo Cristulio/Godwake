@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RoomSpec } from '../../types/delve';
 import { playSfx } from '../../engine/audio';
 import { raise, replacedBy, withGear, type EquipSlot } from '../../engine/character/equip';
-import { restHeals, slotsToStake, type CampDeed } from '../../engine/delve/camp';
+import { restHeals, slotsToStake, stakeOffer, type CampDeed } from '../../engine/delve/camp';
 import { raisable } from '../../engine/items';
 import { goldBack, takeItem } from '../../engine/items/price';
 import { useGameStore } from '../../stores/gameStore';
@@ -10,6 +10,7 @@ import { offerSeed } from '../../stores/delveStore';
 import { useT } from '../../i18n/useT';
 import { Changes, Rules } from '../loot/ItemWords';
 import { changesBetween, factsOf } from '../loot/outlook';
+import { loadLoot } from '../loot/lootPicture';
 import { PieceCard } from '../loot/PieceCard';
 import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
@@ -37,7 +38,12 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
   const [open, setOpen] = useState<CampDeed | null>(null);
   const [caravan, setCaravan] = useState(false);
 
-  if (!character || !delve) return null;
+  const seed = delve && offerSeed(delve, room.id);
+  useEffect(() => {
+    if (character && seed) loadLoot(slotsToStake(character, seed).flatMap((slot) => stakeOffer(character, slot, seed)).map((piece) => piece.itemId));
+  }, [character, seed]);
+
+  if (!character || !delve || !seed) return null;
 
   const camp = delve.camp?.roomId === room.id ? delve.camp : undefined;
   const chapter = room.chapter ?? 1, did = camp?.did, heals = restHeals(character);
@@ -54,7 +60,7 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
   const choosing = camp?.offer !== undefined;
   const pieces = (slots: EquipSlot[]) => slots.map((slot) => ({ slot, piece: character.equipped[slot]! }));
 
-  const raises = did ? [] : pieces(raisable(character, chapter)), stakes = did ? [] : pieces(slotsToStake(character, offerSeed(delve, room.id)));
+  const raises = did ? [] : pieces(raisable(character, chapter)), stakes = did ? [] : pieces(slotsToStake(character, seed));
   /** What the new piece changes, next to the one that was staked. */
   const before = choosing ? withGear(character, { [camp.slot!]: camp.piece }) : character;
   const now = factsOf(before);

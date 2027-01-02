@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
-import { choosesGift } from '../../engine/character/gifts';
+import { useEffect, type ReactNode } from 'react';
+import { choosesGift, firstItems } from '../../engine/character/gifts';
 import { playSfx } from '../../engine/audio';
 import { useGameStore } from '../../stores/gameStore';
-import { useDelveStore } from '../../stores/delveStore';
+import { offerSeed, useDelveStore } from '../../stores/delveStore';
 import type { Character } from '../../types/character';
 import { useT } from '../../i18n/useT';
 import { ItemWords } from '../loot/ItemWords';
+import { loadLoot } from '../loot/lootPicture';
 import { PieceCard } from '../loot/PieceCard';
 import { getClass } from '../../content/classes';
 import { BlessingCard } from '../ui/BlessingCard';
@@ -24,6 +25,10 @@ export function GiftRoom({ character }: { character: Character }) {
   const chooseGift = useGameStore((s) => s.chooseGift);
   const takeFirstPick = useGameStore((s) => s.takeFirstPick);
   const spot = sceneSpot(SCENE);
+  useEffect(() => {
+    const { delve } = useDelveStore.getState();
+    if (delve && character.giftOffer?.includes('magpies-eye')) loadLoot(firstItems(character, offerSeed(delve, '')).map((piece) => piece.itemId));
+  }, [character]);
 
   const stage = (words: 'choose' | 'item' | 'blessing', cards: ReactNode) => (
     <OpenStage
