@@ -52,6 +52,8 @@ export interface MonsterIntent {
    * wound up. `actionName` names the incoming special.
    */
   imminent?: boolean;
+  /** The power that will make its only attack miss. Its damage is 0. */
+  misses?: 'selene-veil' | 'fencers-coat';
 }
 // === end enemy-telegraph ===
 

@@ -1,5 +1,6 @@
 import type { MonsterIntent } from '../../types/combat';
 import type { ConditionName } from '../../types/conditions';
+import { nameOf } from '../../engine/combat/powers/memory';
 import { getLocalizedMonsterActionName } from '../../i18n';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
@@ -38,6 +39,7 @@ function debuffEffect(c: ConditionName | undefined, t: TFn): string {
 export function describeIntent(i: MonsterIntent, t: TFn, monsterId?: string): string {
   const unknown = () => t('combat.intent.unknown');
   const actionName = monsterId ? getLocalizedMonsterActionName(monsterId, i.actionName) : i.actionName;
+  if (i.misses) return t('combat.intent.misses', { power: nameOf(i.misses) });
   switch (i.kind) {
     case 'attack':
       return t('combat.intent.attack', { dmg: rangeText(i) ?? unknown() });

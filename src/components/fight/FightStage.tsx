@@ -364,8 +364,8 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
             {intent && (
               <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={risk ? <><b className="tip-title">{getLocalizedMonsterActionName(c.instance.defId, intent.actionName)}</b><span>{t(`fight.planNote.${what}`, { n: risk.chance, turns: risk.turns, less: risk.amount, was: odds?.was ?? 0, now: odds?.now ?? 0 })}</span>{(what === 'blinded' || what === 'restrained') && <span>{t('fight.why.rollTwice')}</span>}</> : describeIntent(intent, t, c.instance.defId)}>
                 <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} label={t(`fight.plan.${what}`)} />
-                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? `${risk.chance}%` : t(`fight.plan.${what}`)}</b>}
-                {intent.kind === 'windup' && <small>{t(intent.imminent ? 'fight.hitsNow' : 'fight.hitsNext')}</small>}
+                {intent.misses ? <b>{t('fight.willMiss')}</b> : rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? `${risk.chance}%` : t(`fight.plan.${what}`)}</b>}
+                {intent.kind === 'windup' && !intent.misses && <small>{t(intent.imminent ? 'fight.hitsNow' : 'fight.hitsNext')}</small>}
               </Tip>
             )}
             <div className="fight-plate">

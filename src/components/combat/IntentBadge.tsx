@@ -36,7 +36,8 @@ const DEBUFF_COLORS: Partial<Record<ConditionName, string>> = {
   weakened: 'var(--color-text-secondary)',
 };
 
-function valueText(intent: MonsterIntent): string | null {
+function valueText(intent: MonsterIntent, t: ReturnType<typeof useT>['t']): string | null {
+  if (intent.misses) return t('fight.willMiss');
   if (intent.kind === 'windup') return intent.imminent ? rangeText(intent) : null;
   const range = rangeText(intent);
   if (intent.kind === 'multiattack') return `${intent.hits ?? 2}× ${range ?? '?'}`;
@@ -52,7 +53,7 @@ function IntentBadgeImpl({ intent, monsterId }: IntentBadgeProps) {
       : intent.kind === 'windup' && intent.imminent
         ? 'var(--color-accent-blood)'
         : COLOR[intent.kind];
-  const value = valueText(intent);
+  const value = valueText(intent, t);
   const urgent =
     intent.kind === 'attack' ||
     intent.kind === 'multiattack' ||

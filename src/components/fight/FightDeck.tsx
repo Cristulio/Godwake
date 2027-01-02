@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { getItem } from '../../content/items';
 import { getSpell } from '../../content/spells';
+import type { Spell } from '../../schemas/spell';
 import { casterSpellSlots } from '../../engine/character/actions';
 import { intentsHidden, liveMonstersOf } from '../../engine/combat';
+import { damageComing } from '../../engine/combat/attack/monsterIntent';
 import { canDrink, potionIsFree } from '../../engine/combat/useItem';
 import { computeAC } from '../../engine/character/derived';
 import { martialFlavor, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
+import { REGROWTH_TICKS, regrowthRange } from '../../engine/combat/spells/regrowth';
 import { lootPicture } from '../loot/lootPicture';
 import { powersWorn } from '../loot/powersWorn';
 import { attackWeaponId, maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
@@ -26,6 +29,7 @@ import { useEscape } from '../ui/useEscape';
 import { attackDamage, spellOutlook } from './cardDamage';
 import { endNote } from './endNote';
 import { heroMove } from './heroCards';
+import { useFit } from './useFit';
 
 /** Moves go by number, and the open spell book takes the whole keyboard. */
 const KEYS = [...'1234567890'];
@@ -77,12 +81,15 @@ export function FightDeck({ fight }: { fight: Fight }) {
     'hunters-eye': t('fight.card.hunters-eye'),
   };
   /** A spell in a few words: its damage as the rules work it out now, or what it is for. */
-  const spellSays = (id: string, area: boolean, full: string) => {
+  const spellSays = ({ id, effectKey, target: reach }: Spell, full: string) => {
     if (id === 'shield') return t('fight.card.shield');
+    if (effectKey === 'regrowth') return t('fight.card.healAgain', { ...regrowthRange(character), n: REGROWTH_TICKS });
     const it = target ? spellOutlook(character, state, id, target) : null;
-    if (id === 'hold-person' && it) return t('fight.card.hold-person', { n: Math.round(it.chance * 100) });
+    const turns = effectKey === 'hold-person' ? 2 : effectKey === 'soul-snare' ? 3 : 0;
+    if (it && turns) return t('fight.card.hold', { n: Math.round(it.chance * 100), turns });
+    if (it && effectKey === 'entangle') return t('fight.card.holdAll', { n: Math.round(it.chance * 100) });
     if (!it || it.damage[1] <= 0) return full;
-    const says = t(area ? 'fight.card.spellAll' : 'fight.card.attack', { dmg: range(it.damage) });
+    const says = t(reach === 'area' ? 'fight.card.spellAll' : 'fight.card.attack', { dmg: range(it.damage) });
     return it.kind === 'sure' ? t('fight.card.sure', { says }) : it.kind === 'save' && it.otherwise[1] > 0 ? t('fight.card.spellHalf', { says }) : says;
   };
   const weapon = attackWeaponId(character);
@@ -100,7 +107,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
       const check = canCastSpell(character, s.id, state), level = s.level as SpellSlotLevel;
       return {
         id: s.id, icon: SPELL_ICON[s.id] ?? s.damageType ?? 'spells', label: tc('spells', s.id, 'name', s.name), cost: s.castTime === 'bonus' ? 'bonus' : 'action', can: check.ok, run: () => fight.handleSpellPicked(s.id),
-        tip: tc('spells', s.id, 'description', s.description), says: spellSays(s.id, s.target === 'area', tc('spells', s.id, 'description', s.description)), note: check.ok ? undefined : t(`combat.spellBlocked.${check.reason}`),
+        tip: tc('spells', s.id, 'description', s.description), says: spellSays(s, tc('spells', s.id, 'description', s.description)), note: check.ok ? undefined : t(`combat.spellBlocked.${check.reason}`),
         slot: s.level === 0 ? undefined : { level, left: slotsAt(character, level), max: max[level]! },
       };
     });
@@ -154,8 +161,13 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const martial = martialFlavor(shown.character);
   const slots = (Object.keys(max).map(Number) as SpellSlotLevel[]).filter((l) => (max[l] ?? 0) > 0);
   const powers = powersWorn(character);
-  const coming = foes.reduce((n, { instance: { intent } }) => n + (intent?.kind === 'windup' && !intent.imminent ? 0 : (intent?.damageMax ?? 0) * (intent?.hits ?? 1)), 0);
+  const coming = damageComing(state);
+  const told = coming ? t('fight.coming', { n: coming }) : t(foes.some((c) => c.instance.intent?.misses) ? 'fight.comingMisses' : 'fight.comingNone');
   const pointAt = (m: Card) => m.id === 'attack';
+  const side = useRef<HTMLDivElement>(null);
+  const fit = useFit(side, [...list.map((m) => `${m.label}${m.says}`), powers.length, slots.length].join());
+  /** What doesn't fit on the button goes in its note. */
+  const noteOf = (m: Card) => (fit > 0 && m.says && m.says !== m.tip ? `${m.says}. ${m.tip}` : m.tip);
   /** With nobody to aim at there is nothing to say: aiming at nobody would close the note of the button itself. */
   const aimAhead = (byKey = false) => {
     const target = obviousTarget();
@@ -165,7 +177,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
 
   /** A square button like the ones in the corner of the window, its name, what it does and what it takes. */
   const key = (m: Card, by: string | undefined) => (
-    <Tip key={m.id} mode="wrap" className="contents" content={m.tip && !(pointAt(m) && obviousTarget()) && <MoveNote label={m.label} cost={m.cost} price={m.note ?? m.price} text={m.tip} />}>
+    <Tip key={m.id} mode="wrap" className="contents" content={m.tip && !(pointAt(m) && obviousTarget()) && <MoveNote label={m.label} cost={m.cost} price={m.note ?? m.price} text={noteOf(m)} />}>
       <button type="button" data-tutorial={m.tutorial} disabled={!m.can || off} aria-pressed={m.on} className={`fight-key ${m.on ? 'fight-key-on' : ''}`} onClick={() => press(m.run)}
         onPointerEnter={() => pointAt(m) && aimAhead()} onPointerLeave={() => pointAt(m) && aim(null)} onFocus={(e) => pointAt(m) && e.target.matches(':focus-visible') && aimAhead(true)} onBlur={() => pointAt(m) && aim(null)}>
         <span className="fight-box">{m.from && lootPicture(m.from) ? <img src={lootPicture(m.from)} alt="" draggable={false} /> : <Icon name={m.icon} size={48} />}{by && <kbd>{by}</kbd>}</span>
@@ -183,7 +195,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
 
   return (
     <>
-      <div className="fight-side">
+      <div ref={side} className="fight-side">
         <section className="fight-have" aria-label={character.name}>
           <h2>{character.name}</h2>
           <ul className="fight-uses">
@@ -249,7 +261,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
           <button type="button" className={`fight-end ${end.on ? 'fight-end-now' : ''}`} disabled={!end.can || off} onClick={() => press(end.run)}>
             <kbd>{END_KEY}</kbd>
             <b>{end.label}</b>
-            <small>{intentsHidden(character) ? t('fight.comingHidden') : coming ? t('fight.coming', { n: coming }) : t('fight.comingNone')}</small>
+            <small>{intentsHidden(character) ? t('fight.comingHidden') : told}</small>
           </button>
         </Tip>
       </section>

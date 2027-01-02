@@ -143,7 +143,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     isPlayerTurn(state) &&
     canGuard(state, character) &&
     !intentsHidden(character) &&
-    liveMonstersOf(state).some((m) => m.instance.intent?.imminent && m.instance.intent.damageMax !== undefined);
+    liveMonstersOf(state).some((m) => m.instance.intent?.imminent && !!m.instance.intent.damageMax);
   useEffect(() => {
     if (!blowComing) return;
     setGuardRound((round) => round ?? state.round);

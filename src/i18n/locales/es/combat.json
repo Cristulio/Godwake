@@ -495,6 +495,7 @@
     "empty": "No tienes pociones."
   },
   "intent": {
+    "misses": "{power} hace fallar este ataque.",
     "attack": "Ataca por {dmg} de daño.",
     "multiattack": "{hits} ataques, {per} de daño cada uno{total}.",
     "multiTotal": " ({total} en total)",

@@ -1,6 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { foes, makeHero, openFight } from '../../test/fight';
+import { getMonster } from '../../content/monsters';
+import { refreshMonsterIntents } from '../../engine/combat/attack/monsterIntent';
+import { foes, makeHero, openFight, patchFoe } from '../../test/fight';
 import { again, cast, dice, hero, HIT, knowing, meet, sturdy, wholeSet, type Moment } from '../../test/powers';
 import { useWildShape as wildShape } from '../../engine/combat/wildShape';
 import { audioEngine } from '../../engine/audio';
@@ -163,6 +165,18 @@ describe('how a fight opens', () => {
     await pass(1500);
     expect(die()).not.toBeNull();
   });
+});
+
+it("an attack that Selene's Veil makes miss says so, and nobody is told that it hits", async () => {
+  const m = meet(hero('fighter', 3, 'selene-veil'), ['duergar-ilyich'], [900]);
+  const { kind, name } = getMonster('duergar-ilyich').actions.find((a) => a.kind === 'attack')!;
+  const state = patchFoe(m.state, 0, { pendingTelegraph: { actionKind: kind, actionName: name, resolveOnRound: m.state.round } });
+  open({ character: m.character, state: refreshMonsterIntents(state, m.character) });
+  await arrive();
+  await pass(1000);
+  expect(foes(useCombatStore.getState().combat!)[0].instance.intent).toMatchObject({ kind: 'windup', imminent: true });
+  expect(document.querySelector('.fight-plan')!.textContent).toBe('Will miss');
+  expect(document.querySelector('.fight-end small')!.textContent).toBe('Their attack will miss');
 });
 
 describe('the turn that ends by itself', () => {

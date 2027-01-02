@@ -19,6 +19,12 @@ import { t } from '../../../i18n';
  *  heal that is three knits in all (now + the start of the next two turns). */
 export const REGROWTH_TICKS = 2;
 
+/** What each of its heals can be. */
+export function regrowthRange(character: Readonly<Character>): { a: number; b: number } {
+  const mod = spellcastingMod(character);
+  return { a: Math.max(1, 1 + mod), b: Math.max(1, 6 + mod) };
+}
+
 /**
  * Regrowth (2nd) — transmutation, self. The Druid's only sustain: a heal-over-
  * time the Wizard's book can't match. The cast knits 1d6 + the caster's Wisdom
