@@ -13,7 +13,7 @@ import { setActiveRoller } from '../dice';
 import { itemsToChooseFrom } from '../items/roadRelics';
 import type { RoomSpec } from '../../types/delve';
 import { computeAC, critRange } from './derived';
-import { firstItems, offerGifts, takeGift } from './gifts';
+import { firstItems, giftNumbers, offerGifts, takeGift } from './gifts';
 import { heal } from './heal';
 import { applyLevelUp, hasPendingLevelUp } from './leveling';
 import { carry, potionRoom } from './potions';
@@ -88,6 +88,10 @@ describe('what each gift gives and takes', () => {
     expect([critRange(hero('rogue', 1))[0], critRange(hero('rogue', 1, 'gamblers-soul'))[0]]).toEqual([20, 17]);
     const m = fight('gamblers-soul'), after = (face: number, from = m) => swing(from, 0, face).character.hp.current;
     expect([after(3), after(4), after(1, atHp(m, 5))]).toEqual([190, 200, 1]);
+  });
+
+  it("Gambler's Soul: says the same numbers before and after it is taken", () => {
+    for (const c of [hero('rogue', 1), hero('rogue', 9, 'tyche-wink')]) expect(giftNumbers(takeGift(c, 'gamblers-soul'))).toMatchObject({ from: critRange(c)[0] - 3, crit: critRange(c)[0] });
   });
 
   it("Gambler's Soul: with a spell the d20 is the enemy's, turned round", () => {

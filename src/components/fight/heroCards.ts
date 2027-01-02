@@ -4,6 +4,7 @@ import { abilityModifier } from '../../types/abilities';
 import { rageRoundsFor } from '../../engine/character/actions';
 import { characterHasMechanic } from '../../engine/character/derived';
 import { bardInspirationDieSize, bardSongPower } from '../../engine/combat/bard';
+import { huntersMarkDice } from '../../engine/combat/huntersMark';
 import { martialOffenseAttackBonus, martialOffenseDamage } from '../../engine/combat/martialResource';
 import { ELEMENTAL_BURN_TURNS, flurryStrikeCount, monkElementalBurnPerTurn, monkElementalBurstDice, monkKiSaveDC } from '../../engine/combat/monk';
 import { divineSmiteDice, layOnHandsChunk, layOnHandsLeft } from '../../engine/combat/paladin';
@@ -36,7 +37,7 @@ export function heroMove(id: string, character: Character, state: CombatState, t
       return say(character.classId === 'barbarian' ? 'offenseCleave' : hit ? 'offenseHit' : 'offense', { dmg: martialOffenseDamage(character), acc: hit * 5 });
     }
     case 'disrupt': return say('disrupt');
-    case 'mark': return say('mark');
+    case 'mark': return say('mark', { a: huntersMarkDice(character), b: huntersMarkDice(character) * 6 });
     case 'spells': return say('spells');
     case 'rage': {
       // Read off the real blow: a two-handed weapon adds more than the rule's own number.

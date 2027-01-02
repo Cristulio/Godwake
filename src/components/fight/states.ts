@@ -1,4 +1,6 @@
 import type { useT } from '../../i18n/useT';
+import { huntersMarkDice } from '../../engine/combat/huntersMark';
+import { isMarked } from '../../engine/combat/powers/damage';
 import { martialOffenseAttackBonus, martialOffenseDamage } from '../../engine/combat/martialResource';
 import { DEFAULT_WEAKENED_AMOUNT } from '../../engine/combat/playerConditions';
 import type { Character } from '../../types/character';
@@ -43,12 +45,12 @@ export function heroStates(c: Character, state: CombatState, against: MonsterCom
   ];
 }
 
-export function foeStates({ id, instance }: MonsterCombatant, state: CombatState, t: T): Lasting[] {
-  const on = (is: unknown, key: string, icon: string): Lasting[] => (is ? [{ id: key, icon, name: t(`fight.state.${key}`), why: t(`fight.why.foe.${key}`), good: true }] : []);
+export function foeStates({ id, instance }: MonsterCombatant, state: CombatState, hero: Character, t: T): Lasting[] {
+  const on = (is: unknown, key: string, icon: string, params?: Record<string, number>): Lasting[] => (is ? [{ id: key, icon, name: t(`fight.state.${key}`), why: t(`fight.why.foe.${key}`, params), good: true }] : []);
   return [
     ...on(instance.offBalance, 'offBalance', 'disrupt'),
     ...on((instance.staggeredTurns ?? 0) > 0, 'losesTurn', 'stun'),
-    ...on(state.huntersMarkTargetId === id, 'mark', 'hunters-mark'),
+    ...on(isMarked(state, id), 'mark', 'hunters-mark', { a: huntersMarkDice(hero), b: huntersMarkDice(hero) * 6 }),
     ...(instance.venom ? [{ id: 'venom', icon: 'poison', name: t('fight.state.venom'), why: t('fight.why.foe.venom', { n: instance.venom.damage }), turns: instance.venom.turns, good: true }] : []),
     ...conditions(instance.conditions, 'foe', t),
   ];

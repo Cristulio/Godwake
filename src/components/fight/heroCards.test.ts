@@ -8,12 +8,14 @@ import { useLayOnHands } from '../../engine/combat/layOnHands';
 import { useRage } from '../../engine/combat/rage';
 import { useWildShape } from '../../engine/combat/wildShape';
 import { foes, makeHero, openFight } from '../../test/fight';
+import { HIT, hpLeft, meet, swing } from '../../test/powers';
 import type { ClassId } from '../../schemas/ids';
 import { attackDamage } from './cardDamage';
 import { heroMove } from './heroCards';
+import { foeStates } from './states';
 
 const open = (id: ClassId, level: number, patch = {}) => { const { state, character, roller } = openFight(makeHero(id, level, patch), ['goblin', 'skeleton']); return { state, character, roller, target: foes(state)[0].id }; };
-const says = (id: string, { character, state, target }: ReturnType<typeof open>) => heroMove(id, character, state, target, t)!.says;
+const says = (id: string, { character, state, target }: Omit<ReturnType<typeof open>, 'roller'>) => heroMove(id, character, state, target, t)!.says;
 
 const MOVES: [ClassId, string[]][] = [
   ['fighter', ['second-wind', 'surge', 'offense', 'disrupt']], ['barbarian', ['offense', 'disrupt', 'rage']], ['rogue', ['cunning']], ['ranger', ['offense', 'disrupt', 'mark']],
@@ -27,6 +29,14 @@ describe("a hero's own moves", () => {
       for (const level of [3, 11, 20]) for (const m of moves) expect(says(m, open(id, level)), `${m} at ${level}`).toMatch(/^(?!.*[{}]|.*undefined|.*NaN|fight\.).+/);
     }
     useSettingsStore.setState({ locale: 'en' });
+  });
+
+  it.each([3, 11, 20])("Hunter's Mark adds what it says at level %i, on the card and on the enemy", (level) => {
+    const m = meet(makeHero('ranger', level), ['goblin'], [900]), target = foes(m.state)[0], marked = { ...m.state, huntersMarkTargetId: target.id };
+    const more = (['low', 'high'] as const).map((luck) => hpLeft(swing(m, 0, HIT, luck))[0] - hpLeft(swing({ ...m, state: marked }, 0, HIT, luck))[0]);
+    const range = `${more[0]} to ${more[1]} more`;
+    expect(says('mark', { ...m, target: target.id })).toContain(range);
+    expect(foeStates(target, marked, m.character, t)[0].why).toContain(range);
   });
 
   it('Rage adds what it says', () => {

@@ -376,7 +376,7 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
                 <b>{hp.current} / {hp.max}</b>
               </div>
               <span className="fight-name">{c.instance.displayName}</span>
-              <States all={foeStates(c, shown.state, t)} />
+              <States all={foeStates(c, shown.state, shown.character, t)} />
               {lit && foe && forecast && (
                 <p className="fight-odds">
                   {means && <b>{means}</b>}

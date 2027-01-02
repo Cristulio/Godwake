@@ -55,7 +55,7 @@ import {
   monkUnarmedDamageEdge,
 } from '../monk';
 import { gearOverHands, isRangedWeapon, offHandIsFree, offHandWeaponRef } from '../../character/equip';
-import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
+import { huntersMarkDice, RANGER_TWIN_REND_BONUS } from '../huntersMark';
 import { aimOf } from '../../character/luck';
 import { swingBonus } from '../../items/number';
 import { getItem } from '../../../content/items';
@@ -880,14 +880,9 @@ function resolveSwing(
       isMarked(state, targetId) &&
       characterHasMechanic(nextCharacter, 'hunters-mark')
     ) {
-      const markExpr = parseDiceExpression(HUNTERS_MARK_DICE);
-      // Ranger Improved Mark (L11) / Foe Slayer (L20): the brand bites for extra dice.
-      const markBonusDice =
-        (characterHasMechanic(nextCharacter, 'improved-mark') ? 1 : 0) +
-        (characterHasMechanic(nextCharacter, 'foe-slayer') ? 2 : 0);
       const markRoll = roller.roll({
-        count: (markExpr.count + markBonusDice) * critDice,
-        die: markExpr.die,
+        count: huntersMarkDice(nextCharacter) * critDice,
+        die: 6,
         modifier: 0,
       });
       markDamage = markRoll.total;
@@ -1043,7 +1038,7 @@ function resolveSwing(
     pushPart(damageAbilMod, t(`combat.abil.${attackAbility}`));
     pushPart(damageExpr.modifier, t('combat.part.magic'));
     if (sneakDamage > 0) pushPart(sneakDamage, t('combat.part.sneak', { dice: `${sneakDice}d6` }));
-    if (markDamage > 0) pushPart(markDamage, t('combat.part.mark', { dice: HUNTERS_MARK_DICE }));
+    if (markDamage > 0) pushPart(markDamage, t('combat.part.mark', { dice: `${huntersMarkDice(nextCharacter)}d6` }));
     if (colossusDamage > 0)
       pushPart(
         colossusDamage,

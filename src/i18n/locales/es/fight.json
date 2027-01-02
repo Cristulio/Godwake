@@ -26,7 +26,7 @@
     "offense": "+{dmg} de daño por golpe este turno",
     "offenseHit": "+{dmg} de daño y +{acc}% de acierto en este turno",
     "disrupt": "Tu próximo golpe hace que el enemigo pierda 1 turno",
-    "mark": "Tus golpes a 1 enemigo hacen de 1 a 6 más de daño",
+    "mark": "Tus golpes a 1 enemigo hacen de {a} a {b} más de daño",
     "spells": "Abre tu libro de conjuros",
     "spellAll": "{dmg} de daño a todos",
     "shield": "+5 de Armadura hasta tu próximo turno",
@@ -99,7 +99,7 @@
       "paralyzed": "No puede hacer nada.",
       "offBalance": "Recibe el doble de daño de ti hasta que acabe tu turno.",
       "losesTurn": "Pierde su próximo turno.",
-      "mark": "Tus golpes contra él hacen 1 a 6 más de daño.",
+      "mark": "Tus golpes contra él hacen de {a} a {b} más de daño.",
       "venom": "Pierde {n} PG al empezar cada uno de tus turnos."
     },
     "noDamage": "Por sí solo no hace daño.",

@@ -50,8 +50,8 @@ export const NOTHING_GAINED = {
 /** Magpie's Eye: three items for this hero to start with one of them, each for a different place. */
 export const firstItems = (character: Character, seed: string): ItemRef[] => offerItems(character, { seed: `${seed}:gift`, chapter: 1, count: 3 });
 
-/** The numbers a gift says to this hero. */
+/** The numbers a gift says to this hero, who may have taken it already. */
 export function giftNumbers(character: Character): Record<string, number> {
-  const crit = critRange(character)[0];
+  const crit = critRange({ ...character, gift: undefined })[0];
   return { was: character.hp.max, hp: takeGift(character, 'glassbone').hp.max, from: crit - 3, crit };
 }
