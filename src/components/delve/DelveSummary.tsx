@@ -4,7 +4,6 @@ import { Icon } from '../ui/Icon';
 import { SceneActor } from '../ui/Scene';
 import { OpenStage } from '../ui/OpenStage';
 import { computeDelveRenown, useGameStore } from '../../stores/gameStore';
-import { baneQuirkCount, SOUL_MARK_PER_BANE } from '../../engine/character/quirks';
 import { currentRoom, getAscensionLevel, MAX_ASCENSION } from '../../engine/delve';
 import { getClass } from '../../content/classes';
 import { roomScene, sceneSpot } from './roomScene';
@@ -23,10 +22,7 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
   const ascensionUnlocked = useGameStore((s) => s.ascensionUnlocked);
   const won = outcome === 'completed';
   const ascension = delve.ascensionLevel ?? 0;
-  const banes = character ? baneQuirkCount(character) : 0;
-  // A settled run carries its exact payout: working it out again would use the
-  // reborn hero's quirks instead of the ones that earned it.
-  const renown = delve.renownSettledBreakdown ?? (character ? computeDelveRenown(delve, character) : null);
+  const renown = delve.renownSettledBreakdown ?? computeDelveRenown(delve);
   // ascensionUnlocked only moves on when the run is banked, after this screen.
   const opensAscension = won && ascension >= ascensionUnlocked && ascensionUnlocked < MAX_ASCENSION;
   const scene = won ? roomScene(currentRoom(delve) ?? undefined) : 'fallen';
@@ -48,7 +44,7 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
       <div className="spoils">
         <span className="gain">
           <Icon name="renown" size={48} />
-          <b>+{renown?.total ?? 0}</b>
+          <b>+{renown.total}</b>
           <small>{t('ui.summary.renown')}</small>
         </span>
       </div>
@@ -57,28 +53,18 @@ export function DelveSummary({ delve, outcome, onReturn }: DelveSummaryProps) {
           <Icon name="descend" />
           {t('ui.summary.rooms', { n: delve.roomsCleared })}
         </li>
-        {renown && (
-          <li>
-            <Icon name="combat" />
-            {t('ui.summary.mobs', { n: renown.mobsKilled })}
-          </li>
-        )}
-        {renown && (
-          <li>
-            <Icon name="boss" />
-            {t('ui.summary.bosses', { n: renown.bossesKilled })}
-          </li>
-        )}
+        <li>
+          <Icon name="combat" />
+          {t('ui.summary.mobs', { n: renown.mobsKilled })}
+        </li>
+        <li>
+          <Icon name="boss" />
+          {t('ui.summary.bosses', { n: renown.bossesKilled })}
+        </li>
         {won && (
           <li>
             <Icon name="gold" />
             {t('ui.summary.gold', { n: delve.goldEarned })}
-          </li>
-        )}
-        {banes > 0 && (
-          <li>
-            <Icon name="quirk" />
-            {t('ui.summary.banes', { pct: Math.round(SOUL_MARK_PER_BANE * banes * 100) })}
           </li>
         )}
         {ascension > 0 && (

@@ -1,7 +1,12 @@
-import { t } from '../../../i18n';
+import { getLocalized, t } from '../../../i18n';
 import type { CombatLogEntry, CombatState, MonsterInstance } from '../../../types/combat';
 import type { PowerMemory, TurnMemory } from '../../../types/powers';
+import { getItem } from '../../../content/items';
+import { isBlessing } from '../../../content/blessings';
+import { isGift } from '../../../content/gifts';
 import { powerName, type Power } from '../../items/worn';
+import { getActiveRoller } from '../../dice';
+import { isRehearsal } from '../rehearsal';
 import { appendLog } from '../log';
 
 const NOTHING: PowerMemory = {}, FRESH: TurnMemory = {};
@@ -20,7 +25,15 @@ export const setDone = (state: CombatState, power: Power): CombatState => rememb
 
 export const withId = (list: readonly string[] | undefined, id: string): string[] => (list?.includes(id) ? [...list] : [...(list ?? []), id]);
 
-export const nameOf = (power: Power): string => t(`powers.${powerName(power)}.name`);
+export function nameOf(power: Power): string {
+  if (isBlessing(power)) return t(`blessings.${power}.name`);
+  if (isGift(power)) return t(`gifts.${power}.name`);
+  if (power === 'potion-of-strength' || power === 'potion-of-stone') return getLocalized('items', power, 'name', getItem(power).name);
+  return t(`powers.${powerName(power)}.name`);
+}
+
+/** A throw of its own for what happens only sometimes. Nobody can promise it, so a forecast leaves it out. */
+export const isLucky = (percent: number): boolean => !isRehearsal() && getActiveRoller().roll({ count: 1, die: 100, modifier: 0 }).total <= percent;
 
 /** The stage says the name of whatever has just worked. */
 export const worked = (state: CombatState, power: Power): CombatState => ({

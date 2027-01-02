@@ -365,7 +365,6 @@ const EFFECT_ICONS: Partial<Record<AppliedEffect['kind'], string>> = {
   grant_item: 'pack',
   grant_blessing: 'blessing',
   grant_blessing_id: 'blessing',
-  grant_quirk_reroll: 'quirk',
   apply_attack_bonus_run: 'attack',
   spawn_ambush: 'combat',
   grant_boss_buff: 'intel',

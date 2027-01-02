@@ -1,13 +1,15 @@
 import { create } from 'zustand';
 import type { Character } from '../types/character';
-import type { CampRiskResult, DelveState, EventPick, RoomSpec, SurvivorChoice } from '../types/delve';
+import type { BlessingId } from '../content/blessings';
+import type { GiftId } from '../content/gifts';
+import type { DelveState, EventPick, RoomSpec, SurvivorChoice } from '../types/delve';
 import type { ItemRef } from '../schemas/item';
 import type { RelicPower } from '../content/relics';
 import { getActiveRoller } from '../engine/dice';
 import { rollRoomGoldDrops } from '../engine/combat/goldDrop';
 import {
   buyPrice, canRaise, canSkipRoom, canSteal, chestGold, freeUpgradesAtCamp, hasChest, itemsToChooseFrom, merchantPrice, offerItems,
-  relicForSale, relicPrice, robbed, rollPotionDrop, rollRelicDrop, skipRoom, smithPrice, takeItem,
+  relicForSale, relicPrice, robbed, rollPotionDrop, rollRelicDrop, skipRoom, takeItem,
 } from '../engine/items';
 import { setPiecesWorn } from '../engine/items/worn';
 import { POWER_GEAR } from '../content/items/powers';
@@ -15,30 +17,28 @@ import { classStartingResources } from '../engine/character/initialize';
 import { buildPlayerCharacter, presetCreationInput } from '../engine/character/defaultCharacter';
 import { effectiveAbilityScores } from '../engine/character/derived';
 import { abilityModifier } from '../types/abilities';
-import { getRace } from '../content/races';
 import { getClass } from '../content/classes';
-import { longRest, shortRestHeal, withResetActionEconomy } from '../engine/character/actions';
-import { rollBlessingOptions } from '../engine/character/blessings';
-import {
-  rollQuirks,
-  characterQuirkMods,
-  firstBoonQuirk,
-} from '../engine/character/quirks';
+import { longRest, withResetActionEconomy } from '../engine/character/actions';
+import { restAtCamp, restHeals, stakePiece, type CampDeed, type CampState } from '../engine/delve/camp';
+import { altarSize, giveBlessing, offerBlessings } from '../engine/character/blessings';
+import { choosesGift, CURSED_COIN, firstItems, NOTHING_GAINED, offerGifts, takeGift } from '../engine/character/gifts';
+import { carry, potionRoom } from '../engine/character/potions';
 import { applyDelveStartUpgrades } from '../engine/character/upgrades';
 import { hasPendingLevelUp } from '../engine/character/leveling';
 import {
   getAscensionLevel,
 } from '../engine/delve/ascension';
+import { potionPrice } from '../engine/delve/eventGoldScale';
 import { computeDelveRenown, roomRenownReward } from '../engine/delve/renown';
-import { earned, eliteToll, fightGold, restHeal } from '../engine/delve/roomPay';
+import { earned, eliteToll, fightGold } from '../engine/delve/roomPay';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { normalFightReward } from '../engine/delve/createDelve';
 import { arrive, grudgeIn, lastOneBreathing, priceFactor, rememberOutcome, roomFoes, settleGrudge, spendFavours, survivorPay } from '../engine/delve/bonds';
 import { survivorBond } from '../content/bonds';
 import { getItem } from '../content/items';
-import { getCampBoon } from '../content/campBoons';
 import { chapterBeats, nextLoreBeat, type LoreBeat } from '../content/loreBeats';
 import { raise, type EquipSlot } from '../engine/character/equip';
+import { t } from '../i18n';
 import { newlyUnlocked, newlyUnlockedByChapter } from '../engine/progression';
 import { useCharacterStore } from './characterStore';
 import { useCombatStore } from './combatStore';
@@ -93,17 +93,17 @@ export const GROVE_UNLOCK_THRESHOLD = 30;
 
 /**
  * The level-1 HP ceiling a soul descends with: class hit die + CON mod +
- * racial per-level HP + the wizard's +1 baseline + any permanent Grove HP
+ * the HP per level it was born with + the wizard's +1 baseline + any permanent Grove HP
  * (Mantle of the Wakened, Iron Will). `startDelve` rebuilds this on every
  * descent; `reincarnateSoul` refills to it so the between-lives screen shows
  * the SAME number the soul will descend with — not the dead life's leveled
- * max. effectiveAbilityScores reads only base + race, so run-scoped blessings
+ * max. effectiveAbilityScores reads only what the hero was born with, so run-scoped blessings
  * still on the dead character don't skew the result.
  */
 function level1HpMax(ch: Character): number {
   const cls = getClass(ch.classId);
   const conMod = abilityModifier(effectiveAbilityScores(ch).con);
-  const raceBonusHp = getRace(ch.raceId).bonusHpPerLevel ?? 0;
+  const raceBonusHp = ch.born?.hpPerLevel ?? 0;
   const classBonusHp = ch.classId === 'wizard' ? 1 : 0;
   const permanentHp = ch.permanentBonuses?.hp ?? 0;
   return cls.hitDie + conMod + raceBonusHp + classBonusHp + permanentHp;
@@ -146,61 +146,19 @@ function enterRoom(
     currentRoomId: nextId,
     visitedRoomIds: visited.includes(nextId) ? visited : [...visited, nextId],
     phase: 'in-room',
-    // The campfire fork lock is per-camp: clear it on every room entry so the
-    // next camp offers a fresh pick (boons stay tier-keyed in `campBoons`).
-    campChoice: undefined,
-    // The bones-throw gate is part of the same per-camp fork — reset it too so
-    // each camp grants one fresh throw.
-    campRisk: undefined,
     chest: undefined,
     stall: undefined,
-    forgedAt: undefined,
-    // The rest-room Rest/Hone fork is per-room: clear it so the next alcove offers
-    // a fresh pick (and the gate can't be re-armed by leaving for the backpack).
-    restChoice: undefined,
     // The elite fight/gold gate is per-node: reset so each elite re-prompts.
     eliteEngaged: undefined,
     ...(roomsCleared !== undefined ? { roomsCleared } : {}),
   });
 }
 
-function applyDelveStartQuirks(character: Character): Character {
-  const mods = characterQuirkMods(character);
-  const bonusGold = mods.startBonusGold ?? 0;
-  return {
-    ...character,
-    goldInPocket: character.goldInPocket + bonusGold,
-    delveBudgets: {
-      quirkRerollMissesRemaining: mods.rerollMissesPerDelve ?? 0,
-      stabilisesUsed: 0,
-    },
-  };
-}
-
 /**
- * Roll the next life's quirks, guaranteeing at least two distinct ids. `carry`
- * holds quirks that survive the turn (Wheelturner keeps the first boon). The bounded
- * retry tops up one at a time and is capped so a small or exhausted quirk pool
- * can never spin forever.
- */
-function rollReincarnationQuirks(carry: string[]): string[] {
-  const roller = getActiveRoller();
-  const result = [...carry];
-  for (const id of rollQuirks(roller, Math.max(2 - result.length, 1))) {
-    if (!result.includes(id)) result.push(id);
-  }
-  for (let attempt = 0; result.length < 2 && attempt < 32; attempt++) {
-    const [id] = rollQuirks(roller, 1);
-    if (id && !result.includes(id)) result.push(id);
-  }
-  return result;
-}
-
-/**
- * Turn the wheel: the soul reincarnates into a fresh life. Quirks reroll (the
- * Wheelturner upgrade carries the first boon forward), level/xp reset to the
- * baseline, and everything that belonged to the life just ended — blessings,
- * camp boons, conditions, delve buffs, boss intel — is left behind.
+ * Turn the wheel: the soul reincarnates into a fresh life. Level/xp reset to the
+ * baseline, and everything that belonged to the life just ended (its gift,
+ * blessings, conditions, delve buffs, boss intel) is left behind. The next life
+ * picks its gift when it starts its run.
  *
  * This is the single reincarnation routine shared by BOTH death (`failDelve`)
  * and clear (`finishDelve`): winning and dying differ only in the renown tier
@@ -211,15 +169,6 @@ function rollReincarnationQuirks(carry: string[]): string[] {
  * (reincarnation flag + first-life NPC reveal).
  */
 function reincarnateSoul(character: Character): Character {
-  const oldQuirks = character.quirks;
-  // Wheelturner carries the first BOON forward — never a bane. A soul that paid
-  // 300 renown to keep "one bright thread" should not have that thread be a curse.
-  const carriedBoon = character.wheelturnerUnlocked
-    ? firstBoonQuirk(oldQuirks)
-    : undefined;
-  const carry = carriedBoon ? [carriedBoon] : [];
-  const newQuirks = rollReincarnationQuirks(carry);
-
   const meta = useMetaStore.getState();
   const firstReincarnation = !meta.hasReincarnated;
   meta.setHasReincarnated(true);
@@ -231,7 +180,7 @@ function reincarnateSoul(character: Character): Character {
   // their first death) from ever re-triggering it.
   // Onto the HUB-gated queue, not the in-delve one: this fires inside failDelve,
   // a step BEFORE the reincarnation reveal renders. The in-delve queue paints
-  // over any screen, so the grove card would stomp the dramatic quirk reveal.
+  // over any screen, so the grove card would stomp the rebirth.
   // hubUnlockQueue holds until screen === 'hub', so the card waits for the hub —
   // exactly where its "Past the hub, on older ground..." copy reads right.
   if (firstReincarnation && !meta.seenTutorials.includes('grove')) {
@@ -258,15 +207,10 @@ function reincarnateSoul(character: Character): Character {
     // The school/archetype is a per-run choice re-made at the subclass level;
     // clear it so the next life re-picks rather than inheriting the dead life's.
     subclassId: null,
-    quirks: newQuirks,
-    blessings: [],
-    campBoons: [],
+    ...NOTHING_GAINED,
+    giftOffer: undefined,
     conditions: [],
     hp: { current: hpMax, max: hpMax, temp: 0 },
-    delveAttackBonus: 0,
-    delveSpellAttackBonus: 0,
-    bossIntel: {},
-    boldApproachBosses: [],
   };
 }
 
@@ -337,15 +281,19 @@ interface DelveStoreState {
   abandonDelve: () => void;
   markChapter1BossKilled: () => void;
   creditChapterClearGold: (clearedChapter?: number) => void;
-  /** Resolve a camp choice. Returns null (rest grants no blessing). */
-  pickCampChoice: (choice: 'rest') => string | null;
-  /**
-   * Resolve the rest-room fork. 'rest' knits 70% of max HP and refreshes class
-   * resources; 'hone' forgoes the heal to bring the piece in `slot` up to this chapter.
-   * The lock lives on the delve so it survives an unmount/remount. No-op once a
-   * choice is made (or a 'hone' that would change nothing). Returns true when applied.
-   */
-  pickRestChoice: (choice: 'rest' | 'hone', slot?: EquipSlot) => boolean;
+  /** The gift this life starts with, from the ones on offer. */
+  chooseGift: (gift: GiftId) => void;
+  /** The item or the blessing that the gift lets the hero start with. */
+  takeFirstPick: (id: string) => void;
+  /** The one thing a camp has time for: rest, have a worn piece raised, or stake it and take one of the others. */
+  restAtCamp: () => void;
+  visitSmith: (slot: EquipSlot) => void;
+  stakeAtCamp: (slot: EquipSlot) => void;
+  takeStake: (index: number) => void;
+  /** Lays out the blessings of this room's altar, once. */
+  openAltar: () => void;
+  /** One of the blessings the altar of this room has on offer. */
+  takeBlessing: (id: BlessingId) => void;
   /**
    * Resolve the elite node's risk/reward decision. 'fight' engages the encounter
    * (the spawn-on-enter effect builds it; a win may yield a relic);
@@ -357,19 +305,6 @@ interface DelveStoreState {
   answerGrudge: (choice: 'fight' | 'pay') => void;
   /** Decide about the enemy that's still breathing on the spoils screen. */
   answerSurvivor: (choice: SurvivorChoice) => void;
-  /**
-   * Resolve the current camp's boon picker. `boonId === null` means the player
-   * explicitly skipped the panel. The same camp tier cannot be resolved twice.
-   */
-  pickCampBoon: (tier: number, boonId: string | null) => void;
-  /**
-   * Throw the bones at the campfire's "Tempt the Dark" gamble. Rolls a d20,
-   * applies the win (blessing + gold) or loss (HP), and records the outcome on
-   * the delve so the gate survives leaving and re-entering the camp screen.
-   * No-ops (returns null) if already thrown this camp. `riskTier` scales the
-   * gold payout (the camp's tier, min 1).
-   */
-  resolveCampRisk: (riskTier: number) => CampRiskResult | null;
   purchaseFromMerchant: (itemId: string) => { ok: boolean; reason?: string };
   /** Puts items to choose one from in this room. */
   leaveChest: (room: RoomSpec, find: NonNullable<EventPick['find']>) => void;
@@ -378,8 +313,6 @@ interface DelveStoreState {
   /** Buys an item from this merchant, or steals it. It goes on at once. */
   takeFromMerchant: (index: number, steal?: boolean) => boolean;
   buyRelic: () => boolean;
-  /** The smith brings the piece in this place up to the chapter, for gold or for the Hammer's free turn. */
-  raiseItem: (slot: EquipSlot) => boolean;
   /** Walks through a room on the map without stopping (Cloak of the Nightwind). */
   skipRoom: (id: string) => void;
   /** Record a shop stock key as bought so the rack disables/hides it on re-entry. */
@@ -409,10 +342,6 @@ export function relicOffer(delve: DelveState, character: Character, room: RoomSp
   return id && { id, cost: relicPrice(character, meta.ownedRelics.length, room.chapter ?? 1, priceFactor(delve, room.id)) };
 }
 
-/** Pieces the smith still improves for nothing at this camp. */
-export const freeRaises = (delve: DelveState, character: Character, room: RoomSpec): number =>
-  room.kind === 'camp' && delve.forgedAt !== room.id ? freeUpgradesAtCamp(character) : 0;
-
 /** The Cloak goes past any room but the boss's. */
 export const mayWalkThrough = (character: Character, room: RoomSpec): boolean => room.kind !== 'boss' && !room.locked && canSkipRoom(character, room.chapter ?? 1);
 
@@ -421,6 +350,16 @@ function noteWholeSet(ref: ItemRef): void {
   const set = POWER_GEAR.get(ref.itemId)?.set;
   const { character } = useCharacterStore.getState();
   if (set && character && setPiecesWorn(character, set) === 3) useMetaStore.getState().recordSetWorn(set);
+}
+
+/** The camp the hero is at, if it still has time for this. */
+function campNow(delve: DelveState | null, deed: CampDeed): { delve: DelveState; camp: CampState; character: Character; chapter: number } | null {
+  const { character } = useCharacterStore.getState();
+  const room = delve?.rooms[delve.currentRoomIdx];
+  if (!delve || !character || (room?.kind !== 'camp' && room?.kind !== 'rest')) return null;
+  const camp = delve.camp?.roomId === room.id ? delve.camp : { roomId: room.id };
+  const smithIsFree = deed === 'smith' && !camp.freeSmith && freeUpgradesAtCamp(character) > 0;
+  return camp.did && !smithIsFree ? null : { delve, camp, character, chapter: room.chapter ?? 1 };
 }
 
 /** Play a story beat once: queue it, remember it, and name the speaker if it does. */
@@ -468,7 +407,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     if (!ch) return;
     const meta = useMetaStore.getState();
     // Hades-style fresh run: level, xp, gold all reset to baseline.
-    // Renown + Grove upgrades + quirks survived the wheel.
+    // Renown + Grove upgrades survived the wheel.
     const cls = getClass(ch.classId);
     // Level-1 ceiling, rebuilt every descent (see level1HpMax): hit die + CON +
     // race HP + wizard's +1 baseline + permanent Grove HP. reincarnateSoul
@@ -496,37 +435,23 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       hp: { current: baseHpMax, max: baseHpMax, temp: 0 },
       hitDice: { current: 1, max: 1, die: cls.hitDie },
       resources: classStartingResources(ch.classId),
-      blessings: [],
-      campBoons: [],
-      delveAttackBonus: 0,
-      delveSpellAttackBonus: 0,
+      ...NOTHING_GAINED,
+      // The offer belongs to the life: leaving a run half done doesn't draw another one.
+      giftOffer: ch.giftOffer ?? offerGifts(getActiveRoller(), ch),
+      delveBudgets: undefined,
       nextAttackAdvantage: false,
-      poisonImmuneEncounter: false,
       blessingsSealed: false,
-      damageReductionEncounter: 0,
-      attackBonusEncounter: 0,
-      damageBonusEncounter: 0,
       conditions: [],
-      bossIntel: {},
-      boldApproachBosses: [],
     };
     const unlocked = meta.unlockedUpgrades;
-    // Quirks first: they write the run's reroll budget that Tyche's Wager adds to.
-    let hero = applyDelveStartUpgrades(
-      applyDelveStartQuirks(withResetActionEconomy(freshlyDescended)),
-      unlocked,
-    );
+    let hero = applyDelveStartUpgrades(withResetActionEconomy(freshlyDescended), unlocked);
 
     // Pilgrim's Step: seed N random blessings at delve start. Done here
     // because the upgrade's apply() is pure and can't reach the active
     // dice roller — this is the natural seam.
     const pilgrimRank = unlocked['pilgrims-step'] ?? 0;
     if (pilgrimRank > 0) {
-      const rolled = rollBlessingOptions(getActiveRoller(), pilgrimRank, hero);
-      hero = {
-        ...hero,
-        blessings: [...hero.blessings, ...rolled],
-      };
+      hero = offerBlessings(getActiveRoller(), hero, pilgrimRank).reduce(giveBlessing, hero);
     }
 
     // Fresh rack on every descent: room ids repeat across delves, so a stale
@@ -576,8 +501,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
             currentRoomIdx: wasLast ? d.currentRoomIdx : d.currentRoomIdx + 1,
             phase: wasLast ? 'completed' : 'in-room',
             roomsCleared,
-            campChoice: undefined,
-            restChoice: undefined,
             eliteEngaged: undefined,
           },
         };
@@ -703,15 +626,11 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       const meta = useMetaStore.getState();
       // Whoever came back for the hero came well armed.
       if (hasChest(fight.kind) || purse > 0) get().leaveChest(fight, { count: 3 });
-      // Healing-draught drop. The rung pool tiers with the run's chapter (the same CONSUMABLE_CHAPTER_GATE
-      // the shops read), so deep clears pay in deep potions.
-      const potionId = rollPotionDrop(getActiveRoller(), fight.kind, fight.chapter ?? 1);
-      if (potionId) {
-        const cur = useCharacterStore.getState().character;
-        if (cur) {
-          useCharacterStore.getState().setCharacter({ ...cur, inventory: [...cur.inventory, { itemId: potionId }] });
-          potions.push(potionId);
-        }
+      const potionId = rollPotionDrop(getActiveRoller(), fight.kind);
+      const taker = useCharacterStore.getState().character;
+      if (potionId && taker && potionRoom(taker) > 0) {
+        useCharacterStore.getState().setCharacter(carry(taker, { itemId: potionId }));
+        potions.push(potionId);
       }
       if (isFeatureUnlocked('relics', meta) && rollRelicDrop(getActiveRoller(), fight.kind)) {
         relic = meta.findNewRelic() ?? undefined;
@@ -721,7 +640,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       if (useCharacterStore.getState().character?.hp.current === 1) meta.recordLowHpWin();
       if (fight.kind === 'elite') meta.recordEliteFightWin();
     }
-    // Tally actual deltas (quirk multipliers applied by addDelveReward).
+    // Tally actual deltas (addDelveReward has the last word on them).
     const after = useCharacterStore.getState().character ?? character;
     const goldGained = after.goldInPocket - goldBefore;
     const xpGained = (after.xp ?? xpBefore) - xpBefore;
@@ -875,13 +794,13 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       // Bank renown NOW, at the win moment — the deferral to the ending screen's
       // conclude lost the ENTIRE run's renown whenever the player left the finale
       // any other way (a refresh, or straight on to New Game+): the re-entry that
-      // settled it simply never fired. computeDelveRenown reads the same delve +
-      // soul-marks DelveSummary just displayed, so the banked amount matches what
+      // settled it simply never fired. computeDelveRenown reads the same delve
+      // DelveSummary just displayed, so the banked amount matches what
       // the player was shown. `renownSettled` marks the held delve so the conclude
       // re-entry's fall-through settle pays the soul exactly once. Reincarnation
       // and the move to hub stay deferred to that re-entry (the soul is still
       // alive on the finale screen).
-      const renownGain = computeDelveRenown(s.delve, character).total;
+      const renownGain = computeDelveRenown(s.delve).total;
       charSlice.setCharacter({ ...character, renown: character.renown + renownGain });
       meta.markGameCompleted();
       if (isFullChain) meta.markThroneCompleted();
@@ -890,15 +809,14 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       return;
     }
     // Renown pays for PROGRESS — mobs felled + bosses broken + depth reached —
-    // on top of a tiny clear/fail floor, then scaled by soul-mark and ascension.
+    // on top of a tiny clear/fail floor, then scaled by ascension.
     // computeDelveRenown is the shared source of truth so DelveSummary's display
-    // and this banked amount can never drift apart. Settled BEFORE the wheel
-    // turns, since the soul-mark reads the quirks carried THIS run. A run that
+    // and this banked amount can never drift apart. A run that
     // already banked at its win moment (the ending re-entry, renownSettled) adds
     // nothing here so the soul is paid exactly once.
     const renownGain = s.delve.renownSettled
       ? 0
-      : computeDelveRenown(s.delve, character).total;
+      : computeDelveRenown(s.delve).total;
     const withRenown: Character = {
       ...character,
       renown: character.renown + renownGain,
@@ -910,12 +828,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       ? reincarnateSoul(withRenown)
       : {
           ...withRenown,
-          blessings: [],
-          campBoons: [],
-          delveAttackBonus: 0,
-          delveSpellAttackBonus: 0,
-          bossIntel: {},
-          boldApproachBosses: [],
+          ...NOTHING_GAINED,
         };
     charSlice.setCharacter(settled);
     set({ delve: null, ...NOTHING_CARRIED });
@@ -954,13 +867,11 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const character = charSlice.character;
     if (!s.delve || s.delve.phase === 'failed' || !character) return;
     // Death turns the wheel — but the run's renown belongs to the soul that
-    // WALKED it: settle here with the DYING character (its bane soul-marks
-    // boost the payout, per design), bank onto the reincarnated soul, and
+    // WALKED it: settle here with the DYING character, bank onto the
+    // reincarnated soul, and
     // mark the delve settled so finishDelve's fall-through pays exactly once.
-    // (Previously the settle happened post-wheel with the fresh soul, so the
-    // mark multiplier silently never applied to deaths.)
     const failed = { ...s.delve, phase: 'failed' as const };
-    const breakdown = computeDelveRenown(failed, character);
+    const breakdown = computeDelveRenown(failed);
     const reborn = reincarnateSoul(character);
     set({ delve: { ...failed, renownSettled: true, renownSettledBreakdown: breakdown } });
     charSlice.setCharacter({ ...reborn, renown: reborn.renown + breakdown.total });
@@ -973,12 +884,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     charSlice.setCharacter(
       longRest({
         ...character,
-        blessings: [],
-        campBoons: [],
-        delveAttackBonus: 0,
-        delveSpellAttackBonus: 0,
-        bossIntel: {},
-        boldApproachBosses: [],
+        ...NOTHING_GAINED,
       }),
     );
     set({ delve: null, ...NOTHING_CARRIED });
@@ -1010,136 +916,89 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     set({ delve: { ...s.delve, goldEarned: s.delve.goldEarned + bonus } });
   },
 
-  pickCampChoice: (choice) => {
-    const s = get();
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character || !s.delve) return null;
-    if (s.delve.campChoice) return null;
-
-    let nextCharacter = character;
-    const grantedBlessingId: string | null = null;
-    if (choice === 'rest') {
-      nextCharacter = longRest(character);
-    }
-
-    charSlice.setCharacter(nextCharacter);
-    set({ delve: { ...s.delve, campChoice: choice } });
-    return grantedBlessingId;
+  chooseGift: (gift) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    if (!delve || !character || !choosesGift(character) || !character.giftOffer!.includes(gift)) return;
+    const hero = takeGift(character, gift), roller = getActiveRoller();
+    const firstPick =
+      gift === 'magpies-eye' ? { items: firstItems(hero, offerSeed(delve, '')) } : gift === 'empty-purse' ? { blessings: offerBlessings(roller, hero) } : undefined;
+    setCharacter(hero);
+    set({ delve: { ...delve, firstPick, dearer: gift === 'cursed-coin' ? CURSED_COIN.dearer : undefined } });
+    if (!firstPick && hasPendingLevelUp(hero)) useScreenStore.getState().setScreen('level-up');
   },
 
-  pickRestChoice: (choice, slot) => {
-    const s = get();
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character || !s.delve) return false;
-    if (s.delve.restChoice) return false;
-
-    if (choice === 'hone') {
-      const chapter = s.delve.rooms[s.delve.currentRoomIdx]?.chapter ?? 1;
-      if (!slot || !canRaise(character, slot, chapter)) return false;
-      charSlice.setCharacter(raise(character, slot, chapter));
+  takeFirstPick: (id) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const pick = delve?.firstPick;
+    if (!delve || !character || !pick) return;
+    if ('items' in pick) {
+      const ref = pick.items.find((item) => item.itemId === id);
+      if (!ref) return;
+      setCharacter(takeItem(character, ref));
+      noteWholeSet(ref);
     } else {
-      charSlice.setCharacter(shortRestHeal(character, restHeal(character)));
+      const blessing = pick.blessings.find((b) => b === id);
+      if (!blessing) return;
+      setCharacter(giveBlessing(character, blessing));
     }
-
-    set({ delve: { ...s.delve, restChoice: choice } });
-    return true;
+    set({ delve: { ...delve, firstPick: undefined } });
   },
 
-  pickCampBoon: (tier, boonId) => {
-    const s = get();
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character || !s.delve) return;
-    const existing = s.delve.campBoons ?? [];
-    if (existing.some((e) => e.tier === tier)) return;
-
-    let nextCharacter: Character = character;
-    const nextDelve: DelveState = {
-      ...s.delve,
-      campBoons: [...existing, { tier, boonId }],
-    };
-
-    if (boonId) {
-      // Mirror onto the character so derived/combat reads stay simple.
-      nextCharacter = {
-        ...nextCharacter,
-        campBoons: [...(nextCharacter.campBoons ?? []), boonId],
-      };
-
-      // Pick-time side effects — HP bumps, stabilise budget, Lich's Eyes flag.
-      const boon = getCampBoon(boonId);
-      if (boon.id === 'vigor-of-the-road') {
-        const bump = Math.max(1, Math.floor(nextCharacter.hp.max * 0.05));
-        nextCharacter = {
-          ...nextCharacter,
-          hp: {
-            ...nextCharacter.hp,
-            max: nextCharacter.hp.max + bump,
-            current: nextCharacter.hp.current + bump,
-          },
-        };
-      } else if (boon.id === 'mantle-of-the-slain' || boon.id === 'scar-tissue') {
-        const bump = nextCharacter.level;
-        nextCharacter = {
-          ...nextCharacter,
-          hp: {
-            ...nextCharacter.hp,
-            max: nextCharacter.hp.max + bump,
-            current: nextCharacter.hp.current + bump,
-          },
-        };
-      } else if (boon.id === 'patience-of-ilmater' || boon.id === 'red-thread') {
-        nextCharacter = {
-          ...nextCharacter,
-          delveStabiliseBonus: (nextCharacter.delveStabiliseBonus ?? 0) + 1,
-        };
-      }
-    }
-
-    charSlice.setCharacter(nextCharacter);
-    set({ delve: nextDelve });
+  restAtCamp: () => {
+    const at = campNow(get().delve, 'rest');
+    if (!at) return;
+    useCharacterStore.getState().setCharacter(restAtCamp(at.character));
+    set({ delve: { ...at.delve, camp: { ...at.camp, did: 'rest', healed: restHeals(at.character) } } });
   },
 
-  resolveCampRisk: (riskTier) => {
-    const s = get();
-    const charSlice = useCharacterStore.getState();
-    const character = charSlice.character;
-    if (!character || !s.delve) return null;
-    if (s.delve.campRisk) return null;
+  visitSmith: (slot) => {
+    const at = campNow(get().delve, 'smith');
+    if (!at) return;
+    if (!canRaise(at.character, slot, at.chapter)) return;
+    const raised = raise(at.character, slot, at.chapter);
+    useCharacterStore.getState().setCharacter(raised);
+    const free = !at.camp.freeSmith && freeUpgradesAtCamp(at.character) > 0;
+    set({ delve: { ...at.delve, camp: { ...at.camp, raised: raised.equipped[slot]!, ...(free ? { freeSmith: true } : { did: 'smith' }) } } });
+  },
 
-    const roller = getActiveRoller();
-    const roll = roller.d20();
-    let result: CampRiskResult;
+  stakeAtCamp: (slot) => {
+    const at = campNow(get().delve, 'gamble');
+    const staked = at && stakePiece(at.character, slot, offerSeed(at.delve, at.camp.roomId));
+    if (!at || !staked) return;
+    useCharacterStore.getState().setCharacter(staked.character);
+    set({ delve: { ...at.delve, camp: { ...at.camp, did: 'gamble', piece: at.character.equipped[slot]!, slot, offer: staked.offer } } });
+    useMetaStore.getState().recordDarkGambleWin();
+    runAchievementCheck();
+  },
 
-    if (roll.total >= 11) {
-      // The dark answers: a blessing's whisper, and coin pressed into the palm.
-      const [blessingId] = rollBlessingOptions(roller, 1, character, character.blessings);
-      const gold = blessingId ? 15 * riskTier : 50 * riskTier;
-      if (blessingId) {
-        charSlice.setCharacter({
-          ...character,
-          blessings: [...character.blessings, blessingId],
-        });
-      }
-      get().addDelveReward(gold, 0);
-      result = { roll: roll.total, outcome: 'win', blessingId: blessingId ?? null, gold, damage: 0 };
-      // Achievement: the dark answered the campfire gamble.
-      useMetaStore.getState().recordDarkGambleWin();
-      runAchievementCheck();
-    } else {
-      // The dark takes its due. A campfire gamble bleeds you, but never kills.
-      const damage = Math.max(1, Math.floor(character.hp.max * 0.25));
-      charSlice.setCharacter({
-        ...character,
-        hp: { ...character.hp, current: Math.max(1, character.hp.current - damage) },
-      });
-      result = { roll: roll.total, outcome: 'loss', blessingId: null, gold: 0, damage };
-    }
+  takeStake: (index) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const ref = delve?.camp?.offer?.[index];
+    if (!delve?.camp || !character || !ref || delve.camp.taken) return;
+    setCharacter(takeItem(character, ref));
+    set({ delve: { ...delve, camp: { ...delve.camp, taken: ref, offer: undefined } } });
+    noteWholeSet(ref);
+  },
 
-    set((cur) => (cur.delve ? { delve: { ...cur.delve, campRisk: result } } : cur));
-    return result;
+  openAltar: () => {
+    const { delve } = get();
+    const character = useCharacterStore.getState().character;
+    const room = delve?.rooms[delve.currentRoomIdx];
+    if (!delve || !character || room?.kind !== 'shrine' || delve.altar?.roomId === room.id) return;
+    set({ delve: { ...delve, altar: { roomId: room.id, options: offerBlessings(getActiveRoller(), character, altarSize(character)), taken: [] } } });
+    if (character.shrineTitheGold) get().grantTitheGold(character.shrineTitheGold);
+  },
+
+  takeBlessing: (id) => {
+    const { delve } = get();
+    const { character, setCharacter } = useCharacterStore.getState();
+    const altar = delve?.altar;
+    if (!delve || !character || !altar || !altar.options.includes(id) || altar.taken.includes(id)) return;
+    setCharacter(giveBlessing(character, id));
+    set({ delve: { ...delve, altar: { ...altar, taken: [...altar.taken, id] } } });
   },
 
   pickEliteChoice: (choice) => {
@@ -1219,15 +1078,13 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     }
     const delve = get().delve;
     if (item.kind !== 'consumable') return { ok: false, reason: 'Unknown item.' };
-    const cost = merchantPrice(character, Math.round(item.cost * priceFactor(delve, delve?.rooms[delve.currentRoomIdx]?.id ?? '')));
+    const room = delve?.rooms[delve.currentRoomIdx];
+    const cost = merchantPrice(character, Math.round(potionPrice(item, room?.chapter ?? 1) * priceFactor(delve, room?.id ?? '')));
     if (character.goldInPocket < cost) {
       return { ok: false, reason: 'Not enough gold.' };
     }
-    charSlice.setCharacter({
-      ...character,
-      goldInPocket: character.goldInPocket - cost,
-      inventory: [...character.inventory, { itemId }],
-    });
+    if (potionRoom(character) < 1) return { ok: false, reason: t('ui.shop.noRoomForPotion') };
+    charSlice.setCharacter({ ...carry(character, { itemId }), goldInPocket: character.goldInPocket - cost });
     return { ok: true };
   },
 
@@ -1283,22 +1140,6 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     useMetaStore.getState().keepRelic(sale.id);
     get().recordShopPurchase(room.id, 'relic');
     runAchievementCheck();
-    return true;
-  },
-
-  raiseItem: (slot) => {
-    const { delve } = get();
-    const { character, setCharacter } = useCharacterStore.getState();
-    const room = delve?.rooms[delve.currentRoomIdx];
-    const ref = character?.equipped[slot];
-    if (!delve || !character || !room || !ref) return false;
-    const chapter = room.chapter ?? 1;
-    if (!canRaise(character, slot, chapter)) return false;
-    const free = freeRaises(delve, character, room) > 0;
-    const cost = free ? 0 : smithPrice(ref, chapter);
-    if (character.goldInPocket < cost) return false;
-    setCharacter({ ...raise(character, slot, chapter), goldInPocket: character.goldInPocket - cost });
-    if (free) set({ delve: { ...delve, forgedAt: room.id } });
     return true;
   },
 

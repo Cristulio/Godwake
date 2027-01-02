@@ -133,7 +133,8 @@ export function rememberOutcome(delve: DelveState, effects: readonly EventEffect
 
 /** What this merchant multiplies every price by. */
 export function priceFactor(delve: DelveState | null, roomId: string): number {
-  return delve?.rumourHere?.roomId === roomId ? 1 + delve.rumourHere.percent / 100 : 1;
+  const heard = delve?.rumourHere?.roomId === roomId ? delve.rumourHere.percent : 0;
+  return (1 + heard / 100) * (1 + (delve?.dearer ?? 0) / 100);
 }
 
 function sequelFor(delve: DelveState, room: RoomSpec): EventTemplate | undefined {

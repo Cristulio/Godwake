@@ -4,10 +4,10 @@ import type { CombatState, CombatLogEntry } from '../../types/combat';
 import {
   combatResult,
   patchActionEconomy,
-  patchHp,
   patchResources,
   type CombatActionResult,
 } from './types';
+import { heal } from '../character/heal';
 import { appendLog } from './log';
 import { moveMade } from './powers/moves';
 import { attachCombatVfx } from './vfx';
@@ -36,12 +36,10 @@ export function useSecondWind(ctx: SecondWindContext): CombatActionResult {
 
   let nextCharacter: Character = character;
   const bonus = nextCharacter.level;
-  const heal = roller.roll(`2d10+${bonus}`);
+  const rolled = roller.roll(`2d10+${bonus}`);
   const before = nextCharacter.hp.current;
-  const after = Math.min(nextCharacter.hp.max, before + heal.total);
-  const actuallyHealed = after - before;
-
-  nextCharacter = patchHp(nextCharacter, { current: after });
+  nextCharacter = heal(nextCharacter, rolled.total);
+  const actuallyHealed = nextCharacter.hp.current - before;
   // Spend bonus charges first — they're per-delve and don't refresh on rest.
   if (bonusCharges > 0) {
     nextCharacter = patchResources(nextCharacter, {
@@ -58,7 +56,7 @@ export function useSecondWind(ctx: SecondWindContext): CombatActionResult {
     text: t('combat.log.secondWind', {
       name: nextCharacter.name,
       bonus,
-      roll: heal.total,
+      roll: rolled.total,
       healed: actuallyHealed,
     }),
   };

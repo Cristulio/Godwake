@@ -105,6 +105,9 @@
 
 /* In a low window the wall over the enemies is taken: it goes on the floor, between the hero's moves and End turn. */
 .fight-low .fight-log { top: auto; bottom: 14px; left: calc(var(--side) + 28px); right: 306px; width: auto; max-width: 640px; height: 100px; max-height: calc(100 * var(--vh) - 100px); }
+.fight-low:has(.fight-always > :nth-child(3)) .fight-log { right: calc(314px + var(--box)); }
+.fight-low:has(.fight-always > :nth-child(4)) .fight-log { right: calc(322px + 2 * var(--box)); }
+.fight-low:has(.fight-always > :nth-child(5)) .fight-log { right: calc(330px + 3 * var(--box)); }
 .fight-low .fight-log-edge { top: -11px; bottom: auto; }
 .fight-low .fight-log > div:first-child { padding: 4px 14px 6px; background: rgba(10, 6, 5, 0.6); mask-image: linear-gradient(to bottom, transparent, #000 14px); }
 .fight-low .fight-log-lines { padding-top: 10px; }

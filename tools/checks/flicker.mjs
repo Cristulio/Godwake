@@ -101,7 +101,7 @@ await check('no flicker', async ({ browser, url }) => {
     await close();
   };
   const frames = await Promise.all(FIGHTS.map(fight));
-  // On its own: the processor draws the stage of every screen here, and the fights would lose frames to it.
+  // On its own: every screen it opens takes frames from the fights.
   await walk();
   console.log(`  ${frames.reduce((a, b) => a + b, 0)} frames of fighting looked at`);
   return problems;

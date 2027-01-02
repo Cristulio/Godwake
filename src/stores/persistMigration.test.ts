@@ -97,13 +97,10 @@ describe('migrateV1ToV2', () => {
     expect(v3.character?.permanentBonuses).toEqual({ ac: 2, hp: 10 });
   });
 
-  it('defaults quirks and conditions on legacy characters', () => {
+  it('defaults conditions on legacy characters', () => {
     const character = { ...makeBareCharacter({}) } as Record<string, unknown>;
-    // Strip the post-init defaults to simulate a pre-quirks save.
-    delete character.quirks;
     delete character.conditions;
     const v2 = migrateV1ToV2({ character, unlockedUpgrades: {} });
-    expect(v2.character?.quirks).toEqual([]);
     expect(v2.character?.conditions).toEqual([]);
   });
 
@@ -190,7 +187,6 @@ describe('migrateV1ToV2', () => {
     };
     const v2 = migrateV1ToV2(v1Snapshot);
     expect(v2.unlockedUpgrades).toEqual({ 'heirloom-blade': 1 });
-    expect(v2.character?.quirks).toEqual([]);
     expect(v2.character?.conditions).toEqual([]);
     expect(v2.monsterEncounters).toEqual({ goblin: 1, skeleton: 1 });
     expect(v2.chapter1Cleared).toBe(false);
@@ -200,8 +196,8 @@ describe('migrateV1ToV2', () => {
 });
 
 describe('SAVE_VERSION', () => {
-  it('is 23', () => {
-    expect(SAVE_VERSION).toBe(23);
+  it('is 24', () => {
+    expect(SAVE_VERSION).toBe(24);
   });
 });
 
@@ -392,7 +388,6 @@ describe('loadFromSlot — backward-compat v1 wrapper', () => {
     const res = useGameStore.getState().loadFromSlot(1);
     expect(res.ok).toBe(true);
     expect(useCharacterStore.getState().character?.renown).toBe(80);
-    expect(useCharacterStore.getState().character?.quirks).toEqual([]);
     expect(useCharacterStore.getState().character?.conditions).toEqual([]);
     expect(useMetaStore.getState().unlockedUpgrades).toEqual({
       'heirloom-blade': 1,
@@ -448,25 +443,9 @@ describe('loadFromSlot — completion recovery for a crashed ending', () => {
 describe('ids of things the game no longer has', () => {
   // `ownedRelics`: the save is from after the new items, so its run goes on.
   it('removes unknown blessing ids from character.blessings', () => {
-    const character = makeBareCharacter({ blessings: ['tymoras-coin', '__dead-blessing__'] });
+    const character = makeBareCharacter({ blessings: ['tyche-coin', '__dead-blessing__'], born: { hpPerLevel: 0, resists: [] } });
     const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
-    expect(v.character?.blessings).toEqual(['tymoras-coin']);
-  });
-
-  it('removes unknown quirk ids from character.quirks', () => {
-    const character = makeBareCharacter({ quirks: ['tymoras-eye', '__dead-quirk__'] });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
-    expect(v.character?.quirks).toEqual(['tymoras-eye']);
-  });
-
-  it('preserves all-valid blessing/quirk ids unchanged', () => {
-    const character = makeBareCharacter({
-      blessings: ['tymoras-coin'],
-      quirks: ['tymoras-eye'],
-    });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
-    expect(v.character?.blessings).toEqual(['tymoras-coin']);
-    expect(v.character?.quirks).toEqual(['tymoras-eye']);
+    expect(v.character?.blessings).toEqual(['tyche-coin']);
   });
 });
 

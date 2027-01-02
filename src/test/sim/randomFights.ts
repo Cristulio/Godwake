@@ -41,8 +41,9 @@ import { useConsumable as consume } from '../../engine/combat/useItem';
 import { isPlayerParalyzed } from '../../engine/combat/holdPerson';
 import { listMonsters } from '../../content/monsters';
 import { listBlessings } from '../../content/blessings';
-import { listQuirks } from '../../content/quirks';
-import { listCampBoons } from '../../content/campBoons';
+import { GIFTS } from '../../content/gifts';
+import { giveBlessing } from '../../engine/character/blessings';
+import { takeGift } from '../../engine/character/gifts';
 import { listItems } from '../../content/items';
 import { getClass, listClasses } from '../../content/classes';
 import { useMetaStore } from '../../stores/metaStore';
@@ -112,14 +113,10 @@ function randomHero(rng: DiceRoller, classId: ClassId, level: number): Character
   for (let i = upTo(rng, 4); i > 0; i--) {
     hero = { ...hero, inventory: [...hero.inventory, { itemId: pick(rng, potions).id }] };
   }
-  const some = <T extends { id: string }>(list: readonly T[], max: number) =>
+  const some = <Id extends string>(list: readonly { id: Id }[], max: number): Id[] =>
     [...new Set(Array.from({ length: upTo(rng, max) }, () => pick(rng, list).id))];
-  hero = {
-    ...hero,
-    blessings: some(listBlessings(), 5),
-    campBoons: some(listCampBoons(), 3),
-    quirks: some(listQuirks(), 2),
-  };
+  hero = some(listBlessings(), 5).reduce(giveBlessing, hero);
+  if (chance(rng, 70)) hero = takeGift(hero, pick(rng, GIFTS));
   const hp = chance(rng, 60) ? hero.hp.max : 1 + upTo(rng, hero.hp.max - 1);
   return withResetActionEconomy({ ...hero, hp: { ...hero.hp, current: hp } });
 }

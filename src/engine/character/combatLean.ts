@@ -13,7 +13,7 @@ export type CombatLean = 'martial' | 'caster';
  *  - bard — College of Valor swings; Lore and the un-chosen cast.
  *  - druid — Circle of the Moon fights in the beast; the circle-less cast.
  *
- * Offer pools read this (blessings, camp boons, boss-intel weak spot, event
+ * Offer pools read this (blessings, boss-intel weak spot, event
  * attack bonuses). The spell ENGINE keeps reading isFullCaster /
  * FULL_CASTER_CLASS_IDS — a Valor bard still casts; it just stops being
  * offered spell levers over weapon ones.

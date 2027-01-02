@@ -20,8 +20,6 @@ export const EventEffectSchema = z.discriminatedUnion('kind', [
    * also offset an upfront cost, i.e. "haggle the price down").
    */
   z.object({ kind: z.literal('cha_scaled_gold'), perPoint: z.number().int().positive() }),
-  /** Swap one bane for a random quirk. A character with no bane gets a little gold instead. */
-  z.object({ kind: z.literal('grant_quirk_reroll') }),
   z.object({ kind: z.literal('apply_attack_bonus_run'), amount: z.number().positive() }),
   z.object({ kind: z.literal('spawn_ambush'), monsterDefIds: z.array(z.string()) }),
   /**

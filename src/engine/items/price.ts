@@ -44,9 +44,6 @@ export const relicPrice = (character: Readonly<Character>, owned: number, chapte
 
 // ─── The smith ───────────────────────────────────────────────────────────────
 
-/** What the smith asks to bring this piece up to the chapter: a tenth of a new one for each chapter it is behind, and never more than half. */
-export const smithPrice = (ref: ItemRef, chapter: number): number => round5(itemPrice(chapter) * Math.min(0.5, (chapter - (ref.level ?? 0)) / 10));
-
 /** Whether the smith can do anything for what is in this place. */
 export function canRaise(character: Readonly<Character>, slot: EquipSlot, chapter: number): boolean {
   const ref = character.equipped[slot];

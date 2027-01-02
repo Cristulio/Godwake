@@ -2,8 +2,11 @@ import { t } from '../../../i18n';
 import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { isRaging } from '../../character/derived';
-import { hasPower } from '../../items/worn';
-import { combatResult, patchDelveBudgets, patchHp, type CombatActionResult } from '../types';
+import { fitMaxHp } from '../../character/maxHp';
+import { heal, healOf } from '../../character/heal';
+import { bestSpentSlot } from '../../character/purse';
+import { hasPower, type Power } from '../../items/worn';
+import { combatResult, patchDelveBudgets, patchHp, patchSpellSlots, type CombatActionResult } from '../types';
 import { heroesTurn, isSpent, nameOf, recall, remember, spend, tell, worked } from './memory';
 
 /** Slow Debt: a third now, a third at the start of the next turn and the last one a turn later. */
@@ -48,12 +51,29 @@ export function comeBack(state: CombatState, character: Character): CombatAction
   );
 }
 
-/** The fight is won: Band of Renewal gives back half of what it took. */
+const EMBER_SHARE = 0.1, COMMUNION = 2;
+/** Hecate's Reserve gives back the best slot that was used, up to this level. */
+const RESERVE_LEVEL = 3;
+
+/** The fight is won, and what the hero wears or has been given has its say. */
 export function afterFight(state: CombatState, character: Character): CombatActionResult {
-  const healed = Math.min(character.hp.max - character.hp.current, Math.round((recall(state).lost ?? 0) / 2));
-  if (healed <= 0 || !hasPower(character, 'band-of-renewal')) return combatResult(state, character);
-  return combatResult(
-    tell(worked(state, 'band-of-renewal'), t('combat.log.powerHeals', { item: nameOf('band-of-renewal'), n: healed })),
-    patchHp(character, { current: character.hp.current + healed }),
-  );
+  let next = state, hero = character;
+  if (hasPower(hero, 'silvanus-communion')) {
+    hero = fitMaxHp(hero, { extra: COMMUNION });
+    next = tell(worked(next, 'silvanus-communion'), t('combat.log.maxHpGained', { item: nameOf('silvanus-communion'), n: COMMUNION }));
+  }
+  const mend = (power: Power, amount: number) => {
+    const healed = hasPower(hero, power) ? healOf(hero, amount) : 0;
+    if (healed <= 0) return;
+    hero = heal(hero, amount);
+    next = tell(worked(next, power), t('combat.log.powerHeals', { item: nameOf(power), n: healed }));
+  };
+  mend('band-of-renewal', Math.round((recall(state).lost ?? 0) / 2));
+  mend('eos-ember', Math.round(hero.hp.max * EMBER_SHARE));
+  const back = hasPower(hero, 'hecate-reserve') ? bestSpentSlot(hero, RESERVE_LEVEL) : undefined;
+  if (back) {
+    hero = patchSpellSlots(hero, { [back]: (hero.resources.spellSlots?.[back] ?? 0) + 1 });
+    next = tell(worked(next, 'hecate-reserve'), t('combat.log.slotReturns', { item: nameOf('hecate-reserve'), level: back }));
+  }
+  return combatResult(next, hero);
 }

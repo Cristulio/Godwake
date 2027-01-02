@@ -59,6 +59,18 @@ describe('closing the page in the middle of a run', () => {
     expect(useMetaStore.getState().chaptersCleared).toBe(1);
   });
 
+  it('on the gear opened from a reward goes back to the reward, not to the same fight', () => {
+    winRoom('combat');
+    const paid = [hero().goldInPocket, hero().xp], loot = run().lastLoot;
+    game().goToInventory();
+    reload();
+    expect(screen()).toBe('spoils');
+    expect(run().lastLoot).toEqual(loot);
+    game().acceptSpoils();
+    expect(run().delve?.roomsCleared).toBe(1);
+    expect([hero().goldInPocket, hero().xp]).toEqual(paid);
+  });
+
   it('while the ending plays still opens the next ascension and turns the wheel', () => {
     const delve = { ...createGodwakeDelve(1), phase: 'completed' as const };
     useDelveStore.setState({ delve: { ...delve, currentRoomIdx: delve.rooms.length - 1 } });
@@ -137,14 +149,14 @@ describe('a save that names things the game no longer has', () => {
         ...hero(),
         inventory: [...hero().inventory, { itemId: 'gone-item' }],
         equipped: { ...hero().equipped, mainHand: { itemId: 'headsman', level: 3 }, helm: { itemId: 'gone-item' } },
-        campBoons: ['gone-boon'],
+        blessings: ['gone-blessing'],
       },
     });
     reload();
     expect(hero().inventory.some((r) => r.itemId === 'gone-item')).toBe(false);
     expect(hero().equipped.mainHand).toEqual({ itemId: 'headsman', level: 3 });
     expect(hero().equipped.helm).toBeNull();
-    expect(hero().campBoons).toEqual([]);
+    expect(hero().blessings).toEqual([]);
   });
 });
 

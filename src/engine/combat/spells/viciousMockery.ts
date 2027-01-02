@@ -5,6 +5,7 @@ import { spellcastingMod } from '../../character/derived';
 import { getSpell } from '../../../content/spells';
 import { getMonster } from '../../../content/monsters';
 import { applyDamage } from '../attack';
+import { resists } from '../powers/resist';
 import { appendLog } from '../log';
 import { bardInspirationDieSize, bardSongPlaying, bardViciousMockeryDice } from '../bard';
 import {
@@ -49,7 +50,7 @@ export function castViciousMockery(ctx: CastSpellContext): CastResult {
   // auto-succeeding — the chip still lands, the fright is just harder to stick.
   const resoluteWill = (target.instance.legendaryResistances ?? 0) > 0;
   const save = roller.d20(resoluteWill ? 'advantage' : 'normal', wisMod);
-  const saved = save.total >= dc;
+  const saved = resists(state, nextCharacter, targetId, save, dc);
 
   const damageRoll = roller.roll({
     count: bardViciousMockeryDice(nextCharacter.level),
@@ -95,7 +96,7 @@ export function castViciousMockery(ctx: CastSpellContext): CastResult {
   // Psychic carries no elemental palette, so the bolt shows its default cast. No
   // outcome verdict here — VM deals real damage, so the number floats (like Fire
   // Bolt); the rattle reads from the combat log + the frightened condition icon.
-  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter, { face: save.rolls[0], resisted: saved });
   nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, undefined, undefined, damaged.landed);
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {

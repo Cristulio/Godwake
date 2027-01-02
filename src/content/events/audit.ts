@@ -39,7 +39,6 @@ function isRewardEffect(e: EventEffect): boolean {
     case 'grant_blessing':
     case 'grant_blessing_id':
     case 'grant_item':
-    case 'grant_quirk_reroll':
     case 'apply_attack_bonus_run':
     case 'grant_boss_buff':
       return true;
@@ -94,7 +93,7 @@ export function goldAtRisk(choice: EventChoice): number {
  * never traded against each other: whether 6 HP is a good price for a blessing
  * is the player's call, not the audit's.
  */
-type Worth = Record<'hp' | 'tempHp' | 'gold' | 'blessing' | 'item' | 'quirk' | 'attack' | 'peace' | 'favour' | 'prices', number>;
+type Worth = Record<'hp' | 'tempHp' | 'gold' | 'blessing' | 'item' | 'attack' | 'peace' | 'favour' | 'prices', number>;
 
 function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
   for (const e of effects) {
@@ -115,9 +114,6 @@ function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
       case 'grant_item':
         into.item += weight;
         break;
-      case 'grant_quirk_reroll':
-        into.quirk += weight;
-        break;
       case 'apply_attack_bonus_run':
         into.attack += e.amount * weight;
         break;
@@ -136,7 +132,7 @@ function worthOf(effects: EventEffect[], weight: number, into: Worth): void {
 }
 
 function expectedWorth(choice: EventChoice, character: Character): Worth {
-  const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, quirk: 0, attack: 0, peace: 0, favour: 0, prices: 0 };
+  const worth: Worth = { hp: 0, tempHp: 0, gold: 0, blessing: 0, item: 0, attack: 0, peace: 0, favour: 0, prices: 0 };
   const chance = choiceOdds(choice, character);
   worthOf(choice.outcome.effects, chance, worth);
   if (choice.failureOutcome) worthOf(choice.failureOutcome.effects, 1 - chance, worth);

@@ -21,9 +21,10 @@ export function PaidBackCard() {
         </Button>
       }
     >
-      <p>{t('gear.paidBack.body')}</p>
+      {paid.run + paid.relics > 0 && <p>{t('gear.paidBack.body')}</p>}
       {paid.run > 0 && <p>{t('gear.paidBack.run', { n: paid.run })}</p>}
       {paid.relics > 0 && <p>{t('gear.paidBack.relics', { count: paid.relics, n: paid.relicRenown })}</p>}
+      {paid.grove > 0 && <p>{t('gear.paidBack.grove', { n: paid.grove })}</p>}
     </Modal>
   );
 }

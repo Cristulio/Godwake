@@ -19,8 +19,7 @@ const POOL: EventTemplate[] = [
             "You tell her. She nods and says it's only the third worst thing she's heard today.",
           effects: [
             { kind: 'gold_delta', amount: -5 },
-            { kind: 'hp_delta', amount: 4 },
-            { kind: 'grant_quirk_reroll' },
+            { kind: 'hp_delta', amount: 9 },
           ],
         },
       },
@@ -142,7 +141,7 @@ const POOL: EventTemplate[] = [
         outcome: {
           resolution:
             '"Didn\'t ask for that," he says. He pays you anyway, and spits on your boots for luck.',
-          effects: [{ kind: 'gold_delta', amount: 15 }, { kind: 'grant_quirk_reroll' }],
+          effects: [{ kind: 'gold_delta', amount: 24 }],
         },
         failureOutcome: {
           resolution:
@@ -752,8 +751,7 @@ const POOL: EventTemplate[] = [
             'Your old wounds open to listen. He thanks you, and crosses out a line about you that you never liked.',
           effects: [
             { kind: 'hp_delta', amount: -6 },
-            { kind: 'grant_quirk_reroll' },
-            { kind: 'gold_delta', amount: 12 },
+            { kind: 'gold_delta', amount: 26 },
           ],
         },
       },
@@ -1235,7 +1233,7 @@ const POOL: EventTemplate[] = [
             'You leave enough for a month. From somewhere in the rock, a child says thank you.',
           effects: [
             { kind: 'gold_delta', amount: -30 },
-            { kind: 'grant_blessing_id', ids: ['selunes-veil', 'selunes-beacon'] },
+            { kind: 'grant_blessing_id', ids: ['selene-veil', 'selene-beacon'] },
           ],
         },
       },
@@ -1247,7 +1245,7 @@ const POOL: EventTemplate[] = [
           resolution:
             'You know the first half. A voice in the dark finishes it with you.',
           effects: [
-            { kind: 'grant_blessing_id', ids: ['selunes-veil', 'selunes-beacon'] },
+            { kind: 'grant_blessing_id', ids: ['selene-veil', 'selene-beacon'] },
             { kind: 'temp_hp', amount: 10 },
           ],
         },
@@ -2530,7 +2528,7 @@ const POOL: EventTemplate[] = [
         outcome: {
           resolution:
             'You eat it before it can say anything. You feel like somebody else, and somebody else is feeling well.',
-          effects: [{ kind: 'grant_quirk_reroll' }],
+          effects: [{ kind: 'temp_hp', amount: 18 }],
         },
       },
       {

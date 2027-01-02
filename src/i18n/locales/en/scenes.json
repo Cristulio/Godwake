@@ -1,21 +1,9 @@
 {
-  "quirks": {
-    "title": "Quirks",
-    "boon": "Boon",
-    "boonDesc": "Helps you.",
-    "bane": "Bane",
-    "baneDesc": "Gets in your way, and earns you more gold, XP and renown.",
-    "odd": "Odd",
-    "oddDesc": "Gives with one hand, takes with the other.",
-    "understand": "Got it",
-    "body": "The Grove gives you back a different body every time, and each one comes with its quirks. You'll get a new set whenever you die."
-  },
   "reincarnation": {
     "headline": "You come up out of the water coughing. New hands. Same soul.",
-    "carries": "This body has its quirks:",
-    "noQuirks": "No quirks this time. A clean body, for once.",
     "walkBack": "Walk back to Wakeford",
-    "life": "Life {n}"
+    "life": "Life {n}",
+    "gift": "Something came back with you. When you leave Wakeford, you choose 1 of {n} gifts."
   },
   "ending": {
     "pitTitle": "Out of the Pit",

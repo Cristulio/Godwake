@@ -5,6 +5,7 @@ import { abilityModifier } from '../../../types/abilities';
 import { characterHasMechanic } from '../../character/derived';
 import { appendLog } from '../log';
 import { applyDamage } from '../attack';
+import { resists } from '../powers/resist';
 import {
   type CastResult,
   type CastSpellContext,
@@ -48,7 +49,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
   const dice = evoker ? 12 : 10;
   const damageRoll = roller.roll({ count: dice, die: 6, modifier: 0 });
   // The bolt scales with the caster's spell-damage investment — gear affixes,
-  // blessings, camp boons, Apotheosis, and the level-scaling riders all ride it,
+  // blessings, Apotheosis, and the level-scaling riders all ride it,
   // same as every other damaging spell. Doubly right for a single-target nuke:
   // a wizard's spell gear should never read as dead on it. spellDamageBonus folds
   // them in.
@@ -76,7 +77,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
     const def = getMonster(primary.instance.defId);
     const dexMod = abilityModifier(def.abilityScores.dex ?? 10);
     const save = roller.d20('normal', dexMod);
-    const success = save.total >= dc;
+    const success = resists(nextState, nextCharacter, primaryId, save, dc);
     const dmg = success ? Math.floor(fullDmg / 2) : fullDmg;
     nextState = revealAc(nextState, primaryId);
     nextState = appendLog(nextState, {
@@ -90,7 +91,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
         result: success ? t('combat.f.successHalf') : t('combat.f.failFull'),
       }),
     });
-    const damaged = applyDamage(nextState, primaryId, spellDamage(ctx.spellId, dmg), nextCharacter);
+    const damaged = applyDamage(nextState, primaryId, spellDamage(ctx.spellId, dmg), nextCharacter, { face: save.rolls[0], resisted: success });
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {
@@ -110,7 +111,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
     const def = getMonster(secondary.instance.defId);
     const dexMod = abilityModifier(def.abilityScores.dex ?? 10);
     const save = roller.d20('normal', dexMod);
-    const success = save.total >= dc;
+    const success = resists(nextState, nextCharacter, secondary.id, save, dc);
     const dmg = success ? Math.floor(base / 2) : base;
     nextState = revealAc(nextState, secondary.id);
     nextState = appendLog(nextState, {
@@ -124,7 +125,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
         result: success ? t('combat.f.success') : t('combat.f.fail'),
       }),
     });
-    const damaged = applyDamage(nextState, secondary.id, spellDamage(ctx.spellId, dmg), nextCharacter);
+    const damaged = applyDamage(nextState, secondary.id, spellDamage(ctx.spellId, dmg), nextCharacter, { face: save.rolls[0], resisted: success });
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {

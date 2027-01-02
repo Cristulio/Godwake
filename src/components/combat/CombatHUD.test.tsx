@@ -63,7 +63,6 @@ function emptyState(overrides: Partial<CombatState> = {}): CombatState {
     status: 'active',
     attackEventCounter: 0,
     playerHasAttacked: false,
-    rerollMissesEncounterRemaining: 0,
     playerAttacksThisTurn: 0,
     ...overrides,
   };
@@ -133,10 +132,11 @@ describe('CombatHUD', () => {
     expect(screen.getByText(/Mage Armor/i)).toBeInTheDocument();
   });
 
-  it('Shows blessing glyphs when the character carries any', () => {
-    const c: Character = { ...makeChar('fighter'), blessings: ['helms-aegis'] };
+  it('shows the gift and the blessings of this life', () => {
+    const c: Character = { ...makeChar('fighter'), blessings: ['argus-aegis'], gift: 'glassbone' };
     render(<CombatHUD character={c} state={emptyState()} />);
-    expect(screen.getByLabelText(/Argus's Aegis/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Argus's Aegis")).toBeInTheDocument();
+    expect(screen.getByLabelText('Glassbone')).toBeInTheDocument();
   });
 
   it('telegraphs the readied boss-intel edge — Set while the opener is live, Spent once struck', () => {

@@ -11,6 +11,8 @@ import { useScreenStore } from './screenStore';
 import run from '../test/saves/0.10.0-run.json';
 import town from '../test/saves/0.10.0-town.json';
 import fight from '../test/saves/0.9-boss-fight.json';
+import items from '../test/saves/0.11.0-run.json';
+import gifts from '../test/saves/gifts-before-items-run.json';
 
 /** Saves written by the versions people have, not made up here. `town` is the hero of `run` after dying in that very room. */
 const load = (save: unknown) => {
@@ -32,7 +34,7 @@ describe('a save from before the new items', () => {
     const paid = useScreenStore.getState().paidBack!;
     expect(paid.run).toBe(town.state.character.renown);
     expect(paid.run).toBeGreaterThan(100);
-    expect(hero().renown).toBe(run.state.character.renown + paid.run + paid.relicRenown);
+    expect(hero().renown).toBe(run.state.character.renown + paid.run + paid.relicRenown + paid.grove);
     expect(useDelveStore.getState().delve).toBeNull();
     expect(useCombatStore.getState().combat).toBeNull();
     expect(useScreenStore.getState().screen).toBe('hub');
@@ -44,7 +46,10 @@ describe('a save from before the new items', () => {
     expect(hero().equipped).toEqual(kit('paladin').equipped);
     expect(hero().permanentBonuses).toEqual(run.state.character.permanentBonuses);
     expect(hero().hp.max).toBe(kit('paladin').hp.max + (run.state.character.permanentBonuses.hp ?? 0));
-    expect(useMetaStore.getState().unlockedUpgrades).toEqual(run.state.unlockedUpgrades);
+    // All but Hardier Soul, which is no longer there and paid its 80 back.
+    const { 'hardier-soul': _, ...kept } = run.state.unlockedUpgrades;
+    expect(useMetaStore.getState().unlockedUpgrades).toEqual(kept);
+    expect(useScreenStore.getState().paidBack?.grove).toBe(80);
     expect(useMetaStore.getState().chaptersCleared).toBe(run.state.chaptersCleared);
   });
 
@@ -58,8 +63,8 @@ describe('a save from before the new items', () => {
   it('relics that are gone pay renown, and the card says how much', () => {
     load(town);
     // The Cascade gauntlets and the wand were common; the Staff only dropped in New Game+.
-    expect(useScreenStore.getState().paidBack).toEqual({ run: 0, relics: 3, relicRenown: 150 + 150 + 300 });
-    expect(hero().renown).toBe(town.state.character.renown + 600);
+    expect(useScreenStore.getState().paidBack).toEqual({ run: 0, relics: 3, relicRenown: 150 + 150 + 300, grove: 80 });
+    expect(hero().renown).toBe(town.state.character.renown + 600 + 80);
   });
 
   it('in the middle of a boss fight, from 0.9: the fight is gone and the town opens', () => {
@@ -89,4 +94,49 @@ describe('a save from before the new items', () => {
     expect(after.ownedRelics.every(isRelic)).toBe(true);
     expect(after.paidBack?.relics).toBe(9);
   });
+});
+
+describe('a run from 0.11, with the new items and the old blessings', () => {
+  const old = items.state;
+
+  it('goes on in the same room, with the same gear, HP, gold and level', () => {
+    load(items);
+    expect(useDelveStore.getState().delve?.currentRoomId).toBe(old.delve.currentRoomId);
+    expect(useScreenStore.getState().screen).toBe('delve');
+    const { equipped, level, goldInPocket, renown } = old.character;
+    expect(hero()).toMatchObject({ classId: 'wizard', equipped, level, goldInPocket, renown, hp: old.character.hp });
+    expect(hero().inventory).toEqual(old.character.inventory);
+    expect(useMetaStore.getState().ownedRelics).toEqual(old.ownedRelics);
+  });
+
+  it('has a new blessing for each old one, no quirks, and the altar it had used stays used', () => {
+    load(items);
+    expect(old.character.blessings).toEqual(['mystras-surge', 'lathanders-mantle']);
+    expect(hero().blessings).toEqual(['hecate-surge', 'eos-mantle']);
+    expect(hero()).not.toHaveProperty('quirks');
+    expect(hero()).not.toHaveProperty('campBoons');
+    expect(useDelveStore.getState().delve?.altar?.taken).toEqual(['eos-mantle']);
+    expect(useScreenStore.getState().paidBack).toBeNull();
+  });
+
+  it('can be finished: the next rooms, a camp and a fight all work', () => {
+    load(items);
+    const run = () => useDelveStore.getState();
+    run().advanceRoom();
+    const next = run().delve!.rooms.findIndex((r) => r.kind === 'camp' && r.chapter === 4);
+    useDelveStore.setState({ delve: { ...run().delve!, currentRoomIdx: next, currentRoomId: run().delve!.rooms[next].id, phase: 'in-room' } });
+    run().visitSmith('mainHand');
+    expect([hero().equipped.mainHand?.level, run().delve?.camp?.did]).toEqual([4, 'smith']);
+  });
+});
+
+it('a run with gifts but the old items, from before the two met, ends in town and is paid', () => {
+  load(gifts);
+  const paid = useScreenStore.getState().paidBack!;
+  expect(paid.run).toBeGreaterThan(100);
+  expect(useDelveStore.getState().delve).toBeNull();
+  expect(hero()).toMatchObject({ classId: 'fighter', level: 1, blessings: [], renown: gifts.state.character.renown + paid.run + paid.relicRenown });
+  expect(hero().gift).toBeUndefined();
+  expect(hero().equipped).toEqual(kit('fighter').equipped);
+  expect(hero().born).toEqual(kit('fighter').born);
 });

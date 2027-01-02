@@ -86,4 +86,22 @@ describe('the forecast with powers', () => {
     const m = meet(hero('fighter', 3, 'reavers-chain'), ['goblin'], [122]);
     expect(attack(m).left).toEqual([0, 0]);
   });
+
+  it('tells the whole range of what comes out at random', () => {
+    const bare = attack(meet(hero('fighter', 3), ['goblin'], [900])), gambit = attack(meet(hero('fighter', 3, 'tyche-gambit'), ['goblin'], [900]));
+    expect(gambit.damage).toEqual([Math.round(bare.damage[0] / 2), bare.damage[1] * 2]);
+    expect(gambit.chance).toBe(bare.chance);
+  });
+
+  it('counts blessings that work on spells', () => {
+    const seen = (spellId: string, ...ids: string[]) => spell(meet(knowing(hero('wizard', 9, ...ids), 'fire-bolt', 'fireball'), ['goblin'], [900]), spellId);
+    expect(seen('fireball', 'hecate-acuity').chance - seen('fireball').chance).toBeCloseTo(0.15, 5);
+    expect(seen('fireball', 'new-moon')).toMatchObject({ kind: 'sure', chance: 1, damage: seen('fireball').damage.map((n) => 2 * n) });
+    expect(seen('fireball', 'tyche-wink').crit).toMatchObject({ chance: expect.closeTo(0.15, 5) });
+    expect(seen('fireball').crit).toBeUndefined();
+  });
+
+  it("leaves out Tyche's Coin, which nobody can promise", () => {
+    expect(attack(meet(hero('fighter', 3, 'tyche-coin'), ['goblin'], [900]))).toEqual(attack(meet(hero('fighter', 3), ['goblin'], [900])));
+  });
 });

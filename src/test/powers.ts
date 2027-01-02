@@ -1,4 +1,8 @@
+import { isBlessing } from '../content/blessings';
+import { isGift } from '../content/gifts';
 import { POWER_GEAR } from '../content/items/powers';
+import { giveBlessing } from '../engine/character/blessings';
+import { takeGift } from '../engine/character/gifts';
 import type { ClassId } from '../schemas/ids';
 import type { Character } from '../types/character';
 import type { RollAdvantage, RollResult } from '../types/dice';
@@ -16,10 +20,14 @@ export interface Moment {
   character: Character;
 }
 
-/** Puts things on: gear by item id, relics by theirs. No questions about who can wear what. */
+/** Puts things on: gear by item id, relics by theirs, and blessings and gifts as if they had just been given. No questions about who can wear what. */
 export function dress(hero: Character, ...ids: string[]): Character {
   let worn = hero;
   for (const id of ids) {
+    if (isBlessing(id) || isGift(id)) {
+      worn = isGift(id) ? takeGift(worn, id) : giveBlessing(worn, id);
+      continue;
+    }
     const gear = POWER_GEAR.get(id);
     worn = gear
       ? { ...worn, equipped: { ...worn.equipped, [SLOT_OF[gear.place]]: { itemId: id } } }
@@ -106,7 +114,5 @@ export function firstActs(m: Moment, d20s: number | number[] = HIT, other: 'high
 export const atHp = (m: Moment, current: number): Moment => ({ ...m, character: { ...m.character, hp: { ...m.character.hp, current } } });
 /** So much HP that a test can count what is lost. */
 export const sturdy = (character: Character, max = 200): Character => ({ ...character, hp: { max, current: max, temp: 0 } });
-/** Every run has one fall that doesn't kill. This one is used up. */
-export const noRescue = (m: Moment): Moment => ({ ...m, character: { ...m.character, delveBudgets: { ...m.character.delveBudgets, stabilisesUsed: 99 } } });
 export const lastPower = (m: Moment): string | undefined => m.state.powerEvent?.itemId;
 export const extraTurns = (m: Moment): number => m.character.resources.extraTurnsRemaining ?? 0;

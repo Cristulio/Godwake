@@ -1,7 +1,8 @@
 import { POWER_GEAR, POWER_SETS, type PowerSetId } from '../../content/items/powers';
 import { RELIC_KINDS } from '../../content/relics';
 import { EQUIP_SLOTS } from '../../engine/character/equip';
-import { setPiecesWorn } from '../../engine/items/worn';
+import { nameOf } from '../../engine/combat/powers/memory';
+import { setPiecesWorn, type Power } from '../../engine/items/worn';
 import { t } from '../../i18n';
 import type { Character } from '../../types/character';
 
@@ -14,8 +15,8 @@ export interface PowerWorn {
   rules: string[];
 }
 
-/** The name and the painting a power goes by. `id`: an item, a relic or a set, which shows its armor. */
-export const powerSign = (id: string): Pick<PowerWorn, 'name' | 'picture'> => ({ name: t(`powers.${id}.name`), picture: id in POWER_SETS ? `${id}-body` : id });
+/** The name and the painting a power goes by. `id`: an item, a relic, a blessing, a gift, or a set, which shows its armor. */
+export const powerSign = (id: string): Pick<PowerWorn, 'name' | 'picture'> => ({ name: nameOf(id as Power), picture: id in POWER_SETS ? `${id}-body` : id });
 
 /** Everything that can do something in a fight: items, the set when two pieces are on, and the relics that aren't for the road. */
 export function powersWorn(character: Readonly<Character>): PowerWorn[] {

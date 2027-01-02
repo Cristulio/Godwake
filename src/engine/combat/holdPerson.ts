@@ -4,7 +4,6 @@ import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
 import type { DiceRoller } from '../dice';
 import { modifierFor } from '../character/derived';
-import { characterCampBoonMods } from '../character/campBoons';
 import { paladinAuraSaveBonus } from './paladin';
 import { patchActionEconomy } from './types';
 
@@ -53,16 +52,9 @@ export function rollPlayerSave(
   advantage: boolean;
   character: Character;
 } {
-  const boons = characterCampBoonMods(character);
-  let mod = modifierFor(character, ability) + (boons.saveBonus ?? 0);
-  // Stillness of the Mind (camp boon) — +1 to WIS saves for the rest of the
-  // delve. Stacks with the ability modifier.
-  if (ability === 'wis') {
-    mod += boons.wisSaveBonus ?? 0;
-  }
   // Paladin Aura of Protection — the oath girds every saving throw by the
   // Paladin's Charisma modifier (single-player: it girds the Paladin itself).
-  mod += paladinAuraSaveBonus(character);
+  const mod = modifierFor(character, ability) + paladinAuraSaveBonus(character);
   const advantage = !!character.nextSaveAdvantage;
   const roll = roller.d20(advantage ? 'advantage' : 'normal', mod);
   const next: Character = advantage

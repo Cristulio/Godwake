@@ -1,6 +1,7 @@
 import type { AbilityName } from '../../types/abilities';
 import type { ActiveCondition, ConditionName } from '../../types/conditions';
 import type { Character } from '../../types/character';
+import { hasPower } from '../items/worn';
 
 /**
  * Generic player-condition handling for monster `debuff` actions. Paralysis is
@@ -21,6 +22,14 @@ export function playerHasCondition(
   return character.conditions.some((c) => c.name === name);
 }
 
+const KEPT_OFF: readonly ConditionName[] = ['poisoned', 'blinded', 'frightened'];
+
+/** Turns that a condition really stays on the hero. None at all when a gift or a blessing keeps it off. */
+export function conditionLasts(character: Readonly<Character>, name: ConditionName, rounds: number): number {
+  if (KEPT_OFF.includes(name) && hasPower(character, 'plaguebound')) return 0;
+  return Math.max(0, rounds - (hasPower(character, 'atlas-patience') ? 1 : 0));
+}
+
 /**
  * Apply (or refresh) a rounds-based condition on the player, replacing any
  * existing instance of the same name. `level` carries the weaken amount for
@@ -37,10 +46,12 @@ export function applyPlayerCondition(
     level?: number;
   },
 ): Character {
+  const rounds = conditionLasts(character, options.name, options.rounds);
+  if (rounds === 0) return character as Character;
   const without = character.conditions.filter((c) => c.name !== options.name);
   const condition: ActiveCondition = {
     name: options.name,
-    duration: { kind: 'rounds', value: options.rounds },
+    duration: { kind: 'rounds', value: rounds },
     saveDC: options.saveDC,
     saveAbility: options.saveAbility,
     source: options.source,

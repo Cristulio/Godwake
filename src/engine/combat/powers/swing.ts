@@ -8,10 +8,11 @@ import type { DiceRoller } from '../../dice';
 import { hasPower, wearsPowers, type Power } from '../../items/worn';
 import { applyDamage } from '../attack/damage';
 import { isPlayerParalyzed } from '../holdPerson';
+import { isInTheLight } from './resist';
 import { stunUnlessSaved } from '../stun';
 import { combatResult, patchResources, type CombatActionResult } from '../types';
 import { attachCombatVfx } from '../vfx';
-import { attacked, isMarked } from './damage';
+import { attacked, critHit, isMarked, tideIsIn } from './damage';
 import {
   foeOf, heroesTurn, isDone, isSpent, livingFoes, nameOf, recall, recallTurn, remember, rememberTurn, setDone, spend, stagger, tell, withId, worked,
 } from './memory';
@@ -30,13 +31,16 @@ export function spendSwingFromPowers(state: CombatState): CombatState {
   return more > 0 ? rememberTurn(state, { moreSwings: more - 1 }) : worked(setDone(state, 'last-coin'), 'last-coin');
 }
 
-/** Second Opinion: the second attack of a turn whose first one missed can't miss. */
-export const surelyHits = (state: CombatState, character: Readonly<Character>): Power | undefined =>
-  heroesTurn(state) && recallTurn(state).swings === 1 && recallTurn(state).firstMissed && hasPower(character, 'second-opinion') ? 'second-opinion' : undefined;
+/** Second Opinion: the second attack of a turn whose first one missed can't miss. Selene's Beacon: nor can any on an enemy below half HP. */
+export function surelyHits(state: CombatState, character: Readonly<Character>, targetId: string): Power | undefined {
+  if (heroesTurn(state) && recallTurn(state).swings === 1 && recallTurn(state).firstMissed && hasPower(character, 'second-opinion')) return 'second-opinion';
+  return isInTheLight(state, character, targetId) ? 'selene-beacon' : undefined;
+}
 
 /** The power that turns this hit into a crit, if one does. */
 export function surelyCrits(state: CombatState, character: Readonly<Character>, targetId: string): Power | undefined {
   if (hasPower(character, 'first-impression') && !recall(state).hits?.[targetId]) return 'first-impression';
+  if (tideIsIn(state, character)) return 'selene-tide';
   return recall(state).nextCrits && hasPower(character, 'long-goodbye') ? 'long-goodbye' : undefined;
 }
 
@@ -105,7 +109,7 @@ export function afterSwing(state: CombatState, character: Character, blow: Lande
   if (recall(next).nextCrits) next = remember(next, { nextCrits: false });
   if (blow.stunning && recall(next).emberMove?.move === 'stunning-strike') next = remember(next, { emberMove: undefined });
 
-  if (blow.crit) next = critMade(next, hero);
+  if (blow.crit) ({ state: next, character: hero } = critHit(critMade(next, hero), hero));
   if (blow.sneaked) ({ state: next, character: hero } = afterSneak(next, hero, targetId));
 
   const share = Math.round(damage / 2);

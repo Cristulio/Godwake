@@ -57,7 +57,7 @@ describe('DelveScreen: an event turns into a fight', () => {
   });
 
   it('its monsters carry the health and damage of the chapter', () => {
-    const { hpMult, damageMult } = chapterRamp(CHAPTER);
+    const { hpMult, damageMult } = chapterRamp(CHAPTER, 'fighter');
     expect(hpMult).toBeGreaterThan(1);
     const foes = useCombatStore.getState().combat!.combatants.flatMap((c) => (c.kind === 'monster' ? [c.instance] : []));
     expect(foes.map((f) => f.defId)).toEqual(['drowned-acolyte', 'drowned-mnemonic']);

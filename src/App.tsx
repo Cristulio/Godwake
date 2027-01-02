@@ -50,9 +50,6 @@ const EndingScreen = lazy(() =>
 const LevelUpScreen = lazy(() =>
   import('./components/level/LevelUpScreen').then((m) => ({ default: m.LevelUpScreen })),
 );
-const QuirksTutorial = lazy(() =>
-  import('./components/lore/QuirksTutorial').then((m) => ({ default: m.QuirksTutorial })),
-);
 const PaidBackCard = lazy(() => import('./components/system/PaidBackCard').then((m) => ({ default: m.PaidBackCard })));
 const UnlockTutorialCard = lazy(() =>
   import('./components/system/UnlockTutorialCard').then((m) => ({
@@ -120,9 +117,6 @@ function App() {
   const taunt = useGameStore((s) => s.taunt);
   const dismissTaunt = useGameStore((s) => s.dismissTaunt);
   const markIntroSeen = useGameStore((s) => s.markIntroSeen);
-  const hasReincarnated = useGameStore((s) => s.hasReincarnated);
-  const quirksTutorialSeen = useGameStore((s) => s.quirksTutorialSeen);
-  const markQuirksTutorialSeen = useGameStore((s) => s.markQuirksTutorialSeen);
   const tutorialQueue = useGameStore((s) => s.tutorialQueue);
   const dismissTutorial = useGameStore((s) => s.dismissTutorial);
   const hubUnlockQueue = useGameStore((s) => s.hubUnlockQueue);
@@ -166,12 +160,11 @@ function App() {
   const leavingTown = useScreenStore((s) => s.pendingDescent && s.hubUnlockQueue.length > 0);
   const voice = leavingTown ? null : taunt;
   // Windows wait their turn, so there is never more than one up: whatever just
-  // opened mid-run, then (in town) the quirks, then town unlocks.
+  // opened mid-run, then (in town) town unlocks.
   const pendingUnlock = voice ? undefined : tutorialQueue[0];
   const calmInTown = !voice && !pendingUnlock && screen === 'hub';
   const paidBack = useGameStore((s) => s.paidBack !== null) && calmInTown;
-  const showQuirksTutorial = calmInTown && !paidBack && hasReincarnated && !quirksTutorialSeen;
-  const pendingHubUnlock = calmInTown && !paidBack && !showQuirksTutorial ? hubUnlockQueue[0] : undefined;
+  const pendingHubUnlock = calmInTown && !paidBack ? hubUnlockQueue[0] : undefined;
 
   let content;
   switch (screen) {
@@ -233,11 +226,6 @@ function App() {
       {paidBack && (
         <Suspense fallback={null}>
           <PaidBackCard />
-        </Suspense>
-      )}
-      {showQuirksTutorial && (
-        <Suspense fallback={null}>
-          <QuirksTutorial onDismiss={markQuirksTutorialSeen} />
         </Suspense>
       )}
       {pendingUnlock && (

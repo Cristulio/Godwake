@@ -3,10 +3,10 @@ import { getItem } from '../../content/items';
 import { getSpell } from '../../content/spells';
 import { casterSpellSlots } from '../../engine/character/actions';
 import { intentsHidden, liveMonstersOf } from '../../engine/combat';
+import { canDrink, potionIsFree } from '../../engine/combat/useItem';
 import { computeAC } from '../../engine/character/derived';
 import { martialFlavor, martialPointsLeft, martialPoolMax } from '../../engine/combat/martialResource';
 import { canCastSpell, slotsAt } from '../../engine/combat/spells';
-import { firstPotionIsDouble } from '../../engine/combat/useItem';
 import { lootPicture } from '../loot/lootPicture';
 import { powersWorn } from '../loot/powersWorn';
 import { attackWeaponId, maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
@@ -30,7 +30,7 @@ import { heroMove } from './heroCards';
 /** Moves go by number, and the open spell book takes the whole keyboard. */
 const KEYS = [...'1234567890'];
 const BOOK_KEYS = [...'1234567890QWERTYUIOPASDFGHJKL'];
-const POTION_KEYS = ['Q', 'W', 'R'];
+const POTION_KEYS = ['Q', 'W', 'R', 'T'];
 const END_KEY = 'E';
 /** Spells kept at hand, next to the book. */
 const QUICK = 3;
@@ -127,8 +127,8 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const over = state.status !== 'active', mine = state.turnOrder[state.currentTurnIndex] === 'player' && !over;
   const belt = [...potions].map(([id, { index, count }]) => {
     const item = getItem(id);
-    const quick = item.kind === 'consumable' && item.actionCost === 'bonus';
-    return { id, item, count, quick, can: mine && (!(quick ? bonusActionUsed : actionUsed) || firstPotionIsDouble(state, character)), run: () => fight.handleUseItem(index) };
+    const quick = !potionIsFree(state, character);
+    return { id, item, count, quick, can: mine && canDrink(state, character, id), run: () => fight.handleUseItem(index) };
   });
 
   // One key per place. While a target is being chosen, the numbers belong to the enemies.
@@ -237,7 +237,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
 
       <section className="fight-always">
         {belt.map(({ id, item, count, quick, can, run }, i) => (
-          <Tip key={id} mode="wrap" className="contents" content={<MoveNote label={tc('items', id, 'name', item.name)} cost={quick ? 'bonus' : 'action'} text={tc('items', id, 'description', item.kind === 'consumable' ? (item.description ?? '') : '')} />}>
+          <Tip key={id} mode="wrap" className="contents" content={<MoveNote label={tc('items', id, 'name', item.name)} cost={quick ? 'bonus' : 'free'} text={tc('items', id, 'description', item.kind === 'consumable' ? (item.description ?? '') : '')} />}>
             <button type="button" className="fight-potion" disabled={!can || off} aria-label={tc('items', id, 'name', item.name)} onClick={() => press(run)}>
               <Icon name={itemIconName(id)} size={48} />
               {POTION_KEYS[i] && <kbd>{POTION_KEYS[i]}</kbd>}

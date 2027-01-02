@@ -25,36 +25,9 @@
   },
   "header": {
     "soulLedger": "Registro del Alma",
-    "soulLedgerTitle": "Tus rarezas y bendiciones",
-    "quirks": "Rarezas",
-    "quirksNote": "Renaciste con ellas. Se quedan hasta que mueras.",
+    "soulLedgerTitle": "Tu regalo y tus bendiciones",
     "blessings": "Bendiciones",
     "blessingsNote": "Te las dieron en esta incursión. Terminan con ella."
-  },
-  "rest": {
-    "forkIntro": "Hay tiempo para una sola cosa",
-    "option": {
-      "rest": {
-        "title": "Descansar",
-        "text": "Te curas {n} PG y recuperas tus poderes y espacios de conjuro.",
-        "textUnhurt": "Tienes todos tus PG. Solo recuperas tus poderes y espacios de conjuro."
-      },
-      "hone": {
-        "title": "Arreglar tu equipo",
-        "text": "Una pieza que llevas queda tan buena como las que se encuentran en este capítulo. No descansas."
-      }
-    },
-    "rested": "Descansaste.",
-    "honeAllCapped": "Aquí ya no puedes mejorar nada de lo que llevas.",
-    "honeTaken": "Tu equipo ha mejorado."
-  },
-  "shrine": {
-    "chooseBlessing": "Elige una bendición",
-    "leave": "Irte sin ninguna",
-    "accepts": "Es tuya hasta que mueras",
-    "empty": "Ya tienes todas las bendiciones que este altar puede darte",
-    "tithe": "Diezmo del santuario: +{n} de oro.",
-    "chooseAgain": "Elige una más"
   },
   "elite": {
     "title": "Te cierra el paso",
@@ -62,32 +35,6 @@
     "goldHead": "Agarrar su oro y correr",
     "goldBody": "+{gold} de oro. Te pega al salir: pierdes {hp} PG.",
     "goldBodyLow": "+{gold} de oro. Te pega al salir y te deja en 1 PG."
-  },
-  "camp": {
-    "forkIntro": "Una noche junto al fuego",
-    "rest": {
-      "title": "Dormir",
-      "text": "Te curas por completo y recuperas todo.",
-      "taken": "Curación completa. Todo listo."
-    },
-    "attune": {
-      "title": "Quedarte a entrenar",
-      "text": "Elige una mejora para toda la incursión. Sigues sin curarte."
-    },
-    "risk": {
-      "title": "Tirar los huesos",
-      "text": "Un d20 contra la oscuridad. Puedes ganar una bendición o perder sangre.",
-      "high": "11 o más: una bendición y {gold} de oro. Si ya no quedan, {altGold} de oro.",
-      "low": "10 o menos: pierdes {damage} PG. Nunca te mata.",
-      "throwButton": "Tirar",
-      "win": "Sacaste {roll}: +{gold} de oro.",
-      "winBlessing": "Sacaste {roll}: {name} y +{gold} de oro.",
-      "loss": "Sacaste {roll}: pierdes {damage} PG.",
-      "diceWin": "Algo responde",
-      "diceLoss": "Cobra lo suyo"
-    },
-    "caravan": "Caravana",
-    "pressSouth": "Levantar campamento"
   },
   "intel": {
     "findWeakSpot": {
@@ -130,9 +77,6 @@
     },
     "blessing": "Bendición: {name}",
     "noBlessing": "Ya tienes todas las bendiciones que puedes usar",
-    "quirk": "Rareza cambiada: {old} por {new}",
-    "noQuirk": "No queda otra rareza por la que cambiarla",
-    "noBane": "+{n} de oro, porque no tienes ninguna maldición que cambiar",
     "ambush": {
       "one": "Te ataca 1 enemigo",
       "other": "Te atacan {count} enemigos"
@@ -146,6 +90,8 @@
     "friend": "{name} te debe un favor",
     "foe": "{name} no va a olvidar esto",
     "shopPrices": "{n}% en los precios de los dos próximos mercaderes",
+    "hpLimit": "No puedes curarte más",
+    "potionFull": "{name}: no puedes llevar más pociones",
     "weapon": {
       "one": "1 arma para ti",
       "other": "1 arma, eliges entre {count}"
@@ -153,7 +99,6 @@
   },
   "promise": {
     "blessing": "1 bendición al azar para esta incursión",
-    "quirk": "Pierdes tu maldición {old} y ganas una rareza al azar",
     "ambush": "Una pelea: {foes}",
     "friend": "1 favor, para una pelea futura. {does}",
     "foe": "1 cuenta pendiente: un enemigo más en una pelea futura",
@@ -169,22 +114,6 @@
     "copy": "Esa calavera es una élite: una pelea más dura con mejor botín. Siempre puedes tomar otro camino.",
     "gotIt": "Entendido",
     "aria": "Sobre las élites"
-  },
-  "campScene": {
-    "1": "Un fuego junto al camino al anochecer, con la ruta doblando al sur",
-    "2": "Una lámpara al final de un muelle, con Stormhaven del otro lado del agua",
-    "3": "Un fuego sin humo en un cuenco de bronce, en una cueva de contrabandistas",
-    "4": "Un fuego frío junto a una grieta llena de luz pálida",
-    "5": "Un fuego sobre una roca que flota bajo una rueda enorme",
-    "6": "Una lámpara en lo alto de una escalera que baja al agua oscura",
-    "7": "Un fuego en la última piedra mojada antes de un campo de ceniza",
-    "8": "Un fuego chico en una pista de baile rota, entre espejos partidos",
-    "9": "Un fuego bajo en un bosque con las copas en llamas",
-    "10": "Una luz pálida en una cornisa sobre un pozo rojo",
-    "11": "Un fuego de refugiados en una loma sobre una ciudad en llamas",
-    "12": "Una fogata donde el camino se abre hacia dos puertas oscuras",
-    "13": "Un fuego sobre una roca a la deriva en la nada, con una sola puerta detrás",
-    "14": "Un trono vacío y un fuego bajo al pie de sus escalones"
   },
   "grudge": {
     "title": "Te estaban esperando",
@@ -208,5 +137,43 @@
       "mend": "Cura el 40% de tu vida.",
       "stop": "Un enemigo pierde su próximo turno, y el ataque que estuviera cargando."
     }
+  },
+  "camp": {
+    "intro": "Hay tiempo para una sola cosa",
+    "done": "No queda tiempo para nada más",
+    "rest": {
+      "title": "Descansar",
+      "text": "Te curas {n} PG (un descanso cura hasta el 50% de tus PG máximos). Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+      "full": "Tienes los PG completos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+      "limit": "No puedes curarte más. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+      "taken": "+{n} PG. Todo está listo.",
+      "takenFull": "Todo está listo."
+    },
+    "smith": {
+      "title": "Visitar al herrero",
+      "text": "Mejora una pieza que lleves puesta hasta que sea tan buena como lo que se encuentra en el capítulo {n}.",
+      "none": "Todo lo que llevas ya es lo mejor que puede ser aquí.",
+      "taken": "{item}: ahora es mejor.",
+      "free": "El Martillo de la forja honda pagó esta. Todavía tienes tiempo para una cosa.",
+      "waits": "Martillo de la forja honda: el herrero todavía mejora 1 pieza, y eso no quita tiempo."
+    },
+    "gamble": {
+      "title": "Apostar",
+      "text": "Apuesta una pieza que lleves puesta. La pierdes, y eliges 1 entre hasta 3 otras para el mismo lugar. La nueva es del mismo capítulo que la vieja.",
+      "none": "No llevas nada que puedas apostar.",
+      "pick": "Elige qué te llevas a cambio de: {item}",
+      "taken": "Perdiste {old}. Ahora llevas {item}."
+    },
+    "caravan": "Caravana",
+    "go": "Seguir el camino"
+  },
+  "shrine": {
+    "chooseBlessing": "Elige una bendición",
+    "chooseMore": "Elige {n} más",
+    "leave": "Irte sin ninguna",
+    "accepts": "La conservas hasta que mueras o termine la incursión",
+    "empty": "Ya tienes todas las bendiciones que este altar puede darte",
+    "tithe": "Diezmo del santuario: +{n} de oro.",
+    "bothGods": "Dos dioses la ofrecen juntos, porque tienes una bendición de cada uno."
   }
 }

@@ -105,7 +105,6 @@
     "wonTitle": "Lo lograste",
     "rooms": "Salas superadas: {n}",
     "gold": "Oro ganado: {n}",
-    "banes": "Tus maldiciones sumaron {pct}% de oro, XP y renombre",
     "opens": "Se abrió la Ascensión {n}. Los enemigos son más duros y el renombre rinde más.",
     "mobs": "Enemigos vencidos: {n}",
     "bosses": "Jefes vencidos: {n}"
@@ -153,7 +152,8 @@
     }
   },
   "shop": {
-    "moveOn": "Salir"
+    "moveOn": "Salir",
+    "noRoomForPotion": "No puedes llevar más pociones."
   },
   "map": {
     "chooseRoad": "Elige tu camino",
@@ -170,7 +170,7 @@
       "combat": "Pelea",
       "elite": "Élite",
       "boss": "Jefe",
-      "rest": "Descanso",
+      "rest": "Campamento",
       "shrine": "Santuario",
       "event": "Encuentro",
       "shop": "Mercader",
@@ -181,11 +181,11 @@
     "grudgeMark": "Alguien te espera",
     "told": {
       "boss": "{name}. Tienes que vencerlo para salir de este capítulo.",
-      "rest": "Te curas {n} PG y recuperas tus poderes y espacios de conjuro, o sumas +1 a una pieza del equipo que llevas.",
-      "restUnhurt": "Recuperas tus poderes y espacios de conjuro, o sumas +1 a una pieza del equipo que llevas.",
-      "shrine": "Elige 1 de {n} bendiciones. Dura hasta que mueras.",
+      "rest": "Tiempo para una sola cosa: curarte {n} PG y recuperarlo todo, que el herrero mejore una pieza, o apostar una a cambio de otra.",
+      "restUnhurt": "Tiempo para una sola cosa: recuperar todos tus espacios de conjuro y puntos, que el herrero mejore una pieza, o apostar una a cambio de otra.",
+      "shrine": "Elige 1 de {n} bendiciones. Dura hasta que termine la incursión.",
       "event": "Alguien, o algo. Vas a tener que decidir qué hacer.",
-      "shop": "Compra armas, armaduras y pociones. Vende lo que no uses.",
+      "shop": "Compra objetos y pociones, y a veces una reliquia.",
       "intel": "Busca una ventaja contra {name}, o no toques nada y gana un 10% más de oro en la pelea con el jefe."
     },
     "foes": {

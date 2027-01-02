@@ -95,7 +95,7 @@ export function renderReport(rows: CellAggregate[], runsPerCell: number): string
     '- `vacuum`: bare-soul. No blessings, no Grove upgrades. The floor reference.',
   );
   lines.push(
-    "- `loaded`: 5 defensive blessings (Argus's Aegis +1 AC · Eos's Dawn +3 tempHp · Atlas's Patience +1 stabilise · Selene's Veil first-attack advantage · Tyche's Coin 1 miss reroll) plus a modest L5+ Grove (ac+1 · hp+10 · init+1 · damage+1). What a player who has hit shrines and bought a few mirror nodes brings.",
+    "- `loaded`: 5 defensive blessings (Argus's Vigil, Eos's Dawn, Atlas's Forbearance, Selene's Veil, Silvanus's Thorn) plus a modest L5+ Grove (ac+1 · hp+10 · init+1 · damage+1). What a player who has hit shrines and bought a few mirror nodes brings.",
   );
   lines.push('');
   lines.push('## Headline — wall moves where?');

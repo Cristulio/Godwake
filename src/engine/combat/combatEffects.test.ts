@@ -2,7 +2,7 @@ import { logLine } from '../../test/logLine';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createCharacter, STANDARD_ARRAY } from '../character/initialize';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
-import { playerAttack, monsterAttack, applyDamage } from './attack';
+import { playerAttack, monsterAttack } from './attack';
 import { createDiceRoller } from '../dice';
 import { getMonster, _setTestMonster, _clearTestMonsters } from '../../content/monsters';
 import { MonsterSchema, type Monster } from '../../schemas/monster';
@@ -49,19 +49,9 @@ describe('combat effects — turn order', () => {
 describe('combat effects — temp HP at combat start', () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it("Eos's Dawn grants 3 temp HP at combat start", () => {
-    const goblin = getMonster('goblin');
-    const blessed = makeHuman({ blessings: ['lathanders-dawn'] });
-    expect(blessed.hp.temp).toBe(0);
-    const roller = createDiceRoller(7);
-    const after = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] }).character;
-    expect(after.hp.temp).toBe(3);
-  });
-
   it('does not stack on top of existing temp HP', () => {
     const goblin = getMonster('goblin');
-    let blessed = makeHuman({ blessings: ['lathanders-dawn'] });
-    blessed = { ...blessed, hp: { ...blessed.hp, temp: 5 } };
+    const blessed = makeHuman({ blessings: ['eos-dawn'], hp: { max: 20, current: 20, temp: 5 } });
     const roller = createDiceRoller(7);
     const after = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] }).character;
     expect(after.hp.temp).toBe(5);
@@ -73,7 +63,7 @@ describe('combat effects — temp HP absorbs damage', () => {
 
   it('drains temp HP before regular HP', () => {
     const goblin = getMonster('goblin');
-    let blessed = makeHuman({ blessings: ['lathanders-dawn'] });
+    let blessed = makeHuman({ blessings: ['eos-dawn'], hp: { max: 20, current: 20, temp: 0 } });
     const roller = createDiceRoller(11);
     const init = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] });
     const initial = init.state;
@@ -103,86 +93,18 @@ describe('combat effects — temp HP absorbs damage', () => {
   });
 });
 
-describe('combat effects — Ares first-attack damage', () => {
+describe("combat effects: Tyche's Wager", () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it("Ares's Fury fires once, then turns off", () => {
-    const goblin = getMonster('goblin');
-    const blessed = makeHuman({ blessings: ['tempus-fury'] });
-    const roller = createDiceRoller(3);
-    const state = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] }).state;
-    expect(state.playerHasAttacked).toBe(false);
-    const goblinId = (state.combatants.find((c) => c.kind === 'monster') as MonsterCombatant).id;
-    const after = playerAttack({ roller, character: blessed, state }, goblinId, 'longsword').state;
-    expect(after.playerHasAttacked).toBe(true);
-  });
-});
-
-describe('combat effects — poison immunity', () => {
-  it('Iron Stomach negates poison damage in the log', () => {
-    // No current Ch1 monster deals poison; verify the gating logic directly
-    // by inspecting that the quirk modifier is recognised by the engine.
-    const ironGut = makeHuman({ quirks: ['iron-stomach'] });
-    expect(ironGut.quirks).toContain('iron-stomach');
-  });
-});
-
-describe('combat effects — rerolls', () => {
-  beforeEach(() => _resetMonsterInstanceCounter());
-
-  it("Tyche's Coin grants 1 encounter reroll at combat start", () => {
-    const goblin = getMonster('goblin');
-    const blessed = makeHuman({ blessings: ['tymoras-coin'] });
-    const roller = createDiceRoller(99);
-    const state = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] }).state;
-    expect(state.rerollMissesEncounterRemaining).toBe(1);
-  });
-
-  it('encounter reroll is consumed on a missed attack and produces a second roll line', () => {
-    // Sweep seeds until one yields a non-natural-20 first attack roll; the
-    // dice is seeded mulberry32 so this is fast and deterministic.
+  it('rolls a miss again and takes it from the rolls of the run', () => {
     const goblin = getMonster('goblin');
     let consumed = false;
     for (let seed = 1; seed <= 50 && !consumed; seed++) {
-      const blessed = makeHuman({ blessings: ['tymoras-coin'] });
-      const roller = createDiceRoller(seed);
-      let state = createCombat({ roller, character: blessed, monsters: [{ def: goblin }] }).state;
-      state = {
-        ...state,
-        combatants: state.combatants.map((c) =>
-          c.kind === 'monster' ? { ...c, instance: { ...c.instance, ac: 99 } } : c,
-        ),
-      };
-      const goblinId = (state.combatants.find((c) => c.kind === 'monster') as MonsterCombatant).id;
-      state = playerAttack({ roller, character: blessed, state }, goblinId, 'longsword').state;
-      if (state.rerollMissesEncounterRemaining === 0) {
-        const rerollLog = state.log.find((e) => e.text.includes("Tyche's Coin"));
-        expect(rerollLog).toBeDefined();
-        consumed = true;
-      }
-    }
-    expect(consumed).toBe(true);
-  });
-
-  it("Tyche's Eye initializes a per-delve reroll budget in startDelve", () => {
-    // Simulate startDelve's quirk-budget application without spinning the
-    // whole store. characterQuirkMods aggregates rerollMissesPerDelve = 1.
-    const eyed = makeHuman({ quirks: ['tymoras-eye'] });
-    eyed.delveBudgets = { quirkRerollMissesRemaining: 1 };
-    expect(eyed.delveBudgets.quirkRerollMissesRemaining).toBe(1);
-  });
-
-  it('delve reroll consumes from character.delveBudgets after encounter budget is empty', () => {
-    const goblin = getMonster('goblin');
-    let consumed = false;
-    for (let seed = 1; seed <= 50 && !consumed; seed++) {
-      let eyed = makeHuman({ quirks: ['tymoras-eye'] });
-      eyed = { ...eyed, delveBudgets: { quirkRerollMissesRemaining: 1 } };
+      let eyed = makeHuman({ delveBudgets: { rerollsLeft: 1 } });
       const roller = createDiceRoller(seed);
       const init = createCombat({ roller, character: eyed, monsters: [{ def: goblin }] });
       let state = init.state;
       eyed = init.character;
-      expect(state.rerollMissesEncounterRemaining).toBe(0);
       state = {
         ...state,
         combatants: state.combatants.map((c) =>
@@ -193,8 +115,8 @@ describe('combat effects — rerolls', () => {
       const atk = playerAttack({ roller, character: eyed, state }, goblinId, 'longsword');
       state = atk.state;
       eyed = atk.character;
-      if (eyed.delveBudgets?.quirkRerollMissesRemaining === 0) {
-        const rerollLog = state.log.find((e) => e.text.includes("Tyche's Eye"));
+      if (eyed.delveBudgets?.rerollsLeft === 0) {
+        const rerollLog = state.log.find((e) => e.text.includes("Tyche's Wager"));
         expect(rerollLog).toBeDefined();
         consumed = true;
       }
@@ -393,96 +315,5 @@ describe('combat effects — Berserk phase (Karzok)', () => {
       }
     }
     expect(confirmed).toBe(true);
-  });
-});
-
-describe('combat effects — stabilise (death-save replacement)', () => {
-  beforeEach(() => _resetMonsterInstanceCounter());
-
-  it('free stabilise clamps a would-be-lethal blow to 1 HP and keeps combat active', () => {
-    const goblin = getMonster('goblin');
-    let hero = makeHuman();
-    hero.delveBudgets = { stabilisesUsed: 0 };
-    const roller = createDiceRoller(7);
-    const init = createCombat({ roller, character: hero, monsters: [{ def: goblin }] });
-    const state = init.state;
-    hero = init.character;
-    expect(hero.hp.current).toBeGreaterThan(0);
-    const startMax = hero.hp.max;
-
-    const after = applyDamage(state, 'player', startMax + 50, hero);
-    hero = after.character;
-
-    expect(hero.hp.current).toBe(1);
-    expect(after.state.status).toBe('active');
-    expect(hero.delveBudgets?.stabilisesUsed).toBe(1);
-    const stabiliseLog = after.state.log.find((l) => logLine('stabilise').test(l.text));
-    expect(stabiliseLog).toBeDefined();
-  });
-
-  it('third lethal blow with no charges left drops the player', () => {
-    // Baseline is 2 free stabilises per delve (bumped from 1). The third
-    // lethal blow has nothing left to spend.
-    const goblin = getMonster('goblin');
-    let hero = makeHuman();
-    hero.delveBudgets = { stabilisesUsed: 0 };
-    const roller = createDiceRoller(7);
-    const init = createCombat({ roller, character: hero, monsters: [{ def: goblin }] });
-    let state = init.state;
-    hero = init.character;
-
-    let dmg = applyDamage(state, 'player', hero.hp.max + 50, hero);
-    state = dmg.state;
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(1);
-    expect(hero.delveBudgets?.stabilisesUsed).toBe(1);
-
-    dmg = applyDamage(state, 'player', 5, hero);
-    state = dmg.state;
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(1);
-    expect(hero.delveBudgets?.stabilisesUsed).toBe(2);
-
-    dmg = applyDamage(state, 'player', 5, hero);
-    state = dmg.state;
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(0);
-    expect(hero.delveBudgets?.stabilisesUsed).toBe(2);
-    const stabiliseLogs = state.log.filter((l) => logLine('stabilise').test(l.text));
-    expect(stabiliseLogs).toHaveLength(2);
-  });
-
-  it("Atlas's Patience grants an additional stabilise charge on top of the baseline", () => {
-    // Baseline 2 + blessing 1 = 3 charges. Fourth lethal blow drops.
-    const goblin = getMonster('goblin');
-    let hero = makeHuman({ blessings: ['ilmaters-patience'] });
-    hero.delveBudgets = { stabilisesUsed: 0 };
-    const roller = createDiceRoller(7);
-    const init = createCombat({ roller, character: hero, monsters: [{ def: goblin }] });
-    let state = init.state;
-    hero = init.character;
-
-    let dmg = applyDamage(state, 'player', hero.hp.max + 50, hero);
-    state = dmg.state;
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(1);
-    expect(state.status).toBe('active');
-
-    dmg = applyDamage(state, 'player', 5, hero);
-    state = dmg.state;
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(1);
-    expect(state.status).toBe('active');
-    expect(hero.delveBudgets?.stabilisesUsed).toBe(2);
-
-    dmg = applyDamage(state, 'player', 5, hero);
-    state = dmg.state;
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(1);
-    expect(hero.delveBudgets?.stabilisesUsed).toBe(3);
-
-    dmg = applyDamage(state, 'player', 5, hero);
-    hero = dmg.character;
-    expect(hero.hp.current).toBe(0);
   });
 });

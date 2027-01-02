@@ -5,6 +5,7 @@ import { fitTo, POWER_GEAR } from '../../content/items/powers';
 import { gearHp } from '../items/number';
 import { SLOT_OF } from '../items/worn';
 import { characterHasMechanic } from './derived';
+import { fitMaxHp } from './maxHp';
 import { isUnarmedStrikeId } from '../combat/monk';
 import { beastWeaponId } from '../combat/wildShape';
 
@@ -112,9 +113,7 @@ export function replacedBy(character: Character, itemId: string): ItemRef[] {
 export function withGear(character: Character, worn: Partial<EquipmentSlots>): Character {
   const next: Character = { ...character, equipped: { ...character.equipped, ...worn } };
   const more = gearHp(next) - gearHp(character);
-  if (more === 0) return next;
-  const max = next.hp.max + more;
-  return { ...next, hp: { ...next.hp, max, current: Math.min(max, next.hp.current + Math.max(0, more)) } };
+  return more === 0 ? next : fitMaxHp(next, { bare: more });
 }
 
 /** Puts a piece on. Whatever it takes the place of is gone: there is no pack to keep it in. */

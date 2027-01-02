@@ -8,18 +8,17 @@ import type {
   MonsterInstance,
 } from '../../../types/combat';
 import type { DamageType } from '../../../types/damage';
-import { characterBlessingMods } from '../../character/blessings';
 import { characterHasMechanic } from '../../character/derived';
 import { getMonster } from '../../../content/monsters';
 import { playSfx } from '../../audio';
 import { isRehearsal } from '../rehearsal';
 import { OFF_BALANCE_MULT } from '../guard';
 import { appendLog } from '../log';
-import { patchActionEconomy, patchDelveBudgets, patchHp } from '../types';
+import { gainTempHp } from '../../character/heal';
+import { patchActionEconomy, patchHp } from '../types';
 import { useMetaStore } from '../../../stores/metaStore';
 import { paladinAuraDamageReduction, reconcileVow } from '../paladin';
 import { bardSteelReduction, dreadTerrorBonus } from '../bard';
-import { characterCampBoonMods } from '../../character/campBoons';
 import { afterHit, afterKill, finishes, raise, sizeUp, type Blow } from '../powers/damage';
 import { afterFight, comeBack, countLost, payLater, refuseDeath, rememberHurt } from '../powers/health';
 import { nameOf, recall, worked } from '../powers/memory';
@@ -45,11 +44,8 @@ export interface DamageResult {
   landed: number;
   /** What the target's traits did, ready to follow the damage line. Empty when they did nothing. */
   note: string;
-}
-
-/** What a paladin's aura and the padding camp boons take off every blow. */
-export function silentGuard(character: Readonly<Character>): number {
-  return paladinAuraDamageReduction(character) + (characterCampBoonMods(character).damageReduction ?? 0);
+  /** A power made a crit of it. */
+  crit?: boolean;
 }
 
 export function damageTrait(defId: string, type: DamageType): DamageTrait | undefined {
@@ -215,7 +211,7 @@ export function applyDamage(
       const spare = Math.max(0, effectiveAmount - before.hp.temp - before.hp.current);
       ({ state: next, character: nextCharacter } = afterKill(next, nextCharacter, targetId, spare, blow));
     }
-    return { state: next, character: nextCharacter, landed: effectiveAmount, note };
+    return { state: next, character: nextCharacter, landed: effectiveAmount, note, crit: raised.crit };
   }
 
   // Player target.
@@ -245,10 +241,10 @@ export function applyDamage(
       text: t('combat.log.disengage', { name: nextCharacter.name, reduction }),
     });
   }
-  // Paladin Oath of the Bulwark — Unbreakable Aura, and the padding camp boons:
+  // Paladin Oath of the Bulwark, Unbreakable Aura:
   // a flat cushion shaves every incoming hit (a persistent passive, so it gets
   // no line of its own, only a few words on the damage line). Never below zero.
-  const auraReduction = silentGuard(nextCharacter);
+  const auraReduction = paladinAuraDamageReduction(nextCharacter);
   if (auraReduction > 0 && workingAmount > 0) {
     workingAmount = Math.max(0, workingAmount - auraReduction);
   }
@@ -265,20 +261,6 @@ export function applyDamage(
       text: t('combat.log.songSteelDull', { n: workingAmount - dulled }),
     });
     workingAmount = dulled;
-  }
-  // Elixir of Iron: iron-tempered skin shaves every blow for the rest of this
-  // combat. Logged per blow like the Song of Steel — the player paid gold for
-  // this fight's hide and should see it hold. Stacks with the shaves above;
-  // never below zero. Cleared in combat resolution (evaluateCombatEnd).
-  const ironReduction = nextCharacter.damageReductionEncounter ?? 0;
-  if (ironReduction > 0 && workingAmount > 0) {
-    const blunted = Math.max(0, workingAmount - ironReduction);
-    next = appendLog(next, {
-      id: next.log.length + 1,
-      kind: 'system',
-      text: t('combat.log.elixirIronDull', { n: workingAmount - blunted }),
-    });
-    workingAmount = blunted;
   }
   // Rogue Evasion (L10+): a boss's CHARGED special is telegraphed a full turn
   // ahead — the rogue reads the wind-up and rolls clear, taking only half. Fires
@@ -333,16 +315,6 @@ export function loseHealth(state: CombatState, character: Character, amount: num
   if (wouldFall) {
     const spared = refuseDeath(next, nextCharacter);
     if (spared) return { state: spared.state, character: patchHp(spared.character, { temp: remainingTemp, current: 1 }) };
-    const stabilise = tryConsumeStabilise(nextCharacter);
-    if (stabilise.spent) {
-      nextCharacter = patchHp(stabilise.character, { temp: remainingTemp, current: 1 });
-      next = appendLog(next, {
-        id: next.log.length + 1,
-        kind: 'system',
-        text: t('combat.log.stabilise', { name: nextCharacter.name }),
-      });
-      return { state: next, character: nextCharacter };
-    }
     const back = comeBack(next, nextCharacter);
     if (back) return back;
   }
@@ -366,9 +338,7 @@ export function loseHealth(state: CombatState, character: Character, amount: num
     characterHasMechanic(nextCharacter, 'hold-the-wall')
   ) {
     const grant = nextCharacter.level;
-    if (grant > nextCharacter.hp.temp) {
-      nextCharacter = patchHp(nextCharacter, { temp: grant });
-    }
+    nextCharacter = gainTempHp(nextCharacter, grant);
     next = { ...next, holdTheWallUsed: true };
     next = appendLog(next, {
       id: next.log.length + 1,
@@ -377,29 +347,6 @@ export function loseHealth(state: CombatState, character: Character, amount: num
     });
   }
   return { state: next, character: nextCharacter };
-}
-
-/** Default auto-stabilise charges granted per delve before bonuses stack. */
-export const BASE_STABILISE_CHARGES = 2;
-
-/**
- * Spend a stabilise charge if any are available. Available =
- * BASE_STABILISE_CHARGES (free per delve) + extraStabiliseCharges (from
- * Atlas's Patience stacks) + delveStabiliseBonus (Hardier Soul) -
- * stabilisesUsed. Returns the (possibly patched) character and a flag.
- */
-function tryConsumeStabilise(
-  character: Readonly<Character>,
-): { spent: boolean; character: Character } {
-  const blessingExtra = characterBlessingMods(character).extraStabiliseCharges ?? 0;
-  const upgradeExtra = character.delveStabiliseBonus ?? 0;
-  const used = character.delveBudgets?.stabilisesUsed ?? 0;
-  const available = BASE_STABILISE_CHARGES + blessingExtra + upgradeExtra - used;
-  if (available <= 0) return { spent: false, character };
-  return {
-    spent: true,
-    character: patchDelveBudgets(character, { stabilisesUsed: used + 1 }),
-  };
 }
 
 function isDead(c: Combatant, character: Readonly<Character>): boolean {
@@ -412,32 +359,9 @@ export interface CombatEndResult {
   character: Character;
 }
 
-/**
- * Strip every per-combat effect (Antitoxin's immunity, Elixir of Iron's hide,
- * Oil of Sharpness's edge, the seal on blessings) — called from both resolution paths AND
- * at combat start so a drink never leaks into the next fight. No-op when nothing
- * is active. Does NOT touch conditions: combat START must faithfully honor a
- * pre-applied condition on the character (see {@link clearEncounterEffects},
- * which clears conditions only at fight's END).
- */
+/** What only lasts one fight: potions that still work and the seal on blessings. Called when a fight starts and when it ends. */
 export function clearEncounterConsumables(character: Readonly<Character>): Character {
-  if (
-    !character.poisonImmuneEncounter &&
-    !character.blessingsSealed &&
-    !character.damageReductionEncounter &&
-    !character.attackBonusEncounter &&
-    !character.damageBonusEncounter
-  ) {
-    return character;
-  }
-  return {
-    ...character,
-    poisonImmuneEncounter: false,
-    blessingsSealed: false,
-    damageReductionEncounter: 0,
-    attackBonusEncounter: 0,
-    damageBonusEncounter: 0,
-  };
+  return character.drunk || character.blessingsSealed ? { ...character, drunk: undefined, blessingsSealed: false } : character;
 }
 
 /**

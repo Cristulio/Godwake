@@ -68,7 +68,10 @@
     "offBalance": "Off balance",
     "losesTurn": "Stunned",
     "mark": "Marked",
-    "offenseHit": "Power"
+    "offenseHit": "Power",
+    "potion-of-strength": "Strong",
+    "potion-of-stone": "Stone skin",
+    "venom": "Venom"
   },
   "why": {
     "you": {
@@ -83,7 +86,9 @@
       "disrupt": "The next enemy you hit loses 1 turn",
       "shield": "+5 Armor until your next turn",
       "extraTurn": "You play again after this turn",
-      "offenseHit": "+{n} damage and +{acc}% chance to hit this turn"
+      "offenseHit": "+{n} damage and +{acc}% chance to hit this turn",
+      "potion-of-strength": "You do 50% more damage",
+      "potion-of-stone": "You take half damage"
     },
     "foe": {
       "poisoned": "It rolls twice to hit and keeps the worse roll.",
@@ -94,7 +99,8 @@
       "paralyzed": "It can't do anything.",
       "offBalance": "It takes double damage from you until your turn ends.",
       "losesTurn": "It loses its next turn.",
-      "mark": "Your hits on it do 1 to 6 more damage."
+      "mark": "Your hits on it do 1 to 6 more damage.",
+      "venom": "It loses {n} HP at the start of each of your turns."
     },
     "noDamage": "It does no damage by itself.",
     "rollTwice": "Enemies roll twice to hit you and keep the better roll."

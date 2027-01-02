@@ -12,6 +12,7 @@
  * Pure sim plumbing — no React, no store. Gated test runner lives in
  * `bossesDeep.sim.test.ts`.
  */
+import type { BlessingId } from '../../content/blessings';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
 import type { ClassId } from '../../schemas/ids';
@@ -90,19 +91,8 @@ export const BOSSES: BossSpec[] = [
   },
 ];
 
-/**
- * Defensive blessings: each picks a distinct mechanical lever so the
- * aggregator's max-of carve-outs don't squash the bundle. Reaches +1 AC,
- * +3 tempHp per combat, an Atlas stabilise charge, a first-attack
- * advantage, and one miss-reroll per combat.
- */
-const LOADED_BLESSINGS: string[] = [
-  'helms-aegis',         // +1 AC (acBonus 1)
-  'lathanders-dawn',     // +3 tempHp per combat
-  'ilmaters-patience',   // +1 stabilise charge per delve
-  'selunes-veil',        // first-attack advantage
-  'tymoras-coin',        // 1 miss reroll per encounter
-];
+/** Five blessings that keep a hero alive in different ways. */
+const LOADED_BLESSINGS: BlessingId[] = ['argus-vigil', 'eos-dawn', 'atlas-forbearance', 'selene-veil', 'silvanus-thorn'];
 
 /**
  * Modest L5+ Grove loadout, defensive bent. Mirrors a player who has

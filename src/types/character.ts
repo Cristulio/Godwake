@@ -1,8 +1,10 @@
 import type { AbilityScores } from './abilities';
 import type { ActiveCondition } from './conditions';
+import type { DamageType } from './damage';
 import type { SkillName } from './skills';
 import type { ItemRef } from '../schemas/item';
 import type { ClassId, RaceId } from '../schemas/ids';
+import type { GiftId } from '../content/gifts';
 
 /** Action economy state during a combat turn. */
 export interface ActionEconomy {
@@ -16,6 +18,9 @@ export interface HitPoints {
   max: number;
   temp: number;
 }
+
+/** Potions that go on working for some turns. */
+export type LastingPotion = 'potion-of-strength' | 'potion-of-stone';
 
 export interface HitDice {
   current: number;
@@ -173,17 +178,6 @@ export interface ClassResources {
   regrowthTurnsRemaining?: number;
   regrowthHealPerTurn?: number;
   /**
-   * Potion of Vitality (regen draught): player turns of healing left, and the HP
-   * knit at the start of each. The drink heals once immediately (the potion's
-   * `healDice`), then ticks for {@link vitalityRegenTurnsRemaining} more
-   * player-turn-starts (turn.ts) for {@link vitalityRegenHealPerTurn} each. Runs
-   * independently of the Druid's Regrowth and the Mending affix — all three can
-   * be live at once. Suppressed (but not consumed) while raging, like Mending.
-   * Both reset to 0 at combat start (createCombat), for every class.
-   */
-  vitalityRegenTurnsRemaining?: number;
-  vitalityRegenHealPerTurn?: number;
-  /**
    * Druid (Spirit Beast): player turns the summoned companion keeps mauling,
    * and the damage it deals to a live foe at the start of each. The cast strikes
    * once immediately, then ticks for {@link spiritBeastTurnsRemaining} more
@@ -230,8 +224,10 @@ export interface Character {
   raceId: RaceId;
   classId: ClassId;
   subclassId: string | null;
-  /** Standard array values assigned at character creation. Never changes. */
+  /** What the hero was born with. Never changes. */
   baseAbilityScores: AbilityScores;
+  /** HP this hero gets on top with every level, and what does half damage to them. */
+  born?: { hpPerLevel: number; resists: DamageType[] };
   /**
    * Additive ability-score gains from in-run ASIs (level-up picks). Run-scoped:
    * cleared by startDelve and reincarnateSoul so they never compound across
@@ -268,29 +264,23 @@ export interface Character {
   // Combat ephemera (cleared at end of combat)
   actionEconomy: ActionEconomy;
 
-  // Run-state additions
-  quirks: string[];
+  // What this life has been given
+  /** The gift picked when the life began, and the ones it could pick from. Leaving a run half done doesn't change the offer. */
+  gift?: GiftId;
+  giftOffer?: GiftId[];
   blessings: string[];
+  /** Turns left of the potions that go on working. Only during a fight. */
+  drunk?: Partial<Record<LastingPotion, number>>;
+  /** What `hp.max` is made of, once something multiplies it: `bare` is what gets multiplied and `extra` is added at the end. */
+  maxHp?: { bare: number; extra: number };
   /**
-   * Camp Boon ids active for the current delve. Each Camp room offers a
-   * Hades-style "Mirror of Night" pick of 3 small permanent buffs scoped to
-   * the run. Mirrored from `delve.campBoons` for fast derived reads; cleared
-   * on delve end alongside blessings.
-   */
-  campBoons?: string[];
-  /**
-   * Per-delve mutable budgets (Tyche's Eye reroll counter, etc.). Optional so
+   * Per-delve mutable budgets. Optional so
    * legacy saves rehydrate without migration; treat undefined fields as 0.
    * Initialized in startDelve, mutated in combat, dropped at delve end.
    */
   delveBudgets?: {
-    quirkRerollMissesRemaining?: number;
-    /**
-     * Stabilise charges already spent this delve. Available charges =
-     * 1 (free) + extraStabiliseCharges (from blessings) - stabilisesUsed.
-     * Recomputed on every applyDamage call so mid-delve Atlas pickups count.
-     */
-    stabilisesUsed?: number;
+    /** Misses that can still be rolled again in this run (Tyche's Wager). */
+    rerollsLeft?: number;
     /** The Ring of the Restless Lich already brought the hero back in this run. */
     cameBack?: boolean;
     /** Chapters whose one skipped room is spent (Cloak of the Nightwind). */
@@ -347,15 +337,8 @@ export interface Character {
   permanentWoundedTargetDamage?: number;
   /** Grove upgrade: +N damage on critical hits (added after dice doubling). */
   permanentCritDamageBonus?: number;
-  /** Grove upgrade: extra fraction of renown per bane-quirk on top of soul-mark. */
-  permanentRenownBonusPerBane?: number;
-  /** Grove upgrade: unlocks the on-reincarnation quirk picker. */
+  /** Grove upgrade: a new life picks its gift from four instead of three. */
   wheelturnerUnlocked?: boolean;
-  /**
-   * Grove upgrade: extra stabilise charges per delve (Hardier Soul). Stacks
-   * with Atlas's Patience (blessing). Reset at delve start.
-   */
-  delveStabiliseBonus?: number;
   /**
    * Grove upgrade: extra blessing options offered at each shrine room.
    * Set at delve start, read by ShrineRoom.
@@ -509,29 +492,8 @@ export interface Character {
    * damage before temp HP absorbs the rest; can reduce a hit to 0 but not below.
    */
   incomingDamageReduction?: number;
-  /**
-   * Per-combat poison immunity. Set true when the player drinks Antitoxin;
-   * cleared in combat resolution (player-victory or player-defeat). Stacks
-   * with the Iron Stomach quirk's permanent immunity — either is enough.
-   */
-  poisonImmuneEncounter?: boolean;
   /** Sealed Wards twist: no blessing counts for the rest of THIS combat. */
   blessingsSealed?: boolean;
-  /**
-   * Flat incoming-damage reduction for the rest of THIS combat — Elixir of
-   * Iron. Read in applyDamage beside the paladin aura / Song of Steel shaves
-   * (it stacks with both); cleared in combat resolution and at combat start,
-   * mirroring `poisonImmuneEncounter`. Unlike `incomingDamageReduction` (the
-   * one-shot martial brace) it persists hit after hit until the room is done.
-   */
-  damageReductionEncounter?: number;
-  /**
-   * Flat bonus to weapon attack rolls / weapon damage for the rest of THIS
-   * combat — Oil of Sharpness on the wielded weapon. Read in playerAttack;
-   * cleared in combat resolution and at combat start.
-   */
-  attackBonusEncounter?: number;
-  damageBonusEncounter?: number;
   /**
    * Tactical edge readied against a chapter boss this delve, keyed by boss
    * monster def id. `weak-spot` is the free minor opener advantage; `battle-plan`

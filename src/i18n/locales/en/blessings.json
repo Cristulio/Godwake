@@ -1,0 +1,211 @@
+{
+  "gods": {
+    "tyche": "Tyche",
+    "argus": "Argus",
+    "ares": "Ares",
+    "hecate": "Hecate",
+    "eos": "Eos",
+    "selene": "Selene",
+    "atlas": "Atlas",
+    "silvanus": "Silvanus"
+  },
+  "about": {
+    "tyche": "luck",
+    "argus": "guard",
+    "ares": "attack",
+    "hecate": "magic",
+    "eos": "new beginnings",
+    "selene": "aim",
+    "atlas": "endurance",
+    "silvanus": "growth"
+  },
+  "ofTwo": "{a} and {b}",
+  "tyche-coin": {
+    "name": "Tyche's Coin",
+    "effect": "When you miss, you have a 50% chance to attack again at once. Once per turn.",
+    "spells": "With a spell, you miss when every enemy resists it. The second spell is free.",
+    "flavor": "There's a copper in your hand. You didn't put it there."
+  },
+  "tyche-wink": {
+    "name": "Tyche's Wink",
+    "effect": "You crit when your d20 shows {low} or more.",
+    "spells": "Your spells crit when an enemy's d20 shows {high} or less.",
+    "flavor": "She winks at you across a card table that isn't there."
+  },
+  "tyche-gambit": {
+    "name": "Tyche's Gambit",
+    "effect": "Each of your hits does between 50% and 200% of its damage, at random.",
+    "flavor": "You asked her for luck. She asked what you'd bet."
+  },
+  "tyche-purse": {
+    "name": "Tyche's Purse",
+    "effect": "Each enemy you kill has a 20% chance to drop a healing potion.",
+    "flavor": "She palms the dice and hands them back. Something else is in there too."
+  },
+  "argus-aegis": {
+    "name": "Argus's Aegis",
+    "effect": "When you Guard, you also get {n} temporary HP: 10% of your max HP.",
+    "flavor": "Something heavy settles on your shoulders. It keeps watch so you don't have to."
+  },
+  "argus-vigil": {
+    "name": "Argus's Vigil",
+    "effect": "+3 Armor while your HP is full.",
+    "flavor": "Argus has a hundred eyes, and for now they're all on you."
+  },
+  "argus-rampart": {
+    "name": "Argus's Rampart",
+    "effect": "Your Guard lasts 2 turns.",
+    "flavor": "You hear a wall going up behind you, brick by brick."
+  },
+  "argus-watch": {
+    "name": "Argus's Watch",
+    "effect": "Attacks that an enemy had to prepare do 50% less damage to you.",
+    "flavor": "When one of the big ones comes, somebody sets a shield against your back."
+  },
+  "ares-fury": {
+    "name": "Ares's Fury",
+    "effect": "Your first hit in each fight does double damage.",
+    "flavor": "Ares loves whoever swings first."
+  },
+  "ares-bloodfury": {
+    "name": "Ares's Bloodfury",
+    "effect": "You do 30% more damage while you are below half HP.",
+    "flavor": "Ares leans in when you start to bleed."
+  },
+  "ares-march": {
+    "name": "Ares's March",
+    "effect": "Each enemy you kill gives you 10% more damage until the fight ends.",
+    "flavor": "Ares likes a fight that ends quickly."
+  },
+  "ares-hunger": {
+    "name": "Ares's Hunger",
+    "effect": "Each crit heals you for {n} HP: 8% of your max HP.",
+    "spells": "Your spells crit when an enemy's d20 shows {high} or less.",
+    "flavor": "He eats with you. He doesn't ask what it is."
+  },
+  "hecate-acuity": {
+    "name": "Hecate's Acuity",
+    "effect": "Enemies resist your spells 15% less of the time.",
+    "flavor": "Your words come out sharper than you meant them."
+  },
+  "hecate-surge": {
+    "name": "Hecate's Surge",
+    "effect": "Spells that use a slot do 30% more damage.",
+    "flavor": "You pour the usual amount. More comes out."
+  },
+  "hecate-echo": {
+    "name": "Hecate's Echo",
+    "effect": "Your free damage spells hit twice, each time for 60% of the damage.",
+    "flavor": "You say the word once. Somebody behind you says it too."
+  },
+  "hecate-reserve": {
+    "name": "Hecate's Reserve",
+    "effect": "After each fight you get 1 spell slot back: the highest one you have used, up to level 3.",
+    "points": "You start each fight with 2 more points to spend.",
+    "flavor": "Magic gathers around you like flies around jam."
+  },
+  "eos-dawn": {
+    "name": "Eos's Dawn",
+    "effect": "You start each fight with {n} temporary HP: 15% of your max HP.",
+    "flavor": "Every door you open smells a little like morning."
+  },
+  "eos-mantle": {
+    "name": "Eos's Mantle",
+    "effect": "In the first round of each fight, enemies need 4 more on the d20 to hit you.",
+    "flavor": "A cloak made of early sun. It keeps you warm and blinds the rest."
+  },
+  "eos-ember": {
+    "name": "Eos's Ember",
+    "effect": "After each fight you heal {n} HP: 10% of your max HP.",
+    "flavor": "A small warm coal, just behind the ribs. It never goes out."
+  },
+  "eos-renewal": {
+    "name": "Eos's Renewal",
+    "effect": "Everything that heals you heals 50% more.",
+    "flavor": "You cross a doorway and a cut closes. Another door, another cut."
+  },
+  "selene-clarity": {
+    "name": "Selene's Clarity",
+    "effect": "+10% chance to hit.",
+    "spells": "Enemies also resist your spells 10% less of the time.",
+    "flavor": "By her light you can see the gap in any coat of mail."
+  },
+  "selene-beacon": {
+    "name": "Selene's Beacon",
+    "effect": "Your attacks never miss an enemy below half HP.",
+    "spells": "Those enemies can't resist your spells either.",
+    "flavor": "Moonlight falls on your target before you do. The room has no windows."
+  },
+  "selene-veil": {
+    "name": "Selene's Veil",
+    "effect": "The first attack against you in each fight misses.",
+    "flavor": "You stand right in front of them and they look past you."
+  },
+  "selene-tide": {
+    "name": "Selene's Tide",
+    "effect": "In rounds 3, 6, 9 and so on, your first hit is a crit.",
+    "flavor": "The moon pulls at the water. At you too, now."
+  },
+  "atlas-crown": {
+    "name": "Atlas's Crown",
+    "effect": "+15% max HP.",
+    "flavor": "A thumb presses on your forehead. You stand up straighter."
+  },
+  "atlas-forbearance": {
+    "name": "Atlas's Forbearance",
+    "effect": "You take 25% less damage while you are below half HP.",
+    "flavor": "Your knees shake. They hold."
+  },
+  "atlas-shoulders": {
+    "name": "Atlas's Shoulders",
+    "effect": "After the first hit you take in a round, the others do 25% less damage.",
+    "flavor": "He takes some of the hurt for himself and doesn't mention it."
+  },
+  "atlas-patience": {
+    "name": "Atlas's Patience",
+    "effect": "Poison, fear and every other condition on you lasts 1 turn less. One that lasts 1 turn does nothing.",
+    "flavor": "Atlas holds up the sky. One more person is no trouble."
+  },
+  "silvanus-thorn": {
+    "name": "Silvanus's Thorn",
+    "effect": "An enemy that hits you takes 25% of that damage.",
+    "flavor": "Brambles always find the hole in your trousers. Now so do you."
+  },
+  "silvanus-root": {
+    "name": "Silvanus's Root",
+    "effect": "+1 Armor for each living enemy after the first. Against 4 enemies, +3.",
+    "flavor": "Bark grows back thickest where the axe went in."
+  },
+  "silvanus-communion": {
+    "name": "Silvanus's Communion",
+    "effect": "Each fight you win gives you 2 max HP.",
+    "flavor": "The stronger you get, the more of you turns to bark."
+  },
+  "silvanus-venom": {
+    "name": "Silvanus's Venom",
+    "effect": "Your hits poison: the enemy loses {n} HP at the start of each of your next 3 turns. The poison grows by 1 every 2 chapters.",
+    "flavor": "Somewhere behind your blow, something growls."
+  },
+  "winning-streak": {
+    "name": "Winning Streak",
+    "effect": "Each crit gives you 10% more damage until the fight ends.",
+    "spells": "Your spells crit when an enemy's d20 shows {high} or less.",
+    "flavor": "Ares hits the table. Tyche deals again."
+  },
+  "hedge": {
+    "name": "Hedge",
+    "effect": "While you Guard, every enemy that attacks you takes {n} damage: 50% of your weapon's damage.",
+    "flavor": "The wall has grown thorns, and it can see them coming."
+  },
+  "new-moon": {
+    "name": "New Moon",
+    "effect": "Your first spell against an enemy in each fight can't be resisted and does double damage.",
+    "flavor": "No light, and two goddesses in the room."
+  },
+  "long-morning": {
+    "name": "Long Morning",
+    "effect": "Temporary HP adds up. Without this blessing, only the largest amount counts.",
+    "flavor": "The sun comes up and Atlas asks it to wait."
+  },
+  "sealed": "Sealed: it does nothing in this fight."
+}

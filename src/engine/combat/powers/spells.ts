@@ -8,7 +8,8 @@ import { hasPower, wearsPowers } from '../../items/worn';
 import { isPlayerParalyzed } from '../holdPerson';
 import { spellSaveDC, type CastResult, type CastSpellContext } from '../spells/helpers';
 import { patchActionEconomy, patchSpellSlots } from '../types';
-import { spendFirstHit } from './damage';
+import { critHit, spendFirstHit } from './damage';
+import { hurtByOwnDie } from './luck';
 import { healedSelf } from './healing';
 import { foeOf, isSpent, livingFoes, nameOf, recall, recallTurn, remember, rememberTurn, spend, tell, worked } from './memory';
 import { pay, type Price } from './pay';
@@ -33,6 +34,8 @@ export interface ReadySpell extends CastSpellContext {
   slot?: SpellSlotLevel;
   /** Enemies that have passed their save. */
   passed: () => boolean;
+  /** The worst d20 of the spell, as if the hero had rolled all of them. */
+  worst: () => number;
 }
 
 /** Everything worn has its say before the spell is cast: who pays for it, and what it carries. */
@@ -53,9 +56,12 @@ export function readySpell(ctx: CastSpellContext): ReadySpell | null {
     // The spell itself takes a slot when it is cast. This one is already settled, so it gets it on loan.
     character = patchSpellSlots(paid.character, { [level]: (paid.character.resources.spellSlots?.[level] ?? 0) + 1 });
   }
-  const nobody = recall(state).noSaves === true && SAVES.has(spell.effectKey);
-  if (nobody) state = tell(worked(state, 'index-of-small-mistakes'), t('combat.log.nobodySaves', { item: nameOf('index-of-small-mistakes') }));
-  const dice = saveDice(ctx.roller, spellSaveDC(character), nobody);
+  const atEnemies = spell.damageType !== undefined || SAVES.has(spell.effectKey);
+  const first = atEnemies && hasPower(character, 'new-moon') && !isSpent(state, 'new-moon');
+  if (first) state = spend(worked(state, 'new-moon'), 'new-moon');
+  const careless = recall(state).noSaves === true && SAVES.has(spell.effectKey);
+  if (careless) state = tell(worked(state, 'index-of-small-mistakes'), t('combat.log.nobodySaves', { item: nameOf('index-of-small-mistakes') }));
+  const dice = saveDice(ctx.roller, spellSaveDC(character), { nobody: careless || (first && SAVES.has(spell.effectKey)), theirs: SAVES.has(spell.effectKey) });
   return {
     ...ctx,
     ...dice,
@@ -63,7 +69,10 @@ export function readySpell(ctx: CastSpellContext): ReadySpell | null {
     slot,
     state: {
       ...state,
-      spellInFlight: { spellId: spell.id, type: spell.damageType, free: spell.level === 0, embers, shared: goesToAll(spell, character) },
+      spellInFlight: {
+        spellId: spell.id, type: spell.damageType, free: spell.level === 0, embers, shared: goesToAll(spell, character), first,
+        echo: spell.level === 0 && spell.damageType !== undefined && hasPower(character, 'hecate-echo'),
+      },
     },
   };
 }
@@ -72,16 +81,18 @@ export function readySpell(ctx: CastSpellContext): ReadySpell | null {
 const goesToAll = (spell: Spell, character: Readonly<Character>): boolean =>
   spell.level === 0 && spell.target === 'single' && hasPower(character, 'crowd-pleaser');
 
-/** The same dice, listening to the enemies' saves. With `nobody`, every one of them comes up 1. */
-function saveDice(roller: DiceRoller, dc: number, nobody: boolean): Pick<ReadySpell, 'roller' | 'passed'> {
-  let passed = false;
+/** The same dice, listening to what they show. `theirs`: the enemies throw them, to resist. With `nobody`, none of them gets there. */
+function saveDice(roller: DiceRoller, dc: number, { nobody, theirs }: { nobody: boolean; theirs: boolean }): Pick<ReadySpell, 'roller' | 'passed' | 'worst'> {
+  let passed = false, worst = 20;
   return {
     passed: () => passed,
+    worst: () => worst,
     roller: {
       ...roller,
       d20(advantage, modifier = 0) {
         const roll = roller.d20(advantage, modifier);
-        if (nobody) return { ...roll, rolls: [1], total: 1 + modifier, natural20: false, natural1: true };
+        worst = Math.min(worst, theirs ? 21 - roll.rolls[0] : roll.rolls[0]);
+        if (nobody) return { ...roll, total: Math.min(roll.total, dc - 1) };
         passed ||= roll.total >= dc;
         return roll;
       },
@@ -89,16 +100,21 @@ function saveDice(roller: DiceRoller, dc: number, nobody: boolean): Pick<ReadySp
   };
 }
 
-/** Casts it at every enemy in turn, the chosen one first. */
-export function castAtAll(ready: ReadySpell, cast: (ctx: CastSpellContext) => CastResult): CastResult {
+/** Throws it as often as it has to: at every enemy in turn when it is shared, the chosen one first, and all of that twice with an echo. */
+export function castOften(ready: ReadySpell, cast: (ctx: CastSpellContext) => CastResult): CastResult {
   const { spellId, roller } = ready;
   const first = livingFoes(ready.state).find((foe) => foe.id === ready.targetId) ?? livingFoes(ready.state)[0];
   if (!first) return { state: ready.state, character: ready.character, cast: false };
   let { state, character } = ready;
   let verdict: CastResult['verdict'];
   const shown = [];
-  for (const { id } of [first, ...livingFoes(state).filter((foe) => foe.id !== first.id)]) {
+  const flying = ready.state.spellInFlight;
+  const round = flying?.shared ? [first, ...livingFoes(state).filter((foe) => foe.id !== first.id)] : [first];
+  for (const aimed of flying?.echo ? [...round, ...round] : round) {
     if (state.status !== 'active') break;
+    // The second hit goes on to the next enemy when the first one has killed its own.
+    const id = livingFoes(state).find((foe) => foe.id === aimed.id)?.id ?? (flying?.shared ? undefined : livingFoes(state)[0]?.id);
+    if (!id) continue;
     const thrown = cast({ roller, spellId, targetId: id, state, character: { ...character, actionEconomy: ready.character.actionEconomy } });
     if (!thrown.cast) continue;
     ({ state, character } = thrown);
@@ -117,7 +133,7 @@ const healthOf = (state: CombatState, id: string): number => {
 
 /** The spell has done its work: what it leaves behind, and what it gives back. */
 export function settleSpell(ctx: CastSpellContext, ready: ReadySpell, result: CastResult): CastResult {
-  const spell = getSpell(ctx.spellId);
+  const spell = getSpell(ctx.spellId), flown = result.state.spellInFlight;
   const foes = livingFoes(ctx.state);
   const hurt = foes.filter((foe) => healthOf(result.state, foe.id) < healthOf(ctx.state, foe.id)).map((foe) => foe.id);
   let { character } = result;
@@ -134,6 +150,8 @@ export function settleSpell(ctx: CastSpellContext, ready: ReadySpell, result: Ca
     character = patchSpellSlots(character, { [ready.slot]: (character.resources.spellSlots?.[ready.slot] ?? 0) + 1 });
     state = tell(worked(state, 'spent-candle'), t('combat.log.slotBack', { name: character.name, level: ready.slot }));
   }
+  for (let n = flown?.crits ?? 0; n > 0 && state.status === 'active'; n--) ({ state, character } = critHit(state, character));
+  ({ state, character } = hurtByOwnDie(state, character, ready.worst()));
   if (spell.effectKey === 'regrowth') ({ state, character } = healedSelf(state, character, character.hp.current - ready.character.hp.current));
-  return { ...result, state, character };
+  return { ...result, state, character, missed: spell.damageType !== undefined && !flown?.landed, crit: (flown?.crits ?? 0) > 0 };
 }

@@ -4,7 +4,7 @@ import { DEFAULT_WEAKENED_AMOUNT } from '../../engine/combat/playerConditions';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
 import type { ActiveCondition } from '../../types/conditions';
-import { CONDITION_ICON } from '../combat/CombatHUD';
+import { CONDITION_ICON, LASTING_POTIONS, POTION_ICON } from '../combat/CombatHUD';
 import { accuracy } from './cardDamage';
 
 type T = ReturnType<typeof useT>['t'];
@@ -35,6 +35,7 @@ export function heroStates(c: Character, state: CombatState, against: MonsterCom
     ...conditions(c.conditions, 'you', t, ({ name }) => ({ foe: against?.instance.displayName ?? '', ...((against && accuracy(c, state, against.id, name)) ?? { now: 0, was: 0 }) }))
       .map((s) => ({ ...s, more: [s.id === 'poisoned' && t('fight.why.noDamage'), (s.id === 'blinded' || s.id === 'restrained') && t('fight.why.rollTwice')].filter(Boolean).join(' ') || undefined })),
     ...on(c.guarding, 'guard', 'shield'),
+    ...LASTING_POTIONS.flatMap((id) => on(c.drunk?.[id], id, POTION_ICON[id]).map((s) => ({ ...s, turns: c.drunk![id] }))),
     ...on(c.martialOffenseActive, martialOffenseAttackBonus(c) ? 'offenseHit' : 'offense', 'power-attack', { n: c.martialOffenseActive ? martialOffenseDamage(c) : 0, acc: martialOffenseAttackBonus(c) * 5 }),
     ...on(c.martialDisruptActive, 'disrupt', 'disrupt'),
     ...on(c.resources.shieldActive, 'shield', 'ward'),
@@ -48,6 +49,7 @@ export function foeStates({ id, instance }: MonsterCombatant, state: CombatState
     ...on(instance.offBalance, 'offBalance', 'disrupt'),
     ...on((instance.staggeredTurns ?? 0) > 0, 'losesTurn', 'stun'),
     ...on(state.huntersMarkTargetId === id, 'mark', 'hunters-mark'),
+    ...(instance.venom ? [{ id: 'venom', icon: 'poison', name: t('fight.state.venom'), why: t('fight.why.foe.venom', { n: instance.venom.damage }), turns: instance.venom.turns, good: true }] : []),
     ...conditions(instance.conditions, 'foe', t),
   ];
 }
