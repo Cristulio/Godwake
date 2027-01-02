@@ -17,7 +17,7 @@
   "sealed-wards": {
     "name": "Guardas selladas",
     "flavorText": "Alguien selló esta sala para que ningún dios pudiera mirar adentro. Todavía funciona.",
-    "telegraph": "Tus bendiciones no funcionan en esta pelea."
+    "telegraph": "Tus bendiciones no funcionan en esta pelea. Los PG máximos que te han dado se quedan."
   },
   "quickening": {
     "name": "Aceleración",

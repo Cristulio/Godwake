@@ -12,6 +12,7 @@ import { hpGainForLevelUp, availableWizardSpellsForLearn, wizardSpellLearnTierFo
 import { abilityOffers, sparringPartner, type AbilityGain } from '../../engine/character/abilityGains';
 import { effectiveAbilityScores } from '../../engine/character/derived';
 import { combatLean } from '../../engine/character/combatLean';
+import { fitMaxHp } from '../../engine/character/maxHp';
 import { getSpell } from '../../content/spells';
 import { ABILITY_NAMES, type AbilityName } from '../../types/abilities';
 import type { Character } from '../../types/character';
@@ -105,7 +106,7 @@ function LevelUp({ character: c }: { character: Character }) {
       kicker={
         <span className="flex items-center gap-1.5">
           <Icon name="hp" />
-          {t('ui.level.hpGain', { a: c.hp.max, b: c.hp.max + gain })}
+          {t('ui.level.hpGain', { a: c.hp.max, b: fitMaxHp(c, { bare: gain }).hp.max })}
         </span>
       }
       actions={

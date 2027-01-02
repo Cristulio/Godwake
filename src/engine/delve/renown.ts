@@ -1,6 +1,4 @@
-import type { Character } from '../../types/character';
 import type { DelveState, RenownBreakdown, RoomSpec } from '../../types/delve';
-import { renownSoulMarkMultiplier } from '../character/quirks';
 import { getAscensionLevel } from './ascension';
 
 /** Renown granted per successful delve clear (final boss felled). */
@@ -45,9 +43,9 @@ export function roomRenownReward(room: Pick<RoomSpec, 'kind' | 'monsters'>): num
  * The single source of truth for a run's renown payout. `finishDelve` banks
  * exactly this, and `DelveSummary` displays exactly this, they must never
  * drift. Pays for PROGRESS: mobs felled + bosses broken + depth reached, on
- * top of a tiny clear/fail floor, then scaled by soul-mark and ascension.
+ * top of a tiny clear/fail floor, then scaled by ascension.
  */
-export function computeDelveRenown(delve: DelveState, character: Character): RenownBreakdown {
+export function computeDelveRenown(delve: DelveState): RenownBreakdown {
   const wonBoss = delve.phase === 'completed';
   const bossLimitIdx = wonBoss ? delve.currentRoomIdx + 1 : delve.currentRoomIdx;
   const bossesKilled = delve.rooms
@@ -62,10 +60,7 @@ export function computeDelveRenown(delve: DelveState, character: Character): Ren
     RENOWN_PER_MOB_KILLED * mobsKilled +
     RENOWN_PER_CHAPTER_BOSS * bossesKilled +
     RENOWN_PER_ROOM_REACHED * roomsReached;
-  // Soul-mark and ascension reward multipliers compose MULTIPLICATIVELY.
-  const soulMarkMult = renownSoulMarkMultiplier(character);
-  const ascensionMult = getAscensionLevel(delve.ascensionLevel ?? 0).renownMult;
-  const multiplier = soulMarkMult * ascensionMult;
+  const multiplier = getAscensionLevel(delve.ascensionLevel ?? 0).renownMult;
   return {
     base,
     multiplier,
@@ -76,7 +71,5 @@ export function computeDelveRenown(delve: DelveState, character: Character): Ren
     mobsKilled,
     bossesKilled,
     roomsReached,
-    soulMarkMult,
-    ascensionMult,
   };
 }

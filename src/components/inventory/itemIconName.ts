@@ -4,13 +4,9 @@ import { hasIcon } from '../ui/Icon';
 
 const POTION_ICONS: Record<string, string> = {
   'potion-of-healing': 'potion',
-  'potion-of-greater-healing': 'potion-greater',
-  'potion-of-superior-healing': 'potion-superior',
-  'potion-of-heroism': 'potion-gold',
-  'potion-of-vigor': 'potion-blue',
-  'elixir-of-iron': 'potion-green',
-  antitoxin: 'potion-green',
-  'oil-of-sharpness': 'oil',
+  'potion-of-strength': 'potion-gold',
+  'potion-of-stone': 'potion-green',
+  'potion-of-clarity': 'potion-blue',
 };
 
 /** The small picture for an item: its own shape where one was drawn, its kind otherwise. */

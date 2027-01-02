@@ -48,7 +48,6 @@ function bareState(overrides: Partial<CombatState> = {}): CombatState {
     status: 'player-defeat',
     attackEventCounter: 0,
     playerHasAttacked: true,
-    rerollMissesEncounterRemaining: 0,
     playerAttacksThisTurn: 0,
     ...overrides,
   };

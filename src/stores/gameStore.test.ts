@@ -106,7 +106,6 @@ function resetStores(extra: ResetSlices = {}) {
   useScreenStore.setState({
     screen: 'delve',
     introSeen: true,
-    quirksTutorialSeen: false,
     taunt: null,
     tutorialQueue: [],
     hubUnlockQueue: [],
@@ -518,11 +517,11 @@ describe('selectCharacter — hub character swap keeps the soul', () => {
     expect(useScreenStore.getState().screen).toBe('hub');
   });
 
-  it('preserves renown, Grove HP, and quirks across the swap', () => {
+  it('preserves renown, Grove HP, and the gifts on offer across the swap', () => {
     useCharacterStore.setState({
       character: makeFighter({
         renown: 240,
-        quirks: ['test-quirk'],
+        giftOffer: ['glassbone', 'stonehide', 'featherlight'],
         permanentBonuses: { hp: 10 },
       }),
     });
@@ -531,7 +530,7 @@ describe('selectCharacter — hub character swap keeps the soul', () => {
 
     const after = useCharacterStore.getState().character!;
     expect(after.renown).toBe(240);
-    expect(after.quirks).toEqual(['test-quirk']);
+    expect(after.giftOffer).toEqual(['glassbone', 'stonehide', 'featherlight']);
     expect(after.permanentBonuses?.hp).toBe(10);
     // HP reads the fresh L1 ceiling plus the carried Grove bonus.
     expect(after.hp.max).toBe(expectedBaseHpMax(after) + 10);
@@ -553,12 +552,12 @@ describe('selectCharacter — hub character swap keeps the soul', () => {
 describe('startDelve — fresh descent resets run-scoped state', () => {
   beforeEach(() => resetStores());
 
-  it('resets level, xp, blessings, camp boons, and conditions on descent', () => {
+  it('resets level, xp, blessings, gift and conditions on descent', () => {
     const dirty = makeFighter({
       level: 5,
       xp: 999,
       blessings: ['blessing-a'],
-      campBoons: ['boon-a'],
+      gift: 'glassbone',
       conditions: [{ kind: 'poisoned', roundsRemaining: 2 } as never],
     });
     useCharacterStore.setState({ character: dirty });
@@ -569,13 +568,13 @@ describe('startDelve — fresh descent resets run-scoped state', () => {
     expect(after.level).toBe(1);
     expect(after.xp).toBe(0);
     expect(after.blessings).toEqual([]);
-    expect(after.campBoons).toEqual([]);
+    expect(after.gift).toBeUndefined();
+    expect(after.giftOffer).toHaveLength(3);
     expect(after.conditions).toEqual([]);
   });
 
   it('reseeds gold from permanent startingGold, not the prior run purse', () => {
     const rich = makeFighter({
-      quirks: [],
       goldInPocket: 500,
       permanentBonuses: { startingGold: 25 },
     });
@@ -593,7 +592,7 @@ describe('New Game+ run-launcher flow', () => {
     // A completed soul sitting at the title — a veteran by now, so a descent
     // crosses no onboarding (delve-count) unlock threshold and isn't parked at
     // the hub to show an unlock card before the run starts.
-    useCharacterStore.setState({ character: makeFighter({ quirks: [], renown: 80 }) });
+    useCharacterStore.setState({ character: makeFighter({ renown: 80 }) });
     useDelveStore.setState({ delve: null });
     useMetaStore.setState({
       gameCompleted: true,

@@ -107,7 +107,7 @@ function monsterId(state: ReturnType<typeof createCombat>['state']): string {
 }
 
 /** One more face of the d20 is a critical hit. */
-const withWiderCrits = (c: Character): Character => ({ ...c, blessings: [...c.blessings, 'tempus-edge'] });
+const withWiderCrits = (c: Character): Character => ({ ...c, permanentBonuses: { ...c.permanentBonuses, critRange: 1 } });
 
 beforeEach(() => {
   _resetMonsterInstanceCounter();

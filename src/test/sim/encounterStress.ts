@@ -16,8 +16,9 @@ import { createDiceRoller, type DiceRoller } from '../../engine/dice';
 import { createCombat } from '../../engine/combat/createCombat';
 import { monsterAttack } from '../../engine/combat/attack';
 import { endTurn } from '../../engine/combat/turn';
-import { runAutoTurn, chooseBlessing } from '../../engine/combat/actionPolicy';
-import { rollBlessingOptions } from '../../engine/character/blessings';
+import { runAutoTurn } from '../../engine/combat/actionPolicy';
+import { altarSize, giveBlessing, offerBlessings } from '../../engine/character/blessings';
+import { chooseBlessing } from '../../engine/character/picks';
 import { getMonster } from '../../content/monsters';
 import type { ClassId, RaceId } from '../../schemas/ids';
 import type { EncounterEntry } from '../../engine/delve/chapter1Pools';
@@ -232,20 +233,10 @@ export function characterAtLevel(
   return c;
 }
 
-/**
- * Roll a class-aware shrine offer and add the SHARED policy's pick to the
- * character — mirrors the in-game ShrineRoom flow (`rollBlessingOptions` +
- * `addBlessing`) so sim bots accrue blessings exactly as a competent player
- * would. Honours the soul's Grove `shrineOptionBonus` and dedups owned
- * non-stacking cards. Returns the character unchanged on an empty offer or an
- * already-held pick.
- */
+/** A shrine as the game runs it, with the pick of the simulated players. */
 export function pickBlessingAtShrine(roller: DiceRoller, character: Character): Character {
-  const count = 3 + (character.shrineOptionBonus ?? 0);
-  const offer = rollBlessingOptions(roller, count, character, character.blessings);
-  const pick = chooseBlessing(offer, character);
-  if (!pick || character.blessings.includes(pick)) return character;
-  return { ...character, blessings: [...character.blessings, pick] };
+  const pick = chooseBlessing(offerBlessings(roller, character, altarSize(character)), character);
+  return pick ? giveBlessing(character, pick) : character;
 }
 
 export function liveMonsters(state: CombatState): MonsterCombatant[] {

@@ -1,13 +1,14 @@
 import type { Character } from '../../types/character';
 import type { CombatLogEntry } from '../../types/combat';
 import { characterHasMechanic } from '../character/derived';
+import { heal, healLimit, healOf } from '../character/heal';
 import { hasPower } from '../items/worn';
 import { isPlayerParalyzed } from './holdPerson';
 import { appendLog } from './log';
 import { isPaladin, layOnHandsChunk, layOnHandsLeft, type PaladinContext } from './paladin';
 import { healedSelf } from './powers/healing';
 import { moveMade } from './powers/moves';
-import { combatResult, patchActionEconomy, patchHp, patchResources, type CombatActionResult } from './types';
+import { combatResult, patchActionEconomy, patchResources, type CombatActionResult } from './types';
 import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
@@ -32,20 +33,17 @@ export function useLayOnHands(ctx: PaladinContext): CombatActionResult {
   if (character.actionEconomy.bonusActionUsed && !free) return combatResult(state, character);
   const pool = layOnHandsLeft(character);
   if (pool <= 0) return combatResult(state, character);
-  const missing = character.hp.max - character.hp.current;
+  const missing = healLimit(character) - character.hp.current;
   if (missing <= 0) return combatResult(state, character);
 
-  const heal = Math.min(pool, layOnHandsChunk(character), missing);
-  if (heal <= 0) return combatResult(state, character);
-
-  let nextCharacter: Character = patchHp(character, { current: character.hp.current + heal });
-  nextCharacter = patchResources(nextCharacter, { layOnHandsRemaining: pool - heal });
+  const spent = Math.min(pool, layOnHandsChunk(character), missing), healed = healOf(character, spent);
+  let nextCharacter: Character = patchResources(heal(character, spent), { layOnHandsRemaining: pool - spent });
   if (!free) nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
 
   const log: CombatLogEntry = {
     id: state.log.length + 1,
     kind: 'narration',
-    text: t('combat.log.layOnHands', { name: nextCharacter.name, amount: heal }),
+    text: t('combat.log.layOnHands', { name: nextCharacter.name, amount: healed }),
   };
-  return moveMade(ctx, healedSelf(attachCombatVfx(appendLog(state, log), 'second-wind', 'player'), nextCharacter, heal), 'lay-on-hands');
+  return moveMade(ctx, healedSelf(attachCombatVfx(appendLog(state, log), 'second-wind', 'player'), nextCharacter, healed), 'lay-on-hands');
 }

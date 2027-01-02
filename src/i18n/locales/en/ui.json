@@ -105,7 +105,6 @@
     "wonTitle": "You made it",
     "rooms": "Rooms cleared: {n}",
     "gold": "Gold earned: {n}",
-    "banes": "Your banes added {pct}% to gold, XP and renown",
     "opens": "Ascension {n} is open. Enemies get tougher and renown pays better.",
     "mobs": "Enemies killed: {n}",
     "bosses": "Bosses killed: {n}"
@@ -153,7 +152,8 @@
     }
   },
   "shop": {
-    "moveOn": "Leave"
+    "moveOn": "Leave",
+    "noRoomForPotion": "You can't carry more potions."
   },
   "map": {
     "chooseRoad": "Choose your road",
@@ -170,7 +170,7 @@
       "combat": "Fight",
       "elite": "Elite",
       "boss": "Boss",
-      "rest": "Rest",
+      "rest": "Camp",
       "shrine": "Shrine",
       "event": "Encounter",
       "shop": "Merchant",
@@ -181,11 +181,11 @@
     "grudgeMark": "Somebody is waiting",
     "told": {
       "boss": "{name}. Beat it to leave this chapter.",
-      "rest": "Heal {n} HP and get your powers and spell slots back, or add +1 to a piece of gear you're wearing.",
-      "restUnhurt": "Get your powers and spell slots back, or add +1 to a piece of gear you're wearing.",
-      "shrine": "Choose 1 of {n} blessings. It lasts until you die.",
+      "rest": "Time for one thing: heal {n} HP and get everything back, have the smith improve a piece of gear, or gamble one for another.",
+      "restUnhurt": "Time for one thing: get all your spell slots and points back, have the smith improve a piece of gear, or gamble one for another.",
+      "shrine": "Choose 1 of {n} blessings. It lasts until the run ends.",
       "event": "Somebody, or something. You'll have to choose what to do about it.",
-      "shop": "Buy weapons, armor and potions. Sell what you don't use.",
+      "shop": "Buy items and potions, and sometimes a relic.",
       "intel": "Look for an edge against {name}, or leave the boss alone and win 10% more gold from the fight."
     },
     "foes": {

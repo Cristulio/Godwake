@@ -23,8 +23,8 @@ export function FightWindows({ fight, onAbandon, deckHasSpells }: { fight: Fight
 
       {pickingItem && (
         <ItemPicker
-          character={character}
           state={state}
+          character={character}
           onPick={handleUseItem}
           onCancel={() => setPickingItem(false)}
         />

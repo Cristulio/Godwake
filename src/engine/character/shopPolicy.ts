@@ -1,68 +1,12 @@
-import type { Character } from '../../types/character';
 import type { Consumable } from '../../schemas/item';
-import { getItem } from '../../content/items';
-import { consumableIdsForChapter } from '../../content/items/consumables';
+import type { Character } from '../../types/character';
+import { potionPrice } from '../delve/eventGoldScale';
+import { carry, potionRoom } from './potions';
 
-/**
- * The sim bot's consumable shopping policy — how a soul spends shop gold on
- * draughts, shared by every sim script so the balance sims model the SAME
- * buyer (sims model full play; an unbought consumable is invisible to them).
- * The real game never calls this: a human does their own shopping.
- *
- * Greedy and tier-aware: keep a survival pocket of healing draughts, buying
- * the DEAREST rung the current chapter stocks first (late gold chases the
- * late rungs — the designed sink), stepping down as gold thins; then hold one
- * Elixir of Iron and one Oil of Sharpness whenever the depth stocks them.
- * Caps are PROVISIONAL seeds for the economy/usage sim pass.
- */
-
-/** Most healing draughts the bot carries — buys top up to this, never hoard. */
-export const SIM_HEAL_CARRY_CAP = 6;
-
-function consumableOrNull(itemId: string): Consumable | null {
-  try {
-    const item = getItem(itemId);
-    return item.kind === 'consumable' ? item : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Spend pocket gold on the consumable rack at `chapter`. Returns the character
- *  with purchases in the pack and gold debited. Deterministic — no dice. */
-export function buyShopConsumables(
-  character: Character,
-  chapter: number | undefined,
-): Character {
-  let c = character;
-  let gold = c.goldInPocket;
-  const stock = consumableIdsForChapter(chapter ?? 1)
-    .map(consumableOrNull)
-    .filter((it): it is Consumable => it !== null);
-
-  // Healing pocket first — survival buys before edge buys.
-  const healRungs = stock
-    .filter((it) => it.effect === 'heal')
-    .sort((a, b) => b.cost - a.cost);
-  let healsHeld = c.inventory.filter(
-    (ref) => consumableOrNull(ref.itemId)?.effect === 'heal',
-  ).length;
-  while (healsHeld < SIM_HEAL_CARRY_CAP) {
-    const pick = healRungs.find((it) => it.cost <= gold);
-    if (!pick) break;
-    c = { ...c, inventory: [...c.inventory, { itemId: pick.id }] };
-    gold -= pick.cost;
-    healsHeld += 1;
-  }
-
-  // One encounter buff of each kind in the pack at a time — they're one-fight
-  // effects, so a second copy is dead weight until the first is drunk.
-  for (const buff of stock.filter((it) => it.effect === 'buff')) {
-    if (buff.cost > gold) continue;
-    if (c.inventory.some((ref) => ref.itemId === buff.id)) continue;
-    c = { ...c, inventory: [...c.inventory, { itemId: buff.id }] };
-    gold -= buff.cost;
-  }
-
-  return { ...c, goldInPocket: gold };
+/** What the simulated players do at a merchant's potions: one of each while the gold lasts, healing first. A person does their own shopping. */
+export function buyShopConsumables(character: Character, chapter: number | undefined, onSale: readonly Consumable[]): Character {
+  return onSale.reduce((hero, potion) => {
+    const cost = Math.round(potionPrice(potion, chapter ?? 1) * (hero.gift === 'cursed-coin' ? 1.3 : 1));
+    return cost <= hero.goldInPocket && potionRoom(hero) > 0 ? { ...carry(hero, { itemId: potion.id }), goldInPocket: hero.goldInPocket - cost } : hero;
+  }, character);
 }

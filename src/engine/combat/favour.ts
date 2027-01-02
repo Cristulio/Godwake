@@ -3,6 +3,7 @@ import type { CombatState, MonsterCombatant } from '../../types/combat';
 import { getBond, type FavourKind } from '../../content/bonds';
 import { t } from '../../i18n';
 import { bondName, friendLine } from '../../i18n/bonds';
+import { gainTempHp, heal, healOf } from '../character/heal';
 import { applyDamage, evaluateCombatEnd } from './attack/damage';
 import { isPlayerTurn } from './turn';
 import { isPlayerParalyzed } from './holdPerson';
@@ -76,14 +77,13 @@ export function callFavour({ character, state }: { character: Character; state: 
       return combatResult(ended.state, ended.character);
     }
     case 'cover': {
-      const temp = Math.max(hero.hp.temp, Math.round(hero.hp.max * COVER));
-      hero = { ...hero, hp: { ...hero.hp, temp } };
-      next = appendLog(next, { id: next.log.length + 1, kind: 'system', text: t('combat.log.favourCover', { n: temp }) });
+      hero = gainTempHp(hero, Math.round(hero.hp.max * COVER));
+      next = appendLog(next, { id: next.log.length + 1, kind: 'system', text: t('combat.log.favourCover', { n: hero.hp.temp }) });
       return combatResult(attachCombatVfx(next, 'shield', 'player'), hero);
     }
     case 'mend': {
-      const healed = Math.min(hero.hp.max - hero.hp.current, Math.round(hero.hp.max * MEND));
-      hero = { ...hero, hp: { ...hero.hp, current: hero.hp.current + healed } };
+      const healed = healOf(hero, Math.round(hero.hp.max * MEND));
+      hero = heal(hero, Math.round(hero.hp.max * MEND));
       next = appendLog(next, { id: next.log.length + 1, kind: 'system', text: t('combat.log.favourMend', { n: healed }) });
       return combatResult(attachCombatVfx(next, 'second-wind', 'player'), hero);
     }

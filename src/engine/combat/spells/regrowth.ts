@@ -1,6 +1,7 @@
 import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { spellcastingMod } from '../../character/derived';
+import { heal } from '../../character/heal';
 import { getSpell } from '../../../content/spells';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchResources } from '../types';
@@ -34,8 +35,8 @@ export function castRegrowth(ctx: CastSpellContext): CastResult {
   const perTurn = Math.max(1, roll.total + spellcastingMod(nextCharacter));
 
   const before = nextCharacter.hp.current;
-  const after = Math.min(nextCharacter.hp.max, before + perTurn);
-  nextCharacter = { ...nextCharacter, hp: { ...nextCharacter.hp, current: after } };
+  nextCharacter = heal(nextCharacter, perTurn);
+  const after = nextCharacter.hp.current;
   nextCharacter = patchResources(nextCharacter, {
     regrowthHealPerTurn: perTurn,
     regrowthTurnsRemaining: REGROWTH_TICKS,

@@ -46,7 +46,6 @@ function playerTurnState(overrides: Partial<CombatState> = {}): CombatState {
     status: 'active',
     attackEventCounter: 0,
     playerHasAttacked: false,
-    rerollMissesEncounterRemaining: 0,
     playerAttacksThisTurn: 0,
     ...overrides,
   };

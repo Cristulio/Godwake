@@ -23,7 +23,7 @@ describe('ShrineRoom across a reload', () => {
   beforeEach(() => {
     const fighter = createCharacter({ id: 'hero', ...presetCreationInput('fighter') });
     useCharacterStore.setState({ character: { ...fighter, blessings: [], shrineTitheGold: 7, goldInPocket: 0 } });
-    useDelveStore.setState({ delve: { goldEarned: 0 } as unknown as DelveState });
+    useDelveStore.setState({ delve: { goldEarned: 0, rooms: [room], currentRoomIdx: 0, phase: 'in-room' } as unknown as DelveState });
     render(<ShrineRoom room={room} onContinue={() => {}} />);
   });
 

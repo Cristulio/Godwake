@@ -1,41 +1,36 @@
 import { useState } from 'react';
+import { useGameStore } from '../../stores/gameStore';
+import { useT } from '../../i18n/useT';
 import { BlessingCard } from '../ui/BlessingCard';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Tip } from '../ui/Tip';
-import { QuirkCard } from '../ui/QuirkCard';
-import { baneQuirkCount } from '../../engine/character/quirks';
-import { useGameStore } from '../../stores/gameStore';
-import { useT } from '../../i18n/useT';
+import { GiftCard } from './GiftCard';
 
-/** The button that opens every quirk and blessing on this life, from any room. */
+/** The button that opens the gift and the blessings of this life, from any room. */
 export function SoulLedger({ className = 'chip' }: { className?: string }) {
   const { t } = useT();
   const character = useGameStore((s) => s.character);
   const [open, setOpen] = useState(false);
   if (!character) return null;
-  const { quirks, blessings } = character;
-  if (quirks.length + blessings.length === 0) return null;
+  const { gift, blessings } = character;
+  const count = blessings.length + (gift ? 1 : 0);
+  if (count === 0) return null;
 
   return (
     <>
       <Tip mode="wrap" content={t('delve.header.soulLedgerTitle')}>
         <button type="button" className={className} aria-label={t('delve.header.soulLedger')} onClick={() => setOpen(true)}>
           <Icon name="ledger" />
-          {quirks.length + blessings.length}
+          {count}
         </button>
       </Tip>
       {open && (
         <Modal title={t('delve.header.soulLedger')} icon="ledger" size="lg" onClose={() => setOpen(false)}>
-          {quirks.length > 0 && (
+          {gift && (
             <section className="flex flex-col gap-3">
-              <h3 className="section-title">{t('delve.header.quirks')}</h3>
-              <p className="card-note -mt-2">{t('delve.header.quirksNote')}</p>
-              <div className="grid md:grid-cols-2 gap-3">
-                {quirks.map((id) => (
-                  <QuirkCard key={id} quirkId={id} />
-                ))}
-              </div>
+              <h3 className="section-title">{t('gifts.ledger')}</h3>
+              <GiftCard gift={gift} character={character} />
             </section>
           )}
           {blessings.length > 0 && (
@@ -44,7 +39,7 @@ export function SoulLedger({ className = 'chip' }: { className?: string }) {
               <p className="card-note -mt-2">{t('delve.header.blessingsNote')}</p>
               <div className="grid md:grid-cols-2 gap-3">
                 {blessings.map((id) => (
-                  <BlessingCard key={id} blessingId={id} baneCount={baneQuirkCount(character)} delveLevel={character.level} />
+                  <BlessingCard key={id} blessingId={id} />
                 ))}
               </div>
             </section>

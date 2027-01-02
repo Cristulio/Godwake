@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { restHeals } from './camp';
 import { useCharacterStore } from '../../stores/characterStore';
 import { useDelveStore } from '../../stores/delveStore';
 import { useMetaStore } from '../../stores/metaStore';
@@ -7,9 +8,9 @@ import type { DelveState, RoomSpec } from '../../types/delve';
 import { buildPlayerCharacter, presetCreationInput } from '../character/defaultCharacter';
 import { setActiveRoller } from '../dice';
 import { createGodwakeDelve } from './createDelve';
-import { eliteToll, prizeOf, restHeal } from './roomPay';
+import { eliteToll, fightGold, prizeOf } from './roomPay';
 
-const HERO = { ...buildPlayerCharacter(presetCreationInput('fighter')), quirks: ['pinchpurse'], hp: { max: 80, current: 30, temp: 0 } };
+const HERO = { ...buildPlayerCharacter(presetCreationInput('fighter')), hp: { max: 80, current: 30, temp: 0 } };
 const RUN = createGodwakeDelve({ seed: 4, elitesEnabled: true, fullChain: true });
 const inRoom = (room: RoomSpec): DelveState => ({ ...RUN, ascensionLevel: 2, currentRoomIdx: RUN.rooms.indexOf(room), currentRoomId: room.id, phase: 'in-room' });
 
@@ -44,6 +45,11 @@ describe('what the map promises is what a win pays', () => {
   });
 });
 
+it('from chapter 5 on a fight pays half, and what a grudge carries stays whole', () => {
+  const pay = (chapter: number) => fightGold(HERO, { ...RUN.rooms[0], chapter, goldReward: 100 }, 20, 30);
+  expect([pay(4), pay(5), pay(14)]).toEqual([150, 90, 90]);
+});
+
 describe('the other rooms', () => {
   it('an elite takes the blow it announced', () => {
     const room = RUN.rooms.find((r) => r.kind === 'elite')!;
@@ -64,9 +70,9 @@ describe('the other rooms', () => {
     for (const current of [10, 50, 80]) {
       const hero = { ...HERO, hp: { ...HERO.hp, current } };
       useCharacterStore.setState({ character: hero });
-      useDelveStore.setState({ delve: { ...inRoom(room), restChoice: undefined } });
-      useDelveStore.getState().pickRestChoice('rest');
-      expect(useCharacterStore.getState().character!.hp.current).toBe(current + restHeal(hero));
+      useDelveStore.setState({ delve: inRoom(room) });
+      useDelveStore.getState().restAtCamp();
+      expect(useCharacterStore.getState().character!.hp.current).toBe(current + restHeals(hero));
     }
   });
 });

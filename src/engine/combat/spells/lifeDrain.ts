@@ -1,6 +1,7 @@
 import type { Character, SpellSlotLevel } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { spellcastingMod } from '../../character/derived';
+import { heal } from '../../character/heal';
 import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
 import {
@@ -59,8 +60,8 @@ function castDrain(
 
   const healAmount = Math.floor(lifeTorn / 2);
   const before = nextCharacter.hp.current;
-  const after = Math.min(nextCharacter.hp.max, before + healAmount);
-  nextCharacter = { ...nextCharacter, hp: { ...nextCharacter.hp, current: after } };
+  nextCharacter = heal(nextCharacter, healAmount);
+  const after = nextCharacter.hp.current;
   nextState = appendLog(nextState, {
     id: nextLogId(nextState),
     kind: 'system',

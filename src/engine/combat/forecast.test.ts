@@ -65,7 +65,7 @@ describe('the attack preview keeps its promises', () => {
     const { character, state } = openFight(makeHero(classId, level), level < 5 ? ['goblin', 'skeleton'] : ['drow-warrior', 'shadow']);
     tryAttack(character, state, 'the first swing of the fight');
     tryAttack(character, { ...state, playerHasAttacked: true }, 'a later swing');
-    tryAttack(character, { ...state, rerollMissesEncounterRemaining: 1 }, 'with a miss to roll again');
+    tryAttack({ ...character, delveBudgets: { rerollsLeft: 1 } }, state, 'with a miss to roll again');
     tryAttack(character, patchFoe({ ...state, playerHasAttacked: true }, 0, { hp: { current: 2, max: 40, temp: 0 } }), 'a foe about to fall');
   });
 

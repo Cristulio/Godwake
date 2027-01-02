@@ -68,7 +68,10 @@
     "offBalance": "Sin equilibrio",
     "losesTurn": "Aturdido",
     "mark": "Marcado",
-    "offenseHit": "Fuerza"
+    "offenseHit": "Fuerza",
+    "potion-of-strength": "Con fuerza",
+    "potion-of-stone": "Piel de piedra",
+    "venom": "Ponzoña"
   },
   "why": {
     "you": {
@@ -83,7 +86,9 @@
       "disrupt": "A quien golpees pierde 1 turno",
       "shield": "+5 de Armadura hasta tu próximo turno",
       "extraTurn": "Juegas otra vez después de este turno",
-      "offenseHit": "+{n} de daño y +{acc}% de acierto en este turno"
+      "offenseHit": "+{n} de daño y +{acc}% de acierto en este turno",
+      "potion-of-strength": "Haces un 50% más de daño",
+      "potion-of-stone": "Recibes la mitad de daño"
     },
     "foe": {
       "poisoned": "Tira dos veces para dar y se queda con la peor.",
@@ -94,7 +99,8 @@
       "paralyzed": "No puede hacer nada.",
       "offBalance": "Recibe el doble de daño de ti hasta que acabe tu turno.",
       "losesTurn": "Pierde su próximo turno.",
-      "mark": "Tus golpes contra él hacen 1 a 6 más de daño."
+      "mark": "Tus golpes contra él hacen 1 a 6 más de daño.",
+      "venom": "Pierde {n} PG al empezar cada uno de tus turnos."
     },
     "noDamage": "Por sí solo no hace daño.",
     "rollTwice": "Los enemigos tiran dos veces para darte y se quedan con la mejor."

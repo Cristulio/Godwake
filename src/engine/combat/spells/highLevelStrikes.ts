@@ -4,6 +4,7 @@ import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
 import { critRange, spellcastingMod } from '../../character/derived';
 import { applyDamage, logTraitNote } from '../attack';
+import { cannotMiss, resists } from '../powers/resist';
 import { appendLog } from '../log';
 import {
   type CastResult,
@@ -78,7 +79,7 @@ export function castVoidRay(ctx: CastSpellContext): CastResult {
   // Crit gear widens the spell-attack crit window (see Scorching Ray) — Void Ray
   // is an attack roll, so a caster's crit affixes double its dice on the wider band.
   const natural = critRange(nextCharacter).includes(toHit.rolls[0]);
-  const hit = natural || (toHit.total >= ac && !toHit.natural1);
+  const hit = natural || cannotMiss(state, nextCharacter, targetId) || (toHit.total >= ac && !toHit.natural1);
   const crit = natural || (hit && surelyCrits(state, nextCharacter, targetId) !== undefined);
 
   let nextState: CombatState = appendLog(
@@ -117,7 +118,7 @@ export function castVoidRay(ctx: CastSpellContext): CastResult {
   if (isDuel(state, nextCharacter)) nextState = duelBegins(nextState);
   if (crit) nextState = critMade(nextState, nextCharacter);
   if (hit) nextState = struck(nextState, nextCharacter, targetId);
-  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter, { crit, resisted: !hit });
   nextState = damaged.state;
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {
@@ -154,7 +155,7 @@ export function castDissolution(ctx: CastSpellContext): CastResult {
   const monsterDef = getMonster(target.instance.defId);
   const conMod = abilityModifier(monsterDef.abilityScores.con ?? 10);
   const save = roller.d20('normal', conMod);
-  const saved = save.total >= dc;
+  const saved = resists(state, nextCharacter, targetId, save, dc);
   const dealt = saved ? Math.floor(full / 2) : full;
 
   let nextState: CombatState = appendLog(
@@ -179,7 +180,7 @@ export function castDissolution(ctx: CastSpellContext): CastResult {
       }),
     },
   );
-  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter);
+  const damaged = applyDamage(nextState, targetId, spellDamage(ctx.spellId, dealt), nextCharacter, { face: save.rolls[0], resisted: saved });
   nextState = attachSpellEffect(damaged.state, 'spell-bolt', 'player', targetId, spellElement(ctx.spellId), undefined, damaged.landed);
   nextCharacter = damaged.character;
   nextState = appendLog(nextState, {

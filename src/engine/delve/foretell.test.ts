@@ -12,10 +12,10 @@ import { applyEventOutcome, canTakeChoice, rollChoiceCheck, type EventOutcomeRes
 import { eventGoldScale, eventHpScale } from './eventGoldScale';
 import { choiceOdds, foretellChoice } from './foretell';
 
-/** Hurt, with a bane to trade and enough gold for anything. */
+/** Hurt, and with enough gold for anything. */
 const HEROES = listClasses().map(({ id }): Character => {
   const c = createCharacter({ id, ...presetCreationInput(id) });
-  return { ...c, goldInPocket: 3000, quirks: ['pinchpurse'], hp: { max: 90, current: 60, temp: 0 } };
+  return { ...c, goldInPocket: 3000, hp: { max: 90, current: 60, temp: 0 } };
 });
 
 const EVENTS = [...listEvents(), ...BOSS_INTEL_CARDS.map((c) => getEvent(intelEventIdFor(c.bossDefId)))];
@@ -58,14 +58,14 @@ describe.each(['en', 'es'] as const)('every choice says what it does (%s)', (loc
 describe('what was promised is what happens', () => {
   /** Reads the change off the hero, never off the words. */
   const changes = (before: Character, { character: after, ambush, find }: EventOutcomeResult) => ({
-    hp_delta: after.hp.current - before.hp.current,
+    // Atlas's Crown brings the HP it adds to the maximum.
+    hp_delta: after.hp.current - before.hp.current - (after.hp.max - before.hp.max),
     temp_hp: after.hp.temp - before.hp.temp,
     gold: after.goldInPocket - before.goldInPocket,
     items: find ? 1 : 0,
     blessings: after.blessings.length - before.blessings.length,
     toHit: (after.delveAttackBonus ?? 0) + (after.delveSpellAttackBonus ?? 0) - (before.delveAttackBonus ?? 0) - (before.delveSpellAttackBonus ?? 0),
     enemies: ambush?.monsterDefIds.length ?? 0,
-    quirks: after.quirks.filter((q) => !before.quirks.includes(q)).length,
   });
   const count = (lines: { kind: string; detail: string }[], kinds: string[]) => lines.filter((l) => kinds.includes(l.kind));
   const sum = (lines: { kind: string; detail: string }[], kinds: string[]) => count(lines, kinds).reduce((n, l) => n + Number(/[+-]?\d+/.exec(l.detail)?.[0] ?? 0), 0);
@@ -95,7 +95,6 @@ describe('what was promised is what happens', () => {
                 count(lines, ['grant_blessing', 'grant_blessing_id']).length !== real.blessings && 'blessings',
                 sum(lines, ['apply_attack_bonus_run']) !== real.toHit && 'to hit',
                 count(lines, ['spawn_ambush']).length !== Math.min(1, real.enemies) && 'a fight',
-                count(lines, ['grant_quirk_reroll']).length !== real.quirks && 'quirks',
                 lines.length !== result.effectsApplied.length && 'the number of effects',
               ].filter(Boolean);
               if (wrong.length) broken.push(`${ev.id}/${choice.id} ch${chapter} ${hero.classId}: ${wrong.join(', ')}. Told: ${lines.map((l) => l.detail).join(' | ')}`);

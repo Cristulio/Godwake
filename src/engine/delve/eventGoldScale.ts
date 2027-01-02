@@ -117,3 +117,6 @@ export function eventHpScale(chapter: number, baseChapter: number = MIN_CHAPTER)
 export function scaleGold(amount: number, scale: number): number {
   return Math.sign(amount) * Math.round(Math.abs(amount) * scale);
 }
+
+/** What a merchant asks for a potion in this chapter. It heals a share of the hero, so its price follows the gold of the road. */
+export const potionPrice = (potion: { cost: number }, chapter: number): number => Math.round((potion.cost * eventGoldScale(chapter)) / 5) * 5;

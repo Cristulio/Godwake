@@ -227,7 +227,7 @@ describe('dungeon twist combat effects', () => {
   });
 
   it('Sealed Wards suppresses the start-of-combat blessing gird', () => {
-    const blessed = makeFighter({ blessings: ['lathanders-dawn'] });
+    const blessed = makeFighter({ blessings: ['eos-dawn'], hp: { current: 20, max: 20, temp: 0 } });
     const normal = createCombat({
       character: blessed,
       monsters: [{ def: getDef('goblin') }],
@@ -245,17 +245,16 @@ describe('dungeon twist combat effects', () => {
   it('Sealed Wards switches off every blessing until the fight is over', () => {
     const everyBlessing = makeFighter({ blessings: listBlessings().map((b) => b.id) });
     const bare = { ...everyBlessing, blessings: [] };
-    const wounded = { ...everyBlessing, hp: { current: 1, max: 40, temp: 0 } };
+    const healthy = { ...everyBlessing, hp: { current: 40, max: 40, temp: 0 } };
     const { state, character } = createCombat({
-      character: { ...wounded, delveBudgets: { stabilisesUsed: 2 } },
+      character: healthy,
       monsters: [{ def: getDef('goblin') }],
       twistId: 'sealed-wards',
     });
-    expect(computeAC(wounded)).toBeGreaterThan(computeAC({ ...bare, hp: wounded.hp }));
+    expect(computeAC(healthy)).toBeGreaterThan(computeAC({ ...bare, hp: healthy.hp }));
     expect(computeAC(character)).toBe(computeAC({ ...bare, hp: character.hp }));
     expect(critRange(everyBlessing)).not.toEqual(critRange(bare));
     expect(critRange(character)).toEqual(critRange(bare));
-    // Both free second chances are gone; the blessings' own must not answer.
     expect(applyDamage(state, 'player', 999, character).character.hp.current).toBe(0);
 
     const goblin = primary(state).id;

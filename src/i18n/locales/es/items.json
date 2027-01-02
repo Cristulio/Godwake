@@ -1,4 +1,20 @@
 {
+  "potion-of-healing": {
+    "name": "Poción de curación",
+    "description": "Te cura el 35% de tus PG máximos."
+  },
+  "potion-of-strength": {
+    "name": "Poción de fuerza",
+    "description": "Haces un 50% más de daño durante 2 turnos, contando este."
+  },
+  "potion-of-stone": {
+    "name": "Poción de piedra",
+    "description": "Recibes la mitad de daño en los 2 próximos turnos de los enemigos."
+  },
+  "potion-of-clarity": {
+    "name": "Poción de claridad",
+    "description": "Recuperas el espacio de conjuro más alto que hayas gastado. Un héroe sin espacios recupera todos sus puntos."
+  },
   "longsword": {
     "name": "Espada larga"
   },
@@ -67,38 +83,6 @@
   },
   "shield": {
     "name": "Escudo"
-  },
-  "potion-of-healing": {
-    "name": "Poción de curación",
-    "description": "Cura 2d4+2 PG. Acción adicional. Sabe a canela y hierro."
-  },
-  "potion-of-greater-healing": {
-    "name": "Poción de curación mayor",
-    "description": "Cura 4d4+4 PG. Acción adicional. Huele a clavo de olor."
-  },
-  "antitoxin": {
-    "name": "Antitoxina",
-    "description": "Sin daño de veneno hasta el final de la pelea. Acción adicional. Sabe a tiza."
-  },
-  "potion-of-heroism": {
-    "name": "Poción de vitalidad",
-    "description": "Cura 1d4+2 PG ahora y 1d6+3 PG al inicio de tus 2 turnos siguientes. Acción adicional."
-  },
-  "potion-of-superior-healing": {
-    "name": "Poción de curación superior",
-    "description": "Cura el 50% de tus PG máximos. Acción adicional. Quema al bajar."
-  },
-  "potion-of-vigor": {
-    "name": "Poción de vigor",
-    "description": "Cura el 50% de tus PG máximos y da otro 25% como PG temporales. Acción adicional."
-  },
-  "elixir-of-iron": {
-    "name": "Elixir de hierro",
-    "description": "Recibes 3 de daño menos por golpe hasta el final de la pelea. Acción adicional. Sabe a moneda."
-  },
-  "oil-of-sharpness": {
-    "name": "Aceite de afilar",
-    "description": "+2 a las tiradas de ataque con armas y +2 de daño con armas hasta el final de la pelea. Acción adicional."
   },
   "war-lute": {
     "name": "Laúd de guerra"

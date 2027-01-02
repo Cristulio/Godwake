@@ -3,17 +3,19 @@ import { listSpells } from '../../../content/spells';
 import { listClasses } from '../../../content/classes';
 import { listItems } from '../../../content/items';
 import { POWER_GEAR } from '../../../content/items/powers';
-import { listBlessings } from '../../../content/blessings';
-import { listAllQuirks } from '../../../content/quirks';
 import { listRaces } from '../../../content/races';
 import { listAchievements } from '../../../content/achievements';
 
+import { listBlessings } from '../../../content/blessings';
+import { GIFTS } from '../../../content/gifts';
+import blessingsEn from '../en/blessings.json';
+import giftsEn from '../en/gifts.json';
+import blessingsEs from './blessings.json';
+import giftsEs from './gifts.json';
 import racesEs from './races.json';
 import spellsEs from './spells.json';
 import classesEs from './classes.json';
 import itemsEs from './items.json';
-import blessingsEs from './blessings.json';
-import quirksEs from './quirks.json';
 import achievementsEs from './achievements.json';
 
 /** key -> the string fields the es overlay row must carry. */
@@ -104,27 +106,16 @@ describe('es/items.json completeness', () => {
   });
 });
 
-describe('es/blessings.json completeness', () => {
-  const expected: Expected = {};
-  for (const b of listBlessings()) expected[b.id] = ['name', 'flavor', 'effect'];
+/** These have their words in a file for each language, so both must say the same things. */
+describe('blessings and gifts', () => {
+  const keys = (value: unknown, path = ''): string[] =>
+    value && typeof value === 'object' ? Object.entries(value).flatMap(([key, inner]) => keys(inner, `${path}.${key}`)) : [path];
 
-  it('covers every blessing with name + flavor + effect and no orphans', () => {
-    const { missing, orphans } = audit(blessingsEs as Overlay, expected);
-    expect(missing).toEqual([]);
-    expect(orphans).toEqual([]);
-  });
-});
-
-describe('es/quirks.json completeness', () => {
-  // listAllQuirks (not listQuirks) so the disabled flavor-only quirks still in
-  // the codebase are translated too — they surface from stored save data.
-  const expected: Expected = {};
-  for (const q of listAllQuirks()) expected[q.id] = ['name', 'flavor', 'effect'];
-
-  it('covers every quirk with name + flavor + effect and no orphans', () => {
-    const { missing, orphans } = audit(quirksEs as Overlay, expected);
-    expect(missing).toEqual([]);
-    expect(orphans).toEqual([]);
+  it('say the same things in both languages, and every one of them is there', () => {
+    expect(keys(blessingsEs)).toEqual(keys(blessingsEn));
+    expect(keys(giftsEs)).toEqual(keys(giftsEn));
+    for (const { id } of listBlessings()) expect(blessingsEn[id]).toMatchObject({ name: expect.any(String), effect: expect.any(String), flavor: expect.any(String) });
+    for (const id of GIFTS) expect(giftsEn[id]).toMatchObject({ name: expect.any(String), get: expect.any(String), pay: expect.any(String) });
   });
 });
 
