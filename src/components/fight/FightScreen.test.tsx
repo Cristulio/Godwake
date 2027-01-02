@@ -21,7 +21,8 @@ const figure = (): Figure => {
 };
 const late = <T,>(name: string, made: () => T) => new Promise<T>((give, lose) => files.waiting.push({ name, give: () => give(made()), lose: () => lose(new Error(name)) }));
 
-vi.mock('./painter', () => ({ Painter: class { resize() {} draw() {} setRoom() {} sheet() { return {}; } forget() {} dispose() {} } }));
+const card = vi.hoisted(() => ({ broken: false }));
+vi.mock('./painter', () => ({ Painter: class { constructor() { if (card.broken) throw new Error('no WebGL2'); } resize() {} draw() {} setRoom() {} sheet() { return {}; } forget() {} dispose() {} } }));
 vi.mock('./figures', () => ({ loadFigure: ({ name }: { name: string }) => late(name, figure) }));
 vi.mock('./rooms', async (real) => ({ ...(await real<object>()), loadRoom: () => late('room', () => ({})) }));
 
@@ -39,6 +40,7 @@ let heard: string[] = [];
 beforeEach(() => {
   vi.useFakeTimers();
   files.waiting = [];
+  card.broken = false;
   heard = [];
   vi.spyOn(audioEngine, 'playSfx').mockImplementation((id) => void heard.push(id));
   useMetaStore.setState({ hasReincarnated: true });
@@ -72,6 +74,28 @@ const numbers = () => [...document.querySelectorAll('.fight-float')].map((f) => 
 
 const BLOW = /swing|dice|hit|hurt|block|miss|death/;
 const blows = () => heard.filter((id) => BLOW.test(id));
+
+it('a foe that has struck does not strike again on the screen that takes over', async () => {
+  const { character, state } = openFight(makeHero('fighter'), ['goblin']), foe = foes(state)[0].id;
+  open({ character, state: { ...state, turnOrder: [foe, 'player'] } });
+  await arrive();
+  while (!useCombatStore.getState().combat!.lastAttack) await pass(100);
+  const struck = useCombatStore.getState().combat!.lastAttack!.id;
+  cleanup();
+  render(<Fight />);
+  await arrive();
+  await pass(4000);
+  expect(useCombatStore.getState().combat!.currentTurnIndex).toBe(1);
+  expect(useCombatStore.getState().combat!.lastAttack!.id).toBe(struck);
+});
+
+it('says so when the card cannot draw the fight, instead of breaking the game', () => {
+  card.broken = true;
+  const lost = vi.fn(), { character, state } = openFight(makeHero('fighter'), ['goblin']);
+  render(<FightScreen character={character} state={state} chapter={1} onCombatResolved={() => {}} onCardLost={lost} />);
+  expect(lost).toHaveBeenCalled();
+  expect(document.querySelector('.fight-stage canvas')).toBeNull();
+});
 
 describe('how a fight opens', () => {
   const enemiesFirst = () => {

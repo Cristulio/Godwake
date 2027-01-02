@@ -16,15 +16,12 @@ import { fitMaxHp } from '../../engine/character/maxHp';
 import { getSpell } from '../../content/spells';
 import { ABILITY_NAMES, type AbilityName } from '../../types/abilities';
 import type { Character } from '../../types/character';
-import { roomScene, sceneSpot } from '../delve/roomScene';
+import { FAR_RIGHT, roomScene } from '../delve/roomScene';
 import { damageWord } from '../../i18n/damageWords';
 import { archetypeAccent, Numbers } from './archetypes';
 import { useT } from '../../i18n/useT';
 
 type AsiPlan = Partial<Record<AbilityName, number>>;
-
-/** The hero stands at the far side of the room, beside the cards. */
-const HERO_X = 306;
 
 /** What a path only gives at a later level. */
 const LATER = /^Level \d+/;
@@ -100,8 +97,8 @@ function LevelUp({ character: c }: { character: Character }) {
     <OpenStage
       className="open-level"
       scene={scene}
-      look={HERO_X}
-      cast={<SceneActor id={`hero-${c.classId}`} label={tc('classes', cls.id, 'name', cls.name)} x={HERO_X} y={sceneSpot(scene).y} flip className="level-glow" />}
+      look={FAR_RIGHT}
+      cast={<SceneActor id={`hero-${c.classId}`} label={tc('classes', cls.id, 'name', cls.name)} x={FAR_RIGHT} flip glow />}
       title={t('ui.level.title', { n: level })}
       kicker={
         <span className="flex items-center gap-1.5">

@@ -21,7 +21,8 @@ import { useRest } from '../ui/useRest';
 import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
 import { Prizes } from './Prizes';
 import { RunBar } from './RunBar';
-import { roomScene, sceneSpot } from './roomScene';
+import { SCENE_W } from '../../assets/scenes';
+import { roomScene } from './roomScene';
 import { roomTitle } from './roomTitle';
 import { bondName } from '../../i18n/bonds';
 import { useT } from '../../i18n/useT';
@@ -224,7 +225,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
         ) : (
           <>
             <div className="map-place">
-              <Scene id={roomScene(current)} look={sceneSpot(roomScene(current)).x + 40} />
+              <Scene small id={roomScene(current)} />
             </div>
             <div className="map-words">
               <h2>{t('ui.map.chooseRoad')}</h2>
@@ -275,8 +276,8 @@ function RoomNote({ delve, character, room, kind }: { delve: DelveState; charact
   return (
     <>
       <div className="map-place">
-        <Scene id={roomScene(room)} look={sceneSpot(roomScene(room)).x + 40}>
-          {kind === 'boss' && boss && <SceneActor id={boss} label={bossName} x={190} still className="actor-shadowed" />}
+        <Scene small id={roomScene(room)}>
+          {kind === 'boss' && boss && <SceneActor id={boss} label={bossName} x={SCENE_W / 2} className="actor-shadowed" />}
         </Scene>
       </div>
       <div className="map-words">

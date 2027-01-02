@@ -6,7 +6,6 @@ import { hasCastSprite, type CastPose } from './castSprites';
 interface MonsterPortraitProps {
   defId: string;
   pose?: CastPose;
-  still?: boolean;
   face?: number;
   className?: string;
 }

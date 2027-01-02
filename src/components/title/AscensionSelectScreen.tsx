@@ -36,7 +36,7 @@ export function AscensionSelectScreen() {
   return (
     <OpenStage
       scene="end-throne"
-      look={206}
+      look={960}
       title={t('screens.ascension.heading')}
       caption={t('screens.ascension.intro')}
       actions={

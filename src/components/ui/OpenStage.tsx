@@ -45,8 +45,8 @@ export function OpenStage({ scene, look, picture, flip, cast, title, kicker, cap
   }, []);
 
   return (
-    <div className={`open scene-enter ${flip ? 'open-flip' : ''} ${className}`}>
-      <div className="open-view">
+    <div className={`open ${flip ? 'open-flip' : ''} ${className}`}>
+      <div className="open-view scene-enter">
         {picture ?? (
           <Scene id={scene!} look={look}>
             {cast}

@@ -11,11 +11,10 @@ const only = process.argv.slice(2);
 function measure() {
   const ratio = devicePixelRatio;
   const art = [
-    ['.scene-plate > img', () => 412],
-    // Somebody lying down is turned a quarter, so their height is what the page sees as width.
-    ['.cast-sprite', (e) => (e.style.transform.includes('rotate') ? e.viewBox.baseVal.height : e.viewBox.baseVal.width)],
+    // The ones shown whole, and the room that waits for its stage, take any size.
+    ['.scene:not(.scene-whole) > .scene-plate > img:not(.scene-sketch)', (e) => e.naturalWidth],
+    ['.cast-sprite', (e) => e.viewBox.baseVal.width],
     ['.cast-crop > i', (e) => e.dataset.w],
-    ['.bust', () => 96],
     ['.vista img', () => 1246],
     ['.die', () => 44],
   ];
@@ -66,13 +65,13 @@ function smallWords(smallest) {
 
 /** Looks at the picture itself: with the lights off, each art pixel of the room must be one flat square. */
 async function flatSquares(page) {
-  await page.addStyleTag({ content: '.scene-light,.scene-air,.split-view::after,.hub-view::after,.open-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}.app:has(.open)::after{display:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
+  await page.addStyleTag({ content: '.scene-light,.scene-fire,.scene-actor,.scene-air,.split-view::after,.hub-view::after,.open-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}.app:has(.open)::after{display:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
   const png = await page.screenshot({ animations: 'disabled' });
   const bad = await page.evaluate(async (src) => {
     const img = document.querySelector('.scene-plate > img');
     const box = img.getBoundingClientRect();
     const ratio = devicePixelRatio;
-    const cell = Math.round((box.width * ratio) / 412);
+    const { naturalWidth: wide, naturalHeight: tall } = img, cell = Math.round((box.width * ratio) / wide);
     const shot = await createImageBitmap(await (await fetch(src)).blob());
     const canvas = new OffscreenCanvas(shot.width, shot.height);
     const ctx = canvas.getContext('2d');
@@ -84,8 +83,8 @@ async function flatSquares(page) {
     let best = { seen: 0, broken: Infinity };
     for (const [dx, dy] of [0, -1, 1].flatMap((a) => [0, -1, 1].map((b) => [a, b]))) {
       let seen = 0, broken = 0;
-      for (let row = 60; row < 150; row += 4) {
-        for (let col = 4; col < 408; col += 5) {
+      for (let row = Math.round(tall * 0.3); row < tall * 0.7; row += Math.round(tall / 52)) {
+        for (let col = 4; col < wide - 4; col += Math.round(wide / 82)) {
           const x = Math.round(box.left * ratio) + col * cell + dx, y = Math.round(box.top * ratio) + row * cell + dy;
           if (x < clip.left * ratio || x + cell > clip.right * ratio || y < 0 || y + cell > shot.height || !free(x, y)) continue;
           const d = ctx.getImageData(x, y, cell, cell).data;
@@ -111,7 +110,8 @@ await check('whole pixels', async ({ browser, url }) => {
       for (const p of await page.evaluate(measure)) problems.push(`${where}, ${name}: ${p}`);
       if (name === 'fight' || name === 'camp') {
         const { seen, broken } = await flatSquares(page);
-        if (!seen || broken / seen > 0.02) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
+        // A painting has three times the columns of an old room, and with Windows at 150% the browser draws about one in thirty a pixel too wide or too narrow. At a wrong size most squares break.
+        if (!seen || broken / seen > (name === 'camp' ? 0.06 : 0.02)) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
       }
       if (width === 1920 && height === 1080 && !NOT_YET.includes(name)) for (const p of await page.evaluate(smallWords, SMALLEST)) problems.push(`${where}, ${name}: ${p}`);
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

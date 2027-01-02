@@ -40,6 +40,8 @@ export interface FightProps {
   chapter?: number;
   /** A won fight is left without a click, because the next screen is the one that says Victory. */
   leavesOnWin?: boolean;
+  /** The graphics card can't draw this fight any more. */
+  onCardLost?: () => void;
 }
 
 /** An enemy turn at 1x: a beat, then time to read the swing. Past two foes each turn is shorter. */
@@ -348,7 +350,10 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
       timer = window.setTimeout(run, ms / paceRef.current);
       finishEnemyStep.current = run;
     };
-    schedule(strike, ENEMY_LEAD_MS / crowd);
+    // A window that opened, or another screen that took over, in the middle of this turn: the blow is already given.
+    const foe = state.combatants.find((c) => c.id === currentId);
+    if (foe?.kind === 'monster' && foe.instance.actionEconomy.actionUsed) schedule(advance, ENEMY_READ_MS / crowd);
+    else schedule(strike, ENEMY_LEAD_MS / crowd);
 
     return () => {
       window.clearTimeout(timer);
