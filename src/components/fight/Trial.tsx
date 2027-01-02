@@ -67,7 +67,7 @@ export function Trial() {
     const { scene, title } = FIGHTS[step.n], Fight = cardLost ? CombatScreen : FightScreen;
     page = (
       <Suspense>
-        <Fight key={step.n} character={character} state={combat} scene={scene} chapter={1} roomTitle={t(title)} caption={t(`${title}Line`)} onAbandon={() => stop({ at: 'who' })} onCardLost={() => setCardLost(true)}
+        <Fight key={step.n} character={character} state={combat} scene={scene} chapter={1} roomTitle={t(title)} caption={t(`${title}Line`)} onAbandon={() => stop({ at: 'who' })} onCardLost={() => setCardLost(true)} leavesOnWin={cardLost}
           onCombatResolved={(outcome) => {
             if (outcome === 'defeat') return stop({ at: 'end', won: false });
             if (step.n > 0) return stop({ at: 'end', won: true });
