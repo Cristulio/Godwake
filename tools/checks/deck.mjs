@@ -1,9 +1,11 @@
 // Opens fights with every move a hero can have at once, in three windows: each button has to be whole and readable.
+// Then points at every enemy, and what is said about the blow can't be under the potions or out of the window.
 // `node tools/checks/deck.mjs [hero]`. Pictures go to .screens/deck-*.png
 import { chromium } from 'playwright';
 import { check, inParallel, openGame } from './browser.mjs';
 
 const SIZES = [[1280, 720, 'es'], [1584, 861, 'en'], [1920, 1080, 'es']];
+const CROWDS = [['duergar-ilyich'], ['bugbear', 'imp'], ['goblin', 'bone-stalker', 'skeleton'], ['goblin', 'goblin', 'kobold', 'kobold', 'skeleton']];
 const HEROES = ['paladin', 'bard', 'wizard', 'druid', 'monk', 'fighter', 'barbarian', 'rogue', 'ranger'].filter((h) => !process.argv[2] || h === process.argv[2]);
 
 await check('every move of the fight', async ({ url }) => {
@@ -45,6 +47,26 @@ await check('every move of the fight', async ({ url }) => {
     });
     console.log(`  ${cls} ${width}x${height}: ${count} moves, tightness ${fit}`);
     for (const w of new Set(wrong)) say(w);
+    for (const foes of CROWDS) {
+      await page.evaluate((foes) => window.__screens.fight(1, foes, 'combat', 'checks', false), foes);
+      await page.waitForFunction((n) => document.querySelectorAll('.fight-body').length === n && !document.querySelector('.fight-key[data-tutorial="attack"]')?.disabled, foes.length, { timeout: 20000 });
+      for (let i = 0; i < foes.length; i++) {
+        const at = await page.evaluate((i) => { const r = document.querySelectorAll('.fight-body')[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, i);
+        await page.mouse.move(700, 120);
+        await page.waitForSelector('.fight-odds', { state: 'detached', timeout: 3000 });
+        await page.mouse.move(...at);
+        // Somebody in the front may stand before the middle of this one.
+        if (!(await page.waitForSelector('.fight-odds', { timeout: 1500 }).catch(() => null))) continue;
+        const under = await page.evaluate(() => {
+          const r = document.querySelector('.fight-odds').getBoundingClientRect(), out = [];
+          if (r.top < 0 || r.bottom > innerHeight || r.right > innerWidth) out.push('leaves the window');
+          for (const e of document.querySelectorAll('.fight-potion, .fight-end')) { const q = e.getBoundingClientRect(); if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) { out.push('is under the buttons'); break; } }
+          return out;
+        });
+        if (under.length || process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS ?? '.screens'}/note-${cls}-${width}-${foes.length}-${i}.png` });
+        for (const u of under) say(`the note of enemy ${i + 1} of ${foes.length} ${u}`);
+      }
+    }
     for (const e of errors) say(e);
     await close();
   });

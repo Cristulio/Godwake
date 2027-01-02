@@ -328,13 +328,17 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
   const turn = shown.state.turnOrder[shown.state.currentTurnIndex], next = shown.state.status === 'active' && turn !== HERO ? turn : null;
   useEffect(() => stage.current?.director.heed(aimedAt, next), [aimedAt, next, ready, life]);
 
-  /** What is written over somebody near the edge moves in, so that all of it can be read. */
+  /** What is written over somebody near the edge moves in, and what would end up under the buttons goes over the enemy's legs, so that all of it can be read. */
   useLayoutEffect(() => {
-    const room = box.current && pageBox(box.current);
+    const room = box.current && pageBox(box.current), always = box.current?.parentElement?.querySelector('.fight-always'), buttons = always && pageBox(always);
     for (const e of room ? box.current!.querySelectorAll<HTMLElement>('.fight-plan, .fight-odds') : []) {
       e.style.removeProperty('--in');
       const { left, right } = pageBox(e), over = Math.max(0, right - room!.right + 8) - Math.max(0, room!.left + 8 - left);
       if (over) e.style.setProperty('--in', `${-over}px`);
+      if (!e.matches('.fight-odds')) continue;
+      e.classList.remove('fight-odds-up');
+      const now = pageBox(e);
+      e.classList.toggle('fight-odds-up', now.bottom > room!.bottom - 4 || (!!buttons && now.bottom > buttons.top && now.top < buttons.bottom && now.right > buttons.left && now.left < buttons.right));
     }
   });
   /** Page units to a step. */
