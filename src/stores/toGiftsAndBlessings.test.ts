@@ -20,11 +20,12 @@ function oldHero(classId: ClassId, patch: Loose = {}): Loose {
     permanentRenownBonusPerBane: 0.1, delveStabiliseBonus: 2, renown: 50, ...patch,
   };
 }
-const load = (state: Loose) => migrateV1ToV2(structuredClone({ unlockedUpgrades: {}, ...state }));
+/** With the new items already in it, as 0.11 saved it: then the run goes on. */
+const load = (state: Loose) => migrateV1ToV2(structuredClone({ unlockedUpgrades: {}, ownedRelics: [], ...state }));
 const hero = (state: Loose) => load(state).character as Character;
 
 describe('a save from before gifts and blessings', () => {
-  it('is version 23 now', () => expect(SAVE_VERSION).toBe(23));
+  it('is version 24 now', () => expect(SAVE_VERSION).toBe(24));
 
   it('keeps the hero as strong as the race made them', () => {
     for (const classId of ['barbarian', 'wizard', 'fighter'] as const) {
@@ -63,8 +64,8 @@ describe('a save from before gifts and blessings', () => {
   it('turns every old potion into a new one, in the pack and in a reward', () => {
     const refs = ['potion-of-vigor', 'antitoxin', 'elixir-of-iron', 'oil-of-sharpness', 'longsword'].map((itemId) => ({ itemId }));
     const now = ['potion-of-healing', 'potion-of-healing', 'potion-of-stone', 'potion-of-strength', 'longsword'].map((itemId) => ({ itemId }));
-    const state = load({ character: oldHero('fighter', { inventory: refs }), lastLoot: { items: refs } });
-    expect([(state.character as Character).inventory, state.lastLoot]).toEqual([now, { items: now }]);
+    const state = load({ character: oldHero('fighter', { inventory: refs }), lastLoot: { potions: refs.map((ref) => ref.itemId) } });
+    expect([(state.character as Character).inventory, state.lastLoot]).toEqual([now, { potions: now.map((ref) => ref.itemId) }]);
   });
 
   it('pays back the two Grove nodes that are gone, once', () => {

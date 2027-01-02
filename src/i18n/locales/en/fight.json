@@ -19,6 +19,8 @@
     "attack": "{dmg} damage",
     "attackMany": "{n} hits of {dmg}",
     "guard": "Enemy attacks do half damage until your next turn",
+    "small-bell": "Cancels every charged attack",
+    "hunters-eye": "Pick 1 enemy: you do +33% damage to it",
     "secondWind": "Heal {a} to {b} HP",
     "surge": "1 more Action this turn",
     "offense": "+{dmg} damage on every hit this turn",
@@ -149,45 +151,6 @@
     "weakened": "Weakens",
     "paralyzed": "Paralyzes"
   },
-  "gear": {
-    "title": "Keep one",
-    "leave": "Skip, take {n} gold",
-    "damage": "Damage",
-    "armor": "Armor",
-    "headsman": {
-      "name": "Headsman",
-      "power": "When a hit kills an enemy, the extra damage goes to the next one. Example: it had 4 HP, you hit for 10, the next enemy takes 6."
-    },
-    "tollgate": {
-      "name": "Tollgate",
-      "power": "When an enemy uses a charged attack while you Guard, you strike back for your weapon's maximum damage."
-    },
-    "widows-plate": {
-      "name": "Widow's Plate",
-      "power": "Once per fight, when you drop below half HP, you get 2 turns in a row."
-    },
-    "wearing": "You wear",
-    "bag": "Your bag",
-    "bagNote": "Click an item to wear it. What you had on goes back in the bag. You can change items between fights.",
-    "bagEmpty": "Nothing else to wear.",
-    "emptySlot": "Empty",
-    "next": "Next fight",
-    "slot": {
-      "mainHand": "weapon",
-      "offHand": "shield",
-      "armor": "armor",
-      "helm": "helm",
-      "amulet": "amulet",
-      "ring1": "ring",
-      "ring2": "ring",
-      "belt": "belt",
-      "boots": "boots"
-    },
-    "chest": "A chest",
-    "open": "Open it",
-    "new": "New",
-    "goldFound": "{n} gold"
-  },
   "trial": {
     "open": "Try the new fight",
     "first": "The Cells",
@@ -218,5 +181,6 @@
     "remove": "Take it out of the quick slot",
     "empty": "Empty quick slot",
     "emptySays": "Save a spell from the book"
-  }
+  },
+  "comingHidden": "You can't see what they'll do"
 }

@@ -8,7 +8,7 @@
  */
 import { listBonds } from '../../content/bonds';
 import { POWER_GEAR, type Place } from '../../content/items/powers';
-import { RELIC_KINDS } from '../../content/relicPowers';
+import { RELIC_KINDS } from '../../content/relics';
 import { canChoosePrey, choosePrey } from '../../engine/combat/powers/choices';
 import { hasPower, wearsPowers } from '../../engine/items/worn';
 import type { BardSongId, Character } from '../../types/character';
@@ -30,8 +30,8 @@ import {
   wizardSpellLearnTierForLevel,
 } from '../../engine/character/leveling';
 import { casterSpellSlots, longRest, withResetActionEconomy } from '../../engine/character/actions';
-import { canEquip, equipItem } from '../../engine/character/equip';
-import { rollItem } from '../../engine/items';
+import { wear } from '../../engine/character/equip';
+import { offerItems } from '../../engine/items';
 import { createCombat, _resetMonsterInstanceCounter } from '../../engine/combat/createCombat';
 import { attackWeaponId, monsterAttack, playerAttack } from '../../engine/combat/attack';
 import { currentCombatantId, endTurn, isPlayerTurn } from '../../engine/combat/turn';
@@ -107,10 +107,7 @@ function randomHero(rng: DiceRoller, classId: ClassId, level: number): Character
   }
   hero = longRest(hero);
   for (let i = upTo(rng, 8); i > 0; i--) {
-    const rarity = pick(rng, ['white', 'green', 'blue', 'purple'] as const);
-    hero = { ...hero, inventory: [...hero.inventory, rollItem(rng, { rarity, classId, depth: Math.max(1, Math.ceil(level / 2)) })] };
-    const idx = hero.inventory.length - 1;
-    if (canEquip(hero, hero.inventory[idx].itemId)) hero = equipItem(hero, idx);
+    for (const ref of offerItems(hero, { seed: `${rng.roll('1d100').total}`, chapter: Math.max(1, Math.ceil(level / 2)), count: 1 })) hero = wear(hero, ref);
   }
   const potions = listItems().filter((i) => i.kind === 'consumable');
   for (let i = upTo(rng, 4); i > 0; i--) {
@@ -273,8 +270,7 @@ function wearPowers(rng: DiceRoller, hero: Character): Character {
   for (const place of ['weapon', 'off', 'head', 'body', 'boots'] as const) {
     const choices = forHero(place).filter((gear) => (set && place !== 'weapon' && place !== 'off' ? gear.set === set : gear.power));
     const { id } = pick(rng, choices).item;
-    if (!canEquip(worn, id)) continue;
-    const next = equipItem({ ...worn, inventory: [...worn.inventory, { itemId: id }] }, worn.inventory.length);
+    const next = wear(worn, { itemId: id, level: Math.ceil(hero.level / 2) });
     // A shield takes a two-handed weapon out of the hero's hands, and then he has nothing to fight with.
     if (next.equipped.mainHand) worn = next;
   }

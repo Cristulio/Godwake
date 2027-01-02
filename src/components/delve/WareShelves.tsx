@@ -1,126 +1,127 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { RoomSpec } from '../../types/delve';
-import type { ItemRef } from '../../schemas/item';
 import { useGameStore } from '../../stores/gameStore';
-import { getItem } from '../../content/items';
+import { offerSeed, relicOffer, stallOf } from '../../stores/delveStore';
 import { playSfx } from '../../engine/audio';
-import { equippedInventoryIndices } from '../../engine/character/equip';
 import { potionsOnSale } from '../../engine/items/potionsOnSale';
 import { priceFactor } from '../../engine/delve';
 import { potionPrice } from '../../engine/delve/eventGoldScale';
-import { isSetPieceRef } from '../../engine/items';
-import { rollGearStock, rollSetPieceStock, rollLegendaryOffer, sellValue } from './shopStock';
-import { GearWareRow, SetPieceWareRow, ConsumableWareRow, LegendaryWareRow, SellWareRow } from './MerchantWares';
+import { buyPrice, canSteal, merchantPrice } from '../../engine/items';
+import { ItemIcon } from '../inventory/ItemIcon';
+import { ItemWords, Rules } from '../loot/ItemWords';
+import { useItemWords } from '../loot/useItemWords';
+import { Button } from '../ui/Button';
 import { useT } from '../../i18n/useT';
 
-function Shelf({ title, children }: { title: string; children: ReactNode }) {
+function Shelf({ title, children, className }: { title: string; children: ReactNode; className: string }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2">
       <h2 className="section-title">{title}</h2>
-      <div className="shelf">{children}</div>
+      <div className={className}>{children}</div>
     </section>
   );
 }
 
+/** What it costs, or that it is gone, or how much is missing. */
+function BuyButton({ cost, gold, sold, onBuy, className }: { cost: number; gold: number; sold: boolean; onBuy: () => void; className?: string }) {
+  const { t } = useT();
+  const short = cost - gold;
+  return (
+    <Button size="sm" className={className} variant={sold || short > 0 ? 'secondary' : 'primary'} disabled={sold || short > 0} icon={sold ? undefined : 'gold'} onClick={onBuy}>
+      {sold ? t('gear.sold') : t(short > 0 ? 'gear.short' : 'gear.buyFor', { n: cost, short })}
+    </Button>
+  );
+}
+
 /**
- * What a merchant has out, and what they'll take off your hands. The town-road
- * merchant and the camp caravan are the same shelves; only the merchant (`full`)
- * stocks set pieces and buys from your pack.
- *
- * Stock is rolled from the run and the room, so leaving and coming back shows the same
- * goods, and sold goods stay sold (the keys live on the delve store).
+ * What a merchant has out. `full`: the merchant on the road, with three items and sometimes a
+ * relic. The camp only has the potions.
  */
 export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) {
-  const { t } = useT();
+  const { t, tc } = useT();
+  const { nameOf } = useItemWords();
   const character = useGameStore((s) => s.character);
+  const delve = useGameStore((s) => s.delve);
+  const sold = useGameStore((s) => s.purchasedShopKeys[room.id]);
   const purchaseFromMerchant = useGameStore((s) => s.purchaseFromMerchant);
-  const purchaseRolledGear = useGameStore((s) => s.purchaseRolledGear);
-  const purchaseLegendary = useGameStore((s) => s.purchaseLegendary);
-  const sellItem = useGameStore((s) => s.sellItem);
-  const buyBackItem = useGameStore((s) => s.buyBackItem);
-  // The raw reference: a `?? []` inside the selector would be a new array every render.
-  const recentlySold = useGameStore((s) => s.delve?.recentlySold);
-  const ownedLegendaries = useGameStore((s) => s.ownedLegendaries);
-  const unlockedSets = useGameStore((s) => s.unlockedSets);
-  const ascension = useGameStore((s) => s.delve?.ascensionLevel ?? 0);
   const recordShopPurchase = useGameStore((s) => s.recordShopPurchase);
-  const purchasedKeys = useGameStore((s) => s.purchasedShopKeys[room.id]);
-  const stockKey = useGameStore((s) => `${s.delve?.seed ?? ''}${room.id}`);
-  const factor = useGameStore((s) => priceFactor(s.delve, room.id));
-  const [problem, setProblem] = useState<string | null>(null);
-
-  const classId = character?.classId;
+  const takeFromMerchant = useGameStore((s) => s.takeFromMerchant);
+  const buyRelic = useGameStore((s) => s.buyRelic);
   const chapter = room.chapter ?? 1;
-  const consumables = useMemo(() => potionsOnSale(stockKey).map((potion) => ({ ...potion, cost: potionPrice(potion, chapter) })), [stockKey, chapter]);
-  const gear = useMemo(() => (classId ? rollGearStock(stockKey, chapter, classId, room.layer ?? 0) : []), [stockKey, chapter, classId, room.layer]);
-  // Rolled without looking at what's owned, then hidden once owned: buying it
-  // must not roll another one into view.
-  const legendary = useMemo(
-    () => (classId ? rollLegendaryOffer(stockKey, chapter, classId, [], ascension, ownedLegendaries.length) : null),
-    [stockKey, chapter, classId, ascension, ownedLegendaries.length],
-  );
-  const setStock = useMemo(() => (full && classId ? rollSetPieceStock(stockKey, chapter, classId, unlockedSets) : []), [full, stockKey, chapter, classId, unlockedSets]);
+  const seed = delve && offerSeed(delve, room.id);
+  const potions = useMemo(() => (seed ? potionsOnSale(seed).map((potion) => ({ ...potion, cost: potionPrice(potion, chapter) })) : []), [seed, chapter]);
 
-  if (!character) return null;
-  const priced = <T extends { cost: number }>(ware: T): T => (factor === 1 ? ware : { ...ware, cost: Math.round(ware.cost * factor) });
+  if (!character || !delve) return null;
+  const factor = priceFactor(delve, room.id);
   const gold = character.goldInPocket;
-  const isBought = (key: string) => purchasedKeys?.includes(key) ?? false;
-  const equipped = equippedInventoryIndices(character);
-  const sellable = full
-    ? character.inventory.map((ref, idx) => ({ ref, idx })).filter(({ ref, idx }) => !equipped.has(idx) && getItem(ref.itemId).kind !== 'consumable')
-    : [];
-  const carriedPieces = new Set(character.inventory.filter(isSetPieceRef).map((r) => r.itemId));
-  const setPieces = setStock.filter((s) => !carriedPieces.has(s.pieceId) && !isBought(`set-${s.pieceId}`));
-  const showLegendary = legendary != null && !isBought('legendary') && !ownedLegendaries.includes(legendary.legendaryId);
-
-  function settle(r: { ok: boolean; reason?: string }, key?: string) {
-    setProblem(r.ok ? null : (r.reason ?? t('ui.shop.cannotPurchase')));
-    if (!r.ok) return;
-    if (key) recordShopPurchase(room.id, key);
-    playSfx('coin');
-  }
-  const buyGear = (ref: ItemRef, cost: number, key: string) => settle(purchaseRolledGear(ref, cost), key);
+  const isSold = (key: string) => sold?.includes(key) ?? false;
+  const items = full ? stallOf(delve, character, room) : [];
+  const relic = full && !isSold('relic') ? relicOffer(delve, character, room) : null;
+  const coin = (ok: boolean) => ok && playSfx('coin');
 
   return (
     <>
-      {problem && <p className="card-text text-[#ff8a74]">{problem}</p>}
-      {gear.length > 0 && (
-        <Shelf title={t('ui.shop.arms')}>
-          {gear.map(priced).map((stock, i) => (
-            <GearWareRow key={i} stock={stock} bought={isBought(`gear-${i}`)} gold={gold} character={character} onBuy={() => buyGear(stock.ref, stock.cost, `gear-${i}`)} />
-          ))}
+      {items.length > 0 && (
+        <Shelf title={t('gear.items')} className="wares">
+          {items.map((ref, i) => {
+            const gone = isSold(`item-${i}`);
+            return (
+              <article key={ref.itemId} className={`card ware ${gone ? 'card-off' : ''}`}>
+                <ItemIcon id={ref.itemId} size={128} className="ware-picture" />
+                <div className="ware-words">
+                  <h3 className="card-title">{nameOf(ref.itemId)}</h3>
+                  {gone ? <Rules id={ref.itemId} /> : <ItemWords itemRef={ref} character={character} />}
+                </div>
+                <div className="ware-foot">
+                  <BuyButton cost={buyPrice(character, ref, factor)} gold={gold} sold={gone} onBuy={() => coin(takeFromMerchant(i))} />
+                  {!gone && canSteal(character) && (
+                    <Button size="sm" variant="danger" onClick={() => coin(takeFromMerchant(i, true))}>
+                      {t('gear.steal')}
+                    </Button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </Shelf>
       )}
-      {setPieces.length > 0 && (
-        <Shelf title={t('ui.shop.setGear')}>
-          {setPieces.map(priced).map((stock) => (
-            <SetPieceWareRow key={stock.pieceId} stock={stock} bought={false} gold={gold} character={character} onBuy={() => buyGear(stock.ref, stock.cost, `set-${stock.pieceId}`)} />
-          ))}
+      {full && canSteal(character) && <p className="card-note">{t('gear.stealNote')}</p>}
+      {relic && (
+        <Shelf title={t('gear.relic')} className="grid">
+          <article className="card items-center">
+            <ItemIcon id={relic.id} size={80} />
+            <div className="ware-words">
+              <h3 className="card-title">{nameOf(relic.id)}</h3>
+              <Rules id={relic.id} />
+              <span className="item-gone">{t('gear.relicStays')}</span>
+            </div>
+            <div className="card-side">
+              <BuyButton cost={relic.cost} gold={gold} sold={false} onBuy={() => coin(buyRelic())} />
+            </div>
+          </article>
         </Shelf>
       )}
-      {showLegendary && legendary && (
-        <Shelf title={t('ui.shop.reliquary')}>
-          <LegendaryWareRow offer={priced(legendary)} bought={false} gold={gold} onBuy={() => settle(purchaseLegendary(legendary.legendaryId, priced(legendary).cost), 'legendary')} />
-        </Shelf>
-      )}
-      {consumables.length > 0 && (
-        <Shelf title={t('ui.shop.draughts')}>
-          {consumables.map(priced).map((item) => (
-            <ConsumableWareRow key={item.id} item={item} bought={isBought(item.id)} gold={gold} onBuy={() => settle(purchaseFromMerchant(item.id), item.id)} />
-          ))}
-        </Shelf>
-      )}
-      {recentlySold && recentlySold.length > 0 && (
-        <Shelf title={t('ui.shop.buyBackHeader')}>
-          {recentlySold.map((ref, i) => (
-            <SellWareRow key={i} itemRef={ref} price={sellValue(ref)} onSell={() => settle(buyBackItem(i))} buyBack />
-          ))}
-        </Shelf>
-      )}
-      {sellable.length > 0 && (
-        <Shelf title={t('ui.shop.sellFromPack')}>
-          {sellable.map(({ ref, idx }) => (
-            <SellWareRow key={idx} itemRef={ref} price={sellValue(ref)} onSell={() => settle(sellItem(idx))} />
+      {potions.length > 0 && (
+        <Shelf title={t('gear.potions')} className="wares wares-small">
+          {potions.map((item) => (
+            <article key={item.id} className={`card ${isSold(item.id) ? 'card-off' : ''}`}>
+              <ItemIcon id={item.id} />
+              <div className="ware-words">
+                <h3 className="card-title">{nameOf(item.id)}</h3>
+                <span>{tc('items', item.id, 'description', item.description ?? '')}</span>
+                <BuyButton
+                  className="self-start"
+                  cost={merchantPrice(character, Math.round(item.cost * factor))}
+                  gold={gold}
+                  sold={isSold(item.id)}
+                  onBuy={() => {
+                    if (!purchaseFromMerchant(item.id).ok) return;
+                    recordShopPurchase(room.id, item.id);
+                    playSfx('coin');
+                  }}
+                />
+              </div>
+            </article>
           ))}
         </Shelf>
       )}

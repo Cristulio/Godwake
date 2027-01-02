@@ -4,6 +4,8 @@ import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
 import { chapterMapNodes, getTwist, grudgeIn, roomById, roomFoes } from '../../engine/delve';
 import { altarSize } from '../../engine/character/blessings';
 import { restHeals } from '../../engine/delve/camp';
+import { canSkipRoom } from '../../engine/items';
+import { mayWalkThrough } from '../../stores/delveStore';
 import { useGameStore } from '../../stores/gameStore';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
@@ -11,6 +13,8 @@ import { Button } from '../ui/Button';
 import { Dissolve } from '../ui/Dissolve';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
+import { Tip } from '../ui/Tip';
+import { ItemIcon } from '../inventory/ItemIcon';
 import { pageBox, pageSize } from '../ui/pixels';
 import { Scene, SceneActor } from '../ui/Scene';
 import { useRest } from '../ui/useRest';
@@ -47,6 +51,8 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
   const { t } = useT();
   const chooseRoom = useGameStore((s) => s.chooseRoom);
   const abandonDelve = useGameStore((s) => s.abandonDelve);
+  const skipRoom = useGameStore((s) => s.skipRoom);
+  const [cloaked, setCloaked] = useState(false);
   const { settled, point, leave } = useRest<string>({ rest: 260, linger: 700 });
   const looking = settled ? (roomById(delve, settled) ?? null) : null;
   const [confirmAbandon, setConfirmAbandon] = useState(false);
@@ -138,6 +144,14 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       </header>
       <div className="open-bar">
         <RunBar>
+          {canSkipRoom(character, chapter) && (
+            <Tip mode="wrap" className="contents" content={t('gear.cloakNote')}>
+              <button type="button" className={`chip ${cloaked ? 'chip-on' : ''}`} aria-pressed={cloaked} onClick={() => setCloaked(!cloaked)}>
+                <ItemIcon id="cloak-of-the-nightwind" size={30} />
+                {t('gear.cloak')}
+              </button>
+            </Tip>
+          )}
           <button type="button" className="chip" onClick={() => setConfirmAbandon(true)}>
             <Icon name="abandon" />
             {t('ui.map.abandon')}
@@ -184,7 +198,8 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
                   onClick={() => {
                     if (!open) return;
                     playSfx('ui_click');
-                    chooseRoom(room.id);
+                    if (cloaked && mayWalkThrough(character, room)) skipRoom(room.id);
+                    else chooseRoom(room.id);
                   }}
                   className={`bm-node bm-node-${state} ${room.kind === 'boss' ? 'bm-node-boss' : ''}`}
                   aria-label={`${tag}: ${roomTitle(room)}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}

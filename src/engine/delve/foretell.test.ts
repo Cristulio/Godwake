@@ -26,7 +26,7 @@ const chaptersOf = (ev: EventTemplate) => {
   const all = Array.from({ length: 14 }, (_, i) => i + 1).filter((c) => ev.sequelTo ? c >= (ev.minChapter ?? 1) && c <= (ev.maxChapter ?? 14) : eventsForChapter(c).includes(ev));
   return [...new Set([all[0], all[all.length - 1]])];
 };
-const scales = (ev: EventTemplate, chapter: number): [number, number, number] => (isIntel(ev) ? [1, 1, chapter] : [eventGoldScale(chapter, ev.minChapter ?? 1), eventHpScale(chapter, ev.minChapter ?? 1), chapter]);
+const scales = (ev: EventTemplate, chapter: number): [number, number] => (isIntel(ev) ? [1, 1] : [eventGoldScale(chapter, ev.minChapter ?? 1), eventHpScale(chapter, ev.minChapter ?? 1)]);
 
 const EXACT = /\d/;
 const VAGUE = /\b(a little|some|much more|a lot|un poco|algo de|mucho más)\b/i;
@@ -57,12 +57,12 @@ describe.each(['en', 'es'] as const)('every choice says what it does (%s)', (loc
 
 describe('what was promised is what happens', () => {
   /** Reads the change off the hero, never off the words. */
-  const changes = (before: Character, { character: after, ambush }: EventOutcomeResult) => ({
+  const changes = (before: Character, { character: after, ambush, find }: EventOutcomeResult) => ({
     // Atlas's Crown brings the HP it adds to the maximum.
     hp_delta: after.hp.current - before.hp.current - (after.hp.max - before.hp.max),
     temp_hp: after.hp.temp - before.hp.temp,
     gold: after.goldInPocket - before.goldInPocket,
-    items: after.inventory.length - before.inventory.length,
+    items: find ? 1 : 0,
     blessings: after.blessings.length - before.blessings.length,
     toHit: (after.delveAttackBonus ?? 0) + (after.delveSpellAttackBonus ?? 0) - (before.delveAttackBonus ?? 0) - (before.delveSpellAttackBonus ?? 0),
     enemies: ambush?.monsterDefIds.length ?? 0,

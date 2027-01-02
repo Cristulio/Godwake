@@ -1,11 +1,12 @@
 import type { BlessingId } from '../../content/blessings';
 import type { GiftId } from '../../content/gifts';
 import type { Character } from '../../types/character';
-import { restAtCamp, restHeals, wear } from '../delve/camp';
-import { raisePiece, slotsToRaise } from '../delve/hone';
+import { restAtCamp, restHeals } from '../delve/camp';
 import type { DiceRoller } from '../dice';
+import { raisable, takeItem } from '../items/price';
 import { giveBlessing, offerBlessings } from './blessings';
 import { combatLean } from './combatLean';
+import { raise } from './equip';
 import { firstItems, offerGifts, takeGift } from './gifts';
 
 /** How much each blessing is worth to a hero who plays by himself. Only for the simulated players: a person picks with their own eyes. */
@@ -38,16 +39,16 @@ export const chooseGift = (offer: readonly GiftId[]): GiftId => [...offer].sort(
 
 /** Rest when it gives enough back, else have a piece raised, else rest all the same. */
 export function campDeed(character: Character, chapter: number): 'rest' | 'smith' {
-  return restHeals(character) < character.hp.max * 0.3 && slotsToRaise(character, chapter).length > 0 ? 'smith' : 'rest';
+  return restHeals(character) < character.hp.max * 0.3 && raisable(character, chapter).length > 0 ? 'smith' : 'rest';
 }
 
 /** A whole camp of a simulated player. */
 export const campAlone = (character: Character, chapter: number): Character =>
-  campDeed(character, chapter) === 'rest' ? restAtCamp(character) : raisePiece(character, slotsToRaise(character, chapter)[0], chapter);
+  campDeed(character, chapter) === 'rest' ? restAtCamp(character) : raise(character, raisable(character, chapter)[0], chapter);
 
 /** The gift of a simulated player, and the item or the blessing that comes with some of them. */
-export function wakeUpAlone(roller: DiceRoller, character: Character): Character {
+export function wakeUpAlone(roller: DiceRoller, character: Character, seed = ''): Character {
   const gift = chooseGift(offerGifts(roller, character)), hero = takeGift(character, gift);
-  if (gift === 'magpies-eye') return wear(hero, { itemId: firstItems(roller, hero)[0] });
+  if (gift === 'magpies-eye') return takeItem(hero, firstItems(hero, seed)[0]);
   return gift === 'empty-purse' ? giveBlessing(hero, chooseBlessing(offerBlessings(roller, hero), hero)!) : hero;
 }

@@ -11,7 +11,6 @@ import { moveMade } from './powers/moves';
 import { canPay, pay, type Price } from './powers/pay';
 import { attachCombatVfx } from './vfx';
 import { rogueCunningActionMax } from '../character/actions';
-import { wearsHeavierThanLight } from '../character/equip';
 import { t } from '../../i18n';
 
 export type CunningActionChoice = 'quick-strike' | 'feint' | 'hide' | 'steel';
@@ -60,7 +59,6 @@ export function regenCunningActionForRound(
   const self = character as Character;
   if (self.classId !== 'rogue') return self;
   if (!isCunningRegenRound(round)) return self;
-  if (wearsHeavierThanLight(self)) return self;
   const max = rogueCunningActionMax(self);
   const current = self.resources.cunningActionUsesRemaining ?? 0;
   if (current >= max) return self;

@@ -100,6 +100,8 @@ describe('the attack preview keeps its promises', () => {
     expect(after.attackEvents, 'the off hand has to follow').toHaveLength(2);
     tryAttack(character, strong, 'both hands');
     tryAttack(character, { ...state, playerHasAttacked: true }, 'both hands, a frailer foe');
+    const frail = patchFoe(strong, 0, { hp: { current: 14, max: 40, temp: 0 } });
+    tryAttack(character, frail, 'both hands, a foe the first can kill');
   });
 
   it('counts no kills and plays no sound', () => {

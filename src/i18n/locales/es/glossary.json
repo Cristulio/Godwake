@@ -107,10 +107,6 @@
     "term": "Temple, Furia, Concentración y Ki",
     "desc": "Puntos que algunos héroes gastan en golpes especiales, como el Golpe potente. Vuelven al empezar cada pelea."
   },
-  "affinity": {
-    "term": "Afinidad",
-    "desc": "Algunas armas le van mejor a tu héroe, como el estoque a un pícaro. Cada golpe con una de ellas hace 1 más de daño, y el registro lo llama afinidad."
-  },
   "damage-types": {
     "term": "Tipos de daño",
     "desc": "Cada golpe tiene un tipo, como cortante, fuego o veneno. Si resistes un tipo, te hace la mitad de daño: un tiefling resiste el fuego y el veneno."
@@ -171,11 +167,11 @@
   },
   "relic": {
     "term": "Reliquias",
-    "desc": "Equipo raro que sueltan las élites. Lo conservas al morir, y eliges cuál llevar en el Relicario de Wakeford."
+    "desc": "Objetos raros que sueltan las élites y venden algunos mercaderes. Los conservas al morir, y llevas uno de cada tipo."
   },
   "rest": {
     "term": "Campamento",
-    "desc": "Junto al fuego hay tiempo para una sola cosa. Descansar: te curas el 50% de tus PG máximos y recuperas todos tus espacios de conjuro y puntos. Herrero: un arma, escudo o armadura sube al mejor número del capítulo. Apostar: pierdes una pieza que llevas puesta y eliges 1 de otras 3 parecidas."
+    "desc": "Junto al fuego hay tiempo para una sola cosa. Descansar: te curas el 50% de tus PG máximos y recuperas todos tus espacios de conjuro y puntos. Herrero: una pieza que llevas puesta pasa a ser tan buena como lo que se encuentra en este capítulo. Apostar: pierdes una pieza que llevas puesta y eliges 1 entre hasta 3 otras para el mismo lugar."
   },
   "blessing": {
     "term": "Bendiciones",

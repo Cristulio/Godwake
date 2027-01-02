@@ -1,6 +1,5 @@
 import type { Character, SpellSlots } from '../../types/character';
 import { characterHasMechanic, isFullCaster, isHalfCaster } from './derived';
-import { characterAffixMods } from '../items/affixMods';
 
 /** Returns a character object with fresh action economy for a new turn. */
 export function withResetActionEconomy(character: Character): Character {
@@ -129,19 +128,13 @@ export function wizardSpellSlotsForLevel(level: number): SpellSlots {
 }
 
 /**
- * The wizard's refilled slot pool, including any extra level-1 slots granted by
- * equipped gear ("Runic" caster affix). Used everywhere the well refills — rest,
- * long rest, level-up — so the bonus slot is felt on the next encounter. (Gear
- * equipped mid-delve only adds the slot at the next refill, which is fine: the
- * natural flow is equip-then-rest.)
+ * The wizard's refilled slot pool, with the extra level-1 slots of the Grove.
+ * Used everywhere the well refills: rest, long rest, level-up.
  */
 export function wizardSpellSlots(character: Readonly<Character>): SpellSlots {
   const slots = wizardSpellSlotsForLevel(character.level);
-  // Gear "Runic" affix + the Grove caster slot upgrade (Wellspring of Mysteries /
-  // Deep Roots) both widen the 1st-level well; they stack.
-  const bonusL1 =
-    characterAffixMods(character).bonusSpellSlotsL1 +
-    (character.permanentBonuses?.bonusSpellSlotsL1 ?? 0);
+  // The Grove caster slot upgrade (Wellspring of Mysteries / Deep Roots).
+  const bonusL1 = character.permanentBonuses?.bonusSpellSlotsL1 ?? 0;
   if (bonusL1 > 0) slots[1] = (slots[1] ?? 0) + bonusL1;
   return slots;
 }
@@ -178,13 +171,11 @@ const PALADIN_SLOT_TABLE: Record<number, SpellSlots> = {
 };
 
 /** The Paladin's refilled half-caster slot pool, including any bonus 1st-level
- *  slot from caster gear / Grove (mirrors {@link wizardSpellSlots}). */
+ *  slot from the Grove (mirrors {@link wizardSpellSlots}). */
 export function paladinSpellSlots(character: Readonly<Character>): SpellSlots {
   const clamped = Math.max(1, Math.min(20, Math.floor(character.level)));
   const slots = { ...PALADIN_SLOT_TABLE[clamped] };
-  const bonusL1 =
-    characterAffixMods(character).bonusSpellSlotsL1 +
-    (character.permanentBonuses?.bonusSpellSlotsL1 ?? 0);
+  const bonusL1 = character.permanentBonuses?.bonusSpellSlotsL1 ?? 0;
   if (bonusL1 > 0) slots[1] = (slots[1] ?? 0) + bonusL1;
   return slots;
 }

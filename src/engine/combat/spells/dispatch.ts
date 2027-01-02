@@ -1,7 +1,5 @@
-import { kindleMending } from '../mending';
 import { getSpell } from '../../../content/spells';
 import { appendLog, markPlayerLog } from '../log';
-import { characterAffixMods } from '../../items/affixMods';
 import { t } from '../../../i18n';
 import { clawsAfter } from '../powers/claws';
 import { moveMade } from '../powers/moves';
@@ -58,7 +56,7 @@ import { castViciousMockery } from './viciousMockery';
  * player's own (markPlayerLog) so the combat log renders the hero's spell hits
  * and the damage they deal dominant over the enemy's lines — the choke point
  * that covers every spell at once, the new ones included. The same choke point
- * applies the Soulthirst spell vamp, so no handler carries heal plumbing.
+ * applies the Necromancy school's Grim Harvest, so no handler carries heal plumbing.
  */
 export function castSpell(ctx: CastSpellContext): CastResult {
   const spell = castAlone(ctx);
@@ -92,9 +90,6 @@ export function castAlone(ctx: CastSpellContext): CastResult {
   if (!result.cast) return refused;
   if (ready) result = settleSpell(ctx, ready, result);
   const dealt = damageDealt(result.state, hpBefore);
-  if (dealt > 0 && characterAffixMods(result.character).regenPerTurn > 0) {
-    result = { ...result, state: kindleMending(result.state, result.character) };
-  }
   const drunk = applySpellLifesteal(result, dealt);
   return { ...drunk, verdict: result.verdict, missed: result.missed, crit: result.crit, state: markPlayerLog(drunk.state, beforeLog) };
 }
@@ -121,19 +116,15 @@ function damageDealt(state: CombatState, hpBefore: Map<string, number>): number 
 }
 
 /**
- * Soulthirst (spellLifestealPct gear): heal the caster for a fraction of the
- * damage the cast dealt, min 1 whenever any landed, capped at max HP — the
- * spell-side mirror of the Vampiric weapon drink in playerAttack. "Dealt" is
+ * Grim Harvest: heal the caster for a fraction of the
+ * damage the cast dealt, min 1 whenever any landed, capped at max HP. "Dealt" is
  * the summed HP the pre-cast monsters lost (AOE included; a monster the cast
  * summoned or that left the field can only shrink its own term to zero, never
  * pollute the sum). Life Drain's inherent half-damage heal raises the CASTER's
  * HP, not a monster's, so it stacks on top untouched.
  */
 function applySpellLifesteal(result: CastResult, dealt: number): CastResult {
-  // Soulthirst gear + the Necromancy school's Grim Harvest sum into one drink.
-  const pct =
-    characterAffixMods(result.character).spellLifestealPct +
-    necromancyLifestealPct(result.character);
+  const pct = necromancyLifestealPct(result.character);
   if (pct <= 0) return result;
   const { character } = result;
   if (dealt <= 0) return result;

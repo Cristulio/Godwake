@@ -32,7 +32,7 @@ describe('the camp', () => {
   it('gives no way out between staking a piece and taking another', () => {
     fireEvent.click(screen.getByText('Gamble'));
     fireEvent.click(screen.getByText('Longsword'));
-    expect(screen.getByText('Choose what you take for your Longsword')).toBeInTheDocument();
+    expect(screen.getByText('Choose what you take for Longsword')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Move on' })).toBeNull();
     fireEvent.click(document.querySelectorAll('.open button.card')[1]);
     expect(screen.getByText(/^Longsword is gone/)).toBeInTheDocument();

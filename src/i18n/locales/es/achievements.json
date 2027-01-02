@@ -37,11 +37,11 @@
   },
   "relic-bound": {
     "name": "La primera reliquia",
-    "description": "Consigue tu primera reliquia legendaria."
+    "description": "Consigue tu primera reliquia."
   },
   "a-matched-thread": {
     "name": "Hilo del mismo color",
-    "description": "Encuentra una pieza de conjunto, que desbloquea el conjunto entero."
+    "description": "Lleva las 3 piezas de un conjunto."
   },
   "into-deeper-dark": {
     "name": "Más oscuro todavía",
@@ -125,7 +125,7 @@
   },
   "matched": {
     "name": "Todo combina",
-    "description": "Desbloquea 3 conjuntos."
+    "description": "Lleva el conjunto completo de 3 héroes distintos."
   },
   "the-wheel-grinds-on": {
     "name": "La rueda sigue girando",
@@ -145,11 +145,11 @@
   },
   "every-relic": {
     "name": "Todas las reliquias",
-    "description": "Consigue todas las reliquias legendarias."
+    "description": "Consigue todas las reliquias."
   },
   "every-set": {
     "name": "Todos los conjuntos",
-    "description": "Desbloquea todos los conjuntos."
+    "description": "Lleva el conjunto completo de cada héroe."
   },
   "every-soul": {
     "name": "Todas las clases",

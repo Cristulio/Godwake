@@ -61,11 +61,11 @@ describe('what each gift gives and takes', () => {
     expect([earned(old, 0, 100, 100), earned(plainHero, 0, 100, 100)]).toEqual([{ gold: 100, xp: 75 }, { gold: 100, xp: 100 }]);
   });
 
-  it("Magpie's Eye: 3 items with a power for this hero, and 1 less from elites and bosses", () => {
+  it("Magpie's Eye: 3 items for this hero, each for a different place, and 1 less from elites and bosses", () => {
     for (let seed = 1; seed < 20; seed++) {
-      const offer = firstItems(setActiveRoller(seed), hero('wizard', 1));
-      expect(new Set(offer).size).toBe(3);
-      for (const id of offer) expect(POWER_GEAR.get(id)).toMatchObject({ heroes: expect.arrayContaining(['wizard']), power: expect.anything() });
+      const offer = firstItems(hero('wizard', 1), `${seed}`).map((ref) => POWER_GEAR.get(ref.itemId)!);
+      expect(new Set(offer.map((gear) => gear.place)).size).toBe(3);
+      for (const gear of offer) expect(gear.heroes).toContain('wizard');
     }
     expect([itemsToChooseFrom(hero('fighter', 1, 'magpies-eye')), itemsToChooseFrom(plainHero)]).toEqual([2, 3]);
   });

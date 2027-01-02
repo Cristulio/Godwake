@@ -226,75 +226,93 @@
   },
   "heartwood-talisman": {
     "name": "Talismán de madera viva",
-    "power": "Cada enemigo que matas te cura el 10% de tus PG máximos."
+    "power": "Cada enemigo que matas te cura el 10% de tus PG máximos.",
+    "flavor": "Un nudo de madera viva del bosque de Mielikki, todavía tibio."
   },
   "bulwark-sigil": {
     "name": "Sigilo del baluarte",
-    "power": "El primer golpe que recibes en cada pelea no hace daño."
+    "power": "El primer golpe que recibes en cada pelea no hace daño.",
+    "flavor": "El centro de un escudo viejo, con una runa grabada a martillo."
   },
   "ironheart-brooch": {
     "name": "Broche de corazón de hierro",
-    "power": "Tu primera Guardia de cada pelea bloquea todo el daño en vez de la mitad."
+    "power": "Tu primera Guardia de cada pelea bloquea todo el daño en vez de la mitad.",
+    "flavor": "Un broche enano con una abolladura justo sobre el corazón."
   },
   "band-of-renewal": {
     "name": "Anillo de la renovación",
-    "power": "Después de cada pelea, recuperas el 50% de los PG que perdiste en ella."
+    "power": "Después de cada pelea, recuperas el 50% de los PG que perdiste en ella.",
+    "flavor": "Un anillo verde y sencillo que las viudas del campo se heredan."
   },
   "wardstone-of-the-unbroken": {
     "name": "Piedra de guarda inquebrantable",
-    "power": "Ningún golpe puede quitarte más del 33% de tus PG máximos."
+    "power": "Ningún golpe puede quitarte más del 33% de tus PG máximos.",
+    "flavor": "La piedra clave de un fuerte que nunca cayó."
   },
   "ring-of-the-restless-lich": {
     "name": "Anillo del liche insomne",
-    "power": "Una vez por partida, cuando mueres, vuelves con el 50% de tus PG máximos."
+    "power": "Una vez por partida, cuando mueres, vuelves con el 50% de tus PG máximos.",
+    "flavor": "El dedo del que salió todavía se mueve en algún frasco."
   },
   "sages-diadem": {
     "name": "Diadema del sabio",
-    "power": "En cada pelea, el primer movimiento que cuesta puntos o un espacio de conjuro es gratis."
+    "power": "En cada pelea, el primer movimiento que cuesta puntos o un espacio de conjuro es gratis.",
+    "flavor": "Zumba cuando estás por decir una tontería."
   },
   "hunters-eye": {
     "name": "Ojo del cazador",
-    "power": "Elige a 1 enemigo al empezar la pelea. Hasta que muera, le haces +33% de daño, y un 33% menos a los demás."
+    "power": "Elige a 1 enemigo al empezar la pelea. Hasta que muera, le haces +33% de daño, y un 33% menos a los demás.",
+    "flavor": "El ojo de un halcón, hecho piedra, que todavía sigue lo que se mueve."
   },
   "gauntlets-of-the-titan": {
     "name": "Guanteletes del titán",
-    "power": "+50% de daño a los enemigos que tengan más del 75% de sus PG."
+    "power": "+50% de daño a los enemigos que tengan más del 75% de sus PG.",
+    "flavor": "Eran de un gigante, así que los rellenaste con lana."
   },
   "reavers-chain": {
     "name": "Cadena del saqueador",
-    "power": "Si tu golpe deja a un enemigo por debajo del 12% de sus PG, muere."
+    "power": "Si tu golpe deja a un enemigo por debajo del 12% de sus PG, muere.",
+    "flavor": "Eslabones con púas de un barco saqueador, que nunca quedan limpios."
   },
   "duelists-whetstone": {
     "name": "Piedra de afilar del duelista",
-    "power": "Cada vez seguida que golpeas al mismo enemigo, le haces un 10% más de daño, hasta un 50%. Si golpeas a otro, vuelves a empezar."
+    "power": "Cada vez seguida que golpeas al mismo enemigo, le haces un 10% más de daño, hasta un 50%. Si golpeas a otro, vuelves a empezar.",
+    "flavor": "Su último dueño ganó cuarenta duelos y perdió uno."
   },
   "mask-of-the-perfect-kill": {
     "name": "Máscara de la muerte perfecta",
-    "power": "Si llevas a un enemigo de todos sus PG a 0 en un turno, ganas un turno extra."
+    "power": "Si llevas a un enemigo de todos sus PG a 0 en un turno, ganas un turno extra.",
+    "flavor": "Porcelana lisa con una sola astilla bajo el ojo izquierdo."
   },
   "idol-of-the-threefold-hunt": {
     "name": "Ídolo de la triple cacería",
-    "power": "Las élites y los jefes te dan a elegir entre 4 objetos en vez de 3."
+    "power": "Las élites y los jefes te dan a elegir entre 4 objetos en vez de 3.",
+    "flavor": "Un lobo, un halcón y una serpiente comparten un cuerpo de madera."
   },
   "hammer-of-the-deep-forge": {
     "name": "Martillo de la forja honda",
-    "power": "En cada campamento, el herrero mejora gratis 1 pieza de tu equipo."
+    "power": "En cada campamento, el herrero mejora 1 pieza de tu equipo y todavía tienes tiempo para una cosa.",
+    "flavor": "Los enanos que lo hicieron lo templaron en sangre de gigante."
   },
   "cloak-of-the-nightwind": {
     "name": "Capa del viento nocturno",
-    "power": "Una vez por capítulo, puedes saltarte una sala."
+    "power": "Una vez por capítulo, puedes saltarte una sala.",
+    "flavor": "Lana negra que no hace ruido ni con viento fuerte."
   },
   "codex-of-the-veiled-star": {
     "name": "Códice de la estrella velada",
-    "power": "El mapa muestra qué objetos darán cada élite y cada jefe."
+    "power": "El mapa muestra qué objetos darán cada élite y cada jefe.",
+    "flavor": "Las notas al margen cambian mientras duermes."
   },
   "the-last-oath": {
     "name": "El último juramento",
-    "power": "En tu primer altar eliges 2 bendiciones en vez de 1."
+    "power": "En tu primer altar eliges 2 bendiciones en vez de 1.",
+    "flavor": "Una esquirla de la espada de un paladín, que se entibia cerca de los malvados."
   },
   "serpent-fang-ring": {
     "name": "Anillo colmillo de sierpe",
-    "power": "Una vez por partida, puedes robarle 1 objeto a un mercader. Después, todos los mercaderes te cobran un 25% más."
+    "power": "Una vez por partida, puedes robarle 1 objeto a un mercader. Después, todos los mercaderes te cobran un 25% más.",
+    "flavor": "El diente de víbora que lleva todavía gotea."
   },
   "warlords-panoply": {
     "name": "Panoplia del caudillo",

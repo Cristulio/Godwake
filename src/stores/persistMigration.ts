@@ -1,13 +1,15 @@
 import type { Character } from '../types/character';
 import type { ClassId } from '../schemas/ids';
 import type { ItemRef } from '../schemas/item';
+import type { DelveState } from '../types/delve';
 import type { UnlockedUpgrades } from '../engine/character/upgrades';
-import { getAffix, getItem } from '../content/items';
-import { isUnarmedStrikeId } from '../engine/combat/monk';
+import { getItem } from '../content/items';
 import { isBlessing } from '../content/blessings';
-import { setForPiece } from '../content/sets';
-import type { RelicSlot } from '../content/legendaries';
-import { toGiftsAndBlessings } from './toGiftsAndBlessings';
+import { isRelic, relicKind, type RelicKind, type RelicPower } from '../content/relics';
+import { buildPlayerCharacter, carrySoulProgress, presetCreationInput } from '../engine/character/defaultCharacter';
+import { computeDelveRenown } from '../engine/delve/renown';
+import { isUnarmedStrikeId } from '../engine/combat/monk';
+import { renownOfBanes, toGiftsAndBlessings } from './toGiftsAndBlessings';
 
 /**
  * Current persisted save shape version.
@@ -110,12 +112,47 @@ import { toGiftsAndBlessings } from './toGiftsAndBlessings';
  *             only the SET UNLOCK persists. `ownedSetPieces` (banked piece ids) is
  *             replaced by `unlockedSets` (set ids) — every set the player owned a
  *             piece of is grandfathered in as unlocked, so no progress is lost.
- *  v22 → v23: Gifts and blessings (see toGiftsAndBlessings.ts). Quirks and camp
+ *  v22 → v23: The items of the rework. Five places instead of nine, no pack, no
+ *             rolled bonuses, sets for one hero each, and 18 relics of three kinds.
+ *             Relics that still exist stay, under their new ids. The nine that
+ *             don't are paid back in renown. A run that was under way ends, with
+ *             its renown paid, because nothing its hero wore exists any more.
+ *             `paidBack` holds both amounts until the player has read them.
+ *  v23 → v24: Gifts and blessings (see toGiftsAndBlessings.ts). Quirks and camp
  *             boons are gone, old blessings and potions become new ones, what a
  *             race gave is part of the hero, and the two Grove nodes that left
- *             pay their renown back.
+ *             pay their renown back. A run from 0.11 goes on.
  */
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
+
+/** What a save got back for what the new items took away. */
+export interface PaidBack {
+  /** Renown of the run that was under way, or 0. */
+  run: number;
+  /** Relics that no longer exist, and the renown for them. */
+  relics: number;
+  relicRenown: number;
+  /** Renown for the Grove nodes that no longer exist, or 0. */
+  grove: number;
+}
+
+const RELIC_RENAMED: Record<string, RelicPower> = {
+  'crom-faeyr': 'hammer-of-the-deep-forge',
+  'ring-of-gaxx': 'ring-of-the-restless-lich',
+  carsomyr: 'the-last-oath',
+};
+/** The nine relics that are gone. The last three could only be found from Ascension 3 on. */
+const RELIC_WORTH: Record<string, number> = {
+  'gauntlets-of-the-cascade': 150,
+  'orb-of-streaming-fire': 150,
+  'totem-of-the-self': 150,
+  'witchfire-wand': 150,
+  'hymnal-of-slow-mending': 150,
+  'avalanche-gauntlets': 150,
+  'robe-of-vecna': 300,
+  blackrazor: 300,
+  'staff-of-the-magi': 300,
+};
 
 /**
  * Convert legacy `string[]` of owned upgrade ids → the rank-aware
@@ -237,47 +274,70 @@ export function migrateCharacter(
   return c as Character;
 }
 
-function isKnownAffix(id: string): boolean {
-  try { getAffix(id); return true; } catch { return false; }
-}
 function isKnownItem(id: string): boolean {
   try { getItem(id); return true; } catch { return false; }
 }
 
-function pruneItem(ref: ItemRef | null): ItemRef | null {
-  if (!ref || !isKnownItem(ref.itemId)) return null;
-  if (!ref.rolled) return ref;
-  const affixes = ref.rolled.affixes ?? [];
-  const pruned = affixes.filter(isKnownAffix);
-  // v13 → v14: default-fill the new enhancement axis on pre-v14 rolled loot.
-  const needsEnhancement = ref.rolled.enhancement === undefined;
-  if (pruned.length === affixes.length && !needsEnhancement) return ref;
+const known = (ref: ItemRef | null | undefined): ItemRef | null => (ref && isKnownItem(ref.itemId) ? ref : null);
+
+function pruneDeadContentIds(character: Character): Character {
+  const { mainHand, offHand, armor, helm, boots } = character.equipped;
   return {
-    ...ref,
-    rolled: { ...ref.rolled, affixes: pruned, enhancement: ref.rolled.enhancement ?? 0 },
+    ...character,
+    equipped: { mainHand: known(mainHand), offHand: known(offHand), helm: known(helm), armor: known(armor), boots: known(boots) },
+    inventory: (character.inventory ?? []).filter((ref) => known(ref)),
+    blessings: (character.blessings ?? []).filter(isBlessing),
   };
 }
 
-function pruneDeadContentIds(character: Character): Character {
-  const eq = character.equipped;
-  const nextEquipped = {
-    ...eq,
-    mainHand: pruneItem(eq.mainHand),
-    offHand: pruneItem(eq.offHand),
-    armor: pruneItem(eq.armor),
-    helm: pruneItem(eq.helm ?? null),
-    amulet: pruneItem(eq.amulet ?? null),
-    ring1: pruneItem(eq.ring1 ?? null),
-    ring2: pruneItem(eq.ring2 ?? null),
-    belt: pruneItem(eq.belt ?? null),
-    boots: pruneItem(eq.boots ?? null),
-  };
-  return {
-    ...character,
-    equipped: nextEquipped,
-    inventory: (character.inventory ?? []).map(pruneItem).filter((ref) => ref !== null),
-    blessings: (character.blessings ?? []).filter(isBlessing),
-  };
+/** Turns what a save from before the new items holds into what there is now. */
+function convertItems(state: Record<string, unknown>): void {
+  const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+  const now = (id: string) => RELIC_RENAMED[id] ?? id;
+  const owned = list(state.ownedLegendaries);
+  const gone = owned.filter((id) => id in RELIC_WORTH);
+  state.ownedRelics = [...new Set(owned.map(now).filter(isRelic))];
+  const worn: Partial<Record<RelicKind, RelicPower>> = {};
+  for (const id of Object.values((state.equippedRelics ?? {}) as Record<string, string>).map(now)) {
+    if (isRelic(id) && (state.ownedRelics as string[]).includes(id)) worn[relicKind(id)] ??= id;
+  }
+  state.equippedRelics = worn;
+  state.setsWorn = [];
+  state.seenTutorials = list(state.seenTutorials).flatMap((id) => (id === 'legendaries' ? 'relics' : id === 'sets' || id === 'first-gear' ? [] : id));
+  for (const key of ['ownedLegendaries', 'activeLegendaries', 'unlockedSets', 'ownedSetPieces', 'equippedSetPieces']) delete state[key];
+
+  let character = state.character as Character | null;
+  const relicRenown = gone.reduce((sum, id) => sum + RELIC_WORTH[id], 0);
+  const run = endRun(state, character);
+  if (character) {
+    const fresh = startingHero(character.classId);
+    const renown = (character.renown ?? 0) + run + relicRenown;
+    // Between two lives the hero is as they go down: level 1, with the starting gear. A life that was already over still has its own ending to play.
+    character = state.delve
+      ? { ...character, equipped: fresh?.equipped ?? { mainHand: null, offHand: null, armor: null }, inventory: fresh?.inventory ?? [] }
+      : fresh
+        ? { ...carrySoulProgress(fresh, character), id: character.id, name: character.name }
+        : character;
+    state.character = { ...character, renown };
+  }
+  state.paidBack = run > 0 || gone.length > 0 ? ({ run, relics: gone.length, relicRenown, grove: 0 } satisfies PaidBack) : null;
+}
+
+function startingHero(classId: ClassId): Character | null {
+  try { return buildPlayerCharacter(presetCreationInput(classId)); } catch { return null; }
+}
+
+/** Ends the run that was under way and says what it paid. One that was already over keeps its own ending. */
+function endRun(state: Record<string, unknown>, character: Character | null): number {
+  const delve = state.delve as DelveState | null | undefined;
+  if (!delve || !character || !Array.isArray(delve.rooms) || (delve.phase !== 'in-room' && delve.phase !== 'between-rooms')) return 0;
+  const { base, multiplier, bossesKilled } = computeDelveRenown({ ...delve, phase: 'failed' });
+  const deepest = (state.classDeepestChapter ?? {}) as Record<string, number>;
+  state.chaptersCleared = Math.max(Number(state.chaptersCleared ?? 0), bossesKilled);
+  state.classDeepestChapter = { ...deepest, [character.classId]: Math.max(deepest[character.classId] ?? 0, bossesKilled) };
+  Object.assign(state, { delve: null, combat: null, lastLoot: null, purchasedShopKeys: {} });
+  if (state.screen !== 'title') state.screen = 'hub';
+  return Math.floor(base * multiplier * renownOfBanes(character));
 }
 
 export interface MigratedSnapshot {
@@ -294,9 +354,10 @@ export interface MigratedSnapshot {
   deathCount: number;
   hasReincarnated: boolean;
   knownNpcs: string[];
-  ownedLegendaries: string[];
-  equippedRelics: Partial<Record<RelicSlot, string>>;
-  unlockedSets: string[];
+  ownedRelics: RelicPower[];
+  equippedRelics: Partial<Record<RelicKind, RelicPower>>;
+  setsWorn: string[];
+  paidBack: PaidBack | null;
   seenDialogueBeats: string[];
   seenTutorials: string[];
   delveCount: number;
@@ -345,7 +406,6 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
       ? migrateCharacter(state.character as Character, unlockedUpgrades)
       : null;
   state.character = character;
-  toGiftsAndBlessings(state, unlockedUpgrades);
 
   // 3. monsterEncounters: seed from discoveredMonsters if absent so the
   //    codex doesn't show "x 0" on known entries.
@@ -411,43 +471,11 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
     state.ascensionUnlocked = 0;
   }
 
-  // v8 → v9: legendary relics. Old saves own none.
-  if (!Array.isArray(state.ownedLegendaries)) {
-    state.ownedLegendaries = [];
-  }
-  // v17 → v18: relics became a typed 9-slot loadout. Drop the old free-equip
-  // `activeLegendaries` list (no back-port; saves disposable in dev) — owned
-  // relics are kept, but the player re-equips them into slots. `equippedRelics`
-  // (a per-slot map) starts empty; a present, well-shaped map is preserved.
-  delete state.activeLegendaries;
-  if (
-    !state.equippedRelics ||
-    typeof state.equippedRelics !== 'object' ||
-    Array.isArray(state.equippedRelics)
-  ) {
-    state.equippedRelics = {};
-  }
+  // v22 → v23, and the relics and sets of every version before it.
+  if (!Array.isArray(state.ownedRelics)) convertItems(state);
 
-  // v21 → v22: SET gear became unlock→buy→sell. The permanent thing is now the
-  // SET UNLOCK (`unlockedSets`), not the banked pieces. Grandfather every set the
-  // player owned a piece of into the unlocked list so no progress is lost, then
-  // drop the old `ownedSetPieces` (pieces are run-scoped loot now). The v20 hub
-  // `equippedSetPieces` loadout was already gone in v21 — drop any stored value.
-  {
-    const unlocked = new Set(
-      Array.isArray(state.unlockedSets) ? (state.unlockedSets as string[]) : [],
-    );
-    const ownedPieces = Array.isArray(state.ownedSetPieces)
-      ? (state.ownedSetPieces as string[])
-      : [];
-    for (const pieceId of ownedPieces) {
-      const set = setForPiece(pieceId);
-      if (set) unlocked.add(set.id);
-    }
-    state.unlockedSets = [...unlocked];
-    delete state.ownedSetPieces;
-  }
-  delete state.equippedSetPieces;
+  // v23 → v24. After the items: a run from before them has ended by now, and only one from 0.11 has anything left to turn.
+  toGiftsAndBlessings(state, unlockedUpgrades);
 
   // v9 → v10: per-soul seen-once dialogue beat tracking.
   if (!Array.isArray(state.seenDialogueBeats)) {
@@ -520,7 +548,7 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
     if (resources) delete resources.rageUsesRemaining;
   }
 
-  // v11 → v12: prune dead affix/blessing ids so renamed or removed
+  // v11 → v12: prune dead item/blessing ids so renamed or removed
   // content never silently drops effects — unknown ids are filtered here.
   if (state.character) {
     state.character = pruneDeadContentIds(state.character as Character) as Character;

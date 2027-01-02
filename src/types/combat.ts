@@ -341,8 +341,6 @@ export type SpellEffectKind =
   | 'unarmed-flurry' // Flurry extra strike — rapid double-jab streaks
   | 'ki-charge' // ki gathered into the palms (Flurry / Stunning Strike wind-up)
   | 'axe-chop' // heavy descending chop — wide chunky wake + bitten-out debris
-  | 'crush' // mace/hammer/flail — slam block + ground-crack ring + dust
-  | 'spear-thrust' // long lance line driven deep, focused puncture
   | 'dagger-flick' // two crossing steel flicks + glint
   | 'bow-shot' // arrow flight with a draw-flash at release + feather burst on impact
   | 'caster-bonk' // staff/orb/wand bonk — modest arc, indignant arcane pop
@@ -512,12 +510,6 @@ export interface CombatState {
    * rehydrate (absent = 0).
    */
   rangedEvasionRemaining?: number;
-  /**
-   * Regen stacks remaining (of Mending affix). At the start of each player turn,
-   * if > 0, heal regenPerTurn HP and decrement. Refreshed to 3 on every hit with
-   * a regen weapon. Optional so legacy saves rehydrate (absent = 0).
-   */
-  playerRegenStacks?: number;
   /**
    * Ascension dungeon twist — Cursed Ground: the damage the hero takes at the
    * start of their CURRENT turn this fight. Front-loaded: set at combat start

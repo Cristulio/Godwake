@@ -152,22 +152,13 @@
     }
   },
   "shop": {
-    "arms": "Arms & Armour",
-    "setGear": "Set gear",
-    "reliquary": "Relic",
-    "draughts": "Potions",
-    "sellFromPack": "Sell from your pack",
-    "buyBackHeader": "Just sold",
-    "buyBack": "Take back",
     "moveOn": "Leave",
-    "cannotPurchase": "You can't buy that.",
     "noRoomForPotion": "You can't carry more potions."
   },
   "map": {
     "chooseRoad": "Choose your road",
     "hpTitle": "Health",
     "goldTitle": "Gold",
-    "pack": "Pack",
     "abandon": "Turn back",
     "abandonTitle": "Turn back?",
     "abandonBody": "You go home alive. This run's gold and gear stay down here.",
@@ -194,7 +185,7 @@
       "restUnhurt": "Time for one thing: get all your spell slots and points back, have the smith improve a piece of gear, or gamble one for another.",
       "shrine": "Choose 1 of {n} blessings. It lasts until the run ends.",
       "event": "Somebody, or something. You'll have to choose what to do about it.",
-      "shop": "Buy weapons, armor and potions. Sell what you don't use.",
+      "shop": "Buy items and potions, and sometimes a relic.",
       "intel": "Look for an edge against {name}, or leave the boss alone and win 10% more gold from the fight."
     },
     "foes": {
@@ -205,11 +196,9 @@
     "prize": {
       "gold": "{a} to {b} gold",
       "xp": "{n} XP",
-      "item": "{n}% chance of an item",
       "potion": "{n}% chance of a potion",
-      "relic": "{n}% chance of a legendary relic",
-      "set": "{n}% chance of a set piece",
-      "grudge": "1 rare item"
+      "relic": "{n}% chance of a relic",
+      "items": "1 item, you choose from {n}"
     }
   },
   "feedback": {

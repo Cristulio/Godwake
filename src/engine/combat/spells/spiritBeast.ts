@@ -15,6 +15,7 @@ import {
   nextLogId,
   spellDamage,
 } from './helpers';
+import { spellBonus } from '../../items/number';
 import { scaleSpellDamage } from './scaling';
 import { t } from '../../../i18n';
 
@@ -44,7 +45,7 @@ export function castSpiritBeast(ctx: CastSpellContext): CastResult {
 
   let nextCharacter: Character = consumeSlot(ctx.character, 7);
   const roll = roller.roll({ count: SPIRIT_BEAST_DICE, die: 8, modifier: 0 });
-  const perTurn = Math.max(1, scaleSpellDamage(roll.total, nextCharacter, 7));
+  const perTurn = Math.max(1, scaleSpellDamage(roll.total, nextCharacter, 7) + spellBonus(nextCharacter));
   nextCharacter = patchResources(nextCharacter, {
     spiritBeastDamagePerTurn: perTurn,
     spiritBeastTurnsRemaining: SPIRIT_BEAST_TICKS,

@@ -71,7 +71,10 @@
     "tempHpKept": "You keep the {n} temporary HP you had",
     "gold": "{n} gold",
     "goldCharisma": "+{n} gold for your Charisma",
-    "item": "{name}, in your pack",
+    "item": {
+      "one": "1 item for you",
+      "other": "1 item, you choose from {count}"
+    },
     "blessing": "Blessing: {name}",
     "noBlessing": "You already have every blessing you can use",
     "ambush": {
@@ -88,27 +91,18 @@
     "foe": "{name} won't forget this",
     "shopPrices": "{n}% on the prices of the next two merchants",
     "hpLimit": "You can't heal any more than this",
-    "potionFull": "{name}: you can't carry more potions"
+    "potionFull": "{name}: you can't carry more potions",
+    "weapon": {
+      "one": "1 weapon for you",
+      "other": "1 weapon, you choose from {count}"
+    }
   },
   "promise": {
-    "item": "1 random item. Rarity: {rarity}",
-    "weapon": "1 random weapon. Rarity: {rarity}",
-    "armor": "1 random armor or shield. Rarity: {rarity}",
-    "accessory": "1 random accessory. Rarity: {rarity}",
     "blessing": "1 random blessing for this run",
     "ambush": "A fight: {foes}",
     "friend": "1 favour, for a later fight. {does}",
     "foe": "1 grudge: one more enemy in a later fight",
     "mystery": "There's no way to know what it does"
-  },
-  "wares": {
-    "buy": "Buy",
-    "sold": "Sold",
-    "needMore": "{n} short",
-    "sell": "Sell",
-    "legendaryBanks": "Legendary relic. You keep it forever.",
-    "bound": "Yours",
-    "currentlyEquipped": "You have this on"
   },
   "screen": {
     "noDelve": "You aren't on the road right now.",
@@ -156,20 +150,17 @@
     },
     "smith": {
       "title": "Visit the smith",
-      "text": "Raise one weapon, shield or armor you have on to +{n}, the most there is in this chapter.",
-      "none": "You have no weapon, shield or armor below +{n}.",
-      "from": "+{from} → +{to}",
-      "taken": "You now have {item}.",
-      "takenPlain": "The smith has done the work.",
-      "free": "The Hammer of the Deep Forge pays for this one: you still have time for one thing."
+      "text": "Improve one piece you wear until it's as good as what you find in chapter {n}.",
+      "none": "Everything you wear is already as good as it gets here.",
+      "taken": "{item} is better now.",
+      "free": "The Hammer of the Deep Forge paid for this one. You still have time for one thing."
     },
     "gamble": {
       "title": "Gamble",
-      "text": "Stake one piece you have on. You lose it, and choose 1 of 3 others of the same kind and rarity.",
+      "text": "Stake one piece you wear. You lose it, and choose 1 of up to 3 others for the same place. The new one is from the same chapter as the old one.",
       "none": "You have nothing on that you could stake.",
-      "pick": "Choose what you take for your {item}",
-      "taken": "{old} is gone. You have {item} on.",
-      "takenPlain": "You have played."
+      "pick": "Choose what you take for {item}",
+      "taken": "{old} is gone. Now you wear {item}."
     },
     "caravan": "Caravan",
     "go": "Move on"

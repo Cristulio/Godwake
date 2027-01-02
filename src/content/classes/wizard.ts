@@ -6,12 +6,6 @@ export const WIZARD: Class = ClassSchema.parse({
   hitDie: 6,
   primaryAbility: ['int'],
   savingThrowProficiencies: ['int', 'wis'],
-  // The scholar's hands know only simple arms — dagger, quarterstaff, mace.
-  weaponProficiency: { categories: ['simple'] },
-  // No true armour — the wizard's shell is Mage Armour. Robes are the lone
-  // body-slot exception, and orbs the off-hand one: both are caster gear that
-  // grants no AC, so Mage Armour holds. (Orbs are the spell-side of a shield.)
-  armorProficiency: { categories: ['robe', 'orb'] },
   subclassLevel: 2,
   featuresByLevel: {
     '1': [
@@ -19,7 +13,7 @@ export const WIZARD: Class = ClassSchema.parse({
         id: 'spellcasting',
         name: 'Spellcasting',
         description:
-          'Each spell costs a spell slot, and your slots come back when you rest. Mage Armor is always on: +4 AC while you wear no armor.',
+          'Each spell costs a spell slot, and your slots come back when you rest. Mage Armor is always on: +4 AC.',
         mechanicKey: 'spellcasting',
       },
       {

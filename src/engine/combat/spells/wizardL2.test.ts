@@ -106,24 +106,8 @@ function monsterId(state: ReturnType<typeof createCombat>['state']): string {
   return state.combatants.find((c) => c.kind === 'monster')!.id;
 }
 
-/** Seat a crit affix ("of the Predator", +1 crit range) in a ring slot. */
-function withCritRing(c: Character): Character {
-  return {
-    ...c,
-    equipped: {
-      ...c.equipped,
-      ring1: {
-        itemId: 'silver-ring',
-        rolled: {
-          baseId: 'silver-ring',
-          rarity: 'green',
-          affixes: ['predators'],
-          name: 'Silver Ring of the Predator',
-        },
-      },
-    },
-  };
-}
+/** One more face of the d20 is a critical hit. */
+const withWiderCrits = (c: Character): Character => ({ ...c, permanentBonuses: { ...c.permanentBonuses, critRange: 1 } });
 
 beforeEach(() => {
   _resetMonsterInstanceCounter();
@@ -170,10 +154,8 @@ describe('Scorching Ray — three independent attack rolls', () => {
     expect(dmgLine?.text).toContain('12 fire');
   });
 
-  it('crit gear widens the spell-attack crit window for a caster', () => {
+  it('a wider crit range works for spells too', () => {
     const goblin = getMonster('goblin'); // AC 15, 7 HP
-    // A natural 19 is a plain hit by default, but a crit once a crit-range ring
-    // is equipped (the "of the Predator" affix any class can roll).
     const plain = createCombat({
       character: makeWizardL3Knowing('scorching-ray'),
       monsters: [{ def: goblin }],
@@ -190,10 +172,9 @@ describe('Scorching Ray — three independent attack rolls', () => {
     expect(plainRay1?.text).not.toContain('CRITICAL HIT');
 
     const ringed = createCombat({
-      character: withCritRing(makeWizardL3Knowing('scorching-ray')),
+      character: withWiderCrits(makeWizardL3Knowing('scorching-ray')),
       monsters: [{ def: goblin }],
     });
-    // Crit doubles the dice (4d6), so the ring's value is real, not cosmetic.
     const ringRoller = makeScriptedRoller({ d20Faces: [19, 2, 2], damageRolls: [[6, 6, 6, 6]] });
     const ringCast = castSpell({
       roller: ringRoller,

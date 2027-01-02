@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ClassIdSchema, DamageTypeSchema, RaritySchema } from './ids';
+import { DamageTypeSchema, RaritySchema } from './ids';
 
 export const WeaponPropertySchema = z.enum([
   'light',
@@ -31,21 +31,6 @@ export const WeaponSchema = z.object({
   /** Range in feet for ranged or thrown weapons: [normal, long]. */
   range: z.tuple([z.number(), z.number()]).optional(),
   /**
-   * Class this weapon "fits". Wielded by its class it grants a small mechanical
-   * affinity edge (+1 damage). Maps the catalogue across the five classes
-   * (dagger→rogue, bow→ranger, greataxe→barbarian, longsword→fighter,
-   * quarterstaff→wizard). Omitted = no class affinity.
-   */
-  affinity: ClassIdSchema.optional(),
-  /**
-   * Counts as unarmed for a Monk: wielding it grants the full Martial Arts kit
-   * (level-scaled die, Flurry, Stunning Strike, all Ki spends) and the unarmed
-   * damage edge, exactly as fighting bare-handed. An ordinary weapon (this flag
-   * unset) is a plain swing for a monk — the kit goes dark. Ignored by every
-   * other class.
-   */
-  monkWeapon: z.boolean().optional(),
-  /**
    * A CHA caster-weapon (the Bard's War Lute): its attack AND damage scale off
    * the wielder's spellcasting modifier (Charisma for the Bard) instead of
    * STR/DEX — the "wand" the caster-leaning Bard strikes with. Read in
@@ -70,9 +55,6 @@ export const WeaponSchema = z.object({
    * damageMod on top: a monk's fists always, a druid's claws in Wild Shape.
    */
   overHands: z.enum(['fists', 'claws']).optional(),
-  cost: z.number(),
-  rarity: RaritySchema,
-  description: z.string().optional(),
 });
 export type Weapon = z.infer<typeof WeaponSchema>;
 
@@ -81,28 +63,17 @@ export const ArmorSchema = z.object({
   kind: z.literal('armor'),
   name: z.string(),
   /**
-   * `robe` is the Wizard's body-slot gear: it occupies the armour slot but does
-   * NOT count as armour for AC. It grants no `baseAC` and is invisible to
-   * Mage Armour's `!bodyArmor` check, so a robed wizard keeps Mage Armour's +3.
-   * Its value is the rolled caster affixes it carries.
-   *
-   * `orb` is the caster's OFF-HAND focus — the spell-side mirror of a shield. It
-   * sits in the `offHand` slot (slotForItem), grants no AC of its own (`baseAC`
-   * 0; its value is the spell affixes it carries), and only casters may equip
-   * one (engine/character/equip.ts). A two-handed staff blocks it exactly as it
-   * blocks a shield.
+   * A robe sets no Armor of its own, so the bare-skin guard of a monk, a barbarian or a
+   * wizard still counts under it. A trinket is whatever goes in the other hand and is
+   * neither a shield nor a blade: an orb, a book, a bell.
    */
-  category: z.enum(['light', 'medium', 'heavy', 'shield', 'robe', 'orb']),
-  /** Base AC value (for shield, this is +N bonus; 0 for a robe / orb). */
+  category: z.enum(['light', 'heavy', 'shield', 'robe', 'trinket']),
+  /** Armor: the whole of it for a suit, what it adds for a shield, 0 for a robe or a trinket. */
   baseAC: z.number(),
   /** Made to whoever wears it: each class gets the armor it is used to (`fitTo`). */
   fitted: z.boolean().optional(),
   /** Hangs off the belt or the back, so it goes with a weapon that takes both hands. */
   handsFree: z.boolean().optional(),
-  strRequirement: z.number().optional(),
-  cost: z.number(),
-  rarity: RaritySchema,
-  description: z.string().optional(),
 });
 export type Armor = z.infer<typeof ArmorSchema>;
 
@@ -125,27 +96,12 @@ export const ConsumableSchema = z.object({
 });
 export type Consumable = z.infer<typeof ConsumableSchema>;
 
-/**
- * Accessory slots — the Wave-2 affix carriers (helm/amulet/ring/belt/boots).
- * They have no base combat stats of their own; their value is entirely in the
- * rolled affixes they carry (a ring IS its affixes). Every class can wear them
- * (no armour/weapon proficiency gate), which finally gives the Wizard gear that
- * matters.
- */
-export const AccessorySlotSchema = z.enum(['helm', 'amulet', 'ring', 'belt', 'boots']);
-export type AccessorySlot = z.infer<typeof AccessorySlotSchema>;
-
+/** What goes on the head or the feet. */
 export const AccessorySchema = z.object({
   id: z.string(),
   kind: z.literal('accessory'),
   name: z.string(),
-  /** Which body slot this accessory occupies. Rings fill either ring slot. */
-  accessorySlot: AccessorySlotSchema,
-  /** AC it adds. Only the gear with powers has any. */
-  baseAC: z.number().optional(),
-  cost: z.number(),
-  rarity: RaritySchema,
-  description: z.string().optional(),
+  accessorySlot: z.enum(['helm', 'boots']),
 });
 export type Accessory = z.infer<typeof AccessorySchema>;
 
@@ -157,158 +113,12 @@ export const ItemSchema = z.discriminatedUnion('kind', [
 ]);
 export type Item = z.infer<typeof ItemSchema>;
 
-// ---------------------------------------------------------------------------
-// Diablo-style rolled gear: a base item + rolled affixes + a gear-rarity tier.
-// This is the per-instance loot model (drops/shop), distinct from the static
-// D&D `RaritySchema` that classifies the base-content magic items.
-// ---------------------------------------------------------------------------
-
-/**
- * Loot rarity, by colour. Affix count climbs with rarity: white = the starting
- * kit (0 affixes), green = 1, blue = 2, purple = 3-4, legendary = unique +
- * persists (Wave 2 — the existing #175 relic system, not rolled here). `set` is
- * the persistent SET-gear tier (content/sets.ts): an emerald-framed slot item,
- * stronger than purple, banked cross-run — never ROLLED here, it's stamped onto a
- * materialised set piece (engine/items/setGear.ts).
- */
-export const GearRaritySchema = z.enum(['white', 'green', 'blue', 'purple', 'legendary', 'set']);
-export type GearRarity = z.infer<typeof GearRaritySchema>;
-
-/**
- * A single affix's mechanical payload — an EFFECT, modeled like a blessing's
- * modifiers so it can ride the same derived-stat / on-hit pipeline. Engine code
- * reads these where relevant (derived.ts AC/crit, playerAttack on-hit,
- * createCombat temp HP, monsterAttack incoming resist). Unset = no effect.
- */
-export const AffixModifiersSchema = z
-  .object({
-    /** Flat bonus to AC (armour affix). */
-    acBonus: z.number().optional(),
-    /** Flat +N to weapon attack rolls. */
-    attackBonus: z.number().optional(),
-    /** Flat +N weapon damage on every hit. */
-    damageBonus: z.number().optional(),
-    /** Crit range widens by N (e.g. +1 → crit on 19-20). */
-    critRangeBonus: z.number().optional(),
-    /** Extra flat damage on every weapon hit, shown as its own "bleed" segment. */
-    bleedDamage: z.number().optional(),
-    /** Heal the attacker for this percent (0-100) of weapon damage dealt. */
-    lifestealPct: z.number().optional(),
-    /** Temp HP granted at the start of each combat (folds into the temp-HP pool). */
-    tempHpPerCombat: z.number().optional(),
-    /** Halve incoming damage of this type (armour affix). */
-    resist: DamageTypeSchema.optional(),
-    /** Conditional AC: applied only while the wearer is at full HP. */
-    acBonusWhileFull: z.number().optional(),
-    /** Conditional AC: applied only while the wearer is bloodied (HP at half or less). */
-    acBonusWhileBloodied: z.number().optional(),
-    /** Caster (Wizard): flat bonus to the spell save DC of every save spell. */
-    spellDcBonus: z.number().optional(),
-    /** Caster (Wizard): flat bonus to spell damage rolls. */
-    spellDamageBonus: z.number().optional(),
-    /** Caster (Wizard): flat bonus to spell attack rolls. */
-    spellAttackBonus: z.number().optional(),
-    /**
-     * Caster: heal the caster for this percent (0-100) of the total damage a
-     * cast deals (AOE summed; min 1 whenever any damage lands, capped at max
-     * HP) — the spell-side mirror of `lifestealPct`. Applied once per cast in
-     * the castSpell dispatch seam, never per handler.
-     */
-    spellLifestealPct: z.number().optional(),
-    /** Caster (Wizard): extra level-1 spell slots, added when the well refills. */
-    bonusSpellSlotsL1: z.number().optional(),
-    /** Class-flavoured (Barbarian): extra melee damage while Rage burns. */
-    rageDamageBonus: z.number().optional(),
-    /** Class-flavoured (Ranger): extra damage against the Hunter's Mark target. */
-    markDamageBonus: z.number().optional(),
-    /** Class-flavoured (Rogue): extra damage on the strike Sneak Attack fires. */
-    sneakDamageBonus: z.number().optional(),
-    /** Class-flavoured (Fighter): extra damage on each follow-up swing of a multiattack. */
-    followupDamageBonus: z.number().optional(),
-    /** Dual-wield reward: extra damage on each off-hand follow-swing (dead without a second weapon). */
-    offHandDamageBonus: z.number().optional(),
-    /** Heal the player for this many HP at the start of each of their next 3 turns (DOT heal). */
-    regenPerTurn: z.number().optional(),
-  })
-  .default({});
-export type AffixModifiers = z.infer<typeof AffixModifiersSchema>;
-
-export const AffixSchema = z.object({
-  id: z.string(),
-  /** The word/phrase woven into the rolled item's name (Diablo prefix/suffix). */
-  namePart: z.object({
-    kind: z.enum(['prefix', 'suffix']),
-    word: z.string(),
-  }),
-  /** One-line, player-facing description of what the affix does. */
-  effect: z.string(),
-  /** Which base kinds this affix can roll onto. */
-  appliesTo: z.array(z.enum(['weapon', 'armor', 'accessory'])).nonempty(),
-  /**
-   * Class ids this affix may roll for. Omit/empty = any class. The class-
-   * flavoured affixes (rage/mark/sneak) gate to their owner so a Wizard never
-   * rolls a rage blade.
-   */
-  classGate: z.array(ClassIdSchema).optional(),
-  /** Classes a generic affix never rolls for, because it would do nothing for them. */
-  notFor: z.array(ClassIdSchema).optional(),
-  /**
-   * Rolls only onto CASTER bases: a `casterWeapon` weapon (the War Lute), an
-   * orb, or a robe — never onto ordinary arms or armour. The spell-offense
-   * affixes (spell damage / spell attack / spell vamp) carry this so a
-   * "Soulthirst Greataxe" can't exist; `appliesTo` still bounds the kinds.
-   */
-  casterGearOnly: z.boolean().optional(),
-  modifiers: AffixModifiersSchema,
-});
-export type Affix = z.infer<typeof AffixSchema>;
-
-/**
- * The rolled payload that turns a base item into a loot instance. Lives inline
- * on the carrying `ItemRef` (so equipped slots carry it too) — `itemId` always
- * equals `baseId`, so `getItem` still resolves the base stats everywhere.
- */
-export interface RolledItem {
-  /** Base item id (weapon/armor) this was rolled from. */
-  baseId: string;
-  rarity: GearRarity;
-  /** Affix ids rolled onto the base. */
-  affixes: string[];
-  /**
-   * Flat enhancement bonus (+N) — a SEPARATE power axis from affixes and rarity.
-   * On a weapon it adds to attack rolls AND damage; on armour/shield it adds to
-   * AC. Absent / 0 on plain bases and on robes/accessories. Scales with depth:
-   * early chapters cap at +0/+1, deep chapters reach +2/+3.
-   */
-  enhancement?: number;
-  /**
-   * How many times this item has been HONED at a rest room THIS run (each hone
-   * raises `enhancement` by +1 — see engine/delve/hone.ts). Run-scoped: it rides
-   * the run character only; re-materialised set pieces and fresh loot start
-   * unset. Tracked separately from `enhancement` so the cap (no more than +2 over
-   * the rolled baseline) survives even after the +N has been folded in. Absent on
-   * anything never honed.
-   */
-  /**
-   * Set membership, for SET gear only (rarity 'set'). The id of the GearSet this
-   * piece belongs to (content/sets.ts). Present on a materialised set piece so the
-   * engine can count how many pieces of a set are worn and grant the escalating
-   * set bonuses (engine/items/setGear.ts.equippedSetMods). Absent on all rolled /
-   * plain loot.
-   */
-  setId?: string;
-  /** Pre-rendered display name, e.g. "+2 Keen Longsword of the Leech". */
-  name: string;
-}
-
-/** A reference to a specific item instance carried by a character. */
+/** One thing a hero carries or wears. */
 export interface ItemRef {
   itemId: string;
-  /** For charged items. */
-  charges?: number;
   /**
-   * Present for rolled loot (drops/shop). Absent = a plain base item (the
-   * starting kit / static content), treated as white rarity with no affixes.
+   * Gear only: the chapter its number belongs to (`engine/items/number.ts`). What a hero
+   * starts with has none, which is chapter 0.
    */
-  rolled?: RolledItem;
+  level?: number;
 }

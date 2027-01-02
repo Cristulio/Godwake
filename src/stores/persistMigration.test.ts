@@ -196,42 +196,8 @@ describe('migrateV1ToV2', () => {
 });
 
 describe('SAVE_VERSION', () => {
-  it('is 23', () => {
-    expect(SAVE_VERSION).toBe(23);
-  });
-});
-
-describe('migrateV1ToV2 — v21 → v22 set-gear unlock economy', () => {
-  it('grandfathers ownedSetPieces (piece ids) into unlockedSets (set ids)', () => {
-    const v = migrateV1ToV2({
-      unlockedUpgrades: {},
-      ownedSetPieces: ['vigil-helm', 'vigil-heart', 'warsong-gauntlet'],
-    });
-    // Distinct sets the owned pieces belonged to, no duplicate from the two vigil pieces.
-    expect([...v.unlockedSets].sort()).toEqual(['vigil', 'warsong']);
-    // The old piece collection is dropped — pieces are run-scoped loot now.
-    expect('ownedSetPieces' in v).toBe(false);
-  });
-
-  it('preserves an already-present unlockedSets and unions it with grandfathered pieces', () => {
-    const v = migrateV1ToV2({
-      unlockedUpgrades: {},
-      unlockedSets: ['pilgrim'],
-      ownedSetPieces: ['vigil-helm'],
-    });
-    expect([...v.unlockedSets].sort()).toEqual(['pilgrim', 'vigil']);
-  });
-
-  it('defaults unlockedSets to [] when neither field is present', () => {
-    expect(migrateV1ToV2({ unlockedUpgrades: {} }).unlockedSets).toEqual([]);
-  });
-
-  it('ignores unknown/renamed piece ids when grandfathering', () => {
-    const v = migrateV1ToV2({
-      unlockedUpgrades: {},
-      ownedSetPieces: ['__dead-piece__', 'vigil-helm'],
-    });
-    expect(v.unlockedSets).toEqual(['vigil']);
+  it('is 24', () => {
+    expect(SAVE_VERSION).toBe(24);
   });
 });
 
@@ -395,35 +361,6 @@ describe('migrateV1ToV2 — v12 → v13 progressive-unlock ladder', () => {
   });
 });
 
-describe('migrateV1ToV2 — v13 → v14 gear enhancement default-fill', () => {
-  it('default-fills enhancement: 0 on a pre-v14 equipped rolled item', () => {
-    const character = makeBareCharacter({
-      equipped: {
-        mainHand: { itemId: 'longsword', rolled: { baseId: 'longsword', rarity: 'blue', affixes: ['keen'], name: 'Keen Longsword' } },
-        offHand: null,
-        armor: null,
-      },
-    });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
-    const mh = (v.character as unknown as { equipped: { mainHand: { rolled: { enhancement: number; affixes: string[] } } } }).equipped.mainHand;
-    expect(mh.rolled.enhancement).toBe(0);
-    expect(mh.rolled.affixes).toEqual(['keen']); // known affix kept
-  });
-
-  it('preserves an existing enhancement value', () => {
-    const character = makeBareCharacter({
-      equipped: {
-        mainHand: { itemId: 'longsword', rolled: { baseId: 'longsword', rarity: 'purple', affixes: [], enhancement: 3, name: '+3 Longsword' } },
-        offHand: null,
-        armor: null,
-      },
-    });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
-    const mh = (v.character as unknown as { equipped: { mainHand: { rolled: { enhancement: number } } } }).equipped.mainHand;
-    expect(mh.rolled.enhancement).toBe(3);
-  });
-});
-
 describe('loadFromSlot — backward-compat v1 wrapper', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -503,27 +440,11 @@ describe('loadFromSlot — completion recovery for a crashed ending', () => {
   });
 });
 
-describe('migrateV1ToV2 — v11 → v12 dead content id pruning', () => {
-  it('removes unknown affix ids from equipped item rolled.affixes', () => {
-    const character = makeBareCharacter({
-      equipped: {
-        mainHand: {
-          itemId: 'dagger',
-          rolled: { baseId: 'dagger', rarity: 'green', affixes: ['keen', '__dead-affix__'], name: 'Keen Dagger' },
-        },
-        offHand: null,
-        armor: null,
-      },
-    });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
-    const mainHand = v.character?.equipped.mainHand as Record<string, unknown> | null | undefined;
-    const rolled = mainHand?.rolled as { affixes: string[] } | undefined;
-    expect(rolled?.affixes).toEqual(['keen']);
-  });
-
+describe('ids of things the game no longer has', () => {
+  // `ownedRelics`: the save is from after the new items, so its run goes on.
   it('removes unknown blessing ids from character.blessings', () => {
     const character = makeBareCharacter({ blessings: ['tyche-coin', '__dead-blessing__'], born: { hpPerLevel: 0, resists: [] } });
-    const v = migrateV1ToV2({ character, unlockedUpgrades: {} });
+    const v = migrateV1ToV2({ character, unlockedUpgrades: {}, ownedRelics: [] });
     expect(v.character?.blessings).toEqual(['tyche-coin']);
   });
 });
@@ -558,33 +479,3 @@ function makeBareCharacter(overrides: Record<string, unknown>): Record<string, u
     ...overrides,
   };
 }
-
-describe('legacy fists strip (the unarmed state is an empty main-hand)', () => {
-  it('strips an equipped rolled Fists and every bagged fists ref; kit gear stays', async () => {
-    const { migrateCharacter } = await import('./persistMigration');
-    const { buildPlayerCharacter, presetCreationInput } = await import(
-      '../engine/character/defaultCharacter'
-    );
-    const monk = buildPlayerCharacter(presetCreationInput('monk'));
-    const rolledFists: import('../schemas/item').ItemRef = {
-      itemId: 'monk-fists',
-      rolled: { baseId: 'monk-fists', rarity: 'white', affixes: [], enhancement: 1, name: '+1 Fists' },
-    };
-    const legacy: typeof monk = {
-      ...monk,
-      equipped: { ...monk.equipped, mainHand: rolledFists },
-      inventory: [
-        ...monk.inventory,
-        { itemId: 'monk-fists' },
-        { itemId: 'monk-fists-grandmaster' },
-        { itemId: 'monk-paired-kama' },
-      ],
-    };
-    const out = migrateCharacter(legacy, {});
-    expect(out?.equipped.mainHand ?? null).toBeNull();
-    const ids = (out?.inventory ?? []).map((r) => r.itemId);
-    expect(ids).not.toContain('monk-fists');
-    expect(ids).not.toContain('monk-fists-grandmaster');
-    expect(ids).toContain('monk-paired-kama');
-  });
-});

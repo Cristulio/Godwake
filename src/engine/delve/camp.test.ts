@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getItem } from '../../content/items';
-import type { ItemRef } from '../../schemas/item';
+import { POWER_GEAR } from '../../content/items/powers';
+import type { ClassId } from '../../schemas/ids';
 import { makeHero } from '../../test/fight';
-import { setActiveRoller } from '../dice';
-import { rollItem } from '../items/rollItem';
+import { dress } from '../../test/powers';
+import { EQUIP_SLOTS, slotForItem, wear } from '../character/equip';
 import { applyPlayerCondition } from '../combat/playerConditions';
-import { computeAC } from '../character/derived';
-import { equippedInventoryIndices } from '../character/equip';
-import { restAtCamp, restHeals, slotsToStake, stakePiece, wear } from './camp';
-import { chapterNumber, numberOf, raisePiece, slotsToRaise } from './hone';
+import { restAtCamp, restHeals, slotsToStake, stakeOffer, stakePiece } from './camp';
 
 const hero = makeHero('fighter', 5), plain = { ...hero, hp: { max: 200, current: 40, temp: 0 } };
 
@@ -22,47 +19,34 @@ describe('resting at a camp', () => {
   });
 });
 
-describe('the smith', () => {
-  it('raises a piece to the best number of the chapter', () => {
-    for (const chapter of [1, 5, 14]) {
-      const raised = raisePiece(hero, 'mainHand', chapter);
-      expect(numberOf(raised.equipped.mainHand)).toBe(chapterNumber(chapter));
-      // The pack holds the same piece, so taking it off loses nothing.
-      expect(raised.inventory.filter((ref) => ref === raised.equipped.mainHand)).toHaveLength(1);
-    }
-  });
-
-  it('armor counts at once, and a piece that is already there is left alone', () => {
-    const raised = raisePiece(hero, 'armor', 5);
-    expect(computeAC(raised) - computeAC(hero)).toBe(chapterNumber(5));
-    expect(slotsToRaise(raised, 5)).not.toContain('armor');
-    expect(raisePiece(raised, 'armor', 5)).toBe(raised);
-  });
-
-  it('only weapons, shields and armor have a number', () => {
-    const caster = makeHero('wizard', 5);
-    expect(slotsToRaise(caster, 5)).toEqual(['mainHand']);
-  });
-});
-
 describe('gambling a piece', () => {
-  const ring = (rarity: 'green' | 'blue'): ItemRef => rollItem(setActiveRoller(4), { rarity, classId: 'fighter', depth: 5, kind: 'accessory' });
-
-  it('takes the piece and offers 3 others of the same kind and rarity', () => {
-    for (const piece of [ring('green'), ring('blue'), rollItem(setActiveRoller(2), { rarity: 'blue', classId: 'fighter', depth: 5, kind: 'weapon' })]) {
-      const worn = wear(hero, piece), slot = slotsToStake(worn).find((s) => worn.equipped[s] === worn.inventory.at(-1))!;
-      const staked = stakePiece(setActiveRoller(9), worn, slot, 5)!;
-      expect(staked.character.equipped[slot]).toBeNull();
-      expect(staked.character.inventory).toHaveLength(worn.inventory.length - 1);
-      expect(staked.offer).toHaveLength(3);
-      for (const ref of staked.offer) expect([getItem(ref.itemId).kind, ref.rolled?.rarity]).toEqual([getItem(piece.itemId).kind, piece.rolled?.rarity]);
+  it('takes the piece and offers others for the same place, from the chapter of the old one', () => {
+    for (const id of ['headsman', 'tollgate', 'the-tally', 'briar-coat', 'early-bird'] as const) {
+      const worn = wear(dress(hero), { itemId: id, level: 4 }), slot = slotForItem(id)!;
+      const { character, offer } = stakePiece(worn, slot, 'here')!;
+      expect(character.equipped[slot]).toBeNull();
+      expect(offer).toHaveLength(3);
+      for (const ref of offer) expect([slotForItem(ref.itemId), ref.level, ref.itemId === id]).toEqual([slot, 4, false]);
     }
   });
 
-  it('puts on what is taken', () => {
-    const staked = stakePiece(setActiveRoller(9), hero, 'mainHand', 5)!;
-    const after = wear(staked.character, staked.offer[1]);
-    expect(Object.values(after.equipped)).toContainEqual(staked.offer[1]);
-    expect(equippedInventoryIndices(after).size).toBeGreaterThan(0);
+  it('looking twice shows the same pieces, and another camp has others', () => {
+    const at = (seed: string) => stakeOffer(hero, 'mainHand', seed).map((ref) => ref.itemId);
+    expect(at('here')).toEqual(at('here'));
+    expect(new Set(['a', 'b', 'c', 'd', 'e'].map((seed) => at(seed).join())).size).toBeGreaterThan(1);
+  });
+
+  it('always has at least 2 to choose from, for any hero and any piece with a power', () => {
+    const classes: ClassId[] = ['fighter', 'barbarian', 'rogue', 'paladin', 'ranger', 'monk', 'wizard', 'druid', 'bard'];
+    const few = classes.flatMap((id) => [...POWER_GEAR.values()].filter((gear) => gear.heroes.includes(id)).flatMap(({ item }) => {
+      const worn = wear(makeHero(id, 5), { itemId: item.id, level: 2 }), slot = slotForItem(item.id)!;
+      return stakeOffer(worn, slot, 'here').length < 2 ? [`${id} ${item.id}`] : [];
+    }));
+    expect(few).toEqual([]);
+  });
+
+  it('an empty place has nothing to stake', () => {
+    expect(slotsToStake(hero, 'here')).toEqual(EQUIP_SLOTS.filter((slot) => hero.equipped[slot]));
+    expect(stakePiece(hero, 'boots', 'here')).toBeNull();
   });
 });

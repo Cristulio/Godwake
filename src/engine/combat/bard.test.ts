@@ -10,7 +10,6 @@ import {
   computeAC,
 } from '../character/derived';
 import { abilityModifier } from '../../types/abilities';
-import { isWeaponProficient, isArmorProficient } from '../character/equip';
 import { canCastSpell } from './spells';
 import { spellSaveDC, spellDamageBonus } from './spells/helpers';
 import { wizardSpellSlotsForLevel } from '../character/actions';
@@ -41,7 +40,6 @@ import { monsterAttack } from './attack/monsterAttack';
 import { endTurn } from './turn';
 import { castSpell } from './spells';
 import { parseDiceExpression, type DiceRoller } from '../dice';
-import { getItem } from '../../content/items';
 import { getMonster } from '../../content/monsters';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
@@ -392,10 +390,6 @@ describe('Bard — the college is a build-defining fork', () => {
     expect(characterHasMechanic(valor, 'war-song')).toBe(true);
     expect(characterHasMechanic(valor, 'extra-attack')).toBe(true);
     expect(characterHasMechanic(valor, 'cutting-words')).toBe(false);
-    // Martial Training opens the martial weapon rack + medium armour the core lacks.
-    expect(isWeaponProficient(valor, getItem('greatsword') as never)).toBe(true);
-    expect(isArmorProficient(valor, getItem('half-plate') as never)).toBe(true);
-    expect(isArmorProficient(makeBard(6, 'lore'), getItem('half-plate') as never)).toBe(false);
   });
 
   it('Resonant Lore amps DC and spell damage WHILE the music plays', () => {
@@ -594,15 +588,6 @@ describe('Bard — spellcasting (the College repertoire)', () => {
     const r = playerAttack({ roller, character, state }, monsterOf(state).id, 'war-lute');
     // CHA-keyed: attack bonus is prof + CHA mod (the War Lute carries no attackMod).
     expect(r.state.lastAttack?.attackBonus).toBe(proficiencyBonus(3) + chaMod);
-  });
-
-  it('is War Lute, finesse blades, and a hand crossbow — proficient for the bard', () => {
-    const bard = makeBard(1);
-    for (const id of ['war-lute', 'rapier', 'dagger', 'shortsword', 'hand-crossbow']) {
-      expect(isWeaponProficient(bard, getItem(id) as never)).toBe(true);
-    }
-    // A heavy two-handed martial arm is NOT in the base kit.
-    expect(isWeaponProficient(bard, getItem('greatsword') as never)).toBe(false);
   });
 });
 

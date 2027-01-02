@@ -17,7 +17,7 @@ import {
   spellcastingMod,
 } from '../../character/derived';
 import { aimOf } from '../../character/luck';
-import { characterAffixMods } from '../../items/affixMods';
+import { spellBonus } from '../../items/number';
 import { APOTHEOSIS_BONUS_DAMAGE, isAscendant } from '../apotheosis';
 import { bardLoreAmpDamage, bardLoreAmpDc } from '../bard';
 import type { DamageType } from '../../../types/damage';
@@ -63,8 +63,7 @@ export function spellAttackBonus(character: Readonly<Character>): number {
     proficiencyBonus(character.level) +
     (character.permanentBonuses?.spellAttack ?? 0) +
     (character.delveSpellAttackBonus ?? 0) +
-    aimOf(character) +
-    characterAffixMods(character).spellAttackBonus
+    aimOf(character)
   );
 }
 
@@ -93,8 +92,7 @@ export function spellSaveDC(character: Readonly<Character>): number {
     tempestBonus +
     (character.permanentBonuses?.spellDc ?? 0) +
     aimOf(character) +
-    (hasPower(character, 'hecate-acuity') ? ACUITY_DC : 0) +
-    characterAffixMods(character).spellDcBonus
+    (hasPower(character, 'hecate-acuity') ? ACUITY_DC : 0)
   );
 }
 
@@ -162,7 +160,7 @@ export function spellDamageBonus(character: Readonly<Character>): number {
     // Bard College of Lore — Resonant Lore: the playing song amplifies every
     // working's damage (scales with the song-die tier).
     bardLoreAmpDamage(character) +
-    characterAffixMods(character).spellDamageBonus
+    spellBonus(character)
   );
 }
 

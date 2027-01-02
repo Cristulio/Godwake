@@ -32,7 +32,7 @@ export function ItemPicker({ character, state, onPick, onCancel }: ItemPickerPro
         const spent = !canDrink(state, character, id), cost = potionIsFree(state, character) ? 'free' : 'bonus';
         return (
           <button key={id} type="button" className={`card card-pick ${spent ? 'card-off' : ''}`} disabled={spent} onClick={() => onPick(index)}>
-            <ItemIcon item={item} />
+            <ItemIcon id={id} />
             <span className="flex flex-col gap-0.5 min-w-0">
               <span className="card-title">{tc('items', id, 'name', item.name)}</span>
               <span className="card-text">{tc('items', id, 'description', item.description ?? '')}</span>

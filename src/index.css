@@ -1214,45 +1214,13 @@ img, svg.pixel {
 }
 .animate-axe-chop { animation: godwake-axe-chop 400ms cubic-bezier(0.45, 0, 0.2, 1) forwards; }
 
-/* Crush: the weight drops and squashes on the slam */
-@keyframes godwake-crush-drop {
-  0% { opacity: 0; transform: translateY(-44px); }
-  25% { opacity: 1; }
-  55% { transform: translateY(0) scaleY(1); }
-  68% { transform: translateY(2px) scaleY(0.82); }
-  82% { transform: translateY(0) scaleY(1); opacity: 0.9; }
-  100% { opacity: 0; transform: translateY(0); }
-}
-.animate-crush-drop { animation: godwake-crush-drop 440ms cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
-
-/* Crush / knockdown: ground-shock half ring expands along the floor */
+/* Knockdown: ground-shock half ring expands along the floor */
 @keyframes godwake-crack-ring {
   0% { opacity: 0; transform: scale(0.3, 0.5); }
   35% { opacity: 0.95; }
   100% { opacity: 0; transform: scale(1.45, 1); }
 }
 .animate-crack-ring { animation: godwake-crack-ring 540ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
-
-/* Crush: ground cracks flash in and linger a beat */
-@keyframes godwake-crack-lines {
-  0% { opacity: 0; transform: scale(0.6); }
-  25% { opacity: 1; transform: scale(1); }
-  70% { opacity: 0.85; }
-  100% { opacity: 0; transform: scale(1.04); }
-}
-.animate-crack-lines { animation: godwake-crack-lines 580ms ease-out forwards; }
-
-/* Spear: the lance drives in deep, overshoots, recoils
-   (--lance-from = attacker side; --lance-recoil = small pull-back) */
-@keyframes godwake-lance-thrust {
-  0% { opacity: 0; transform: translateX(var(--lance-from)); }
-  28% { opacity: 1; }
-  48% { transform: translateX(calc(var(--lance-recoil) * -0.9)); }
-  64% { transform: translateX(var(--lance-recoil)); }
-  80% { transform: translateX(0); opacity: 1; }
-  100% { opacity: 0; transform: translateX(0); }
-}
-.animate-lance-thrust { animation: godwake-lance-thrust 380ms cubic-bezier(0.5, 0, 0.3, 1) forwards; }
 
 /* Dagger: a thin flick whips through along its own rotated axis (--flick-from) */
 @keyframes godwake-flick {
@@ -1628,6 +1596,8 @@ img, svg.pixel {
 .power-signs { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .power-sign { display: inline-grid; place-items: center; width: 30px; height: 30px; background: var(--color-bg-elevated); border: 2px solid var(--color-accent-gold); }
 .power-sign-off { opacity: 0.4; }
+.hud-powers { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.hud-power-on .item-icon { border-color: #ffe2a8; box-shadow: 0 0 14px 4px rgba(255, 190, 80, 0.8); }
 .hud-pip { display: inline-block; width: 11px; height: 11px; background: #120b08; border: 2px solid var(--color-border-warm); }
 .hud-pip-on { background: var(--color-accent-amber); border-color: #ffd38a; box-shadow: 0 0 5px rgba(244, 167, 66, 0.6); }
 .actions { height: 100%; display: flex; flex-direction: column; gap: 7px; }
@@ -1635,8 +1605,7 @@ img, svg.pixel {
 .move-lead { flex: 1 0 50px; display: grid; grid-template-columns: 2fr 1fr; gap: 7px; }
 .move-grid { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(50px, 1fr); gap: 7px; }
 .move-grid > :only-child { grid-column: 1 / -1; }
-.move-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.move-foot-3 { grid-template-columns: 1fr 1fr 1fr; }
+.move-foot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
 .combat-ally { animation: ally-arrives 420ms steps(6) both; }
 @keyframes ally-arrives { from { transform: translateX(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
 .chip-foe { color: #ffb09a; border-color: #7a3226; }
@@ -1665,7 +1634,7 @@ img, svg.pixel {
 .tip-wrap { cursor: inherit; display: inline-flex; }
 .tip-wrap.contents { display: contents; }
 .tip-wrap > :disabled { pointer-events: none; }
-.tip { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: min(320px, calc(calc(100 * var(--vw)) - 16px)); padding: 10px 14px 12px; font-size: 17px; line-height: 1.34; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 10px 26px rgba(0, 0, 0, 0.75); }
+.tip { position: fixed; left: 0; top: 0; z-index: 330; pointer-events: none; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: min(320px, calc(calc(100 * var(--vw)) - 16px)); padding: 10px 14px 12px; font-size: 17px; line-height: 1.34; color: var(--color-text-primary); background: #1d130e; border: 2px solid var(--color-accent-gold); box-shadow: 0 0 0 2px #000, 0 10px 26px rgba(0, 0, 0, 0.75); }
 .tip { animation: dissolve-in 160ms ease-out both; }
 .tip-bare { padding: 0; gap: 4px; background: none; border: 0; box-shadow: none; }
 /* In a fight, notes and enemies share one panel beside the actions. */
@@ -1857,6 +1826,7 @@ header > .open-told { margin-top: 14px; }
 .open-bar { position: absolute; z-index: 4; top: 12px; right: var(--corner); display: flex; gap: 6px; }
 .open-on { position: absolute; z-index: 4; right: 20px; bottom: 18px; display: flex; align-items: stretch; gap: 8px; }
 .open .card { padding: 11px 14px 12px; background: rgba(16, 10, 8, 0.88); border-color: var(--color-border-warm); box-shadow: none; }
+.open .card-gold { border-color: var(--color-accent-gold); background: rgba(58, 38, 20, 0.92); }
 .open button.card { counter-increment: pick; }
 .open button.card:hover:not(:disabled), .open button.card:focus-visible { background: rgba(48, 30, 20, 0.95); border-color: var(--color-accent-amber); }
 .open button.card::after { content: counter(pick); position: absolute; top: 0; left: 0; display: grid; place-items: center; min-width: 22px; height: 22px; font-size: 16px; font-weight: 700; line-height: 1; color: #ffd890; background: #1a100b; border: solid var(--color-border-warm); border-width: 0 2px 2px 0; }
@@ -1914,6 +1884,9 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .open-level { --col: clamp(860px, calc(62 * var(--vw)), 1120px); --stand: calc(var(--col) + 176px); }
 .open-level .shelf { grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
 .open-level .open-body { gap: 16px; }
+.open-shop { --col: clamp(800px, calc(54 * var(--vw)), 1060px); }
+.open-relics { --col: clamp(860px, calc(74 * var(--vw)), 1700px); }
+.open-relics button.card::after { display: none; }
 .open-lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
 [data-short='lowest'] .open-level .shelf { gap: 6px; }
 [data-short='lowest'] .card.ability { gap: 3px 10px; padding: 7px 12px 8px; }
@@ -2017,9 +1990,20 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .paths .card { flex-direction: column; gap: 10px; padding: 18px 18px 16px; }
 .paths .card-title { font-size: 28px; }
 .path-later { margin-top: auto; width: 100%; padding-top: 10px; border-top: 2px solid var(--color-border-dim); color: var(--color-text-secondary); }
-.ware-bonuses { margin: 4px 0 0; padding: 0; list-style: none; }
 .ware-price { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; color: #ffd76a; }
-.item-icon { display: inline-grid; place-items: center; flex-shrink: 0; border: 2px solid; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5); }
+.item-icon { display: inline-grid; place-items: center; flex-shrink: 0; overflow: hidden; background: radial-gradient(circle at 50% 42%, #4a3222, #150d0a 72%); border: 2px solid var(--color-border-warm); }
+.item-icon img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.7)); }
+.card-off .item-icon { filter: grayscale(0.7); }
+/* Things to buy, to wear and to improve, in as many columns as fit. */
+.wares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wares-small { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+[data-short='lowest'] .ware-words { font-size: 17px; line-height: 1.24; }
+@media (max-width: 1023px) { .wares { grid-template-columns: 1fr; } }
+.ware-words { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; font-size: 18px; line-height: 1.3; }
+.ware-words > .btn-chunky { margin-top: 3px; }
+.ware { flex-direction: column; }
+.ware-picture { align-self: center; }
+.ware-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .fork-open { border: 2px solid var(--color-accent-amber); background: rgba(38, 27, 20, 0.6); }
 .fork-open > .card { border-color: transparent; }
 .fork-more { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -2171,16 +2155,12 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
   .abilities { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* --- Pack, spoils, death --- */
+/* --- Spoils, death --- */
 .card-pick[aria-pressed='true'] { border-color: var(--color-accent-amber); background: radial-gradient(ellipse at 50% 80%, #6b4320, #2c1d14 75%); }
-.pack-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; min-height: 0; }
-.pack-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.slot-hot > .card { opacity: 1; border-color: #ffe2a8 !important; background: #46301f; }
 .spoils { display: flex; flex-wrap: wrap; gap: 12px 26px; padding: 6px 0 10px; }
 .gain { display: inline-flex; align-items: center; gap: 8px; }
 .gain b { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1; color: #ffe2a8; }
 .gain small { font-size: 18px; color: var(--color-text-secondary); }
-.worn-now { margin-top: 8px; padding-top: 6px; border-top: 2px solid var(--color-border-dim); opacity: 0.85; }
 .path-tag { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1; padding: 4px 9px; border: 2px solid currentColor; }
 .level-glow { filter: drop-shadow(0 0 14px rgba(255, 190, 80, 0.9)); }
 .death::after { background: linear-gradient(to right, rgba(4, 2, 3, 0.9) 30%, transparent 68%); }
@@ -2190,20 +2170,12 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
 .death .story-nav { justify-content: flex-start; margin-top: 10px; }
 .death .scene-actor { animation: bust-in 1.2s ease-out both; }
 
-@media (min-width: 1024px) {
-  .split-body:has(> .pack-cols) { overflow: hidden; padding-right: 10px; }
-  .pack-cols { height: 100%; }
-  .pack-col { overflow-y: auto; padding-right: 14px; }
-}
 @media (max-width: 1023px) {
   .field { flex: 1 1 100%; }
   .death::after { background: linear-gradient(to top, rgba(4, 2, 3, 0.95) 45%, transparent 75%); }
   .death .story-words { bottom: 20px; }
   .death > .scene { bottom: 42%; }
   .corner { position: absolute; }
-  .pack-cols { grid-template-columns: 1fr; }
-  .pack-col:has(> [data-slot]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pack-col:has(> [data-slot]) > :not(:has(> .card-off)) { grid-column: 1 / -1; }
   .gain b { font-size: 32px; }
 }
 .toast small + b + small { font-size: 16px; }

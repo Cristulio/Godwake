@@ -1,7 +1,7 @@
 import { isBlessing, type BlessingId } from '../../content/blessings';
 import { isGift, type GiftId } from '../../content/gifts';
 import { POWER_GEAR, POWER_SETS, type ItemPower, type Place, type PowerSetId } from '../../content/items/powers';
-import type { RelicPower } from '../../content/relicPowers';
+import type { RelicPower } from '../../content/relics';
 import type { Character, LastingPotion } from '../../types/character';
 import type { EquipSlot } from '../character/equip';
 
@@ -10,6 +10,7 @@ export type SetPower = `${PowerSetId}-${2 | 3}`;
 export type Power = ItemPower | RelicPower | SetPower | BlessingId | GiftId | LastingPotion;
 
 export const SLOT_OF: Record<Place, EquipSlot> = { weapon: 'mainHand', off: 'offHand', head: 'helm', body: 'armor', boots: 'boots' };
+export const PLACE_IN = Object.fromEntries(Object.entries(SLOT_OF).map(([place, slot]) => [slot, place])) as Record<EquipSlot, Place>;
 const FIVE_SLOTS = Object.values(SLOT_OF);
 
 const SET_POWERS = new Map<string, { set: PowerSetId; pieces: number }>(

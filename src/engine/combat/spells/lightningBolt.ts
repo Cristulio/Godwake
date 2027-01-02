@@ -49,7 +49,7 @@ export function castLightningBolt(ctx: CastSpellContext): CastResult {
   const dice = evoker ? 12 : 10;
   const damageRoll = roller.roll({ count: dice, die: 6, modifier: 0 });
   // The bolt scales with the caster's spell-damage investment — gear affixes,
-  // blessings, camp boons, Apotheosis, and the level-scaling riders all ride it,
+  // blessings, Apotheosis, and the level-scaling riders all ride it,
   // same as every other damaging spell. Doubly right for a single-target nuke:
   // a wizard's spell gear should never read as dead on it. spellDamageBonus folds
   // them in.

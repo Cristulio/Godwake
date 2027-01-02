@@ -45,7 +45,7 @@
   },
   "magpies-eye": {
     "name": "Ojo de urraca",
-    "get": "Eliges 1 de 3 objetos con poder y empiezas con él.",
+    "get": "Eliges 1 de 3 objetos y empiezas con él.",
     "pay": "Los enemigos de élite y los jefes te dejan elegir entre 1 objeto menos."
   },
   "berserkers-patience": {

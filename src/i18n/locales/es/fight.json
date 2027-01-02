@@ -19,6 +19,8 @@
     "attack": "{dmg} de daño",
     "attackMany": "{n} golpes de {dmg}",
     "guard": "Los ataques enemigos hacen la mitad de daño hasta tu próximo turno",
+    "small-bell": "Anula todos los ataques cargados",
+    "hunters-eye": "Elige 1 enemigo y hazle un 33% más de daño",
     "secondWind": "Recuperas {a} a {b} PG",
     "surge": "1 Acción más en este turno",
     "offense": "+{dmg} de daño por golpe este turno",
@@ -149,45 +151,6 @@
     "weakened": "Debilita",
     "paralyzed": "Paraliza"
   },
-  "gear": {
-    "title": "Quédate con uno",
-    "leave": "No elegir, tomar {n} de oro",
-    "damage": "Daño",
-    "armor": "Armadura",
-    "headsman": {
-      "name": "Verdugo",
-      "power": "Cuando un golpe mata a un enemigo, el daño que sobra pasa al siguiente. Ejemplo: le quedaban 4 PG, le pegas por 10 y el siguiente recibe 6."
-    },
-    "tollgate": {
-      "name": "Portazgo",
-      "power": "Cuando un enemigo lanza un ataque cargado mientras estás en guardia, contraatacas con el daño máximo de tu arma."
-    },
-    "widows-plate": {
-      "name": "Coraza de la viuda",
-      "power": "Una vez por pelea, cuando bajas de la mitad de tus PG, juegas 2 turnos seguidos."
-    },
-    "wearing": "Llevas puesto",
-    "bag": "Tu bolsa",
-    "bagNote": "Haz clic en un objeto para ponértelo. Lo que llevabas vuelve a la bolsa. Puedes cambiar de objetos entre combates.",
-    "bagEmpty": "No hay nada más que ponerse.",
-    "emptySlot": "Vacío",
-    "next": "Siguiente combate",
-    "slot": {
-      "mainHand": "arma",
-      "offHand": "escudo",
-      "armor": "armadura",
-      "helm": "casco",
-      "amulet": "amuleto",
-      "ring1": "anillo",
-      "ring2": "anillo",
-      "belt": "cinturón",
-      "boots": "botas"
-    },
-    "chest": "Un cofre",
-    "open": "Abrirlo",
-    "new": "Nuevo",
-    "goldFound": "{n} de oro"
-  },
   "trial": {
     "open": "Prueba la pelea nueva",
     "first": "Las Celdas",
@@ -218,5 +181,6 @@
     "remove": "Quitar del acceso rápido",
     "empty": "Acceso rápido vacío",
     "emptySays": "Guarda un conjuro del libro"
-  }
+  },
+  "comingHidden": "No ves lo que van a hacer"
 }

@@ -34,7 +34,7 @@ export function castFireball(ctx: CastSpellContext): CastResult {
   const dice = evoker ? 10 : 8;
   const damageRoll = roller.roll({ count: dice, die: 6, modifier: 0 });
   // The whole blast scales with the caster's spell-damage investment — gear
-  // affixes, blessings, camp boons, Apotheosis, and the level-scaling riders
+  // gear, blessings, Apotheosis, and the level-scaling riders
   // (Empowered Evocation / Gathering Storm) all ride it, same as every other
   // damaging spell. spellDamageBonus folds them in.
   const fullDmg =

@@ -1,107 +1,22 @@
 import type { DiceRoller } from '../dice';
-import type { GearRarity } from '../../schemas/item';
 import { SPECIAL_POTIONS } from '../../content/items/consumables';
 
-/**
- * Loot source = the combat-room clear. Drops are intentionally LOW chance ("from
- * time to time, not always") and climb by source: a mob rarely coughs up gear,
- * an elite more often, a boss usually. This is the gold/gear sink the economy
- * re-sim will tune; Wave 1 just needs sane, playable numbers.
- */
 export type DropSource = 'combat' | 'elite' | 'boss';
 
-/** Percent chance a cleared room of each kind drops anything at all. */
-const DROP_CHANCE: Record<DropSource, number> = {
-  combat: 12,
-  elite: 35,
-  boss: 70,
-};
+/** Map a room kind to a drop source, or null for non-combat rooms. */
+export function dropSourceForRoom(kind: string): DropSource | null {
+  return kind === 'boss' || kind === 'elite' || kind === 'combat' ? kind : null;
+}
+
+/** Elites and bosses always leave a chest to choose an item from. */
+export const hasChest = (roomKind: string): boolean => roomKind === 'elite' || roomKind === 'boss';
+
+/** Percent of elites that leave a relic. Taking the risk is the only way to win one. */
+const RELIC_CHANCE = 35;
+
+export const rollRelicDrop = (roller: DiceRoller, roomKind: string): boolean => roomKind === 'elite' && roller.roll('1d100').total <= RELIC_CHANCE;
 
 /**
- * The HARD ceiling on rolled gear rarity, by the run's CURRENT chapter (1–14).
- * Monotonic: greens only early, blue mid, epic late. This is the single axis that
- * governs rolled rarity — it reads the LIVE chapter, so it resets to greens every
- * run automatically (a fresh run starts at Ch1). It is NOT meta-persisted: clearing
- * deep in a prior run grants no rarity head-start in the next one. Legendaries and
- * set gear keep their own cross-run persistence and are unaffected by this.
- *
- * Thresholds (shared with the shop rack, shopStock.GEAR_RARITY_MIX_BY_CHAPTER):
- *   Ch1–2  → green   (white/green only — early fights stay un-trivialised)
- *   Ch3–6  → blue
- *   Ch7–14 → purple  (epic; the deep-run reward)
- */
-export function maxRolledRarityForChapter(chapter: number): GearRarity {
-  if (chapter >= 7) return 'purple';
-  if (chapter >= 3) return 'blue';
-  return 'green';
-}
-
-/** The rarity ladder, lowest → highest. `legendary` never rolls here (hub layer). */
-const RARITY_LADDER: GearRarity[] = ['white', 'green', 'blue', 'purple', 'legendary'];
-
-/** Clamp `rarity` so it never exceeds `max` on the white → purple ladder. */
-export function capRarity(rarity: GearRarity, max: GearRarity): GearRarity {
-  const ri = RARITY_LADDER.indexOf(rarity);
-  const mi = RARITY_LADDER.indexOf(max);
-  return mi < 0 || ri <= mi ? rarity : max;
-}
-
-/**
- * The weighted rarity spread for a REGULAR mob drop at the given chapter — a
- * distribution within the chapter band (every entry already sits at or below the
- * band ceiling). Bosses and elites don't use this: they drop AT the ceiling (see
- * rollGearDrop). Weights need not sum to 100; they're normalised at roll time.
- */
-function combatRarityTable(chapter: number): Array<[GearRarity, number]> {
-  switch (maxRolledRarityForChapter(chapter)) {
-    case 'purple':
-      return [['green', 20], ['blue', 50], ['purple', 30]]; // Ch7+
-    case 'blue':
-      return [['white', 18], ['green', 42], ['blue', 40]]; // Ch3–6
-    default:
-      return [['white', 45], ['green', 55]]; // Ch1–2, greens only
-  }
-}
-
-/**
- * Chance (percent) that WINNING an ELITE fight yields a legendary relic. The
- * elite node is the SOLE source: legendaries are earned by taking the elite-risk
- * path (Fight, not Take-the-gold). Regular combats and bosses never drop them.
- * A relic that drops is BANKED to the persistent hub reliquary — it never enters
- * the run inventory and isn't equipped mid-run (see delveStore.resolveRoomVictory).
- */
-const LEGENDARY_DROP_CHANCE: Record<DropSource, number> = {
-  combat: 0,
-  elite: 35,
-  boss: 0,
-};
-
-/** Roll whether a cleared room yields a legendary relic. Deterministic. */
-export function rollLegendaryDrop(roller: DiceRoller, roomKind: string): boolean {
-  const source = dropSourceForRoom(roomKind);
-  if (!source) return false;
-  return roller.roll('1d100').total <= LEGENDARY_DROP_CHANCE[source];
-}
-
-/**
- * Chance (percent) that winning a fight yields a persistent SET piece, banked to
- * the soul (content/sets.ts). Set gear is the deep-run / NG+ reward, so it drops
- * only at elite + boss nodes (an elite some of the time, a boss usually); regular
- * combats never cough one up. UN-SIMMED seed values — owner tunes after.
- */
-const SET_PIECE_DROP_CHANCE: Record<DropSource, number> = {
-  combat: 0,
-  elite: 25,
-  boss: 40,
-};
-
-/** Roll whether a cleared room yields a set piece. Deterministic. */
-export function rollSetPieceDrop(roller: DiceRoller, roomKind: string): boolean {
-  const source = dropSourceForRoom(roomKind);
-  if (!source) return false;
-  return roller.roll('1d100').total <= SET_PIECE_DROP_CHANCE[source];
-}
-
 /** Chance (percent) a cleared room also leaves a potion, apart from the gear. */
 const POTION_DROP_CHANCE: Record<DropSource, number> = {
   combat: 8,
@@ -118,45 +33,4 @@ export function rollPotionDrop(roller: DiceRoller, roomKind: string): string | n
   if (!source || roller.roll('1d100').total > POTION_DROP_CHANCE[source]) return null;
   if (roller.roll('1d100').total <= HEALS) return 'potion-of-healing';
   return SPECIAL_POTIONS[(roller.roll('1d100').total - 1) % SPECIAL_POTIONS.length];
-}
-
-function pickWeightedRarity(roller: DiceRoller, table: Array<[GearRarity, number]>): GearRarity {
-  const total = table.reduce((sum, [, w]) => sum + w, 0);
-  // 1..total inclusive from the seeded roller.
-  let roll = ((roller.roll('1d100').total - 1) % total) + 1;
-  for (const [rarity, weight] of table) {
-    if (roll <= weight) return rarity;
-    roll -= weight;
-  }
-  return table[table.length - 1][0];
-}
-
-/** Map a room kind to a drop source, or null for non-combat rooms. */
-export function dropSourceForRoom(kind: string): DropSource | null {
-  if (kind === 'boss') return 'boss';
-  if (kind === 'elite') return 'elite';
-  if (kind === 'combat') return 'combat';
-  return null;
-}
-
-/**
- * Roll whether a cleared combat room drops loot, and at what rarity. Rarity is
- * gated by the run's CURRENT `chapter` (maxRolledRarityForChapter) — a fresh run
- * starts at greens and climbs to epic only deep in. A regular mob rolls a weighted
- * spread WITHIN the band; an elite or boss drops AT the band ceiling (the top of
- * the current chapter's allowed rarity — a modest reward, never above it, so no
- * epic falls from a Ch1 elite). Returns the rolled rarity (white→purple) or null
- * for no drop. Deterministic.
- */
-export function rollGearDrop(
-  roller: DiceRoller,
-  roomKind: string,
-  chapter = 1,
-): GearRarity | null {
-  const source = dropSourceForRoom(roomKind);
-  if (!source) return null;
-  if (roller.roll('1d100').total > DROP_CHANCE[source]) return null;
-  const ceiling = maxRolledRarityForChapter(chapter);
-  if (source === 'elite' || source === 'boss') return ceiling;
-  return capRarity(pickWeightedRarity(roller, combatRarityTable(chapter)), ceiling);
 }

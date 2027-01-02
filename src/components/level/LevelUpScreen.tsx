@@ -17,7 +17,7 @@ import { getSpell } from '../../content/spells';
 import { ABILITY_NAMES, type AbilityName } from '../../types/abilities';
 import type { Character } from '../../types/character';
 import { roomScene, sceneSpot } from '../delve/roomScene';
-import { localizedDamageType } from '../inventory/itemDisplay';
+import { damageWord } from '../../i18n/damageWords';
 import { archetypeAccent, Numbers } from './archetypes';
 import { useT } from '../../i18n/useT';
 
@@ -196,7 +196,7 @@ function LevelUp({ character: c }: { character: Character }) {
                   <span className="card-title">{tc('spells', sp.id, 'name', sp.name)}</span>
                   <span className="card-note">
                     {t(sp.target === 'area' ? 'ui.combat.hitsAll' : sp.target === 'single' ? 'ui.combat.hitsOne' : 'ui.combat.selfOnly')}
-                    {sp.damageType && `, ${localizedDamageType(sp.damageType)}`}
+                    {sp.damageType && `, ${damageWord(sp.damageType)}`}
                   </span>
                   <span className="card-text">{tc('spells', sp.id, 'description', sp.description)}</span>
                 </span>

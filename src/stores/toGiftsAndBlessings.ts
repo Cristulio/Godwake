@@ -6,9 +6,10 @@ import { fitMaxHp } from '../engine/character/maxHp';
 import type { ItemRef } from '../schemas/item';
 import type { Character } from '../types/character';
 import type { DelveState } from '../types/delve';
+import type { PaidBack } from './persistMigration';
 
 /**
- * Save version 23: quirks and camp boons are gone, blessings and potions are
+ * Save version 24: quirks and camp boons are gone, blessings and potions are
  * new ones, and what a race gave is part of the hero. A hero who already has
  * `born` is a converted one, so this can run on every load.
  */
@@ -82,10 +83,20 @@ function newRun(old: DelveState, hero: Character): DelveState {
   return run;
 }
 
+/** What a hero's banes multiplied their renown by, when there were quirks. Most weighed 1. */
+const BANES: Record<string, number> = {
+  vertigo: 1, 'touched-beyond': 1, 'late-sleeper': 1, glassbone: 1, pinchpurse: 1, limping: 1.5, 'hollow-coin': 1, 'brittle-boned': 1.4, 'slow-to-rouse': 1.3, 'empty-purse': 1, squeamish: 1, 'faint-hearted': 1,
+};
+
+export function renownOfBanes(character: Character): number {
+  const { quirks = [], permanentRenownBonusPerBane = 0 } = character as unknown as { quirks?: string[]; permanentRenownBonusPerBane?: number };
+  return 1 + (0.2 + permanentRenownBonusPerBane) * quirks.reduce((sum, id) => sum + (BANES[id] ?? 0), 0);
+}
+
 /** What the two nodes that left the Grove had cost, rank by rank. */
 const REFUND: Record<string, number> = { 'hardier-soul': 80, 'soul-marrow': 200 };
 
-function paidBack(unlocked: Record<string, number>): number {
+function groveRenown(unlocked: Record<string, number>): number {
   let back = 0;
   for (const [id, base] of Object.entries(REFUND)) {
     for (let rank = 1; rank <= (unlocked[id] ?? 0); rank++) back += rankCost(base, rank);
@@ -97,17 +108,21 @@ function paidBack(unlocked: Record<string, number>): number {
 /** Changes the snapshot in place. */
 export function toGiftsAndBlessings(state: Loose, unlocked: Record<string, number>): void {
   delete state.quirksTutorialSeen;
-  const back = paidBack(unlocked);
+  const back = groveRenown(unlocked);
   const hero = state.character as Character | null | undefined;
   if (!hero) return;
   if (!hero.born) {
     state.character = newHero(hero);
     if (state.delve) state.delve = newRun(state.delve as DelveState, state.character as Character);
-    if (state.lastLoot) state.lastLoot = newPotions(state.lastLoot);
+    const loot = state.lastLoot as { potions?: string[] } | null | undefined;
+    if (loot?.potions) state.lastLoot = { ...loot, potions: loot.potions.map((id) => POTION[id] ?? id) };
     if (state.combat) {
       const { rerollMissesEncounterRemaining: _, bladeOfVowRerollsRemaining: _vow, ...combat } = state.combat as Loose;
       state.combat = combat;
     }
   }
-  if (back > 0) state.character = { ...(state.character as Character), renown: ((state.character as Character).renown ?? 0) + back };
+  if (back > 0) {
+    state.character = { ...(state.character as Character), renown: ((state.character as Character).renown ?? 0) + back };
+    state.paidBack = { ...((state.paidBack as PaidBack | null) ?? { run: 0, relics: 0, relicRenown: 0 }), grove: back } satisfies PaidBack;
+  }
 }

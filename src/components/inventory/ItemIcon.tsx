@@ -1,34 +1,13 @@
-import type { GearRarity, Item } from '../../schemas/item';
-import type { Rarity } from '../../schemas/ids';
 import { Icon } from '../ui/Icon';
+import { lootPicture } from '../loot/lootPicture';
 import { itemIconName } from './itemIconName';
-import { GEAR_RARITY_COLOR } from './rarity';
 
-interface ItemIconProps {
-  item: Item;
-  size?: number;
-  className?: string;
-  /** Rolled-loot rarity. When set, the frame uses the gear palette. */
-  gearRarity?: GearRarity;
-}
-
-const RARITY_FRAME: Record<Rarity, string> = {
-  common: 'var(--color-border-warm)',
-  uncommon: 'var(--color-status-poison)',
-  rare: 'var(--color-status-frost)',
-  'very-rare': 'var(--color-accent-amber)',
-  legendary: 'var(--color-accent-gold)',
-  artifact: 'var(--color-accent-blood)',
-};
-
-export function ItemIcon({ item, size = 56, className = '', gearRarity }: ItemIconProps) {
-  const color = gearRarity && gearRarity !== 'white' ? GEAR_RARITY_COLOR[gearRarity] : RARITY_FRAME[item.rarity];
+/** What an item or a relic looks like, in a frame: its own painting, or the icon of its kind. */
+export function ItemIcon({ id, size = 56, className = '' }: { id: string; size?: number; className?: string }) {
+  const painting = lootPicture(id);
   return (
-    <span
-      className={`item-icon ${className}`}
-      style={{ width: size, height: size, borderColor: color, background: `radial-gradient(circle at 50% 60%, color-mix(in oklab, ${color} 34%, #0d0807), #0d0807 78%)` }}
-    >
-      <Icon name={itemIconName(item)} size={size >= 54 ? 48 : 24} />
+    <span className={`item-icon ${className}`} style={{ width: size, maxWidth: '100%', aspectRatio: 1 }}>
+      {painting ? <img src={painting} alt="" draggable={false} /> : <Icon name={itemIconName(id)} size={size >= 54 ? 48 : 24} />}
     </span>
   );
 }

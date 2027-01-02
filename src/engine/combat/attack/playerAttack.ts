@@ -1,6 +1,5 @@
 import type { DiceRoller } from '../../dice';
 import { sneakAngle } from '../sneakAttack';
-import { kindleMending } from '../mending';
 import { parseDiceExpression } from '../../dice';
 import type { Character } from '../../../types/character';
 import type {
@@ -18,7 +17,6 @@ import {
   characterHasMechanic,
   isRaging,
   isWildShaped,
-  ragedHealAmount,
   proficiencyBonus,
   isFullCaster,
   spellcastingAbility,
@@ -53,16 +51,13 @@ import {
   isBearForm,
 } from '../bearForm';
 import {
-  monkFightsUnarmed,
-  monkKitActive,
   martialArtsWeaponId,
   monkUnarmedDamageEdge,
 } from '../monk';
-import { gearOverHands, isRangedWeapon, offHandIsFree, offHandWeaponRef, rageBrokenByArmor } from '../../character/equip';
+import { gearOverHands, isRangedWeapon, offHandIsFree, offHandWeaponRef } from '../../character/equip';
 import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
-import { canHeal, heal } from '../../character/heal';
 import { aimOf } from '../../character/luck';
-import { enhancementOf, swingAffixMods } from '../../items/affixMods';
+import { swingBonus } from '../../items/number';
 import { getItem } from '../../../content/items';
 import { playerConditionMods } from '../playerConditions';
 import { playSfx, swingSfxForWeapon } from '../../audio';
@@ -111,9 +106,7 @@ export function sneakAttackDiceForLevel(level: number): number {
 // to itself (so a new source is never silently dropped).
 const PART_KEY: Record<string, string> = {
   gear: 'gear',
-  enhancement: 'enhancement',
   weapon: 'weapon',
-  affinity: 'affinity',
   Whetstone: 'whetstone',
   mastery: 'mastery',
   heavy: 'heavy',
@@ -129,18 +122,13 @@ const PART_KEY: Record<string, string> = {
   'Bleed-Out': 'bleedOut',
   Fellfast: 'fellfast',
   Rage: 'rageCap',
-  Furious: 'furious',
   'heavy haft': 'heavyHaft',
-  Relentless: 'relentless',
   weakened: 'weakened',
   assassinate: 'assassinate',
   'giant-killer': 'giantKiller',
   maneuver: 'maneuver',
-  Shadowed: 'shadowed',
-  Quarry: 'quarry',
   vow: 'vow',
   rend: 'rend',
-  paired: 'paired',
   song: 'song',
 };
 
@@ -199,7 +187,7 @@ const DUAL_WIELD_OFFHAND_2H_ABIL_MOD_DENOM = 2;
  *  off-hand follow can't crit and doesn't lifesteal — both gated on
  *  offHandIsTwoHanded). WITHOUT any brake the off-hand lands a near-full second
  *  heavy swing: the big 2H die (2d6 / 1d12) PLUS the entire Rage stack (rage
- *  bonus, Frenzy 1d6, Furious affix, heavy-haft +2) PLUS the blessing/gear stack,
+ *  bonus, Frenzy 1d6, heavy-haft +2) PLUS the blessing/gear stack,
  *  roughly DOUBLING the raging barbarian's per-turn output (and its sustain) and
  *  spiking bot-clear far past the band. This scale (floored) hits the off-hand
  *  follow's weapon dice, its raging melee riders, and its flat blessing bonus, so
@@ -252,9 +240,7 @@ export function attackWeaponId(character: Readonly<Character>): string | undefin
   if (isDragonForm(character)) return DRAGON_CLAW_WEAPON_ID;
   if (isBearForm(character)) return BEAR_CLAW_WEAPON_ID;
   if (isWildShaped(character)) return beastWeaponId(character);
-  if (character.classId === 'monk' && monkFightsUnarmed(character)) {
-    return martialArtsWeaponId(character);
-  }
+  if (character.classId === 'monk') return martialArtsWeaponId(character);
   return character.equipped.mainHand?.itemId;
 }
 
@@ -389,10 +375,9 @@ interface Swing {
 
 /**
  * One weapon swing, resolved end to end. `offHand` marks the automatic
- * dual-wield follow-up: it swings the OFF-hand weapon (its own enhancement
- * and affixes — never the resting main-hand's), keeps the ability modifier on
- * damage (5e Two-Weapon Fighting, scaled by the dual-wield denom), halves the
- * per-hit gear edge via the flurry guard, and spends
+ * dual-wield follow-up: it swings the OFF-hand weapon with its own number,
+ * keeps the ability modifier on damage (5e Two-Weapon Fighting, scaled by the
+ * dual-wield denom), takes half of the per-hit Grove edge and spends
  * no action economy (it rides the action already paid for). Internals thread
  * a local `nextCharacter` accumulator — no in-place mutation of
  * `ctx.character` anywhere.
@@ -453,17 +438,9 @@ function resolveSwing(
     : abilityModifier(scores[attackAbility]);
   const profBonus = proficiencyBonus(nextCharacter.level);
 
-  // The monk's two gates. TRULY bare-handed earns the Martial Arts die + the
-  // unarmed damage edge. The Ki kit (Flurry, Stunning Strike, and the Ki-flavoured
-  // per-hit riders below) also fires with a themed monk weapon in hand — the
-  // weapon swings its own die/affixes/enhancement but the forms keep flowing. An
-  // ordinary weapon stills both: a plain swing.
-  const monkUnarmedStrike = monkFightsUnarmed(nextCharacter);
-  const monkKitOn = monkKitActive(nextCharacter);
+  // The Martial Arts die, the unarmed edge and the Ki riders. A monk never holds anything but wraps.
+  const isMonk = nextCharacter.classId === 'monk';
 
-  // Per-SWING affix view: while dual wielding, each weapon's affixes ride its
-  // own swings only — the resting hand's blade contributes nothing here.
-  const affixMods = swingAffixMods(nextCharacter, isOffHandSwing ? 'offHand' : 'mainHand');
   const isFirstAttack = !state.playerHasAttacked;
   const targetWounded =
     target.kind === 'monster' &&
@@ -481,20 +458,8 @@ function resolveSwing(
   attackBonus += nextCharacter.permanentBonuses?.attack ?? 0;
   attackBonus += nextCharacter.delveAttackBonus ?? 0;
   attackBonus += aimOf(nextCharacter);
-  // Honed weapon affix: flat +to-hit.
-  attackBonus += affixMods.attackBonus;
-  // Weapon enhancement (+N): a flat axis on the swung weapon's own slot,
-  // separate from affixes — adds to the attack roll here and to damage in the
-  // hit block. The off-hand follow reads its own blade's +N, never the main's.
-  const weaponEnhancement = enhancementOf(
-    isOffHandSwing ? nextCharacter.equipped.offHand : nextCharacter.equipped.mainHand,
-  );
-  attackBonus += weaponEnhancement;
   // Weapon accuracy lever: the shortbow's inherent +to-hit, traded for a smaller die.
   attackBonus += w.attackMod ?? 0;
-  // Class affinity: a weapon that fits the wielder's hands. The edge is applied
-  // as bonus damage in the hit block below (accuracy is the tradeoff lever's job).
-  const hasAffinity = w.affinity === nextCharacter.classId;
   // Ranger Fighting Style: Archery — +2 to attack rolls with ranged weapons.
   if (isRanged && characterHasMechanic(nextCharacter, 'archery')) attackBonus += 2;
   // Fighter Weapon Mastery (L9): a flat +1 DAMAGE edge (applied in the damage
@@ -538,7 +503,7 @@ function resolveSwing(
   // Monk (Way of Shadow): the unseen opener — the first strike of the fight
   // lands with advantage. A Ki rider: it flows bare-handed or with a monk weapon.
   const shadowOpener =
-    isFirstAttack && monkKitOn && characterHasMechanic(nextCharacter, 'shadow-strike');
+    isFirstAttack && isMonk && characterHasMechanic(nextCharacter, 'shadow-strike');
   // Rogue Assassinate (L4): the killer opens from the blind side — the first
   // strike of the fight lands with advantage (and extra Sneak dice, below).
   const assassinateOpener =
@@ -581,7 +546,7 @@ function resolveSwing(
   // brake on Twin Fury. Every other swing crits on its range as usual.
   let crit =
     !offHandIsTwoHanded &&
-    (mortalStrikeOpener || critRange(nextCharacter, affixMods).includes(toHit.rolls[0]));
+    (mortalStrikeOpener || critRange(nextCharacter).includes(toHit.rolls[0]));
   const cannotMiss = surelyHits(state, nextCharacter, targetId);
   const crits = surelyCrits(state, nextCharacter, targetId);
   let hit = sure || cannotMiss !== undefined || crit || (toHit.total >= ac && !toHit.natural1);
@@ -622,7 +587,7 @@ function resolveSwing(
   const rerolled = !hit && (nextCharacter.delveBudgets?.rerollsLeft ?? 0) > 0;
   if (rerolled) {
     toHit = roller.d20(advantage, attackBonus);
-    crit = !offHandIsTwoHanded && critRange(nextCharacter, affixMods).includes(toHit.rolls[0]);
+    crit = !offHandIsTwoHanded && critRange(nextCharacter).includes(toHit.rolls[0]);
     hit = crit || (toHit.total >= ac && !toHit.natural1);
     crit ||= hit && crits !== undefined;
     nextCharacter = patchDelveBudgets(nextCharacter, { rerollsLeft: nextCharacter.delveBudgets!.rerollsLeft! - 1 });
@@ -676,7 +641,7 @@ function resolveSwing(
   for (const [power, line] of said) nextState = tell(worked(nextState, power), t(line, { item: nameOf(power) }));
 
   const flurry = !extra && isFlurryStrike(nextCharacter);
-  const stunning = nextCharacter.stunningStrikeActive === true && monkKitOn;
+  const stunning = nextCharacter.stunningStrikeActive === true && isMonk;
   // With the crown a crit is three normal hits, so nothing rolls twice as many dice.
   const tripled = crit && hasPower(nextCharacter, 'crown-of-bad-ideas');
   const critDice = crit && !tripled ? 2 : 1;
@@ -723,49 +688,27 @@ function resolveSwing(
     // Extra-strike compounding guard. A Flurry strike fires AFTER the Attack
     // action is spent (a bonus-action extra), so on entry the action is already
     // used — that's the signal this swing is an extra kit strike, not a primary
-    // one. Those extras take only HALF the per-hit Grove edge (Whetstone) and
-    // gear damage (affixes + the swung weapon's enhancement), so Flurry ×
-    // per-hit-edge no longer COMPOUNDS up the ascension ladder (where Grove
-    // tiers + affixes are biggest, and the Monk — alone — was topping Asc 6).
-    // The intrinsic Martial Arts kit (unarmed edge, Ki, Open Hand, Shadow)
-    // still rides every strike in full — the kit fires; only the stacked
-    // external edge is rationed on the extra strikes. A dual-wielder's
-    // automatic off-hand follow is the same shape of extra swing and takes the
-    // same ration — per-hit gear edge never multiplies across swing count.
+    // one. Those extras take only HALF the per-hit Grove edge (Whetstone) and half
+    // of the weapon's number, so they don't multiply by the count of strikes. The
+    // Martial Arts kit (unarmed edge, Ki, Open Hand, Shadow) still rides every one
+    // in full. A dual-wielder's off-hand follow takes the same half of the Grove
+    // edge; its own number is already half of a main hand's (see items/number.ts).
     const diminishedExtraEdge =
-      (monkKitOn && nextCharacter.actionEconomy.actionUsed === true) || isOffHandSwing;
+      (isMonk && nextCharacter.actionEconomy.actionUsed === true) || isOffHandSwing;
     const scaleExtraEdge = (v: number): number =>
       diminishedExtraEdge ? Math.floor(v / 2) : v;
 
-    // Weapon affixes: flat damage bonus (Cruel). Bleed is a DOT applied below.
-    // Halved on a Monk's Flurry extras so the gear edge doesn't multiply per strike.
-    if (affixMods.damageBonus) {
-      const gear = scaleExtraEdge(affixMods.damageBonus);
-      if (gear > 0) {
-        bonusDamage += gear;
-        onTypeParts.push({ amount: gear, label: 'gear' });
-      }
-    }
-    // Weapon enhancement (+N): the same flat bonus already added to the attack
-    // roll now lands on damage. Gear edge, so a monk's Flurry extras take half —
-    // a +3 monk weapon must not multiply by strike count any more than affixes do.
-    if (weaponEnhancement > 0) {
-      const enh = scaleExtraEdge(weaponEnhancement);
-      if (enh > 0) {
-        bonusDamage += enh;
-        onTypeParts.push({ amount: enh, label: 'enhancement' });
-      }
+    // The number of the gear. A Flurry's extra strikes take half, so it doesn't multiply by strike.
+    const gear = isOffHandSwing ? swingBonus(nextCharacter, 'offHand') : scaleExtraEdge(swingBonus(nextCharacter));
+    if (gear > 0) {
+      bonusDamage += gear;
+      onTypeParts.push({ amount: gear, label: 'gear' });
     }
     // Weapon damage lever: the longbow's inherent +damage, paid for in accuracy.
     const weaponMod = (w.damageMod ?? 0) + (gearOverHands(nextCharacter, w)?.damageMod ?? 0);
     if (weaponMod) {
       bonusDamage += weaponMod;
       onTypeParts.push({ amount: weaponMod, label: 'weapon' });
-    }
-    // Class affinity: the matched weapon bites a little deeper in its owner's hands.
-    if (hasAffinity) {
-      bonusDamage += 1;
-      onTypeParts.push({ amount: 1, label: 'affinity' });
     }
     // Grove upgrades — permanent damage bonuses baked into the soul. Halved on a
     // Monk's Flurry extras so the per-hit Grove edge doesn't compound per strike.
@@ -789,20 +732,20 @@ function resolveSwing(
     // Monk unarmed damage edge — the reward for going weaponless. Rides every
     // bare-handed strike (each Flurry strike included); dark with ANY weapon in
     // hand.
-    if (monkUnarmedStrike) {
+    if (isMonk) {
       const edge = monkUnarmedDamageEdge(nextCharacter);
       bonusDamage += edge;
       onTypeParts.push({ amount: edge, label: 'martial arts' });
     }
     // Monk Ki-Empowered Strikes (L6): channelled Ki rides every kit-bearing blow.
-    if (monkKitOn && characterHasMechanic(nextCharacter, 'ki-empowered')) {
+    if (isMonk && characterHasMechanic(nextCharacter, 'ki-empowered')) {
       bonusDamage += 1;
       onTypeParts.push({ amount: 1, label: 'ki' });
     }
     // Monk (Open Hand): a flurry batters the guard open — extra bite on the
     // strikes that fall while a flurry is still pouring out.
     if (
-      monkKitOn &&
+      isMonk &&
       characterHasMechanic(nextCharacter, 'open-hand-technique') &&
       (nextCharacter.flurryStrikesRemaining ?? 0) > 0
     ) {
@@ -813,7 +756,7 @@ function resolveSwing(
     }
     // Monk (Shadow): the unseen opener drives extra Ki-charged damage home.
     // Cloak of Shadows (L10) deepens the opener from +3 to +6.
-    if (isFirstAttack && monkKitOn && characterHasMechanic(nextCharacter, 'shadow-strike')) {
+    if (isFirstAttack && isMonk && characterHasMechanic(nextCharacter, 'shadow-strike')) {
       const shadow = 3 + (characterHasMechanic(nextCharacter, 'cloak-of-shadows') ? 3 : 0);
       bonusDamage += shadow;
       onTypeParts.push({ amount: shadow, label: 'shadow' });
@@ -886,10 +829,8 @@ function resolveSwing(
       onTypeParts.push({ amount: cd, label: 'Fellfast' });
     }
     // Barbarian Rage: bonus damage on melee hits while the fury burns
-    // (Berserker's Frenzy folds its extra into rageDamageBonus). Heavy armour
-    // smothers the fury — no bonus rides plate (defense-in-depth: rage also
-    // ends on donning heavy and can't be entered while worn).
-    if (isRaging(nextCharacter) && !isRanged && !rageBrokenByArmor(nextCharacter)) {
+    // (Berserker's Frenzy folds its extra into rageDamageBonus).
+    if (isRaging(nextCharacter) && !isRanged) {
       // The fury rides both great weapons, but its full weight is behind the
       // lead blade: Twin Fury's trailing 2H off-hand takes the raging riders at
       // the follow scale (the brake that keeps the double-rage-swing in band).
@@ -897,14 +838,6 @@ function resolveSwing(
       if (rd > 0) {
         bonusDamage += rd;
         onTypeParts.push({ amount: rd, label: 'Rage' });
-      }
-      // Furious weapon affix: extra melee damage while the fury burns.
-      if (affixMods.rageDamageBonus > 0) {
-        const furious = scale2hFollow(affixMods.rageDamageBonus);
-        if (furious > 0) {
-          bonusDamage += furious;
-          onTypeParts.push({ amount: furious, label: 'Furious' });
-        }
       }
       // Heavy two-handed synergy: a great weapon swung in a rage hits harder.
       if (w.properties.includes('heavy') && w.properties.includes('two-handed')) {
@@ -914,22 +847,6 @@ function resolveSwing(
           onTypeParts.push({ amount: heavyHaft, label: 'heavy haft' });
         }
       }
-    }
-    // Relentless fighter affix: extra damage on each follow-up swing of a
-    // multiattack (the second-and-later strikes of an Extra Attack action).
-    // playerAttacksThisTurn counts strikes already made this turn, so a non-zero
-    // value means this is a follow-up.
-    if (affixMods.followupDamageBonus > 0 && (state.playerAttacksThisTurn ?? 0) >= 1) {
-      bonusDamage += affixMods.followupDamageBonus;
-      onTypeParts.push({ amount: affixMods.followupDamageBonus, label: 'Relentless' });
-    }
-    // Paired (dual-wield gear): extra damage on the off-hand follow-swing — dead
-    // weight unless you fight with two weapons. swingAffixMods already scopes this
-    // to the off-hand's own affix view, and the isOffHandSwing gate keeps it off
-    // main-hand strikes, so it only ever pays the wielder of a second blade.
-    if (isOffHandSwing && affixMods.offHandDamageBonus > 0) {
-      bonusDamage += affixMods.offHandDamageBonus;
-      onTypeParts.push({ amount: affixMods.offHandDamageBonus, label: 'paired' });
     }
     // Rogue Sneak Attack, once per turn. The off-hand follow of the opening pair
     // inherits its window: a whiffed main hand hands the gap to the second knife.
@@ -953,11 +870,6 @@ function resolveSwing(
       sneakDamage = sneakRoll.total;
       bonusDamage += sneakDamage;
       sneakAttackFiredFlag = true;
-      // Shadowed weapon affix: extra damage on the strike Sneak Attack lands.
-      if (affixMods.sneakDamageBonus > 0) {
-        bonusDamage += affixMods.sneakDamageBonus;
-        onTypeParts.push({ amount: affixMods.sneakDamageBonus, label: 'Shadowed' });
-      }
     }
 
     // Ranger Hunter's Mark: extra dice on every hit against the branded quarry.
@@ -978,14 +890,9 @@ function resolveSwing(
       });
       markDamage = markRoll.total;
       bonusDamage += markDamage;
-      // "of the Quarry" weapon affix: extra flat damage against the marked foe.
-      if (affixMods.markDamageBonus > 0) {
-        bonusDamage += affixMods.markDamageBonus;
-        onTypeParts.push({ amount: affixMods.markDamageBonus, label: 'Quarry' });
-      }
       // Ranger Blade Dancer — Twin Rend (L10): each blade bites the marked quarry
       // the deeper. The off-hand follow runs this same swing path, so a dual-
-      // wielding blade dancer lands it on BOTH swings. On-type, like the Quarry affix.
+      // wielding blade dancer lands it on BOTH swings. On-type.
       if (characterHasMechanic(nextCharacter, 'twin-rend')) {
         bonusDamage += RANGER_TWIN_REND_BONUS;
         onTypeParts.push({ amount: RANGER_TWIN_REND_BONUS, label: 'rend' });
@@ -995,7 +902,7 @@ function resolveSwing(
     // Paladin Oath of Vengeance — Vow of Enmity: a flat bite on every blow against
     // the sworn quarry (the advantage rode the attack roll above). Deeper once
     // Relentless Avenger (L10) is online (vowBonusDamage reads the milestone). On-
-    // type, so it sums into the weapon-type breakdown like the Quarry affix.
+    // type, so it sums into the weapon-type breakdown like the other marks.
     if (vowStrike) {
       const vow = vowBonusDamage(nextCharacter);
       if (vow > 0) {
@@ -1097,9 +1004,6 @@ function resolveSwing(
       damageRoll.total + damageAbilMod + damageExpr.modifier + bonusDamage - offTypeDamage,
     );
 
-    const targetBeforeHit = nextState.combatants.find((c) => c.id === targetId);
-    const hpBeforeHit =
-      targetBeforeHit?.kind === 'monster' ? targetBeforeHit.instance.hp.current : 0;
     const onceOnCrits =
       (brutalCritDie > 0 ? damageRoll.rolls.at(-1)! : 0) + (crit ? (nextCharacter.permanentCritDamageBonus ?? 0) : 0);
     const other = otherMarked(nextState, targetId);
@@ -1116,15 +1020,6 @@ function resolveSwing(
     );
     nextState = damaged.state;
     nextCharacter = damaged.character;
-    // Actual HP this swing removed — POST boss-ward-gate and POST overkill. Lifesteal
-    // drinks off this, not the rolled total, so a ward-held boss denies sustain the
-    // same way it denies a spell's drink (dispatch.ts diffs HP identically). Phantom
-    // sustain off a gated/overkilled hit was a real exploit for vampiric dual-wielders.
-    const targetAfterHit = nextState.combatants.find((c) => c.id === targetId);
-    const dealtToTarget = Math.max(
-      0,
-      hpBeforeHit - (targetAfterHit?.kind === 'monster' ? targetAfterHit.instance.hp.current : 0),
-    );
     // Surface what got past a boss ward, before overkill clamps it, so the
     // floating number reads true.
     if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
@@ -1185,67 +1080,6 @@ function resolveSwing(
         : baseVfxKind;
     nextState = attachCombatVfx(nextState, vfxKind, 'player', targetId);
 
-    // Lifesteal (Vampiric weapon affix, Leeching accessory, Heartwood Talisman
-    // legendary, etc.): heal for a fraction of the damage dealt, capped at max
-    // HP. Rage halves the drink (rounded up), it no longer shuts it off. The
-    // barbarian Twin Fury's 2H off-hand follow draws no essence — a second
-    // raging drink a turn roughly doubled the sustain and was the largest driver
-    // of the dual-wield clear-rate spike (sim-class-viability); the lead blade
-    // does the drinking.
-    if (
-      affixMods.lifestealPct > 0 &&
-      !offHandIsTwoHanded &&
-      canHeal(nextCharacter)
-    ) {
-      const healed = ragedHealAmount(
-        nextCharacter,
-        // Drink off the HP actually spilled (post-gate, post-overkill), not the rolled
-        // total — a vampiric weapon always drinks at least 1 when the blow drew blood.
-        dealtToTarget > 0 ? Math.max(1, Math.floor((dealtToTarget * affixMods.lifestealPct) / 100)) : 0,
-      );
-      if (healed > 0) {
-        const before = nextCharacter.hp.current;
-        nextCharacter = heal(nextCharacter, healed);
-        nextState = appendLog(nextState, {
-          id: nextLogId(nextState),
-          kind: 'system',
-          text: t('combat.log.lifesteal', { name: nextCharacter.name, amount: nextCharacter.hp.current - before }),
-        });
-      }
-    }
-
-    if (affixMods.regenPerTurn > 0) nextState = kindleMending(nextState, nextCharacter);
-
-    // "of Bloodletting" weapon affix (+ Gauntlets of the Titan legendary):
-    // apply a bleed DOT to the target. Folded max-of (like Envenom/BM below) so
-    // it never weakens a stronger bleed already running; refreshes to 3 turns —
-    // the damage ticks at the start of the player's next turn in turn.ts.
-    if (affixMods.bleedDamage > 0 && target.kind === 'monster') {
-      const stillAlive = nextState.combatants.some(
-        (c) => c.kind === 'monster' && c.id === targetId && c.instance.hp.current > 0,
-      );
-      if (stillAlive) {
-        nextState = {
-          ...nextState,
-          combatants: nextState.combatants.map((c) => {
-            if (c.kind !== 'monster' || c.id !== targetId) return c;
-            return {
-              ...c,
-              instance: {
-                ...c.instance,
-                ...stackBleed(c.instance, affixMods.bleedDamage, 3),
-              },
-            };
-          }),
-        };
-        nextState = appendLog(nextState, {
-          id: nextLogId(nextState),
-          kind: 'system',
-          text: t('combat.log.bleedBegin', { target: displayName(target, nextCharacter), n: affixMods.bleedDamage }),
-        });
-      }
-    }
-
     // Rogue Envenom (L8): a landed Sneak Attack leaves a bleeding/poisoned wound
     // — sustained damage that ticks across the next turns (turn.ts), offsetting
     // the once-per-turn Sneak ceiling. Folded max-of so it never weakens a
@@ -1282,7 +1116,7 @@ function resolveSwing(
 
     // Fighter (Battle Master): the maneuver also opens a bleeding wound — 3
     // damage a turn for 3 turns — if the target still stands after the strike.
-    // Folded max-of so it never downgrades a stronger Envenom/affix bleed.
+    // Folded max-of so it never downgrades a stronger Envenom bleed.
     if (battleMasterManeuver && target.kind === 'monster') {
       const stillAlive = nextState.combatants.some(
         (c) => c.kind === 'monster' && c.id === targetId && c.instance.hp.current > 0,
@@ -1331,7 +1165,7 @@ function resolveSwing(
           die: damageExpr.die,
           modifier: 0,
         });
-        const splashDamage = Math.max(1, splashRoll.total + (affixMods.damageBonus ?? 0));
+        const splashDamage = Math.max(1, splashRoll.total + swingBonus(nextCharacter));
         const splashed = applyDamage(nextState, other.id, [{ amount: splashDamage, type: w.damageType }], nextCharacter);
         nextState = splashed.state;
         nextCharacter = splashed.character;
@@ -1369,7 +1203,7 @@ function resolveSwing(
           die: damageExpr.die,
           modifier: 0,
         });
-        const cleaveDamage = Math.max(1, cleaveRoll.total + (affixMods.damageBonus ?? 0));
+        const cleaveDamage = Math.max(1, cleaveRoll.total + swingBonus(nextCharacter));
         const cleaved = applyDamage(nextState, second.id, [{ amount: cleaveDamage, type: w.damageType }], nextCharacter);
         nextState = cleaved.state;
         nextCharacter = cleaved.character;

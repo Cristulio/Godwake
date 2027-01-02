@@ -22,7 +22,6 @@ import {
   spellcastingMod,
 } from '../character/derived';
 import { isRageUnlimited } from '../character/actions';
-import { rageBrokenByArmor } from '../character/equip';
 import { canHeal } from '../character/heal';
 import { hasSlots, pointsOf } from '../character/purse';
 import { playerAttack, attackWeaponId } from './attack';
@@ -58,8 +57,6 @@ import {
   useFlurryOfBlows,
   usePatientDefense,
   useStunningStrike,
-  monkFightsUnarmed,
-  monkKitActive,
 } from './monk';
 import {
   bardChosenSongs,
@@ -538,7 +535,6 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
   // The monk's Ki kit (Flurry / Patient Defense / Stunning Strike) fires
   // bare-handed or with a themed monk weapon in hand; an ordinary weapon
   // turns it dark.
-  const monkKit = isMonk && monkKitActive(character);
 
   const primary = attackTarget(state, character);
   const threat = highestThreatTarget(live);
@@ -567,7 +563,6 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
     if (
       isBarbarian &&
       !isRaging(character) &&
-      !rageBrokenByArmor(character) &&
       characterHasMechanic(character, 'rage')
     ) {
       const rageCharges = character.resources.rageChargesRemaining ?? 0;
@@ -635,7 +630,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
     // Monk: spend the bonus action and a Ki point on tempo. Patient Defense only
     // when hurt AND a wound-up blow is about to land; otherwise pour a Flurry of
     // Blows into the strikes to come — ending the fight sooner saves more blood.
-    if (monkKit && (character.resources.kiPointsRemaining ?? 0) > 0) {
+    if (isMonk && (character.resources.kiPointsRemaining ?? 0) > 0) {
       if (
         characterHasMechanic(character, 'patient-defense') &&
         character.patientDefenseActive !== true &&
@@ -804,7 +799,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
     // when Ki is flush enough to still afford a flurry. A free stance, so the
     // same turn proceeds to the swing that carries it.
     if (
-      monkKit &&
+      isMonk &&
       actionFree &&
       character.stunningStrikeActive !== true &&
       characterHasMechanic(character, 'stunning-strike') &&
@@ -819,7 +814,7 @@ function chooseMove(state: CombatState, character: Character, archetype: Archety
     // Weapon classes (and a wizard with no castable option) swing at the
     // focus-fire target. A monk's empty main-hand IS a weapon — the unarmed
     // strike needs no held item.
-    if (primary && (character.equipped.mainHand || monkFightsUnarmed(character))) {
+    if (primary && (character.equipped.mainHand || isMonk)) {
       return { kind: 'attack', targetId: primary.id };
     }
   }

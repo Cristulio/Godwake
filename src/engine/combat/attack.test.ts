@@ -39,8 +39,8 @@ function makeRogueDexBuild(): Character {
     }),
     // Force the DEX-17 / STR-8 build the brief specifies — bypass the array
     // ordering and write the scores directly.
-    inventory: [{ itemId: 'shortbow' }, { itemId: 'dagger' }],
-    equipped: { mainHand: { itemId: 'shortbow' }, offHand: null, armor: null },
+    inventory: [{ itemId: 'longbow' }, { itemId: 'dagger' }],
+    equipped: { mainHand: { itemId: 'longbow' }, offHand: null, armor: null },
   };
 }
 
@@ -69,14 +69,13 @@ function makeFighterStrBuild(): Character {
 describe('playerAttack — weapon ability selection', () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it('Rogue with shortbow uses DEX, not STR (would-be +1 STR build prints +6 DEX)', () => {
+  it('Rogue with a longbow uses DEX, not STR (would-be +1 STR build prints +6 DEX)', () => {
     const rogue = makeRogueDexBuild();
-    // Base STR 8, base DEX 17. Human race adds +1 to every stat → STR 9 / DEX 18,
-    // mods -1 / +4. L1 proficiency = +2, plus the shortbow's +2 accuracy lever.
-    // So the bow prints +8 (DEX path); the STR path would print +3.
+    // STR 9, DEX 18: mods -1 / +4. L1 proficiency = +2.
+    // So the bow prints +6 (DEX path); the STR path would print +1.
     rogue.baseAbilityScores = {
-      str: 8,
-      dex: 17,
+      str: 9,
+      dex: 18,
       con: 12,
       int: 10,
       wis: 10,
@@ -88,12 +87,11 @@ describe('playerAttack — weapon ability selection', () => {
     let state = init.state;
     let character = init.character;
     const goblinId = findMonster(state).id;
-    ({ state, character } = playerAttack({ roller, character, state }, goblinId, 'shortbow'));
-    const line = state.log.find((l) => /fires at .* with Shortbow/.test(l.text));
+    ({ state, character } = playerAttack({ roller, character, state }, goblinId, 'longbow'));
+    const line = state.log.find((l) => /fires at .* with Longbow/.test(l.text));
     expect(line).toBeDefined();
     const bonus = extractAttackBonus(line!.text);
-    expect(bonus).toBe(7);
-    expect(bonus).not.toBe(3);
+    expect(bonus).toBe(6);
     void character;
   });
 
@@ -152,11 +150,11 @@ describe('playerAttack — weapon ability selection', () => {
     let state = init.state;
     let character = init.character;
     const goblinId = findMonster(state).id;
-    ({ state, character } = playerAttack({ roller, character, state }, goblinId, 'shortbow'));
+    ({ state, character } = playerAttack({ roller, character, state }, goblinId, 'longbow'));
     void character;
-    const shortbowLine = state.log.find((l) => l.text.includes('Shortbow'));
-    expect(shortbowLine?.text).toContain('fires at');
-    expect(shortbowLine?.text).not.toContain('attacks Goblin with Shortbow');
+    const bowLine = state.log.find((l) => l.text.includes('Longbow'));
+    expect(bowLine?.text).toContain('fires at');
+    expect(bowLine?.text).not.toContain('attacks Goblin with Longbow');
   });
 });
 
@@ -168,8 +166,8 @@ describe('versatile weapons — two-handed die (item 16)', () => {
     expect(weaponDamageDice(longsword, true)).toBe('1d10'); // off-hand empty → 2H
     expect(weaponDamageDice(longsword, false)).toBe('1d8'); // shield/off-hand → 1H
 
-    const greatsword = getItem('greatsword') as Weapon; // 2d6, two-handed (not versatile)
-    expect(weaponDamageDice(greatsword, true)).toBe('2d6');
+    const greataxe = getItem('greataxe') as Weapon; // two-handed, not versatile
+    expect(weaponDamageDice(greataxe, true)).toBe(greataxe.damage);
 
     const dagger = getItem('dagger') as Weapon; // 1d4, no versatile
     expect(weaponDamageDice(dagger, true)).toBe('1d4');

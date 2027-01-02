@@ -10,11 +10,11 @@
  *   MODE=upgrades LIVES=300 npx tsx scripts/sim-choices.ts
  */
 import { getClass } from '../src/content/classes';
-import { LEGENDARIES, canEquipLegendary } from '../src/content/legendaries';
+import { RELICS } from '../src/content/relics';
 import { blessingsFor, giveBlessing } from '../src/engine/character/blessings';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
 import { useCharacterStore } from '../src/stores/characterStore';
-import { CLASSES, avg, buyCheapestFirst, groveNodes, installSoul, liveLife, relicsForSlots, table, type SoulSpec } from './sim-live';
+import { CLASSES, avg, buyCheapestFirst, groveNodes, installSoul, liveLife, relicsOfEachKind, table, type SoulSpec } from './sim-live';
 import type { ClassId } from '../src/schemas/ids';
 
 const LIVES = Number(process.env.LIVES ?? 150);
@@ -45,10 +45,10 @@ function subjects(classId: ClassId, subclassId: string): Subject[] {
     }));
   }
   if (MODE === 'relics') {
-    return LEGENDARIES.filter((l) => !l.ascendant && canEquipLegendary(l.id, classId)).map((l) => ({
-      id: l.id,
+    return RELICS.map((id) => ({
+      id,
       cost: 0,
-      change: (s) => ({ ...s, relics: [l.id] }),
+      change: (s) => ({ ...s, relics: [id] }),
     }));
   }
   return blessingsFor(buildPlayerCharacter(presetCreationInput(classId))).map((b) => ({
@@ -70,7 +70,7 @@ for (const classId of classes) {
       classId,
       subclassId,
       upgrades: buyCheapestFirst({ classId, subclassId }, RENOWN),
-      relics: relicsForSlots(classId, RENOWN >= 1200 ? 3 : 0, i),
+      relics: relicsOfEachKind(RENOWN >= 1200 ? 3 : 0, i),
     };
     const play = (spec: SoulSpec, onStart?: () => void) => {
       installSoul(spec);

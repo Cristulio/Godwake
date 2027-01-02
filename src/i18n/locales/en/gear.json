@@ -1,0 +1,70 @@
+{
+  "title": "What you wear",
+  "back": "Back to the road",
+  "empty": "Nothing yet",
+  "place": {
+    "weapon": "Weapon",
+    "off": "Off hand",
+    "head": "Head",
+    "body": "Body",
+    "boots": "Boots"
+  },
+  "bothHands": "Weapon, both hands",
+  "fact": {
+    "damage": "Damage",
+    "spells": "Spell damage",
+    "armor": "Armor",
+    "hp": "HP"
+  },
+  "range": "{a} to {b}",
+  "crit": "Crits on",
+  "number": "{fact} +{n} (chapter {chapter})",
+  "pieces": "{n} pieces:",
+  "setOf": "{name} set, you wear {n} of 3",
+  "lose": "You lose {name} and get {gold} gold",
+  "loseTwo": "You lose {name} and {other} and get {gold} gold",
+  "chest": "A chest",
+  "open": "Open it",
+  "openChest": "Open the chest",
+  "keepOne": "Keep one",
+  "keepIt": "Keep it?",
+  "goldFound": "{n} gold",
+  "leave": "Leave them, take {n} gold",
+  "wornNow": "You're wearing it",
+  "relicWorn": "A relic, yours for good. You're wearing it.",
+  "relicKept": "A relic, yours for good. You can wear it from the Reliquary in Wakeford.",
+  "potionKept": "One more potion",
+  "items": "Items",
+  "potions": "Potions",
+  "noPotions": "You have no potions.",
+  "relic": "Relic",
+  "relics": "Relics",
+  "relicStays": "You keep it when you die",
+  "sold": "Sold",
+  "short": "{n}, you need {short} more",
+  "buyFor": "Buy for {n}",
+  "steal": "Steal it",
+  "stealNote": "You can steal 1 item in the whole run. After that, every merchant charges you 25% more.",
+  "cloak": "Skip a room",
+  "cloakNote": "Press this and then choose a room: you walk past it. No fight and no reward. Once per chapter, and bosses don't count.",
+  "kind": {
+    "blood": "Blood",
+    "blade": "Blade",
+    "road": "Road"
+  },
+  "kindLine": {
+    "blood": "Staying alive",
+    "blade": "Doing damage",
+    "road": "Between fights"
+  },
+  "paidBack": {
+    "title": "You got renown back",
+    "body": "You now wear five items, and each one has a power. You pick them from chests and merchants.",
+    "run": "The run you had going ended here. It paid you {n} renown.",
+    "relics": {
+      "one": "1 of your relics is gone. You got {n} renown for it.",
+      "other": "{count} of your relics are gone. You got {n} renown for them."
+    },
+    "grove": "Two upgrades of the Grove are gone: Hardier Soul and Soul Marrow. You got {n} renown for yours."
+  }
+}

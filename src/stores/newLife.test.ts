@@ -3,10 +3,9 @@ import { getBlessing, type BlessingId } from '../content/blessings';
 import type { GiftId } from '../content/gifts';
 import { POWER_GEAR } from '../content/items/powers';
 import { createGodwakeDelve } from '../engine/delve';
-import { numberOf } from '../engine/delve/hone';
 import { setActiveRoller } from '../engine/dice';
-import { dress } from '../test/powers';
 import { makeHero } from '../test/fight';
+import type { ItemRef } from '../schemas/item';
 import type { Character } from '../types/character';
 import type { RoomKind } from '../types/delve';
 import { useCharacterStore } from './characterStore';
@@ -71,11 +70,11 @@ describe('the gift of a new life', () => {
 
   it("Magpie's Eye: takes one of 3 items and wears it", () => {
     choose('magpies-eye');
-    const { items } = delve().firstPick as { items: string[] };
+    const { items } = delve().firstPick as { items: ItemRef[] };
     expect(items).toHaveLength(3);
-    run().takeFirstPick(items[1]);
-    expect(Object.values(char().equipped).map((ref) => ref?.itemId)).toContain(items[1]);
-    expect(POWER_GEAR.has(items[1])).toBe(true);
+    run().takeFirstPick(items[1].itemId);
+    expect(Object.values(char().equipped)).toContainEqual(items[1]);
+    expect(POWER_GEAR.has(items[1].itemId)).toBe(true);
     expect(delve().firstPick).toBeUndefined();
   });
 
@@ -134,34 +133,16 @@ describe('a camp has time for one thing', () => {
     expect(char().hp.current).toBe(60);
   });
 
-  it('the smith raises one piece', () => {
-    standIn('camp');
-    run().visitSmith('mainHand');
-    expect([numberOf(char().equipped.mainHand), delve().camp?.did]).toEqual([1, 'smith']);
-    run().visitSmith('armor');
-    expect(numberOf(char().equipped.armor)).toBe(0);
-  });
-
-  it('Hammer of the Deep Forge: one piece for nothing, and still one thing to do', () => {
-    useCharacterStore.setState({ character: dress(char(), 'hammer-of-the-deep-forge') });
-    standIn('camp');
-    run().visitSmith('mainHand');
-    expect(delve().camp?.did).toBeUndefined();
-    run().visitSmith('armor');
-    expect(delve().camp?.did).toBe('smith');
-    expect([numberOf(char().equipped.mainHand), numberOf(char().equipped.armor)]).toEqual([1, 1]);
-  });
-
   it('a stake is gone for good, one of the 3 is taken, and it counts for the deed', () => {
     standIn('camp');
-    const old = char().equipped.mainHand!;
+    const old = char().equipped.mainHand!, gold = char().goldInPocket;
     run().stakeAtCamp('mainHand');
     const { offer } = delve().camp!;
     expect([char().equipped.mainHand, offer?.length, useMetaStore.getState().darkGambleWins]).toEqual([null, 3, 1]);
     run().takeStake(2);
     run().takeStake(0);
     expect([delve().camp?.piece, delve().camp?.taken, delve().camp?.offer]).toEqual([old, offer![2], undefined]);
-    expect(char().equipped.mainHand).toEqual(offer![2]);
+    expect([char().equipped.mainHand, char().goldInPocket >= gold]).toEqual([offer![2], true]);
   });
 });
 

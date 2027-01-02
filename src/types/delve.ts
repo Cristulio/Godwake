@@ -74,7 +74,7 @@ export interface RoomSpec {
 
 export type DelvePhase = 'in-room' | 'between-rooms' | 'completed' | 'failed';
 
-export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush'> {
+export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush' | 'find'> {
   roomId: string;
   choiceId: string;
   /** Undefined when nothing was rolled. */
@@ -145,7 +145,7 @@ export interface DelveState {
   /** What has been done at a camp, stamped with its room like `eventPick`. */
   camp?: CampState;
   /** What the gift of this life still has to let the hero pick: an item, or a blessing. */
-  firstPick?: { items: string[] } | { blessings: BlessingId[] };
+  firstPick?: { items: ItemRef[] } | { blessings: BlessingId[] };
   /**
    * The choice made at an event room and how it went. Stamped with its room, so
    * entering the next one needs no reset. Lives here, not in component state, for
@@ -166,12 +166,14 @@ export interface DelveState {
   rumour?: { percent: number; shops: number };
   rumourHere?: { roomId: string; percent: number };
   /**
-   * Items sold at the CURRENT shop this visit, most-recent last — the buyback
-   * stack. A misclicked sale can be undone by rebuying at the same price it
-   * fetched. Lives on the delve (not shop component state) so it survives a trip
-   * to the backpack, and is cleared on every room entry (leaving the shop).
+   * A chest with items to choose one from, in the room it stands in. `taken` is the one that
+   * was kept, or null when they were all left for the gold; without it the chest still waits.
    */
-  recentlySold?: ItemRef[];
+  chest?: { roomId: string; items: ItemRef[]; gold: number; taken?: number | null };
+  /** What the merchant of this room has out, from the first purchase on: buying one thing must not change the others. */
+  stall?: { roomId: string; items: ItemRef[] };
+  /** The camp where the Hammer of the Deep Forge has done its free work. */
+  forgedAt?: string;
   /**
    * Ascension level this run is being played at (0 = base). Stamped at delve
    * creation from the hub selector; read by combat spawning (enemy HP/damage),

@@ -19,8 +19,6 @@ import {
   UnarmedFlurryEffect,
   KiChargeEffect,
   AxeChopEffect,
-  CrushEffect,
-  SpearThrustEffect,
   DaggerFlickEffect,
   BowShotEffect,
   CasterBonkEffect,
@@ -222,10 +220,6 @@ export function SpellEffect({ kind, origin, target, element, onDone }: SpellEffe
       return <KiChargeEffect origin={origin} onDone={onDone} />;
     case 'axe-chop':
       return <AxeChopEffect origin={origin} target={target} onDone={onDone} />;
-    case 'crush':
-      return <CrushEffect origin={origin} target={target} onDone={onDone} />;
-    case 'spear-thrust':
-      return <SpearThrustEffect origin={origin} target={target} onDone={onDone} />;
     case 'dagger-flick':
       return <DaggerFlickEffect origin={origin} target={target} onDone={onDone} />;
     case 'bow-shot':

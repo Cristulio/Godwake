@@ -1,5 +1,4 @@
 import { getItem } from '../../content/items';
-import { HEADSMAN } from '../../content/items/named';
 import { t } from '../../i18n';
 import type { Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
@@ -18,7 +17,7 @@ const healthOf = (state: CombatState, id: string) => foeOf(state, id)?.hp.curren
 /** Headsman: what a killing blow has left over hits the next enemy, and goes on while it kills. */
 export function carryOn(before: CombatState, targetId: string, weaponId: string, after: CombatActionResult): CombatActionResult {
   const blow = after.state.lastAttack;
-  if (weaponId !== HEADSMAN.id || !blow?.hit || blow.id === before.lastAttack?.id || healthOf(after.state, targetId) > 0) return after;
+  if (weaponId !== 'headsman' || !blow?.hit || blow.id === before.lastAttack?.id || healthOf(after.state, targetId) > 0) return after;
   const all = (state: CombatState, id: string) => healthOf(state, id) + (foeOf(state, id)?.hp.temp ?? 0);
   let left = (blow.damageDealt ?? 0) - all(before, targetId);
   let { state, character } = after;
@@ -26,7 +25,7 @@ export function carryOn(before: CombatState, targetId: string, weaponId: string,
     if (left <= 0) break;
     const health = all(state, id);
     if (health <= 0) continue;
-    const dealt = applyDamage(worked(state, 'headsman'), id, [{ amount: left, type: HEADSMAN.damageType }], character, { settled: true });
+    const dealt = applyDamage(worked(state, 'headsman'), id, [{ amount: left, type: 'slashing' }], character, { settled: true });
     character = dealt.character;
     state = tell(dealt.state, t('combat.log.carriesOn', { target: displayName, dmg: dealt.landed }) + dealt.note, 'damage');
     left -= health;
@@ -37,7 +36,7 @@ export function carryOn(before: CombatState, targetId: string, weaponId: string,
 /** Tollgate: a charged blow that meets the guard is answered at once, as hard as the weapon can. */
 export function strikeBack(result: CombatActionResult, attackerId: string): CombatActionResult {
   const { state, character } = result;
-  const weapon = getItem(attackWeaponId(character) ?? HEADSMAN.id);
+  const weapon = getItem(attackWeaponId(character) ?? 'longsword');
   if (!hasPower(character, 'tollgate') || character.hp.current <= 0 || healthOf(state, attackerId) <= 0 || weapon.kind !== 'weapon') return result;
   const amount = plainHit(character, 'highest');
   const dealt = applyDamage(attachCombatVfx(worked(state, 'tollgate'), 'slash', 'player', attackerId), attackerId, [{ amount, type: weapon.damageType }], character);

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AttackEvent, CombatState, MonsterCombatant, MonsterIntentKind } from '../../types/combat';
-import { nameOf } from '../../engine/combat/powers/memory';
-import type { Power } from '../../engine/items/worn';
 import type { Character } from '../../types/character';
 import { chapterScene } from '../../assets/scenes';
+import { lootPicture } from '../loot/lootPicture';
+import { powerSign } from '../loot/powersWorn';
 import { CONDITION_ICON } from '../combat/CombatHUD';
 import { accuracy, threat } from './cardDamage';
 import { foeStates, heroStates, type Lasting } from './states';
@@ -42,7 +42,7 @@ function measure(box: HTMLElement): Size {
   return { width: Math.ceil(w / cell), height: Math.min(ROWS, Math.ceil(h / cell)), cell: cell / ratio, menu: ((box.clientWidth > 1500 ? MENU : MENU_NARROW) * ratio) / cell };
 }
 
-interface Float { id: number; who: string; text: string; kind: 'hurt' | 'crit' | 'miss' | 'heal' | 'power' }
+interface Float { id: number; who: string; text: string; kind: 'hurt' | 'crit' | 'miss' | 'heal' | 'power'; picture?: string }
 
 const foesOf = (state: CombatState) => state.combatants.filter((c): c is MonsterCombatant => c.kind === 'monster');
 const healthOf = (character: Character, state: CombatState) => new Map([[HERO, character.hp.current + character.hp.temp] as const, ...foesOf(state).map((c) => [c.id, c.instance.hp.current + c.instance.hp.temp] as const)]);
@@ -185,11 +185,11 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spots]);
 
-  const say = useCallback((who: string, text: string, kind: Float['kind'], after = 0) => {
+  const say = useCallback((who: string, text: string, kind: Float['kind'], after = 0, picture?: string) => {
     const director = stage.current?.director;
     const show = () => {
       const id = Math.random();
-      setFloats((all) => [...all, { id, who, text, kind }]);
+      setFloats((all) => [...all, { id, who, text, kind, picture }]);
       setTimeout(() => setFloats((all) => all.filter((f) => f.id !== id)), 1300);
     };
     if (after > 0 && director) director.wait(after, show);
@@ -295,7 +295,10 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
       }
     }
     const { powerEvent } = shown.state;
-    if (powerEvent && powerEvent.id !== was.power) say(HERO, nameOf(powerEvent.itemId as Power), 'power', 260);
+    if (powerEvent && powerEvent.id !== was.power) {
+      const { name, picture } = powerSign(powerEvent.itemId);
+      say(HERO, name, 'power', 260, lootPicture(picture));
+    }
   }, [shown.state, shown.character, partiesOf, say, t]);
 
   // The fight is over when the last of them is on the floor, not when the rules say so.
@@ -394,7 +397,7 @@ export function FightStage({ fight, scene, chapter, onLow }: { fight: Fight; sce
         const at = f.who === HERO ? places.hero : places.foes.get(f.who);
         // A new number pushes the ones before it up, so both can be read.
         const newer = floats.slice(i + 1).filter((g) => g.who === f.who).length;
-        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * step + newer * 46 }}>{f.text}</span>;
+        return at && <span key={f.id} className={`fight-float fight-float-${f.kind}`} style={{ left: left(at.x), bottom: bottom(at.ground) + (at.tall + 12) * step + newer * 46 }}>{f.picture && <img src={f.picture} alt="" draggable={false} />}{f.text}</span>;
       })}
     </div>
   );

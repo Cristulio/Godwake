@@ -3,7 +3,7 @@ import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Scene, SceneActor } from '../ui/Scene';
 import { useGameStore } from '../../stores/gameStore';
-import { damageOf } from '../inventory/itemDisplay';
+import { damageOf } from '../../i18n/damageWords';
 import { getLocalizedMonsterActionName } from '../../i18n';
 import { useT } from '../../i18n/useT';
 

@@ -2,7 +2,6 @@
   "noCharacter": "Aquí no hay ningún héroe.",
   "backTitle": "Pantalla de título",
   "descend": "Descender",
-  "backpack": "Mochila",
   "firstLife": {
     "wake": "Despiertas a oscuras, {name}.",
     "body": "La puerta está abierta. Solo hay un camino, y va hacia abajo."
@@ -28,16 +27,9 @@
   "relicsScreen": {
     "title": "El Relicario",
     "intro": "Las reliquias se quedan contigo al morir. Puedes llevar una de cada tipo.",
-    "wakesWhen": "Abre tras gastar {n} de renombre en la Arboleda",
-    "noGift": "Aún no tienes ninguna. Las sueltan las élites.",
-    "unbind": "Quitar",
     "found": "{n} de {total} reliquias encontradas",
-    "empty": "Vacío. Puedes elegir entre {n}.",
-    "bind": "Llevar",
-    "onlyFor": "Solo para {name}"
-  },
-  "setGear": {
-    "equippedCount": "{n} de {total} puestas"
+    "unknown": "Todavía no la encontraste",
+    "wearing": "La llevas"
   },
   "ascensionDown": "Bajar la ascensión",
   "ascensionUp": "Subir la ascensión",

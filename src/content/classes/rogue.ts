@@ -6,11 +6,6 @@ export const ROGUE: Class = ClassSchema.parse({
   hitDie: 8,
   primaryAbility: ['dex'],
   savingThrowProficiencies: ['dex', 'int'],
-  // Light, quick, and quiet: any simple weapon plus finesse/light blades and
-  // sidearms — rapier, dagger, shortbow, hand-crossbow.
-  weaponProficiency: { categories: ['simple'], properties: ['finesse', 'light'] },
-  // Stays light to stay quiet — leather and studded leather only, no shield.
-  armorProficiency: { categories: ['light'] },
   subclassLevel: 3,
   featuresByLevel: {
     '1': [
@@ -209,7 +204,7 @@ export const ROGUE: Class = ClassSchema.parse({
             id: 'second-knife',
             name: 'Second Knife',
             description:
-              'A light blade in your off hand adds one strike each time you Attack, and gives Sneak Attack a second chance if the first one misses.',
+              'A light blade in your off hand adds one strike each time you Attack, and gives Sneak Attack a second chance if the first one misses. You get a dagger, unless that hand has an item with a power.',
             mechanicKey: 'dual-wielder',
           },
         ],

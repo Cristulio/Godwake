@@ -11,14 +11,6 @@
     "title": "Secretos del jefe",
     "body": "En la última parada antes de un jefe te venden lo que se sabe de él: cómo pelea y qué se guarda para el final. Cada capítulo sale más caro."
   },
-  "legendaries": {
-    "title": "El Relicario está abierto",
-    "body": "Las élites ya pueden soltar reliquias. Una reliquia se queda contigo al morir. Elige cuáles llevar en el Relicario de Wakeford, antes de bajar."
-  },
-  "sets": {
-    "title": "Equipo de conjunto",
-    "body": "Ahora hay equipo que forma parte de un conjunto, y te espera en la mochila al empezar cada vida. Con dos piezas del mismo conjunto recibes un bono extra. Con más piezas, más bonos."
-  },
   "grove-deep": {
     "title": "La Arboleda, más adentro",
     "body": "Ya gastaste bastante renombre para que los druidas te enseñen el resto. Las mejoras nuevas cuestan más, y lo valen."
@@ -59,8 +51,8 @@
     "title": "El Paladín se une a ti",
     "body": "Armadura pesada, manos que curan y Castigo divino: tu próximo golpe gasta un espacio de conjuro y duele mucho más. Elige héroe en la Posada."
   },
-  "first-gear": {
-    "title": "Tu primer hallazgo",
-    "body": "Está en tu mochila. El equipo no hace nada hasta que te lo pones: ábrela y compáralo con lo que llevas."
+  "relics": {
+    "title": "El Relicario está abierto",
+    "body": "Las élites ya pueden soltar reliquias, y los mercaderes pueden venderlas. Una reliquia se queda contigo al morir. Llevas tres, una de cada tipo, y las eliges en el Relicario de Wakeford."
   }
 }

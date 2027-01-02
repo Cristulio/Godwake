@@ -6,21 +6,8 @@ import { getUpgrade, groveUpgradeCost } from '../content/upgrades';
 import { MAX_ASCENSION } from '../engine/delve/ascension';
 import { useCharacterStore } from './characterStore';
 import { getActiveRoller } from '../engine/dice';
-import {
-  LEGENDARY_ORDER,
-  legendaryBankPool,
-  aggregateLegendaryEffects,
-  canEquipLegendary,
-  getLegendary,
-  RELIC_SLOTS,
-  type RelicSlot,
-} from '../content/legendaries';
-import {
-  GEAR_SETS,
-  setDropPool,
-  canEquipSetPiece,
-} from '../content/sets';
-import { unlockedRelicSlots } from '../engine/progression/unlocks';
+import { isRelic, RELIC_KINDS, relicKind, type RelicKind, type RelicPower } from '../content/relics';
+import { findRelic } from '../engine/items/offers';
 
 /**
  * Why a Grove purchase was refused. A stable CODE, not display text, so the UI
@@ -113,29 +100,12 @@ interface MetaStoreState {
    * persists across reincarnation, reset only on New Game.
    */
   seenTutorials: string[];
-  /**
-   * Legendary relics the soul has earned (cross-delve persistent gear, hub-only).
-   * Account level — survives reincarnation, reset only on New Game. Earned at the
-   * elite node (the fight-the-elite risk path) and the shop reliquary.
-   */
-  ownedLegendaries: string[];
-  /**
-   * The equipped relic LOADOUT — at most one relic per typed slot
-   * ({@link RelicSlot}). Equipping a relic fills its slot, replacing whatever sat
-   * there. Their summed effect payloads are baked onto the character by
-   * `applyRelicLoadout`; class-bound relics only stick while playing that class,
-   * and a slot only holds a relic once it has unlocked (renown-spent paced).
-   */
-  equippedRelics: Partial<Record<RelicSlot, string>>;
-  /**
-   * SET ids the soul has UNLOCKED (content/sets.ts). Account level — survives
-   * reincarnation, reset only on New Game. A set unlocks the first time the
-   * player finds ANY of its pieces (grantSetPieceDrop); from then on its pieces
-   * appear FOR SALE in shops (shopStock.rollSetPieceStock). The unlock is the
-   * only PERSISTENT part of set gear — the pieces themselves are run-scoped loot
-   * (found or bought into the run inventory, wiped each descent like rolled gear).
-   */
-  unlockedSets: string[];
+  /** Relics found or bought. They are for good: only deleting the save takes them away. */
+  ownedRelics: RelicPower[];
+  /** The ones worn now, one of each kind. `applyRelicLoadout` puts them on the hero. */
+  equippedRelics: Partial<Record<RelicKind, RelicPower>>;
+  /** Sets worn whole at some point, by id, for the achievements. */
+  setsWorn: string[];
   /**
    * Whether the soul has cleared the whole chain (felled Maevra) at least once.
    * Set the first time the final chapter is cleared. Gates the one-time
@@ -231,42 +201,15 @@ interface MetaStoreState {
   markDialogueBeatSeen: (beatId: string) => void;
   /** Record that a one-time tutorial has been shown to this soul. */
   markTutorialSeen: (tutorialId: string) => void;
-  /**
-   * Bank a RANDOM un-owned legendary (the elite-node drop path). Drops can be any
-   * class's relic — off-class ones are stashed until the player runs that class.
-   * Returns the banked id, or null when none remain. Banks to the collection
-   * only; the player equips it at the hub for a future descent.
-   */
-  grantLegendaryDrop: (allowAscendant: boolean) => string | null;
-  /**
-   * Bank a SPECIFIC legendary by id (the shop "reliquary" purchase). Adds it to
-   * the collection if it's a real, un-owned relic. Returns whether it banked.
-   */
-  bankLegendary: (id: string) => boolean;
-  /**
-   * Equip a relic into ITS typed slot, replacing whatever relic sat there. No-op
-   * if the relic is unknown, un-owned, in a still-locked slot, or class-bound to a
-   * class other than the worn one. Re-bakes the summed effect payloads.
-   */
-  equipRelic: (relicId: string) => void;
-  /** Clear a typed slot's relic (back to bare) and re-bake the summed effects. */
-  unequipRelicSlot: (slot: RelicSlot) => void;
-  /**
-   * Re-validate the equipped loadout against the worn class, ownership, and the
-   * unlocked-slot count (dropping anything no longer valid — e.g. a class-bound
-   * relic after a body swap, or a slot that isn't open yet) and bake the summed
-   * effect payloads onto the active character. Idempotent; the re-bake entry point
-   * used on load and on a body swap.
-   */
+  /** Finds a relic the soul doesn't own yet, or null when none is left. */
+  findNewRelic: () => { id: RelicPower; worn: boolean } | null;
+  /** Keeps a relic for good. It goes on at once when nothing of its kind is worn: `worn` says so. Null if it was already owned. */
+  keepRelic: (id: RelicPower) => { id: RelicPower; worn: boolean } | null;
+  equipRelic: (id: RelicPower) => void;
+  unequipRelic: (kind: RelicKind) => void;
+  /** Puts the worn relics on the active hero, leaving out anything that isn't owned. Used on load and when the hero changes. */
   applyRelicLoadout: () => void;
-  /**
-   * The unlock-on-find drop (elite/boss path). Picks a class-legal set — biased
-   * toward one the soul hasn't unlocked yet — marks it permanently UNLOCKED
-   * (unlockedSets), and returns one of its class-legal piece ids for the caller to
-   * surface into the RUN inventory this life. `allowExclusive` folds in the
-   * Ascension-exclusive (NG+) sets. Returns null when no eligible set exists.
-   */
-  grantSetPieceDrop: (allowExclusive: boolean) => string | null;
+  recordSetWorn: (set: string) => void;
   /**
    * Mark the whole chain cleared (felled Maevra). Set once the Throne-of-the Slain God
    * ending capstone has played; idempotent. Unlocks the title's New Game+ entry.
@@ -318,9 +261,9 @@ export const useMetaStore = create<MetaStoreState>()((set, get) => ({
   knownNpcs: [],
   seenDialogueBeats: [],
   seenTutorials: [],
-  ownedLegendaries: [],
+  ownedRelics: [],
   equippedRelics: {},
-  unlockedSets: [],
+  setsWorn: [],
   gameCompleted: false,
   selectedAscension: 0,
   newGamePlusActive: false,
@@ -463,103 +406,45 @@ export const useMetaStore = create<MetaStoreState>()((set, get) => ({
         : { seenTutorials: [...s.seenTutorials, tutorialId] },
     ),
 
-  grantLegendaryDrop: (allowAscendant) => {
-    const owned = get().ownedLegendaries;
-    // Elite-node drops can yield ANY class's relic; off-class relics are stashed
-    // until the player runs that class (the equip gate handles use). The apex
-    // ascendant tier only enters this pool at Ascension >= 3 (allowAscendant).
-    const pool = legendaryBankPool(allowAscendant).filter(
-      (id) => !owned.includes(id),
-    );
-    if (pool.length === 0) return null;
-    const pick = pool[(getActiveRoller().roll('1d100').total - 1) % pool.length];
-    set({ ownedLegendaries: [...owned, pick] });
-    return pick;
+  findNewRelic: () => {
+    const id = findRelic(getActiveRoller(), get().ownedRelics);
+    return id && get().keepRelic(id);
   },
 
-  bankLegendary: (id) => {
-    const owned = get().ownedLegendaries;
-    if (owned.includes(id) || !LEGENDARY_ORDER.includes(id)) return false;
-    set({ ownedLegendaries: [...owned, id] });
-    return true;
+  keepRelic: (id) => {
+    const { ownedRelics, equippedRelics } = get();
+    if (ownedRelics.includes(id)) return null;
+    const worn = equippedRelics[relicKind(id)] === undefined;
+    set({ ownedRelics: [...ownedRelics, id] });
+    if (worn) get().equipRelic(id);
+    return { id, worn };
   },
 
-  equipRelic: (relicId) => {
-    const relic = getLegendary(relicId);
-    if (!relic) return;
-    if (!get().ownedLegendaries.includes(relicId)) return;
-    // The slot must have unlocked, and a class-bound relic only fits the worn body.
-    if (RELIC_SLOTS.indexOf(relic.slot) >= unlockedRelicSlots(get().renownSpent)) return;
-    const classId = useCharacterStore.getState().character?.classId;
-    if (classId && !canEquipLegendary(relicId, classId)) return;
-    set({ equippedRelics: { ...get().equippedRelics, [relic.slot]: relicId } });
+  equipRelic: (id) => {
+    if (!get().ownedRelics.includes(id)) return;
+    set({ equippedRelics: { ...get().equippedRelics, [relicKind(id)]: id } });
     get().applyRelicLoadout();
   },
 
-  unequipRelicSlot: (slot) => {
-    if (get().equippedRelics[slot] === undefined) return;
-    const next = { ...get().equippedRelics };
-    delete next[slot];
-    set({ equippedRelics: next });
+  unequipRelic: (kind) => {
+    set({ equippedRelics: { ...get().equippedRelics, [kind]: undefined } });
     get().applyRelicLoadout();
   },
 
   applyRelicLoadout: () => {
-    const owned = get().ownedLegendaries;
-    const classId = useCharacterStore.getState().character?.classId;
-    const unlocked = unlockedRelicSlots(get().renownSpent);
-    const current = get().equippedRelics;
-    // Re-validate every slotted relic: it must be a real relic that still claims
-    // this slot, owned, in an unlocked slot, and equippable by the worn class.
-    // Anything failing is dropped (e.g. a class-bound relic after a body swap).
-    const next: Partial<Record<RelicSlot, string>> = {};
-    RELIC_SLOTS.forEach((slot, idx) => {
-      const id = current[slot];
-      if (!id || idx >= unlocked) return;
-      const relic = getLegendary(id);
-      if (!relic || relic.slot !== slot) return;
-      if (!owned.includes(id)) return;
-      if (classId && !canEquipLegendary(id, classId)) return;
-      next[slot] = id;
-    });
+    const { ownedRelics, equippedRelics } = get();
+    const next: Partial<Record<RelicKind, RelicPower>> = {};
+    for (const kind of Object.keys(RELIC_KINDS) as RelicKind[]) {
+      const id = equippedRelics[kind];
+      if (id && isRelic(id) && relicKind(id) === kind && ownedRelics.includes(id)) next[kind] = id;
+    }
     set({ equippedRelics: next });
-    // Bake the summed effect payloads onto the live character so the affix
-    // pipeline reads them. The field rides reincarnation/descent via object spread
-    // (reincarnateSoul, startDelve) and a hub swap via carrySoulProgress.
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
-    if (character) {
-      charSlice.setCharacter({
-        ...character,
-        legendaryEffects: aggregateLegendaryEffects(Object.values(next)),
-      });
-    }
+    if (character) charSlice.setCharacter({ ...character, powerRelics: Object.values(next) });
   },
 
-  grantSetPieceDrop: (allowExclusive) => {
-    const classId = useCharacterStore.getState().character?.classId;
-    const unlocked = get().unlockedSets;
-    // Drop pool = the sets this class can earn (universal + own-class bound, NG+
-    // folded in when allowed). With no worn class yet, fall back to the universal
-    // + exclusive-gated roster.
-    const pool = classId
-      ? setDropPool(classId, allowExclusive)
-      : GEAR_SETS.filter((s) => allowExclusive || !s.ascensionExclusive);
-    if (pool.length === 0) return null;
-    // Bias toward a set the soul hasn't unlocked yet — that first piece is the
-    // headline drop that opens the whole set for purchase. Fall back to the full
-    // pool so an already-complete collection still hands over a usable piece.
-    const locked = pool.filter((s) => !unlocked.includes(s.id));
-    const choices = locked.length > 0 ? locked : pool;
-    const roller = getActiveRoller();
-    const picked = choices[(roller.roll('1d100').total - 1) % choices.length];
-    // Permanently unlock the set (idempotent on a re-find of an unlocked one).
-    if (!unlocked.includes(picked.id)) set({ unlockedSets: [...unlocked, picked.id] });
-    // Hand the player one class-legal piece of that set to wear THIS run.
-    const pieceIds = picked.pieceIds.filter((id) => !classId || canEquipSetPiece(id, classId));
-    const fromIds = pieceIds.length > 0 ? pieceIds : picked.pieceIds;
-    return fromIds[(roller.roll('1d100').total - 1) % fromIds.length];
-  },
+  recordSetWorn: (id) => set((s) => (s.setsWorn.includes(id) ? s : { setsWorn: [...s.setsWorn, id] })),
 
   markGameCompleted: () =>
     set((s) => (s.gameCompleted ? s : { gameCompleted: true })),
@@ -622,9 +507,9 @@ export const useMetaStore = create<MetaStoreState>()((set, get) => ({
       knownNpcs: [],
       seenDialogueBeats: [],
       seenTutorials: [],
-      ownedLegendaries: [],
+      ownedRelics: [],
       equippedRelics: {},
-      unlockedSets: [],
+      setsWorn: [],
       gameCompleted: false,
       selectedAscension: 0,
       newGamePlusActive: false,

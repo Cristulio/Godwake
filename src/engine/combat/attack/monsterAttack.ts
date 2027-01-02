@@ -23,8 +23,6 @@ import type {
 import type { ConditionName } from '../../../types/conditions';
 import { isRaging, characterHasMechanic } from '../../character/derived';
 import { effectiveAC } from '../../character/effectiveAC';
-import { wearsHeavierThanLight, rageBrokenByArmor } from '../../character/equip';
-import { characterAffixMods } from '../../items/affixMods';
 import { hasPower, type Power } from '../../items/worn';
 import { getItem } from '../../../content/items';
 import { getMonster } from '../../../content/monsters';
@@ -740,8 +738,8 @@ function monsterBlowDamage(
 
 /**
  * The player's own mitigation of a monster blow: what the hero was born
- * resisting, Rage's physical halving, Bear-totem's elemental halving, or an
- * armour resist affix halves it (resistance never stacks — 5e). Shared by the
+ * resisting, Rage's physical halving or Bear-totem's elemental halving
+ * halves it (resistance never stacks, 5e). Shared by the
  * full-hit and graze branches: monotonicity (a graze never outdamages the hit
  * the same roll would have landed) holds because both pass this same gate.
  */
@@ -753,22 +751,17 @@ function mitigatePlayerDamage(
   // Barbarian Rage halves physical damage (bludgeoning / piercing / slashing).
   const physical =
     damageType === 'bludgeoning' || damageType === 'piercing' || damageType === 'slashing';
-  // Heavy armour smothers Rage — plate gives no physical-damage halving
-  // (defense-in-depth alongside the equip-time break and the entry guard).
-  const rageResists = isRaging(character) && physical && !rageBrokenByArmor(character);
+  const rageResists = isRaging(character) && physical;
   // Totem (Bear) Aspect of the Bear (L10): while raging, fire/cold/lightning are
-  // halved alongside the physical. Heavy armour smothers the fury here too.
+  // halved alongside the physical.
   const elemental =
     damageType === 'fire' || damageType === 'cold' || damageType === 'lightning';
   const bearResists =
     isRaging(character) &&
     elemental &&
-    !rageBrokenByArmor(character) &&
     characterHasMechanic(character, 'aspect-of-the-bear');
-  // Armour resist affix (Salamander / Frostward): halve a matching type.
-  const affixResists = characterAffixMods(character).resists.includes(damageType);
   const bornResists = character.born?.resists.includes(damageType) ?? false;
-  const resisted = bornResists || rageResists || bearResists || affixResists;
+  const resisted = bornResists || rageResists || bearResists;
   return { total: resisted ? Math.floor(raw / 2) : raw, resisted, rageOnly: rageResists && !bornResists };
 }
 
@@ -927,8 +920,7 @@ function resolveSingleAttack(
     nextCharacter.classId === 'rogue' &&
     nextCharacter.level <= NIMBLE_DODGE_MAX_LEVEL &&
     !nextCharacter.actionEconomy.reactionUsed &&
-    !playerVulnerable &&
-    !wearsHeavierThanLight(nextCharacter);
+    !playerVulnerable;
   const hasAdvantage = playerVulnerable || recklessPlayer;
   const hasDisadvantage =
     blurActive ||
@@ -1304,7 +1296,7 @@ function monsterSummon(
   // non-boss (no boss HP multiplier). Recomputed from state (ascension + chapter)
   // rather than copied off the summoner, mirroring how summon HP already derives
   // from state.ascension. The dungeon-twist flat surcharge still rides bonusDamage.
-  const ramp = chapterRamp(state.chapter ?? 0);
+  const ramp = chapterRamp(state.chapter ?? 0, character.classId);
   let summonDef = applyAscensionToMonster(
     getMonster(action.summonDefId),
     state.ascension ?? 0,

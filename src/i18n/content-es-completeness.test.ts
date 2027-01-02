@@ -4,18 +4,8 @@ import { listEvents } from '../content/events';
 import { LORE_BEATS } from '../content/loreBeats';
 import { BOSS_INTEL_CARDS } from '../content/bossIntel';
 import { listUpgrades } from '../content/upgrades';
-import { GEAR_SETS, SET_PIECES } from '../content/sets';
-import { listAffixes } from '../content/items';
-import {
-  WEAPON_BASE_IDS,
-  MONK_WEAPON_BASE_IDS,
-  BARD_WEAPON_BASE_IDS,
-  ARMOR_BASE_IDS,
-  ACCESSORY_BASE_IDS,
-} from '../engine/items/rollItem';
-import { LEGENDARIES, RELIC_SLOTS } from '../content/legendaries';
 import { DUNGEON_TWISTS } from '../engine/delve';
-import { TUTORIALS, CLASS_TUTORIALS, STANDALONE_TUTORIALS } from '../content/tutorials';
+import { TUTORIALS, CLASS_TUTORIALS } from '../content/tutorials';
 import type { TutorialContent } from '../content/tutorials';
 import type { Monster, MonsterAction } from '../schemas/monster';
 
@@ -25,10 +15,6 @@ import esLore from './locales/es/lore.json';
 import esBossIntel from './locales/es/bossIntel.json';
 import enUpgrades from './locales/en/upgrades.json';
 import esUpgrades from './locales/es/upgrades.json';
-import esSetGear from './locales/es/setGear.json';
-import esItems from './locales/es/items.json';
-import esLegendaries from './locales/es/legendaries.json';
-import esRelicSlots from './locales/es/relicSlots.json';
 import esTutorials from './locales/es/tutorials.json';
 import esTwists from './locales/es/twists.json';
 import { GLOSSARY } from '../content/glossary';
@@ -40,10 +26,6 @@ const monsters = esMonsters as unknown as Overlay;
 const events = esEvents as Overlay;
 const lore = esLore as Overlay;
 const bossIntel = esBossIntel as Overlay;
-const setGear = esSetGear as Overlay;
-const items = esItems as Overlay;
-const legendaries = esLegendaries as Overlay;
-const relicSlots = esRelicSlots as Overlay;
 const tutorials = esTutorials as Overlay;
 const twists = esTwists as Overlay;
 const glossary = esGlossary as Overlay;
@@ -286,79 +268,10 @@ describe('upgrades.json completeness (en effect templates + es overlay)', () => 
   });
 });
 
-describe('es/setGear.json completeness', () => {
-  it('every set has a Spanish name + a label for each bonus tier', () => {
-    const missing: string[] = [];
-    for (const set of GEAR_SETS) {
-      if (!covered(setGear[set.id], 'name')) missing.push(`${set.id}.name`);
-      for (const tier of set.bonuses) {
-        if (!covered(setGear[`${set.id}.bonus`], String(tier.piecesRequired)))
-          missing.push(`${set.id}.bonus.${tier.piecesRequired}`);
-      }
-    }
-    expect(missing, `missing set overlays: ${missing.join(', ')}`).toEqual([]);
-  });
-
-  it('every set piece has a Spanish name + effect', () => {
-    const missing: string[] = [];
-    for (const piece of SET_PIECES) {
-      if (!covered(setGear[piece.id], 'name')) missing.push(`${piece.id}.name`);
-      if (!covered(setGear[piece.id], 'effect')) missing.push(`${piece.id}.effect`);
-    }
-    expect(missing, `missing set-piece overlays: ${missing.join(', ')}`).toEqual([]);
-  });
-});
-
-// --- i18n-audit lane: rolled item names, affix strings, legendaries, tutorials ---
-
-describe('es/items.json rolled-loot completeness', () => {
-  it('every rollable base id has a Spanish name', () => {
-    const baseIds = [
-      ...WEAPON_BASE_IDS,
-      ...MONK_WEAPON_BASE_IDS,
-      ...BARD_WEAPON_BASE_IDS,
-      ...ARMOR_BASE_IDS,
-      ...ACCESSORY_BASE_IDS,
-    ];
-    const missing = baseIds.filter((id) => !covered(items[id], 'name'));
-    expect(missing, `missing base name overlays: ${missing.join(', ')}`).toEqual([]);
-  });
-
-  it('every affix has a Spanish name word + effect (drives the rolled name + tooltip)', () => {
-    const missing: string[] = [];
-    for (const a of listAffixes()) {
-      if (!covered(items[a.id], 'word')) missing.push(`${a.id}.word`);
-      if (!covered(items[a.id], 'effect')) missing.push(`${a.id}.effect`);
-    }
-    expect(missing, `missing affix overlays: ${missing.join(', ')}`).toEqual([]);
-  });
-});
-
-describe('es/legendaries.json + es/relicSlots.json completeness', () => {
-  it('every relic has a Spanish name + flavor + effect', () => {
-    const missing: string[] = [];
-    for (const relic of LEGENDARIES) {
-      if (!covered(legendaries[relic.id], 'flavor')) missing.push(`${relic.id}.flavor`);
-      if (!covered(legendaries[relic.id], 'effect')) missing.push(`${relic.id}.effect`);
-      if (!covered(legendaries[relic.id], 'name')) missing.push(`${relic.id}.name`);
-    }
-    expect(missing, `missing legendary overlays: ${missing.join(', ')}`).toEqual([]);
-  });
-
-  it('every relic slot has a Spanish name', () => {
-    const missing: string[] = [];
-    for (const slot of RELIC_SLOTS) {
-      if (!covered(relicSlots[slot], 'name')) missing.push(`${slot}.name`);
-    }
-    expect(missing, `missing relic-slot overlays: ${missing.join(', ')}`).toEqual([]);
-  });
-});
-
 describe('es/tutorials.json completeness', () => {
   const ALL: Record<string, TutorialContent> = {
     ...TUTORIALS,
     ...CLASS_TUTORIALS,
-    ...STANDALONE_TUTORIALS,
   };
 
   it('every unlock card has a Spanish title and body', () => {

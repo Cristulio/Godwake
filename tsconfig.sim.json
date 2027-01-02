@@ -30,11 +30,7 @@
     "scripts/sim-choices.ts",
     "scripts/fuzz-fights.ts",
     "scripts/sim-feel.ts",
-    "scripts/sim-class-viability.ts",
-    "scripts/sim-endgame-gear.ts",
-    "scripts/sim-gear-rebalance.ts",
     "scripts/sim-structural-integrity.ts",
-    "scripts/sim-difficulty-arc.ts",
     "scripts/sim-shrine-omen.ts",
     "scripts/render-audio-preview.ts"
   ]

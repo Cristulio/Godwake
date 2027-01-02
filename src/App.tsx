@@ -50,6 +50,7 @@ const EndingScreen = lazy(() =>
 const LevelUpScreen = lazy(() =>
   import('./components/level/LevelUpScreen').then((m) => ({ default: m.LevelUpScreen })),
 );
+const PaidBackCard = lazy(() => import('./components/system/PaidBackCard').then((m) => ({ default: m.PaidBackCard })));
 const UnlockTutorialCard = lazy(() =>
   import('./components/system/UnlockTutorialCard').then((m) => ({
     default: m.UnlockTutorialCard,
@@ -162,7 +163,8 @@ function App() {
   // opened mid-run, then (in town) town unlocks.
   const pendingUnlock = voice ? undefined : tutorialQueue[0];
   const calmInTown = !voice && !pendingUnlock && screen === 'hub';
-  const pendingHubUnlock = calmInTown ? hubUnlockQueue[0] : undefined;
+  const paidBack = useGameStore((s) => s.paidBack !== null) && calmInTown;
+  const pendingHubUnlock = calmInTown && !paidBack ? hubUnlockQueue[0] : undefined;
 
   let content;
   switch (screen) {
@@ -221,6 +223,11 @@ function App() {
         <ScreenMusic />
         <Curtain />
       </Suspense>
+      {paidBack && (
+        <Suspense fallback={null}>
+          <PaidBackCard />
+        </Suspense>
+      )}
       {pendingUnlock && (
         <Suspense fallback={null}>
           <UnlockTutorialCard featureId={pendingUnlock} onDismiss={dismissTutorial} />

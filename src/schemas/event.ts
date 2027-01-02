@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { SkillSchema } from './ids';
-import { GearRaritySchema } from './item';
 
 export const EventEffectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('hp_delta'), amount: z.number() }),
@@ -9,20 +8,11 @@ export const EventEffectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('grant_blessing'), random: z.literal(true).optional() }),
   /** The first of `ids` this character can use and doesn't hold yet, else a random new blessing. */
   z.object({ kind: z.literal('grant_blessing_id'), ids: z.array(z.string()).min(1) }),
-  /**
-   * Hand the character a piece of gear: a fixed item id, or a loot roll of the
-   * given rarity that is always legal for the character's class. It lands in the
-   * pack unequipped.
-   */
+  /** Items to choose one from, like the ones elites leave. With `place` all of them go there. */
   z.object({
     kind: z.literal('grant_item'),
-    item: z.union([
-      z.string(),
-      z.object({
-        rarity: GearRaritySchema,
-        kind: z.enum(['weapon', 'armor', 'accessory']).optional(),
-      }),
-    ]),
+    count: z.number().int().min(1).max(3),
+    place: z.literal('weapon').optional(),
   }),
   /**
    * Bonus gold scaled by the character's effective CHA modifier, so a silver

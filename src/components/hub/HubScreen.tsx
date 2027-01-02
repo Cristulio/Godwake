@@ -7,7 +7,7 @@ import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { getRace } from '../../content/races';
 import { getClass } from '../../content/classes';
-import { LEGENDARIES } from '../../content/legendaries';
+import { RELICS } from '../../content/relics';
 import { playMusic, stopMusic } from '../../engine/audio';
 import { RelicsScreen } from './RelicsScreen';
 import { isFeatureUnlocked } from '../../engine/progression/unlocks';
@@ -39,7 +39,7 @@ export function HubScreen() {
   const selectedAscension = useGameStore((s) => s.selectedAscension);
   const ascensionUnlocked = useGameStore((s) => s.ascensionUnlocked);
   const newGamePlusActive = useGameStore((s) => s.newGamePlusActive);
-  const ownedLegendaries = useGameStore((s) => s.ownedLegendaries);
+  const ownedRelics = useGameStore((s) => s.ownedRelics);
   const delveCount = useGameStore((s) => s.delveCount);
   const deathCount = useGameStore((s) => s.deathCount);
   const chaptersCleared = useGameStore((s) => s.chaptersCleared);
@@ -98,7 +98,7 @@ export function HubScreen() {
   if (relicsOpen) return <RelicsScreen onBack={() => setRelicsOpen(false)} />;
 
   const groveOpen = isFeatureUnlocked('grove', meta);
-  const relicsAwake = isFeatureUnlocked('legendaries', meta);
+  const relicsAwake = ownedRelics.length > 0 || isFeatureUnlocked('relics', meta);
   const race = getRace(character.raceId);
   const cls = getClass(character.classId);
   const setAscension = useMetaStore.getState().setSelectedAscension;
@@ -111,7 +111,7 @@ export function HubScreen() {
       id: 'reliquary',
       icon: 'relics',
       box: [61, 32, 17, 39],
-      note: relicsAwake ? t('hub.place.reliquaryNote', { n: ownedLegendaries.length, total: LEGENDARIES.length }) : t('hub.place.reliquaryLocked'),
+      note: relicsAwake ? t('hub.place.reliquaryNote', { n: ownedRelics.length, total: RELICS.length }) : t('hub.place.reliquaryLocked'),
       locked: !relicsAwake,
       go: () => setRelicsOpen(true),
     },
@@ -178,7 +178,7 @@ export function HubScreen() {
             {t('hub.backTitle')}
           </Button>
           <Button icon="pack" onClick={goToInventory}>
-            {t('hub.backpack')}
+            {t('gear.title')}
           </Button>
         </div>
         <div className="hub-go">

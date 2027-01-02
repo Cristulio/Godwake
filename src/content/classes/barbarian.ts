@@ -6,10 +6,6 @@ export const BARBARIAN: Class = ClassSchema.parse({
   hitDie: 12,
   primaryAbility: ['str'],
   savingThrowProficiencies: ['str', 'con'],
-  // A warrior who needs no smith — every simple and martial arm, swung bare.
-  weaponProficiency: { categories: ['simple', 'martial'] },
-  // No heavy plate — Unarmored Defense is the brute's guard; light/medium + shield only.
-  armorProficiency: { categories: ['light', 'medium', 'shield'] },
   subclassLevel: 3,
   featuresByLevel: {
     '1': [
@@ -24,7 +20,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
         id: 'unarmored-defense',
         name: 'Unarmored Defense',
         description:
-          'Without armor, your AC is 10 + Dexterity + Constitution. A shield still adds to it.',
+          'Your AC is 10 + Dexterity + Constitution, plus what your gear adds.',
         mechanicKey: 'unarmored-defense',
       },
       {
@@ -178,7 +174,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
         archetype: 'Two-Blades',
         levers: [
           '+2 more damage on melee hits while you rage.',
-          'A second two-handed weapon in your off hand adds one lighter strike each time you Attack.',
+          'A weapon in your off hand adds one lighter strike each time you Attack.',
           'Level 10: starting a Rage frightens the toughest enemy for 2 rounds.',
         ],
       },
@@ -194,7 +190,7 @@ export const BARBARIAN: Class = ClassSchema.parse({
             id: 'twin-fury',
             name: 'Twin Fury',
             description:
-              'Hold a second two-handed weapon in your off hand and it adds one lighter strike each time you Attack. That strike never crits. You get a greataxe to start.',
+              'You hold two-handed weapons in one hand. A weapon in your off hand adds one lighter strike each time you Attack, and a two-handed one never crits. You get a second greataxe, unless that hand has an item with a power.',
             mechanicKey: 'dual-wielder',
           },
         ],

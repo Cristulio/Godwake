@@ -11,7 +11,6 @@ import type { Monster } from '../../schemas/monster';
 import { gainTempHp } from '../character/heal';
 import { hasSlots, pointsOf } from '../character/purse';
 import { hasPower } from '../items/worn';
-import { characterAffixMods } from '../items/affixMods';
 import { rogueCunningActionMax } from '../character/actions';
 import { characterHasMechanic } from '../character/derived';
 import {
@@ -26,7 +25,7 @@ import { refreshMonsterIntents } from './attack/monsterIntent';
 import { clearEncounterConsumables } from './attack/damage';
 import { attackFoe } from './attack/playerAttack';
 import { powersEnter } from './powers/turns';
-import { wieldsRangedWeapon, wearsHeavierThanLight } from '../character/equip';
+import { wieldsRangedWeapon } from '../character/equip';
 import { withOpeningSfx } from '../audio';
 import { getActiveRoller } from '../dice';
 import { getLocalized, t } from '../../i18n';
@@ -194,7 +193,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // SAME HP/damage seam as ascension below so the two stack multiplicatively, and
   // stamped onto the combat state so mid-fight summons inherit it (see monsterSummon).
   const chapter = input.chapter ?? 0;
-  const ramp = chapterRamp(chapter);
+  const ramp = chapterRamp(chapter, input.character.classId);
   // Only the primary foe of a boss/elite room legendary-resists control — its
   // adds stay lockable.
   const primaryLegendaryResistances = isBoss
@@ -306,7 +305,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     };
     nextCharacter = patchResources(nextCharacter, {
       sneakAttackUsedThisTurn: false,
-      cunningActionUsesRemaining: wearsHeavierThanLight(nextCharacter) ? 0 : rogueCunningActionMax(nextCharacter),
+      cunningActionUsesRemaining: rogueCunningActionMax(nextCharacter),
     });
   }
 
@@ -440,9 +439,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
 
   // Start-of-combat temp HP comes from several places at once, and only the
   // largest counts unless Long Morning adds them up (gainTempHp).
-  // Stoneblood armour affix folds into the same pool (temp HP doesn't stack —
-  // the single largest source wins, RAW).
-  const affixMods = characterAffixMods(nextCharacter);
   // Abjurer's Arcane Ward + Totem (Bear) endurance: a per-combat temp-HP layer
   // scaling with level. Temp HP doesn't stack — it joins the same
   // single-largest-source pool below.
@@ -462,7 +458,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
             : 0;
   const grants = [
     hasPower(nextCharacter, 'eos-dawn') ? Math.round(nextCharacter.hp.max * DAWN_SHARE) : 0,
-    affixMods.tempHpPerCombat,
     archetypeWardTempHp,
     // Paladin Oath of the Bulwark: the self-buff aura girds the holy warrior with
     // per-combat temp HP — front-line staying power, deeper at L10.
@@ -524,10 +519,9 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     playerHasAttacked: false,
     playerAttacksThisTurn: 0,
     // Ranged "kept at range": the first enemy swing comes at disadvantage while
-    // a bow is in hand and the Ranger isn't encumbered by medium/heavy armor.
+    // a bow is in hand.
     // Consumed by the first enemy attack (monsterAttack).
-    rangedEvasionRemaining:
-      wieldsRangedWeapon(nextCharacter) && !wearsHeavierThanLight(nextCharacter) ? 1 : 0,
+    rangedEvasionRemaining: wieldsRangedWeapon(nextCharacter) ? 1 : 0,
     // Ascension dungeon twist state — neutral fields are omitted so untwisted
     // fights (and every fight below Asc 4) carry no extra combat-state weight.
     ...(twist.cursedGroundChipPct ? resolveCursedGround(nextCharacter.hp.max, twist.cursedGroundChipPct) : {}),
@@ -620,8 +614,6 @@ function resolveRangedOpeningVolley(
   if (state.status !== 'active') return { state, character };
   if (isPlayerParalyzed(character)) return { state, character };
   if (!wieldsRangedWeapon(character)) return { state, character };
-  // Heavier armor suppresses agile perks — no free shot in half plate.
-  if (wearsHeavierThanLight(character)) return { state, character };
   const mainHand = character.equipped.mainHand;
   if (!mainHand) return { state, character };
   const target = state.combatants.find(

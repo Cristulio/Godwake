@@ -40,6 +40,7 @@ export function FightWindows({ fight, onAbandon, deckHasSpells }: { fight: Fight
       {pickingSpell && !deckHasSpells && (
         <SpellPicker
           character={character}
+          state={state}
           onPick={handleSpellPicked}
           onCancel={() => setPickingSpell(false)}
         />

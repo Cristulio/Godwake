@@ -152,22 +152,13 @@
     }
   },
   "shop": {
-    "arms": "Armas y armaduras",
-    "setGear": "Equipo de conjunto",
-    "reliquary": "Reliquia",
-    "draughts": "Pociones",
-    "sellFromPack": "Vender de tu mochila",
-    "buyBackHeader": "Recién vendido",
-    "buyBack": "Recuperar",
     "moveOn": "Salir",
-    "cannotPurchase": "No puedes comprar eso.",
     "noRoomForPotion": "No puedes llevar más pociones."
   },
   "map": {
     "chooseRoad": "Elige tu camino",
     "hpTitle": "Salud",
     "goldTitle": "Oro",
-    "pack": "Mochila",
     "abandon": "Volver",
     "abandonTitle": "¿Volver a Wakeford?",
     "abandonBody": "Vuelves con vida. El oro y el equipo de esta incursión se quedan aquí abajo.",
@@ -194,7 +185,7 @@
       "restUnhurt": "Tiempo para una sola cosa: recuperar todos tus espacios de conjuro y puntos, que el herrero mejore una pieza, o apostar una a cambio de otra.",
       "shrine": "Elige 1 de {n} bendiciones. Dura hasta que termine la incursión.",
       "event": "Alguien, o algo. Vas a tener que decidir qué hacer.",
-      "shop": "Compra armas, armaduras y pociones. Vende lo que no uses.",
+      "shop": "Compra objetos y pociones, y a veces una reliquia.",
       "intel": "Busca una ventaja contra {name}, o no toques nada y gana un 10% más de oro en la pelea con el jefe."
     },
     "foes": {
@@ -205,11 +196,9 @@
     "prize": {
       "gold": "de {a} a {b} de oro",
       "xp": "{n} XP",
-      "item": "{n}% de encontrar un objeto",
       "potion": "{n}% de encontrar una poción",
-      "relic": "{n}% de encontrar una reliquia legendaria",
-      "set": "{n}% de encontrar una pieza de conjunto",
-      "grudge": "1 objeto raro"
+      "relic": "{n}% de encontrar una reliquia",
+      "items": "1 objeto, eliges entre {n}"
     }
   },
   "feedback": {

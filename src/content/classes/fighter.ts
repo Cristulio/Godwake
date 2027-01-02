@@ -6,10 +6,6 @@ export const FIGHTER: Class = ClassSchema.parse({
   hitDie: 10,
   primaryAbility: ['str', 'dex'],
   savingThrowProficiencies: ['str', 'con'],
-  // A trained soldier — every simple and martial arm.
-  weaponProficiency: { categories: ['simple', 'martial'] },
-  // The one heavy-armour class — a Fighter wears anything, chain mail included.
-  armorProficiency: { categories: ['light', 'medium', 'heavy', 'shield'] },
   subclassLevel: 2,
   featuresByLevel: {
     '1': [
@@ -209,7 +205,7 @@ export const FIGHTER: Class = ClassSchema.parse({
             id: 'paired-steel',
             name: 'Paired Steel',
             description:
-              'Hold a light weapon in your off hand and it adds one strike each time you Attack, with half its gear bonuses. You get a dagger to start.',
+              'A light weapon in your off hand adds one strike each time you Attack. You swap your plain shield for a dagger, unless that hand has an item with a power.',
             mechanicKey: 'dual-wielder',
           },
         ],

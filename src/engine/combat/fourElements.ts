@@ -20,7 +20,6 @@ import {
   monkElementalBurstDice,
   monkElementalBurnPerTurn,
   monkKiSaveDC,
-  monkKitActive,
 } from './monk';
 import { t } from '../../i18n';
 
@@ -48,7 +47,7 @@ export function useElementalBurst(
 ): CombatActionResult {
   const { character, state } = ctx;
   if (character.classId !== 'monk') return combatResult(state, character);
-  if (!monkKitActive(character)) return combatResult(state, character);
+  if (character.classId !== 'monk') return combatResult(state, character);
   if (!characterHasMechanic(character, 'elemental-burst')) return combatResult(state, character);
   if (character.actionEconomy.bonusActionUsed) return combatResult(state, character);
   const price: Price = { move: 'elemental-burst', purse: 'ki', cost: ELEMENTAL_BURST_KI_COST };

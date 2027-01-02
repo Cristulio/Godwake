@@ -1,5 +1,4 @@
 import type { Character } from '../../../types/character';
-import { enhancementOf } from '../../items/affixMods';
 
 /**
  * Parametric spell-damage scaling — ONE place, called by every damage handler.
@@ -72,10 +71,9 @@ export function spellDamageMultiplier(
 }
 
 /**
- * Scale a rolled base-dice total for a spell of the given tier, then add the
- * equipped weapon's flat +N enhancement. Returns the grown total to deal. A zero
- * roll (e.g. every Scorching Ray missed) stays zero — a miss deals nothing, so no
- * enhancement rides it; a real hit never rounds away to nothing.
+ * Scale a rolled base-dice total for a spell of the given tier. Returns the grown
+ * total to deal. A zero roll (e.g. every Scorching Ray missed) stays zero; a real
+ * hit never rounds away to nothing.
  */
 export function scaleSpellDamage(
   diceTotal: number,
@@ -83,6 +81,5 @@ export function scaleSpellDamage(
   spellTier: number,
 ): number {
   if (diceTotal <= 0) return 0;
-  const scaled = Math.max(1, Math.round(diceTotal * spellDamageMultiplier(character, spellTier)));
-  return scaled + enhancementOf(character.equipped.mainHand);
+  return Math.max(1, Math.round(diceTotal * spellDamageMultiplier(character, spellTier)));
 }

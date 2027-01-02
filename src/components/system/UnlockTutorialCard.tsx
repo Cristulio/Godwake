@@ -10,10 +10,8 @@ import { useT } from '../../i18n/useT';
 const ICONS: Record<string, string> = {
   grove: 'grove',
   'boss-intel': 'intel',
-  legendaries: 'relics',
-  sets: 'medium',
+  relics: 'relics',
   'grove-deep': 'grove',
-  'first-gear': 'pack',
 };
 
 interface UnlockTutorialCardProps {

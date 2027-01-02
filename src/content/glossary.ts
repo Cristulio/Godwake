@@ -178,12 +178,6 @@ export const GLOSSARY: GlossarySection[] = [
           'Points that some heroes spend on special moves, like Power Attack. They come back at the start of every fight.',
       },
       {
-        id: 'affinity',
-        term: 'Affinity',
-        desc:
-          'Some weapons suit your hero, like a rapier for a rogue. Every hit with one does 1 more damage, and the log calls it affinity.',
-      },
-      {
         id: 'damage-types',
         term: 'Damage Types',
         desc:
@@ -269,7 +263,7 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'rest',
         term: 'Camp',
         desc:
-          'At a fire there is time for one thing. Rest: you heal 50% of your max HP and get back all your spell slots and points. Smith: one weapon, shield or armor goes up to the best number of the chapter. Gamble: you lose a piece you have on, and choose 1 of 3 others like it.',
+          'At a fire there is time for one thing. Rest: you heal 50% of your max HP and get back all your spell slots and points. Smith: one piece you wear becomes as good as what you find in this chapter. Gamble: you lose a piece you wear, and choose 1 of up to 3 others for the same place.',
       },
       {
         id: 'blessing',
@@ -292,7 +286,7 @@ export const GLOSSARY: GlossarySection[] = [
         id: 'relic',
         term: 'Relics',
         desc:
-          'Rare gear that elites drop. You keep it when you die, and choose what to wear at the Reliquary in Wakeford.',
+          'Rare things that elites drop and some merchants sell. You keep them when you die, and wear one of each kind.',
       },
     ],
   },

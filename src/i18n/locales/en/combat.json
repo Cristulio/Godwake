@@ -68,7 +68,6 @@
     "gear": "gear",
     "enhancement": "enhancement",
     "weapon": "weapon",
-    "affinity": "affinity",
     "radiant": "radiant",
     "hangry": "hunger",
     "firstStrike": "first strike",
@@ -192,7 +191,6 @@
     "offenseOther": "{name} uses {offense}: +{dmg} damage this turn.",
     "defense": "{name} uses {defense}: the next hit deals {reduction} less.",
     "disrupt": "{name} readies {disrupt}. The next hit costs its target a turn.",
-    "rageBlockedArmor": "{name} can't Rage in heavy armor.",
     "rageEnter": "{name} enters a Rage for {rounds} rounds: half physical damage, harder melee hits, half healing.",
     "secondWind": "{name} uses Second Wind. 2d10+{bonus} = {roll}, +{healed} HP.",
     "actionSurge": "{name} uses Action Surge and can act again.",
@@ -225,10 +223,8 @@
     "offhandRoll": "{name}'s off hand follows with {weapon} on {target}: d20{mod} = {total} vs AC {ac}, {result}.",
     "reroll": "{source}, reroll: d20{mod} = {total} vs AC {ac}, {result}.",
     "damageLine": "Damage: {headline} ({breakdown}).",
-    "lifesteal": "{name} steals {amount} HP.",
     "spellLifesteal": "{name} steals {amount} HP with the spell.",
     "mendKindled": "{name} starts healing {n} HP a turn, for 3 turns.",
-    "bleedBegin": "{target} starts bleeding ({n} a turn).",
     "envenom": "The poison gets into {target} ({n} a turn).",
     "maneuverWound": "The maneuver opens a wound in {target} (3 a turn).",
     "shotCarries": "{name}'s shot goes on into {target} for {dmg} {type}.",
@@ -498,7 +494,7 @@
   },
   "itemPicker": {
     "title": "Use an item",
-    "empty": "Nothing to use in your pack."
+    "empty": "You have no potions."
   },
   "intent": {
     "attack": "Attacks for {dmg} damage.",
@@ -647,7 +643,6 @@
     "defense": "The next hit you take does {reduction} less damage. Save it for a big one.",
     "disrupt": "Your next hit makes its target lose a turn. If you miss, it's wasted.",
     "cunningAction": "Hide, feint, strike again or steady yourself. You choose.",
-    "rageArmor": "You can't Rage in heavy armor. Take it off first.",
     "rageEmpty": "No Rage left. Rest to get it back.",
     "rage": "For {rounds} rounds you take half physical damage and hit harder in melee, but heal half as much.",
     "huntersMark": "Every hit on the marked enemy does extra damage. Use it again to move the mark.",
@@ -655,7 +650,6 @@
     "patientDefense": "Attacks against you have disadvantage until your next turn.",
     "stunningStrike": "Your next hit forces a save. If it fails, the target loses its turn.",
     "elementalBurst": "Hits every enemy with fire, DEX save for half. They keep burning for 2 turns.",
-    "kitDark": "Ki needs empty hands or a monk weapon.",
     "wildShapeOn": "You're already a beast.",
     "wildShapeEmpty": "No changes left. They come back next fight.",
     "wildShape": "Turn into a beast for a few rounds: temporary HP and claws.",
@@ -728,7 +722,9 @@
     "slot": "1 spell slot",
     "inspiration": "1 inspiration",
     "favour": "Favour",
-    "changeSong": "Change song"
+    "changeSong": "Change song",
+    "free": "Free",
+    "paysHp": "{n} HP"
   },
   "spellBlocked": {
     "unknown": "You don't know this spell.",

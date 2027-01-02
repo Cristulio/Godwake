@@ -18,6 +18,7 @@ interface OpenRoomProps {
   /** Somebody the hero is talking to: they stand face to face. */
   figure?: { id: string; facesLeft: boolean } | null;
   actions?: ReactNode;
+  className?: string;
   children?: ReactNode;
 }
 

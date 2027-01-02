@@ -1,9 +1,9 @@
 import { GIFTS, type GiftId } from '../../content/gifts';
-import { POWER_GEAR, type Place } from '../../content/items/powers';
+import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { draw, type DiceRoller } from '../dice';
 import { critRange } from './derived';
-import { canEquip } from './equip';
+import { offerItems } from '../items/offers';
 import { xpForLevel } from './leveling';
 import { fitMaxHp } from './maxHp';
 import { dropExtraPotions } from './potions';
@@ -47,20 +47,8 @@ export const NOTHING_GAINED = {
   boldApproachBosses: [],
 } satisfies Partial<Character>;
 
-const FIRST_ITEMS = 3;
-
-/** Magpie's Eye: three items with a power for this hero to start with one of them, each for a different place. */
-export function firstItems(roller: DiceRoller, character: Character): string[] {
-  const offer: { id: string; place: Place }[] = [];
-  const usable = [...POWER_GEAR.values()].filter((gear) => gear.power && gear.heroes.includes(character.classId) && canEquip(character, gear.item.id));
-  while (offer.length < FIRST_ITEMS) {
-    const left = usable.filter((gear) => !offer.some(({ id, place }) => id === gear.item.id || place === gear.place));
-    if (left.length === 0) break;
-    const { item, place } = draw(roller, left);
-    offer.push({ id: item.id, place });
-  }
-  return offer.map(({ id }) => id);
-}
+/** Magpie's Eye: three items for this hero to start with one of them, each for a different place. */
+export const firstItems = (character: Character, seed: string): ItemRef[] => offerItems(character, { seed: `${seed}:gift`, chapter: 1, count: 3 });
 
 /** The numbers a gift says to this hero. */
 export function giftNumbers(character: Character): Record<string, number> {

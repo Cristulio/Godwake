@@ -99,6 +99,7 @@ describe('closing the page in the middle of a run', () => {
     useDelveStore.setState({ delve: { ...createGodwakeDelve(1), phase: 'in-room' } });
     let fight = meet(sturdy(powerHero('fighter', 3, 'last-coin', 'slow-debt', 'hunters-eye')), ['goblin', 'goblin'], [900, 900]);
     fight = pass(firstActs(swing(fight), HIT));
+    useMetaStore.setState({ ownedRelics: ['hunters-eye'], equippedRelics: { blade: 'hunters-eye' } });
     useCombatStore.setState({ combat: fight.state });
     useCharacterStore.setState({ character: fight.character });
     reload();
@@ -131,19 +132,17 @@ describe('closing the page in the middle of a run', () => {
 
 describe('a save that names things the game no longer has', () => {
   it('loads without them, in the bag as on the body', () => {
-    const lost = { itemId: 'longsword', rolled: { baseId: 'longsword', rarity: 'green' as const, affixes: ['gone-affix'], enhancement: 0, name: 'Old' } };
     useCharacterStore.setState({
       character: {
         ...hero(),
-        inventory: [...hero().inventory, lost, { itemId: 'gone-item' }],
-        equipped: { ...hero().equipped, mainHand: lost, helm: { itemId: 'gone-item' } },
+        inventory: [...hero().inventory, { itemId: 'gone-item' }],
+        equipped: { ...hero().equipped, mainHand: { itemId: 'headsman', level: 3 }, helm: { itemId: 'gone-item' } },
         blessings: ['gone-blessing'],
       },
     });
     reload();
-    expect(hero().inventory.at(-1)?.rolled?.affixes).toEqual([]);
     expect(hero().inventory.some((r) => r.itemId === 'gone-item')).toBe(false);
-    expect(hero().equipped.mainHand?.rolled?.affixes).toEqual([]);
+    expect(hero().equipped.mainHand).toEqual({ itemId: 'headsman', level: 3 });
     expect(hero().equipped.helm).toBeNull();
     expect(hero().blessings).toEqual([]);
   });

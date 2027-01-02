@@ -8,7 +8,6 @@ import { hasPower, wearsPowers } from '../../items/worn';
 import { applyDamage, evaluateCombatEnd, loseHealth } from '../attack/damage';
 import { bardInspirationLeft, bardInspirationMax, bardKnownSongs, fadeSongs } from '../bard';
 import { isMartialClass, martialFlavor } from '../martialResource';
-import { monkKitActive } from '../monk';
 import { combatResult, patchResources, type CombatActionResult } from '../types';
 import { grantTurn } from './extraTurn';
 import { livingFoes, nameOf, patchFoe, recall, recallTurn, remember, tell, worked } from './memory';
@@ -19,7 +18,7 @@ const MOST_EMBERS = 4, INSPIRATION_EVERY = 3;
 export function costlyMoves(character: Character): string[] {
   const knows = (mechanic: string) => characterHasMechanic(character, mechanic);
   const martial = isMartialClass(character) ? ['martial-offense', 'martial-defense', 'martial-disrupt'] : [];
-  const ki = monkKitActive(character) ? ['flurry-of-blows', 'patient-defense', 'stunning-strike', 'elemental-burst'] : [];
+  const ki = character.classId === 'monk' ? ['flurry-of-blows', 'patient-defense', 'stunning-strike', 'elemental-burst'] : [];
   const spells = (character.resources.knownSpells ?? []).filter((id) => {
     const { level, effectKey } = getSpell(id);
     // Shield answers a blow by itself, and a wizard starts every fight in Mage Armor.

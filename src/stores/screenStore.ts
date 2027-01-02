@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { TauntContext, SoulVoiceSpeaker } from '../content/soulVoice';
 import type { RoomSpec } from '../types/delve';
 import type { Postmortem } from '../types/postmortem';
+import type { PaidBack } from './persistMigration';
 
 export type Screen =
   | 'title'
@@ -70,7 +71,7 @@ interface ScreenStoreState {
    * elite nodes. Surfaced at the HUB before a descent and never over the delve
    * (App gates this queue to the hub; the descent is held until it drains, see
    * {@link pendingDescent}). Kept apart from {@link tutorialQueue}, which carries
-   * the in-delve reveals (chapter unlocks, first-gear) meant to fire mid-run.
+   * the in-delve reveals (chapter unlocks) meant to fire mid-run.
    * Session-only.
    */
   hubUnlockQueue: string[];
@@ -87,6 +88,9 @@ interface ScreenStoreState {
    * App renders the head as a transient toast that auto-dismisses and shifts.
    */
   achievementToasts: string[];
+
+  /** What an old save got back for its old items, until the player has read it. */
+  paidBack: PaidBack | null;
 
   setScreen: (screen: Screen) => void;
   goToTitle: () => void;
@@ -135,6 +139,7 @@ export const useScreenStore = create<ScreenStoreState>()((set) => ({
   hubUnlockQueue: [],
   pendingDescent: false,
   achievementToasts: [],
+  paidBack: null,
 
   setScreen: (screen) => set({ screen }),
   goToTitle: () => set({ screen: 'title', newGamePlusFlow: false }),

@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import type { ItemRef } from '../../schemas/item';
 import type { RoomSpec } from '../../types/delve';
-import { getItem } from '../../content/items';
 import { playSfx } from '../../engine/audio';
+import { raise, replacedBy, withGear, type EquipSlot } from '../../engine/character/equip';
 import { restHeals, slotsToStake, type CampDeed } from '../../engine/delve/camp';
-import { chapterNumber, numberOf, slotsToRaise } from '../../engine/delve/hone';
+import { raisable } from '../../engine/items';
+import { goldBack, takeItem } from '../../engine/items/price';
 import { useGameStore } from '../../stores/gameStore';
+import { offerSeed } from '../../stores/delveStore';
 import { useT } from '../../i18n/useT';
-import { ItemIcon } from '../inventory/ItemIcon';
-import { ItemLines } from '../inventory/ItemLines';
-import { baseStatLine, itemTypeLabel, localizedItemName } from '../inventory/itemDisplay';
-import { GEAR_RARITY_COLOR } from '../inventory/rarity';
+import { Changes, Rules } from '../loot/ItemWords';
+import { changesBetween, factsOf } from '../loot/outlook';
+import { PieceCard } from '../loot/PieceCard';
+import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
@@ -23,26 +24,12 @@ interface CampRoomProps {
   onContinue: () => void;
 }
 
-function PieceButton({ piece, note, whole, onPick }: { piece: ItemRef; note?: string; whole?: boolean; onPick: () => void }) {
-  const item = getItem(piece.itemId), rarity = piece.rolled?.rarity ?? 'white';
-  return (
-    <button type="button" className="card" onClick={onPick}>
-      <ItemIcon item={item} gearRarity={rarity} size={whole ? 48 : 40} />
-      <span className="flex flex-col gap-0.5 min-w-0">
-        <span className={whole ? 'card-title' : 'card-text'} style={{ color: rarity === 'white' ? undefined : GEAR_RARITY_COLOR[rarity] }}>{localizedItemName(piece)}</span>
-        {note && <span className="card-note">{note}</span>}
-        {whole && <span className="card-note">{item.kind === 'accessory' ? itemTypeLabel(item) : baseStatLine(item)}</span>}
-        {whole && <ItemLines itemRef={piece} />}
-      </span>
-    </button>
-  );
-}
-
 /** Any fire on the way. There is time for one thing: rest, the smith, or a game for something the hero has on. */
 export function CampRoom({ room, onContinue }: CampRoomProps) {
   const { t, lr } = useT();
+  const { nameOf } = useItemWords();
   const character = useGameStore((s) => s.character);
-  const camp = useGameStore((s) => (s.delve?.camp?.roomId === room.id ? s.delve.camp : undefined));
+  const delve = useGameStore((s) => s.delve);
   const restAtCamp = useGameStore((s) => s.restAtCamp);
   const visitSmith = useGameStore((s) => s.visitSmith);
   const stakeAtCamp = useGameStore((s) => s.stakeAtCamp);
@@ -50,11 +37,10 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
   const [open, setOpen] = useState<CampDeed | null>(null);
   const [caravan, setCaravan] = useState(false);
 
-  if (!character) return null;
+  if (!character || !delve) return null;
 
-  const chapter = room.chapter ?? 1, best = chapterNumber(chapter);
-  const did = camp?.did, heals = restHeals(character);
-  const toRaise = slotsToRaise(character, chapter), toStake = slotsToStake(character);
+  const camp = delve.camp?.roomId === room.id ? delve.camp : undefined;
+  const chapter = room.chapter ?? 1, did = camp?.did, heals = restHeals(character);
   const state = (deed: CampDeed): ForkState => (did === deed ? 'taken' : did ? 'closed' : open === deed ? 'active' : 'open');
   const toggle = (deed: CampDeed) => {
     setOpen((now) => (now === deed ? null : deed));
@@ -66,6 +52,12 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
     playSfx(sound);
   };
   const choosing = camp?.offer !== undefined;
+  const pieces = (slots: EquipSlot[]) => slots.map((slot) => ({ slot, piece: character.equipped[slot]! }));
+
+  const raises = did ? [] : pieces(raisable(character, chapter)), stakes = did ? [] : pieces(slotsToStake(character, offerSeed(delve, room.id)));
+  /** What the new piece changes, next to the one that was staked. */
+  const before = choosing ? withGear(character, { [camp.slot!]: camp.piece }) : character;
+  const now = factsOf(before);
 
   return (
     <OpenRoom
@@ -89,15 +81,22 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
     >
       {choosing ? (
         <>
-          <h2 className="section-title">{t('delve.camp.gamble.pick', { item: localizedItemName(camp.piece!) })}</h2>
-          {camp.offer!.map((piece, i) => (
-            <PieceButton key={i} piece={piece} whole onPick={() => act(() => takeStake(i), 'coin')} />
-          ))}
+          <h2 className="section-title">{t('delve.camp.gamble.pick', { item: nameOf(camp.piece!.itemId) })}</h2>
+          {camp.offer!.map((piece, i) => {
+            const gone = replacedBy(character, piece.itemId);
+            return (
+              <PieceCard key={piece.itemId} piece={piece} onPick={() => act(() => takeStake(i), 'loot')}>
+                <Changes changes={changesBetween(now, factsOf(takeItem(character, piece)))} />
+                <Rules id={piece.itemId} character={character} />
+                {gone.length > 0 && <span className="item-gone">{t('gear.lose', { name: nameOf(gone[0].itemId), gold: goldBack(character, piece.itemId) })}</span>}
+              </PieceCard>
+            );
+          })}
         </>
       ) : (
         <>
           <h2 className="section-title">{t(did ? 'delve.camp.done' : 'delve.camp.intro')}</h2>
-          {camp?.freeSmith && <p className="card-note">{t('delve.camp.smith.free')}</p>}
+          {camp?.freeSmith && !did && <p className="card-note">{t('delve.camp.smith.free')}</p>}
           <ForkCard
             icon="rest"
             title={t('delve.camp.rest.title')}
@@ -109,19 +108,16 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
           <ForkCard
             icon="hone"
             title={t('delve.camp.smith.title')}
-            text={t('delve.camp.smith.text', { n: best })}
+            text={t('delve.camp.smith.text', { n: chapter })}
             state={state('smith')}
-            blocked={toRaise.length > 0 || did ? undefined : t('delve.camp.smith.none', { n: best })}
+            blocked={raises.length > 0 || did ? undefined : t('delve.camp.smith.none')}
             onPick={() => toggle('smith')}
-            result={camp?.piece ? t('delve.camp.smith.taken', { item: localizedItemName(camp.piece) }) : t('delve.camp.smith.takenPlain')}
+            result={camp?.piece && t('delve.camp.smith.taken', { item: nameOf(camp.piece.itemId) })}
           >
-            {toRaise.map((slot) => (
-              <PieceButton
-                key={slot}
-                piece={character.equipped[slot]!}
-                note={t('delve.camp.smith.from', { from: numberOf(character.equipped[slot]), to: best })}
-                onPick={() => act(() => visitSmith(slot), 'ui_click')}
-              />
+            {open === 'smith' && raises.map(({ slot, piece }) => (
+              <PieceCard key={slot} piece={piece} size={56} onPick={() => act(() => visitSmith(slot), 'armor_clang')}>
+                <Changes changes={changesBetween(now, factsOf(raise(character, slot, chapter)))} />
+              </PieceCard>
             ))}
           </ForkCard>
           <ForkCard
@@ -129,14 +125,12 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
             title={t('delve.camp.gamble.title')}
             text={t('delve.camp.gamble.text')}
             state={state('gamble')}
-            blocked={toStake.length > 0 || did ? undefined : t('delve.camp.gamble.none')}
+            blocked={stakes.length > 0 || did ? undefined : t('delve.camp.gamble.none')}
             onPick={() => toggle('gamble')}
-            result={camp?.taken && camp.piece ? t('delve.camp.gamble.taken', { old: localizedItemName(camp.piece), item: localizedItemName(camp.taken) }) : t('delve.camp.gamble.takenPlain')}
+            result={camp?.taken && camp.piece && t('delve.camp.gamble.taken', { old: nameOf(camp.piece.itemId), item: nameOf(camp.taken.itemId) })}
           >
             <div className="fork-pairs">
-              {toStake.map((slot) => (
-                <PieceButton key={slot} piece={character.equipped[slot]!} onPick={() => act(() => stakeAtCamp(slot), 'ui_click')} />
-              ))}
+              {stakes.map(({ slot, piece }) => <PieceCard key={slot} piece={piece} size={56} onPick={() => act(() => stakeAtCamp(slot), 'ui_click')} />)}
             </div>
           </ForkCard>
         </>

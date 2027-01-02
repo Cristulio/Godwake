@@ -19,7 +19,8 @@ import { getMonster } from '../src/content/monsters';
 import { getItem } from '../src/content/items';
 import { getEvent } from '../src/content/events';
 import { listUpgrades, type Upgrade } from '../src/content/upgrades';
-import { LEGENDARIES, RELIC_SLOTS, canEquipLegendary } from '../src/content/legendaries';
+import { RELIC_KINDS, type RelicKind, type RelicPower } from '../src/content/relics';
+import { POWER_GEAR, POWER_SETS, type PowerSetId } from '../src/content/items/powers';
 import { getClass } from '../src/content/classes';
 import type { BlessingId } from '../src/content/blessings';
 import type { GiftId } from '../src/content/gifts';
@@ -36,7 +37,6 @@ import {
   roomFoes,
 } from '../src/engine/delve';
 import { slotsToStake, type CampDeed } from '../src/engine/delve/camp';
-import { slotsToRaise } from '../src/engine/delve/hone';
 import { createCombat, _resetMonsterInstanceCounter } from '../src/engine/combat/createCombat';
 import { monsterAttack } from '../src/engine/combat/attack/monsterAttack';
 import { weaponDamageDice } from '../src/engine/combat/attack/playerAttack';
@@ -48,7 +48,6 @@ import {
   type PlannedAction,
 } from '../src/engine/combat/actionPolicy';
 import { liveMonstersOf } from '../src/engine/combat/targets';
-import { isMonkWeaponId } from '../src/engine/combat/monk';
 import { withResetActionEconomy } from '../src/engine/character/actions';
 import { combatLean } from '../src/engine/character/combatLean';
 import { computeAC, effectiveAbilityScores } from '../src/engine/character/derived';
@@ -62,20 +61,14 @@ import {
   hasPendingLevelUp,
   simulateLevelUp,
 } from '../src/engine/character/leveling';
-import {
-  canOffHandWeapon,
-  equipItem,
-  equipItemToSlot,
-  equippedInventoryIndices,
-  slotForItem,
-} from '../src/engine/character/equip';
-import { characterAffixMods } from '../src/engine/items/affixMods';
 import { potionsOnSale } from '../src/engine/items/potionsOnSale';
-import { rollGearStock, rollLegendaryOffer, rollSetPieceStock } from '../src/components/delve/shopStock';
+import { EQUIP_SLOTS, canDualWield, replacedBy, wear } from '../src/engine/character/equip';
+import { blessingsAtShrine, buyPrice, canSkipRoom, canSteal, gearHp, raisable, swingBonus } from '../src/engine/items';
+import { setPiecesWorn } from '../src/engine/items/worn';
 import { isFeatureUnlocked } from '../src/engine/progression/unlocks';
 import { useCharacterStore } from '../src/stores/characterStore';
 import { useCombatStore } from '../src/stores/combatStore';
-import { useDelveStore } from '../src/stores/delveStore';
+import { mayWalkThrough, offerSeed, relicOffer, stallOf, useDelveStore } from '../src/stores/delveStore';
 import { useMetaStore } from '../src/stores/metaStore';
 import { useScreenStore } from '../src/stores/screenStore';
 import type { Character } from '../src/types/character';
@@ -112,6 +105,7 @@ export interface LifeRecord {
   level: number;
   renown: number;
   goldEarned: number;
+  goldLeft: number;
 }
 
 /** Everything that differs between two souls the sims compare. */
@@ -119,9 +113,8 @@ export interface SoulSpec {
   classId: ClassId;
   subclassId?: string;
   upgrades?: Record<string, number>;
-  relics?: string[];
-  sets?: string[];
-  /** Chapters this soul has cleared in earlier lives (opens intel, relics, sets). */
+  relics?: RelicPower[];
+  /** Chapters this soul has cleared in earlier lives (opens intel and relics). */
   chaptersCleared?: number;
 }
 
@@ -213,13 +206,10 @@ export function buyCheapestFirst(c: Pick<SoulSpec, 'classId' | 'subclassId'>, bu
   }
 }
 
-/** One relic per open slot, drawn from what the class can wear below Ascension 3. */
-export function relicsForSlots(classId: ClassId, slots: number, seed: number): string[] {
+/** One relic of each kind, as many kinds as asked. */
+export function relicsOfEachKind(kinds: number, seed: number): RelicPower[] {
   const roller = setActiveRoller(`relics-${seed}`);
-  return RELIC_SLOTS.slice(0, slots).flatMap((slot) => {
-    const pool = LEGENDARIES.filter((l) => l.slot === slot && !l.ascendant && canEquipLegendary(l.id, classId));
-    return pool.length > 0 ? [pool[(roller.roll('1d100').total - 1) % pool.length].id] : [];
-  });
+  return (Object.keys(RELIC_KINDS) as RelicKind[]).slice(0, kinds).map((kind) => RELIC_KINDS[kind][(roller.roll('1d100').total - 1) % RELIC_KINDS[kind].length]);
 }
 
 /** Install a soul in the stores as if it had just been made (no upgrades) or developed. */
@@ -241,15 +231,9 @@ export function installSoul(spec: SoulSpec) {
     originClass: spec.classId,
     hasReincarnated: developed,
     chaptersCleared: spec.chaptersCleared ?? 0,
-    unlockedSets: spec.sets ?? [],
-    ownedLegendaries: spec.relics ?? [],
+    ownedRelics: spec.relics ?? [],
   });
-  const spent = useMetaStore.getState().renownSpent;
-  if (spec.relics?.length) {
-    useMetaStore.setState({ renownSpent: Math.max(spent, 1500) });
-    for (const id of spec.relics) useMetaStore.getState().equipRelic(id);
-    useMetaStore.setState({ renownSpent: spent });
-  }
+  for (const id of spec.relics ?? []) useMetaStore.getState().equipRelic(id);
   setHero({ ...hero(), renown: 0 });
 }
 
@@ -260,76 +244,52 @@ function avgDice(expr: string): number {
   return (count * (die + 1)) / 2 + modifier;
 }
 
+/** What a power is worth next to a number: about three points of armor. */
+const POWER = 8;
+
 /** Orders loadouts, nothing more: the weights only need to rank before against after. */
 function loadoutScore(c: Character): number {
-  // A shield takes the bow out of the archer's hands: never trade the only weapon away.
-  let score = c.equipped.mainHand || c.classId === 'monk' ? 0 : -1000;
-  const mh = c.equipped.mainHand && getItem(c.equipped.mainHand.itemId);
-  if (mh?.kind === 'weapon') {
-    const enh = c.equipped.mainHand?.rolled?.enhancement ?? 0;
-    score += avgDice(weaponDamageDice(mh, !c.equipped.offHand)) * 1.6 + enh * 4;
-  }
-  const oh = c.equipped.offHand && getItem(c.equipped.offHand.itemId);
-  if (oh?.kind === 'weapon') score += avgDice(oh.damage) * 0.8;
-  score += computeAC(c) * 2.5;
-  const m = characterAffixMods(c);
-  score += m.attackBonus * 2.5 + m.damageBonus * 1.6 + m.bleedDamage * 1.3 + (m.lifestealPct + m.spellLifestealPct) * 0.06;
-  score += m.tempHpPerCombat * 0.35 + m.critRangeBonus * 1.8 + m.resists.length;
-  score += (m.rageDamageBonus + m.markDamageBonus + m.sneakDamageBonus + m.followupDamageBonus) * 0.6;
-  score += m.spellDcBonus * 2.6 + m.spellDamageBonus * 1.6 + m.spellAttackBonus * 2.6 + m.bonusSpellSlotsL1 * 3;
+  const { mainHand, offHand } = c.equipped;
+  let score = computeAC(c) * 2.5 + gearHp(c) * 0.35 + swingBonus(c) * 2;
+  const mh = mainHand && getItem(mainHand.itemId);
+  if (mh?.kind === 'weapon') score += avgDice(weaponDamageDice(mh, !offHand)) * 1.6;
+  const oh = offHand && getItem(offHand.itemId);
+  if (oh?.kind === 'weapon' && canDualWield(c)) score += avgDice(oh.damage) * 0.8 + swingBonus(c, 'offHand');
+  score += EQUIP_SLOTS.filter((slot) => POWER_GEAR.get(c.equipped[slot]?.itemId ?? '')?.power).length * POWER;
+  for (const set of Object.keys(POWER_SETS) as PowerSetId[]) score += [0, 3, 14, 26][setPiecesWorn(c, set)];
   return score;
 }
 
-/** A blade that isn't a monk's own turns the Ki kit off, so it never goes in a monk's hand. */
-const spoilsMonk = (c: Character, itemId: string) =>
-  c.classId === 'monk' && slotForItem(itemId) === 'mainHand' && !isMonkWeaponId(itemId);
+const gain = (ref: ItemRef) => loadoutScore(wear(hero(), ref)) - loadoutScore(hero());
 
-function bestWith(c: Character, idx: number): Character {
-  const itemId = c.inventory[idx].itemId;
-  if (getItem(itemId).kind === 'consumable' || spoilsMonk(c, itemId)) return c;
-  const tries = [equipItem(c, idx)];
-  if (canOffHandWeapon(c, itemId)) tries.push(equipItemToSlot(c, idx, 'offHand'));
-  return tries.reduce((best, t) => (t !== c && loadoutScore(t) > loadoutScore(best) + 0.01 ? t : best), c);
-}
-
-function wearBest() {
-  let c = hero();
-  for (let i = 0; i < c.inventory.length; i++) c = bestWith(c, i);
-  setHero(c);
+/** The thing in the chest that helps the most, or its gold. */
+function openChest() {
+  const chest = useDelveStore.getState().delve?.chest;
+  if (!chest || chest.taken !== undefined) return;
+  const best = chest.items.map((ref, i) => ({ i, by: gain(ref) })).sort((a, b) => b.by - a.by)[0];
+  useDelveStore.getState().takeFromChest(best && best.by > 0 ? best.i : null);
 }
 
 function shop(room: RoomSpec) {
   const store = useDelveStore.getState();
   const chapter = room.chapter ?? 1;
-  const classId = hero().classId;
-  const sell = () => {
-    for (let i = hero().inventory.length - 1; i >= 0; i--) {
-      if (equippedInventoryIndices(hero()).has(i) || getItem(hero().inventory[i].itemId).kind === 'consumable') continue;
-      store.sellItem(i);
-    }
-  };
-  if (room.kind === 'shop') sell();
+  const delve = () => useDelveStore.getState().delve!;
   // Two potions before a new blade: nobody walks past the merchant empty-handed. Each one is sold once.
-  const thirsty = hero().inventory.filter((r) => getItem(r.itemId).kind === 'consumable').length < 2;
-  const drinks = () => setHero(buyShopConsumables(hero(), chapter, potionsOnSale(`${useDelveStore.getState().delve!.seed ?? ''}${room.id}`)));
+  const thirsty = hero().inventory.length < 2;
+  const drinks = () => setHero(buyShopConsumables(hero(), chapter, potionsOnSale(offerSeed(delve(), room.id))));
   if (thirsty) drinks();
-  const owned = useMetaStore.getState().ownedLegendaries;
-  const offer = rollLegendaryOffer(room.id, chapter, classId, [], 0, owned.length);
-  if (offer && !owned.includes(offer.legendaryId)) store.purchaseLegendary(offer.legendaryId, offer.cost);
-  const stock: { ref: ItemRef; cost: number }[] = [
-    ...rollGearStock(room.id, chapter, classId, room.layer ?? 0),
-    ...(room.kind === 'shop' ? rollSetPieceStock(room.id, chapter, classId, useMetaStore.getState().unlockedSets) : []),
-  ].sort((a, b) => b.cost - a.cost);
-  for (const { ref, cost } of stock) {
-    const c = hero();
-    if (cost > c.goldInPocket) continue;
-    const trial = { ...c, inventory: [...c.inventory, ref] };
-    if (bestWith(trial, trial.inventory.length - 1) === trial) continue;
-    store.purchaseRolledGear(ref, cost);
-    wearBest();
+  if (room.kind === 'shop') {
+    const relic = relicOffer(delve(), hero(), room);
+    if (relic && relic.cost <= hero().goldInPocket) store.buyRelic();
+    const stall = stallOf(delve(), hero(), room);
+    for (const { ref, i } of stall.map((ref, i) => ({ ref, i, by: gain(ref) })).sort((a, b) => b.by - a.by)) {
+      const loses = replacedBy(hero(), ref.itemId).some((r) => POWER_GEAR.has(r.itemId));
+      if (gain(ref) < (loses ? 6 : 1)) continue;
+      if (canSteal(hero())) store.takeFromMerchant(i, true);
+      else if (buyPrice(hero(), ref) <= hero().goldInPocket) store.takeFromMerchant(i);
+    }
   }
   if (!thirsty) drinks();
-  if (room.kind === 'shop') sell();
 }
 
 // ─── Fights ──────────────────────────────────────────────────────────────────
@@ -432,13 +392,16 @@ export function levelUp(spec: SoulSpec) {
   setHero(c);
 }
 
+/** The piece that has fallen behind the most, the weapon first. */
+const worstPiece = (c: Character, chapter: number) => raisable(c, chapter).sort((a, b) => (c.equipped[a]!.level ?? 0) - (c.equipped[b]!.level ?? 0) || EQUIP_SLOTS.indexOf(a) - EQUIP_SLOTS.indexOf(b))[0];
+
 function camp(room: RoomSpec, opts: LifeOptions) {
   const store = useDelveStore.getState();
   const c = hero(), deed = opts.player === 'careless' ? 'rest' : opts.camp ? opts.camp(c, room) : campDeed(c, room.chapter ?? 1);
   if (deed === 'rest') store.restAtCamp();
-  if (deed === 'smith') store.visitSmith(slotsToRaise(c, room.chapter ?? 1)[0]);
+  if (deed === 'smith') store.visitSmith(worstPiece(c, room.chapter ?? 1));
   if (deed === 'gamble') {
-    store.stakeAtCamp(slotsToStake(c)[0]);
+    store.stakeAtCamp(slotsToStake(c, offerSeed(useDelveStore.getState().delve!, room.id))[0]);
     store.takeStake(0);
   }
 }
@@ -449,7 +412,7 @@ function wakeUp(spec: SoulSpec, opts: LifeOptions) {
   store.chooseGift(opts.gift ? opts.gift(offer) : opts.player === 'careless' ? offer[0] : chooseGift(offer));
   const first = useDelveStore.getState().delve!.firstPick;
   if (first && 'blessings' in first) store.takeFirstPick(chooseBlessing(first.blessings, hero())!);
-  if (first && 'items' in first) store.takeFirstPick(first.items[0]);
+  if (first && 'items' in first) store.takeFirstPick([...first.items].sort((a, b) => gain(b) - gain(a))[0].itemId);
   levelUp(spec);
 }
 
@@ -482,6 +445,7 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   const fights: FightRecord[] = [];
   const byId = new Map(delve.rooms.map((r) => [r.id, r]));
   let rooms = 0;
+  let shrines = 0;
   let bosses = 0;
   let dead = false;
   let stopped = false;
@@ -500,7 +464,12 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   while (!dead && !stopped && live().phase !== 'completed') {
     if (live().phase === 'between-rooms') {
       const cur = live().rooms[live().currentRoomIdx];
-      store.chooseRoom(pickRoad((cur.next ?? []).map((id) => byId.get(id)!), player).id);
+      const to = pickRoad((cur.next ?? []).map((id) => byId.get(id)!), player);
+      if (player === 'bot' && hpPct(hero()) < 0.5 && (to.kind === 'combat' || to.kind === 'elite') && canSkipRoom(hero(), to.chapter ?? 1) && mayWalkThrough(hero(), to)) {
+        store.skipRoom(to.id);
+        continue;
+      }
+      store.chooseRoom(to.id);
     }
     const room = live().rooms[live().currentRoomIdx];
     rooms += 1;
@@ -515,9 +484,9 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         if (room.kind === 'boss') bosses += 1;
         store.resolveRoomVictory(room);
         store.answerSurvivor(opts.manners === 'kind' ? 'spare' : opts.manners === 'greedy' ? 'rob' : (['spare', 'rob', 'finish'] as const)[Math.floor(Math.random() * 3)]);
+        if (player === 'bot') openChest();
         store.acceptSpoils();
         levelUp(spec);
-        if (player === 'bot') wearBest();
         break;
       }
       case 'rest':
@@ -528,9 +497,11 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         break;
       case 'shrine': {
         store.openAltar();
-        const c = hero(), offer = live().altar!.options;
-        const pick = opts.blessing ? opts.blessing(offer, c) : player === 'bot' ? chooseBlessing(offer, c) : offer[0];
-        if (pick) store.takeBlessing(pick);
+        for (let left = blessingsAtShrine(hero(), shrines++); left > 0; left--) {
+          const c = hero(), { options, taken } = live().altar!, offer = options.filter((id) => !taken.includes(id));
+          const pick = opts.blessing ? opts.blessing(offer, c) : player === 'bot' ? chooseBlessing(offer, c) : offer[0];
+          if (pick) store.takeBlessing(pick);
+        }
         advance();
         break;
       }
@@ -542,8 +513,8 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         if (event(room, player, battle, opts.manners)) {
           if (dead) break;
           store.resolveRoomVictory(room);
+          if (player === 'bot') openChest();
           store.acceptSpoils();
-          if (player === 'bot') wearBest();
         } else {
           advance();
         }
@@ -557,13 +528,13 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
 
   const last = live().rooms[live().currentRoomIdx];
   const level = hero().level;
-  const goldEarned = live().goldEarned;
+  const goldEarned = live().goldEarned, goldLeft = hero().goldInPocket;
   const cleared = live().phase === 'completed';
   const before = hero().renown;
   if (dead) store.failDelve();
   store.finishDelve();
   if (useScreenStore.getState().screen === 'ending') store.finishDelve();
-  return { fights, cleared, rooms, chapter: last.chapter ?? 1, bosses, level, renown: hero().renown - before, goldEarned };
+  return { fights, cleared, rooms, chapter: last.chapter ?? 1, bosses, level, renown: hero().renown - before, goldEarned, goldLeft };
 }
 
 /** Plays the event. True when it ended in a fight. */
@@ -590,9 +561,8 @@ function event(
   const choice = intel && player === 'bot' && study ? study : (mannered ?? open[Math.floor(Math.random() * open.length)]);
   const roller = getActiveRoller();
   const checked = rollChoiceCheck(choice, roller, c);
-  const result = applyEventOutcome(c, checked.outcome, roller, goldScale, hpScale, room.chapter ?? 1);
+  const result = applyEventOutcome(c, checked.outcome, roller, goldScale, hpScale);
   setHero(result.character);
-  if (player === 'bot') wearBest();
   useDelveStore.setState((s) => ({
     delve: {
       ...rememberOutcome(s.delve!, checked.outcome.effects, room.chapter ?? 1),
@@ -604,10 +574,15 @@ function event(
         effectsApplied: result.effectsApplied,
         goldGained: result.goldGained,
         ambush: result.ambush,
+        find: result.find,
       },
       goldEarned: s.delve!.goldEarned + result.goldGained,
     },
   }));
+  if (result.find) {
+    useDelveStore.getState().leaveChest(room, result.find);
+    if (player === 'bot') openChest();
+  }
   if (!result.ambush) return false;
   battle(result.ambush.monsterDefIds.map((defId) => ({ defId, count: 1 })), room, 'ambush');
   return true;

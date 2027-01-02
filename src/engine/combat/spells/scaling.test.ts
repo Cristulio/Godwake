@@ -12,6 +12,7 @@ import {
   spellAcquisitionLevel,
   spellDamageMultiplier,
 } from './scaling';
+import { spellDamageBonus } from './helpers';
 
 /** The canonical full-caster spellcasting modifier (+3 — Veyra Ash INT 16, Lureth Oakshadow
  *  WIS 16). Spell scaling no longer varies with the casting mod (stats are fixed
@@ -163,26 +164,8 @@ const critRoller = (dieFace: number): DiceRoller => fixedRoller(dieFace, 20);
 /** A clean non-crit hit (d20 19 clears a goblin's AC) — no dice doubling. */
 const normalHitRoller = (dieFace: number): DiceRoller => fixedRoller(dieFace, 19);
 
-/** Equip a +N main-hand — the flat enhancement axis playerAttack reads for a
- *  weapon swing, now also read by the shared spell scaler. */
-function equipWeapon(c: Character, enhancement: number): Character {
-  return {
-    ...c,
-    equipped: {
-      ...c.equipped,
-      mainHand: {
-        itemId: 'quarterstaff',
-        rolled: {
-          baseId: 'quarterstaff',
-          rarity: 'white',
-          affixes: [],
-          enhancement,
-          name: `+${enhancement} Quarterstaff`,
-        },
-      },
-    },
-  };
-}
+/** A staff from this chapter in the main hand: its number goes to spells too. */
+const withStaff = (c: Character, level: number): Character => ({ ...c, equipped: { ...c.equipped, mainHand: { itemId: 'quarterstaff', level } } });
 
 function castDamage(
   spellId: string,
@@ -203,7 +186,7 @@ function castDamage(
       spellSlots: { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 5 },
     },
   };
-  if (opts.weaponEnh !== undefined) w = equipWeapon(w, opts.weaponEnh);
+  if (opts.weaponEnh !== undefined) w = withStaff(w, opts.weaponEnh);
   const init = createCombat({ roller, character: w, monsters: [{ def: goblin }] });
   const targetId = init.state.combatants.find((c) => c.kind === 'monster')!.id;
   const result = castSpell({
@@ -249,44 +232,19 @@ describe('spell scaling — worked examples', () => {
   });
 });
 
-// --- Invariant 5: equipped weapon enhancement (+N) adds flat spell damage ----
+// --- Invariant 5: the number of the staff adds flat spell damage ----
 
-describe('spell scaling — weapon enhancement adds flat spell damage', () => {
+describe('spell scaling: the number of the staff', () => {
   beforeEach(() => _resetMonsterInstanceCounter());
 
-  it('a +N main-hand adds exactly N, floored at 0 with no weapon or a +0', () => {
-    const tier = 3;
-    const bare = caster(spellAcquisitionLevel(tier), REF_CASTING_MOD); // multiplier == 1
-    expect(scaleSpellDamage(28, bare, tier)).toBe(28); // no weapon -> +0
-    expect(scaleSpellDamage(28, equipWeapon(bare, 0), tier)).toBe(28); // +0 weapon -> +0
-    expect(scaleSpellDamage(28, equipWeapon(bare, 1), tier)).toBe(29);
-    expect(scaleSpellDamage(28, equipWeapon(bare, 3), tier)).toBe(31);
-  });
-
-  it('the +N is flat — it never scales with character level or casting modifier', () => {
-    const tier = 1;
+  it('is flat: it never scales with level or casting modifier, and a plain staff adds nothing', () => {
     for (const level of [1, 10, 20]) {
       for (const intMod of [0, 3, 6]) {
         const bare = caster(level, intMod);
-        const armed = equipWeapon(bare, 3);
-        // Whatever the level multiplier does to the dice, the +3 lands on top.
-        expect(scaleSpellDamage(40, armed, tier) - scaleSpellDamage(40, bare, tier)).toBe(3);
+        expect(spellDamageBonus(withStaff(bare, 3)) - spellDamageBonus(bare)).toBe(3);
+        expect(spellDamageBonus(withStaff(bare, 0))).toBe(spellDamageBonus(bare));
       }
     }
-  });
-
-  it('a miss (zero dice) carries no enhancement', () => {
-    const armed = equipWeapon(caster(10, REF_CASTING_MOD), 3);
-    expect(scaleSpellDamage(0, armed, 2)).toBe(0);
-  });
-
-  it('rides a crit once — the +N is never doubled with the dice', () => {
-    // Crit doubles the dice UPSTREAM (a nat 20 sends 10d6 -> 20d6); the scaler
-    // only sees the already-doubled total, so the flat +N must land once on each.
-    const tier = 5;
-    const armed = equipWeapon(caster(spellAcquisitionLevel(tier), REF_CASTING_MOD), 3); // mult 1
-    expect(scaleSpellDamage(30, armed, tier)).toBe(33); // 10d6 of 3s, +3 once
-    expect(scaleSpellDamage(60, armed, tier)).toBe(63); // doubled dice, +3 once (not +6)
   });
 
   it('a +3 staff lands +3 on a real Fire Bolt; +0 / no weapon changes nothing', () => {
@@ -315,7 +273,7 @@ describe('spell scaling — weapon enhancement adds flat spell damage', () => {
         spellSlots: { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 5 },
       },
     };
-    const init = createCombat({ roller, character: equipWeapon(known, weaponEnh), monsters: [{ def: getMonster('goblin') }] });
+    const init = createCombat({ roller, character: withStaff(known, weaponEnh), monsters: [{ def: getMonster('goblin') }] });
     const state = {
       ...init.state,
       combatants: init.state.combatants.map((m) =>

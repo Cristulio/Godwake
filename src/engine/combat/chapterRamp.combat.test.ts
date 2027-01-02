@@ -42,10 +42,10 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
       chapter: 10,
     });
     const inst = monstersOf(init.state, 'goblin')[0].instance;
-    const expectedHp = Math.round(base * chapterRamp(10).hpMult);
+    const expectedHp = Math.round(base * chapterRamp(10, 'fighter').hpMult);
     expect(inst.hp.max).toBe(expectedHp);
     expect(inst.hp.max).toBeGreaterThan(base);
-    expect(inst.damageMult).toBeCloseTo(chapterRamp(10).damageMult, 5);
+    expect(inst.damageMult).toBeCloseTo(chapterRamp(10, 'fighter').damageMult, 5);
     expect(init.state.chapter).toBe(10);
   });
 
@@ -95,7 +95,7 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
     const dmgRamp = monstersOf(ch10.state, 'goblin')[0].instance.damageMult ?? 1;
     const dmgRampAsc = monstersOf(ch10asc6.state, 'goblin')[0].instance.damageMult ?? 1;
     expect(dmgRampAsc).toBeGreaterThan(dmgRamp);
-    expect(dmgRampAsc).toBeCloseTo(1.3 * chapterRamp(10).damageMult, 5);
+    expect(dmgRampAsc).toBeCloseTo(1.3 * chapterRamp(10, 'fighter').damageMult, 5);
   });
 
   it('a mid-fight summon inherits the chapter ramp (HP + damage), like the room monsters', () => {
@@ -110,9 +110,9 @@ describe('chapter ramp through createCombat (Ascension 0)', () => {
     const tid = monstersOf(init.state, 'duergar-taskmaster')[0].id;
     const r = monsterAttack({ roller, character: init.character, state: init.state }, tid);
     const summoned = monstersOf(r.state, 'goblin')[0].instance;
-    expect(summoned.hp.max).toBe(Math.round(base * chapterRamp(10).hpMult));
+    expect(summoned.hp.max).toBe(Math.round(base * chapterRamp(10, 'fighter').hpMult));
     expect(summoned.hp.max).toBeGreaterThan(base);
-    expect(summoned.damageMult).toBeCloseTo(chapterRamp(10).damageMult, 5);
+    expect(summoned.damageMult).toBeCloseTo(chapterRamp(10, 'fighter').damageMult, 5);
   });
 
   it('a summon in an un-ramped chapter keeps the raw def stat block (parity)', () => {

@@ -56,7 +56,7 @@ export function CombatScreen(props: FightProps) {
     character, state, t, tc, twist, speed, setSpeed, speedCeiling, autoBattle, setAutoBattle, selectingTarget, overlayActive, setOverlayActive, shake,
     screenFlash, setConfirmAbandon, setPickingItem, setPickingFavour, setPickingCunning, setPickingSpell, raise, waiting, shown, settle, setPanel, pointedAt,
     dock, aimedAt, aim, foe, forecast, hurryEnemies, obviousTarget, handleAttackClick, handleTargetPicked, handleWildShape, handleEndTurn,
-    handleGuard, handleSecondWind, handleActionSurge, handleMartialOffense, handleMartialDefense, handleRage, handleMartialDisrupt, handleFlurry,
+    handleGuard, handleSecondWind, handleActionSurge, handleMartialOffense, handleMartialDefense, handleRingBell, handleChoosePrey, handleRage, handleMartialDisrupt, handleFlurry,
     handlePatientDefense, handleStunningStrike, handleElementalBurst, handleBardSong, handleLayOnHands, handleDivineSmite, handleHuntersMarkClick,
     handleToggleShieldAutoFire, handleContinue, isResolved, won, lastAttack, rolls, prompt, means,
   } = fight;
@@ -175,6 +175,8 @@ export function CombatScreen(props: FightProps) {
             onMartialDefense={handleMartialDefense}
             onMartialDisrupt={handleMartialDisrupt}
             onCunningAction={() => setPickingCunning(true)}
+            onRingBell={handleRingBell}
+            onChoosePrey={handleChoosePrey}
             onRage={handleRage}
             onFlurry={handleFlurry}
             onPatientDefense={handlePatientDefense}

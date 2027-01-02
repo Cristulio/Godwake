@@ -45,7 +45,7 @@
   },
   "magpies-eye": {
     "name": "Magpie's Eye",
-    "get": "You choose 1 of 3 items with a power and start with it.",
+    "get": "You choose 1 of 3 items and start with it.",
     "pay": "Elites and bosses offer you 1 item less to choose from."
   },
   "berserkers-patience": {

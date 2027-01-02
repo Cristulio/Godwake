@@ -380,8 +380,8 @@ const POOL: EventTemplate[] = [
           resolution:
             'His fingers open one at a time. The last one lets go all at once, and your new weapon cuts you.',
           effects: [
-            { kind: 'hp_delta', amount: -5 },
-            { kind: 'grant_item', item: { rarity: 'white', kind: 'weapon' } },
+            { kind: 'hp_delta', amount: -10 },
+            { kind: 'grant_item', count: 1, place: 'weapon' },
           ],
         },
       },
@@ -686,7 +686,7 @@ const POOL: EventTemplate[] = [
         outcome: {
           resolution:
             'He was hoping someone would. He walks with you to the corner and tells you the names of all the cats.',
-          effects: [{ kind: 'grant_item', item: 'dagger' }, { kind: 'temp_hp', amount: 8 }],
+          effects: [{ kind: 'temp_hp', amount: 12 }],
         },
         failureOutcome: {
           resolution:
@@ -797,7 +797,7 @@ const POOL: EventTemplate[] = [
         outcome: {
           resolution:
             "It fits you perfectly. She swears she's never seen you before.",
-          effects: [{ kind: 'gold_delta', amount: -50 }, { kind: 'grant_item', item: { rarity: 'green' } }],
+          effects: [{ kind: 'gold_delta', amount: -50 }, { kind: 'grant_item', count: 1 }],
         },
       },
       {
@@ -808,7 +808,7 @@ const POOL: EventTemplate[] = [
         outcome: {
           resolution:
             'You ask for the price again. And again. The third time she gives you a different one.',
-          effects: [{ kind: 'gold_delta', amount: -30 }, { kind: 'grant_item', item: { rarity: 'green' } }],
+          effects: [{ kind: 'gold_delta', amount: -30 }, { kind: 'grant_item', count: 1 }],
         },
         failureOutcome: {
           resolution:
@@ -2488,7 +2488,7 @@ const POOL: EventTemplate[] = [
         outcome: {
           resolution:
             'It\'s a long way and it rains arrows. His mother gives you his father\'s things and doesn\'t ask about the cell.',
-          effects: [{ kind: 'hp_delta', amount: -10 }, { kind: 'grant_item', item: { rarity: 'blue' } }],
+          effects: [{ kind: 'hp_delta', amount: -10 }, { kind: 'grant_item', count: 3 }],
         },
       },
       {

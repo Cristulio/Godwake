@@ -121,7 +121,7 @@ describe('run persistence — an active run survives a reload (round-trip)', () 
     useCharacterStore.setState({ character, saveSeed: 'spoils-seed' });
     useDelveStore.setState({
       delve,
-      lastLoot: { gold: 42, xp: 17, items: [], renown: 6 },
+      lastLoot: { gold: 42, xp: 17, potions: [], renown: 6 },
     });
     useScreenStore.setState({ screen: 'spoils' });
 
@@ -133,7 +133,7 @@ describe('run persistence — an active run survives a reload (round-trip)', () 
 
     expect(useScreenStore.getState().screen).toBe('spoils');
     expect(useDelveStore.getState().delve).not.toBeNull();
-    expect(useDelveStore.getState().lastLoot).toEqual({ gold: 42, xp: 17, items: [], renown: 6 });
+    expect(useDelveStore.getState().lastLoot).toEqual({ gold: 42, xp: 17, potions: [], renown: 6 });
   });
 
   it('restores a mid-run level-up screen with the delve intact underneath', () => {
