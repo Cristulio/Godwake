@@ -5,14 +5,14 @@ import { setPiecesWorn } from '../../engine/items/worn';
 import { useT } from '../../i18n/useT';
 import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
-import { changesBetween, factsOf, type Change } from './outlook';
+import { BONUS, changesBetween, factsOf, type Change } from './outlook';
 import { useItemWords } from './useItemWords';
 import './loot.css';
 
 /** Each number that changes, before and after, in green or red. */
 export function Changes({ changes }: { changes: Change[] }) {
   const { t } = useT();
-  const say = ([a, b]: [number, number], fact: Change['fact']) => (a === b ? `${fact === 'spells' ? '+' : ''}${a}` : t('gear.range', { a, b }));
+  const say = ([a, b]: [number, number], fact: Change['fact']) => (a === b ? `${BONUS.includes(fact) ? '+' : ''}${a}` : t('gear.range', { a, b }));
   return (
     <span className="item-changes">
       {changes.map(({ fact, from, to, worse }) => (

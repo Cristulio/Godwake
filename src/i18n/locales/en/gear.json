@@ -12,6 +12,7 @@
   "bothHands": "Weapon, both hands",
   "fact": {
     "damage": "Damage",
+    "aim": "To hit",
     "spells": "Spell damage",
     "armor": "Armor",
     "hp": "HP"

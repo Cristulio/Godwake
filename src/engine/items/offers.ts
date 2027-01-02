@@ -6,7 +6,7 @@ import type { Character } from '../../types/character';
 import type { DiceRoller } from '../dice';
 import { createRng, hashString, type SeededRng } from '../dice/rng';
 import { characterHasMechanic } from '../character/derived';
-import { canDualWield, EQUIP_SLOTS, placesItTakes, slotForItem, type EquipSlot } from '../character/equip';
+import { canDualWield, EQUIP_SLOTS, isRangedWeapon, placesItTakes, slotForItem, wieldsRangedWeapon, type EquipSlot } from '../character/equip';
 import { setPiecesWorn } from './worn';
 
 /**
@@ -31,13 +31,14 @@ const isWorn = (character: Character, itemId: string): boolean => EQUIP_SLOTS.so
 /** Whether this is worth offering today: it isn't on already, and it doesn't leave the hero without a weapon. */
 function makesSense(character: Character, { item, place }: PowerGear): boolean {
   if (isWorn(character, item.id)) return false;
+  if (item.id === 'hollow-quiver' && !wieldsRangedWeapon(character)) return false;
   if (place === 'off') {
     // A second blade is for whoever attacks twice in a turn.
     const idle = item.kind === 'weapon' && !canDualWield(character) && !characterHasMechanic(character, 'extra-attack');
     return !idle && !placesItTakes(character, item.id).includes('mainHand');
   }
-  // A Blade Dancer has left the bow behind.
-  return !(character.classId === 'ranger' && canDualWield(character) && item.kind === 'weapon' && item.properties.includes('ammunition'));
+  // The free opening shot, Archery and the enemies kept at a distance all need a bow. A Blade Dancer has left it behind.
+  return !(character.classId === 'ranger' && item.kind === 'weapon' && isRangedWeapon(item) === canDualWield(character));
 }
 
 /** Everything the hero could find, in the order this room has it. */

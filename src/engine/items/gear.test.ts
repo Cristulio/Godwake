@@ -99,10 +99,16 @@ describe('what there is to choose from', () => {
     expect([has(makeHero('fighter', 2)), has(makeHero('fighter', 5)), has({ ...makeHero('rogue', 3), subclassId: 'thief' })]).toEqual([false, true, true]);
   });
 
-  it('a Blade Dancer finds no bows', () => {
-    const dancer = { ...makeHero('ranger', 5), subclassId: 'blade-dancer' };
-    const bow = (hero: Character) => offers(hero).flat().some((r) => { const item = getItem(r.itemId); return item.kind === 'weapon' && item.properties.includes('ammunition'); });
-    expect([bow(dancer), bow({ ...makeHero('ranger', 5), subclassId: 'hunter' })]).toEqual([false, true]);
+  it('a ranger finds only bows, and a Blade Dancer only blades', () => {
+    const weapons = (hero: Character) => new Set(offers(hero, 3, { place: 'weapon' }).flat().map((r) => { const item = getItem(r.itemId); return item.kind === 'weapon' && item.properties.includes('ammunition') ? 'bow' : 'blade'; }));
+    for (const hero of [makeHero('ranger', 1), makeHero('ranger', 5, { subclassId: 'hunter' })]) expect([...weapons(hero)]).toEqual(['bow']);
+    expect([...weapons(makeHero('ranger', 5, { subclassId: 'blade-dancer' }))]).toEqual(['blade']);
+  });
+
+  it('a quiver only for somebody with a bow in hand', () => {
+    const has = (hero: Character) => offers(hero).flat().some((r) => r.itemId === 'hollow-quiver');
+    const dancer = makeHero('ranger', 5, { subclassId: 'blade-dancer' });
+    expect([has(makeHero('ranger', 5)), has(dancer), has(on(dancer, 'two-birds'))]).toEqual([true, false, true]);
   });
 
   it('a boss has the next piece of a set that was begun', () => {

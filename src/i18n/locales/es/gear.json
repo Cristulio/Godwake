@@ -12,6 +12,7 @@
   "bothHands": "Arma, a dos manos",
   "fact": {
     "damage": "Daño",
+    "aim": "Para acertar",
     "spells": "Daño de conjuros",
     "armor": "Armadura",
     "hp": "PG"
