@@ -9,6 +9,7 @@ import type { Character } from '../types/character';
 import type { RoomSpec } from '../types/delve';
 import { useCharacterStore } from './characterStore';
 import { offerSeed, relicOffer, stallOf, useDelveStore } from './delveStore';
+import { useGameStore } from './gameStore';
 import { useMetaStore } from './metaStore';
 import { useScreenStore } from './screenStore';
 
@@ -145,31 +146,45 @@ describe('the merchant', () => {
   });
 });
 
+it('looking at the gear from the reward screen comes back to the reward, and the fight is not fought again', () => {
+  const room = enter('elite', 3);
+  run().resolveRoomVictory(room);
+  const game = useGameStore.getState();
+  game.goToInventory();
+  game.goToDelve();
+  expect(useScreenStore.getState().screen).toBe('spoils');
+  run().acceptSpoils();
+  game.goToInventory();
+  game.goToDelve();
+  expect(useScreenStore.getState().screen).toBe('delve');
+});
+
 describe('the smith at camp', () => {
-  it('raises as many pieces as the hero can pay', () => {
-    enter('camp', 3);
-    useCharacterStore.setState({ character: { ...hero(), goldInPocket: 240 } });
-    expect([run().raiseItem('mainHand'), run().raiseItem('offHand')]).toEqual([true, true]);
-    expect(hero().equipped).toMatchObject({ mainHand: { itemId: 'longsword', level: 3 }, offHand: { itemId: 'shield', level: 3 } });
-    expect(hero().goldInPocket).toBe(0);
-    expect([run().raiseItem('armor'), run().raiseItem('mainHand'), run().raiseItem('boots')]).toEqual([false, false, false]);
-  });
-
-  it('asks nothing for the first one with the Hammer of the Deep Forge', () => {
-    enter('camp', 3, dress(makeHero('fighter', 5), 'hammer-of-the-deep-forge'));
+  it('brings one piece up to the chapter for nothing, and then there is no time for anything else', () => {
+    enter('camp', 3, { ...makeHero('fighter', 5), hp: { current: 10, max: 40, temp: 0 } });
     const gold = hero().goldInPocket;
-    run().raiseItem('mainHand');
-    expect(hero().goldInPocket).toBe(gold);
-    run().raiseItem('offHand');
-    expect(hero().goldInPocket).toBe(gold - 120);
+    run().visitSmith('mainHand');
+    run().visitSmith('offHand');
+    run().restAtCamp();
+    expect(hero().equipped).toMatchObject({ mainHand: { itemId: 'longsword', level: 3 }, offHand: { itemId: 'shield' } });
+    expect(hero().equipped.offHand?.level ?? 0).toBe(0);
+    expect([hero().goldInPocket, hero().hp.current, delve().camp?.did]).toEqual([gold, 10, 'smith']);
   });
 
-  it('in an alcove it takes the place of resting', () => {
-    enter('rest', 3, { ...makeHero('fighter', 5), hp: { current: 10, max: 40, temp: 0 } });
-    expect(run().pickRestChoice('hone', 'mainHand')).toBe(true);
-    expect(hero().equipped.mainHand).toEqual({ itemId: 'longsword', level: 3 });
-    expect(hero().hp.current).toBe(10);
-    expect(run().pickRestChoice('rest')).toBe(false);
+  it('leaves alone what is already as good as the chapter, and the camp with it', () => {
+    enter('rest', 3, { ...makeHero('fighter', 5), equipped: { ...makeHero('fighter', 5).equipped, mainHand: { itemId: 'headsman', level: 3 } } });
+    run().visitSmith('mainHand');
+    run().visitSmith('boots');
+    expect(delve().camp?.did).toBeUndefined();
+  });
+
+  it('the Hammer of the Deep Forge: the first piece takes no time', () => {
+    enter('camp', 3, dress(makeHero('fighter', 5), 'hammer-of-the-deep-forge'));
+    run().visitSmith('mainHand');
+    expect(delve().camp?.did).toBeUndefined();
+    run().visitSmith('offHand');
+    run().visitSmith('armor');
+    expect([hero().equipped.mainHand?.level, hero().equipped.offHand?.level, hero().equipped.armor?.level ?? 0]).toEqual([3, 3, 0]);
   });
 });
 

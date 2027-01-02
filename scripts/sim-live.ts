@@ -2,11 +2,11 @@
  * Live-run harness: plays whole lives through the REAL stores (delveStore,
  * characterStore, metaStore) instead of a copy of their logic, so rewards, camps,
  * shops, events, level-ups and renown can never drift from the game. Not a sim by
- * itself: sim-first-rooms, sim-tiers, sim-camp-boons and sim-choices drive it.
+ * itself: sim-first-rooms, sim-tiers and sim-choices drive it.
  *
  * What a life does here that the older sims don't: spends its ability score
  * improvements, passes the chapter to createCombat (the ramp) and to the loot tables,
- * plays events, hones at rests, and buys only the Grove nodes its class can see.
+ * plays events, picks a gift, and buys only the Grove nodes its class can see.
  *
  * Players:
  *  - bot: the in-game Auto-Battle policy (chooseCombatAction).
@@ -22,7 +22,8 @@ import { listUpgrades, type Upgrade } from '../src/content/upgrades';
 import { RELIC_KINDS, type RelicKind, type RelicPower } from '../src/content/relics';
 import { POWER_GEAR, POWER_SETS, type PowerSetId } from '../src/content/items/powers';
 import { getClass } from '../src/content/classes';
-import { boonsForCampTier, campBoonTier } from '../src/content/campBoons';
+import type { BlessingId } from '../src/content/blessings';
+import type { GiftId } from '../src/content/gifts';
 import { createGodwakeDelve } from '../src/engine/delve/createDelve';
 import {
   applyEventOutcome,
@@ -35,13 +36,13 @@ import {
   rollChoiceCheck,
   roomFoes,
 } from '../src/engine/delve';
+import { slotsToStake, type CampDeed } from '../src/engine/delve/camp';
 import { createCombat, _resetMonsterInstanceCounter } from '../src/engine/combat/createCombat';
 import { monsterAttack } from '../src/engine/combat/attack/monsterAttack';
 import { weaponDamageDice } from '../src/engine/combat/attack/playerAttack';
 import { endTurn, isPlayerTurn } from '../src/engine/combat/turn';
 import {
   applyPlannedAction,
-  chooseBlessing,
   runAutoTurn,
   type Archetype,
   type PlannedAction,
@@ -51,7 +52,7 @@ import { withResetActionEconomy } from '../src/engine/character/actions';
 import { combatLean } from '../src/engine/character/combatLean';
 import { computeAC, effectiveAbilityScores } from '../src/engine/character/derived';
 import { buildPlayerCharacter, presetCreationInput } from '../src/engine/character/defaultCharacter';
-import { blessingsForCharacter, rollBlessingOptions } from '../src/engine/character/blessings';
+import { campDeed, chooseBlessing, chooseGift } from '../src/engine/character/picks';
 import { buyShopConsumables } from '../src/engine/character/shopPolicy';
 import {
   ABILITY_SCORE_CAP,
@@ -60,13 +61,14 @@ import {
   hasPendingLevelUp,
   simulateLevelUp,
 } from '../src/engine/character/leveling';
+import { potionsOnSale } from '../src/engine/items/potionsOnSale';
 import { EQUIP_SLOTS, canDualWield, replacedBy, wear } from '../src/engine/character/equip';
-import { blessingsAtShrine, buyPrice, canRaise, canSkipRoom, canSteal, gearHp, raisable, smithPrice, swingBonus } from '../src/engine/items';
+import { blessingsAtShrine, buyPrice, canSkipRoom, canSteal, gearHp, raisable, swingBonus } from '../src/engine/items';
 import { setPiecesWorn } from '../src/engine/items/worn';
 import { isFeatureUnlocked } from '../src/engine/progression/unlocks';
 import { useCharacterStore } from '../src/stores/characterStore';
 import { useCombatStore } from '../src/stores/combatStore';
-import { freeRaises, mayWalkThrough, relicOffer, stallOf, useDelveStore } from '../src/stores/delveStore';
+import { mayWalkThrough, offerSeed, relicOffer, stallOf, useDelveStore } from '../src/stores/delveStore';
 import { useMetaStore } from '../src/stores/metaStore';
 import { useScreenStore } from '../src/stores/screenStore';
 import type { Character } from '../src/types/character';
@@ -103,6 +105,7 @@ export interface LifeRecord {
   level: number;
   renown: number;
   goldEarned: number;
+  goldLeft: number;
 }
 
 /** Everything that differs between two souls the sims compare. */
@@ -114,8 +117,6 @@ export interface SoulSpec {
   /** Chapters this soul has cleared in earlier lives (opens intel and relics). */
   chaptersCleared?: number;
 }
-
-export type CampPick = 'rest' | 'risk' | 'nothing' | { boon: string };
 
 export interface LifeOptions {
   /** What the soul is like at events. Unset picks at random. */
@@ -130,9 +131,11 @@ export interface LifeOptions {
   /** Stop once this many rooms have been entered and resolved. */
   maxRooms?: number;
   /** Overrides the default campfire choice. */
-  camp?: (character: Character, camp: number) => CampPick;
+  camp?: (character: Character, room: RoomSpec) => CampDeed | 'nothing';
   /** Overrides the blessing taken at a shrine. */
-  blessing?: (offer: string[], character: Character) => string | undefined;
+  blessing?: (offer: BlessingId[], character: Character) => BlessingId | undefined;
+  /** Overrides the gift the life starts with. */
+  gift?: (offer: GiftId[]) => GiftId;
   /** Runs once, right after the descent. */
   onStart?: () => void;
   /** Sees every fight before it starts. */
@@ -267,20 +270,14 @@ function openChest() {
   useDelveStore.getState().takeFromChest(best && best.by > 0 ? best.i : null);
 }
 
-function smith(room: RoomSpec) {
-  const store = useDelveStore.getState();
-  const chapter = room.chapter ?? 1;
-  const worth = () => raisable(hero(), chapter).sort((a, b) => EQUIP_SLOTS.indexOf(a) - EQUIP_SLOTS.indexOf(b));
-  while (worth().length > 0 && freeRaises(useDelveStore.getState().delve!, hero(), room) > 0) if (!store.raiseItem(worth()[0])) break;
-  for (const slot of worth()) if (canRaise(hero(), slot, chapter) && smithPrice(hero().equipped[slot]!, chapter) <= hero().goldInPocket) store.raiseItem(slot);
-}
-
 function shop(room: RoomSpec) {
   const store = useDelveStore.getState();
   const chapter = room.chapter ?? 1;
   const delve = () => useDelveStore.getState().delve!;
-  const drinks = hero().inventory.filter((r) => getItem(r.itemId).kind === 'consumable').length;
-  if (drinks < 2) setHero(buyShopConsumables(hero(), 1));
+  // Two potions before a new blade: nobody walks past the merchant empty-handed. Each one is sold once.
+  const thirsty = hero().inventory.length < 2;
+  const drinks = () => setHero(buyShopConsumables(hero(), chapter, potionsOnSale(offerSeed(delve(), room.id))));
+  if (thirsty) drinks();
   if (room.kind === 'shop') {
     const relic = relicOffer(delve(), hero(), room);
     if (relic && relic.cost <= hero().goldInPocket) store.buyRelic();
@@ -291,8 +288,8 @@ function shop(room: RoomSpec) {
       if (canSteal(hero())) store.takeFromMerchant(i, true);
       else if (buyPrice(hero(), ref) <= hero().goldInPocket) store.takeFromMerchant(i);
     }
-  } else smith(room);
-  setHero(buyShopConsumables(hero(), chapter));
+  }
+  if (!thirsty) drinks();
 }
 
 // ─── Fights ──────────────────────────────────────────────────────────────────
@@ -395,16 +392,28 @@ export function levelUp(spec: SoulSpec) {
   setHero(c);
 }
 
-/** Sleep when hurt, else train: the middle boon at the first three camps, any of the three later on. */
-export function defaultCamp(c: Character, camp: number): CampPick {
-  if (hpPct(c) < 0.6) return 'rest';
-  const offer = campOffer(camp, c);
-  return { boon: offer[camp <= 3 ? 1 : Math.floor(Math.random() * offer.length)].id };
+/** The piece that has fallen behind the most, the weapon first. */
+const worstPiece = (c: Character, chapter: number) => raisable(c, chapter).sort((a, b) => (c.equipped[a]!.level ?? 0) - (c.equipped[b]!.level ?? 0) || EQUIP_SLOTS.indexOf(a) - EQUIP_SLOTS.indexOf(b))[0];
+
+function camp(room: RoomSpec, opts: LifeOptions) {
+  const store = useDelveStore.getState();
+  const c = hero(), deed = opts.player === 'careless' ? 'rest' : opts.camp ? opts.camp(c, room) : campDeed(c, room.chapter ?? 1);
+  if (deed === 'rest') store.restAtCamp();
+  if (deed === 'smith') store.visitSmith(worstPiece(c, room.chapter ?? 1));
+  if (deed === 'gamble') {
+    store.stakeAtCamp(slotsToStake(c, offerSeed(useDelveStore.getState().delve!, room.id))[0]);
+    store.takeStake(0);
+  }
 }
 
-/** Boons on offer at the nth camp of a run. */
-export function campOffer(camp: number, c: Character) {
-  return boonsForCampTier(campBoonTier(camp), c);
+/** The gift, and the item or the blessing that comes with some of them. */
+function wakeUp(spec: SoulSpec, opts: LifeOptions) {
+  const store = useDelveStore.getState(), offer = hero().giftOffer!;
+  store.chooseGift(opts.gift ? opts.gift(offer) : opts.player === 'careless' ? offer[0] : chooseGift(offer));
+  const first = useDelveStore.getState().delve!.firstPick;
+  if (first && 'blessings' in first) store.takeFirstPick(chooseBlessing(first.blessings, hero())!);
+  if (first && 'items' in first) store.takeFirstPick([...first.items].sort((a, b) => gain(b) - gain(a))[0].itemId);
+  levelUp(spec);
 }
 
 function pickRoad(next: RoomSpec[], player: Player): RoomSpec {
@@ -430,12 +439,12 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   const store = useDelveStore.getState();
   store.startDelve(delve);
   useScreenStore.setState({ hubUnlockQueue: [], tutorialQueue: [] });
+  wakeUp(spec, opts);
   opts.onStart?.();
 
   const fights: FightRecord[] = [];
   const byId = new Map(delve.rooms.map((r) => [r.id, r]));
   let rooms = 0;
-  let camps = 0;
   let shrines = 0;
   let bosses = 0;
   let dead = false;
@@ -480,34 +489,18 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
         levelUp(spec);
         break;
       }
-      case 'rest': {
-        const slot = raisable(hero(), room.chapter ?? 1)[0];
-        store.pickRestChoice(player === 'bot' && hpPct(hero()) > 0.75 && slot ? 'hone' : 'rest', slot);
+      case 'rest':
+      case 'camp':
+        if (room.kind === 'camp' && player === 'bot') shop(room);
+        camp(room, opts);
         advance();
         break;
-      }
-      case 'camp': {
-        camps += 1;
-        if (player === 'bot') shop(room);
-        const pick = (opts.camp ?? defaultCamp)(hero(), camps);
-        if (pick === 'rest') store.pickCampChoice('rest');
-        else if (pick === 'risk') store.resolveCampRisk(camps);
-        else if (pick !== 'nothing') store.pickCampBoon(camps, pick.boon);
-        advance();
-        break;
-      }
       case 'shrine': {
-        const c = hero();
-        store.grantTitheGold(c.shrineTitheGold ?? 0);
-        const left = blessingsForCharacter(c).length - c.blessings.length;
-        const count = Math.min(3 + (c.shrineOptionBonus ?? 0), left);
-        if (count > 0) {
-          const offer = rollBlessingOptions(getActiveRoller(), count, c, c.blessings);
-          for (let k = blessingsAtShrine(c, shrines++); k > 0 && offer.length > 0; k--) {
-            const pick = opts.blessing ? opts.blessing(offer, c) : player === 'bot' ? chooseBlessing(offer, c) : offer[0];
-            if (pick) useCharacterStore.getState().addBlessing(pick);
-            offer.splice(pick ? offer.indexOf(pick) : 0, 1);
-          }
+        store.openAltar();
+        for (let left = blessingsAtShrine(hero(), shrines++); left > 0; left--) {
+          const c = hero(), { options, taken } = live().altar!, offer = options.filter((id) => !taken.includes(id));
+          const pick = opts.blessing ? opts.blessing(offer, c) : player === 'bot' ? chooseBlessing(offer, c) : offer[0];
+          if (pick) store.takeBlessing(pick);
         }
         advance();
         break;
@@ -535,13 +528,13 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
 
   const last = live().rooms[live().currentRoomIdx];
   const level = hero().level;
-  const goldEarned = live().goldEarned;
+  const goldEarned = live().goldEarned, goldLeft = hero().goldInPocket;
   const cleared = live().phase === 'completed';
   const before = hero().renown;
   if (dead) store.failDelve();
   store.finishDelve();
   if (useScreenStore.getState().screen === 'ending') store.finishDelve();
-  return { fights, cleared, rooms, chapter: last.chapter ?? 1, bosses, level, renown: hero().renown - before, goldEarned };
+  return { fights, cleared, rooms, chapter: last.chapter ?? 1, bosses, level, renown: hero().renown - before, goldEarned, goldLeft };
 }
 
 /** Plays the event. True when it ended in a fight. */

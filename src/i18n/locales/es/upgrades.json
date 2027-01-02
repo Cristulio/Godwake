@@ -14,14 +14,6 @@
     "flavor": "Los druidas te envuelven en él antes de que dejes de toser.",
     "effect": "+{n} PG máximos."
   },
-  "hardier-soul": {
-    "name": "Alma dura",
-    "flavor": "Tienes una marca sobre el corazón. Atlas se la deja a quienes piensa volver a levantar.",
-    "effect": {
-      "one": "{n} vez más por incursión, un golpe mortal te deja con 1 PG.",
-      "other": "{n} veces más por incursión, un golpe mortal te deja con 1 PG."
-    }
-  },
   "cloak-of-the-grove": {
     "name": "Capa de la Arboleda",
     "flavor": "Seda de araña y helecho. Se mueve cuando no hay viento.",
@@ -113,15 +105,10 @@
       "other": "{n} veces por incursión, repites un ataque con arma que falló."
     }
   },
-  "soul-marrow": {
-    "name": "Médula del alma",
-    "flavor": "Los druidas dicen que un alma que duele vale más. Lo dicen con cariño.",
-    "effect": "+{n}% de renombre por cada maldición que lleves, además de la marca del alma."
-  },
   "wheelturner": {
     "name": "Hilo brillante",
     "flavor": "Una vieja druida te ata algo al alma y te dice que no tires de él.",
-    "effect": "Tu primer don te acompaña a la próxima vida. Las demás rarezas se sortean de nuevo."
+    "effect": "Eliges tu regalo entre 4 en vez de 3."
   },
   "wheel-quickened": {
     "name": "Rueda rápida",

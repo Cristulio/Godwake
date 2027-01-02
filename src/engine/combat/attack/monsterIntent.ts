@@ -1,5 +1,4 @@
 import type { Character } from '../../../types/character';
-import type { ConditionName } from '../../../types/conditions';
 import type {
   CombatState,
   MonsterCombatant,
@@ -10,15 +9,16 @@ import type {
   Monster,
   MonsterAction,
   MonsterAttack,
+  MonsterDebuff,
   MonsterSummon,
   MonsterSustain,
 } from '../../../schemas/monster';
 import { parseDiceExpression } from '../../dice';
 import { getMonster } from '../../../content/monsters';
 import { isPlayerParalyzed } from '../holdPerson';
-import { DEFAULT_WEAKENED_AMOUNT, playerHasCondition } from '../playerConditions';
-import { characterQuirkMods } from '../../character/quirks';
-import { hasPower } from '../../items/worn';
+import { conditionLasts, DEFAULT_WEAKENED_AMOUNT, playerHasCondition } from '../playerConditions';
+import { hasPower, type Power } from '../../items/worn';
+import { shareTaken, whatMakesItMiss } from '../powers/defence';
 import { mostFromOneHit, sharpen } from '../powers/toll';
 
 /**
@@ -81,16 +81,8 @@ export function fightsInBattleRage(def: Monster, instance: MonsterInstance): boo
   );
 }
 
-/** A body that venom cannot sicken (Antitoxin, Iron Stomach). */
-export function shrugsOffPoison(character: Readonly<Character>): boolean {
-  return (
-    character.poisonImmuneEncounter === true || characterQuirkMods(character).poisonImmune === true
-  );
-}
-
-function debuffCanLand(character: Readonly<Character>, condition: ConditionName): boolean {
-  if (condition === 'poisoned' && shrugsOffPoison(character)) return false;
-  return !playerHasCondition(character, condition);
+function debuffCanLand(character: Readonly<Character>, { condition, durationRounds }: MonsterDebuff): boolean {
+  return conditionLasts(character, condition, durationRounds) > 0 && !playerHasCondition(character, condition);
 }
 
 function specialOnCooldown(
@@ -179,7 +171,7 @@ export function pickMonsterAction(
   const playerParalyzed = isPlayerParalyzed(character);
   for (const a of actions) {
     if (a.kind === 'paralyze' && !playerParalyzed && state.round === 1) return a;
-    if (a.kind === 'debuff' && debuffCanLand(character, a.condition)) return a;
+    if (a.kind === 'debuff' && debuffCanLand(character, a)) return a;
     if (a.kind === 'summon' && summonAvailable(a, instance, state)) return a;
     if (a.kind === 'sustain' && sustainAvailable(a, instance, state)) return a;
   }
@@ -389,10 +381,12 @@ function rollsToHit(intent: MonsterIntent): boolean {
   return intent.kind === 'attack' || intent.kind === 'drain' || intent.kind === 'multiattack';
 }
 
-/** Fencer's Coat: whose first attack is the one that will miss. */
-function whoMissesFirst(state: CombatState): string | undefined {
+/** Fencer's Coat and Selene's Veil: whose first attack is the one that will miss. */
+function whoMissesFirst(state: CombatState, character: Readonly<Character>): string | undefined {
   const { turnOrder, currentTurnIndex: now, round } = state;
-  const fenced = state.powers?.fencedRound;
+  const veiled = whatMakesItMiss(state, character) === 'selene-veil';
+  if (!veiled && !hasPower(character, 'fencers-coat')) return undefined;
+  const fenced = veiled ? undefined : state.powers?.fencedRound;
   const coming = [...turnOrder.keys()].map((i) => (now + 1 + i) % turnOrder.length);
   for (const i of coming) {
     if ((i > now ? round : round + 1) === fenced) continue;
@@ -403,15 +397,19 @@ function whoMissesFirst(state: CombatState): string | undefined {
   return undefined;
 }
 
+const CHANGE_WHAT_COMES: readonly Power[] = [
+  'fencers-coat', 'selene-veil', 'wardstone-of-the-unbroken', 'potion-of-stone', 'argus-watch', 'atlas-forbearance', 'atlas-shoulders',
+];
+
 /**
  * Rewrites the damage the intents announce when something the hero wears
  * changes it, so that they never promise what won't come.
  */
 export function announce(state: CombatState, character: Readonly<Character>): CombatState {
-  const fenced = hasPower(character, 'fencers-coat');
-  const most = mostFromOneHit(character);
-  if (!fenced && most === Infinity) return state;
-  const misses = fenced ? whoMissesFirst(state) : undefined;
+  if (!CHANGE_WHAT_COMES.some((power) => hasPower(character, power))) return state;
+  const most = mostFromOneHit(character), misses = whoMissesFirst(state, character);
+  // The first hit of the round is whole, and nobody knows yet which one it will be.
+  const later = hasPower(character, 'atlas-shoulders') ? 0.75 : 1;
   return {
     ...state,
     combatants: state.combatants.map((c) => {
@@ -423,8 +421,9 @@ export function announce(state: CombatState, character: Readonly<Character>): Co
       const plain = intent.kind === 'windup' ? windupIntent(intent, intent.imminent === true, instance, def) : action && buildMonsterIntent(action, instance, def);
       if (!plain || plain.damageMin === undefined || plain.damageMax === undefined) return c;
       const isAttack = plain.actionKind === 'attack' || plain.actionKind === 'multiattack';
-      const hurts = (n: number) => Math.min(most, sharpen(character, n, { isAttack, crit: false }).raw);
-      const next: MonsterIntent = { ...plain, damageMin: hurts(plain.damageMin), damageMax: hurts(plain.damageMax) };
+      const { times } = shareTaken({ ...state, powers: { ...state.powers, struckInRound: undefined } }, character, intent.kind === 'windup');
+      const hurts = (n: number) => Math.min(most, Math.round(sharpen(character, n, { isAttack, crit: false }).raw * times));
+      const next: MonsterIntent = { ...plain, damageMin: hurts(Math.round(plain.damageMin * later)), damageMax: hurts(plain.damageMax) };
       if (c.id === misses) {
         if ((next.hits ?? 1) > 1) next.hits = next.hits! - 1;
         else Object.assign(next, { damageMin: 0, damageMax: 0 });

@@ -1,11 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { loadAhead } from '../../assets/pictures';
 import type { RoomSpec } from '../../types/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { Button } from '../ui/Button';
 import { useT } from '../../i18n/useT';
 import { Chest } from './Chest';
-import { lootPicture } from './lootPicture';
+import { loadLoot } from './lootPicture';
 import { openerOf } from './openers';
 
 const CHEST = ['chest', 'chest-open', 'lock', 'gold'];
@@ -24,7 +23,7 @@ export function useChest(room: RoomSpec | null): { waits: boolean; button: React
   const classId = character?.classId;
   useEffect(() => {
     if (!waiting || !classId) return;
-    loadAhead([...CHEST, `opener-${openerOf(classId).how}`, ...waiting.items.map((i) => i.itemId)].flatMap((id) => lootPicture(id) ?? []));
+    loadLoot([...CHEST, `opener-${openerOf(classId).how}`, ...waiting.items.map((i) => i.itemId)]);
   }, [waiting, classId]);
   if (!waiting || !character) return { waits: false, button: null, opened: null };
   return {

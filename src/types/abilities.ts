@@ -20,3 +20,6 @@ export function abilityModifier(score: number): number {
 export function formatModifier(mod: number): string {
   return mod < 0 ? `−${-mod}` : `+${mod}`;
 }
+
+/** The six scores every hero shares out among the abilities. */
+export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8] as const;

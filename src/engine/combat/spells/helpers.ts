@@ -16,15 +16,16 @@ import {
   proficiencyBonus,
   spellcastingMod,
 } from '../../character/derived';
-import { characterCampBoonMods } from '../../character/campBoons';
-import { characterBlessingMods } from '../../character/blessings';
+import { aimOf } from '../../character/luck';
 import { spellBonus } from '../../items/number';
 import { APOTHEOSIS_BONUS_DAMAGE, isAscendant } from '../apotheosis';
 import { bardLoreAmpDamage, bardLoreAmpDc } from '../bard';
 import type { DamageType } from '../../../types/damage';
 import { appendLog } from '../log';
 import { canPay } from '../powers/pay';
+import { resists } from '../powers/resist';
 import { mayCastTwice, slotOf } from '../powers/spells';
+import { hasPower } from '../../items/worn';
 import { patchActionEconomy, patchSpellSlots } from '../types';
 import { attachCombatVfx, attachCombatVfxBatch, type BatchVfxEntry } from '../vfx';
 import { t } from '../../../i18n';
@@ -46,6 +47,10 @@ export interface CastResult {
   cast: boolean;
   /** How its one roll fell, for the spells whose damage alone doesn't tell. `attack`: the caster rolled to hit. */
   verdict?: { landed: boolean; crit?: boolean; attack?: boolean };
+  /** A spell that does damage, and nobody took it in full. */
+  missed?: boolean;
+  /** It was a crit on somebody, for a hero whose spells can be. */
+  crit?: boolean;
 }
 
 export function nextLogId(state: CombatState): number {
@@ -53,17 +58,16 @@ export function nextLogId(state: CombatState): number {
 }
 
 export function spellAttackBonus(character: Readonly<Character>): number {
-  const boonBonus = characterCampBoonMods(character).spellAttackBonus ?? 0;
-  const blessingBonus = characterBlessingMods(character).spellAttackBonus ?? 0;
   return (
     spellcastingMod(character) +
     proficiencyBonus(character.level) +
     (character.permanentBonuses?.spellAttack ?? 0) +
     (character.delveSpellAttackBonus ?? 0) +
-    boonBonus +
-    blessingBonus
+    aimOf(character)
   );
 }
+
+const ACUITY_DC = 3;
 
 export function spellSaveDC(character: Readonly<Character>): number {
   // Full casters get a +1 baseline ("Focused Casting") so save-or-suck spells
@@ -79,8 +83,6 @@ export function spellSaveDC(character: Readonly<Character>): number {
   // Druid Circle of the Tempest: the wild's call is harder to shrug off. +1 at
   // the L2 circle pick, +1 again at L10 (Eye of the Storm) → +2 in all.
   const tempestBonus = tempestCircleDcBonus(character);
-  const boonBonus = characterCampBoonMods(character).spellDcBonus ?? 0;
-  const blessingBonus = characterBlessingMods(character).spellDcBonus ?? 0;
   return (
     8 +
     spellcastingMod(character) +
@@ -89,8 +91,8 @@ export function spellSaveDC(character: Readonly<Character>): number {
     loreBonus +
     tempestBonus +
     (character.permanentBonuses?.spellDc ?? 0) +
-    boonBonus +
-    blessingBonus
+    aimOf(character) +
+    (hasPower(character, 'hecate-acuity') ? ACUITY_DC : 0)
   );
 }
 
@@ -147,13 +149,9 @@ export function gatheringStormBonus(character: Readonly<Character>): number {
 }
 
 export function spellDamageBonus(character: Readonly<Character>): number {
-  const boonBonus = characterCampBoonMods(character).spellDamageBonus ?? 0;
-  const blessingBonus = characterBlessingMods(character).spellDamageBonus ?? 0;
   const ascendantBonus = isAscendant(character) ? APOTHEOSIS_BONUS_DAMAGE : 0;
   return (
     (character.permanentBonuses?.spellDamage ?? 0) +
-    boonBonus +
-    blessingBonus +
     ascendantBonus +
     empoweredEvocationBonus(character) +
     // Druid Circle of the Tempest — Gathering Storm (L2): +level on every
@@ -333,7 +331,7 @@ export function applyAreaSaveForHalf(
     const monsterDef = getMonster(m.instance.defId);
     const dexMod = abilityModifier(monsterDef.abilityScores.dex ?? 10);
     const save = roller.d20('normal', dexMod);
-    const success = save.total >= dc;
+    const success = resists(nextState, nextCharacter, m.id, save, dc);
     const dmg = success ? Math.floor(fullDmg / 2) : fullDmg;
 
     nextState = {
@@ -355,7 +353,7 @@ export function applyAreaSaveForHalf(
         result: success ? t('combat.f.successHalf') : t('combat.f.failFull'),
       }),
     });
-    const damaged = applyDamage(nextState, m.id, [{ amount: dmg, type: damageType }], nextCharacter);
+    const damaged = applyDamage(nextState, m.id, [{ amount: dmg, type: damageType }], nextCharacter, { face: save.rolls[0], resisted: success });
     nextState = damaged.state;
     nextCharacter = damaged.character;
     nextState = appendLog(nextState, {

@@ -1,22 +1,19 @@
-import type { DiceRoller } from '../dice';
-import type { Character } from '../../types/character';
-import type { CombatState, CombatLogEntry } from '../../types/combat';
+import type { Consumable } from '../../schemas/item';
+import type { Character, LastingPotion, SpellSlotLevel } from '../../types/character';
+import type { CombatState } from '../../types/combat';
 import { getItem } from '../../content/items';
+import { getLocalized, t } from '../../i18n';
 import { ragedHealAmount } from '../character/derived';
-import {
-  combatResult,
-  patchActionEconomy,
-  patchHp,
-  patchResources,
-  type CombatActionResult,
-} from './types';
+import { heal, healOf } from '../character/heal';
+import { bestSpentSlot, hasSlots, pointsOf } from '../character/purse';
+import type { DiceRoller } from '../dice';
 import { hasPower } from '../items/worn';
 import { isPlayerParalyzed } from './holdPerson';
 import { appendLog } from './log';
 import { healedSelf } from './powers/healing';
 import { isSpent, nameOf, spend, worked } from './powers/memory';
 import { moveMade } from './powers/moves';
-import { t, getLocalized } from '../../i18n';
+import { combatResult, patchActionEconomy, patchResources, patchSpellSlots, type CombatActionResult } from './types';
 
 export interface UseItemContext {
   roller: DiceRoller;
@@ -24,143 +21,72 @@ export interface UseItemContext {
   state: CombatState;
 }
 
-/**
- * Consume an item from inventory. Heal potions roll dice and restore HP;
- * Antitoxin grants per-combat poison immunity. The matching ItemRef is
- * removed from inventory and the appropriate action cost is spent.
- */
-export function useConsumable(
-  ctx: UseItemContext,
-  inventoryIndex: number,
-): CombatActionResult {
-  const { roller, character, state } = ctx;
-  let nextCharacter: Character = character;
-  let healed = 0;
-  const ref = nextCharacter.inventory[inventoryIndex];
-  if (!ref) return combatResult(state, nextCharacter);
-  const item = getItem(ref.itemId);
-  if (item.kind !== 'consumable') return combatResult(state, nextCharacter);
+interface Drunk {
+  character: Character;
+  says: string;
+  healed?: number;
+}
 
-  // Action economy check
-  const doubled = firstPotionIsDouble(state, nextCharacter);
-  const times = doubled ? 2 : 1;
-  if (!doubled && item.actionCost === 'action' && nextCharacter.actionEconomy.actionUsed) {
-    return combatResult(state, nextCharacter);
+/** What a potion does to the hero, or nothing when it would be wasted. */
+function drink(character: Character, item: Consumable, times: number): Drunk | null {
+  if (item.healPercent) {
+    // Rage halves what a potion gives back.
+    const amount = ragedHealAmount(character, Math.ceil((character.hp.max * item.healPercent * times) / 100));
+    const healed = healOf(character, amount, { potion: true });
+    return healed > 0 ? { character: heal(character, amount, { potion: true }), healed, says: t('combat.log.drinkHeals', { n: healed }) } : null;
   }
-  if (!doubled && item.actionCost === 'bonus' && nextCharacter.actionEconomy.bonusActionUsed) {
-    return combatResult(state, nextCharacter);
+  if (item.lastsTurns) {
+    const id = item.id as LastingPotion, turns = item.lastsTurns * times;
+    return { character: { ...character, drunk: { ...character.drunk, [id]: Math.max(turns, character.drunk?.[id] ?? 0) } }, says: t(`combat.log.drink.${id}`, { n: turns }) };
   }
-
-  const itemName = getLocalized('items', item.id, 'name', item.name);
-  let logText = t('combat.log.useItem', { name: nextCharacter.name, item: itemName });
-
-  if (item.effect === 'heal' && (item.healDice || item.healPercent)) {
-    let rolled = 0;
-    if (item.healDice) rolled = roller.roll(item.healDice).total;
-    // Percentage rung (Superior/Vigor): half of max scales with the drinker
-    // forever — no level-band dice to mistune. Additive with any flat dice.
-    const pctHeal = item.healPercent
-      ? Math.ceil((nextCharacter.hp.max * item.healPercent) / 100)
-      : 0;
-    // Rage halves what a draught restores (rounded up), it no longer locks it out.
-    const restored = ragedHealAmount(nextCharacter, (rolled + pctHeal) * times);
-    const before = nextCharacter.hp.current;
-    const after = Math.min(nextCharacter.hp.max, before + restored);
-    healed = after - before;
-    nextCharacter = patchHp(nextCharacter, { current: after });
-    logText += item.healDice
-      ? t('combat.log.useItemHeal', {
-          dice: item.healDice,
-          roll: rolled,
-          healed,
-        })
-      : t('combat.log.useItemHealPct', {
-          pct: item.healPercent ?? 0,
-          healed,
-        });
-
-    // Vigor's over-shield: temp HP as a fraction of max. Temp HP never stacks —
-    // keep the larger of this grant and any pool already up (Hold-the-Wall rule).
-    if (item.tempHpPercent) {
-      const grant = Math.ceil((nextCharacter.hp.max * item.tempHpPercent) / 100) * times;
-      if (grant > nextCharacter.hp.temp) {
-        nextCharacter = patchHp(nextCharacter, { temp: grant });
-        logText += t('combat.log.useItemTempHp', { n: grant });
-      }
-    }
-
-    // Potion of Vitality regen tail: beyond the immediate knit above, bank a
-    // slow restore for the next couple of player turns (ticked in turn.ts).
-    // Rolled once here and applied flat each tick (mirrors Regrowth). Writes its
-    // own resource fields — never Mending's stacks or Regrowth's counter — so
-    // drinking it leaves any other active regen untouched.
-    if (item.regenPerTurnDice && item.regenTurns) {
-      const perTurn = roller.roll(item.regenPerTurnDice).total * times;
-      nextCharacter = patchResources(nextCharacter, {
-        vitalityRegenHealPerTurn: perTurn,
-        vitalityRegenTurnsRemaining: item.regenTurns,
-      });
-      logText += t('combat.log.useItemVitality', { perTurn, turns: item.regenTurns });
-    }
-  } else if (ref.itemId === 'antitoxin') {
-    // Per-combat poison immunity. Mirrors the Iron Stomach quirk's
-    // poisonImmune path in applyDamage so the existing immune gate
-    // handles both transparently. Cleared in combat resolution.
-    nextCharacter = { ...nextCharacter, poisonImmuneEncounter: true };
-    logText += t('combat.log.useItemAntitoxin');
+  const points = pointsOf(character);
+  if (!hasSlots(character) && points) {
+    return points.left < points.max ? { character: patchResources(character, { [points.field]: points.max }), says: t('combat.log.drinkPoints', { name: t(`gifts.points.${points.name}`) }) } : null;
   }
-
-  // Encounter buffs (Elixir of Iron / Oil of Sharpness) — per-combat flat
-  // effects on the antitoxin lifecycle (set here, cleared in combat
-  // resolution). A re-drink keeps the stronger pour rather than stacking.
-  if (item.encounterDamageReduction) {
-    const hide = item.encounterDamageReduction * times;
-    nextCharacter = {
-      ...nextCharacter,
-      damageReductionEncounter: Math.max(nextCharacter.damageReductionEncounter ?? 0, hide),
-    };
-    logText += t('combat.log.useItemIron', { n: hide });
+  const back: SpellSlotLevel[] = [];
+  let hero = character;
+  for (let n = 0; n < times; n++) {
+    const level = bestSpentSlot(hero);
+    if (!level) break;
+    hero = patchSpellSlots(hero, { [level]: (hero.resources.spellSlots?.[level] ?? 0) + 1 });
+    back.push(level);
   }
-  if (item.encounterAttackBonus || item.encounterDamageBonus) {
-    const hit = (item.encounterAttackBonus ?? 0) * times;
-    const dmg = (item.encounterDamageBonus ?? 0) * times;
-    nextCharacter = {
-      ...nextCharacter,
-      attackBonusEncounter: Math.max(nextCharacter.attackBonusEncounter ?? 0, hit),
-      damageBonusEncounter: Math.max(nextCharacter.damageBonusEncounter ?? 0, dmg),
-    };
-    logText += t('combat.log.useItemOil', { hit, dmg });
-  }
-
-  // Spend action economy
-  if (doubled) {
-    logText += ` ${t('combat.log.twiceAsMuch', { item: nameOf('drunkards-hat') })}`;
-  } else if (item.actionCost === 'action') {
-    nextCharacter = patchActionEconomy(nextCharacter, { actionUsed: true });
-  } else {
-    nextCharacter = patchActionEconomy(nextCharacter, { bonusActionUsed: true });
-  }
-
-  // Remove one of this item from inventory (the specific index)
-  nextCharacter = {
-    ...nextCharacter,
-    inventory: [
-      ...nextCharacter.inventory.slice(0, inventoryIndex),
-      ...nextCharacter.inventory.slice(inventoryIndex + 1),
-    ],
-  };
-
-  const log: CombatLogEntry = {
-    id: state.log.length + 1,
-    kind: 'narration',
-    text: logText,
-  };
-
-  const drunk = doubled ? spend(worked(state, 'drunkards-hat'), 'drunkards-hat') : state;
-  return moveMade(ctx, healedSelf(appendLog(drunk, log), nextCharacter, healed), 'potion');
+  return back.length > 0 ? { character: hero, says: t('combat.log.drinkSlot', { level: back.join(', ') }) } : null;
 }
 
 /** Drunkard's Hat: the first potion of the fight costs nothing and does twice as much. */
 export function firstPotionIsDouble(state: CombatState, character: Readonly<Character>): boolean {
   return hasPower(character, 'drunkards-hat') && !isSpent(state, 'drunkards-hat') && !isPlayerParalyzed(character);
+}
+
+/** Whether a potion takes the quick action of the turn. */
+export const potionIsFree = (state: CombatState, character: Readonly<Character>): boolean =>
+  firstPotionIsDouble(state, character) || (hasPower(character, 'iron-stomach') && !isPlayerParalyzed(character));
+
+/** Whether this potion can be drunk now and would do something. */
+export function canDrink(state: CombatState, character: Character, itemId: string): boolean {
+  const item = getItem(itemId);
+  if (item.kind !== 'consumable' || (!potionIsFree(state, character) && character.actionEconomy.bonusActionUsed)) return false;
+  return drink(character, item, firstPotionIsDouble(state, character) ? 2 : 1) !== null;
+}
+
+/** Drinks the potion at this place of the pack. One that would do nothing stays there. */
+export function useConsumable(ctx: UseItemContext, inventoryIndex: number): CombatActionResult {
+  const { character, state } = ctx;
+  const item = character.inventory[inventoryIndex] && getItem(character.inventory[inventoryIndex].itemId);
+  if (item?.kind !== 'consumable' || !canDrink(state, character, item.id)) return combatResult(state, character);
+  const doubled = firstPotionIsDouble(state, character), free = potionIsFree(state, character);
+  const drunk = drink(character, item, doubled ? 2 : 1)!;
+  const hero: Character = {
+    ...(free ? drunk.character : patchActionEconomy(drunk.character, { bonusActionUsed: true })),
+    inventory: character.inventory.filter((_, i) => i !== inventoryIndex),
+  };
+  const text = [
+    t('combat.log.useItem', { name: character.name, item: getLocalized('items', item.id, 'name', item.name) }),
+    drunk.says,
+    ...(doubled ? [t('combat.log.twiceAsMuch', { item: nameOf('drunkards-hat') })] : []),
+  ].join(' ');
+  const logged = appendLog(state, { id: state.log.length + 1, kind: 'narration', text });
+  const told = doubled ? spend(worked(logged, 'drunkards-hat'), 'drunkards-hat') : free ? worked(logged, 'iron-stomach') : logged;
+  return moveMade(ctx, healedSelf(told, hero, drunk.healed ?? 0), 'potion');
 }

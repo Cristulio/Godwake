@@ -49,7 +49,7 @@ function measure() {
 /** Words smaller than this, in real pixels on a 1920x1080 screen, can't be read from a chair. */
 const SMALLEST = 18;
 /** Screens that aren't laid out like the fight yet. */
-const NOT_YET = ['camp', 'grove', 'library', 'town', 'fight', 'crowd', 'boss', 'giant'];
+const NOT_YET = ['grove', 'library', 'town', 'fight', 'crowd', 'boss', 'giant'];
 
 function smallWords(smallest) {
   const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) * devicePixelRatio;
@@ -66,7 +66,7 @@ function smallWords(smallest) {
 
 /** Looks at the picture itself: with the lights off, each art pixel of the room must be one flat square. */
 async function flatSquares(page) {
-  await page.addStyleTag({ content: '.scene-light,.scene-air,.split-view::after,.hub-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
+  await page.addStyleTag({ content: '.scene-light,.scene-air,.split-view::after,.hub-view::after,.open-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}.app:has(.open)::after{display:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
   const png = await page.screenshot({ animations: 'disabled' });
   const bad = await page.evaluate(async (src) => {
     const img = document.querySelector('.scene-plate > img');
@@ -78,7 +78,7 @@ async function flatSquares(page) {
     const ctx = canvas.getContext('2d');
     ctx.drawImage(shot, 0, 0);
     const clip = img.closest('.scene').getBoundingClientRect();
-    const covers = [...document.querySelectorAll('.cast-slot *, .split-title, .split-caption, .combat-top, .corner, .scene-actor, .scene-actor *, .split-panel, .chip')].map((e) => e.getBoundingClientRect());
+    const covers = [...document.querySelectorAll('.cast-slot *, .split-title, .split-caption, .combat-top, .corner, .scene-actor, .scene-actor *, .split-panel, .open-side, .open-bar, .open-on, .chip')].map((e) => e.getBoundingClientRect());
     const free = (x, y) => !covers.some((r) => (x + cell) / ratio > r.left - 4 && x / ratio < r.right + 4 && (y + cell) / ratio > r.top - 4 && y / ratio < r.bottom + 4);
     // The browser may round the picture's corner either way, so the best of the nine offsets counts.
     let best = { seen: 0, broken: Infinity };

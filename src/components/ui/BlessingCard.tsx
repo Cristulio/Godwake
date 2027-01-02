@@ -1,68 +1,40 @@
-import { getBlessing } from '../../content/blessings';
+import { getBlessing, isBlessing } from '../../content/blessings';
+import { toldTo } from '../../engine/character/blessings';
+import { currentRoom } from '../../engine/delve';
+import { useGameStore } from '../../stores/gameStore';
 import { useT } from '../../i18n/useT';
 import { Icon } from './Icon';
+import { GOD_ICON, TELL_SPELLS } from './powerIcons';
 
 interface BlessingCardProps {
   blessingId: string;
   /** Makes the whole card a button. */
   onPick?: () => void;
-  /**
-   * This life's bane count and delve level. When given, a blessing whose effect
-   * scales with run state shows the resolved total for THIS soul ("+4 temp HP"
-   * with two banes) instead of the bare per-bane / per-level rate.
-   */
-  baneCount?: number;
-  delveLevel?: number;
 }
 
-/**
- * For a blessing whose payoff scales with run state, the resolved total for the
- * soul standing at the altar, null when nothing on this blessing scales (or no
- * run context was supplied).
- */
-function resolvedEffect(
-  mods: ReturnType<typeof getBlessing>['modifiers'],
-  t: (key: string, params?: Record<string, string | number>) => string,
-  baneCount?: number,
-  delveLevel?: number,
-): string | null {
-  const parts: string[] = [];
-  if (baneCount !== undefined && mods.acBonusPerBaneQuirk) {
-    parts.push(t('screens.blessing.acBonus', { n: mods.acBonusPerBaneQuirk * baneCount }));
-  }
-  if (baneCount !== undefined && mods.tempHpPerBaneQuirk) {
-    parts.push(t('screens.blessing.tempHpEach', { n: mods.tempHpPerBaneQuirk * baneCount }));
-  }
-  if (delveLevel !== undefined && mods.tempHpPerDelveLevel) {
-    parts.push(t('screens.blessing.tempHpEach', { n: mods.tempHpPerDelveLevel * delveLevel }));
-  }
-  return parts.length > 0 ? parts.join(' · ') : null;
-}
-
-export function BlessingCard({
-  blessingId,
-  onPick,
-  baneCount,
-  delveLevel,
-}: BlessingCardProps) {
-  const { t, tc } = useT();
-  let b;
-  try {
-    b = getBlessing(blessingId);
-  } catch {
-    return null;
-  }
-
-  const resolved = resolvedEffect(b.modifiers, t, baneCount, delveLevel);
+/** A blessing, with its numbers worked out for the hero who reads it. */
+export function BlessingCard({ blessingId, onPick }: BlessingCardProps) {
+  const { t } = useT();
+  const character = useGameStore((s) => s.character);
+  const chapter = useGameStore((s) => (s.delve && currentRoom(s.delve)?.chapter) ?? 1);
+  if (!character || !isBlessing(blessingId)) return null;
+  const { gods } = getBlessing(blessingId), say = `blessings.${blessingId}`;
+  const { effect, spells, n } = toldTo(blessingId, character, chapter);
+  const names = gods.map((god) => t(`blessings.gods.${god}`));
 
   const inner = (
     <>
-      <Icon name="blessing" size={48} />
+      <span className="flex flex-col gap-1 flex-none">
+        {gods.map((god) => <Icon key={god} name={GOD_ICON[god]} size={48} />)}
+      </span>
       <span className="flex flex-col gap-1 min-w-0">
-        <span className="card-title">{tc('blessings', b.id, 'name', b.name)}</span>
-        <span className="card-text">{tc('blessings', b.id, 'effect', b.effect)}</span>
-        {resolved && <b className="card-text text-[var(--color-accent-amber)]">{t('screens.blessing.forThisSoul', { effect: resolved })}</b>}
-        <span className="card-note font-narrative italic">{tc('blessings', b.id, 'flavor', b.flavor)}</span>
+        <span className="card-head">
+          <span className="card-title">{t(`${say}.name`)}</span>
+          <span className="card-note">{names.length > 1 ? t('blessings.ofTwo', { a: names[0], b: names[1] }) : `${names[0]}, ${t(`blessings.about.${gods[0]}`)}`}</span>
+        </span>
+        <span className="card-text">{t(`${say}.${effect}`, n)}</span>
+        {spells && TELL_SPELLS.has(blessingId) && <span className="card-text">{t(`${say}.spells`, n)}</span>}
+        <span className="card-note card-flavor font-narrative italic">{t(`${say}.flavor`)}</span>
       </span>
     </>
   );

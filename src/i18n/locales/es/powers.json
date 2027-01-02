@@ -291,7 +291,7 @@
   },
   "hammer-of-the-deep-forge": {
     "name": "Martillo de la forja honda",
-    "power": "En cada campamento, el herrero mejora gratis 1 pieza de tu equipo.",
+    "power": "En cada campamento, el herrero mejora 1 pieza de tu equipo y todavía tienes tiempo para una cosa.",
     "flavor": "Los enanos que lo hicieron lo templaron en sangre de gigante."
   },
   "cloak-of-the-nightwind": {

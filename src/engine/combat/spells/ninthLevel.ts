@@ -3,6 +3,7 @@ import type { CombatState } from '../../../types/combat';
 import { getMonster } from '../../../content/monsters';
 import { abilityModifier } from '../../../types/abilities';
 import { spellcastingMod } from '../../character/derived';
+import { gainTempHp } from '../../character/heal';
 import { applyDamage, logTraitNote } from '../attack';
 import { appendLog } from '../log';
 import { patchResources } from '../types';
@@ -53,8 +54,7 @@ export function castApotheosis(
   nextCharacter = patchResources(nextCharacter, {
     ascendantRoundsRemaining: APOTHEOSIS_ROUNDS,
   });
-  const temp = Math.max(nextCharacter.hp.temp, APOTHEOSIS_TEMP_HP);
-  nextCharacter = { ...nextCharacter, hp: { ...nextCharacter.hp, temp } };
+  nextCharacter = gainTempHp(nextCharacter, APOTHEOSIS_TEMP_HP);
   nextCharacter = markActionUsed(nextCharacter);
 
   let nextState: CombatState = appendLog(state, {
@@ -116,8 +116,7 @@ export function castShapeChange(
   nextCharacter = patchResources(nextCharacter, {
     dragonFormRoundsRemaining: SHAPE_CHANGE_ROUNDS,
   });
-  const temp = Math.max(nextCharacter.hp.temp, SHAPE_CHANGE_TEMP_HP);
-  nextCharacter = { ...nextCharacter, hp: { ...nextCharacter.hp, temp } };
+  nextCharacter = gainTempHp(nextCharacter, SHAPE_CHANGE_TEMP_HP);
   nextCharacter = markActionUsed(nextCharacter);
 
   let nextState: CombatState = appendLog(state, {
@@ -152,8 +151,7 @@ export function castGreatBear(
   nextCharacter = patchResources(nextCharacter, {
     bearFormRoundsRemaining: BEAR_FORM_ROUNDS,
   });
-  const temp = Math.max(nextCharacter.hp.temp, BEAR_FORM_TEMP_HP);
-  nextCharacter = { ...nextCharacter, hp: { ...nextCharacter.hp, temp } };
+  nextCharacter = gainTempHp(nextCharacter, BEAR_FORM_TEMP_HP);
   nextCharacter = markActionUsed(nextCharacter);
 
   let nextState: CombatState = appendLog(state, {

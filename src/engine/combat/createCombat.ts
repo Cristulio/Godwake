@@ -8,14 +8,13 @@ import type {
   MonsterCombatant,
 } from '../../types/combat';
 import type { Monster } from '../../schemas/monster';
-import { characterBlessingMods } from '../character/blessings';
-import { baneQuirkCount } from '../character/quirks';
-import { characterCampBoonMods } from '../character/campBoons';
+import { gainTempHp } from '../character/heal';
+import { hasSlots, pointsOf } from '../character/purse';
+import { hasPower } from '../items/worn';
 import { rogueCunningActionMax } from '../character/actions';
 import { characterHasMechanic } from '../character/derived';
 import {
   combatResult,
-  patchHp,
   patchResources,
   type CombatActionResult,
 } from './types';
@@ -122,6 +121,11 @@ export interface CreateCombatInput {
 const BOSS_LEGENDARY_RESISTANCES = 3;
 const ELITE_LEGENDARY_RESISTANCES = 1;
 
+/** Silver Tongue: what every enemy gets for it. */
+export const SILVER_TONGUE_HP = 1.1;
+/** Eos's Dawn and Hecate's Reserve, at the start of each fight. */
+const DAWN_SHARE = 0.15, RESERVE_POINTS = 2;
+
 /**
  * Resolve the Cursed Ground twist to its opening chip and per-turn decay. The
  * opening bite is a fraction of max HP (floored at 1); the decay steps it down
@@ -142,8 +146,7 @@ function resolveCursedGround(
  * (player first, then monsters in spawn order — no initiative rolls), log
  * the opening line. Also applies per-class start-of-combat patches to the
  * character (Rogue refreshes Cunning Action; Wizard activates passive Mage
- * Armor) and start-of-combat blessing effects (temp HP — flat, depth-scaling,
- * bane-scaling, and boss-only — plus per-combat regeneration). Returns BOTH
+ * Armor) and the temp HP that comes with the start of a fight. Returns BOTH
  * the combat state and the patched character.
  *
  * Callers (production + tests) consume `{ state, character }` — internals are
@@ -167,14 +170,12 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   if (nextCharacter.fadingSongs) nextCharacter = { ...nextCharacter, fadingSongs: undefined };
   if (nextCharacter.resources.extraTurnsRemaining) nextCharacter = patchResources(nextCharacter, { extraTurnsRemaining: 0 });
   nextCharacter = patchResources(nextCharacter, {
-    vitalityRegenTurnsRemaining: 0,
-    vitalityRegenHealPerTurn: 0,
     regrowthTurnsRemaining: 0,
     regrowthHealPerTurn: 0,
     ascendantRoundsRemaining: 0,
   });
 
-  // Per-combat consumable effects (Antitoxin/Elixir of Iron/Oil of Sharpness)
+  // Per-combat effects (potions, the seal on blessings)
   // are cleared in combat RESOLUTION; clearing again here guards any exit path
   // that skips resolution so a paid one-fight effect never spans two fights.
   // (Conditions are deliberately NOT cleared here — combat start must honor a
@@ -192,7 +193,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
   // SAME HP/damage seam as ascension below so the two stack multiplicatively, and
   // stamped onto the combat state so mid-fight summons inherit it (see monsterSummon).
   const chapter = input.chapter ?? 0;
-  const ramp = chapterRamp(chapter);
+  const ramp = chapterRamp(chapter, input.character.classId);
   // Only the primary foe of a boss/elite room legendary-resists control — its
   // adds stay lockable.
   const primaryLegendaryResistances = isBoss
@@ -226,6 +227,9 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     // maxHp the spawn reads). Damage rides enemyDamageMult above.
     if (ramp.hpMult !== 1) {
       scaledDef = { ...scaledDef, maxHp: Math.max(1, Math.round(scaledDef.maxHp * ramp.hpMult)) };
+    }
+    if (hasPower(nextCharacter, 'silver-tongue')) {
+      scaledDef = { ...scaledDef, maxHp: Math.round(scaledDef.maxHp * SILVER_TONGUE_HP) };
     }
     // Per-monster chapter normalization (ascendant elites): scale HP here, fold
     // damage into damageMult below. Rides on top of ascension + ramp scaling.
@@ -429,13 +433,12 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     });
   }
 
-  // Start-of-combat temp HP from blessings. Several distinct levers feed the
-  // same pool: a flat grant (Eos's Dawn / Atlas's Crown), one scaling
-  // with delve level (Eos's Ascendance), one scaling with bane quirks
-  // (Hecate's Reserve), and a boss-only gird (Argus's Bastion). Temp HP doesn't
-  // stack — take the single largest source, then the higher of that and any
-  // temp HP already on the sheet (RAW).
-  const blessingMods = characterBlessingMods(nextCharacter);
+  // Hecate's Reserve, for a hero who pays with points: they come back before every fight anyway, so it goes on top.
+  const points = hasPower(nextCharacter, 'hecate-reserve') && !hasSlots(nextCharacter) ? pointsOf(nextCharacter) : undefined;
+  if (points) nextCharacter = patchResources(nextCharacter, { [points.field]: points.left + RESERVE_POINTS });
+
+  // Start-of-combat temp HP comes from several places at once, and only the
+  // largest counts unless Long Morning adds them up (gainTempHp).
   // Abjurer's Arcane Ward + Totem (Bear) endurance: a per-combat temp-HP layer
   // scaling with level. Temp HP doesn't stack — it joins the same
   // single-largest-source pool below.
@@ -453,54 +456,19 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
           : characterHasMechanic(nextCharacter, 'totem-warrior')
             ? 2 + nextCharacter.level
             : 0;
-  const tempHpGrant = Math.max(
-    blessingMods.extraTempHpPerRoom ?? 0,
-    (blessingMods.tempHpPerDelveLevel ?? 0) * nextCharacter.level,
-    (blessingMods.tempHpPerBaneQuirk ?? 0) * baneQuirkCount(nextCharacter),
-    isBoss ? (blessingMods.bossTempHp ?? 0) : 0,
+  const grants = [
+    hasPower(nextCharacter, 'eos-dawn') ? Math.round(nextCharacter.hp.max * DAWN_SHARE) : 0,
     archetypeWardTempHp,
     // Paladin Oath of the Bulwark: the self-buff aura girds the holy warrior with
     // per-combat temp HP — front-line staying power, deeper at L10.
     paladinAuraTempHp(nextCharacter),
-  );
-  if (tempHpGrant > 0) {
-    const newTemp = Math.max(nextCharacter.hp.temp, tempHpGrant);
-    nextCharacter = patchHp(nextCharacter, { temp: newTemp });
+  ].filter((n) => n > 0);
+  if (grants.length > 0) {
+    nextCharacter = grants.reduce(gainTempHp, nextCharacter);
     log.push({
       id: log.length + 1,
       kind: 'system' as const,
-      text: t('combat.log.braceTempHp', { name: nextCharacter.name, n: tempHpGrant }),
-    });
-  }
-
-  // Per-combat regeneration (Silvanus's Renewal flat + Atlas's Mercy percent).
-  // Real healing of current HP, capped at max — matters most in back-to-back
-  // rooms where the player walks in already scratched. Both fields sum.
-  const regenAmount =
-    (blessingMods.regenPerCombat ?? 0) +
-    Math.floor((nextCharacter.hp.max * (blessingMods.regenPctPerCombat ?? 0)) / 100);
-  if (regenAmount > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
-    const before = nextCharacter.hp.current;
-    const after = Math.min(nextCharacter.hp.max, before + regenAmount);
-    nextCharacter = patchHp(nextCharacter, { current: after });
-    log.push({
-      id: log.length + 1,
-      kind: 'system' as const,
-      text: t('combat.log.blessingRecover', { name: nextCharacter.name, amount: after - before }),
-    });
-  }
-
-  const campRegen = Math.floor(
-    (nextCharacter.hp.max * (characterCampBoonMods(nextCharacter).regenPctPerCombat ?? 0)) / 100,
-  );
-  if (campRegen > 0 && nextCharacter.hp.current < nextCharacter.hp.max) {
-    const before = nextCharacter.hp.current;
-    const after = Math.min(nextCharacter.hp.max, before + campRegen);
-    nextCharacter = patchHp(nextCharacter, { current: after });
-    log.push({
-      id: log.length + 1,
-      kind: 'system' as const,
-      text: t('combat.log.coalsRecover', { name: nextCharacter.name, amount: after - before }),
+      text: t('combat.log.braceTempHp', { name: nextCharacter.name, n: hasPower(nextCharacter, 'long-morning') ? grants.reduce((a, b) => a + b) : Math.max(...grants) }),
     });
   }
 
@@ -521,8 +489,7 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
         nextCharacter = { ...nextCharacter, nextSaveAdvantage: true };
       }
       if (buff.tempHp > 0) {
-        const newTemp = Math.max(nextCharacter.hp.temp, buff.tempHp);
-        nextCharacter = patchHp(nextCharacter, { temp: newTemp });
+        nextCharacter = gainTempHp(nextCharacter, buff.tempHp);
       }
       const girdNote = buff.tempHp > 0 ? t('combat.log.girdNote', { n: buff.tempHp }) : '';
       log.push({
@@ -533,7 +500,6 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     }
   }
 
-  const boonMods = characterCampBoonMods(nextCharacter);
   let state: CombatState = {
     ...(input.favours?.length ? { favours: input.favours } : {}),
     combatants,
@@ -548,13 +514,10 @@ export function createCombat(input: CreateCombatInput): CombatActionResult {
     // Ascension 0 so untwisted/base fights carry no extra state weight.
     ...(ascension > 0 ? { ascension } : {}),
     // Carry the room's chapter so mid-fight summons inherit the difficulty ramp
-    // (HP + damage) the same way they inherit ascension scaling. Omitted when the
-    // ramp is neutral (Ch1-4 / no chapter) so early fights carry no extra weight.
-    ...(ramp.hpMult !== 1 || ramp.damageMult !== 1 ? { chapter } : {}),
+    // (HP + damage) the same way they inherit ascension scaling.
+    ...(chapter > 0 ? { chapter } : {}),
     playerHasAttacked: false,
-    rerollMissesEncounterRemaining: blessingMods.rerollMissesPerEncounter ?? 0,
     playerAttacksThisTurn: 0,
-    bladeOfVowRerollsRemaining: boonMods.weaponDamageRerollPerCombat ?? 0,
     // Ranged "kept at range": the first enemy swing comes at disadvantage while
     // a bow is in hand.
     // Consumed by the first enemy attack (monsterAttack).

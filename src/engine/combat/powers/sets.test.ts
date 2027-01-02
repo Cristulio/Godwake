@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { patchFoe } from '../../../test/fight';
 import {
-  again, atHp, cast, CRIT, damageOf, dice, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, knowing, lastPower, meet, MISS, noRescue, pass, sturdy, swing, wholeSet, type Moment,
+  again, atHp, cast, CRIT, damageOf, dice, enemiesAct, extraTurns, firstActs, foe, hero, HIT, hpLeft, knowing, lastPower, meet, MISS, pass, sturdy, swing, wholeSet, type Moment,
 } from '../../../test/powers';
 import { useActionSurge as surge } from '../actionSurge';
 import { bardActiveSongs, startBardSong } from '../bard';
@@ -36,7 +36,7 @@ describe("Warlord's Panoply", () => {
 });
 
 describe('Bloodrage Wrath', () => {
-  const start = (pieces: number) => noRescue(rage(meet(sturdy(hero('barbarian', 3, ...wholeSet('bloodrage-wrath', pieces))), ['goblin'], [900])));
+  const start = (pieces: number) => rage(meet(sturdy(hero('barbarian', 3, ...wholeSet('bloodrage-wrath', pieces))), ['goblin'], [900]));
 
   it('2 pieces: Rage lasts until the fight ends', () => {
     const later = (pieces: number) => {
@@ -59,14 +59,14 @@ describe('Bloodrage Wrath', () => {
   });
 
   it('3 pieces: every hit of that round is covered', () => {
-    const m = noRescue(rage(meet(sturdy(hero('barbarian', 3, ...wholeSet('bloodrage-wrath'))), ['goblin', 'goblin', 'goblin'], [900, 900, 900])));
+    const m = rage(meet(sturdy(hero('barbarian', 3, ...wholeSet('bloodrage-wrath'))), ['goblin', 'goblin', 'goblin'], [900, 900, 900]));
     const after = enemiesAct(atHp(m, 1), HIT);
     expect(after.state.status).toBe('active');
     expect(after.character.hp.current).toBe(1);
   });
 
   it('3 pieces: does nothing without Rage, or with 2 pieces', () => {
-    const calm = noRescue(meet(sturdy(hero('barbarian', 3, ...wholeSet('bloodrage-wrath'))), ['goblin'], [900]));
+    const calm = meet(sturdy(hero('barbarian', 3, ...wholeSet('bloodrage-wrath'))), ['goblin'], [900]);
     expect(firstActs(atHp(calm, 1), HIT).state.status).toBe('player-defeat');
     expect(firstActs(atHp(start(2), 1), HIT).state.status).toBe('player-defeat');
   });

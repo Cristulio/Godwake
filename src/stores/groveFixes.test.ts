@@ -11,7 +11,6 @@ import {
 import { wizardSpellSlots } from '../engine/character/actions';
 import { monkKiMax } from '../engine/combat/monk';
 import { wildShapeUsesMax } from '../engine/combat/wildShape';
-import { firstBoonQuirk } from '../engine/character/quirks';
 import {
   buildPlayerCharacter,
   presetCreationInput,
@@ -111,30 +110,6 @@ describe('Caster slot upgrade adds a usable spell slot (Wizard + Druid)', () => 
   });
 });
 
-// ── Issue 4: Wheelturner carries the first BOON, never a bane ──
-describe('firstBoonQuirk — Wheelturner only keeps a good thread', () => {
-  it('skips a leading bane and returns the first boon', () => {
-    expect(firstBoonQuirk(['glassbone', 'stonehide'])).toBe('stonehide');
-  });
-
-  it('returns the first boon when it leads', () => {
-    expect(firstBoonQuirk(['stonehide', 'glassbone'])).toBe('stonehide');
-  });
-
-  it('returns undefined when the soul holds only banes', () => {
-    expect(firstBoonQuirk(['glassbone', 'limping'])).toBeUndefined();
-  });
-
-  it('treats an odd-sentiment mark as not-a-boon', () => {
-    expect(firstBoonQuirk(['iron-stomach'])).toBeUndefined();
-  });
-
-  it('skips unknown ids without throwing', () => {
-    expect(firstBoonQuirk(['not-a-real-quirk', 'stonehide'])).toBe('stonehide');
-    expect(firstBoonQuirk([])).toBeUndefined();
-  });
-});
-
 // ── Issue 5: the Grove buy gate uses the ascension-SCALED price ──
 // The card displayed the bare costForRank while purchaseUpgrade deducted the
 // ascension-scaled groveUpgradeCost, so at Asc≥1 an "affordable" buy wrongly
@@ -204,9 +179,5 @@ describe('every playable class has a Grove class tab', () => {
     for (const id of cast) {
       expect(listClassUpgrades(id).length, `${id} class upgrades`).toBeGreaterThan(0);
     }
-  });
-
-  it('Wheelturner effect text advertises a boon', () => {
-    expect(getUpgrade('wheelturner').effectAtRank(1).toLowerCase()).toContain('boon');
   });
 });

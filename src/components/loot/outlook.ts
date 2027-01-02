@@ -8,9 +8,9 @@ import { spellBonus } from '../../engine/items/number';
 import type { Character } from '../../types/character';
 import type { MonsterCombatant } from '../../types/combat';
 
-/** What a blow of theirs does, asked to the rules themselves. Both hands strike, so the enemy must outlive the first one. Full of HP and without relics: what depends on the moment would make two items look different that aren't. */
+/** What a blow of theirs does, asked to the rules themselves. Both hands strike, so the enemy must outlive the first one. Full of HP and without relics or blessings: what depends on the moment would make two items look different that aren't. */
 export function blowOf(c: Character): [number, number] {
-  const { state, character } = createCombat({ roller: createDiceRoller('blow'), character: withResetActionEconomy({ ...c, powerRelics: [], hp: { ...c.hp, current: c.hp.max } }), monsters: [{ def: getMonster('goblin') }] });
+  const { state, character } = createCombat({ roller: createDiceRoller('blow'), character: withResetActionEconomy({ ...c, powerRelics: [], blessings: [], hp: { ...c.hp, current: c.hp.max } }), monsters: [{ def: getMonster('goblin') }] });
   const foe = state.combatants.find((q): q is MonsterCombatant => q.kind === 'monster')!;
   const sturdy = { ...foe, instance: { ...foe.instance, hp: { max: 9999, current: 9999, temp: 0 } } };
   return forecastAttack(character, { ...state, currentTurnIndex: state.turnOrder.indexOf('player'), combatants: state.combatants.map((q) => (q === foe ? sturdy : q)) }, foe.id)?.damage ?? [0, 0];

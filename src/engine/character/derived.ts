@@ -2,13 +2,10 @@ import type { AbilityName, AbilityScores } from '../../types/abilities';
 import { abilityModifier } from '../../types/abilities';
 import type { Character } from '../../types/character';
 import { FULL_CASTER_CLASS_IDS } from '../../schemas/ids';
-import { getRace } from '../../content/races';
 import { getItem } from '../../content/items';
 import { fitTo } from '../../content/items/powers';
 import { getClass } from '../../content/classes';
-import { characterQuirkMods, baneQuirkCount } from './quirks';
-import { characterBlessingMods } from './blessings';
-import { characterCampBoonMods } from './campBoons';
+import { armorOf, critsMore } from './luck';
 import { armorBonus } from '../items/number';
 import { APOTHEOSIS_AC_BONUS, isAscendant } from '../combat/apotheosis';
 import { BEAR_FORM_AC_BONUS, isBearForm } from '../combat/bearForm';
@@ -22,20 +19,10 @@ export function proficiencyBonus(level: number): number {
   return Math.ceil(1 + level / 4);
 }
 
-/**
- * Effective ability scores: base soul scores + racial bonuses + in-run ASI gains.
- * The base "soul" array is stable across reincarnations; the ASI gains layer on
- * top and are cleared at run boundaries.
- */
+/** Effective ability scores: the ones the hero was born with, and what this run's levels have added. */
 export function effectiveAbilityScores(character: Character): AbilityScores {
-  const race = getRace(character.raceId);
-  const base = character.baseAbilityScores;
-  const result: AbilityScores = { ...base };
-  for (const ability of Object.keys(race.abilityScoreBonuses) as AbilityName[]) {
-    result[ability] = (result[ability] ?? 0) + (race.abilityScoreBonuses[ability] ?? 0);
-  }
-  // In-run ASI gains (from level-up picks). Run-scoped: cleared at reincarnation
-  // and descent so they never compound across lives.
+  const result: AbilityScores = { ...character.baseAbilityScores };
+  // Run-scoped: cleared at reincarnation and descent so they never compound across lives.
   const runAsi = character.runAsiGains;
   if (runAsi) {
     for (const ability of Object.keys(runAsi) as AbilityName[]) {
@@ -48,16 +35,6 @@ export function effectiveAbilityScores(character: Character): AbilityScores {
 export function modifierFor(character: Character, ability: AbilityName): number {
   const scores = effectiveAbilityScores(character);
   return abilityModifier(scores[ability]);
-}
-
-/** At (or above) max HP — the trigger for "while at full HP" blessings. */
-function isFullHp(character: Character): boolean {
-  return character.hp.max > 0 && character.hp.current >= character.hp.max;
-}
-
-/** HP at half or less — the "bloodied" trigger shared with playerAttack's wounded check. */
-function isBloodied(character: Character): boolean {
-  return character.hp.current <= character.hp.max / 2;
 }
 
 /**
@@ -100,19 +77,9 @@ export function computeAC(character: Character): number {
     base += 1;
   }
 
-  const quirkMods = characterQuirkMods(character);
-  const blessingMods = characterBlessingMods(character);
-  const boonMods = characterCampBoonMods(character);
-  base += quirkMods.acMod ?? 0;
-  base += blessingMods.acBonus ?? 0;
-  base += boonMods.acBonus ?? 0;
+  base += armorOf(character);
   base += character.permanentBonuses?.ac ?? 0;
 
-  // Conditional / soul-mark AC blessings. Full-HP and bloodied are mutually
-  // exclusive in practice; the per-bane lever is unconditional.
-  if (isFullHp(character)) base += blessingMods.acBonusWhileFull ?? 0;
-  if (isBloodied(character)) base += blessingMods.acBonusWhileBloodied ?? 0;
-  base += (blessingMods.acBonusPerBaneQuirk ?? 0) * baneQuirkCount(character);
 
   // Wizard buffs.
   if (character.classId === 'wizard' && !bodyArmor) {
@@ -211,10 +178,8 @@ export function characterHasMechanic(character: Character, mechanicKey: string):
 }
 
 /**
- * Crit range. Default 20 only. Improved Critical (Champion lv3) → 19-20.
- * Ares's Edge (blessing) widens the band by N on the low end. Conditional
- * blessings widen it further while at full HP (Selene's Clarity) or while
- * bloodied (Ares's Bloodfury) — read live, so the band tracks current HP.
+ * Crit range. Default 20 only. Improved Critical (Champion lv3) → 19-20, and
+ * blessings, gifts and the Grove each start it earlier.
  */
 export function critRange(character: Character): number[] {
   // Champion: Improved Critical (L2) opens the window to 19-20; Superior Critical
@@ -224,17 +189,12 @@ export function critRange(character: Character): number[] {
     : characterHasMechanic(character, 'improved-critical')
       ? 19
       : 20;
-  const mods = characterBlessingMods(character);
-  let blessingBonus = mods.critRangeBonus ?? 0;
-  if (isFullHp(character)) blessingBonus += mods.critRangeBonusWhileFull ?? 0;
-  if (isBloodied(character)) blessingBonus += mods.critRangeBonusWhileBloodied ?? 0;
   const upgradeBonus = character.permanentBonuses?.critRange ?? 0;
-  const boonBonus = characterCampBoonMods(character).critRangeBonus ?? 0;
   // Rogue Deadly Finesse (L13): the finisher's eye widens the crit window.
   const classBonus = characterHasMechanic(character, 'deadly-finesse') ? 1 : 0;
   const low = Math.max(
     2,
-    base - blessingBonus - upgradeBonus - boonBonus - classBonus,
+    base - critsMore(character) - upgradeBonus - classBonus,
   );
   const result: number[] = [];
   for (let n = low; n <= 20; n++) result.push(n);

@@ -100,7 +100,9 @@ await check('no flicker', async ({ browser, url }) => {
     console.log(`  screens that had to wait for a picture: ${held.join(', ') || 'none'}`);
     await close();
   };
-  const [, ...frames] = await Promise.all([walk(), ...FIGHTS.map(fight)]);
+  const frames = await Promise.all(FIGHTS.map(fight));
+  // On its own: every screen it opens takes frames from the fights.
+  await walk();
   console.log(`  ${frames.reduce((a, b) => a + b, 0)} frames of fighting looked at`);
   return problems;
 });

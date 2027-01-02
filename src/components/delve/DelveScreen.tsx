@@ -6,6 +6,7 @@ import { currentRoom, grudgeIn, readyFavours, roomFoes } from '../../engine/delv
 import { createCombat } from '../../engine/combat';
 import { getActiveRoller } from '../../engine/dice';
 import { withResetActionEconomy } from '../../engine/character/actions';
+import { choosesGift } from '../../engine/character/gifts';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
@@ -13,9 +14,9 @@ import { hasStage } from '../fight/hasStage';
 import { combatShouldSpawn } from './combatSpawn';
 import { roomScene } from './roomScene';
 import { roomTitle } from './roomTitle';
-import { RestRoom } from './RestRoom';
 import { ShrineRoom } from './ShrineRoom';
 import { CampRoom } from './CampRoom';
+import { GiftRoom } from './GiftRoom';
 import { EventRoom } from './EventRoom';
 import { ShopRoom } from './ShopRoom';
 import { EliteRoom } from './EliteRoom';
@@ -55,6 +56,7 @@ export function DelveScreen() {
   const failDelve = useGameStore((s) => s.failDelve);
 
   const room = delve ? currentRoom(delve) : null;
+  const choosing = character !== null && (choosesGift(character) || delve?.firstPick !== undefined);
 
   // Before the room is painted, so the voice is heard first and the room opens after it.
   useLayoutEffect(() => {
@@ -77,7 +79,7 @@ export function DelveScreen() {
 
   // Spawn combat on entering a combat/boss room.
   useEffect(() => {
-    if (!delve || !character || !room) return;
+    if (!delve || !character || !room || choosing) return;
     if (
       !combatShouldSpawn({
         phase: delve.phase,
@@ -125,7 +127,7 @@ export function DelveScreen() {
       discover(m.defId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, delve?.bonds, delve?.grudgeFaced]);
+  }, [delve?.currentRoomIdx, delve?.phase, delve?.eliteEngaged, delve?.bonds, delve?.grudgeFaced, choosing]);
 
   if (!character || !delve) {
     return (
@@ -173,6 +175,8 @@ export function DelveScreen() {
       />
     );
   }
+
+  if (choosing) return <GiftRoom character={character} />;
 
   // Between nodes at a branch point: the route map. The player picks the next
   // node, which steps the run back into the in-room phase.
@@ -242,12 +246,6 @@ export function DelveScreen() {
     );
   }
 
-  if (room.kind === 'rest') {
-    return (
-      <RestRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
-    );
-  }
-
   if (room.kind === 'shrine') {
     return (
       <ShrineRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
@@ -297,9 +295,9 @@ export function DelveScreen() {
     );
   }
 
-  if (room.kind === 'camp') {
+  if (room.kind === 'camp' || room.kind === 'rest') {
     return (
-      <CampRoom key={room.id} room={room} onPressSouth={() => advanceRoom()} />
+      <CampRoom key={room.id} room={room} onContinue={() => advanceRoom()} />
     );
   }
 

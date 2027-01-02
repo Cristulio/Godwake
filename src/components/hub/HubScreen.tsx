@@ -10,7 +10,6 @@ import { getClass } from '../../content/classes';
 import { RELICS } from '../../content/relics';
 import { playMusic, stopMusic } from '../../engine/audio';
 import { RelicsScreen } from './RelicsScreen';
-import { QuirkRow } from '../ui/QuirkBadge';
 import { isFeatureUnlocked } from '../../engine/progression/unlocks';
 import { loadDelveFactory } from '../../engine/delve/loadDelveFactory';
 import { runAchievementCheck } from '../../engine/achievements/check';
@@ -161,7 +160,6 @@ export function HubScreen() {
             <p className="card-note">
               {t('hub.who', { n: character.level, race: tc('races', race.id, 'name', race.name), cls: tc('classes', cls.id, 'name', cls.name) })}
             </p>
-            <QuirkRow quirkIds={character.quirks} />
           </div>
         </div>
         <nav className="hub-list">

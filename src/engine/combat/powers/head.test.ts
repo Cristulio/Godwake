@@ -190,16 +190,17 @@ describe("Drunkard's Hat", () => {
     const plain = sip(bag('potion-of-healing')).character.hp.current - 50;
     const m = bag('potion-of-healing', 'drunkards-hat');
     const first = sip({ ...m, character: { ...m.character, actionEconomy: { ...m.character.actionEconomy, bonusActionUsed: true } } });
-    expect(first.character.hp.current - 50).toBe(2 * plain);
+    expect([plain, first.character.hp.current - 50]).toEqual([70, 140]);
     expect(lastPower(first)).toBe('drunkards-hat');
     const cheap = sip(m);
     expect(cheap.character.actionEconomy.bonusActionUsed).toBe(false);
-    const second = sip(cheap);
-    expect(second.character.hp.current - cheap.character.hp.current).toBe(plain);
+    const second = sip(atHp(cheap, 50));
+    expect(second.character.hp.current - 50).toBe(plain);
     expect(second.character.actionEconomy.bonusActionUsed).toBe(true);
   });
 
   it('doubles what the other drinks do as well', () => {
-    expect(sip(bag('elixir-of-iron', 'drunkards-hat')).character.damageReductionEncounter).toBe(2 * sip(bag('elixir-of-iron')).character.damageReductionEncounter!);
+    expect(sip(bag('potion-of-stone', 'drunkards-hat')).character.drunk).toEqual({ 'potion-of-stone': 4 });
+    expect(sip(bag('potion-of-stone')).character.drunk).toEqual({ 'potion-of-stone': 2 });
   });
 });

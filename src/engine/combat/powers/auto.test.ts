@@ -50,7 +50,7 @@ describe('Auto with powers', () => {
   it("drinks early with the Drunkard's Hat", () => {
     const at = (...worn: string[]) => {
       const m = meet({ ...sturdy(hero('fighter', 3, ...worn), 60), inventory: [{ itemId: 'potion-of-healing' }] }, ['goblin'], [900]);
-      return choice(spent(atHp(m, 40))).kind;
+      return choice(spent(atHp(m, 28))).kind;
     };
     expect([at(), at('drunkards-hat')]).toEqual(['attack', 'item']);
   });
@@ -88,5 +88,21 @@ describe('Auto with powers', () => {
     const ranger = meet(sturdy(hero('ranger', 5, ...wholeSet('wolfpack-kit'))), ['goblin', 'goblin'], [900, 900]);
     const marked = { ...again(ranger), state: { ...ranger.state, huntersMarkTargetId: foe(ranger, 0).id } };
     expect(choice(marked)).toEqual({ kind: 'hunters-mark', targetId: foe(ranger, 1).id });
+  });
+});
+
+describe('Auto and potions', () => {
+  const holding = (potion: string, rank?: 'elite' | 'boss', hp = 200) => {
+    const m = spent(atHp(meet({ ...sturdy(hero('fighter', 3)), inventory: [{ itemId: potion }] }, ['goblin'], [900]), hp));
+    return choice({ ...m, state: patchFoe(m.state, 0, { rank }) }).kind;
+  };
+
+  it('heals when it is low, and not for a scratch', () => {
+    expect([holding('potion-of-healing', undefined, 40), holding('potion-of-healing', undefined, 190)]).toEqual(['item', 'attack']);
+  });
+
+  it('keeps the special ones for an elite or a boss', () => {
+    expect([holding('potion-of-strength', 'boss'), holding('potion-of-strength', 'elite'), holding('potion-of-strength')]).toEqual(['item', 'item', 'attack']);
+    expect([holding('potion-of-clarity', 'boss'), holding('potion-of-clarity')]).toEqual(['item', 'attack']);
   });
 });

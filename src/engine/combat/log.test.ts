@@ -18,7 +18,6 @@ function mkState(logSize = 0): CombatState {
     status: 'active',
     attackEventCounter: 0,
     playerHasAttacked: false,
-    rerollMissesEncounterRemaining: 0,
     playerAttacksThisTurn: 0,
   };
 }

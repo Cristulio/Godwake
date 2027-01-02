@@ -4,7 +4,8 @@ import { t } from '../../i18n';
 import { hasPower } from '../items/worn';
 import { isPlayerParalyzed } from './holdPerson';
 import { appendLog } from './log';
-import { heroesTurn, isSpent, recallTurn, remember, spend, worked } from './powers/memory';
+import { gainTempHp } from '../character/heal';
+import { heroesTurn, isSpent, nameOf, recall, recallTurn, remember, spend, tell, worked } from './powers/memory';
 import { moveMade } from './powers/moves';
 import { combatResult, patchActionEconomy, type CombatActionResult } from './types';
 import { attachCombatVfx } from './vfx';
@@ -27,6 +28,14 @@ export function canGuard(state: CombatState, character: Readonly<Character>): bo
   );
 }
 
+/** The hero's turn comes round and the guard goes down. Argus's Rampart keeps it up for one turn more. */
+export function lowerGuard(state: CombatState, character: Character): CombatActionResult {
+  if (!character.guarding) return combatResult(state, character);
+  return recall(state).guardAgain ? combatResult(remember(state, { guardAgain: false }), character) : combatResult(state, { ...character, guarding: false });
+}
+
+const AEGIS_SHARE = 0.1;
+
 /**
  * Guard: the action goes into cover instead of an attack. Every blow does half
  * damage until the hero's next turn (applyDamage), and a foe that spends a
@@ -46,9 +55,12 @@ export function guard(ctx: { state: CombatState; character: Character }): Combat
   if (hasPower(character, 'ironheart-brooch') && !isSpent(guarded, 'ironheart-brooch')) {
     guarded = remember(spend(worked(guarded, 'ironheart-brooch'), 'ironheart-brooch'), { fullGuard: true });
   }
-  return moveMade(
-    ctx,
-    combatResult(guarded, { ...(free ? character : patchActionEconomy(character, { actionUsed: true })), guarding: true }),
-    'guard',
-  );
+  if (hasPower(character, 'argus-rampart')) guarded = remember(worked(guarded, 'argus-rampart'), { guardAgain: true });
+  let hero: Character = { ...(free ? character : patchActionEconomy(character, { actionUsed: true })), guarding: true };
+  if (hasPower(hero, 'argus-aegis')) {
+    const shield = Math.round(hero.hp.max * AEGIS_SHARE), girded = gainTempHp(hero, shield);
+    if (girded !== hero) guarded = tell(worked(guarded, 'argus-aegis'), t('combat.log.powerTempHp', { item: nameOf('argus-aegis'), n: shield }));
+    hero = girded;
+  }
+  return moveMade(ctx, combatResult(guarded, hero), 'guard');
 }

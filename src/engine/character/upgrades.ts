@@ -25,7 +25,7 @@ export function applyPermanentUpgrade(
 /**
  * Apply all per-delve upgrade effects to the character right before a delve
  * begins. Pure — produces a new character. Per-delve fields (gold floor,
- * potions, reroll budgets, stabilise bonus etc.) are stamped on each call.
+ * potions, reroll budgets etc.) are stamped on each call.
  */
 export function applyDelveStartUpgrades(
   character: Character,
@@ -36,7 +36,6 @@ export function applyDelveStartUpgrades(
   // doesn't leave stale values. (We currently can't respec, but defensive.)
   c = {
     ...c,
-    delveStabiliseBonus: 0,
     shrineOptionBonus: 0,
     shrineTitheGold: 0,
     chapterClearGoldBonus: 0,

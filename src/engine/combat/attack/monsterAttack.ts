@@ -21,12 +21,11 @@ import type {
   MonsterSustain,
 } from '../../../schemas/monster';
 import type { ConditionName } from '../../../types/conditions';
-import { computeAC, isRaging, characterHasMechanic } from '../../character/derived';
+import { isRaging, characterHasMechanic } from '../../character/derived';
 import { effectiveAC } from '../../character/effectiveAC';
 import { hasPower, type Power } from '../../items/worn';
 import { getItem } from '../../../content/items';
 import { getMonster } from '../../../content/monsters';
-import { getRace } from '../../../content/races';
 import {
   applyParalyze,
   isPlayerParalyzed,
@@ -34,10 +33,11 @@ import {
 } from '../holdPerson';
 import {
   applyPlayerCondition,
+  conditionLasts,
   playerConditionMods,
   DEFAULT_WEAKENED_AMOUNT,
 } from '../playerConditions';
-import { spawnMonsterInstance } from '../createCombat';
+import { SILVER_TONGUE_HP, spawnMonsterInstance } from '../createCombat';
 import { applyAscensionToMonster, ascensionDamageMult } from '../../delve/ascension';
 import { chapterRamp } from '../../delve/chapterRamp';
 import {
@@ -50,7 +50,6 @@ import {
   pickMonsterAction,
   resolveIntentAction,
   selectMonsterIntent,
-  shrugsOffPoison,
 } from './monsterIntent';
 import { tryShieldReaction } from '../spells/shield';
 import { bardDirgePenalty, tryCuttingWords } from '../bard';
@@ -62,9 +61,10 @@ import {
   type CombatActionResult,
 } from '../types';
 import { appendLog } from '../log';
-import { applyDamage, evaluateCombatEnd, nextLogId, silentGuard } from './damage';
+import { applyDamage, evaluateCombatEnd, nextLogId } from './damage';
 import { secondBreath, strikeBack } from '../namedGear';
-import { afterBeingHit, afterBeingMissed, catchToo, firstAttackMissed, holdGrudge, isFirstAttack, soften } from '../powers/defence';
+import { afterBeingAttacked, afterBeingHit, afterBeingMissed, armorNow, catchToo, firstAttackMissed, holdGrudge, soften, startledAim, whatMakesItMiss } from '../powers/defence';
+import { paladinAuraDamageReduction } from '../paladin';
 import { sharpen } from '../powers/toll';
 import { nameOf } from '../powers/memory';
 import { attackWeaponId, sneakAttackDiceForLevel } from './playerAttack';
@@ -737,8 +737,8 @@ function monsterBlowDamage(
 }
 
 /**
- * The player's own mitigation of a monster blow: poison immunity zeroes it; a
- * racial resist, Rage's physical halving or Bear-totem's elemental halving
+ * The player's own mitigation of a monster blow: what the hero was born
+ * resisting, Rage's physical halving or Bear-totem's elemental halving
  * halves it (resistance never stacks, 5e). Shared by the
  * full-hit and graze branches: monotonicity (a graze never outdamages the hit
  * the same roll would have landed) holds because both pass this same gate.
@@ -747,10 +747,7 @@ function mitigatePlayerDamage(
   character: Readonly<Character>,
   damageType: MonsterAttack['damageType'],
   raw: number,
-): { total: number; immune: boolean; resisted: boolean; rageOnly: boolean } {
-  const immune = damageType === 'poison' && shrugsOffPoison(character);
-  const race = getRace(character.raceId);
-  const raceResists = race.damageResistances?.includes(damageType) ?? false;
+): { total: number; resisted: boolean; rageOnly: boolean } {
   // Barbarian Rage halves physical damage (bludgeoning / piercing / slashing).
   const physical =
     damageType === 'bludgeoning' || damageType === 'piercing' || damageType === 'slashing';
@@ -763,9 +760,9 @@ function mitigatePlayerDamage(
     isRaging(character) &&
     elemental &&
     characterHasMechanic(character, 'aspect-of-the-bear');
-  const resisted = !immune && (raceResists || rageResists || bearResists);
-  const total = immune ? 0 : resisted ? Math.floor(raw / 2) : raw;
-  return { total, immune, resisted, rageOnly: rageResists && !raceResists };
+  const bornResists = character.born?.resists.includes(damageType) ?? false;
+  const resisted = bornResists || rageResists || bearResists;
+  return { total: resisted ? Math.floor(raw / 2) : raw, resisted, rageOnly: rageResists && !bornResists };
 }
 
 /** Roll a monster's damage, take off what the hero resists, apply it and log it. */
@@ -808,7 +805,7 @@ function strikePlayer(
     by.length > 0 ? ` ${t('combat.log.powerDamage', { item: by.map(nameOf).join(', '), from, to })}` : '';
   const powerNote = told(sharp.by, blow.raw, sharp.raw) + told(soft.by, mitigated.total, soft.amount);
   const incoming = character.guarding ? Math.floor(soft.amount / 2) : soft.amount;
-  const soaked = Math.min(incoming, silentGuard(character));
+  const soaked = Math.min(incoming, paladinAuraDamageReduction(character));
   const resistSuffix = mitigated.resisted
     ? mitigated.rageOnly
       ? t('combat.log.resistRagePhysical')
@@ -819,9 +816,7 @@ function strikePlayer(
       id: nextLogId(damaged.state),
       kind: 'damage',
       source: 'enemy',
-      text: mitigated.immune
-        ? t('combat.log.monsterImmune', { name: character.name, type: dmgWord })
-        : t('combat.log.monsterDamage', {
+      text: t('combat.log.monsterDamage', {
             dmg: damaged.landed,
             type: dmgWord,
             breakdown: breakdown.join(' '),
@@ -895,7 +890,7 @@ function resolveSingleAttack(
   const condMods = playerConditionMods(nextCharacter);
   const playerVulnerable = playerParalyzed || condMods.grantsAttackerAdvantage;
 
-  const rawAc = computeAC(nextCharacter);
+  const rawAc = armorNow(state, nextCharacter);
   // Past the softcap, plate turns aside less than it promises: the monster's
   // dice roll against the COMPRESSED value (see effectiveAC), and every line
   // below logs that number — the log never prints an AC the dice didn't use.
@@ -947,10 +942,10 @@ function resolveSingleAttack(
   // drags through it (a flat cut to the attack roll). Folded into the bonus so
   // the logged total and the dice overlay both show the dragged roll.
   const dirgePenalty = bardDirgePenalty(nextCharacter);
-  const effectiveAttackBonus = action.attackBonus - dirgePenalty;
+  const effectiveAttackBonus = action.attackBonus - dirgePenalty - startledAim(state, nextCharacter);
   const toHit = roller.d20(attackAdvantage, effectiveAttackBonus);
-  // Fencer's Coat: whatever the die says, the first attack of the round misses.
-  const avoided = isFirstAttack(state, nextCharacter);
+  // Fencer's Coat and Selene's Veil: it misses whatever the die says.
+  const avoidedBy = whatMakesItMiss(state, nextCharacter), avoided = avoidedBy !== undefined;
   const crit = !avoided && toHit.rolls[0] === 20;
   let hit = !avoided && (crit || (toHit.total >= ac && !toHit.natural1));
 
@@ -1006,7 +1001,7 @@ function resolveSingleAttack(
     }),
   });
 
-  if (avoided) workingState = firstAttackMissed(workingState);
+  if (avoidedBy) workingState = firstAttackMissed(workingState, avoidedBy);
 
   // Spend the reaction on the dodge whether or not the strike still lands — the
   // rogue reacted. Logged as in-world movement, not a mechanic readout.
@@ -1163,38 +1158,26 @@ function resolveSingleAttack(
     );
     const sharp = sharpen(nextCharacter, blow.raw, { isAttack: true, crit: false });
     const mitigated = mitigatePlayerDamage(nextCharacter, action.damageType, sharp.raw);
-    const chip = mitigated.immune
-      ? 0
-      : Math.max(1, Math.floor(mitigated.total * GRAZE_DAMAGE_FRACTION));
+    const chip = Math.max(1, Math.floor(mitigated.total * GRAZE_DAMAGE_FRACTION));
     const soft = soften(nextState, nextCharacter, chip, false);
     const grazeDamage = soft.amount;
     const dmgWord = t(`combat.dmgOf.${action.damageType}`);
 
-    if (grazeDamage > 0) {
-      const damaged = applyDamage(soft.state, 'player', grazeDamage, nextCharacter);
-      nextState = holdGrudge(damaged.state, nextCharacter, attackerId, damaged.landed);
-      nextCharacter = damaged.character;
-      if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
-        nextState = {
-          ...nextState,
-          lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
-        };
-      }
-      nextState = appendLog(nextState, {
-        id: nextLogId(nextState),
-        kind: 'damage',
-        source: 'enemy',
-        text: t('combat.log.monsterGraze', { dmg: damaged.landed, type: dmgWord }),
-      });
-    } else {
-      // An immune body shrugs even the graze — same negation line as a hit.
-      nextState = appendLog(nextState, {
-        id: nextLogId(nextState),
-        kind: 'damage',
-        source: 'enemy',
-        text: t('combat.log.monsterImmune', { name: nextCharacter.name, type: dmgWord }),
-      });
+    const damaged = applyDamage(soft.state, 'player', grazeDamage, nextCharacter);
+    nextState = holdGrudge(damaged.state, nextCharacter, attackerId, damaged.landed);
+    nextCharacter = damaged.character;
+    if (nextState.lastAttack && nextState.lastAttack.id === attackEvent.id) {
+      nextState = {
+        ...nextState,
+        lastAttack: { ...nextState.lastAttack, damageDealt: damaged.landed },
+      };
     }
+    nextState = appendLog(nextState, {
+      id: nextLogId(nextState),
+      kind: 'damage',
+      source: 'enemy',
+      text: t('combat.log.monsterGraze', { dmg: damaged.landed, type: dmgWord }),
+    });
   }
 
   // Rogue Opportunist (L12): a foe that swung and MISSED leaves itself open —
@@ -1242,6 +1225,7 @@ function resolveSingleAttack(
   if (!hit) {
     ({ state: nextState, character: nextCharacter } = afterBeingMissed({ roller, state: nextState, character: nextCharacter }, attackerId));
   }
+  ({ state: nextState, character: nextCharacter } = afterBeingAttacked(nextState, nextCharacter, attackerId));
 
   // Record this swing in the per-turn batch (with its finalized damageDealt, so
   // the float shows true rolled damage). lastAttack already carries the same
@@ -1312,7 +1296,7 @@ function monsterSummon(
   // non-boss (no boss HP multiplier). Recomputed from state (ascension + chapter)
   // rather than copied off the summoner, mirroring how summon HP already derives
   // from state.ascension. The dungeon-twist flat surcharge still rides bonusDamage.
-  const ramp = chapterRamp(state.chapter ?? 0);
+  const ramp = chapterRamp(state.chapter ?? 0, character.classId);
   let summonDef = applyAscensionToMonster(
     getMonster(action.summonDefId),
     state.ascension ?? 0,
@@ -1321,6 +1305,7 @@ function monsterSummon(
   if (ramp.hpMult !== 1) {
     summonDef = { ...summonDef, maxHp: Math.max(1, Math.round(summonDef.maxHp * ramp.hpMult)) };
   }
+  if (hasPower(character, 'silver-tongue')) summonDef = { ...summonDef, maxHp: Math.round(summonDef.maxHp * SILVER_TONGUE_HP) };
   const summonDamageMult = ascensionDamageMult(state.ascension ?? 0) * ramp.damageMult;
 
   let count = action.count ?? 1;
@@ -1495,10 +1480,7 @@ function monsterCastDebuff(
     }),
   });
 
-  // Antitoxin / Iron Stomach: a body immune to poison damage shrugs the
-  // POISONED sickness too — the venom never takes hold at all.
-  const poisonShrugged = action.condition === 'poisoned' && shrugsOffPoison(nextCharacter);
-  const takesHold = !save.success && !poisonShrugged;
+  const takesHold = !save.success && conditionLasts(nextCharacter, action.condition, action.durationRounds) > 0;
 
   if (takesHold) {
     nextCharacter = applyPlayerCondition(nextCharacter, {
@@ -1587,9 +1569,9 @@ function monsterCastParalyze(
     }),
   });
 
-  if (!save.success) {
+  if (!save.success && conditionLasts(nextCharacter, 'paralyzed', action.durationRounds) > 0) {
     nextCharacter = applyParalyze(nextCharacter, {
-      rounds: action.durationRounds,
+      rounds: conditionLasts(nextCharacter, 'paralyzed', action.durationRounds),
       saveDC: action.saveDC,
       saveAbility: action.saveAbility,
       source: attackerId,

@@ -136,7 +136,7 @@ describe('a hero venom cannot touch', () => {
     const id = beast([VENOM, BITE]);
     const { roller, state, character } = openFight(makeHero('fighter', 5), [id]);
     expect(foes(state)[0].instance.intent?.actionKind).toBe('debuff');
-    const immune = { ...character, poisonImmuneEncounter: true };
+    const immune = { ...character, gift: 'plaguebound' as const };
     const wary = refreshMonsterIntents(state, immune);
     expect(foes(wary)[0].instance.intent?.actionKind).toBe('attack');
     const after = monsterAttack({ roller, state: wary, character: immune }, foes(wary)[0].id);
@@ -146,7 +146,7 @@ describe('a hero venom cannot touch', () => {
   it('sees no poison take hold when the venom was already on its way', () => {
     const id = beast([VENOM, BITE]);
     const { roller, state, character } = openFight(makeHero('fighter', 5), [id]);
-    const immune = { ...character, poisonImmuneEncounter: true };
+    const immune = { ...character, gift: 'plaguebound' as const };
     const after = monsterAttack({ roller, state, character: immune }, foes(state)[0].id);
     expect(after.character.conditions).toEqual([]);
     expect(after.state.spellEffectEvent?.kind).not.toBe('debuff-poison');

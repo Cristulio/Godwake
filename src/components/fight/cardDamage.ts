@@ -41,7 +41,7 @@ const known = new Map<string, Forecast | null>();
 
 export function spellOutlook(character: Character, state: CombatState, spellId: string, target: string): Forecast | null {
   const foe = state.combatants.find((c) => c.id === target);
-  const key = [spellId, foe?.kind === 'monster' && foe.instance.defId, character.classId, character.subclassId, character.level, JSON.stringify(character.baseAbilityScores), JSON.stringify(character.equipped), character.blessings.join()].join('|');
+  const key = [spellId, foe?.kind === 'monster' && foe.instance.defId, character.classId, character.subclassId, character.level, JSON.stringify(character.baseAbilityScores), JSON.stringify(character.equipped), character.blessings.join(), character.blessingsSealed, character.gift, JSON.stringify(character.drunk)].join('|');
   if (!known.has(key)) {
     // Alone with one enemy: with more, the range would mix who resists with who doesn't.
     const [c, s] = calm(character, state), here = (id: string) => id === target || id === 'player';

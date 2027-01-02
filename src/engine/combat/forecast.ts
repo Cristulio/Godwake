@@ -3,7 +3,7 @@ import type { CombatState } from '../../types/combat';
 import type { RollAdvantage, RollResult } from '../../types/dice';
 import { parseDiceExpression, type DiceRoller } from '../dice';
 import { attackWeaponId, playerAttack } from './attack/playerAttack';
-import { rehearse } from './rehearsal';
+import { rehearse, rehearseWith } from './rehearsal';
 import { clawsAfter } from './powers/claws';
 import { castAlone } from './spells/dispatch';
 import type { CastResult } from './spells/helpers';
@@ -31,7 +31,7 @@ interface LoadedDice extends DiceRoller {
 }
 
 /** `spell`: how the spell left things by itself, and the d20s it took. Claws may have come after it. */
-type Act = (roller: LoadedDice) => { state: CombatState; verdict?: CastResult['verdict']; spell?: { state: CombatState; d20s: number } } | null;
+type Act = (roller: LoadedDice) => { state: CombatState; verdict?: CastResult['verdict']; spell?: { state: CombatState; d20s: number; crit?: boolean } } | null;
 
 /** Dice that fall as told. Every d20 shows the next of `faces`; the rest all come up lowest or highest. `later`: highest from the second d20 on. */
 function loadedDice(faces: number[], high: boolean | 'later'): LoadedDice {
@@ -81,6 +81,7 @@ interface Outcome extends Suffered {
   /** Null when the engine doesn't say, and it has to be read from what happened. */
   landed: boolean | null;
   crit: boolean;
+  spellCrit: boolean;
   /** Without the claws that came after a spell. Whether it landed is read from here. */
   own: Suffered;
   /** Whether those claws hit, when there were any. */
@@ -110,6 +111,7 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
 
   const play = (faces: number[], high: boolean | 'later') => {
     const dice = loadedDice(faces, high);
+    rehearseWith(high ? 'best' : 'worst');
     const result = act(dice);
     if (!result) return null;
     const { state, verdict, spell } = result;
@@ -130,7 +132,9 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
       d20s: spell?.d20s ?? dice.asked.length,
       attacked: swings.length > 0 || verdict?.attack === true,
       landed: swings.length > 0 ? swings[0].hit : verdict ? verdict.landed : cast?.outcome ? cast.outcome === 'landed' : null,
-      crit: swings.some((s) => s.crit) || verdict?.crit === true || claws?.crit === true,
+      // A crit of the spell itself always means that it landed.
+      spellCrit: spell?.crit === true,
+      crit: swings.some((s) => s.crit) || verdict?.crit === true || spell?.crit === true || claws?.crit === true,
       damage: own.damage + clawed,
       left: current(state),
       hold: holdOn(state),
@@ -157,7 +161,7 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
         high.own.damage = Math.max(high.own.damage, most);
       }
       const between = (a: { damage: number; left: number; hold: number }, b: typeof a): Suffered => ({ hold: a.hold, damage: [a.damage, b.damage], left: [b.left, a.left] });
-      const outcome = { landed: low.landed, crit: low.crit, claws: low.claws, ...between(low, high), own: between(low.own, high.own) };
+      const outcome = { landed: low.landed, spellCrit: low.spellCrit, crit: low.crit, claws: low.claws, ...between(low, high), own: between(low.own, high.own) };
       // No d20 at all: one path says everything.
       if (low.asked.length <= faces.length) {
         list.push({ weight, ...outcome });
@@ -178,7 +182,8 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
   const first = play([], false);
   if (!first) return null;
   if (!first.attacked && first.landed === null && first.d20s > 1) {
-    const all = [1, 20].flatMap((face) =>
+    const plain = Array.from({ length: 20 }, (_, i) => i + 1).find((face) => !play(Array<number>(40).fill(face), true)!.spellCrit) ?? 20;
+    const all = [plain, 20].flatMap((face) =>
       [false, true].flatMap((high) => {
         const parts = play(Array<number>(40).fill(face), high)!;
         if (parts.claws === undefined) return [parts];
@@ -186,7 +191,7 @@ function outcomes(act: Act, before: CombatState, targetId: string): { list: Outc
       }),
     );
     const suffered: Suffered = { hold: 0, damage: span(all.map((r) => [r.damage, r.damage])), left: span(all.map((r) => [r.left, r.left])) };
-    return { list: [{ weight: 1, landed: true, crit: false, ...suffered, own: suffered }], kind: 'many' };
+    return { list: [{ weight: 1, landed: true, crit: false, spellCrit: false, ...suffered, own: suffered }], kind: 'many' };
   }
   if (!explore([], 1)) return null;
   return { list, kind: first.d20s === 0 ? 'sure' : attacked ? 'roll' : 'save' };
@@ -199,14 +204,15 @@ function forecast(act: Act, state: CombatState, targetId: string): Forecast | nu
   const seen = rehearse(() => outcomes(act, state, targetId));
   if (!seen) return null;
   let { list, kind } = seen;
-  const best = [...list].map((o) => ({ ...o.own, landed: o.landed })).sort((a, b) => a.left[0] + a.left[1] - b.left[0] - b.left[1] || b.damage[1] - a.damage[1] || b.hold - a.hold)[0];
+  const ordinary = list.some((o) => !o.spellCrit) ? list.filter((o) => !o.spellCrit) : list;
+  const best = ordinary.map((o) => ({ ...o.own, landed: o.landed })).sort((a, b) => a.left[0] + a.left[1] - b.left[0] - b.left[1] || b.damage[1] - a.damage[1] || b.hold - a.hold)[0];
   if (best.damage[1] === 0 && best.hold === 0 && best.landed === null) {
     // A spell that does nothing to this foe. Its claws still might.
     if (list.every((o) => o.claws === undefined)) return null;
     list = list.map((o) => ({ ...o, landed: o.claws === true }));
     kind = 'roll';
   }
-  const landed = list.filter((o) => o.landed ?? (o.own.left[1] === best.left[1] && o.own.damage[1] === best.damage[1] && o.own.hold === best.hold));
+  const landed = list.filter((o) => o.spellCrit || (o.landed ?? (o.own.left[1] === best.left[1] && o.own.damage[1] === best.damage[1] && o.own.hold === best.hold)));
   if (landed.length === 0) return null;
   const crits = landed.filter((o) => o.crit);
   const plain = crits.length < landed.length ? landed.filter((o) => !o.crit) : landed;
@@ -244,7 +250,7 @@ export function forecastSpell(character: Character, state: CombatState, spellId:
       const ctx = { roller, character, state, spellId, targetId };
       const alone = castAlone(ctx);
       if (!alone.cast) return null;
-      const spell = { state: alone.state, d20s: roller.asked.length };
+      const spell = { state: alone.state, d20s: roller.asked.length, crit: alone.crit };
       return { ...clawsAfter(ctx, alone), spell };
     },
     state,

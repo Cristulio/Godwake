@@ -1,12 +1,11 @@
 import { useMemo, type ReactNode } from 'react';
 import type { RoomSpec } from '../../types/delve';
-import type { Consumable } from '../../schemas/item';
 import { useGameStore } from '../../stores/gameStore';
-import { relicOffer, stallOf } from '../../stores/delveStore';
-import { getItem } from '../../content/items';
-import { consumableIdsForChapter } from '../../content/items/consumables';
+import { offerSeed, relicOffer, stallOf } from '../../stores/delveStore';
 import { playSfx } from '../../engine/audio';
+import { potionsOnSale } from '../../engine/items/potionsOnSale';
 import { priceFactor } from '../../engine/delve';
+import { potionPrice } from '../../engine/delve/eventGoldScale';
 import { buyPrice, canSteal, merchantPrice } from '../../engine/items';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { ItemWords, Rules } from '../loot/ItemWords';
@@ -49,7 +48,8 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
   const takeFromMerchant = useGameStore((s) => s.takeFromMerchant);
   const buyRelic = useGameStore((s) => s.buyRelic);
   const chapter = room.chapter ?? 1;
-  const potions = useMemo(() => consumableIdsForChapter(chapter).map(getItem).filter((it): it is Consumable => it.kind === 'consumable'), [chapter]);
+  const seed = delve && offerSeed(delve, room.id);
+  const potions = useMemo(() => (seed ? potionsOnSale(seed).map((potion) => ({ ...potion, cost: potionPrice(potion, chapter) })) : []), [seed, chapter]);
 
   if (!character || !delve) return null;
   const factor = priceFactor(delve, room.id);
@@ -67,9 +67,11 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
             const gone = isSold(`item-${i}`);
             return (
               <article key={ref.itemId} className={`card ware ${gone ? 'card-off' : ''}`}>
-                <ItemIcon id={ref.itemId} size={128} className="ware-picture" />
                 <div className="ware-words">
-                  <h3 className="card-title">{nameOf(ref.itemId)}</h3>
+                  <div className="ware-head">
+                    <ItemIcon id={ref.itemId} size={64} />
+                    <h3 className="card-title">{nameOf(ref.itemId)}</h3>
+                  </div>
                   {gone ? <Rules id={ref.itemId} /> : <ItemWords itemRef={ref} character={character} />}
                 </div>
                 <div className="ware-foot">
@@ -102,7 +104,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
         </Shelf>
       )}
       {potions.length > 0 && (
-        <Shelf title={t('gear.potions')} className="wares wares-small">
+        <Shelf title={t('gear.potions')} className="wares wares-pair">
           {potions.map((item) => (
             <article key={item.id} className={`card ${isSold(item.id) ? 'card-off' : ''}`}>
               <ItemIcon id={item.id} />

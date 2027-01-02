@@ -91,6 +91,17 @@ export interface PowerMemory {
   deathless?: number;
   /** Wolfpack Kit: the second marked enemy. */
   secondMark?: string;
+  /** Ares's Fury: the hero has already hit somebody in this fight. */
+  hasHit?: boolean;
+  /** Selene's Tide: the last round in which the hero hit somebody. */
+  hitInRound?: number;
+  /** Ares's March: enemies killed. Winning Streak: crits. */
+  marched?: number;
+  streaked?: number;
+  /** Atlas's Shoulders: the last round in which somebody hit the hero. */
+  struckInRound?: number;
+  /** Argus's Rampart: the guard that is up goes on for one more turn. */
+  guardAgain?: boolean;
 }
 
 /** A spell on its way, with what powers do to its damage. */
@@ -103,4 +114,11 @@ export interface SpellInFlight {
   embers: number;
   /** Crowd Pleaser: it goes to every enemy at half damage. */
   shared: boolean;
+  /** Hecate's Echo: it hits twice. */
+  echo: boolean;
+  /** New Moon: the first one of the fight. */
+  first: boolean;
+  /** Somebody has felt it in full, and how many crits it has made. */
+  landed?: boolean;
+  crits?: number;
 }

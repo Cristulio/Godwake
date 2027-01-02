@@ -1,6 +1,5 @@
 import type { Character } from '../../types/character';
 import type { DelveState, RoomSpec } from '../../types/delve';
-import { characterQuirkMods, soulMarkMultiplier } from '../character/quirks';
 import { rollRoomGoldDrops } from '../combat/goldDrop';
 import { fixedRoller, type DiceRoller } from '../dice';
 import { hasChest, rollPotionDrop, rollRelicDrop } from '../items/drops';
@@ -8,16 +7,22 @@ import { itemsToChooseFrom, mapShowsItems } from '../items/roadRelics';
 import { ascensionGoldFindMult } from './ascension';
 import { grudgeIn, roomFoes } from './bonds';
 
-/** What gold and experience come to once quirks, banes and ascension have had their say. */
+const OLD_SOLDIER_XP = 0.75;
+
+/** What gold and experience come to once the hero's gift and ascension have had their say. */
 export function earned(character: Character | null, ascension: number, gold: number, xp: number): { gold: number; xp: number } {
-  const mark = character ? soulMarkMultiplier(character) : 1;
-  const quirks = character ? (characterQuirkMods(character).goldMultiplier ?? 1) : 1;
-  return { gold: Math.floor(gold * (quirks * mark * ascensionGoldFindMult(ascension))), xp: Math.floor(xp * mark) };
+  return { gold: Math.floor(gold * ascensionGoldFindMult(ascension)), xp: character?.gift === 'old-soldier' ? Math.floor(xp * OLD_SOLDIER_XP) : xp };
 }
 
-/** Gold a won fight leaves: the room's, what the enemies had on them, and what a grudge carries. */
+const DEEP = 5, DEEP_GOLD = 0.5;
+
+/** From chapter 5 on a fight pays half of what is written down for it. Otherwise gold piles up: a chapter should buy about one item of its own. */
+const paid = (room: RoomSpec, gold: number): number => ((room.chapter ?? 1) >= DEEP ? Math.round(gold * DEEP_GOLD) : gold);
+
+/** Gold a won fight leaves: the room's, what the enemies had on them, and what a grudge carries. With an Empty Purse, none. */
 export function fightGold(character: Character, fight: RoomSpec, found: number, purse = 0): number {
-  const gold = (fight.goldReward ?? 0) + found + purse;
+  if (character.gift === 'empty-purse') return 0;
+  const gold = paid(fight, (fight.goldReward ?? 0) + found) + purse;
   const boss = fight.kind === 'boss' ? fight.monsters?.[0]?.defId : undefined;
   return boss && character.boldApproachBosses?.includes(boss) ? Math.floor(gold * 1.1) : gold;
 }
@@ -46,7 +51,7 @@ export function prizeOf(delve: DelveState, character: Character, room: RoomSpec,
     gold: [low.gold, pay(fixedRoller((die) => die)).gold],
     xp: low.xp,
     chance: {
-      potion: percent((r) => rollPotionDrop(r, room.kind, room.chapter)),
+      potion: percent((r) => rollPotionDrop(r, room.kind)),
       relic: relics ? percent((r) => rollRelicDrop(r, room.kind)) : 0,
     },
     items: hasChest(room.kind) || purse > 0 ? itemsToChooseFrom(character) : 0,
@@ -58,10 +63,6 @@ export function prizeOf(delve: DelveState, character: Character, room: RoomSpec,
 export function eliteToll(character: Character, room: RoomSpec): { gold: number; blow: number; spared: boolean } {
   const blow = Math.max(1, Math.round(character.hp.max * 0.3));
   const spared = blow >= character.hp.current;
-  return { gold: Math.round((room.goldReward ?? 0) * 0.5), blow: spared ? character.hp.current - 1 : blow, spared };
+  return { gold: Math.round(paid(room, room.goldReward ?? 0) * 0.5), blow: spared ? character.hp.current - 1 : blow, spared };
 }
 
-/** What resting in an alcove heals. */
-export function restHeal(character: Character): number {
-  return Math.min(Math.floor(character.hp.max * 0.7), character.hp.max - character.hp.current);
-}

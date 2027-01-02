@@ -1,186 +1,155 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RoomSpec } from '../../types/delve';
+import { playSfx } from '../../engine/audio';
+import { raise, replacedBy, withGear, type EquipSlot } from '../../engine/character/equip';
+import { restHeals, slotsToStake, stakeOffer, type CampDeed } from '../../engine/delve/camp';
+import { raisable } from '../../engine/items';
+import { goldBack, takeItem } from '../../engine/items/price';
+import { useGameStore } from '../../stores/gameStore';
+import { offerSeed } from '../../stores/delveStore';
+import { useT } from '../../i18n/useT';
+import { Changes, Rules } from '../loot/ItemWords';
+import { changesBetween, factsOf } from '../loot/outlook';
+import { loadLoot } from '../loot/lootPicture';
+import { PieceCard } from '../loot/PieceCard';
+import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
-import { BlessingCard } from '../ui/BlessingCard';
 import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
-import { useGameStore } from '../../stores/gameStore';
-import { getBlessing } from '../../content/blessings';
-import { playSfx } from '../../engine/audio';
-import { boonsForCampTier, campBoonTier, type CampBoon } from '../../content/campBoons';
-import { RollScene } from '../ui/RollScene';
 import { ForkCard, type ForkState } from './ForkCard';
-import { RoomStage } from './RoomStage';
-import { Smith } from './Smith';
+import { OpenRoom } from './OpenRoom';
 import { WareShelves } from './WareShelves';
-import { roomScene } from './roomScene';
-import { useT } from '../../i18n/useT';
 
 interface CampRoomProps {
   room: RoomSpec;
-  onPressSouth: () => void;
+  onContinue: () => void;
 }
 
-export function CampRoom({ room, onPressSouth }: CampRoomProps) {
-  const { t, tc, lr } = useT();
+/** Any fire on the way. There is time for one thing: rest, the smith, or a game for something the hero has on. */
+export function CampRoom({ room, onContinue }: CampRoomProps) {
+  const { t, lr } = useT();
+  const { nameOf } = useItemWords();
   const character = useGameStore((s) => s.character);
   const delve = useGameStore((s) => s.delve);
-  const pickCampChoice = useGameStore((s) => s.pickCampChoice);
-  const pickCampBoon = useGameStore((s) => s.pickCampBoon);
-  const resolveCampRisk = useGameStore((s) => s.resolveCampRisk);
-
-  // Which camp of the run this is: camps reached so far, this one included.
-  const camp = useMemo(
-    () => Math.max(1, delve?.rooms.slice(0, delve.currentRoomIdx + 1).filter((r) => r.kind === 'camp').length ?? 1),
-    [delve],
-  );
-  const boonOptions = useMemo<CampBoon[]>(() => (character ? boonsForCampTier(campBoonTier(camp), character) : []), [character, camp]);
-
-  const [expanded, setExpanded] = useState<'attune' | 'risk' | null>(null);
+  const restAtCamp = useGameStore((s) => s.restAtCamp);
+  const visitSmith = useGameStore((s) => s.visitSmith);
+  const stakeAtCamp = useGameStore((s) => s.stakeAtCamp);
+  const takeStake = useGameStore((s) => s.takeStake);
+  const [open, setOpen] = useState<CampDeed | null>(null);
   const [caravan, setCaravan] = useState(false);
-  const [rollingRisk, setRollingRisk] = useState<{ roll: number; win: boolean } | null>(null);
-  // On the delve, not here, so opening the pack and coming back can't throw twice.
-  const risk = delve?.campRisk ?? null;
 
-  if (!character) return null;
+  const seed = delve && offerSeed(delve, room.id);
+  useEffect(() => {
+    if (character && seed) loadLoot(slotsToStake(character, seed).flatMap((slot) => stakeOffer(character, slot, seed)).map((piece) => piece.itemId));
+  }, [character, seed]);
 
-  const restTaken = delve?.campChoice === 'rest';
-  const boonId = delve?.campBoons?.find((e) => e.tier === camp)?.boonId;
-  const takenBoon = boonOptions.find((b) => b.id === boonId) ?? null;
-  const committed = restTaken || takenBoon !== null || risk !== null;
-  const state = (taken: boolean, branch?: 'attune' | 'risk'): ForkState =>
-    taken ? 'taken' : committed ? 'closed' : branch && expanded === branch ? 'active' : 'open';
+  if (!character || !delve || !seed) return null;
 
-  function toggle(branch: 'attune' | 'risk') {
-    setExpanded((cur) => (cur === branch ? null : branch));
+  const camp = delve.camp?.roomId === room.id ? delve.camp : undefined;
+  const chapter = room.chapter ?? 1, did = camp?.did, heals = restHeals(character);
+  const state = (deed: CampDeed): ForkState => (did === deed ? 'taken' : did ? 'closed' : open === deed ? 'active' : 'open');
+  const toggle = (deed: CampDeed) => {
+    setOpen((now) => (now === deed ? null : deed));
     playSfx('ui_click');
-  }
+  };
+  const act = (deed: () => void, sound: Parameters<typeof playSfx>[0]) => {
+    deed();
+    setOpen(null);
+    playSfx(sound);
+  };
+  const choosing = camp?.offer !== undefined;
+  const pieces = (slots: EquipSlot[]) => slots.map((slot) => ({ slot, piece: character.equipped[slot]! }));
 
-  function throwBones() {
-    if (committed) return;
-    const result = resolveCampRisk(camp);
-    setExpanded(null);
-    // The dice overlay plays the throw and its outcome in step with the tumble.
-    if (result) setRollingRisk({ roll: result.roll, win: result.outcome === 'win' });
-  }
-
-  const riskResult =
-    risk &&
-    (risk.outcome === 'loss'
-      ? t('delve.camp.risk.loss', { roll: risk.roll, damage: risk.damage })
-      : risk.blessingId
-        ? t('delve.camp.risk.winBlessing', {
-            roll: risk.roll,
-            gold: risk.gold,
-            name: tc('blessings', risk.blessingId, 'name', getBlessing(risk.blessingId).name),
-          })
-        : t('delve.camp.risk.win', { roll: risk.roll, gold: risk.gold }));
+  const raises = did ? [] : pieces(raisable(character, chapter)), stakes = did ? [] : pieces(slotsToStake(character, seed));
+  /** What the new piece changes, next to the one that was staked. */
+  const before = choosing ? withGear(character, { [camp.slot!]: camp.piece }) : character;
+  const now = factsOf(before);
 
   return (
-    <RoomStage
+    <OpenRoom
       room={room}
       title={lr(room.chapter, room.title)}
       caption={lr(room.chapter, room.flavorText)}
-      sceneLabel={t(`delve.campScene.${roomScene(room).slice(5)}`)}
       actions={
-        <>
-          <Button icon="shop" onClick={() => setCaravan(true)}>
-            {t('delve.camp.caravan')}
-          </Button>
-          <Button variant={committed ? 'primary' : 'secondary'} onClick={onPressSouth}>
-            {t('delve.camp.pressSouth')}
-          </Button>
-        </>
+        !choosing && (
+          <>
+            {room.kind === 'camp' && (
+              <Button icon="shop" onClick={() => setCaravan(true)}>
+                {t('delve.camp.caravan')}
+              </Button>
+            )}
+            <Button variant={did ? 'primary' : 'secondary'} onClick={onContinue}>
+              {t('delve.camp.go')}
+            </Button>
+          </>
+        )
       }
     >
-      <h2 className="section-title">{t('delve.camp.forkIntro')}</h2>
-      <ForkCard
-        icon="camp"
-        title={t('delve.camp.rest.title')}
-        text={t('delve.camp.rest.text')}
-        state={state(restTaken)}
-        onPick={() => {
-          pickCampChoice('rest');
-          setExpanded(null);
-          playSfx('heal_chime');
-        }}
-        result={t('delve.camp.rest.taken')}
-      />
-      {boonOptions.length > 0 && (
-        <ForkCard
-          icon="spells-arcane"
-          title={t('delve.camp.attune.title')}
-          text={t('delve.camp.attune.text')}
-          state={state(takenBoon !== null, 'attune')}
-          onPick={() => toggle('attune')}
-          result={takenBoon && `${tc('campBoons', takenBoon.id, 'name', takenBoon.name)}: ${tc('campBoons', takenBoon.id, 'description', takenBoon.description)}`}
-        >
-          {boonOptions.map((b) => (
-            <button
-              type="button"
-              key={b.id}
-              className="card"
-              onClick={() => {
-                pickCampBoon(camp, b.id);
-                setExpanded(null);
-                playSfx('shrine_chime');
-              }}
-            >
-              <span className="flex flex-col gap-1">
-                <span className="card-title">{tc('campBoons', b.id, 'name', b.name)}</span>
-                <span className="card-text">{tc('campBoons', b.id, 'description', b.description)}</span>
-                <span className="card-note font-narrative italic">{tc('campBoons', b.id, 'flavor', b.flavor)}</span>
-              </span>
-            </button>
-          ))}
-        </ForkCard>
+      {choosing ? (
+        <>
+          <h2 className="section-title">{t('delve.camp.gamble.pick', { item: nameOf(camp.piece!.itemId) })}</h2>
+          {camp.offer!.map((piece, i) => {
+            const gone = replacedBy(character, piece.itemId);
+            return (
+              <PieceCard key={piece.itemId} piece={piece} onPick={() => act(() => takeStake(i), 'loot')}>
+                <Changes changes={changesBetween(now, factsOf(takeItem(character, piece)))} />
+                <Rules id={piece.itemId} character={character} />
+                {gone.length > 0 && <span className="item-gone">{t('gear.lose', { name: nameOf(gone[0].itemId), gold: goldBack(character, piece.itemId) })}</span>}
+              </PieceCard>
+            );
+          })}
+        </>
+      ) : (
+        <>
+          <h2 className="section-title">{t(did ? 'delve.camp.done' : 'delve.camp.intro')}</h2>
+          {camp?.freeSmith && !did && <p className="card-note">{t('delve.camp.smith.free')}</p>}
+          <ForkCard
+            icon="rest"
+            title={t('delve.camp.rest.title')}
+            text={heals > 0 ? t('delve.camp.rest.text', { n: heals }) : t('delve.camp.rest.full')}
+            state={state('rest')}
+            onPick={() => act(restAtCamp, 'heal_chime')}
+            result={camp?.healed ? t('delve.camp.rest.taken', { n: camp.healed }) : t('delve.camp.rest.takenFull')}
+          />
+          <ForkCard
+            icon="hone"
+            title={t('delve.camp.smith.title')}
+            text={t('delve.camp.smith.text', { n: chapter })}
+            state={state('smith')}
+            blocked={raises.length > 0 || did ? undefined : t('delve.camp.smith.none')}
+            onPick={() => toggle('smith')}
+            result={camp?.piece && t('delve.camp.smith.taken', { item: nameOf(camp.piece.itemId) })}
+          >
+            {open === 'smith' && raises.map(({ slot, piece }) => (
+              <PieceCard key={slot} piece={piece} size={56} onPick={() => act(() => visitSmith(slot), 'armor_clang')}>
+                <Changes changes={changesBetween(now, factsOf(raise(character, slot, chapter)))} />
+              </PieceCard>
+            ))}
+          </ForkCard>
+          <ForkCard
+            icon="dice"
+            title={t('delve.camp.gamble.title')}
+            text={t('delve.camp.gamble.text')}
+            state={state('gamble')}
+            blocked={stakes.length > 0 || did ? undefined : t('delve.camp.gamble.none')}
+            onPick={() => toggle('gamble')}
+            result={camp?.taken && camp.piece && t('delve.camp.gamble.taken', { old: nameOf(camp.piece.itemId), item: nameOf(camp.taken.itemId) })}
+          >
+            <div className="fork-pairs">
+              {stakes.map(({ slot, piece }) => <PieceCard key={slot} piece={piece} size={56} onPick={() => act(() => stakeAtCamp(slot), 'ui_click')} />)}
+            </div>
+          </ForkCard>
+        </>
       )}
-      <ForkCard
-        icon="dice"
-        title={t('delve.camp.risk.title')}
-        text={t('delve.camp.risk.text')}
-        state={state(risk !== null && !rollingRisk, 'risk')}
-        onPick={() => toggle('risk')}
-        result={riskResult}
-        bad={risk?.outcome === 'loss'}
-      >
-        <p className="card-text flex items-center gap-2">
-          <Icon name="blessing" />
-          {t('delve.camp.risk.high', { gold: 15 * camp, altGold: 50 * camp })}
-        </p>
-        <p className="card-text flex items-center gap-2">
-          <Icon name="death" />
-          {t('delve.camp.risk.low', { damage: Math.max(1, Math.floor(character.hp.max * 0.25)) })}
-        </p>
-        <Button variant="primary" icon="dice" className="self-start" onClick={throwBones}>
-          {t('delve.camp.risk.throwButton')}
-        </Button>
-      </ForkCard>
-      {risk?.blessingId && !rollingRisk && <BlessingCard blessingId={risk.blessingId} />}
-
       {caravan && (
         <Modal title={t('delve.camp.caravan')} icon="shop" size="lg" onClose={() => setCaravan(false)}>
           <span className="chip self-start">
             <Icon name="gold" />
             {character.goldInPocket}
           </span>
-          <h2 className="section-title">{t('gear.smith')}</h2>
-          <p className="card-note">{t('gear.smithLine', { n: room.chapter ?? 1 })}</p>
-          <Smith room={room} />
           <WareShelves room={room} />
         </Modal>
       )}
-      {rollingRisk && (
-        <RollScene
-          title={t('delve.camp.risk.title')}
-          natural={rollingRisk.roll}
-          good={rollingRisk.win}
-          glow={rollingRisk.win}
-          sum={<b>{rollingRisk.roll}</b>}
-          verdict={t(rollingRisk.win ? 'delve.camp.risk.diceWin' : 'delve.camp.risk.diceLoss')}
-          onDone={() => setRollingRisk(null)}
-        />
-      )}
-    </RoomStage>
+    </OpenRoom>
   );
 }

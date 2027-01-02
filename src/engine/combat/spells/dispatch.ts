@@ -3,7 +3,11 @@ import { appendLog, markPlayerLog } from '../log';
 import { t } from '../../../i18n';
 import { clawsAfter } from '../powers/claws';
 import { moveMade } from '../powers/moves';
-import { castAtAll, readySpell, settleSpell } from '../powers/spells';
+import { coinFalls, coinFell } from '../powers/luck';
+import { castOften, readySpell, settleSpell } from '../powers/spells';
+import { heal } from '../../character/heal';
+import { patchActionEconomy, patchSpellSlots } from '../types';
+import type { SpellSlotLevel } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { type CastResult, type CastSpellContext, attachSpellEffects, canCastSpell, findMonster, nextLogId, necromancyLifestealPct } from './helpers';
 import { castFireBolt } from './fireBolt';
@@ -56,7 +60,20 @@ import { castViciousMockery } from './viciousMockery';
  */
 export function castSpell(ctx: CastSpellContext): CastResult {
   const spell = castAlone(ctx);
-  return spell.cast ? moveMade(ctx, clawsAfter(ctx, spell), ctx.spellId) : spell;
+  return spell.cast ? moveMade(ctx, clawsAfter(ctx, castAgain(ctx, spell)), ctx.spellId) : spell;
+}
+
+/** Tyche's Coin: a spell that everybody resisted may be thrown again at once, for nothing. */
+function castAgain(ctx: CastSpellContext, spell: CastResult): CastResult {
+  const { state, character } = spell;
+  if (!spell.missed || !coinFalls(state, character)) return spell;
+  const { level, castTime } = getSpell(ctx.spellId), spent = character.actionEconomy, slots = character.resources.spellSlots;
+  const at = level as SpellSlotLevel;
+  const lent = patchActionEconomy(level > 0 ? patchSpellSlots(character, { [at]: (slots?.[at] ?? 0) + 1 }) : character, castTime === 'bonus' ? { bonusActionUsed: false } : { actionUsed: false });
+  const again = castAlone({ ...ctx, state: coinFell(state, character), character: lent });
+  if (!again.cast) return spell;
+  const settled = { ...again.character, actionEconomy: spent };
+  return { ...again, character: level > 0 ? patchSpellSlots(settled, { [at]: slots?.[at] ?? 0 }) : settled };
 }
 
 /** The spell by itself, without the attack that some gear adds to it. */
@@ -66,14 +83,15 @@ export function castAlone(ctx: CastSpellContext): CastResult {
   const beforeLog = new Set(ctx.state.log);
   const hpBefore = monsterHpById(ctx.state);
   const ready = readySpell(ctx);
-  let result = ready?.state.spellInFlight?.shared ? castAtAll(ready, runCast) : runCast(ready ?? ctx);
+  const often = ready?.state.spellInFlight?.shared || ready?.state.spellInFlight?.echo;
+  let result = ready && often ? castOften(ready, runCast) : runCast(ready ?? ctx);
   // A handler may give up after spending the slot; a spell that did not happen
   // must hand back exactly what came in.
   if (!result.cast) return refused;
   if (ready) result = settleSpell(ctx, ready, result);
   const dealt = damageDealt(result.state, hpBefore);
   const drunk = applySpellLifesteal(result, dealt);
-  return { ...drunk, verdict: result.verdict, state: markPlayerLog(drunk.state, beforeLog) };
+  return { ...drunk, verdict: result.verdict, missed: result.missed, crit: result.crit, state: markPlayerLog(drunk.state, beforeLog) };
 }
 
 function isLiveFoe(state: CombatState, id: string): boolean {
@@ -109,13 +127,11 @@ function applySpellLifesteal(result: CastResult, dealt: number): CastResult {
   const pct = necromancyLifestealPct(result.character);
   if (pct <= 0) return result;
   const { character } = result;
-  if (character.hp.current >= character.hp.max) return result;
-
   if (dealt <= 0) return result;
 
-  const healed = Math.max(1, Math.floor((dealt * pct) / 100));
-  const hpNow = Math.min(character.hp.max, character.hp.current + healed);
-  const restored = hpNow - character.hp.current;
+  const fed = heal(character, Math.max(1, Math.floor((dealt * pct) / 100)));
+  const restored = fed.hp.current - character.hp.current;
+  if (restored <= 0) return result;
   const logged = appendLog(result.state, {
     id: nextLogId(result.state),
     kind: 'system',
@@ -134,7 +150,7 @@ function applySpellLifesteal(result: CastResult, dealt: number): CastResult {
   ]);
   return {
     state,
-    character: { ...character, hp: { ...character.hp, current: hpNow } },
+    character: fed,
     cast: true,
   };
 }

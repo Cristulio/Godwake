@@ -45,11 +45,6 @@
   "buyFor": "Buy for {n}",
   "steal": "Steal it",
   "stealNote": "You can steal 1 item in the whole run. After that, every merchant charges you 25% more.",
-  "smith": "Smith",
-  "smithLine": "The smith makes a piece as good as what you'd find in chapter {n}.",
-  "improveFor": "Improve for {n}",
-  "improveFree": "Improve for free",
-  "asGood": "Already as good as it gets here",
   "cloak": "Skip a room",
   "cloakNote": "Press this and then choose a room: you walk past it. No fight and no reward. Once per chapter, and bosses don't count.",
   "kind": {
@@ -63,12 +58,13 @@
     "road": "Between fights"
   },
   "paidBack": {
-    "title": "Your gear has changed",
+    "title": "You got renown back",
     "body": "You now wear five items, and each one has a power. You pick them from chests and merchants.",
     "run": "The run you had going ended here. It paid you {n} renown.",
     "relics": {
       "one": "1 of your relics is gone. You got {n} renown for it.",
       "other": "{count} of your relics are gone. You got {n} renown for them."
-    }
+    },
+    "grove": "Two upgrades of the Grove are gone: Hardier Soul and Soul Marrow. You got {n} renown for yours."
   }
 }

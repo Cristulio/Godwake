@@ -1,13 +1,12 @@
 import type { Character } from '../../types/character';
 import type { DiceRoller } from '../dice';
 import type { EventChoice, EventEffect, EventOutcome } from '../../schemas/event';
-import type { QuirkModifiers } from '../../schemas/quirk';
-import { getBlessing } from '../../content/blessings';
+import { isBlessing } from '../../content/blessings';
 import { getBond } from '../../content/bonds';
 import { getMonster } from '../../content/monsters';
-import { blessingsForCharacter, rollBlessingOptions } from '../character/blessings';
+import { blessingsFor, giveBlessing, offerBlessings } from '../character/blessings';
+import { gainTempHp, heal } from '../character/heal';
 import { combatLean } from '../character/combatLean';
-import { listQuirks, getQuirk } from '../../content/quirks';
 import { modifierFor } from '../character/derived';
 import { t, getLocalized } from '../../i18n';
 import { bondName } from '../../i18n/bonds';
@@ -114,6 +113,8 @@ export interface ChoiceCheckResult {
   skillCheck?: SkillCheckResult;
 }
 
+const SILVER_TONGUE_CHANCE = 20;
+
 /**
  * Resolve a choice's gamble, when it has one. Three modes, in priority order:
  *
@@ -142,54 +143,13 @@ export function rollChoiceCheck(
 
   if (choice.successChance === undefined) return { outcome: choice.outcome };
   const roll = roller.roll('1d100').total;
-  const threshold = Math.round(choice.successChance * 100);
+  const threshold = Math.round(choice.successChance * 100) + (character?.gift === 'silver-tongue' ? SILVER_TONGUE_CHANCE : 0);
   const succeeded = roll <= threshold;
   if (succeeded) return { succeeded: true, outcome: choice.outcome };
   return { succeeded: false, outcome: choice.failureOutcome ?? emptyFallback };
 }
 
-/** What a quirk reroll pays a character with no bane to trade. Scales with the chapter like all event gold. */
-const NO_BANE_GOLD = 5;
-
-/** Read once, when a run starts: a quirk gained halfway through would never use them. */
-const START_ONLY_MODIFIERS: (keyof QuirkModifiers)[] = ['startBonusGold', 'rerollMissesPerDelve'];
-
-function firstBaneIndex(character: Character): number {
-  return character.quirks.findIndex((id) => {
-    try {
-      return getQuirk(id).sentiment === 'bane';
-    } catch {
-      return false;
-    }
-  });
-}
-
-/** Swap the quirk at `index` for a random one that works from this room on, or null if none is left. */
-function rerollQuirk(
-  character: Character,
-  index: number,
-  roller: DiceRoller,
-): { character: Character; oldId: string; newId: string } | null {
-  const pool = listQuirks().filter(
-    (q) =>
-      !character.quirks.includes(q.id) &&
-      !START_ONLY_MODIFIERS.some((key) => q.modifiers[key] !== undefined),
-  );
-  if (pool.length === 0) return null;
-  const newId = pool[roller.roll('1d100').total % pool.length].id;
-  const quirks = [...character.quirks];
-  const oldId = quirks[index];
-  quirks[index] = newId;
-  return { character: { ...character, quirks }, oldId, newId };
-}
-
-function blessingName(id: string): string {
-  return getLocalized('blessings', id, 'name', getBlessing(id).name);
-}
-
-function quirkName(id: string): string {
-  return getLocalized('quirks', id, 'name', getQuirk(id).name);
-}
+const blessingName = (id: string): string => t(`blessings.${id}.name`);
 
 /** "Goblin ×2, Skeleton" */
 function headcount(defIds: string[]): string {
@@ -229,8 +189,8 @@ function bossBuffDetail(buff: BossIntelBuff): string {
  *
  * `hpScale` does the same for `hp_delta` and `temp_hp`: a flat heal/cost grows
  * with the chapter's HP pool (the hotter `eventHpScale` ramp) so it stays a
- * constant slice of the bar instead of going stale deep. The other effects (blessings, run buffs, quirk
- * rerolls) are depth-agnostic and stay flat.
+ * constant slice of the bar instead of going stale deep. The other effects (blessings, run buffs)
+ * are depth-agnostic and stay flat.
  */
 export function applyEventOutcome(
   character: Character,
@@ -269,25 +229,18 @@ export function applyEventOutcome(
           );
           break;
         }
-        const healed = Math.min(max - current, amount);
-        const spare = amount - healed;
-        next = { ...next, hp: { ...next.hp, current: current + healed, temp: Math.max(temp, spare) } };
+        const mended = heal(next, amount), healed = mended.hp.current - current, spare = Math.max(0, amount - (max - current));
+        next = gainTempHp(mended, spare);
         if (healed > 0) report(effect.kind, t('delve.outcome.hp', { n: signed(healed) }));
-        if (spare > temp) report('temp_hp', t('delve.outcome.tempHp', { n: spare }));
-        else if (healed === 0) report(effect.kind, t('delve.outcome.hpFull'));
+        if (next.hp.temp > temp) report('temp_hp', t('delve.outcome.tempHp', { n: next.hp.temp }));
+        else if (healed === 0) report(effect.kind, t(current >= max ? 'delve.outcome.hpFull' : 'delve.outcome.hpLimit'));
         break;
       }
       case 'temp_hp': {
         const granted = scaleGold(effect.amount, hpScale);
-        // Temp HP doesn't stack: the higher of current and granted stays.
         const held = next.hp.temp;
-        next = { ...next, hp: { ...next.hp, temp: Math.max(held, granted) } };
-        report(
-          effect.kind,
-          granted > held
-            ? t('delve.outcome.tempHp', { n: granted })
-            : t('delve.outcome.tempHpKept', { n: held }),
-        );
+        next = gainTempHp(next, granted);
+        report(effect.kind, t(next.hp.temp > held ? 'delve.outcome.tempHp' : 'delve.outcome.tempHpKept', { n: next.hp.temp }));
         break;
       }
       case 'gold_delta': {
@@ -314,40 +267,15 @@ export function applyEventOutcome(
       }
       case 'grant_blessing':
       case 'grant_blessing_id': {
-        const held = next.blessings;
-        const usable = blessingsForCharacter(next);
-        const named =
-          effect.kind === 'grant_blessing_id'
-            ? effect.ids.find((id) => !held.includes(id) && usable.some((b) => b.id === id))
-            : undefined;
-        const id = named ?? rollBlessingOptions(roller, 1, next, held)[0];
+        const open = blessingsFor(next).map((b) => b.id);
+        const named = effect.kind === 'grant_blessing_id' ? effect.ids.filter(isBlessing).find((id) => open.includes(id)) : undefined;
+        const id = named ?? offerBlessings(roller, next, 1)[0];
         if (id) {
-          next = { ...next, blessings: [...held, id] };
+          next = giveBlessing(next, id);
           const detail = t('delve.outcome.blessing', { name: blessingName(id) });
           report(effect.kind, detail, id === named ? detail : t('delve.promise.blessing'));
         } else {
           report(effect.kind, t('delve.outcome.noBlessing'));
-        }
-        break;
-      }
-      case 'grant_quirk_reroll': {
-        const baneIndex = firstBaneIndex(next);
-        if (baneIndex === -1) {
-          const gold = scaleGold(NO_BANE_GOLD, goldScale);
-          earn(gold);
-          report('gold_delta', t('delve.outcome.noBane', { n: gold }));
-          break;
-        }
-        const traded = rerollQuirk(next, baneIndex, roller);
-        if (traded) {
-          next = traded.character;
-          report(
-            effect.kind,
-            t('delve.outcome.quirk', { old: quirkName(traded.oldId), new: quirkName(traded.newId) }),
-            t('delve.promise.quirk', { old: quirkName(traded.oldId) }),
-          );
-        } else {
-          report(effect.kind, t('delve.outcome.noQuirk'));
         }
         break;
       }

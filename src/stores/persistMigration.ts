@@ -4,13 +4,12 @@ import type { ItemRef } from '../schemas/item';
 import type { DelveState } from '../types/delve';
 import type { UnlockedUpgrades } from '../engine/character/upgrades';
 import { getItem } from '../content/items';
+import { isBlessing } from '../content/blessings';
 import { isRelic, relicKind, type RelicKind, type RelicPower } from '../content/relics';
 import { buildPlayerCharacter, carrySoulProgress, presetCreationInput } from '../engine/character/defaultCharacter';
 import { computeDelveRenown } from '../engine/delve/renown';
-import { getCampBoon } from '../content/campBoons';
 import { isUnarmedStrikeId } from '../engine/combat/monk';
-import { getBlessing } from '../content/blessings';
-import { getQuirk } from '../content/quirks';
+import { renownOfBanes, toGiftsAndBlessings } from './toGiftsAndBlessings';
 
 /**
  * Current persisted save shape version.
@@ -119,8 +118,12 @@ import { getQuirk } from '../content/quirks';
  *             don't are paid back in renown. A run that was under way ends, with
  *             its renown paid, because nothing its hero wore exists any more.
  *             `paidBack` holds both amounts until the player has read them.
+ *  v23 → v24: Gifts and blessings (see toGiftsAndBlessings.ts). Quirks and camp
+ *             boons are gone, old blessings and potions become new ones, what a
+ *             race gave is part of the hero, and the two Grove nodes that left
+ *             pay their renown back. A run from 0.11 goes on.
  */
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /** What a save got back for what the new items took away. */
 export interface PaidBack {
@@ -129,6 +132,8 @@ export interface PaidBack {
   /** Relics that no longer exist, and the renown for them. */
   relics: number;
   relicRenown: number;
+  /** Renown for the Grove nodes that no longer exist, or 0. */
+  grove: number;
 }
 
 const RELIC_RENAMED: Record<string, RelicPower> = {
@@ -178,8 +183,6 @@ export function migrateCharacter(
   if (!character) return null;
   const c = { ...character } as Character & Record<string, unknown>;
 
-  // Field was undefined in older saves before the quirks system existed.
-  if (!Array.isArray(c.quirks)) c.quirks = [];
   // Engine started reading conditions explicitly later in the session.
   if (!Array.isArray(c.conditions)) c.conditions = [];
 
@@ -274,29 +277,16 @@ export function migrateCharacter(
 function isKnownItem(id: string): boolean {
   try { getItem(id); return true; } catch { return false; }
 }
-function isKnownCampBoon(id: string): boolean {
-  try { getCampBoon(id); return true; } catch { return false; }
-}
-function isKnownBlessing(id: string): boolean {
-  try { getBlessing(id); return true; } catch { return false; }
-}
-function isKnownQuirk(id: string): boolean {
-  try { getQuirk(id); return true; } catch { return false; }
-}
 
 const known = (ref: ItemRef | null | undefined): ItemRef | null => (ref && isKnownItem(ref.itemId) ? ref : null);
 
 function pruneDeadContentIds(character: Character): Character {
   const { mainHand, offHand, armor, helm, boots } = character.equipped;
-  const nextBlessings = (character.blessings ?? []).filter(isKnownBlessing);
-  const nextQuirks = (character.quirks ?? []).filter(isKnownQuirk);
   return {
     ...character,
     equipped: { mainHand: known(mainHand), offHand: known(offHand), helm: known(helm), armor: known(armor), boots: known(boots) },
     inventory: (character.inventory ?? []).filter((ref) => known(ref)),
-    blessings: nextBlessings,
-    campBoons: (character.campBoons ?? []).filter(isKnownCampBoon),
-    quirks: nextQuirks,
+    blessings: (character.blessings ?? []).filter(isBlessing),
   };
 }
 
@@ -330,7 +320,7 @@ function convertItems(state: Record<string, unknown>): void {
         : character;
     state.character = { ...character, renown };
   }
-  state.paidBack = run > 0 || gone.length > 0 ? ({ run, relics: gone.length, relicRenown } satisfies PaidBack) : null;
+  state.paidBack = run > 0 || gone.length > 0 ? ({ run, relics: gone.length, relicRenown, grove: 0 } satisfies PaidBack) : null;
 }
 
 function startingHero(classId: ClassId): Character | null {
@@ -341,13 +331,13 @@ function startingHero(classId: ClassId): Character | null {
 function endRun(state: Record<string, unknown>, character: Character | null): number {
   const delve = state.delve as DelveState | null | undefined;
   if (!delve || !character || !Array.isArray(delve.rooms) || (delve.phase !== 'in-room' && delve.phase !== 'between-rooms')) return 0;
-  const { total, bossesKilled } = computeDelveRenown({ ...delve, phase: 'failed' }, character);
+  const { base, multiplier, bossesKilled } = computeDelveRenown({ ...delve, phase: 'failed' });
   const deepest = (state.classDeepestChapter ?? {}) as Record<string, number>;
   state.chaptersCleared = Math.max(Number(state.chaptersCleared ?? 0), bossesKilled);
   state.classDeepestChapter = { ...deepest, [character.classId]: Math.max(deepest[character.classId] ?? 0, bossesKilled) };
   Object.assign(state, { delve: null, combat: null, lastLoot: null, purchasedShopKeys: {} });
   if (state.screen !== 'title') state.screen = 'hub';
-  return total;
+  return Math.floor(base * multiplier * renownOfBanes(character));
 }
 
 export interface MigratedSnapshot {
@@ -484,6 +474,9 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
   // v22 → v23, and the relics and sets of every version before it.
   if (!Array.isArray(state.ownedRelics)) convertItems(state);
 
+  // v23 → v24. After the items: a run from before them has ended by now, and only one from 0.11 has anything left to turn.
+  toGiftsAndBlessings(state, unlockedUpgrades);
+
   // v9 → v10: per-soul seen-once dialogue beat tracking.
   if (!Array.isArray(state.seenDialogueBeats)) {
     state.seenDialogueBeats = [];
@@ -555,7 +548,7 @@ export function migrateV1ToV2(input: Record<string, unknown>): MigratedSnapshot 
     if (resources) delete resources.rageUsesRemaining;
   }
 
-  // v11 → v12: prune dead item/blessing/quirk ids so renamed or removed
+  // v11 → v12: prune dead item/blessing ids so renamed or removed
   // content never silently drops effects — unknown ids are filtered here.
   if (state.character) {
     state.character = pruneDeadContentIds(state.character as Character) as Character;
