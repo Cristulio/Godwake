@@ -960,7 +960,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const raised = raise(at.character, slot, at.chapter);
     useCharacterStore.getState().setCharacter(raised);
     const free = !at.camp.freeSmith && freeUpgradesAtCamp(at.character) > 0;
-    set({ delve: { ...at.delve, camp: { ...at.camp, piece: raised.equipped[slot]!, ...(free ? { freeSmith: true } : { did: 'smith' }) } } });
+    set({ delve: { ...at.delve, camp: { ...at.camp, raised: raised.equipped[slot]!, ...(free ? { freeSmith: true } : { did: 'smith' }) } } });
   },
 
   stakeAtCamp: (slot) => {

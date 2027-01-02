@@ -76,6 +76,11 @@ describe('a save from before gifts and blessings', () => {
     expect(migrateV1ToV2(structuredClone(state)).character!.renown).toBe(50 + back);
   });
 
+  it('pays them back at the price of the ascension the soul has reached', () => {
+    const back = (ascensionUnlocked: number) => load({ character: oldHero('fighter', { renown: 0 }), ascensionUnlocked, unlockedUpgrades: { 'hardier-soul': 3, 'soul-marrow': 3 } }).character!.renown;
+    expect([back(0), back(1), back(4)]).toEqual([2137, 2564, 3953]);
+  });
+
   describe('in the middle of a run', () => {
     const run = (kind: string, patch: Loose) => {
       const delve = createGodwakeDelve(1), currentRoomIdx = delve.rooms.findIndex((r) => r.kind === kind), roomId = delve.rooms[currentRoomIdx].id;

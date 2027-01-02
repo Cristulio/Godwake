@@ -15,7 +15,9 @@ export interface CampState {
   did?: CampDeed;
   /** HP the rest gave back. */
   healed?: number;
-  /** The piece the smith raised, or the one that was staked, and where it was. */
+  /** The piece the smith raised last. */
+  raised?: ItemRef;
+  /** The piece that was staked, and where it was. */
   piece?: ItemRef;
   slot?: EquipSlot;
   /** What came up for the staked piece, until one is taken. */

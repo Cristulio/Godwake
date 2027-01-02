@@ -145,6 +145,7 @@
       "title": "Descansar",
       "text": "Te curas {n} PG (un descanso cura hasta el 50% de tus PG máximos). Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
       "full": "Tienes los PG completos. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
+      "limit": "No puedes curarte más. Se acaban todas las condiciones y recuperas tus espacios de conjuro, tus puntos y tus movimientos limitados.",
       "taken": "+{n} PG. Todo está listo.",
       "takenFull": "Todo está listo."
     },
@@ -153,7 +154,8 @@
       "text": "Mejora una pieza que lleves puesta hasta que sea tan buena como lo que se encuentra en el capítulo {n}.",
       "none": "Todo lo que llevas ya es lo mejor que puede ser aquí.",
       "taken": "{item}: ahora es mejor.",
-      "free": "El Martillo de la forja honda pagó esta. Todavía tienes tiempo para una cosa."
+      "free": "El Martillo de la forja honda pagó esta. Todavía tienes tiempo para una cosa.",
+      "waits": "Martillo de la forja honda: el herrero todavía mejora 1 pieza, y eso no quita tiempo."
     },
     "gamble": {
       "title": "Apostar",

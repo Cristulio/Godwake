@@ -145,6 +145,7 @@
       "title": "Rest",
       "text": "Heal {n} HP (a rest heals up to 50% of your max HP). Every condition ends, and all your spell slots, points and limited moves come back.",
       "full": "Your HP is full. Every condition ends, and all your spell slots, points and limited moves come back.",
+      "limit": "You can't heal any more than this. Every condition ends, and all your spell slots, points and limited moves come back.",
       "taken": "+{n} HP. Everything is ready.",
       "takenFull": "Everything is ready."
     },
@@ -153,7 +154,8 @@
       "text": "Improve one piece you wear until it's as good as what you find in chapter {n}.",
       "none": "Everything you wear is already as good as it gets here.",
       "taken": "{item} is better now.",
-      "free": "The Hammer of the Deep Forge paid for this one. You still have time for one thing."
+      "free": "The Hammer of the Deep Forge paid for this one. You still have time for one thing.",
+      "waits": "The Hammer of the Deep Forge: the smith still improves 1 piece, and it takes no time."
     },
     "gamble": {
       "title": "Gamble",

@@ -1,11 +1,11 @@
 import type { Character } from '../../types/character';
 import type { CombatState, CombatLogEntry, MonsterCombatant } from '../../types/combat';
 import { characterHasMechanic } from '../character/derived';
+import { gainTempHp } from '../character/heal';
 import { isRageUnlimited, rageRoundsFor } from '../character/actions';
 import {
   combatResult,
   patchActionEconomy,
-  patchHp,
   patchResources,
   type CombatActionResult,
 } from './types';
@@ -82,11 +82,12 @@ export function useRage(ctx: RageContext): CombatActionResult {
 
   // Totem (Bear) Aspect of the Bear (L10): the fury wraps a fresh hide each time
   // it takes hold — temporary HP equal to level (the elemental resistance rides
-  // monsterAttack). Temp HP doesn't stack: take the larger of any pending pool.
+  // monsterAttack).
   if (characterHasMechanic(nextCharacter, 'aspect-of-the-bear')) {
     const grant = nextCharacter.level;
-    if (grant > nextCharacter.hp.temp) {
-      nextCharacter = patchHp(nextCharacter, { temp: grant });
+    const wrapped = gainTempHp(nextCharacter, grant);
+    if (wrapped !== nextCharacter) {
+      nextCharacter = wrapped;
       nextState = appendLog(nextState, {
         id: nextState.log.length + 1,
         kind: 'system',

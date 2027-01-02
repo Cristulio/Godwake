@@ -562,10 +562,12 @@ function scatterSnapshot(s: PersistedSnapshot) {
     ) {
       restoredScreen = 'hub';
     }
+    const loot = delve && s.lastLoot && typeof s.lastLoot === 'object' ? s.lastLoot : null;
+    // The page can be closed on the gear opened from a reward. Without the reward, the won fight would start again and pay twice.
+    if (loot && !combat && delve?.phase === 'in-room') restoredScreen = 'spoils';
     restoredDelve = delve;
     restoredCombat = combat;
-    restoredLastLoot =
-      restoredScreen === 'spoils' && s.lastLoot && typeof s.lastLoot === 'object' ? s.lastLoot : null;
+    restoredLastLoot = restoredScreen === 'spoils' ? loot : null;
     restoredShopKeys =
       s.purchasedShopKeys &&
       typeof s.purchasedShopKeys === 'object' &&
