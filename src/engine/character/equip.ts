@@ -67,7 +67,7 @@ export function hasShieldEquipped(character: Readonly<Character>): boolean {
 }
 
 /**
- * A weapon that strikes from a distance — bows, flagged by the `ammunition` property. This is
+ * A weapon that strikes from a distance: a bow, flagged by the `ammunition` property. This is
  * the same notion `playerAttack` uses to roll off DEX, and the gate for the non-spatial ranged
  * payoff (opening volley + early evasion).
  */

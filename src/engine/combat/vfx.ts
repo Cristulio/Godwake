@@ -64,7 +64,7 @@ export function attachCombatVfxBatch(
 
 /**
  * Per-weapon-TYPE VFX identity, keyed off the weapon's base id. An axe chops,
- * a dagger flicks, a staff bonks — not just three damage-type swooshes. Content untouched:
+ * a dagger flicks, a staff bonks, not just three damage-type swooshes. Content untouched:
  * this table is the only place a weapon id meets a look. Weapons absent here
  * fall through to the damage-type read below, so a new weapon always renders
  * something sane.

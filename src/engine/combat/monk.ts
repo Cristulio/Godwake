@@ -20,7 +20,7 @@ import { attachCombatVfx } from './vfx';
 import { t } from '../../i18n';
 
 /**
- * Per-hit damage edge of a monk's bare hands — the stand-in for the bigger die of
+ * Per-hit damage edge of a monk's bare hands, the stand-in for the bigger die of
  * a weapon. SCALES with the school so the bare hand keeps pace with the gear
  * a wielder accrues (owner 2026-06-28: the fist should rival an armed class):
  * +3 → +4 (L5) → +5 (L11) → +6 (L17). Rides every bare-handed strike (each

@@ -49,7 +49,7 @@ function makeWoundedFighter(): Character {
 const REST = /^rest/i;
 const HONE = /^work on your gear/i;
 
-describe('RestRoom — rest, or work on the gear', () => {
+describe('RestRoom: rest, or work on the gear', () => {
   beforeEach(() => {
     useCharacterStore.setState({ character: makeWoundedFighter(), saveSeed: null });
     useDelveStore.setState({ delve: freshDelve() });

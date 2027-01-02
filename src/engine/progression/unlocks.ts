@@ -99,7 +99,7 @@ export const UNLOCKS: Record<FeatureId, UnlockCondition> = {
   // original onboarding gate by restoring the commented line:
   //   'elite-nodes': { delveCount: 5 },
   'elite-nodes': { delveCount: 0 },
-  // Power unlocks — earned by clearing deeper chapters.
+  // Power unlocks, earned by clearing deeper chapters.
   'boss-intel': { chaptersCleared: 1 },
   relics: { chaptersCleared: 5 },
   // Deeper Grove tiers — a mastery reward, gated on Renown laid down at the Grove.

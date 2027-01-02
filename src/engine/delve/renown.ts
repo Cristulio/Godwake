@@ -6,27 +6,27 @@ import { getAscensionLevel } from './ascension';
 /** Renown granted per successful delve clear (final boss felled). */
 export const RENOWN_PER_DELVE_CLEAR = 50;
 /**
- * Flat consolation for a failed delve. Deliberately tiny — an early death
+ * Flat consolation for a failed delve. Deliberately tiny, an early death
  * should pay almost nothing. Real renown comes from PROGRESS (mobs felled,
  * bosses broken, depth reached), not from showing up and dying in room one.
  */
 export const RENOWN_PER_DELVE_FAILURE = 3;
 /**
  * Progress credit: renown for every monster felled this run. The bread of the
- * payout — a run that actually fought its way deep banks far more than one
+ * payout, a run that actually fought its way deep banks far more than one
  * that died shallow, regardless of the flat floor.
  */
 export const RENOWN_PER_MOB_KILLED = 2;
 /**
  * Hades-style partial credit: a fat bonus per chapter boss broken. Dying at
- * the Matron's door is worth far more than dying to a goblin in room one — and
+ * the Matron's door is worth far more than dying to a goblin in room one, and
  * a boss is worth many trash mobs.
  */
 export const RENOWN_PER_CHAPTER_BOSS = 25;
 /**
  * Depth credit: renown per room reached this run, paid on BOTH clear and
  * death. Rewards pushing deeper even between bosses, so dying at the Ch2 boss
- * after clearing twenty rooms pays far more than dying in room 1 — fixing the
+ * after clearing twenty rooms pays far more than dying in room 1, fixing the
  * old flat-failure formula where only boss kills moved the needle.
  */
 export const RENOWN_PER_ROOM_REACHED = 1;
@@ -43,7 +43,7 @@ export function roomRenownReward(room: Pick<RoomSpec, 'kind' | 'monsters'>): num
 
 /**
  * The single source of truth for a run's renown payout. `finishDelve` banks
- * exactly this, and `DelveSummary` displays exactly this — they must never
+ * exactly this, and `DelveSummary` displays exactly this, they must never
  * drift. Pays for PROGRESS: mobs felled + bosses broken + depth reached, on
  * top of a tiny clear/fail floor, then scaled by soul-mark and ascension.
  */
@@ -70,7 +70,7 @@ export function computeDelveRenown(delve: DelveState, character: Character): Ren
     base,
     multiplier,
     total: Math.floor(base * multiplier),
-    // The run ledger, surfaced so the summary can SHOW the arithmetic — a
+    // The run ledger, surfaced so the summary can SHOW the arithmetic, a
     // wiped or under-counted ledger is then visible at a glance (owner's
     // 204-renown Maevra run was undiagnosable from the bare total).
     mobsKilled,

@@ -18,6 +18,6 @@ describe('the words of the gear', () => {
   });
 
   it('have no long dashes', () => {
-    expect([...both.en.values(), ...both.es.values()].join(' ')).not.toMatch(/[—–]/);
+    expect([...both.en.values(), ...both.es.values()].join(' ')).not.toMatch(/[\u2014\u2013]/);
   });
 });

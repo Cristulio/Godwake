@@ -91,7 +91,7 @@ export const SICKLE: Weapon = WeaponSchema.parse({
   properties: ['light'],
 });
 
-// Wild Shape natural weapons — never offered. Resolved only when the engine swaps
+// Wild Shape natural weapons, never offered. Resolved only when the engine swaps
 // the druid's attack to its beast profile (beastWeaponId picks the level tier,
 // mirroring the monk's martialArtsWeaponId ladder). `casterWeapon` is the
 // load-bearing flag: the claw attacks AND damages off the druid's WISDOM
@@ -179,7 +179,7 @@ export const DIRE_CLAWS_APEX: Weapon = WeaponSchema.parse({
   properties: ['finesse'],
 });
 
-// Shape Change dragon claws — never offered. Resolved only when the engine swaps
+// Shape Change dragon claws, never offered. Resolved only when the engine swaps
 // the wizard's attack to its dragon profile. `casterWeapon` makes the claw
 // attack AND damage off the wizard's INTELLIGENCE (spellcasting mod, read in
 // playerAttack) — the dragon strikes with the will that shaped it, not the

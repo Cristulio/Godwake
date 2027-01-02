@@ -749,7 +749,7 @@ function main(): void {
   L.push('# Boss gauntlet — per-chapter boss difficulty + mechanic-firing audit\n');
   const gearClause = GEAR
     ? `PLUS an item of the chapter in each of the five places and two relics (GEAR=1).`
-    : `BUT preset gear (nothing from chests or merchants) — so MARTIAL win-rates on the deep bosses ` +
+    : `BUT preset gear (nothing from chests or merchants), so MARTIAL win-rates on the deep bosses ` +
       `are a LOWER bound (a real L18 hero wears items of its chapter).`;
   L.push(
     `Ascension **${ASCENSION}**, archetype **${ARCHETYPE}**, gear **${GEAR ? 'representative (depth-scaled)' : 'bare floor'}**, ` +
