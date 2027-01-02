@@ -471,9 +471,7 @@
     "selectQuarry": "Pick an enemy to mark",
     "selectTarget": "Pick a target",
     "paralyzedBanner": "You can't move. Attacks against you have advantage.",
-    "autoEndNotice": "Nothing left to do. Ending your turn.",
-    "abandonBody": "You go home alive. This run's gold and gear stay down here.",
-    "stay": "Stay"
+    "autoEndNotice": "Nothing left to do. Ending your turn."
   },
   "order": {
     "label": "Turn order",

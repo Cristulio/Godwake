@@ -561,6 +561,34 @@ describe('delveStore.abandonDelve — wipe without reincarnation', () => {
     expect(useDelveStore.getState().delve).toBeNull();
     expect(useScreenStore.getState().screen).toBe('hub');
   });
+
+  it('keeps the renown earned so far, as a death would, and comes home at level 1 with no gold', () => {
+    seedRun({ level: 10, xp: 5000, renown: 43, goldInPocket: 900, hp: { current: 4, max: 90, temp: 0 } });
+    const rooms = useDelveStore.getState().delve!.rooms;
+    const boss = rooms.findIndex((r) => r.kind === 'boss');
+    setDelve({ currentRoomIdx: boss + 1, currentRoomId: rooms[boss + 1].id, visitedRoomIds: rooms.slice(0, 8).map((r) => r.id), mobsKilled: 20 });
+    const earned = computeDelveRenown({ ...useDelveStore.getState().delve!, phase: 'failed' }).total;
+    expect(earned).toBe(3 + 2 * 20 + 25 + 7);
+
+    useDelveStore.getState().abandonDelve();
+
+    const c = char();
+    expect(c.renown).toBe(43 + earned);
+    expect([c.level, c.xp, c.goldInPocket]).toEqual([1, 0, 0]);
+    expect(c.hp).toEqual({ current: level1HpMax(c), max: level1HpMax(c), temp: 0 });
+    expect(useMetaStore.getState().druidGroveUnlocked).toBe(true);
+  });
+
+  it('pays nothing before a fight is won, and never pays a run twice', () => {
+    seedRun({ renown: 43 });
+    useDelveStore.getState().abandonDelve();
+    expect(char().renown).toBe(43);
+
+    seedRun({ renown: 43 });
+    setDelve({ mobsKilled: 20, renownSettled: true });
+    useDelveStore.getState().abandonDelve();
+    expect(char().renown).toBe(43);
+  });
 });
 
 describe('delveStore — gold stacking', () => {

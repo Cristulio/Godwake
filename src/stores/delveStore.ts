@@ -29,7 +29,7 @@ import {
   getAscensionLevel,
 } from '../engine/delve/ascension';
 import { potionPrice } from '../engine/delve/eventGoldScale';
-import { computeDelveRenown, roomRenownReward } from '../engine/delve/renown';
+import { computeDelveRenown, renownForLeaving, roomRenownReward } from '../engine/delve/renown';
 import { earned, eliteToll, fightGold } from '../engine/delve/roomPay';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { normalFightReward } from '../engine/delve/createDelve';
@@ -192,9 +192,14 @@ function reincarnateSoul(character: Character): Character {
   // Tor Maladin (cleared Chapter 10), one step before the Chapter 11
   // confrontation. A reincarnation alone reveals nothing.
 
+  return { ...withoutTheRun(character), giftOffer: undefined };
+}
+
+/** The hero as the run found them: what it gave is gone, and only what belongs to the soul is left. */
+function withoutTheRun(character: Character): Character {
   // Refill the body to the LEVEL-1 ceiling the soul will actually descend with,
-  // not the dead life's leveled max. This is the same number startDelve rebuilds
-  // on descent, so the between-lives screen no longer shows e.g. 46/46 and then
+  // not the life's leveled max. This is the same number startDelve rebuilds
+  // on descent, so the town no longer shows e.g. 46/46 and then
   // snaps to 16 on Descend. runAsiGains is cleared so in-run ASI gains do not
   // compound into the next life.
   const hpMax = level1HpMax({ ...character, runAsiGains: undefined });
@@ -208,7 +213,6 @@ function reincarnateSoul(character: Character): Character {
     // clear it so the next life re-picks rather than inheriting the dead life's.
     subclassId: null,
     ...NOTHING_GAINED,
-    giftOffer: undefined,
     conditions: [],
     hp: { current: hpMax, max: hpMax, temp: 0 },
   };
@@ -881,15 +885,14 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
     if (!character) return;
-    charSlice.setCharacter(
-      longRest({
-        ...character,
-        ...NOTHING_GAINED,
-      }),
-    );
+    const { delve } = get();
+    const renown = character.renown + (delve ? renownForLeaving(delve) : 0);
+    charSlice.setCharacter(longRest({ ...withoutTheRun(character), goldInPocket: 0, renown }));
     set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
+    if (renown >= GROVE_UNLOCK_THRESHOLD) useMetaStore.getState().setDruidGroveUnlocked(true);
+    runAchievementCheck();
   },
 
   markChapter1BossKilled: () =>

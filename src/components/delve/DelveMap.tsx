@@ -9,16 +9,15 @@ import { mayWalkThrough } from '../../stores/delveStore';
 import { useGameStore } from '../../stores/gameStore';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
-import { Button } from '../ui/Button';
 import { Dissolve } from '../ui/Dissolve';
 import { Icon } from '../ui/Icon';
-import { Modal } from '../ui/Modal';
 import { Tip } from '../ui/Tip';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { pageBox, pageSize } from '../ui/pixels';
 import { Scene, SceneActor } from '../ui/Scene';
 import { useRest } from '../ui/useRest';
 import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
+import { LeaveRun } from './LeaveRun';
 import { Prizes } from './Prizes';
 import { RunBar } from './RunBar';
 import { SCENE_W } from '../../assets/scenes';
@@ -236,25 +235,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       </Dissolve>
 
       {eliteCoachActive && <EliteCoach onDismiss={dismissEliteCoach} />}
-      {confirmAbandon && (
-        <Modal
-          title={t('ui.map.abandonTitle')}
-          icon="abandon"
-          size="sm"
-          tone="blood"
-          onClose={() => setConfirmAbandon(false)}
-          footer={
-            <>
-              <Button onClick={() => setConfirmAbandon(false)}>{t('ui.map.abandonStay')}</Button>
-              <Button variant="danger" onClick={abandonDelve}>
-                {t('ui.map.abandonConfirm')}
-              </Button>
-            </>
-          }
-        >
-          <p>{t('ui.map.abandonBody')}</p>
-        </Modal>
-      )}
+      {confirmAbandon && <LeaveRun onStay={() => setConfirmAbandon(false)} onLeave={abandonDelve} />}
     </div>
   );
 }

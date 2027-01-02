@@ -4,8 +4,8 @@ import { ItemPicker } from './ItemPicker';
 import { CunningActionPicker } from './CunningActionPicker';
 import { SpellPicker } from './SpellPicker';
 import { Button } from '../ui/Button';
-import { Modal } from '../ui/Modal';
 import { CoachMark } from '../ui/CoachMark';
+import { LeaveRun } from '../delve/LeaveRun';
 import { CombatCoach } from './CombatCoach';
 
 import type { Fight } from './useFight';
@@ -47,29 +47,13 @@ export function FightWindows({ fight, onAbandon, deckHasSpells }: { fight: Fight
       )}
 
       {confirmAbandon && (
-        <Modal
-          title={t('ui.map.abandonTitle')}
-          icon="abandon"
-          size="sm"
-          tone="blood"
-          onClose={() => setConfirmAbandon(false)}
-          footer={
-            <>
-              <Button onClick={() => setConfirmAbandon(false)}>{t('combat.screen.stay')}</Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  setConfirmAbandon(false);
-                  onAbandon?.();
-                }}
-              >
-                {t('ui.map.abandonConfirm')}
-              </Button>
-            </>
-          }
-        >
-          <p>{t('combat.screen.abandonBody')}</p>
-        </Modal>
+        <LeaveRun
+          onStay={() => setConfirmAbandon(false)}
+          onLeave={() => {
+            setConfirmAbandon(false);
+            onAbandon?.();
+          }}
+        />
       )}
 
       {/* First-combat coach (one-time, brand-new soul). It waits for a turn with
