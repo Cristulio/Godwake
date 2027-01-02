@@ -50,6 +50,7 @@ await check('every move of the fight', async ({ url }) => {
     for (const foes of CROWDS) {
       await page.evaluate((foes) => window.__screens.fight(1, foes, 'combat', 'checks', false), foes);
       await page.waitForFunction((n) => document.querySelectorAll('.fight-body').length === n && !document.querySelector('.fight-key[data-tutorial="attack"]')?.disabled, foes.length, { timeout: 20000 });
+      let told = 0;
       for (let i = 0; i < foes.length; i++) {
         const at = await page.evaluate((i) => { const r = document.querySelectorAll('.fight-body')[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, i);
         await page.mouse.move(700, 120);
@@ -57,6 +58,7 @@ await check('every move of the fight', async ({ url }) => {
         await page.mouse.move(...at);
         // Somebody in the front may stand before the middle of this one.
         if (!(await page.waitForSelector('.fight-odds', { timeout: 1500 }).catch(() => null))) continue;
+        told++;
         const under = await page.evaluate(() => {
           const r = document.querySelector('.fight-odds').getBoundingClientRect(), out = [];
           if (r.top < 0 || r.bottom > innerHeight || r.right > innerWidth) out.push('leaves the window');
@@ -66,6 +68,7 @@ await check('every move of the fight', async ({ url }) => {
         if (under.length || process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS ?? '.screens'}/note-${cls}-${width}-${foes.length}-${i}.png` });
         for (const u of under) say(`the note of enemy ${i + 1} of ${foes.length} ${u}`);
       }
+      if (!told) say(`pointing at ${foes.join(', ')} says nothing`);
     }
     for (const e of errors) say(e);
     await close();

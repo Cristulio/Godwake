@@ -164,8 +164,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const coming = damageComing(state);
   const told = coming ? t('fight.coming', { n: coming }) : t(foes.some((c) => c.instance.intent?.misses) ? 'fight.comingMisses' : 'fight.comingNone');
   const pointAt = (m: Card) => m.id === 'attack';
-  const side = useRef<HTMLDivElement>(null);
-  const fit = useFit(side, [...list.map((m) => `${m.label}${m.says}`), powers.length, slots.length].join());
+  const [side, fit] = useFit([...list.map((m) => `${m.label}${m.says}`), powers.length, slots.length].join());
   /** What doesn't fit on the button goes in its note. */
   const noteOf = (m: Card) => (fit > 0 && m.says && m.says !== m.tip ? `${m.says}. ${m.tip}` : m.tip);
   /** With nobody to aim at there is nothing to say: aiming at nobody would close the note of the button itself. */
