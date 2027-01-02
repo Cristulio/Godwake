@@ -23,7 +23,7 @@ export function DeathScreen({ postmortem: p, onWake, onViewBestiary }: DeathScre
     : t('ui.death.unseen');
   return (
     <div className="story death">
-      <Scene id="fallen" look={700}>{p.killerDefId && <SceneActor id={p.killerDefId} label={p.killerName} x={880} />}</Scene>
+      <Scene id="fallen" look={790}>{p.killerDefId && <SceneActor id={p.killerDefId} label={p.killerName} x={880} />}</Scene>
       <div className="story-words">
         <h1 className="story-title">{t('ui.death.title', { name: p.killerName })}</h1>
         <p className="story-text">

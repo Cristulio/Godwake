@@ -1,5 +1,5 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { castFrame, type CastPose } from '../combat/castSprites';
+import { castFrame } from '../combat/castSprites';
 import { CastSprite } from '../combat/CastSprite';
 import { hasCard } from '../fight/hasStage';
 import type { Standing } from '../fight/SceneStage';
@@ -39,7 +39,6 @@ interface Place {
   size: [width: number, height: number];
   /** Puts somebody in the picture, or takes them out. Missing where nothing can draw them. */
   stand: ((who: string, how: Standing | null) => void) | null;
-  small?: boolean;
 }
 const InScene = createContext<Place>({ size: [0, 0], stand: null });
 
@@ -70,7 +69,7 @@ export function Scene({ id, label, focus = 0.5, look, air = sceneAir(id), small,
     else now.delete(who);
     return now;
   }), []);
-  const place = useMemo(() => ({ size, stand: draws ? stand : null, small }), [size, draws, stand, small]);
+  const place = useMemo(() => ({ size, stand: draws ? stand : null }), [size, draws, stand]);
   return (
     <div
       className={`scene ${whole || small ? 'scene-whole' : ''} ${className}`}
@@ -115,8 +114,7 @@ interface SceneActorProps {
   x: number;
   y?: number;
   flip?: boolean;
-  pose?: CastPose;
-  /** Flat on their back. A quarter turn keeps every pixel square. */
+  /** Fallen. */
   down?: boolean;
   /** In a better light than the rest. */
   glow?: boolean;
@@ -126,14 +124,12 @@ interface SceneActorProps {
 }
 
 /** Scene pixels to each pixel of the old sprites. */
-const grid = 2.4;
+const GRID = 2.4;
 
-const ax = (f: ReturnType<typeof castFrame>, flip?: boolean) => (flip ? f.w - f.ax : f.ax);
-
-/** Somebody standing in a painting: the same body as in the fights, in the same clothes. */
-export function SceneActor({ id, label, x, y = FLOOR_Y, flip, pose, down, glow, needed, className = '' }: SceneActorProps) {
+/** Somebody standing in a painting: the same body as in the fights, in the same clothes. A still of them where the computer can't draw it or the picture is small. */
+export function SceneActor({ id, label, x, y = FLOOR_Y, flip, down, glow, needed, className = '' }: SceneActorProps) {
   const who = useId();
-  const { size: [width, height], stand, small } = useContext(InScene);
+  const { size: [width, height], stand } = useContext(InScene);
   const hero = useGameStore((s) => (id === `hero-${s.character?.classId}` ? s.character : null));
   const outfit = id.startsWith('hero-') ? hero && heroOutfit(hero) : foeOutfit(id);
   const standing = stand && outfit ? JSON.stringify({ outfit, x, y, flip, down, glow, hero: !!hero } satisfies Standing) : null;
@@ -142,42 +138,21 @@ export function SceneActor({ id, label, x, y = FLOOR_Y, flip, pose, down, glow, 
     stand!(who, JSON.parse(standing) as Standing);
     return () => stand!(who, null);
   }, [stand, who, standing]);
-
   if (standing) return <span className="scene-who" role="img" aria-label={label} style={{ left: `${(x / width) * 100}%`, top: `${(y / height) * 100}%` }} />;
-  const still = stand || down ? null : stillOf(id);
+
+  const box = (left: number, top: number, wide: number): CSSProperties => ({ left: `${(left / width) * 100}%`, top: `${(top / height) * 100}%`, width: `${(wide / width) * 100}%`, transform: flip ? 'scaleX(-1)' : undefined });
+  const still = down ? null : stillOf(id);
   if (still)
     return (
-      <img
-        src={still.url}
-        alt={label}
-        draggable={false}
-        className={`scene-actor ${className}`}
-        style={{ left: `${((x - still.width / 2) / width) * 100}%`, top: `${((y - still.height) / height) * 100}%`, width: `${(still.width / width) * 100}%`, transform: flip ? 'scaleX(-1)' : undefined }}
-      />
+      <span className={`scene-actor ${className}`} style={box(x - still.width / 2, y - still.height, still.width)}>
+        <img src={still.url} alt={label} draggable={false} />
+      </span>
     );
-  if ((stand || small) && !needed) return null;
-
+  if (!needed) return null;
   const f = castFrame(id);
-  const turned = down ? `translateY(${((f.h / 2 - (f.ax + f.body / 2 - f.w / 2)) / f.h) * 100}%) rotate(${flip ? -90 : 90}deg) ` : '';
-  const shade = down ? { from: (f.w - f.h) / 2, wide: f.h } : { from: ax(f, flip) - f.body * 0.6, wide: f.body * 1.2 };
   return (
-    <div
-      className={`scene-actor ${className}`}
-      style={{
-        left: `${((x - ax(f, flip) * grid) / width) * 100}%`,
-        top: `${((y - (f.h + (f.hover ?? 0)) * grid) / height) * 100}%`,
-        width: `${((f.w * grid) / width) * 100}%`,
-      }}
-    >
-      <i
-        className="scene-actor-shadow"
-        style={{
-          left: `${(shade.from / f.w) * 100}%`,
-          width: `${(shade.wide / f.w) * 100}%`,
-          bottom: `${(-(f.hover ?? 0) / f.h) * 100}%`,
-        }}
-      />
-      <CastSprite id={id} label={label} pose={pose} style={{ width: '100%', height: 'auto', display: 'block', transform: turned + (flip ? 'scaleX(-1)' : '') || undefined }} />
-    </div>
+    <span className={`scene-actor ${className}`} style={box(x - (flip ? f.w - f.ax : f.ax) * GRID, y - (f.h + (f.hover ?? 0)) * GRID, f.w * GRID)}>
+      <CastSprite id={id} label={label} style={{ width: '100%', height: 'auto', display: 'block' }} />
+    </span>
   );
 }

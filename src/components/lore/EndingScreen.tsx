@@ -24,8 +24,8 @@ const FINALES = {
   mortal: pages('end-mortal', 'mortal', 2),
 };
 
-/** The x between the throne and the angel, so a phone frames both. */
-const THRONE_AND_ANGEL = 268;
+/** The x between the hero and the angel, so a phone frames both. */
+const HERO_AND_ANGEL = 960;
 
 export function EndingScreen() {
   const { t } = useT();
@@ -63,7 +63,7 @@ export function EndingScreen() {
   return (
     <div className="story story-told select-none" onClick={advance}>
       <div key={page.scene} className="absolute inset-0 scene-enter">
-        <Scene id={page.scene} look={page.scene === 'end-throne' ? THRONE_AND_ANGEL : undefined} />
+        <Scene id={page.scene} look={page.scene === 'end-throne' ? HERO_AND_ANGEL : undefined} />
       </div>
       <div className="story-words">
         {idx === 0 && !chosen && <p className="story-speaker">{t(throne ? 'scenes.ending.throneTitle' : 'scenes.ending.pitTitle')}</p>}
