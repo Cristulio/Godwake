@@ -162,6 +162,7 @@
     "abandon": "Turn back",
     "abandonTitle": "Turn back?",
     "abandonBody": "You go home alive. This run's gold and gear stay down here.",
+    "abandonBodyPaid": "You go home alive and keep the {n} renown you earned on this run. Its gold and gear stay down here.",
     "abandonConfirm": "Go home",
     "abandonStay": "Keep going",
     "sealed": "closed",

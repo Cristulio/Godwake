@@ -43,7 +43,7 @@
   },
   "temp-hp": {
     "term": "PG temporales",
-    "desc": "PG extra que el daño gasta primero. No se suman: si te los dan dos veces, te quedas con la cantidad mayor."
+    "desc": "PG extra que el daño gasta primero. No se suman: si te los dan dos veces, te quedas con la cantidad mayor. Se van cuando ganas una pelea."
   },
   "ac": {
     "term": "Clase de armadura (CA)",

@@ -340,6 +340,7 @@ function intentsEqual(
     a.damageMax === b.damageMax &&
     a.hits === b.hits &&
     a.condition === b.condition &&
+    a.misses === b.misses &&
     // boss-framework: a windup flipping charging→imminent must re-render the
     // badge even though every other field is identical.
     a.imminent === b.imminent
@@ -375,14 +376,26 @@ export function refreshMonsterIntents(
   return announce(changed ? { ...state, combatants } : state, character);
 }
 
+/** Stunned, paralyzed or held by roots: whatever it had announced isn't coming. */
+export const losesItsTurn = ({ staggeredTurns, conditions }: MonsterInstance): boolean =>
+  (staggeredTurns ?? 0) > 0 || conditions.some((c) => c.name === 'paralyzed' || c.name === 'restrained');
+
+/** The damage that comes in the enemies' next turn if every attack they have announced hits. */
+export const damageComing = (state: CombatState): number =>
+  state.combatants.reduce((sum, c) => {
+    if (c.kind !== 'monster' || c.instance.hp.current <= 0 || losesItsTurn(c.instance)) return sum;
+    const { intent } = c.instance;
+    return !intent || (intent.kind === 'windup' && !intent.imminent) ? sum : sum + (intent.damageMax ?? 0) * (intent.hits ?? 1);
+  }, 0);
+
 /** The attacks an intent will roll on the enemy's next turn. */
 function rollsToHit(intent: MonsterIntent): boolean {
   if (intent.kind === 'windup') return intent.imminent === true && (intent.actionKind === 'attack' || intent.actionKind === 'multiattack');
   return intent.kind === 'attack' || intent.kind === 'drain' || intent.kind === 'multiattack';
 }
 
-/** Fencer's Coat and Selene's Veil: whose first attack is the one that will miss. */
-function whoMissesFirst(state: CombatState, character: Readonly<Character>): string | undefined {
+/** Fencer's Coat and Selene's Veil: whose first attack is the one that will miss, and because of which. */
+function whoMissesFirst(state: CombatState, character: Readonly<Character>): { id: string; by: NonNullable<MonsterIntent['misses']> } | undefined {
   const { turnOrder, currentTurnIndex: now, round } = state;
   const veiled = whatMakesItMiss(state, character) === 'selene-veil';
   if (!veiled && !hasPower(character, 'fencers-coat')) return undefined;
@@ -392,7 +405,7 @@ function whoMissesFirst(state: CombatState, character: Readonly<Character>): str
     if ((i > now ? round : round + 1) === fenced) continue;
     const c = state.combatants.find((q) => q.id === turnOrder[i]);
     if (c?.kind !== 'monster' || c.instance.hp.current <= 0 || (c.instance.staggeredTurns ?? 0) > 0) continue;
-    if (c.instance.intent && rollsToHit(c.instance.intent)) return c.id;
+    if (c.instance.intent && rollsToHit(c.instance.intent)) return { id: c.id, by: veiled ? 'selene-veil' : 'fencers-coat' };
   }
   return undefined;
 }
@@ -424,9 +437,9 @@ export function announce(state: CombatState, character: Readonly<Character>): Co
       const { times } = shareTaken({ ...state, powers: { ...state.powers, struckInRound: undefined } }, character, intent.kind === 'windup');
       const hurts = (n: number) => Math.min(most, Math.round(sharpen(character, n, { isAttack, crit: false }).raw * times));
       const next: MonsterIntent = { ...plain, damageMin: hurts(Math.round(plain.damageMin * later)), damageMax: hurts(plain.damageMax) };
-      if (c.id === misses) {
+      if (c.id === misses?.id) {
         if ((next.hits ?? 1) > 1) next.hits = next.hits! - 1;
-        else Object.assign(next, { damageMin: 0, damageMax: 0 });
+        else Object.assign(next, { damageMin: 0, damageMax: 0, misses: misses.by });
       }
       return { ...c, instance: { ...instance, intent: next } };
     }),

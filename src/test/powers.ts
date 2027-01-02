@@ -83,8 +83,8 @@ export const swing = (m: Moment, index = 0, d20s: number | number[] = HIT, other
   playerAttack({ roller: dice(d20s, other), ...m }, foes(m.state)[index].id, attackWeaponId(m.character)!);
 
 /** `save`: what the enemies roll to resist it, so 1 is the whole spell. */
-export const cast = (m: Moment, spellId: string, index = 0, save: number | number[] = 1) =>
-  castSpell({ roller: dice(save), ...m, spellId, targetId: foes(m.state)[index].id });
+export const cast = (m: Moment, spellId: string, index = 0, save: number | number[] = 1, other: 'high' | 'low' = 'high') =>
+  castSpell({ roller: dice(save, other), ...m, spellId, targetId: foes(m.state)[index].id });
 
 /** What this swing takes from the enemy. */
 export function damageOf(m: Moment, index = 0, d20s: number | number[] = HIT): number {

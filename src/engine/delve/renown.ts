@@ -73,3 +73,7 @@ export function computeDelveRenown(delve: DelveState): RenownBreakdown {
     roomsReached,
   };
 }
+
+/** What going home alive pays: the same as a death here, and nothing before the first fight is won, or coming and going would pay by itself. */
+export const renownForLeaving = (delve: DelveState): number =>
+  delve.renownSettled || !delve.mobsKilled ? 0 : computeDelveRenown(delve).total;

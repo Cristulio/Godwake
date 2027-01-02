@@ -8,6 +8,7 @@ import { maxUnlockedSpeed } from '../../content/upgrades';
 import { getActiveRoller } from '../../engine/dice';
 import { endTurn, isPlayerTurn, monsterAttack, playerAttack, canGuard, guard, liveMonstersOf, useSecondWind, useActionSurge, useMartialOffense, useMartialDefense, useMartialDisrupt, useCunningAction, type CunningActionChoice, useRage, useHuntersMark, useFlurryOfBlows, usePatientDefense, useStunningStrike, startBardSong, useLayOnHands, useDivineSmite, useWildShape, hasRemainingTurnPlay, attackWeaponId, useConsumable, castSpell, chooseCombatAction, applyPlannedAction, callFavour, choosePrey, intentsHidden, ringBell, withoutPlans } from '../../engine/combat';
 import { buildPostmortem } from '../../engine/combat/postmortem';
+import { isMarked } from '../../engine/combat/powers/damage';
 import { useElementalBurst } from '../../engine/combat/fourElements';
 import { getSpell } from '../../content/spells';
 import { useRest } from '../ui/useRest';
@@ -57,6 +58,8 @@ const LONGEST_LOAD = 12000;
 const LONGEST_END = 5000;
 /** Time to look at the field once the last enemy has fallen. */
 const WON_PAUSE_MS = 1100;
+/** After a turn ends by itself, pressing End turn was still meant for that one. */
+const MEANT_FOR_THE_LAST_MS = 500;
 
 /** Notes and enemies share one panel; this tells an enemy's id from a note's. */
 const FOE = 'foe:';
@@ -103,6 +106,8 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   const [choosingPrey, setChoosingPrey] = useState(false);
   const [pickingSpell, setPickingSpell] = useState(false);
   const [castingSpellId, setCastingSpellId] = useState<string | null>(null);
+  const [clicked, setClicked] = useState<{ id: string; round: number } | null>(null);
+  const endedItselfAt = useRef(-MEANT_FOR_THE_LAST_MS);
   const bedChoiceRef = useRef<MusicId | null>(null);
 
   // First-combat coach: a one-time spotlight onboarding for a brand-new soul's
@@ -138,7 +143,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     isPlayerTurn(state) &&
     canGuard(state, character) &&
     !intentsHidden(character) &&
-    liveMonstersOf(state).some((m) => m.instance.intent?.imminent && m.instance.intent.damageMax !== undefined);
+    liveMonstersOf(state).some((m) => m.instance.intent?.imminent && !!m.instance.intent.damageMax);
   useEffect(() => {
     if (!blowComing) return;
     setGuardRound((round) => round ?? state.round);
@@ -395,7 +400,9 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
       const latest = useGameStore.getState().combat;
       if (!latest) return;
       const latestChar = useGameStore.getState().character;
-      if (!latestChar) return;
+      // The player may have ended it a moment ago, and this would be the next one.
+      if (!latestChar || !isPlayerTurn(latest) || hasRemainingTurnPlay(latestChar, latest)) return;
+      endedItselfAt.current = Date.now();
       const result = endTurn(latest, latestChar);
       setCharacter(result.character);
       setCombat(result.state);
@@ -525,8 +532,16 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     speed,
   ]);
 
-  /** Whoever an attack goes to without asking: the ranger's quarry, or the last one standing. */
+  /** The enemy the player has clicked, for the rest of this turn: whatever they do next goes to it. */
+  const chosen = clicked?.round === state.round && isPlayerTurn(state) && liveMonstersOf(state).some((c) => c.id === clicked.id) ? clicked.id : null;
+  /** Clicking it again lets it go. */
+  function choose(id: string) {
+    if (!waiting && state.status === 'active' && isPlayerTurn(state)) setClicked(chosen === id ? null : { id, round: state.round });
+  }
+
+  /** Whoever an attack goes to without asking: the one that was clicked, the ranger's quarry, or the last one standing. */
   function obviousTarget(): string | null {
+    if (chosen) return chosen;
     const alive = liveMonstersOf(state);
     if (character.classId === 'ranger' && alive.some((c) => c.id === state.huntersMarkTargetId)) return state.huntersMarkTargetId!;
     return alive.length === 1 ? alive[0].id : null;
@@ -584,17 +599,14 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     const aliveMonsters = state.combatants.filter(
       (c) => c.kind === 'monster' && c.instance.hp.current > 0,
     );
-    if (spell.target === 'single' && aliveMonsters.length > 1) {
+    if (spell.target === 'single' && aliveMonsters.length > 1 && !chosen) {
       // Need a target pick.
       setMarkingTarget(false);
       setCastingSpellId(spellId);
       setSelectingTarget(true);
       return;
     }
-    const targetId =
-      spell.target !== 'self' && aliveMonsters[0]
-        ? aliveMonsters[0].id
-        : undefined;
+    const targetId = spell.target === 'self' ? undefined : (chosen ?? aliveMonsters[0]?.id);
     doCastSpell(spellId, targetId);
   }
 
@@ -620,6 +632,7 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
   }
 
   function handleEndTurn() {
+    if (Date.now() - endedItselfAt.current < MEANT_FOR_THE_LAST_MS) return;
     cancelTargeting();
     const result = endTurn(state, character);
     setCharacter(result.character);
@@ -753,6 +766,8 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     if (aliveMonsters.length === 0) return;
     if (aliveMonsters.length === 1) {
       doHuntersMark(aliveMonsters[0].id);
+    } else if (chosen && !isMarked(state, chosen)) {
+      doHuntersMark(chosen);
     } else {
       setCastingSpellId(null);
       setMarkingTarget(true);
@@ -883,6 +898,8 @@ export function useFight({ character, state, onCombatResolved, roomTitle, scene 
     foe,
     forecast,
     hurryEnemies,
+    chosen,
+    choose,
     obviousTarget,
     handleAttackClick,
     handleTargetPicked,

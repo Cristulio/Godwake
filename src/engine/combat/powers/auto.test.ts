@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { foes, patchFoe } from '../../../test/fight';
-import { again, atHp, enemiesAct, foe, hero, HIT, hpLeft, meet, MISS, sturdy, swing, wholeSet, type Moment } from '../../../test/powers';
-import { chooseCombatAction } from '../actionPolicy';
+import { again, atHp, dice, enemiesAct, foe, hero, HIT, hpLeft, meet, MISS, sturdy, swing, wholeSet, type Moment } from '../../../test/powers';
+import { chooseCombatAction, runAutoTurn } from '../actionPolicy';
+import { damageComing } from '../attack/monsterIntent';
 import { guard } from '../guard';
+import { useConsumable } from '../useItem';
 import { useWildShape as wildShape } from '../wildShape';
 
 const choice = (m: Moment) => chooseCombatAction(m.state, m.character);
@@ -88,6 +90,76 @@ describe('Auto with powers', () => {
     const ranger = meet(sturdy(hero('ranger', 5, ...wholeSet('wolfpack-kit'))), ['goblin', 'goblin'], [900, 900]);
     const marked = { ...again(ranger), state: { ...ranger.state, huntersMarkTargetId: foe(ranger, 0).id } };
     expect(choice(marked)).toEqual({ kind: 'hunters-mark', targetId: foe(ranger, 1).id });
+  });
+});
+
+describe('Auto when what is coming could kill', () => {
+  const hits = (damageMax: number) => ({ intent: { kind: 'attack' as const, actionKind: 'attack' as const, actionName: 'Claw', damageMin: 1, damageMax } });
+  /** A paladin with 105 HP at most, and two enemies that announce this much between them. */
+  const paladin = (hp: number, coming: number, { potions = [], pool = 0 }: { potions?: string[]; pool?: number } = {}) => {
+    const m = atHp(meet({ ...sturdy(hero('paladin', 11), 105), inventory: potions.map((itemId) => ({ itemId })) }, ['goblin', 'goblin'], [900, 900]), hp);
+    const state = [0, 1].reduce((s, i) => patchFoe(s, i, hits(coming / 2)), m.state);
+    return { state, character: { ...m.character, resources: { ...m.character.resources, layOnHandsRemaining: pool } } };
+  };
+  const drinks = (m: Moment) => { const a = choice(m); return a.kind === 'item' ? m.character.inventory[a.inventoryIndex].itemId : a.kind; };
+
+  it('drinks a healing potion well above a third of its HP, if that is what keeps it alive', () => {
+    expect(drinks(paladin(70, 94, { potions: ['potion-of-healing'] }))).toBe('potion-of-healing');
+    expect(drinks(paladin(70, 60, { potions: ['potion-of-healing'] }))).not.toBe('potion-of-healing');
+  });
+
+  it('uses Lay on Hands first, because it comes back with a rest', () => {
+    expect(drinks(paladin(80, 94, { potions: ['potion-of-healing'], pool: 40 }))).toBe('lay-on-hands');
+    // 20 HP wouldn't be enough here.
+    expect(drinks(paladin(70, 94, { potions: ['potion-of-healing'], pool: 40 }))).toBe('potion-of-healing');
+  });
+
+  it('takes the Potion of Stone in any fight, when halving the damage is the only way out', () => {
+    expect(drinks(paladin(50, 94, { potions: ['potion-of-healing', 'potion-of-stone'] }))).toBe('potion-of-stone');
+  });
+
+  it('a barbarian rages first, which halves the damage without drinking anything', () => {
+    const m = atHp(meet({ ...sturdy(hero('barbarian', 5), 105), inventory: [{ itemId: 'potion-of-healing' }] }, ['goblin'], [900]), 50);
+    const danger = { ...m, state: patchFoe(m.state, 0, hits(60)) };
+    expect(choice(danger).kind).toBe('rage');
+    expect(drinks({ ...danger, character: { ...danger.character, resources: { ...danger.character.resources, rageChargesRemaining: 0 } } })).toBe('potion-of-healing');
+  });
+
+  it('the plans on the screen change at once with the Potion of Stone, also for a hero without items', () => {
+    const m = meet({ ...hero('fighter', 3), inventory: [{ itemId: 'potion-of-stone' }] }, ['goblin']), before = foe(m).intent!.damageMax!;
+    expect(foe(useConsumable({ roller: dice(HIT), ...m }, 0)).intent!.damageMax).toBeLessThanOrEqual(Math.ceil(before / 2));
+  });
+
+  it('takes the best there is when nothing makes it safe', () => {
+    expect(drinks(paladin(40, 94, { potions: ['potion-of-healing'] }))).toBe('potion-of-healing');
+    expect(drinks(paladin(40, 94))).not.toBe('potion-of-healing');
+  });
+
+  it('does not waste one that would heal next to nothing, nor one on an enemy that is about to fall', () => {
+    expect(drinks(paladin(104, 200, { potions: ['potion-of-healing'] }))).not.toBe('potion-of-healing');
+    const m = paladin(70, 94, { potions: ['potion-of-healing'] });
+    const last = { ...m, state: patchFoe(patchFoe(m.state, 1, { hp: { max: 900, current: 0, temp: 0 } }), 0, { ...hits(94), hp: { max: 900, current: 5, temp: 0 } }) };
+    expect(drinks(last)).not.toBe('potion-of-healing');
+  });
+
+  it('an enemy about to fall is still a danger when there is no attack left', () => {
+    const m = paladin(70, 94, { potions: ['potion-of-healing'] });
+    const last = { state: patchFoe(patchFoe(m.state, 1, { hp: { max: 900, current: 0, temp: 0 } }), 0, { ...hits(94), hp: { max: 900, current: 5, temp: 0 } }), character: { ...m.character, actionEconomy: { ...m.character.actionEconomy, actionUsed: true } } };
+    expect(drinks(last)).toBe('potion-of-healing');
+  });
+
+  it.each(['paralyzed', 'restrained'] as const)('an enemy that is %s is no danger: it loses its turn', (name) => {
+    const m = paladin(20, 94, { potions: ['potion-of-healing', 'potion-of-stone'], pool: 40 });
+    const held = { conditions: [{ name, duration: { kind: 'rounds' as const, value: 2 } }], intent: undefined };
+    const safe = { ...m, character: { ...m.character, hp: { max: 20, current: 20, temp: 0 } }, state: patchFoe(patchFoe(m.state, 0, held), 1, held) };
+    expect(['item', 'lay-on-hands']).not.toContain(choice(safe).kind);
+    expect(damageComing(patchFoe(m.state, 0, { conditions: held.conditions }))).toBe(47);
+  });
+
+  it('a hero against two that hit for 47 each no longer falls with the bag full', () => {
+    const m = paladin(70, 94, { potions: Array(5).fill('potion-of-healing'), pool: 37 });
+    const after = runAutoTurn(dice(MISS), m.state, m.character).character;
+    expect(after.hp.current).toBeGreaterThan(94);
   });
 });
 

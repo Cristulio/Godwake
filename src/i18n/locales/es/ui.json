@@ -162,6 +162,7 @@
     "abandon": "Volver",
     "abandonTitle": "¿Volver a Wakeford?",
     "abandonBody": "Vuelves con vida. El oro y el equipo de esta incursión se quedan aquí abajo.",
+    "abandonBodyPaid": "Vuelves con vida y conservas los {n} de renombre que ganaste en esta incursión. El oro y el equipo se quedan aquí abajo.",
     "abandonConfirm": "Volver a casa",
     "abandonStay": "Seguir",
     "sealed": "cerrado",

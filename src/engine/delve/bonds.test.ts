@@ -6,7 +6,7 @@ import { hasCastSprite } from '../../components/combat/castSprites';
 import esBonds from '../../i18n/locales/es/bonds.json';
 import type { DelveState } from '../../types/delve';
 import { createGodwakeDelve } from './createDelve';
-import { arrive, grudgeIn, lastOneBreathing, placeGrudges, priceFactor, readyFavours, rememberOutcome, roomFoes, settleGrudge, spendFavours } from './bonds';
+import { arrive, grudgeIn, lastOneBreathing, placeGrudges, priceFactor, readyFavours, rememberOutcome, roomFoes, roomToCome, settleGrudge, spendFavours } from './bonds';
 
 const start = (seed = 7): DelveState => createGodwakeDelve({ seed });
 const stand = (delve: DelveState, id: string): DelveState => ({ ...delve, currentRoomId: id, currentRoomIdx: delve.rooms.findIndex((r) => r.id === id) });
@@ -111,11 +111,36 @@ describe('favours and rumours', () => {
     const events = delve.rooms.filter((r) => r.kind === 'event' && !intel(r.id));
     const own = events.find((r) => r.chapter === 1);
     if (own) expect(arrive(stand(delve, own.id)).rooms.find((r) => r.id === own.id)!.eventTemplateId).toBe(own.eventTemplateId);
-    const later = events.filter((r) => r.chapter! >= 2 && r.chapter! <= 4).slice(0, 2);
-    delve = arrive(stand(delve, later[0].id));
-    expect(delve.rooms.find((r) => r.id === later[0].id)!.eventTemplateId).toBe('captains-new-crew');
-    delve = arrive(stand(delve, later[1].id));
-    expect(delve.rooms.find((r) => r.id === later[1].id)!.eventTemplateId).not.toBe('captains-new-crew');
+    const waits = () => delve.rooms.filter((r) => roomToCome(delve, r).eventTemplateId === 'captains-new-crew');
+    const [first, ...more] = waits();
+    expect([first.kind, first.chapter! >= 2, more]).toEqual(['event', true, []]);
+    delve = arrive(stand(delve, first.id));
+    expect(delve.rooms.find((r) => r.id === first.id)!.eventTemplateId).toBe('captains-new-crew');
+    expect(waits().map((r) => r.id)).toEqual([first.id]);
+  });
+
+  it('moves further on when the hero walks around it', () => {
+    const delve = rememberOutcome(start(), [{ kind: 'bond', who: 'captain', as: 'friend' }], 1);
+    const spot = (d: DelveState) => d.rooms.find((r) => roomToCome(d, r).eventTemplateId === 'captains-new-crew')!;
+    const boss = delve.rooms.find((r) => r.kind === 'boss' && r.chapter === spot(delve).chapter)!;
+    expect(spot(arrive(stand(delve, boss.id))).chapter).toBeGreaterThan(spot(delve).chapter!);
+  });
+
+  it('the map says which event is in every room, whatever the run remembers', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      let delve = rememberOutcome(start(seed), [{ kind: 'bond', who: 'captain', as: 'friend' }, { kind: 'bond', who: 'elf', as: 'foe' }, { kind: 'bond', who: 'sentry', as: 'friend' }], 1);
+      const met: string[] = [];
+      for (let k = seed; ; k++) {
+        const next = delve.rooms[delve.currentRoomIdx].next ?? [];
+        if (next.length === 0) break;
+        const promised = roomToCome(delve, delve.rooms.find((r) => r.id === next[k % next.length])!);
+        delve = arrive(stand(delve, promised.id));
+        const { title, eventTemplateId } = delve.rooms[delve.currentRoomIdx];
+        expect([title, eventTemplateId]).toEqual([promised.title, promised.eventTemplateId]);
+        if (listSequels().some((e) => e.id === eventTemplateId)) met.push(eventTemplateId!);
+      }
+      expect(new Set(met).size).toBe(met.length);
+    }
   });
 });
 

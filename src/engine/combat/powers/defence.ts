@@ -93,8 +93,9 @@ export function afterBeingMissed(ctx: AttackContext, attackerId: string): Combat
   }
   if (!hasPower(character, 'open-door')) return combatResult(state, character);
   const struck = strikeOnce({ ...ctx, state: tell(worked(state, 'open-door'), t('combat.log.answersMiss', { item: nameOf('open-door'), target: foe.displayName })) }, attackerId, { sure: true });
-  // The blow the screens are waiting to show is still the enemy's.
-  return combatResult({ ...struck.state, lastAttack: state.lastAttack }, struck.character);
+  // The blow the screens are waiting to show is still the enemy's, so this one is only told by its own lines.
+  const before = new Set(state.log), log = struck.state.log.map((line) => (line.attack && !before.has(line) ? { ...line, attack: undefined } : line));
+  return combatResult({ ...struck.state, log, lastAttack: state.lastAttack }, struck.character);
 }
 
 const CATCHING: readonly ConditionName[] = ['poisoned', 'blinded', 'frightened'];

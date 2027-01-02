@@ -126,8 +126,9 @@ describe('balanced == default (no-archetype behaviour is unchanged)', () => {
 describe('cautious vs aggressive diverge on a low-HP read', () => {
   // HP at 0.4: above aggressive.emergencyHp (0.2) and balanced (0.35), but
   // below cautious (0.5). Cautious drinks the potion; aggressive keeps pressing.
+  // At level 5, so that no hit of the goblin could kill: then all three drink.
   it('cautious heals where aggressive presses (rogue, 40% HP)', () => {
-    const { state, character } = startCombat(rogue(), [{ defId: 'goblin', count: 1 }]);
+    const { state, character } = startCombat(atLevel(rogue, 5), [{ defId: 'goblin', count: 1 }]);
     const hurt: Character = {
       ...character,
       hp: { ...character.hp, current: Math.floor(character.hp.max * 0.4) },

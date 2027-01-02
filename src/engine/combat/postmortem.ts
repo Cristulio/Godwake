@@ -50,10 +50,12 @@ export function buildPostmortem(
 
   const r = character.resources;
   const slots = r.spellSlots ?? {};
+  // A rest refills Second Wind for everybody, and only a fighter has the button.
+  const isFighter = character.classId === 'fighter';
   const unspent: Postmortem['unspent'] = (
     [
-      { id: 'secondWind', n: (r.secondWindAvailable ? 1 : 0) + (r.secondWindBonusRemaining ?? 0) },
-      { id: 'actionSurge', n: r.actionSurgeRemaining ?? 0 },
+      { id: 'secondWind', n: isFighter ? (r.secondWindAvailable ? 1 : 0) + (r.secondWindBonusRemaining ?? 0) : 0 },
+      { id: 'actionSurge', n: isFighter ? (r.actionSurgeRemaining ?? 0) : 0 },
       { id: 'spellSlots', n: (slots[1] ?? 0) + (slots[2] ?? 0) + (slots[3] ?? 0) + (slots[4] ?? 0) },
       { id: 'potions', n: character.inventory.filter((it) => it.itemId?.startsWith('potion-') || it.itemId === 'healing-potion').length },
     ] satisfies Postmortem['unspent']

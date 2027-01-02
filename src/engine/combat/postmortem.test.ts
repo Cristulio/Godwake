@@ -163,6 +163,12 @@ describe('buildPostmortem', () => {
     expect(buildPostmortem(bareState(), bareCharacter()).unspent).toEqual([]);
   });
 
+  it('a hero who never had Second Wind is not told about it', () => {
+    const ranger = makeHero('ranger', 11);
+    expect(ranger.resources.secondWindAvailable).toBe(true);
+    expect(buildPostmortem(bareState(), { ...ranger, inventory: [] }).unspent).toEqual([]);
+  });
+
   it('produces a safe shape when nothing is known', () => {
     const p = buildPostmortem(bareState(), bareCharacter());
     expect(p.killerName).toBe('Unknown');

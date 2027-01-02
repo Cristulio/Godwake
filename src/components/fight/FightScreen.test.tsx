@@ -1,6 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
-import { foes, makeHero, openFight } from '../../test/fight';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { getMonster } from '../../content/monsters';
+import { refreshMonsterIntents } from '../../engine/combat/attack/monsterIntent';
+import { foes, makeHero, openFight, patchFoe } from '../../test/fight';
 import { again, cast, dice, hero, HIT, knowing, meet, sturdy, wholeSet, type Moment } from '../../test/powers';
 import { useWildShape as wildShape } from '../../engine/combat/wildShape';
 import { audioEngine } from '../../engine/audio';
@@ -187,6 +189,100 @@ describe('how a fight opens', () => {
     await lose('skeleton');
     await arrive();
     expect(lost).toHaveBeenCalled();
+  });
+});
+
+it("an attack that Selene's Veil makes miss says so, and nobody is told that it hits", async () => {
+  const m = meet(hero('fighter', 3, 'selene-veil'), ['duergar-ilyich'], [900]);
+  const { kind, name } = getMonster('duergar-ilyich').actions.find((a) => a.kind === 'attack')!;
+  const state = patchFoe(m.state, 0, { pendingTelegraph: { actionKind: kind, actionName: name, resolveOnRound: m.state.round } });
+  open({ character: m.character, state: refreshMonsterIntents(state, m.character) });
+  await arrive();
+  await pass(1000);
+  expect(foes(useCombatStore.getState().combat!)[0].instance.intent).toMatchObject({ kind: 'windup', imminent: true });
+  expect(document.querySelector('.fight-plan')!.textContent).toBe('Will miss');
+  expect(document.querySelector('.fight-end small')!.textContent).toBe('Their attack will miss');
+});
+
+describe('the turn that ends by itself', () => {
+  const key = (k: string) => act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: k })));
+  const turnsLeft = () => useCharacterStore.getState().character!.resources.extraTurnsRemaining ?? 0;
+  /** Out of moves, with one more turn to come. */
+  const spent = (): Moment => {
+    const m = meet(hero('barbarian', 1), ['goblin'], [900]);
+    const { character } = m;
+    return { ...m, character: { ...character, actionEconomy: { ...character.actionEconomy, actionUsed: true, bonusActionUsed: true }, resources: { ...character.resources, extraTurnsRemaining: 2 } } };
+  };
+  async function untilItEnds() {
+    open(spent());
+    await arrive();
+    for (let i = 0; i < 300 && turnsLeft() === 2; i++) await pass(20);
+    expect(turnsLeft()).toBe(1);
+  }
+
+  it('an E that was meant for it does not end the next one', async () => {
+    await untilItEnds();
+    await pass(400);
+    key('e');
+    expect(turnsLeft()).toBe(1);
+  });
+
+  it('after half a second E ends the turn again', async () => {
+    await untilItEnds();
+    await pass(520);
+    key('e');
+    expect(turnsLeft()).toBe(0);
+  });
+});
+
+describe('the enemy that was clicked', () => {
+  const key = (k: string) => act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: k })));
+  const now = () => useCombatStore.getState().combat!;
+  const body = (i: number) => document.querySelectorAll<HTMLElement>('.fight-body')[i];
+  const marked = () => {
+    const m = meet(hero('ranger', 5), ['goblin', 'skeleton'], [900, 900]);
+    return { ...m, state: { ...m.state, huntersMarkTargetId: foes(m.state)[0].id } };
+  };
+  async function begin(m: Moment) {
+    open(m);
+    await arrive();
+    // The bow's own shot comes first.
+    await pass(3000);
+  }
+
+  it('is the one attacked, also with a mark on another', async () => {
+    await begin(marked());
+    fireEvent.click(body(1));
+    key('1');
+    expect(now().lastAttack!.targetName).toBe('Skeleton');
+    await pass(2500);
+    key('1');
+    expect(now().lastAttack!.targetName).toBe('Skeleton');
+  });
+
+  it('with nobody clicked, or a second click on the same one, the marked one is', async () => {
+    await begin(marked());
+    key('1');
+    expect(now().lastAttack!.targetName).toBe('Goblin');
+    await pass(2500);
+    fireEvent.click(body(1));
+    fireEvent.click(body(1));
+    key('1');
+    expect(now().lastAttack!.targetName).toBe('Goblin');
+  });
+
+  it('is also the one a spell and the mark go to', async () => {
+    await begin(meet(knowing(hero('wizard', 3), 'magic-missile'), ['goblin', 'skeleton'], [900, 900]));
+    fireEvent.click(body(1));
+    key('2');
+    fireEvent.click([...document.querySelectorAll('.fight-key')].find((b) => b.textContent!.includes('Magic Missile'))!);
+    expect(foes(now()).map((f) => f.instance.hp.current < 900)).toEqual([false, true]);
+    cleanup();
+    files.waiting = [];
+    await begin(meet(hero('ranger', 3), ['goblin', 'skeleton'], [900, 900]));
+    fireEvent.click(body(1));
+    fireEvent.click(document.querySelector('.fight-key[data-tutorial="abilities"]')!);
+    expect(now().huntersMarkTargetId).toBe(foes(now())[1].id);
   });
 });
 

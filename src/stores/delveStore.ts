@@ -29,7 +29,7 @@ import {
   getAscensionLevel,
 } from '../engine/delve/ascension';
 import { potionPrice } from '../engine/delve/eventGoldScale';
-import { computeDelveRenown, roomRenownReward } from '../engine/delve/renown';
+import { computeDelveRenown, renownForLeaving, roomRenownReward } from '../engine/delve/renown';
 import { earned, eliteToll, fightGold } from '../engine/delve/roomPay';
 import { TOTAL_CHAPTERS, BASE_GAME_CHAPTERS } from '../engine/delve/constants';
 import { normalFightReward } from '../engine/delve/createDelve';
@@ -192,9 +192,14 @@ function reincarnateSoul(character: Character): Character {
   // Tor Maladin (cleared Chapter 10), one step before the Chapter 11
   // confrontation. A reincarnation alone reveals nothing.
 
+  return { ...withoutTheRun(character), giftOffer: undefined };
+}
+
+/** The hero as the run found them: what it gave is gone, and only what belongs to the soul is left. */
+function withoutTheRun(character: Character): Character {
   // Refill the body to the LEVEL-1 ceiling the soul will actually descend with,
-  // not the dead life's leveled max. This is the same number startDelve rebuilds
-  // on descent, so the between-lives screen no longer shows e.g. 46/46 and then
+  // not the life's leveled max. This is the same number startDelve rebuilds
+  // on descent, so the town no longer shows e.g. 46/46 and then
   // snaps to 16 on Descend. runAsiGains is cleared so in-run ASI gains do not
   // compound into the next life.
   const hpMax = level1HpMax({ ...character, runAsiGains: undefined });
@@ -208,7 +213,6 @@ function reincarnateSoul(character: Character): Character {
     // clear it so the next life re-picks rather than inheriting the dead life's.
     subclassId: null,
     ...NOTHING_GAINED,
-    giftOffer: undefined,
     conditions: [],
     hp: { current: hpMax, max: hpMax, temp: 0 },
   };
@@ -412,8 +416,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // Level-1 ceiling, rebuilt every descent (see level1HpMax): hit die + CON +
     // race HP + wizard's +1 baseline + permanent Grove HP. reincarnateSoul
     // refills to the same value so the wait-screen matches the descent.
-    // runAsiGains is cleared so in-run ASI gains never carry into the next run
-    // (covers the abandon path that bypasses reincarnateSoul).
+    // runAsiGains is cleared so in-run ASI gains never carry into the next run.
     const baseHpMax = level1HpMax({ ...ch, runAsiGains: undefined });
     // Coin in the Pocket seeds gold from a permanent bonus on the soul, not
     // a delve-start mutation, so we add it after the run-scoped reset to 0.
@@ -428,8 +431,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       runAsiGains: undefined,
       level: 1,
       xp: 0,
-      // Fresh descent re-picks the school/archetype at the subclass level — the
-      // abandon path bypasses reincarnateSoul, so clear it here too.
+      // Every descent picks the school again at the subclass level.
       subclassId: null,
       goldInPocket: startingGold,
       hp: { current: baseHpMax, max: baseHpMax, temp: 0 },
@@ -590,6 +592,8 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const character = charSlice.character;
     // A room still waiting on its spoils has been paid already.
     if (!s.delve || !character || s.pendingSpoilsRoom) return;
+    // Temporary HP lasts one fight. It goes now and not when the next one starts, because an event may give some in between.
+    charSlice.setCharacter({ ...character, hp: { ...character.hp, temp: 0 } });
     const pick = s.delve.eventPick?.roomId === room.id ? s.delve.eventPick : undefined;
     // An event's ambush is one more fight of its chapter.
     const fight: RoomSpec = pick?.ambush
@@ -881,15 +885,17 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
     if (!character) return;
-    charSlice.setCharacter(
-      longRest({
-        ...character,
-        ...NOTHING_GAINED,
-      }),
-    );
+    const { delve } = get(), meta = useMetaStore.getState();
+    const earned = delve ? renownForLeaving(delve) : 0, bosses = delve ? computeDelveRenown(delve).bossesKilled : 0;
+    charSlice.setCharacter(longRest({ ...withoutTheRun(character), goldInPocket: 0, renown: character.renown + earned }));
     set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
+    // A first hero who comes home with renown has to be able to spend it, without having died.
+    if (earned > 0 && !isFeatureUnlocked('grove', meta) && !meta.seenTutorials.includes('grove')) useScreenStore.getState().enqueueHubUnlocks(['grove']);
+    if (earned > 0) meta.setDruidGroveUnlocked(true);
+    if (bosses > 0) meta.recordClassChapterClear(character.classId, bosses);
+    runAchievementCheck();
   },
 
   markChapter1BossKilled: () =>

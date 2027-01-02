@@ -15,18 +15,18 @@ function tell(e: AttackEvent, t: T): string {
 
 /** Everything that has happened, in plain words. */
 function useStory(state: CombatState, t: T): Line[] {
-  const [seen, setSeen] = useState({ log: state.log.length, attack: state.lastAttack?.id ?? 0, next: 1, lines: [] as Line[] });
-  const attack = state.lastAttack?.id ?? 0;
-  if (seen.log !== state.log.length || seen.attack !== attack) {
+  const attack = state.lastAttack?.id ?? 0, log = state.log.at(-1)?.id ?? 0;
+  const [seen, setSeen] = useState({ log, attack, next: 1, lines: [] as Line[] });
+  if (seen.log !== log || seen.attack !== attack) {
     const blows = (state.attackEvents?.some((e) => e.id === attack) ? state.attackEvents : state.lastAttack ? [state.lastAttack] : []).filter((e) => e.id > seen.attack);
     // The names of the turns are on the screen already.
     const turns = new Set(state.combatants.map((c) => t('combat.log.enemyTurn', { name: c.kind === 'monster' ? c.instance.displayName : '' })));
-    const said = state.log.slice(seen.log).filter((l) => (l.kind === 'system' || l.kind === 'narration') && !turns.has(l.text) && l.text !== t('combat.log.yourTurn', { round: state.round }));
+    const said = state.log.filter((l) => l.id > seen.log && !l.attack && !turns.has(l.text) && l.text !== t('combat.log.yourTurn', { round: state.round }));
     const fresh = [
       ...blows.map((e) => ({ who: e.attackerKind === 'player' ? ('mine' as const) : ('theirs' as const), text: tell(e, t) })),
-      ...said.map((l) => ({ who: l.source === 'player' ? ('mine' as const) : ('both' as const), text: l.text })),
+      ...said.map((l) => ({ who: l.source === 'player' ? ('mine' as const) : l.source === 'enemy' ? ('theirs' as const) : ('both' as const), text: l.text })),
     ].map((l, i) => ({ ...l, id: seen.next + i, round: state.round }));
-    setSeen({ log: state.log.length, attack, next: seen.next + fresh.length, lines: [...seen.lines, ...fresh].slice(-MOST) });
+    setSeen({ log, attack, next: seen.next + fresh.length, lines: [...seen.lines, ...fresh].slice(-MOST) });
   }
   return seen.lines;
 }

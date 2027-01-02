@@ -3,7 +3,9 @@ import { getMonster } from '../../content/monsters';
 import { abilityModifier } from '../../types/abilities';
 import { rageRoundsFor } from '../../engine/character/actions';
 import { characterHasMechanic } from '../../engine/character/derived';
+import { healSize } from '../../engine/character/heal';
 import { bardInspirationDieSize, bardSongPower } from '../../engine/combat/bard';
+import { huntersMarkDice } from '../../engine/combat/huntersMark';
 import { martialOffenseAttackBonus, martialOffenseDamage } from '../../engine/combat/martialResource';
 import { ELEMENTAL_BURN_TURNS, flurryStrikeCount, monkElementalBurnPerTurn, monkElementalBurstDice, monkKiSaveDC } from '../../engine/combat/monk';
 import { divineSmiteDice, layOnHandsChunk, layOnHandsLeft } from '../../engine/combat/paladin';
@@ -29,14 +31,14 @@ const smiteSlot = (c: Character) => ([1, 2, 3, 4, 5] as const).find((l) => (c.re
 export function heroMove(id: string, character: Character, state: CombatState, target: string | undefined, t: T): { says: string; more?: string } | null {
   const say = (key: string, params?: Record<string, string | number>) => ({ says: t(`fight.card.${key}`, params) });
   switch (id) {
-    case 'second-wind': return say('secondWind', { a: 2 + character.level, b: 20 + character.level });
+    case 'second-wind': return say('secondWind', { a: healSize(character, 2 + character.level), b: healSize(character, 20 + character.level) });
     case 'surge': return say('surge');
     case 'offense': {
       const hit = martialOffenseAttackBonus(character);
       return say(character.classId === 'barbarian' ? 'offenseCleave' : hit ? 'offenseHit' : 'offense', { dmg: martialOffenseDamage(character), acc: hit * 5 });
     }
     case 'disrupt': return say('disrupt');
-    case 'mark': return say('mark');
+    case 'mark': return say('mark', { a: huntersMarkDice(character), b: huntersMarkDice(character) * 6 });
     case 'spells': return say('spells');
     case 'rage': {
       // Read off the real blow: a two-handed weapon adds more than the rule's own number.
@@ -58,7 +60,7 @@ export function heroMove(id: string, character: Character, state: CombatState, t
       const claws = target && attackDamage({ ...character, resources: { ...character.resources, wildShapeRoundsRemaining: WILD_SHAPE_ROUNDS } }, state, target);
       return say('wildShape', { hp: wildShapeTempHp(character), n: WILD_SHAPE_ROUNDS, dmg: claws ? t('combat.aim.range', { a: claws[0], b: claws[1] }) : '' });
     }
-    case 'lay-on-hands': return say('layOnHands', { n: Math.min(layOnHandsLeft(character), layOnHandsChunk(character)) });
+    case 'lay-on-hands': return say('layOnHands', { n: healSize(character, Math.min(layOnHandsLeft(character), layOnHandsChunk(character))) });
     case 'smite': {
       const dice = divineSmiteDice(character, smiteSlot(character));
       return say('smite', { a: dice, b: dice * 8 });

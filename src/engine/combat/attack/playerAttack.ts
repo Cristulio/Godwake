@@ -55,7 +55,7 @@ import {
   monkUnarmedDamageEdge,
 } from '../monk';
 import { gearOverHands, isRangedWeapon, offHandIsFree, offHandWeaponRef } from '../../character/equip';
-import { HUNTERS_MARK_DICE, RANGER_TWIN_REND_BONUS } from '../huntersMark';
+import { huntersMarkDice, RANGER_TWIN_REND_BONUS } from '../huntersMark';
 import { aimOf } from '../../character/luck';
 import { swingBonus } from '../../items/number';
 import { getItem } from '../../../content/items';
@@ -329,8 +329,10 @@ export function attackFoe(ctx: AttackContext, targetId: string, weaponItemId: st
   // swing's number instead of losing the main hand's under the off-hand's.
   const offEvent = followed.state.lastAttack;
   if (mainEvent && offEvent && offEvent.id !== mainEvent.id) {
+    // Tyche's Coin may have made two of the first one.
+    const tried = main.state.attackEvents, first = tried && tried !== state.attackEvents && tried.includes(mainEvent) ? tried : [mainEvent];
     return combatResult(
-      { ...followed.state, attackEvents: [mainEvent, offEvent] },
+      { ...followed.state, attackEvents: [...first, offEvent] },
       followed.character,
     );
   }
@@ -561,6 +563,7 @@ function resolveSwing(
   logEntries.push({
     id: newLogId,
     kind: 'roll',
+    attack: true,
     text: isOffHandSwing
       ? t('combat.log.offhandRoll', {
           name: nextCharacter.name,
@@ -594,6 +597,7 @@ function resolveSwing(
     logEntries.push({
       id: newLogId + 1,
       kind: 'roll',
+      attack: true,
       text: t('combat.log.reroll', {
         source: getLocalized('upgrades', 'tymoras-wager', 'name', "Tyche's Wager"),
         mod: signed(attackBonus),
@@ -878,14 +882,9 @@ function resolveSwing(
       isMarked(state, targetId) &&
       characterHasMechanic(nextCharacter, 'hunters-mark')
     ) {
-      const markExpr = parseDiceExpression(HUNTERS_MARK_DICE);
-      // Ranger Improved Mark (L11) / Foe Slayer (L20): the brand bites for extra dice.
-      const markBonusDice =
-        (characterHasMechanic(nextCharacter, 'improved-mark') ? 1 : 0) +
-        (characterHasMechanic(nextCharacter, 'foe-slayer') ? 2 : 0);
       const markRoll = roller.roll({
-        count: (markExpr.count + markBonusDice) * critDice,
-        die: markExpr.die,
+        count: huntersMarkDice(nextCharacter) * critDice,
+        die: 6,
         modifier: 0,
       });
       markDamage = markRoll.total;
@@ -1041,7 +1040,7 @@ function resolveSwing(
     pushPart(damageAbilMod, t(`combat.abil.${attackAbility}`));
     pushPart(damageExpr.modifier, t('combat.part.magic'));
     if (sneakDamage > 0) pushPart(sneakDamage, t('combat.part.sneak', { dice: `${sneakDice}d6` }));
-    if (markDamage > 0) pushPart(markDamage, t('combat.part.mark', { dice: HUNTERS_MARK_DICE }));
+    if (markDamage > 0) pushPart(markDamage, t('combat.part.mark', { dice: `${huntersMarkDice(nextCharacter)}d6` }));
     if (colossusDamage > 0)
       pushPart(
         colossusDamage,
@@ -1060,6 +1059,7 @@ function resolveSwing(
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
+      attack: true,
       text: t('combat.log.damageLine', {
         headline,
         breakdown: breakdown.join(' '),

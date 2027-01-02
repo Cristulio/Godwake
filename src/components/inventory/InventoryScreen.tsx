@@ -11,7 +11,7 @@ import type { Character } from '../../types/character';
 import { RunBar } from '../delve/RunBar';
 import { FAR_RIGHT } from '../delve/roomScene';
 import { Rules } from '../loot/ItemWords';
-import { factsOf, type Fact } from '../loot/outlook';
+import { BONUS, factsOf, type Fact } from '../loot/outlook';
 import { useItemWords } from '../loot/useItemWords';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
@@ -22,7 +22,7 @@ import { useT } from '../../i18n/useT';
 import { ItemIcon } from './ItemIcon';
 
 const EMPTY: Record<EquipSlot, string> = { mainHand: 'fists', offHand: 'charm', helm: 'helm', armor: 'medium', boots: 'boots' };
-const FACT_ICON: Record<Fact, string> = { damage: 'attack', spells: 'spells', armor: 'ac', hp: 'hp' };
+const FACT_ICON: Record<Fact, string> = { damage: 'attack', aim: 'precision', spells: 'spells', armor: 'ac', hp: 'hp' };
 
 /** What the hero wears in the five places, the relics, and the potions. There is nothing to tidy: gear goes on when it is taken. */
 export function InventoryScreen() {
@@ -61,11 +61,11 @@ export function InventoryScreen() {
           <li key={fact}>
             <Icon name={FACT_ICON[fact]} />
             {t(`gear.fact.${fact}`)}
-            <b>{a === b ? `${fact === 'spells' ? '+' : ''}${a}` : t('gear.range', { a, b })}</b>
+            <b>{a === b ? `${BONUS.includes(fact) ? '+' : ''}${a}` : t('gear.range', { a, b })}</b>
           </li>
         ))}
         <li>
-          <Icon name="precision" />
+          <Icon name="fortune" />
           {t('gear.crit')}
           <b>{crit < 20 ? t('gear.range', { a: crit, b: 20 }) : 20}</b>
         </li>

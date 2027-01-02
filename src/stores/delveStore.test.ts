@@ -561,6 +561,36 @@ describe('delveStore.abandonDelve — wipe without reincarnation', () => {
     expect(useDelveStore.getState().delve).toBeNull();
     expect(useScreenStore.getState().screen).toBe('hub');
   });
+
+  it('keeps the renown earned so far, as a death would, and comes home at level 1 with no gold', () => {
+    useMetaStore.setState({ classDeepestChapter: {} });
+    seedRun({ level: 10, xp: 5000, renown: 43, goldInPocket: 900, hp: { current: 4, max: 90, temp: 0 } });
+    const rooms = useDelveStore.getState().delve!.rooms;
+    const boss = rooms.findIndex((r) => r.kind === 'boss');
+    setDelve({ currentRoomIdx: boss + 1, currentRoomId: rooms[boss + 1].id, visitedRoomIds: rooms.slice(0, 8).map((r) => r.id), mobsKilled: 20 });
+    const earned = computeDelveRenown({ ...useDelveStore.getState().delve!, phase: 'failed' }).total;
+    expect(earned).toBe(3 + 2 * 20 + 25 + 7);
+
+    useDelveStore.getState().abandonDelve();
+
+    const c = char();
+    expect(c.renown).toBe(43 + earned);
+    expect([c.level, c.xp, c.goldInPocket]).toEqual([1, 0, 0]);
+    expect(c.hp).toEqual({ current: level1HpMax(c), max: level1HpMax(c), temp: 0 });
+    expect(useMetaStore.getState().druidGroveUnlocked).toBe(true);
+    expect(useMetaStore.getState().classDeepestChapter.fighter).toBe(1);
+  });
+
+  it('pays nothing before a fight is won, and never pays a run twice', () => {
+    seedRun({ renown: 43 });
+    useDelveStore.getState().abandonDelve();
+    expect(char().renown).toBe(43);
+
+    seedRun({ renown: 43 });
+    setDelve({ mobsKilled: 20, renownSettled: true });
+    useDelveStore.getState().abandonDelve();
+    expect(char().renown).toBe(43);
+  });
 });
 
 describe('delveStore — gold stacking', () => {
@@ -1124,6 +1154,22 @@ describe('death settles renown at once', () => {
     const settled = useDelveStore.getState().delve;
     expect(settled?.renownSettled).toBe(true);
     expect(settled?.renownSettledBreakdown?.total).toBe(expected.total);
+  });
+});
+
+describe('delveStore.resolveRoomVictory: temporary HP lasts one fight', () => {
+  /** What the hero walks into the next fight with. */
+  const nextFight = () => createCombat({ roller: createDiceRoller('next'), character: char(), monsters: [{ def: getMonster('goblin') }] }).character.hp.temp;
+
+  it('does not pile up with Long Morning, and what an event gives before a fight still counts', () => {
+    seedRun({ level: 5, blessings: ['eos-dawn', 'long-morning'], hp: { current: 100, max: 100, temp: 0 } });
+    const room = useDelveStore.getState().delve!.rooms.find((r) => r.kind === 'combat')!;
+    expect(nextFight()).toBe(15);
+    useCharacterStore.setState({ character: { ...char(), hp: { ...char().hp, temp: 15 } } });
+    useDelveStore.getState().resolveRoomVictory(room);
+    expect(char().hp.temp).toBe(0);
+    useCharacterStore.setState({ character: { ...char(), hp: { ...char().hp, temp: 10 } } });
+    expect(nextFight()).toBe(25);
   });
 });
 

@@ -9,11 +9,15 @@ export const healLimit = (character: Readonly<Character>): number =>
 
 export const canHeal = (character: Readonly<Character>): boolean => character.hp.current < healLimit(character);
 
-/** HP that a heal of this size gives the hero in the end, with every power that has a say in it. */
-export function healOf(character: Readonly<Character>, amount: number, { potion = false }: { potion?: boolean } = {}): number {
+/** What a heal of this size is worth to a hero who needs all of it, with every power that has a say in it. */
+export function healSize(character: Readonly<Character>, amount: number, { potion = false }: { potion?: boolean } = {}): number {
   const times = (hasPower(character, 'eos-renewal') ? RENEWAL : 1) * (potion && hasPower(character, 'plaguebound') ? PLAGUEBOUND_POTION : 1);
-  return Math.max(0, Math.min(healLimit(character) - character.hp.current, Math.round(amount * times)));
+  return Math.round(amount * times);
 }
+
+/** HP that it gives the hero now. */
+export const healOf = (character: Readonly<Character>, amount: number, from?: { potion?: boolean }): number =>
+  Math.max(0, Math.min(healLimit(character) - character.hp.current, healSize(character, amount, from)));
 
 /** Every heal of the game goes through here. */
 export function heal(character: Character, amount: number, from?: { potion?: boolean }): Character {

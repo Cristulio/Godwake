@@ -42,6 +42,9 @@ interface BattlefieldProps {
   state: CombatState;
   selectingTarget: boolean;
   onSelectTarget: (id: string) => void;
+  /** The enemy the player has clicked with nothing to choose it for yet. */
+  chosen: string | null;
+  onChoose: (id: string) => void;
   scene: 'combat' | 'elite' | 'boss';
   chapter: number;
   width: number;
@@ -55,7 +58,7 @@ interface BattlefieldProps {
   onAim: (id: string | null, byKey?: boolean) => void;
 }
 
-export function Battlefield({ character, state, selectingTarget, onSelectTarget, scene, chapter, width, scale, pointedAt, aim, onAim }: BattlefieldProps) {
+export function Battlefield({ character, state, selectingTarget, onSelectTarget, chosen, onChoose, scene, chapter, width, scale, pointedAt, aim, onAim }: BattlefieldProps) {
   // The sprites are memoized and keep an old click handler, one that would act
   // with the hero, the fight and the choice of an earlier moment.
   const pick = useRef(onSelectTarget);
@@ -112,6 +115,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
             if (e.pointerType !== 'touch' && c.instance.hp.current > 0 && !(e.target as Element).closest('.tip-anchor')) onAim(c.id);
           }}
           onPointerLeave={() => onAim(null)}
+          onClick={() => !selectingTarget && onChoose(c.id)}
           onFocus={(e) => e.target.matches(':focus-visible') && onAim(c.id, true)}
           onBlur={() => onAim(null)}
         >
@@ -128,7 +132,7 @@ export function Battlefield({ character, state, selectingTarget, onSelectTarget,
             marked={state.huntersMarkTargetId === c.id}
             wardLabel={wardLabel(state, c.instance)}
             phaseLabel={phaseLabel(c.instance)}
-            aimedAt={pointedAt === c.id}
+            aimedAt={pointedAt === c.id || chosen === c.id}
             leftLow={aim?.id === c.id ? aim.left?.[0] : undefined}
             leftHigh={aim?.id === c.id ? aim.left?.[1] : undefined}
             {...shared}

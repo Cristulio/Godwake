@@ -70,7 +70,7 @@ function States({ all }: { all: Lasting[] }) {
 /** The room, everyone in it, and what is written over them. */
 export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void; onCardLost?: () => void }) {
   const { t } = useT();
-  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain, drawn, raise } = fight;
+  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, chosen, choose, hurryEnemies, curtain, drawn, raise } = fight;
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; arrived: (what: 'room' | 'cast') => void; open: () => void } | null>(null);
@@ -334,13 +334,17 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
   const turn = shown.state.turnOrder[shown.state.currentTurnIndex], next = shown.state.status === 'active' && turn !== HERO ? turn : null;
   useEffect(() => stage.current?.director.heed(aimedAt, next), [aimedAt, next, ready, life]);
 
-  /** What is written over somebody near the edge moves in, so that all of it can be read. */
+  /** What is written over somebody near the edge moves in, and what would end up under the buttons goes over the enemy's legs, so that all of it can be read. */
   useLayoutEffect(() => {
-    const room = box.current && pageBox(box.current);
+    const room = box.current && pageBox(box.current), always = box.current?.parentElement?.querySelector('.fight-always'), buttons = always && pageBox(always);
     for (const e of room ? box.current!.querySelectorAll<HTMLElement>('.fight-plan, .fight-odds') : []) {
       e.style.removeProperty('--in');
       const { left, right } = pageBox(e), over = Math.max(0, right - room!.right + 8) - Math.max(0, room!.left + 8 - left);
       if (over) e.style.setProperty('--in', `${-over}px`);
+      if (!e.matches('.fight-odds')) continue;
+      e.classList.remove('fight-odds-up');
+      const now = pageBox(e);
+      e.classList.toggle('fight-odds-up', now.bottom > room!.bottom - 4 || (!!buttons && now.bottom > buttons.top && now.top < buttons.bottom && now.right > buttons.left && now.left < buttons.right));
     }
   });
   /** Page units to a step. */
@@ -363,15 +367,15 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
         return (
           <div key={c.id} className={`fight-foe ${place.behind ? 'fight-behind' : ''}`} data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * step, ['--tall' as string]: `${place.tall * step}px`, zIndex: place.ground }}
             onPointerOver={(e) => e.pointerType !== 'touch' && !(e.target as Element).closest('.tip-anchor') && aim(c.id)} onPointerLeave={() => aim(null)}>
-            <button type="button" className={`fight-body ${lit ? 'fight-lit' : ''} ${selectingTarget ? 'fight-pick' : ''}`} aria-label={selectingTarget ? t('fight.strike', { name: c.instance.displayName }) : c.instance.displayName} aria-disabled={!selectingTarget}
-              onFocus={(e) => e.target.matches(':focus-visible') && aim(c.id, true)} onBlur={() => aim(null)} onClick={(e) => { if (!selectingTarget) return; e.stopPropagation(); handleTargetPicked(c.id); }}>
+            <button type="button" className={`fight-body ${lit ? 'fight-lit' : ''} ${chosen === c.id ? 'fight-chosen' : ''} ${selectingTarget ? 'fight-pick' : ''}`} aria-label={selectingTarget ? t('fight.strike', { name: c.instance.displayName }) : c.instance.displayName} aria-disabled={!selectingTarget && next !== null} aria-pressed={selectingTarget ? undefined : chosen === c.id}
+              onFocus={(e) => e.target.matches(':focus-visible') && aim(c.id, true)} onBlur={() => aim(null)} onClick={(e) => { if (next) return; e.stopPropagation(); (selectingTarget ? handleTargetPicked : choose)(c.id); }}>
               {selectingTarget && <kbd>{i + 1}</kbd>}
             </button>
             {intent && (
               <Tip className={`fight-plan fight-plan-${intent.kind} ${intent.imminent ? 'fight-now' : ''}`} content={risk ? <><b className="tip-title">{getLocalizedMonsterActionName(c.instance.defId, intent.actionName)}</b><span>{t(`fight.planNote.${what}`, { n: risk.chance, turns: risk.turns, less: risk.amount, was: odds?.was ?? 0, now: odds?.now ?? 0 })}</span>{(what === 'blinded' || what === 'restrained') && <span>{t('fight.why.rollTwice')}</span>}</> : describeIntent(intent, t, c.instance.defId)}>
                 <Icon name={PLAN_ICON[intent.kind] ?? (intent.condition && CONDITION_ICON[intent.condition]) ?? 'debuff'} label={t(`fight.plan.${what}`)} />
-                {rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? `${risk.chance}%` : t(`fight.plan.${what}`)}</b>}
-                {intent.kind === 'windup' && <small>{t(intent.imminent ? 'fight.hitsNow' : 'fight.hitsNext')}</small>}
+                {intent.misses ? <b>{t('fight.willMiss')}</b> : rangeText(intent) ? <b>{(intent.hits ?? 1) > 1 && <i>{intent.hits}×</i>}{rangeText(intent)}</b> : <b>{risk ? `${risk.chance}%` : t(`fight.plan.${what}`)}</b>}
+                {intent.kind === 'windup' && !intent.misses && <small>{t(intent.imminent ? 'fight.hitsNow' : 'fight.hitsNext')}</small>}
               </Tip>
             )}
             <div className="fight-plate">
@@ -382,7 +386,7 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
                 <b>{hp.current} / {hp.max}</b>
               </div>
               <span className="fight-name">{c.instance.displayName}</span>
-              <States all={foeStates(c, shown.state, t)} />
+              <States all={foeStates(c, shown.state, shown.character, t)} />
               {lit && foe && forecast && (
                 <p className="fight-odds">
                   {means && <b>{means}</b>}

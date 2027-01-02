@@ -1,7 +1,7 @@
 import type { Character } from '../../../types/character';
 import type { CombatState } from '../../../types/combat';
 import { spellcastingMod } from '../../character/derived';
-import { heal } from '../../character/heal';
+import { heal, healSize } from '../../character/heal';
 import { getSpell } from '../../../content/spells';
 import { appendLog } from '../log';
 import { patchActionEconomy, patchResources } from '../types';
@@ -18,6 +18,12 @@ import { t } from '../../../i18n';
 /** Player-turn-start heal ticks after the immediate one. With the cast's own
  *  heal that is three knits in all (now + the start of the next two turns). */
 export const REGROWTH_TICKS = 2;
+
+/** What each of its heals can be. */
+export function regrowthRange(character: Readonly<Character>): { a: number; b: number } {
+  const mod = spellcastingMod(character);
+  return { a: healSize(character, Math.max(1, 1 + mod)), b: healSize(character, Math.max(1, 6 + mod)) };
+}
 
 /**
  * Regrowth (2nd) — transmutation, self. The Druid's only sustain: a heal-over-

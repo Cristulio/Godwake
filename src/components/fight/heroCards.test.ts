@@ -6,14 +6,18 @@ import { useElementalBurst } from '../../engine/combat/fourElements';
 import { useFlurryOfBlows } from '../../engine/combat/monk';
 import { useLayOnHands } from '../../engine/combat/layOnHands';
 import { useRage } from '../../engine/combat/rage';
+import { useSecondWind } from '../../engine/combat/secondWind';
+import { regrowthRange } from '../../engine/combat/spells/regrowth';
 import { useWildShape } from '../../engine/combat/wildShape';
 import { foes, makeHero, openFight } from '../../test/fight';
+import { cast, dice, HIT, hpLeft, knowing, meet, swing } from '../../test/powers';
 import type { ClassId } from '../../schemas/ids';
 import { attackDamage } from './cardDamage';
 import { heroMove } from './heroCards';
+import { foeStates } from './states';
 
 const open = (id: ClassId, level: number, patch = {}) => { const { state, character, roller } = openFight(makeHero(id, level, patch), ['goblin', 'skeleton']); return { state, character, roller, target: foes(state)[0].id }; };
-const says = (id: string, { character, state, target }: ReturnType<typeof open>) => heroMove(id, character, state, target, t)!.says;
+const says = (id: string, { character, state, target }: Omit<ReturnType<typeof open>, 'roller'>) => heroMove(id, character, state, target, t)!.says;
 
 const MOVES: [ClassId, string[]][] = [
   ['fighter', ['second-wind', 'surge', 'offense', 'disrupt']], ['barbarian', ['offense', 'disrupt', 'rage']], ['rogue', ['cunning']], ['ranger', ['offense', 'disrupt', 'mark']],
@@ -29,6 +33,14 @@ describe("a hero's own moves", () => {
     useSettingsStore.setState({ locale: 'en' });
   });
 
+  it.each([3, 11, 20])("Hunter's Mark adds what it says at level %i, on the card and on the enemy", (level) => {
+    const m = meet(makeHero('ranger', level), ['goblin'], [900]), target = foes(m.state)[0], marked = { ...m.state, huntersMarkTargetId: target.id };
+    const more = (['low', 'high'] as const).map((luck) => hpLeft(swing(m, 0, HIT, luck))[0] - hpLeft(swing({ ...m, state: marked }, 0, HIT, luck))[0]);
+    const range = `${more[0]} to ${more[1]} more`;
+    expect(says('mark', { ...m, target: target.id })).toContain(range);
+    expect(foeStates(target, marked, m.character, t)[0].why).toContain(range);
+  });
+
   it('Rage adds what it says', () => {
     const it = open('barbarian', 5), before = attackDamage(it.character, it.state, it.target)!, raging = useRage(it).character, after = attackDamage(raging, it.state, it.target)!;
     expect(says('rage', it)).toContain(`+${after[0] - before[0]} damage`);
@@ -38,6 +50,16 @@ describe("a hero's own moves", () => {
   it('Lay on Hands heals what it says', () => {
     const it = open('paladin', 4), hurt = { ...it.character, hp: { ...it.character.hp, current: 1 } };
     expect(says('lay-on-hands', { ...it, character: hurt })).toBe(`Heal ${useLayOnHands({ state: it.state, character: hurt }).character.hp.current - 1} HP`);
+  });
+
+  it("Eos's Renewal counts in every heal a card promises", () => {
+    const hurt = (id: ClassId, level: number) => { const it = open(id, level); return { ...it, character: { ...it.character, blessings: ['eos-renewal' as const], hp: { max: 200, current: 1, temp: 0 } } }; };
+    const pal = hurt('paladin', 4), fighter = hurt('fighter', 4), druid = hurt('druid', 4);
+    expect(says('lay-on-hands', pal)).toBe(`Heal ${useLayOnHands(pal).character.hp.current - 1} HP`);
+    const wind = (luck: 'low' | 'high') => useSecondWind({ ...fighter, roller: dice(HIT, luck) }).character.hp.current - 1;
+    expect(says('second-wind', fighter)).toBe(`Heal ${wind('low')} to ${wind('high')} HP`);
+    const grow = (luck: 'low' | 'high') => cast({ state: druid.state, character: knowing(druid.character, 'regrowth') }, 'regrowth', 0, HIT, luck).character.hp.current - 1;
+    expect(regrowthRange(druid.character)).toEqual({ a: grow('low'), b: grow('high') });
   });
 
   it('Wild Shape gives the HP and the claws it says', () => {

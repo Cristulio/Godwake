@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character } from '../../types/character';
 import type { DelveState, RoomKind, RoomSpec } from '../../types/delve';
-import { chapterMapNodes, getTwist, grudgeIn, roomById, roomFoes } from '../../engine/delve';
+import { chapterMapNodes, getTwist, grudgeIn, roomById, roomFoes, roomToCome } from '../../engine/delve';
 import { altarSize } from '../../engine/character/blessings';
 import { restHeals } from '../../engine/delve/camp';
 import { canSkipRoom } from '../../engine/items';
@@ -9,16 +9,15 @@ import { mayWalkThrough } from '../../stores/delveStore';
 import { useGameStore } from '../../stores/gameStore';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
-import { Button } from '../ui/Button';
 import { Dissolve } from '../ui/Dissolve';
 import { Icon } from '../ui/Icon';
-import { Modal } from '../ui/Modal';
 import { Tip } from '../ui/Tip';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { pageBox, pageSize } from '../ui/pixels';
 import { Scene, SceneActor } from '../ui/Scene';
 import { useRest } from '../ui/useRest';
 import { EliteCoach, useEliteIntroCoach } from './EliteCoach';
+import { LeaveRun } from './LeaveRun';
 import { Prizes } from './Prizes';
 import { RunBar } from './RunBar';
 import { SCENE_W } from '../../assets/scenes';
@@ -203,7 +202,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
                     else chooseRoom(room.id);
                   }}
                   className={`bm-node bm-node-${state} ${room.kind === 'boss' ? 'bm-node-boss' : ''}`}
-                  aria-label={`${tag}: ${roomTitle(room)}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}
+                  aria-label={`${tag}: ${roomTitle(roomToCome(delve, room))}${room.locked ? `, ${t('ui.map.sealed')}` : ''}`}
                 >
                   {isCurrent && <span className="map-here" />}
                   <Icon name={kindOf(room) === 'intel' ? 'intel' : NODE_ICON[room.kind]} size={72} />
@@ -236,25 +235,7 @@ export function DelveMap({ delve, character }: { delve: DelveState; character: C
       </Dissolve>
 
       {eliteCoachActive && <EliteCoach onDismiss={dismissEliteCoach} />}
-      {confirmAbandon && (
-        <Modal
-          title={t('ui.map.abandonTitle')}
-          icon="abandon"
-          size="sm"
-          tone="blood"
-          onClose={() => setConfirmAbandon(false)}
-          footer={
-            <>
-              <Button onClick={() => setConfirmAbandon(false)}>{t('ui.map.abandonStay')}</Button>
-              <Button variant="danger" onClick={abandonDelve}>
-                {t('ui.map.abandonConfirm')}
-              </Button>
-            </>
-          }
-        >
-          <p>{t('ui.map.abandonBody')}</p>
-        </Modal>
-      )}
+      {confirmAbandon && <LeaveRun onStay={() => setConfirmAbandon(false)} onLeave={abandonDelve} />}
     </div>
   );
 }
@@ -282,7 +263,7 @@ function RoomNote({ delve, character, room, kind }: { delve: DelveState; charact
       </div>
       <div className="map-words">
         <h2>
-          {roomTitle(room)}
+          {roomTitle(roomToCome(delve, room))}
           <small>{t(`ui.map.tag.${kind}`)}</small>
         </h2>
         <p>{told}</p>

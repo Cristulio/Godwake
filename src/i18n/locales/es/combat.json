@@ -471,9 +471,7 @@
     "selectQuarry": "Elige a quién marcar",
     "selectTarget": "Elige un objetivo",
     "paralyzedBanner": "No puedes moverte. Los ataques en tu contra tienen ventaja.",
-    "autoEndNotice": "No te queda nada por hacer. Termina tu turno.",
-    "abandonBody": "Vuelves con vida. El oro y el equipo de esta incursión se quedan aquí abajo.",
-    "stay": "Quedarse"
+    "autoEndNotice": "No te queda nada por hacer. Termina tu turno."
   },
   "order": {
     "label": "Orden de turnos",
@@ -497,6 +495,7 @@
     "empty": "No tienes pociones."
   },
   "intent": {
+    "misses": "{power} hace fallar este ataque.",
     "attack": "Ataca por {dmg} de daño.",
     "multiattack": "{hits} ataques, {per} de daño cada uno{total}.",
     "multiTotal": " ({total} en total)",
