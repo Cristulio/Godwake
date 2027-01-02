@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { CombatState } from '../../types/combat';
 import { foeOutfit } from './wardrobe';
 
@@ -17,7 +18,16 @@ export function hasQuickCard(): boolean {
 export const loseCard = (): void => void (card = false);
 
 /** Phones and narrow windows, where the card has better things to do. */
-export const isWide = (): boolean => window.matchMedia?.('(min-width: 1024px)').matches ?? false;
+const WIDE = '(min-width: 1024px)';
+export const isWide = (): boolean => window.matchMedia?.(WIDE).matches ?? false;
+
+/** The same, for a screen that has to change when the window does. */
+export const useWide = (): boolean =>
+  useSyncExternalStore((change) => {
+    const query = window.matchMedia?.(WIDE);
+    query?.addEventListener?.('change', change);
+    return () => query?.removeEventListener?.('change', change);
+  }, isWide);
 
 /** Whether this fight happens on the new stage. It needs a wide window, a graphics card and a body for everyone in it. */
 export function hasStage(state: Pick<CombatState, 'combatants'>): boolean {

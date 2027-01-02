@@ -17,6 +17,7 @@ import { getLocalizedMonsterActionName } from '../../i18n';
 import { useT } from '../../i18n/useT';
 import { Director, flightOf } from './director';
 import { loadFigure } from './figures';
+import { patiently } from './keepLast';
 import { foeOutfit, lightOf, heroOutfit, type Outfit } from './wardrobe';
 import { openPainter } from './openPainter';
 import type { Painter, SheetOnCard } from './painter';
@@ -139,11 +140,11 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
       if (!missing.size) open();
     };
     stage.current = { painter, director, sheets: new Map(), arrived, open };
-    void loadRoom(room).catch(() => loadRoom(room)).then((art) => {
+    void patiently(() => loadRoom(room)).then((art) => {
       if (gone) return;
       painter.setRoom(art);
       arrived('room');
-    }, () => {});
+    }, () => !gone && onCardLost?.());
     return () => { gone = true; cancelAnimationFrame(raf); painter.dispose(); canvas.remove(); stage.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, life]);
@@ -164,7 +165,7 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
     void Promise.allSettled(outfits.map(async ([id, outfit, , dead]) => {
       const key = JSON.stringify(outfit);
       if (!now || now.sheets.get(id)?.key === key) return;
-      const figure = await loadFigure(outfit).catch(() => loadFigure(outfit));
+      const figure = await patiently(() => loadFigure(outfit));
       if (gone || stage.current !== now) return;
       const place = id === HERO ? here.current.hero : here.current.foes.get(id)!;
       const old = now.sheets.get(id), sheet = now.painter.sheet(figure.color, figure.way);
@@ -179,7 +180,12 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
         else if (began.current) now.director.moveTo(id, place.x, place.ground, place.x + 190);
       }
       if (old) now.painter.forget(old.sheet);
-    })).then(() => !gone && now?.arrived('cast'));
+    })).then((all) => {
+      if (gone) return;
+      // Nobody fights an enemy who can't be seen: the old fight has pictures of its own.
+      if (all.some((one) => one.status === 'rejected')) onCardLost?.();
+      else now?.arrived('cast');
+    });
     return () => { gone = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cast, room, life]);

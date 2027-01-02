@@ -1,3 +1,4 @@
+import { keepLast } from './keepLast';
 import { FINE } from './places';
 import type { Outfit } from './wardrobe';
 
@@ -117,15 +118,21 @@ const inSteps = (book: Book): Book => {
   return { ...book, side: book.side / FINE, moves: Object.fromEntries(moves) };
 };
 
-const ready = new Map<string, Promise<Figure>>();
+/** A body takes about 12 MB, and a run meets a hundred of them. A fight that has begun holds on to its own. */
+const MOST = 12;
+const keep = keepLast<Figure>(MOST);
 
-export function loadFigure({ name, pieces }: Outfit): Promise<Figure> {
-  const key = `${name}:${pieces.join()}`;
-  const known = ready.get(key);
-  if (known) return known;
-  const made = dress(name, pieces);
-  ready.set(key, made);
-  // One that failed is tried again the next time somebody asks.
-  made.catch(() => ready.delete(key));
-  return made;
+export const loadFigure = ({ name, pieces }: Outfit): Promise<Figure> => keep(`${name}:${pieces.join()}`, () => dress(name, pieces));
+
+const asked = new Set<string>();
+
+/** Brings the files of these bodies near, one at a time, without putting them together. */
+export async function fetchAhead(outfits: Outfit[]): Promise<void> {
+  for (const { name, pieces } of outfits)
+    for (const file of pieces.flatMap((p) => [p, `${p}.way`])) {
+      const url = SHEETS[`../../assets/figures/${name}/${file}.webp`];
+      if (!url || asked.has(url)) continue;
+      asked.add(url);
+      await fetch(url, { priority: 'low' }).then((r) => r.blob()).catch(() => asked.delete(url));
+    }
 }

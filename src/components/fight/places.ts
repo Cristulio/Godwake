@@ -42,7 +42,20 @@ export function placeCast(foes: { id: string; name: string; dead: boolean }[], r
   return { hero, foes: crowd ? twoRows(foes, from, end) : oneRow(foes, from, end, total) };
 }
 
+/** How much of somebody has to fit on each side of the middle of their feet when they don't all fit, and the least floor between two of them. */
+const AT_LEAST = 0.28, NO_CLOSER = 36;
+
+/** Bodies wider than the floor that is left: they overlap as little as they can, and nobody hides behind another. */
+function packed(foes: { id: string; name: string }[], from: number, end: number): Map<string, Place> {
+  const bodies = foes.map((f) => bodyOf(f.name)), last = end - bodies.at(-1)![0] * AT_LEAST, first = Math.min(last - NO_CLOSER * (foes.length - 1), foes.length > 1 ? from + bodies[0][0] * AT_LEAST : last);
+  return new Map(foes.map((f, i) => {
+    const [wide, tall] = bodies[i];
+    return [f.id, { x: Math.round(first + ((last - first) * i) / Math.max(1, foes.length - 1)), ground: foes.length > 1 ? (i % 2 ? FAR : NEAR) : FRONT, wide, tall }];
+  }));
+}
+
 function oneRow(foes: { id: string; name: string }[], from: number, end: number, total: number): Map<string, Place> {
+  if (total > end - from) return packed(foes, from, end);
   const gap = foes.length > 1 ? Math.min(30, (end - from - total) / (foes.length - 1)) : 0;
   // In the middle of the floor that is left, so who shoots keeps the advantage.
   let x = from + Math.max(0, end - from - total - gap * (foes.length - 1)) * 0.5;

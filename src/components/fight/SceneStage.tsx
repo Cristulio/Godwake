@@ -3,6 +3,7 @@ import { loadPicture, quiet } from '../../assets/pictures';
 import { sceneBook, sceneSize, sceneUrl } from '../../assets/scenes';
 import { Director } from './director';
 import { loadFigure } from './figures';
+import { patiently } from './keepLast';
 import { openPainter } from './openPainter';
 import type { Painter, Rgb, RoomArt, SheetOnCard } from './painter';
 import { FINE } from './places';
@@ -131,7 +132,7 @@ export function SceneStage({ id, people }: SceneStageProps) {
       const key = JSON.stringify(outfit), old = now.sheets.get(who);
       if (old?.key !== key) {
         await afterTheRest(id);
-        const figure = await loadFigure(outfit).catch(() => loadFigure(outfit));
+        const figure = await patiently(() => loadFigure(outfit));
         if (gone || stage.current !== now) return;
         const sheet = now.painter.sheet(figure.color, figure.way);
         now.sheets.set(who, { key, sheet });
