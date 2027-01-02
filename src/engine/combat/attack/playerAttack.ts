@@ -329,8 +329,10 @@ export function attackFoe(ctx: AttackContext, targetId: string, weaponItemId: st
   // swing's number instead of losing the main hand's under the off-hand's.
   const offEvent = followed.state.lastAttack;
   if (mainEvent && offEvent && offEvent.id !== mainEvent.id) {
+    // Tyche's Coin may have made two of the first one.
+    const tried = main.state.attackEvents, first = tried && tried !== state.attackEvents && tried.includes(mainEvent) ? tried : [mainEvent];
     return combatResult(
-      { ...followed.state, attackEvents: [mainEvent, offEvent] },
+      { ...followed.state, attackEvents: [...first, offEvent] },
       followed.character,
     );
   }

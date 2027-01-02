@@ -376,10 +376,14 @@ export function refreshMonsterIntents(
   return announce(changed ? { ...state, combatants } : state, character);
 }
 
+/** Stunned, paralyzed or held by roots: whatever it had announced isn't coming. */
+export const losesItsTurn = ({ staggeredTurns, conditions }: MonsterInstance): boolean =>
+  (staggeredTurns ?? 0) > 0 || conditions.some((c) => c.name === 'paralyzed' || c.name === 'restrained');
+
 /** The damage that comes in the enemies' next turn if every attack they have announced hits. */
 export const damageComing = (state: CombatState): number =>
   state.combatants.reduce((sum, c) => {
-    if (c.kind !== 'monster' || c.instance.hp.current <= 0 || (c.instance.staggeredTurns ?? 0) > 0) return sum;
+    if (c.kind !== 'monster' || c.instance.hp.current <= 0 || losesItsTurn(c.instance)) return sum;
     const { intent } = c.instance;
     return !intent || (intent.kind === 'windup' && !intent.imminent) ? sum : sum + (intent.damageMax ?? 0) * (intent.hits ?? 1);
   }, 0);

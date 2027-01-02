@@ -25,7 +25,8 @@ import { isRageUnlimited } from '../character/actions';
 import { canHeal, healOf } from '../character/heal';
 import { hasSlots, pointsOf } from '../character/purse';
 import { playerAttack, attackWeaponId } from './attack';
-import { maxAttacksPerAction } from './attack/playerAttack';
+import { losesItsTurn } from './attack/monsterIntent';
+import { hasSwingLeft, maxAttacksPerAction } from './attack/playerAttack';
 import { damageTrait } from './attack/damage';
 import { castSpell, slotsAt } from './spells';
 import { spellDamageMultiplier } from './spells/scaling';
@@ -469,7 +470,7 @@ const withoutIntents = (state: CombatState): CombatState => ({
 });
 
 /** Enemies that will attack a raised guard on their turn. */
-const attackers = (live: MonsterCombatant[]): MonsterCombatant[] => live.filter((m) => !m.instance.staggeredTurns && telegraphedDamage(m) > 0);
+const attackers = (live: MonsterCombatant[]): MonsterCombatant[] => live.filter((m) => !losesItsTurn(m.instance) && telegraphedDamage(m) > 0);
 
 /** Whether what the hero wears makes this turn worth more as a Guard than as an attack. */
 function guardPays(state: CombatState, character: Character, live: MonsterCombatant[]): boolean {
@@ -502,7 +503,7 @@ const oneTurn = (character: Character): number => 5 + 3 * character.level;
  */
 function stayAlive(state: CombatState, character: Character, live: MonsterCombatant[]): PlannedAction | null {
   // A Rage halves most of what is coming, so it goes before any of this.
-  if (isPlayerParalyzed(character) || canRage(character) || (live.length === 1 && live[0].instance.hp.current <= oneTurn(character))) return null;
+  if (isPlayerParalyzed(character) || canRage(character) || (hasSwingLeft(state, character) && live.length === 1 && live[0].instance.hp.current <= oneTurn(character))) return null;
   const halves = (character.guarding ? 0.5 : 1) * (isRaging(character) ? 0.5 : 1);
   const coming = attackers(live).reduce((sum, m) => sum + telegraphedDamage(m), 0) * halves, has = character.hp.current + character.hp.temp;
   if (coming < has) return null;

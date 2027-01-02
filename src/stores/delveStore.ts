@@ -416,8 +416,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     // Level-1 ceiling, rebuilt every descent (see level1HpMax): hit die + CON +
     // race HP + wizard's +1 baseline + permanent Grove HP. reincarnateSoul
     // refills to the same value so the wait-screen matches the descent.
-    // runAsiGains is cleared so in-run ASI gains never carry into the next run
-    // (covers the abandon path that bypasses reincarnateSoul).
+    // runAsiGains is cleared so in-run ASI gains never carry into the next run.
     const baseHpMax = level1HpMax({ ...ch, runAsiGains: undefined });
     // Coin in the Pocket seeds gold from a permanent bonus on the soul, not
     // a delve-start mutation, so we add it after the run-scoped reset to 0.
@@ -432,8 +431,7 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
       runAsiGains: undefined,
       level: 1,
       xp: 0,
-      // Fresh descent re-picks the school/archetype at the subclass level — the
-      // abandon path bypasses reincarnateSoul, so clear it here too.
+      // Every descent picks the school again at the subclass level.
       subclassId: null,
       goldInPocket: startingGold,
       hp: { current: baseHpMax, max: baseHpMax, temp: 0 },
@@ -887,13 +885,16 @@ export const useDelveStore = create<DelveStoreState>()((set, get) => ({
     const charSlice = useCharacterStore.getState();
     const character = charSlice.character;
     if (!character) return;
-    const { delve } = get();
-    const renown = character.renown + (delve ? renownForLeaving(delve) : 0);
-    charSlice.setCharacter(longRest({ ...withoutTheRun(character), goldInPocket: 0, renown }));
+    const { delve } = get(), meta = useMetaStore.getState();
+    const earned = delve ? renownForLeaving(delve) : 0, bosses = delve ? computeDelveRenown(delve).bossesKilled : 0;
+    charSlice.setCharacter(longRest({ ...withoutTheRun(character), goldInPocket: 0, renown: character.renown + earned }));
     set({ delve: null, ...NOTHING_CARRIED });
     useCombatStore.getState().setCombat(null);
     useScreenStore.getState().setScreen('hub');
-    if (renown >= GROVE_UNLOCK_THRESHOLD) useMetaStore.getState().setDruidGroveUnlocked(true);
+    // A first hero who comes home with renown has to be able to spend it, without having died.
+    if (earned > 0 && !isFeatureUnlocked('grove', meta) && !meta.seenTutorials.includes('grove')) useScreenStore.getState().enqueueHubUnlocks(['grove']);
+    if (earned > 0) meta.setDruidGroveUnlocked(true);
+    if (bosses > 0) meta.recordClassChapterClear(character.classId, bosses);
     runAchievementCheck();
   },
 

@@ -48,7 +48,13 @@ await check('every move of the fight', async ({ url }) => {
     console.log(`  ${cls} ${width}x${height}: ${count} moves, tightness ${fit}`);
     for (const w of new Set(wrong)) say(w);
     for (const foes of CROWDS) {
-      await page.evaluate((foes) => window.__screens.fight(1, foes, 'combat', 'checks', false), foes);
+      await page.evaluate(async (foes) => {
+        const { useGameStore } = await import('/src/stores/gameStore.ts');
+        window.__screens.fight(1, foes, 'combat', 'checks', false);
+        // The ranger's first shot would leave one less to point at.
+        const { combat, setCombat } = useGameStore.getState();
+        setCombat({ ...combat, status: 'active', combatants: combat.combatants.map((q) => (q.kind === 'monster' ? { ...q, instance: { ...q.instance, hp: { max: 900, current: 900, temp: 0 } } } : q)) });
+      }, foes);
       await page.waitForFunction((n) => document.querySelectorAll('.fight-body').length === n && !document.querySelector('.fight-key[data-tutorial="attack"]')?.disabled, foes.length, { timeout: 20000 });
       let told = 0;
       for (let i = 0; i < foes.length; i++) {

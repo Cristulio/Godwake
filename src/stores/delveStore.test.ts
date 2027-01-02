@@ -563,6 +563,7 @@ describe('delveStore.abandonDelve — wipe without reincarnation', () => {
   });
 
   it('keeps the renown earned so far, as a death would, and comes home at level 1 with no gold', () => {
+    useMetaStore.setState({ classDeepestChapter: {} });
     seedRun({ level: 10, xp: 5000, renown: 43, goldInPocket: 900, hp: { current: 4, max: 90, temp: 0 } });
     const rooms = useDelveStore.getState().delve!.rooms;
     const boss = rooms.findIndex((r) => r.kind === 'boss');
@@ -577,6 +578,7 @@ describe('delveStore.abandonDelve — wipe without reincarnation', () => {
     expect([c.level, c.xp, c.goldInPocket]).toEqual([1, 0, 0]);
     expect(c.hp).toEqual({ current: level1HpMax(c), max: level1HpMax(c), temp: 0 });
     expect(useMetaStore.getState().druidGroveUnlocked).toBe(true);
+    expect(useMetaStore.getState().classDeepestChapter.fighter).toBe(1);
   });
 
   it('pays nothing before a fight is won, and never pays a run twice', () => {

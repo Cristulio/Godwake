@@ -1,7 +1,9 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { listSpells } from '../../content/spells';
+import { setActiveRoller } from '../../engine/dice';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { logLine } from '../../test/logLine';
 import { makeHero } from '../../test/fight';
 import { cast, dress, enemiesAct, HIT, hero, hpLeft, knowing, meet, MISS, swing, type Moment } from '../../test/powers';
 import { FightLog } from './FightLog';
@@ -41,6 +43,22 @@ it('poison: says what it takes at the start of the turn', () => {
   const after = enemiesAct(before, MISS);
   expect(lost(before, after, 0)).toBeGreaterThan(0);
   expect(told(before, after).some((l) => l.includes(`${lost(before, after, 0)}`))).toBe(true);
+});
+
+it('Open Door: says what the answer to a miss takes', () => {
+  const before = meet(dress(makeHero('monk', 3), 'open-door'), ['goblin'], [200]);
+  const after = enemiesAct(before, [MISS, 10, HIT]);
+  expect(lost(before, after, 0)).toBeGreaterThan(0);
+  expect(told(before, after).some((l) => l.includes(`${lost(before, after, 0)} `))).toBe(true);
+});
+
+it("Tyche's Coin with two weapons: the miss, the second try and the other hand are all told", () => {
+  const before = meet(dress(makeHero('rogue', 3, { subclassId: 'thief' }), 'tyche-coin'), ['goblin'], [200]);
+  // Half of the times the coin doesn't fall.
+  const tries = Array.from({ length: 30 }, (_, seed) => { setActiveRoller(seed); return swing(before, 0, [MISS, MISS, HIT]); });
+  const after = tries.find((m) => m.state.log.some((l) => logLine('attacksAgain').test(l.text)))!;
+  expect(after.state.attackEvents).toHaveLength(3);
+  expect(told(before, after).filter((l) => /^(Critical! )?You (hit|miss) Goblin/.test(l))).toHaveLength(3);
 });
 
 it('goes on telling a fight so long that the oldest lines are thrown away', () => {

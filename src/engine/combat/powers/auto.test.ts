@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { foes, patchFoe } from '../../../test/fight';
 import { again, atHp, dice, enemiesAct, foe, hero, HIT, hpLeft, meet, MISS, sturdy, swing, wholeSet, type Moment } from '../../../test/powers';
 import { chooseCombatAction, runAutoTurn } from '../actionPolicy';
+import { damageComing } from '../attack/monsterIntent';
 import { guard } from '../guard';
 import { useConsumable } from '../useItem';
 import { useWildShape as wildShape } from '../wildShape';
@@ -141,7 +142,21 @@ describe('Auto when what is coming could kill', () => {
     expect(drinks(last)).not.toBe('potion-of-healing');
   });
 
-  it('a fight against three that hit for 31 each is no longer lost with the bag full', () => {
+  it('an enemy about to fall is still a danger when there is no attack left', () => {
+    const m = paladin(70, 94, { potions: ['potion-of-healing'] });
+    const last = { state: patchFoe(patchFoe(m.state, 1, { hp: { max: 900, current: 0, temp: 0 } }), 0, { ...hits(94), hp: { max: 900, current: 5, temp: 0 } }), character: { ...m.character, actionEconomy: { ...m.character.actionEconomy, actionUsed: true } } };
+    expect(drinks(last)).toBe('potion-of-healing');
+  });
+
+  it.each(['paralyzed', 'restrained'] as const)('an enemy that is %s is no danger: it loses its turn', (name) => {
+    const m = paladin(20, 94, { potions: ['potion-of-healing', 'potion-of-stone'], pool: 40 });
+    const held = { conditions: [{ name, duration: { kind: 'rounds' as const, value: 2 } }], intent: undefined };
+    const safe = { ...m, character: { ...m.character, hp: { max: 20, current: 20, temp: 0 } }, state: patchFoe(patchFoe(m.state, 0, held), 1, held) };
+    expect(['item', 'lay-on-hands']).not.toContain(choice(safe).kind);
+    expect(damageComing(patchFoe(m.state, 0, { conditions: held.conditions }))).toBe(47);
+  });
+
+  it('a hero against two that hit for 47 each no longer falls with the bag full', () => {
     const m = paladin(70, 94, { potions: Array(5).fill('potion-of-healing'), pool: 37 });
     const after = runAutoTurn(dice(MISS), m.state, m.character).character;
     expect(after.hp.current).toBeGreaterThan(94);

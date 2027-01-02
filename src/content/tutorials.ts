@@ -10,7 +10,7 @@ export interface TutorialContent {
 export const TUTORIALS: Record<FeatureId, TutorialContent> = {
   grove: {
     title: 'The Grove is open',
-    body: 'You kept your renown when you died. The druids at the Grove trade it for upgrades that last through every life.',
+    body: 'You keep your renown from one run to the next. The druids at the Grove trade it for upgrades that last through every life.',
   },
   'elite-nodes': {
     title: 'Elites',

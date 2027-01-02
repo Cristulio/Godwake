@@ -6,9 +6,11 @@ import { useElementalBurst } from '../../engine/combat/fourElements';
 import { useFlurryOfBlows } from '../../engine/combat/monk';
 import { useLayOnHands } from '../../engine/combat/layOnHands';
 import { useRage } from '../../engine/combat/rage';
+import { useSecondWind } from '../../engine/combat/secondWind';
+import { regrowthRange } from '../../engine/combat/spells/regrowth';
 import { useWildShape } from '../../engine/combat/wildShape';
 import { foes, makeHero, openFight } from '../../test/fight';
-import { HIT, hpLeft, meet, swing } from '../../test/powers';
+import { cast, dice, HIT, hpLeft, knowing, meet, swing } from '../../test/powers';
 import type { ClassId } from '../../schemas/ids';
 import { attackDamage } from './cardDamage';
 import { heroMove } from './heroCards';
@@ -48,6 +50,16 @@ describe("a hero's own moves", () => {
   it('Lay on Hands heals what it says', () => {
     const it = open('paladin', 4), hurt = { ...it.character, hp: { ...it.character.hp, current: 1 } };
     expect(says('lay-on-hands', { ...it, character: hurt })).toBe(`Heal ${useLayOnHands({ state: it.state, character: hurt }).character.hp.current - 1} HP`);
+  });
+
+  it("Eos's Renewal counts in every heal a card promises", () => {
+    const hurt = (id: ClassId, level: number) => { const it = open(id, level); return { ...it, character: { ...it.character, blessings: ['eos-renewal' as const], hp: { max: 200, current: 1, temp: 0 } } }; };
+    const pal = hurt('paladin', 4), fighter = hurt('fighter', 4), druid = hurt('druid', 4);
+    expect(says('lay-on-hands', pal)).toBe(`Heal ${useLayOnHands(pal).character.hp.current - 1} HP`);
+    const wind = (luck: 'low' | 'high') => useSecondWind({ ...fighter, roller: dice(HIT, luck) }).character.hp.current - 1;
+    expect(says('second-wind', fighter)).toBe(`Heal ${wind('low')} to ${wind('high')} HP`);
+    const grow = (luck: 'low' | 'high') => cast({ state: druid.state, character: knowing(druid.character, 'regrowth') }, 'regrowth', 0, HIT, luck).character.hp.current - 1;
+    expect(regrowthRange(druid.character)).toEqual({ a: grow('low'), b: grow('high') });
   });
 
   it('Wild Shape gives the HP and the claws it says', () => {

@@ -74,9 +74,8 @@ export function HubScreen() {
     startDelve(createGodwakeDelve({ ascension: selectedAscension, elitesEnabled: true, fullChain: newGamePlusActive, firstLife: !hasReincarnated }));
   }
 
-  // Before the first death there is no town: this only shows if they reload
-  // during the first run and lose it.
-  if (!hasReincarnated) {
+  // There is no town until somebody dies, or turns back with some renown to spend.
+  if (!hasReincarnated && !druidGroveUnlocked) {
     return (
       <div className="story">
         <Scene id="intro-4" />
