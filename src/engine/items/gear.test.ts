@@ -10,7 +10,7 @@ import { EQUIP_SLOTS, slotForItem, wear, type EquipSlot } from '../character/equ
 import { computeAC } from '../character/derived';
 import { createDiceRoller } from '../dice';
 import {
-  buyPrice, canRaise, chestGold, findRelic, goldBack, growth, offerItems, raisable, relicForSale, relicPrice, robbed, smithPrice, spellBonus, swingBonus,
+  buyPrice, canRaise, chestGold, findRelic, goldBack, growth, offerItems, raisable, relicForSale, relicPrice, robbed, spellBonus, swingBonus,
   takeItem, tradeIn, weakestPlaces,
 } from '.';
 
@@ -161,12 +161,10 @@ describe('gold', () => {
     expect([relicPrice(fighter, 5, 1), relicPrice(fighter, 0, 10)]).toEqual([800, 2900]);
   });
 
-  it('the smith asks less than a new item, and nothing can be raised twice', () => {
+  it('the smith raises a piece up to the chapter, and never twice', () => {
     const worn = on(fighter, 'old-grudge', 2);
-    expect([3, 5, 7, 14].map((chapter) => smithPrice(worn.equipped.mainHand!, chapter))).toEqual([40, 210, 500, 1025]);
-    expect(smithPrice(worn.equipped.mainHand!, 5)).toBeLessThan(buyPrice(fighter, { itemId: 'old-grudge', level: 5 }));
     expect([canRaise(worn, 'mainHand', 5), canRaise(worn, 'mainHand', 2), canRaise(worn, 'mainHand', 1), canRaise(worn, 'boots', 5)]).toEqual([true, false, false, false]);
-    // From chapter 1 to 2 a suit gets no better, so there is nothing to pay for.
+    // From chapter 1 to 2 a suit gets no better, so there is nothing to ask for.
     expect(raisable(on(worn, 'slow-debt', 1), 2)).not.toContain('armor');
   });
 });

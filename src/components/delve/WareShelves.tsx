@@ -67,9 +67,11 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
             const gone = isSold(`item-${i}`);
             return (
               <article key={ref.itemId} className={`card ware ${gone ? 'card-off' : ''}`}>
-                <ItemIcon id={ref.itemId} size={128} className="ware-picture" />
                 <div className="ware-words">
-                  <h3 className="card-title">{nameOf(ref.itemId)}</h3>
+                  <div className="ware-head">
+                    <ItemIcon id={ref.itemId} size={64} />
+                    <h3 className="card-title">{nameOf(ref.itemId)}</h3>
+                  </div>
                   {gone ? <Rules id={ref.itemId} /> : <ItemWords itemRef={ref} character={character} />}
                 </div>
                 <div className="ware-foot">
@@ -102,7 +104,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
         </Shelf>
       )}
       {potions.length > 0 && (
-        <Shelf title={t('gear.potions')} className="wares wares-small">
+        <Shelf title={t('gear.potions')} className="wares wares-pair">
           {potions.map((item) => (
             <article key={item.id} className={`card ${isSold(item.id) ? 'card-off' : ''}`}>
               <ItemIcon id={item.id} />

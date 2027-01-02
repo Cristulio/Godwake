@@ -300,12 +300,6 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
         </Row>
       )}
 
-      {critBand.length > 1 && (
-        <Row icon="precision" name={t('combat.hud.crit')} note={t('combat.hud.critTitle', { range: `${critBand[0]}-20` })} tone="on">
-          <b>{t('combat.hud.critPill', { range: `${critBand[0]}-20` })}</b>
-        </Row>
-      )}
-
       {casts && slotLevels.length > 0 && (
         <div className="hud-slots">
           <Icon name="spells" />
@@ -331,13 +325,32 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
           })}
         </div>
       )}
-      {casts && slotLevels.length > 0 && (
-        <Row icon="spellpower" name={t('combat.hud.cast')} note={`${t('combat.hud.spellDcTitle')} ${t('combat.hud.spellAtkTitle')}`}>
-          <b>
-            {t('combat.hud.dc')} {spellSaveDC(character)}, {formatModifier(spellAttackBonus(character))} {t('combat.hud.atk')}
-          </b>
+      {powers.length > 0 && (
+        <div className="hud-powers">
+          {powers.map(({ id, picture, name, rules }) => (
+            <Tip
+              key={id}
+              className={state.powerEvent?.itemId === id ? 'hud-power-on' : ''}
+              label={name}
+              content={
+                <>
+                  <b className="tip-title">{name}</b>
+                  {rules.map((rule) => <span key={rule}>{rule}</span>)}
+                </>
+              }
+            >
+              <ItemIcon id={picture} size={30} />
+            </Tip>
+          ))}
+        </div>
+      )}
+      <PowerSigns character={character} chapter={state.chapter ?? 1} />
+      {critBand.length > 1 && (
+        <Row icon="precision" name={t('combat.hud.crit')} note={t('combat.hud.critTitle', { range: `${critBand[0]}-20` })} tone="on">
+          <b>{t('combat.hud.critPill', { range: `${critBand[0]}-20` })}</b>
         </Row>
       )}
+
       {knowsShield && (
         <Tip
           mode="wrap"
@@ -353,27 +366,13 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
       {buffs.map((b) => (
         <Row key={b} icon={b === 'mistyStep' ? 'misty-step' : 'ward'} name={t(`combat.hud.${b}Name`)} note={t(`combat.hud.${b}Desc`)} tone="on" />
       ))}
-
-      {powers.length > 0 && (
-        <div className="hud-powers">
-          {powers.map(({ id, picture, name, rules }) => (
-            <Tip
-              key={id}
-              className={state.powerEvent?.itemId === id ? 'hud-power-on' : ''}
-              label={name}
-              content={
-                <>
-                  <b className="tip-title">{name}</b>
-                  {rules.map((rule) => <span key={rule}>{rule}</span>)}
-                </>
-              }
-            >
-              <ItemIcon id={picture} size={34} />
-            </Tip>
-          ))}
-        </div>
+      {casts && slotLevels.length > 0 && (
+        <Row icon="spellpower" name={t('combat.hud.cast')} note={`${t('combat.hud.spellDcTitle')} ${t('combat.hud.spellAtkTitle')}`}>
+          <b>
+            {t('combat.hud.dc')} {spellSaveDC(character)}, {formatModifier(spellAttackBonus(character))} {t('combat.hud.atk')}
+          </b>
+        </Row>
       )}
-      <PowerSigns character={character} chapter={state.chapter ?? 1} />
     </div>
   );
 }

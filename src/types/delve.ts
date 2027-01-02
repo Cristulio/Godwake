@@ -172,8 +172,6 @@ export interface DelveState {
   chest?: { roomId: string; items: ItemRef[]; gold: number; taken?: number | null };
   /** What the merchant of this room has out, from the first purchase on: buying one thing must not change the others. */
   stall?: { roomId: string; items: ItemRef[] };
-  /** The camp where the Hammer of the Deep Forge has done its free work. */
-  forgedAt?: string;
   /**
    * Ascension level this run is being played at (0 = base). Stamped at delve
    * creation from the hub selector; read by combat spawning (enemy HP/damage),

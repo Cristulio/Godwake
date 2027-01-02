@@ -154,7 +154,7 @@ const SHOW = {
   event: () => room('event', 1),
   // The gift with the longest words of each kind, and the one that works its numbers out.
   gift: () => wake({ gift: undefined, giftOffer: ['gamblers-soul', 'magpies-eye', 'glassbone'] }),
-  'gift-item': () => wake({ gift: 'magpies-eye' }, { items: ['headsman', 'widows-plate', 'small-bell'] }),
+  'gift-item': () => wake({ gift: 'magpies-eye' }, { items: ['headsman', 'widows-plate', 'small-bell'].map((itemId) => ({ itemId, level: 1 })) }),
   'gift-blessing': () => wake({ gift: 'empty-purse' }, { blessings: ['tyche-wink', 'atlas-patience', 'silvanus-venom'] }),
   rest: () => { hurt(); room('rest', 1); },
   shrine: () => { bless('ares-fury', 'tyche-wink'); room('shrine', 1); },

@@ -7,7 +7,7 @@ import { useItemWords } from './useItemWords';
 export function PieceCard({ piece, size = 80, onPick, children }: { piece: ItemRef; size?: number; onPick: () => void; children?: ReactNode }) {
   const { nameOf } = useItemWords();
   return (
-    <button type="button" className="card piece-card" onClick={onPick}>
+    <button type="button" className="card" onClick={onPick}>
       <ItemIcon id={piece.itemId} size={size} />
       <span className="flex flex-col gap-1 min-w-0">
         <span className="card-title">{nameOf(piece.itemId)}</span>

@@ -1997,12 +1997,13 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 /* Things to buy, to wear and to improve, in as many columns as fit. */
 .wares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .wares-small { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.wares-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-short='lowest'] .ware-words { font-size: 17px; line-height: 1.24; }
 @media (max-width: 1023px) { .wares { grid-template-columns: 1fr; } }
 .ware-words { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; font-size: 18px; line-height: 1.3; }
 .ware-words > .btn-chunky { margin-top: 3px; }
 .ware { flex-direction: column; }
-.ware-picture { align-self: center; }
+.ware-head { display: flex; align-items: center; gap: 10px; }
 .ware-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .fork-open { border: 2px solid var(--color-accent-amber); background: rgba(38, 27, 20, 0.6); }
 .fork-open > .card { border-color: transparent; }
