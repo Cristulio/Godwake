@@ -4,8 +4,6 @@ import { Scene } from './Scene';
 interface StageProps {
   /** Painting shown on the left. */
   scene: string;
-  sceneLabel?: string;
-  focus?: number;
   look?: number;
   title: ReactNode;
   kicker?: ReactNode;
@@ -22,7 +20,7 @@ interface StageProps {
 }
 
 /** The split every quiet screen shares: a painted place, and what can be done there beside it. */
-export function Stage({ scene, sceneLabel, focus, look, title, kicker, caption, wide, cast, bar, actions, children }: StageProps) {
+export function Stage({ scene, look, title, kicker, caption, wide, cast, bar, actions, children }: StageProps) {
   // On a phone the page itself scrolls, and the next room must open at its top.
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
@@ -31,7 +29,7 @@ export function Stage({ scene, sceneLabel, focus, look, title, kicker, caption, 
   return (
     <div className={`split ${wide ? 'split-wide' : ''}`}>
       <div className="split-view scene-enter">
-        <Scene id={scene} label={sceneLabel} focus={focus} look={look}>
+        <Scene id={scene} look={look}>
           {cast}
         </Scene>
         <div className="split-title">

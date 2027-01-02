@@ -241,7 +241,7 @@ export function DelveScreen() {
   if (room.kind === 'combat' || room.kind === 'boss' || room.kind === 'elite') {
     return (
       <div className="story scene-enter">
-        <Scene id={roomScene(room)} />
+        <Scene bare id={roomScene(room)} />
       </div>
     );
   }

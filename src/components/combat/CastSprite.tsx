@@ -5,8 +5,6 @@ interface CastSpriteProps {
   id: string;
   label: string;
   pose?: CastPose;
-  /** Stand still instead of breathing (portraits, disabled cards). */
-  still?: boolean;
   /** Show only the head, in a square this wide. */
   face?: number;
   /** Fill a box this wide and tall as well as whole pixels allow. Whoever doesn't fit keeps the upper half. */
@@ -48,10 +46,10 @@ function CastCrop({ id, label, face, fit, className }: { id: string; label: stri
   );
 }
 
-export function CastSprite({ id, label, pose = 'idle', still, face, fit, className = '', style }: CastSpriteProps) {
+export function CastSprite({ id, label, pose = 'idle', face, fit, className = '', style }: CastSpriteProps) {
   const f = castFrame(id);
   if (face || fit) return <CastCrop id={id} label={label} face={face} fit={fit} className={className} />;
-  const breathing = pose === 'idle' && !still;
+  const breathing = pose === 'idle';
   return (
     <svg
       role="img"

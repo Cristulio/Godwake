@@ -1,15 +1,16 @@
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useId, useMemo, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { castFrame } from '../combat/castSprites';
 import { CastSprite } from '../combat/CastSprite';
-import { hasQuickCard } from '../fight/hasStage';
-import type { Standing } from '../fight/SceneStage';
+import { hasQuickCard, isWide } from '../fight/hasStage';
+import type { SceneStageProps, Standing } from '../fight/SceneStage';
 import { roomPlan } from '../fight/rooms';
 import { stillOf } from '../fight/stills';
 import { foeOutfit, heroOutfit } from '../fight/wardrobe';
 import { FLOOR_Y, sceneAir, sceneBook, sceneSize, sceneUrl, type Air } from '../../assets/scenes';
 import { useGameStore } from '../../stores/gameStore';
 
-const SceneStage = lazy(() => import('../fight/SceneStage').then((m) => ({ default: m.SceneStage })));
+/** Without its code the picture and the stills are all there is, and that is enough to play. */
+const SceneStage = lazy<ComponentType<SceneStageProps>>(() => import('../fight/SceneStage').then((m) => ({ default: m.SceneStage }), () => ({ default: () => null })));
 
 const AIR_COUNT: Record<Air, number> = { embers: 26, dust: 18, motes: 20, ash: 28, rain: 44, bubbles: 18, none: 0 };
 
@@ -49,8 +50,6 @@ const showWhenReady = (img: HTMLImageElement | null) => {
 
 interface SceneProps {
   id: string;
-  /** Spoken description; leave out when the place is only backdrop. */
-  label?: string;
   /** Which part stays in frame when the box is narrower than the painting, 0 to 1. */
   focus?: number;
   /** Or: the x, in scene pixels, to keep in the middle of the box. */
@@ -58,16 +57,18 @@ interface SceneProps {
   air?: Air;
   /** A small picture of the place: shown whole, and nobody moves in it. */
   small?: boolean;
+  /** Only the picture: it is gone in a moment. */
+  bare?: boolean;
   className?: string;
   /** Drawn over the painting, positioned in its own coordinates (percent of the painting). */
   children?: ReactNode;
 }
 
 /** A painted place filling its box, with its fires flickering, something in the air and, when somebody stands in it, their shadow on its floor. */
-export function Scene({ id, label, focus = 0.5, look, air = sceneAir(id), small, className = '', children }: SceneProps) {
+export function Scene({ id, focus = 0.5, look, air = sceneAir(id), small, bare, className = '', children }: SceneProps) {
   const size = sceneSize(id), [width, height] = size, { whole, lights = [] } = sceneBook(id);
   const [people, setPeople] = useState<ReadonlyMap<string, Standing>>(new Map());
-  const draws = !small && hasQuickCard();
+  const draws = !small && !bare && isWide() && hasQuickCard();
   const stand = useCallback((who: string, how: Standing | null) => setPeople((all) => {
     const now = new Map(all);
     if (how) now.set(who, how);
@@ -78,9 +79,7 @@ export function Scene({ id, label, focus = 0.5, look, air = sceneAir(id), small,
   return (
     <div
       className={`scene ${whole || small ? 'scene-whole' : ''} ${className}`}
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label || children ? undefined : true}
+      aria-hidden={children ? undefined : true}
       data-scene={id}
     >
       <div className={`scene-plate ${look === undefined ? '' : 'scene-look'}`} style={{ '--aw': width, '--ah': height, '--fx': focus, '--look': look === undefined ? undefined : look / width } as CSSProperties}>
@@ -129,7 +128,7 @@ interface SceneActorProps {
 }
 
 /** Scene pixels to each pixel of the old sprites. */
-const GRID = 2.4;
+const GRID = 3;
 
 /** Somebody standing in a painting: the same body as in the fights, in the same clothes. A still of them where the computer can't draw it or the picture is small. */
 export function SceneActor({ id, label, x, y = FLOOR_Y, flip, down, glow, needed, className = '' }: SceneActorProps) {

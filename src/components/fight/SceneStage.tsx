@@ -25,6 +25,8 @@ const AS_PAINTED: Rgb = [1.3, 1.3, 1.3];
 const NEAR = 60;
 /** Milliseconds between two pictures. Nothing here is as quick as a blow. */
 const PACE = 30;
+/** How many times the card may go away before this stays with the stills. */
+const LOSSES = 2;
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as Rgb;
 
@@ -51,20 +53,32 @@ async function loadPainted(id: string): Promise<RoomArt> {
 /** The screen opens with its picture and a still of everybody, so what moves them can wait for whatever is small. */
 const afterTheRest = (id: string) => loadPicture(sceneUrl(id)).then(quiet);
 
+export interface SceneStageProps {
+  id: string;
+  people: [who: string, how: Standing][];
+}
+
 /** Draws a place again, over its picture, with everybody who stands in it. */
-export function SceneStage({ id, people }: { id: string; people: [who: string, how: Standing][] }) {
+export function SceneStage({ id, people }: SceneStageProps) {
   const box = useRef<HTMLDivElement>(null);
-  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; flipped: Map<SheetOnCard, number>; arrived: (what: string) => void } | null>(null);
+  const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; flipped: Map<SheetOnCard, number>; arrived: (what: string) => void; giveUp: () => void } | null>(null);
   /** Goes up when Windows takes the graphics card away, and everything is drawn anew. */
   const [life, setLife] = useState(0);
 
   useEffect(() => {
-    let raf = 0, gone = false, last = 0;
+    if (life >= LOSSES) return;
+    let raf = 0, gone = false, last = 0, painter: Painter;
     const el = box.current!, canvas = document.createElement('canvas');
+    try {
+      painter = new Painter(canvas);
+    } catch {
+      // The picture and the stills are there already.
+      return;
+    }
     canvas.addEventListener('webglcontextlost', () => !gone && setLife((n) => n + 1));
     el.prepend(canvas);
     const [width, height] = sceneSize(id), painted = !roomPlan(id);
-    const painter = new Painter(canvas), director = new Director(planOf(id), window.matchMedia('(prefers-reduced-motion: reduce)').matches, painted ? 1 : lightAt(Number(/\d+/.exec(id)?.[0] ?? 1)));
+    const director = new Director(planOf(id), window.matchMedia('(prefers-reduced-motion: reduce)').matches, painted ? 1 : lightAt(Number(/\d+/.exec(id)?.[0] ?? 1)));
     const flipped = new Map<SheetOnCard, number>();
     painter.resize(width, height);
     const loop = (now: number) => {
@@ -86,7 +100,14 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
       missing.delete(what);
       if (!missing.size && !gone && !raf) raf = requestAnimationFrame(loop);
     };
-    stage.current = { painter, director, sheets: new Map(), flipped, arrived };
+    /** Somebody can't come. A stage without them would only hide their still. */
+    const giveUp = () => {
+      missing.add('cast');
+      cancelAnimationFrame(raf);
+      raf = last = 0;
+      delete el.dataset.ready;
+    };
+    stage.current = { painter, director, sheets: new Map(), flipped, arrived, giveUp };
     const load = () => (painted ? loadPainted(id) : loadRoom(id));
     void afterTheRest(id).then(load).catch(load).then((art) => {
       if (gone) return;
@@ -99,14 +120,15 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
   const cast = JSON.stringify(people);
   useEffect(() => {
     let gone = false;
-    const now = stage.current!, wanted = JSON.parse(cast) as typeof people;
+    const now = stage.current, wanted = JSON.parse(cast) as typeof people;
+    if (!now) return;
     for (const [who, { sheet }] of [...now.sheets])
       if (!wanted.some(([id]) => id === who)) {
         now.director.actors.delete(who);
         now.sheets.delete(who);
         now.painter.forget(sheet);
       }
-    void Promise.allSettled(wanted.map(async ([who, { outfit, x, y, hero, flip, down, glow }]) => {
+    void Promise.all(wanted.map(async ([who, { outfit, x, y, hero, flip, down, glow }]) => {
       const key = JSON.stringify(outfit), old = now.sheets.get(who);
       if (old?.key !== key) {
         await afterTheRest(id);
@@ -124,7 +146,7 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
       else now.flipped.delete(sheet);
       if (down) now.director.lie(who);
       if (glow) now.director.heed(who, null);
-    })).then(() => !gone && now.arrived('cast'));
+    })).then(() => !gone && now.arrived('cast'), () => !gone && now.giveUp());
     return () => { gone = true; };
   }, [cast, id, life]);
 

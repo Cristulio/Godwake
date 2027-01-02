@@ -7,7 +7,6 @@ import type { CastPose } from './castSprites';
 interface PlayerPortraitProps {
   classId: ClassId;
   pose?: CastPose;
-  still?: boolean;
   face?: number;
   className?: string;
 }

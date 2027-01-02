@@ -1760,8 +1760,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 .scene-stage { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms; }
 .scene-stage[data-ready] { opacity: 1; }
 .scene-stage canvas { width: 100%; height: 100%; image-rendering: pixelated; }
-.scene-stage[data-ready] ~ .scene-standin > img { opacity: 0; }
-.scene-standin > img { transition: opacity 240ms 120ms; }
+/* Gone once the stage is up, and back in the same moment if it falls. */
+.scene-stage[data-ready] ~ .scene-standin > img { opacity: 0; transition: opacity 240ms 120ms; }
 .scene-fire { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
 .scene-fire-flame { animation: scene-fire 2.7s steps(9) infinite; }
 @keyframes scene-fire { 0%, 100% { opacity: 0.02; } 13% { opacity: calc(0.16 * var(--power)); } 27% { opacity: 0; } 41% { opacity: calc(0.2 * var(--power)); } 58% { opacity: calc(0.05 * var(--power)); } 72% { opacity: calc(0.24 * var(--power)); } 86% { opacity: 0.01; } }
@@ -2089,8 +2089,6 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .hub-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 3, 4, 0.62), transparent 24%, transparent 82%, rgba(5, 3, 4, 0.6)); }
 .hub .split-title { right: auto; pointer-events: none; }
 .place { position: absolute; z-index: 2; display: grid; place-items: end center; }
-/* Every place has to stay on screen, so the town would rather leave a thin edge than lose its ends. */
-
 .place::before { content: ""; position: absolute; inset: -6% -10%; background: radial-gradient(ellipse, rgba(255, 196, 96, 0.42), transparent 68%); opacity: 0; transition: opacity 160ms; mix-blend-mode: screen; }
 .place:hover::before, .place:focus-visible::before { opacity: 1; }
 .place:focus-visible { outline: none; }

@@ -13,8 +13,7 @@ function measure() {
   const art = [
     // The ones shown whole, and the room that waits for its stage, take any size.
     ['.scene:not(.scene-whole) > .scene-plate > img:not(.scene-sketch)', (e) => e.naturalWidth],
-    // Somebody lying down is turned a quarter, so their height is what the page sees as width.
-    ['.cast-sprite', (e) => (e.style.transform.includes('rotate') ? e.viewBox.baseVal.height : e.viewBox.baseVal.width)],
+    ['.cast-sprite', (e) => e.viewBox.baseVal.width],
     ['.cast-crop > i', (e) => e.dataset.w],
     ['.vista img', () => 1246],
     ['.die', () => 44],
@@ -111,8 +110,8 @@ await check('whole pixels', async ({ browser, url }) => {
       for (const p of await page.evaluate(measure)) problems.push(`${where}, ${name}: ${p}`);
       if (name === 'fight' || name === 'camp') {
         const { seen, broken } = await flatSquares(page);
-        // With Windows at 150% the browser draws one column in a hundred a pixel too wide. At a wrong size most squares break.
-        if (!seen || broken / seen > 0.06) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
+        // A painting has three times the columns of an old room, and with Windows at 150% the browser draws about one in thirty a pixel too wide or too narrow. At a wrong size most squares break.
+        if (!seen || broken / seen > (name === 'camp' ? 0.06 : 0.02)) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
       }
       if (width === 1920 && height === 1080 && !NOT_YET.includes(name)) for (const p of await page.evaluate(smallWords, SMALLEST)) problems.push(`${where}, ${name}: ${p}`);
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

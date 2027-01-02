@@ -15,10 +15,13 @@ export function hasQuickCard(): boolean {
   return quick;
 }
 
+/** Phones and narrow windows, where the card has better things to do. */
+export const isWide = (): boolean => window.matchMedia?.('(min-width: 1024px)').matches ?? false;
+
 /** Whether this fight happens on the new stage. It needs a wide window and a graphics card. */
 export function hasStage(chapter: number, state: Pick<CombatState, 'combatants'>): boolean {
   if (!DRAWN.has(chapter)) return false;
   card ??= !!webgl();
-  if (!card || !window.matchMedia('(min-width: 1024px)').matches) return false;
+  if (!card || !isWide()) return false;
   return state.combatants.every((c) => c.kind !== 'monster' || foeOutfit(c.instance.defId) !== null);
 }
