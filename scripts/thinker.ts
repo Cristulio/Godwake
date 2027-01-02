@@ -42,6 +42,15 @@ function moves({ state, character }: Moment): PlannedAction[] {
   return list;
 }
 
+/**
+ * What only comes back at a rest, or never, next to HP (all of it is worth 0.7). Without this the
+ * thinker burned a potion to win a won fight a little better, and did worse than Auto over a whole life.
+ */
+function worthKept(c: Character): number {
+  const r = c.resources;
+  return 0.015 * slotsLeft(c) + 0.15 * c.inventory.filter((ref) => getItem(ref.itemId).kind === 'consumable').length + 0.07 * (Number(r.secondWindAvailable ?? false) + (r.actionSurgeRemaining ?? 0) + (r.rageChargesRemaining ?? 0)) + 0.01 * (r.kiPointsRemaining ?? 0) + (0.5 * (r.layOnHandsRemaining ?? 0)) / c.hp.max;
+}
+
 /** Plays on with auto for a few rounds and says how good that looks: 1 or more is a win. */
 function playout(from: Moment, seed: string, startFoeHp: number): number {
   const roller = createDiceRoller(seed);
@@ -57,7 +66,7 @@ function playout(from: Moment, seed: string, startFoeHp: number): number {
     ({ state, character } = endTurn(state, character));
   }
   const hp = Math.max(0, character.hp.current) / character.hp.max;
-  const kept = 0.012 * slotsLeft(character) + 0.03 * character.inventory.length;
+  const kept = worthKept(character);
   if (state.status === 'player-victory') return 1 + 0.7 * hp + kept;
   const foes = foeHp(state) / Math.max(1, startFoeHp);
   return state.status === 'active' ? 0.5 + 0.4 * hp - 0.4 * foes + kept : -0.2 * foes;
