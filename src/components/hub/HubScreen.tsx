@@ -130,7 +130,7 @@ export function HubScreen() {
   return (
     <div className="hub scene-enter">
       <div className="hub-view">
-        <Scene id="hub">
+        <Scene id="hub" focus={0.2}>
           <SceneActor id={`hero-${character.classId}`} label={tc('classes', cls.id, 'name', cls.name)} {...sceneSpot('hub')} />
           {places.map((p) => (
             <button

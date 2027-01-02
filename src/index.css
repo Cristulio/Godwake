@@ -1756,7 +1756,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 .scene-stage { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms; }
 .scene-stage[data-ready] { opacity: 1; }
 .scene-stage canvas { width: 100%; height: 100%; image-rendering: pixelated; }
-.scene-who { position: absolute; width: 84px; height: 200px; transform: translate(-50%, -100%); }
+.scene-stage[data-ready] ~ .scene-standin > img { opacity: 0; }
+.scene-standin > img { transition: opacity 240ms 120ms; }
 .scene-fire { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
 .scene-fire-flame { animation: scene-fire 2.7s steps(9) infinite; }
 @keyframes scene-fire { 0%, 100% { opacity: 0.02; } 13% { opacity: calc(0.16 * var(--power)); } 27% { opacity: 0; } 41% { opacity: calc(0.2 * var(--power)); } 58% { opacity: calc(0.05 * var(--power)); } 72% { opacity: calc(0.24 * var(--power)); } 86% { opacity: 0.01; } }

@@ -20,7 +20,7 @@ export function Curtain() {
     root.dataset.curtain = 'down';
     const timer = setTimeout(open, PATIENCE_MS);
     let current = true;
-    void Promise.all(missing.map(loadPicture)).then(() => current && open());
+    void Promise.all(missing.map((url) => loadPicture(url))).then(() => current && open());
     return () => {
       current = false;
       clearTimeout(timer);

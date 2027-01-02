@@ -5,11 +5,13 @@ const kept: HTMLImageElement[] = [];
 
 const absolute = (url: string) => new URL(url, document.baseURI).href;
 
-export function loadPicture(url: string): Promise<void> {
+/** `ahead`: nobody is waiting for it, so whatever somebody waits for goes first. */
+export function loadPicture(url: string, ahead = false): Promise<void> {
   const key = absolute(url);
   let load = loads.get(key);
   if (!load) {
     const img = new Image();
+    img.fetchPriority = ahead ? 'low' : 'high';
     img.src = key;
     load = img.decode().then(
       () => {
@@ -28,7 +30,8 @@ export function loadPicture(url: string): Promise<void> {
 
 let queue: string[] = [];
 let busy = 0;
-const AT_ONCE = 6;
+/** A browser opens six roads to the same place at most, and somebody may need one. */
+const AT_ONCE = 4;
 
 /** Fetch these next, in this order. What was waiting from an earlier call goes behind them. */
 export function loadAhead(urls: string[]): void {
@@ -37,14 +40,22 @@ export function loadAhead(urls: string[]): void {
   pump();
 }
 
+let waiting: (() => void)[] = [];
+
+/** Once nothing is being fetched ahead. What is heavy, and has something to show meanwhile, goes then. */
+export const quiet = (): Promise<void> => (busy || queue.length ? new Promise((done) => waiting.push(done)) : Promise.resolve());
+
 function pump() {
   while (busy < AT_ONCE && queue.length > 0) {
     busy++;
-    void loadPicture(queue.shift()!).then(() => {
+    void loadPicture(queue.shift()!, true).then(() => {
       busy--;
       pump();
     });
   }
+  if (busy) return;
+  for (const go of waiting) go();
+  waiting = [];
 }
 
 function pictureOf(e: Element): string | null | undefined {

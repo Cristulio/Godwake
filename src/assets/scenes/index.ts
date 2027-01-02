@@ -24,6 +24,9 @@ const PICTURES = import.meta.glob<string>('./*.webp', { eager: true, query: '?ur
 /** The rooms of the fights, lit and small: on the map, and while the room itself loads. */
 const SMALL = import.meta.glob<string>('./rooms/*.webp', { eager: true, query: '?url', import: 'default' });
 
+/** The Grove has this many skies, and each death brings the next. */
+export const SKIES = 5;
+
 export const SCENE_W = 1246;
 export const SCENE_H = 540;
 /** The row of the floor where people stand, here and in the fights. */

@@ -2,9 +2,10 @@ import { useEffect } from 'react';
 import { BUSTS } from '../assets/busts';
 import iconsUrl from '../assets/icons/icons.webp';
 import { loadAhead } from '../assets/pictures';
-import { hasScene, sceneIds, sceneUrl } from '../assets/scenes';
+import { hasScene, sceneIds, sceneUrl, SKIES } from '../assets/scenes';
 import diceUrl from '../assets/ui/d20.png';
 import { castIds, castUrl } from '../components/combat/castSprites';
+import { stillUrls } from '../components/fight/stills';
 import { useGameStore } from '../stores/gameStore';
 import type { DelveState } from '../types/delve';
 
@@ -17,12 +18,13 @@ const ofChapter = (n: number) => [`ch${n}-vista`, `ch${n}-event`, `camp-${n}`, .
 const told = (story: string) => sceneIds().filter((id) => id.startsWith(story)).map(sceneUrl);
 
 /** What the player could see next, nearest first. What is far away waits: the endings until the last chapters. */
-export function artAhead(delve: Pick<DelveState, 'rooms' | 'currentRoomIdx'> | null): string[] {
-  const everywhere = [iconsUrl, diceUrl, ...Object.values(BUSTS), ...heroes()];
-  if (!delve) return [...everywhere, ...TOWN.map(sceneUrl), ...told('intro-'), ...ofChapter(1), ...castIds().map(castUrl)];
+export function artAhead(delve: Pick<DelveState, 'rooms' | 'currentRoomIdx'> | null, deaths = 0): string[] {
+  const nextLife = [deaths + 1, deaths].map((n) => sceneUrl(`rebirth-${n % SKIES}`));
+  const everywhere = [iconsUrl, diceUrl, ...stillUrls(), ...Object.values(BUSTS), ...heroes()];
+  if (!delve) return [...everywhere, ...(deaths ? [] : told('intro-')), ...TOWN.map(sceneUrl), ...nextLife, ...ofChapter(1), ...castIds().map(castUrl)];
   const chapter = delve.rooms[delve.currentRoomIdx]?.chapter ?? 1;
   const foes = delve.rooms.filter((r) => r.chapter === chapter).flatMap((r) => (r.monsters ?? []).map((m) => castUrl(m.defId)));
-  return [...ofChapter(chapter), ...ROAD.map(sceneUrl), ...foes, ...everywhere, ...ofChapter(chapter + 1), ...told('rebirth-'), ...(chapter >= 10 ? told('end-') : []), ...castIds().map(castUrl)];
+  return [...ofChapter(chapter), ...ROAD.map(sceneUrl), ...foes, ...nextLife, ...everywhere, ...ofChapter(chapter + 1), ...(chapter >= 10 ? told('end-') : []), ...castIds().map(castUrl)];
 }
 
 /** Keeps the pictures a step ahead of the player. */
@@ -33,6 +35,7 @@ export function useArtAhead(): void {
     for (const font of FONTS) void document.fonts?.load(font).catch(() => {});
   }, []);
   useEffect(() => {
-    loadAhead(artAhead(useGameStore.getState().delve));
+    const { delve, deathCount } = useGameStore.getState();
+    loadAhead(artAhead(delve, deathCount));
   }, [running, chapter]);
 }

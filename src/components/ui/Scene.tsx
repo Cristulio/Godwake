@@ -138,14 +138,13 @@ export function SceneActor({ id, label, x, y = FLOOR_Y, flip, down, glow, needed
     stand!(who, JSON.parse(standing) as Standing);
     return () => stand!(who, null);
   }, [stand, who, standing]);
-  if (standing) return <span className="scene-who" role="img" aria-label={label} style={{ left: `${(x / width) * 100}%`, top: `${(y / height) * 100}%` }} />;
-
   const box = (left: number, top: number, wide: number): CSSProperties => ({ left: `${(left / width) * 100}%`, top: `${(top / height) * 100}%`, width: `${(wide / width) * 100}%`, transform: flip ? 'scaleX(-1)' : undefined });
-  const still = down ? null : stillOf(id);
-  if (still)
+  const still = stillOf(id);
+  // Under a stage it only stands in until the stage is ready, and then it says who is there.
+  if (still && (standing || !down))
     return (
-      <span className={`scene-actor ${className}`} style={box(x - still.width / 2, y - still.height, still.width)}>
-        <img src={still.url} alt={label} draggable={false} />
+      <span className={`scene-actor ${standing ? 'scene-standin' : ''} ${className}`} style={box(x - (flip ? still.width - still.feet[0] : still.feet[0]), y - still.feet[1], still.width)}>
+        <img src={still.url} alt={label} draggable={false} className={down ? 'invisible' : undefined} />
       </span>
     );
   if (!needed) return null;

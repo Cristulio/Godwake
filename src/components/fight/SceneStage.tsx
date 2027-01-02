@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { loadPicture, quiet } from '../../assets/pictures';
 import { sceneBook, sceneSize, sceneUrl } from '../../assets/scenes';
 import { Director } from './director';
 import { loadFigure } from './figures';
@@ -22,6 +23,8 @@ export interface Standing {
 /** A painting of a place already has its light, so this leaves it as it is, a touch darker: the fires, when they flicker, give it back. */
 const AS_PAINTED: Rgb = [1.3, 1.3, 1.3];
 const NEAR = 60;
+/** Nothing here is as quick as a blow: 30 pictures a second are plenty, and half the work. */
+const PACE = 30;
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as Rgb;
 
@@ -45,6 +48,9 @@ async function loadPainted(id: string): Promise<RoomArt> {
   return { paint, way: flat.transferToImageBitmap(), floor: 0 };
 }
 
+/** The screen opens with its picture and a still of everybody, so what moves them can wait for whatever is small. */
+const afterTheRest = (id: string) => loadPicture(sceneUrl(id)).then(quiet);
+
 /** Draws a place again, over its picture, with everybody who stands in it. */
 export function SceneStage({ id, people }: { id: string; people: [who: string, how: Standing][] }) {
   const box = useRef<HTMLDivElement>(null);
@@ -62,6 +68,8 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
     const flipped = new Map<SheetOnCard, number>();
     painter.resize(width, height);
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (last && now - last < PACE) return;
       const picture = director.tick(last ? now - last : 0, 1, width, height);
       for (const f of picture.figures) {
         const middle = flipped.get(f.sheet);
@@ -72,7 +80,6 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
       painter.draw({ ...picture, corner: [0, 0], dim: 1, air: painted ? AS_PAINTED : picture.air });
       if (!last) el.dataset.ready = '';
       last = now;
-      raf = requestAnimationFrame(loop);
     };
     const missing = new Set(['room', 'cast']);
     const arrived = (what: string) => {
@@ -81,7 +88,7 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
     };
     stage.current = { painter, director, sheets: new Map(), flipped, arrived };
     const load = () => (painted ? loadPainted(id) : loadRoom(id));
-    void load().catch(load).then((art) => {
+    void afterTheRest(id).then(load).catch(load).then((art) => {
       if (gone) return;
       painter.setRoom(art);
       arrived('room');
@@ -102,6 +109,7 @@ export function SceneStage({ id, people }: { id: string; people: [who: string, h
     void Promise.allSettled(wanted.map(async ([who, { outfit, x, y, hero, flip, down, glow }]) => {
       const key = JSON.stringify(outfit), old = now.sheets.get(who);
       if (old?.key !== key) {
+        await afterTheRest(id);
         const figure = await loadFigure(outfit).catch(() => loadFigure(outfit));
         if (gone || stage.current !== now) return;
         const sheet = now.painter.sheet(figure.color, figure.way);

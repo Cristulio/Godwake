@@ -22,7 +22,7 @@ def scene(name, plan):
     a = np.asarray(big.resize(size, Image.LANCZOS)).astype('float32') / 255
     if 'tone' in plan:
         light = a ** 2.2; a = np.clip(light * (plan['tone'] / a.mean()) ** 2.2, 0, 1) ** (1 / 2.2)
-    Image.fromarray((a * 255).round().astype('uint8')).save(file, quality=plan.get('quality', 74), method=6)
+    Image.fromarray((a * 255).round().astype('uint8')).save(file, quality=58 if plan.get('whole') else 74, method=6)
     print(name, *size, f'{a.mean():.3f}', file.stat().st_size // 1024, 'KB')
 
 
@@ -40,7 +40,7 @@ def room(name, plan):
     gray = (paint @ np.array([.299, .587, .114]))[..., None]; c = (gray + (paint - gray) * .85) * light * .95 + halo
     c *= (1 - np.clip(np.hypot((x - w / 2) / (w * .62), (y - h / 2) / (h * .8)), 0, 1.2) ** 2.6 * .6)[..., None]
     (OUT / 'rooms').mkdir(exist_ok=True); im = Image.fromarray((np.clip(c, 0, 1) ** (1 / 2.2) * 255).astype('uint8'))
-    im.resize(SMALL, Image.LANCZOS).save(OUT / 'rooms' / f'{name}.webp', quality=72, method=6)
+    im.resize(SMALL, Image.LANCZOS).save(OUT / 'rooms' / f'{name}.webp', quality=62, method=6)
 
 
 names = sys.argv[1:]
