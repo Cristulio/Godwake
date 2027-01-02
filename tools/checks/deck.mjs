@@ -63,7 +63,7 @@ await check('every move of the fight', async ({ url }) => {
         await page.waitForSelector('.fight-odds', { state: 'detached', timeout: 3000 });
         await page.mouse.move(...at);
         // Somebody in the front may stand before the middle of this one.
-        if (!(await page.waitForSelector('.fight-odds', { timeout: 1500 }).catch(() => null))) continue;
+        if (!(await page.waitForSelector('.fight-odds', { timeout: 2500 }).catch(() => null))) continue;
         told++;
         const under = await page.evaluate(() => {
           const r = document.querySelector('.fight-odds').getBoundingClientRect(), out = [];
