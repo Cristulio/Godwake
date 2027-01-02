@@ -80,7 +80,7 @@ async function player(seconds) {
   const version = document.querySelector('.title-version')?.textContent;
 
   const FORWARD = /^(Continue|Got it|Skip|Play as|Descend|Go deeper|Open the map|Level up|Leave|Break camp|Wake|Next|Begin|New Game|Start|Onward|Walk|Equip|Fight|Close your eyes)\b/i;
-  const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|ledger|×$|Caravan|Delete|Settings|Español|new fight|Exit game|Credits/i;
+  const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|What you wear|ledger|×$|Caravan|Delete|Settings|Español|new fight|Exit game|Credits/i;
   const words = (e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent}`.replace(/\s+/g, ' ').trim();
   const visited = new Set();
   let last = '', still = 0, fights = 0, wasFight = false;
