@@ -4,7 +4,7 @@ import { Icon } from '../ui/Icon';
 import { OpenStage } from '../ui/OpenStage';
 import { useEscape } from '../ui/useEscape';
 import { useGameStore } from '../../stores/gameStore';
-import { ascensionDungeonTwists, ascensionEliteVariants, ascensionExclusiveLoot, getAscensionLevel } from '../../engine/delve';
+import { ascensionDungeonTwists, ascensionEliteVariants, getAscensionLevel } from '../../engine/delve';
 import { useT } from '../../i18n/useT';
 
 /** New Game+, step one: how much harder the next run hits. */
@@ -28,7 +28,6 @@ export function AscensionSelectScreen() {
   const news = [
     { icon: 'elite', key: 'elites', pct: 0, on: ascensionEliteVariants(selected) },
     { icon: 'event', key: 'twists', pct: 0, on: ascensionDungeonTwists(selected) },
-    { icon: 'treasure', key: 'loot', pct: 0, on: ascensionExclusiveLoot(selected) },
   ].filter((l) => l.on);
   const lines = [...numbers, ...news];
 

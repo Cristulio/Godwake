@@ -1025,14 +1025,6 @@ describe('Rogue — Cunning Action regen', () => {
     expect(regenCunningActionForRound(regened, 5)).toBe(regened);
   });
 
-  it('heavy-than-light armor blocks the regen (kit is locked out)', () => {
-    const heavy = makeRogue({
-      resources: { ...makeRogue().resources, cunningActionUsesRemaining: 0 },
-      equipped: { mainHand: { itemId: 'dagger' }, offHand: null, armor: { itemId: 'chain-mail' } },
-    });
-    expect(regenCunningActionForRound(heavy, 3)).toBe(heavy);
-  });
-
   it('spend → wait two turns → regained, in a live fight', () => {
     const goblin = getMonster('goblin');
     let rogue = makeRogue();

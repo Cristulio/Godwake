@@ -10,7 +10,6 @@ import {
   spellcastingAbility,
 } from '../character/derived';
 import { abilityModifier } from '../../types/abilities';
-import { isWeaponProficient, isArmorProficient } from '../character/equip';
 import { paladinSpellSlots } from '../character/actions';
 import { classUnlockRenown, isClassUnlocked } from '../progression/unlocks';
 import { createCombat, _resetMonsterInstanceCounter } from './createCombat';
@@ -36,7 +35,6 @@ import {
 } from './paladin';
 import { useLayOnHands } from './layOnHands';
 import { parseDiceExpression, type DiceRoller } from '../dice';
-import { getItem } from '../../content/items';
 import { getMonster } from '../../content/monsters';
 import type { Character } from '../../types/character';
 import type { CombatState, MonsterCombatant } from '../../types/combat';
@@ -99,16 +97,11 @@ function scriptRoller(d20s: number[]): DiceRoller {
 }
 
 describe('Paladin — class shape', () => {
-  it('is a STR+CHA heavy-armour hybrid, the second heavy wearer after the Fighter', () => {
+  it('is a hybrid of STR and CHA who starts in chain mail', () => {
     const cls = getClass('paladin');
     expect(cls.hitDie).toBe(10);
     expect(cls.primaryAbility).toEqual(['str', 'cha']);
-    expect(cls.armorProficiency?.categories).toContain('heavy');
-    expect(cls.armorProficiency?.categories).toContain('shield');
-    // Both simple and martial weapons.
-    expect(isWeaponProficient(makePaladin(), getItem('longsword') as never)).toBe(true);
-    // Heavy plate is wearable (STR 15 → 16 with Human clears chain mail's gate).
-    expect(isArmorProficient(makePaladin(), getItem('chain-mail') as never)).toBe(true);
+    expect(buildPlayerCharacter(presetCreationInput('paladin')).equipped.armor?.itemId).toBe('chain-mail');
   });
 
   it('is a CHA half-caster (not a full caster)', () => {

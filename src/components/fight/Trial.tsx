@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { getClass } from '../../content/classes';
-import { NAMED_GEAR } from '../../content/items/named';
 import { getMonster } from '../../content/monsters';
 import { useCombatAudio } from '../../hooks/useCombatAudio';
 import { useT } from '../../i18n/useT';
@@ -8,25 +7,23 @@ import { useGameStore } from '../../stores/gameStore';
 import { useMetaStore } from '../../stores/metaStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { COMBAT_INTRO_TUTORIAL_ID } from '../../content/tutorials';
+import { chestGold, offerItems, takeItem } from '../../engine/items';
 import { leaveTrial } from '../../trial';
+import type { ItemRef } from '../../schemas/item';
 import type { Character } from '../../types/character';
 import { press } from '../combat/ActionBar';
+import { Chest } from '../loot/Chest';
 import { Button } from '../ui/Button';
 import { SettingsButton } from '../ui/SettingsButton';
 import { pageSize } from '../ui/pixels';
 import { FightScreen } from './FightScreen';
 import { FigureView } from './FigureView';
-import { Gear } from './Gear';
-import { Loot } from './Loot';
 import { FIGHTS, HEROES, openTrialFight, trialHero, type TrialFight } from './trialFights';
 import { heroOutfit } from './wardrobe';
 import './fight.css';
 
-const GOLD = 60;
-/** The items made so far are all for the fighter. */
-const NOTHING: typeof NAMED_GEAR[number][] = [];
 
-type Step = { at: 'who' } | { at: 'fight'; n: TrialFight } | { at: 'take' } | { at: 'gear'; fresh: string } | { at: 'end'; won: boolean };
+type Step = { at: 'who' } | { at: 'fight'; n: TrialFight } | { at: 'take'; items: ItemRef[] } | { at: 'end'; won: boolean };
 
 /** One finished fight, as the whole game would be: choose who goes, fight, take one of three, meet Karzok. */
 export function Trial() {
@@ -70,12 +67,12 @@ export function Trial() {
         onCombatResolved={(outcome) => {
           if (outcome === 'defeat') return stop({ at: 'end', won: false });
           if (step.n > 0) return stop({ at: 'end', won: true });
-          stop({ at: 'take' });
+          stop({ at: 'take', items: offerItems(character, { seed: `trial-${Date.now()}`, chapter: 1, count: 3 }) });
         }} />
     );
-  } else if (step.at === 'take' && character) page = <Loot character={character} items={character.classId === 'fighter' ? NAMED_GEAR : NOTHING} gold={GOLD} note={t('fight.trial.onlyGold')} onTake={(c, fresh) => { useGameStore.getState().setCharacter(c); setStep({ at: 'gear', fresh }); }} onLeave={() => begin(character, 1)} />;
-  else if (step.at === 'gear' && character) page = <Gear character={character} fresh={step.fresh} onChange={(c) => useGameStore.getState().setCharacter(c)} onNext={() => begin(character, 1)} />;
-  else if (step.at === 'end') {
+  } else if (step.at === 'take' && character) {
+    page = <Chest character={character} items={step.items} gold={chestGold(1)} onTake={(i) => begin(takeItem(character, step.items[i]), 1)} onLeave={() => begin(character, 1)} />;
+  } else if (step.at === 'end') {
     page = (
       <div className="take trial-end">
         <header>

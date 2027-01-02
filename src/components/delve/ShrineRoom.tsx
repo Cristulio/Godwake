@@ -7,6 +7,7 @@ import { useDelveStore } from '../../stores/delveStore';
 import { getActiveRoller } from '../../engine/dice';
 import { rollBlessingOptions, altarSize } from '../../engine/character/blessings';
 import { baneQuirkCount } from '../../engine/character/quirks';
+import { blessingsAtShrine } from '../../engine/items';
 import { playSfx } from '../../engine/audio';
 import { useT } from '../../i18n/useT';
 import { OpenRoom } from './OpenRoom';
@@ -43,7 +44,7 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
     const count = character ? altarSize(character) : 0;
     return { roomId: room.id, options: count > 0 ? rollBlessingOptions(getActiveRoller(), count, character ?? undefined, owned) : [], chosen: null };
   });
-  const { options, chosen } = altar;
+  const { options, chosen, first } = altar;
 
   useEffect(() => {
     if (savedAltar(room)) return;
@@ -54,13 +55,17 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
 
   function pick(id: string) {
     addBlessing(id);
-    const taken = { ...altar, chosen: id };
+    // The Last Oath: the first shrine of the run gives two.
+    const delve = useDelveStore.getState().delve;
+    const before = (delve?.visitedRoomIds ?? []).filter((r) => r !== room.id && delve!.rooms.some((q) => q.id === r && q.kind === 'shrine')).length;
+    const more = !first && options.length > 1 && character && blessingsAtShrine(character, before) > 1;
+    const taken: Altar = more ? { ...altar, options: options.filter((o) => o !== id), first: id } : { ...altar, chosen: id };
     saveAltar(taken);
     setAltar(taken);
     playSfx('shrine_chime');
   }
 
-  const shown = chosen ? [chosen] : options;
+  const shown = chosen ? [first, chosen].filter((id) => id !== undefined) : options;
   return (
     <OpenRoom
       room={room}
@@ -73,7 +78,7 @@ export function ShrineRoom({ room, onContinue }: ShrineRoomProps) {
       }
     >
       <h2 className="section-title">
-        {chosen ? t('delve.shrine.accepts') : shown.length > 0 ? t('delve.shrine.chooseBlessing') : t('delve.shrine.empty')}
+        {chosen ? t('delve.shrine.accepts') : first ? t('delve.shrine.chooseAgain') : shown.length > 0 ? t('delve.shrine.chooseBlessing') : t('delve.shrine.empty')}
       </h2>
       {tithe > 0 && <p className="card-note">{t('delve.shrine.tithe', { n: tithe })}</p>}
       {shown.map((id) => (

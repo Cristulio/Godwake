@@ -4,7 +4,6 @@ import es from '../../i18n/locales/es/fight.json';
 import { applyPlayerCondition } from '../../engine/combat/playerConditions';
 import { accuracy, spellOutlook, threat } from './cardDamage';
 import { openTrialFight, trialHero } from './trialFights';
-import { wear } from './outlook';
 
 const open = (id: 'fighter' | 'wizard') => openTrialFight(trialHero(id), 0, 'exact');
 const foes = (state: ReturnType<typeof open>['state']) => state.combatants.flatMap((c) => (c.kind === 'monster' ? [c] : []));
@@ -29,12 +28,6 @@ describe('what the fight says is what the rules do', () => {
     const { state, character } = open('wizard'), it = spellOutlook(character, state, 'burning-hands', foes(state)[0].id)!;
     expect(it.kind).toBe('save');
     expect(it.otherwise[1]).toBe(Math.floor(it.damage[1] / 2));
-  });
-
-  it('what is replaced goes in the bag', () => {
-    const hero = trialHero('fighter'), old = hero.equipped.armor!.itemId, now = wear(hero, 'widows-plate');
-    expect(now.equipped.armor?.itemId).toBe('widows-plate');
-    expect(now.inventory.map((i) => i.itemId)).toContain(old);
   });
 
   it('no vague words', () => {

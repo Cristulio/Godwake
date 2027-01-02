@@ -18,8 +18,8 @@
  */
 import { listClasses } from './classes';
 import { listMonsters } from './monsters';
-import { LEGENDARY_ORDER } from './legendaries';
-import { GEAR_SETS } from './sets';
+import { RELICS } from './relics';
+import { POWER_SETS } from './items/powers';
 import { LORE_BEATS } from './loreBeats';
 
 export type AchievementCategory =
@@ -57,9 +57,9 @@ export interface AchievementContext {
   hasReincarnated: boolean;
   ascensionUnlocked: number;
   throneCompleted: boolean;
-  ownedLegendaries: readonly string[];
-  /** SET ids the soul has UNLOCKED (find any piece → whole set unlocks). */
-  unlockedSets: readonly string[];
+  ownedRelics: readonly string[];
+  /** Sets worn whole at some point, by id. */
+  setsWorn: readonly string[];
   discoveredMonsters: readonly string[];
   seenDialogueBeats: readonly string[];
   monsterKilledBy: Readonly<Record<string, number>>;
@@ -179,16 +179,16 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'relic-bound',
     name: 'Relic-Bound',
-    description: 'Get your first legendary relic.',
+    description: 'Get your first relic.',
     category: 'progression',
-    criteria: (c) => c.ownedLegendaries.length >= 1,
+    criteria: (c) => c.ownedRelics.length >= 1,
   },
   {
     id: 'a-matched-thread',
     name: 'A Matched Thread',
-    description: 'Find a set piece, which unlocks its whole set.',
+    description: 'Wear all 3 pieces of a set.',
     category: 'progression',
-    criteria: (c) => c.unlockedSets.length >= 1,
+    criteria: (c) => c.setsWorn.length >= 1,
   },
   {
     id: 'into-deeper-dark',
@@ -343,10 +343,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'matched',
     name: 'Matched',
-    description: 'Unlock 3 sets.',
+    description: 'Wear the whole set of 3 different heroes.',
     category: 'quirky',
     hidden: true,
-    criteria: (c) => c.unlockedSets.length >= 3,
+    criteria: (c) => c.setsWorn.length >= 3,
   },
   {
     id: 'the-wheel-grinds-on',
@@ -384,16 +384,16 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'every-relic',
     name: 'Every Relic',
-    description: 'Own every legendary relic.',
+    description: 'Own every relic.',
     category: 'completionist',
-    criteria: (c) => ownsAll(c.ownedLegendaries, LEGENDARY_ORDER),
+    criteria: (c) => ownsAll(c.ownedRelics, RELICS),
   },
   {
     id: 'every-set',
     name: 'Every Set',
-    description: 'Unlock every set.',
+    description: 'Wear the whole set of every hero.',
     category: 'completionist',
-    criteria: (c) => ownsAll(c.unlockedSets, GEAR_SETS.map((s) => s.id)),
+    criteria: (c) => ownsAll(c.setsWorn, Object.keys(POWER_SETS)),
   },
   {
     id: 'every-soul',

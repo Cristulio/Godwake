@@ -19,7 +19,7 @@ const KEY = { fighter: '1', ranger: '2', wizard: '3' };
 function fits() {
   const out = [], seen = (e) => e.getClientRects().length > 0, say = (e) => (e.textContent ?? '').trim().slice(0, 28);
   for (const e of document.querySelectorAll('.fight-key, .fight-key > *, .fight-turn, .take-words, .loot-words, .fight-odds, .fight-have, .fight-end, .fight-end > *, .fight-states')) if (seen(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 5) && getComputedStyle(e).display !== 'inline') out.push(`"${say(e)}" doesn't fit`);
-  for (const e of document.querySelectorAll('.fight-key, .fight-plate, .fight-plan, .fight-menu button, .fight-turn, .fight-end, .fight-potion, .fight-have > *, .fight-odds, .fight-log, .take-card, .take button:not(.loot-chest), .gear-slots li')) {
+  for (const e of document.querySelectorAll('.fight-key, .fight-plate, .fight-plan, .fight-menu button, .fight-turn, .fight-end, .fight-potion, .fight-have > *, .fight-odds, .fight-log, .take-card, .take button:not(.loot-chest)')) {
     const r = e.getBoundingClientRect();
     if (seen(e) && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`"${say(e)}" leaves the window`);
   }
@@ -134,7 +134,7 @@ await check('the trial', async ({ url }) => {
     let notes = 0, blows = 0, hits = 0;
     for (let i = 0; i < 420 && steps.at(-1) !== 'end'; i++) {
       await page.waitForTimeout(160);
-      const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.gear') ? 'gear' : document.querySelector('.loot-out') ? 'take' : document.querySelector('.loot-open') ? '' : document.querySelector('.loot') ? 'chest' : document.querySelector('.trial-end') ? 'end' : null));
+      const at = await page.evaluate(() => (document.querySelector('.combat-verdict button') ? 'verdict' : document.querySelector('.fight-ready') ? 'fight' : document.querySelector('.loot-out') ? 'take' : document.querySelector('.loot-open') ? '' : document.querySelector('.loot') ? 'chest' : document.querySelector('.trial-end') ? 'end' : null));
       if (!at) continue;
       if (at !== steps.at(-1)) {
         steps.push(at);
@@ -181,8 +181,7 @@ await check('the trial', async ({ url }) => {
         if (at === 'verdict') await page.evaluate(async () => { const { useSettingsStore } = await import('/src/stores/settingsStore.ts'); useSettingsStore.getState().setAutoBattle(false); useSettingsStore.getState().setSpeed(1); });
         if (at === 'verdict') await page.evaluate(() => document.querySelector('.combat-verdict button')?.click());
         if (at === 'chest') await page.keyboard.press('Enter');
-        if (at === 'take') await page.keyboard.press(take ?? 'Enter');
-        if (at === 'gear') await page.keyboard.press('Enter');
+        if (at === 'take') await page.keyboard.press(take ?? '1');
       } else if (at === 'fight' && i % 12 === 0) await look('fighting');
     }
     if (steps.at(-1) !== 'end') say(`never ended: ${steps.join(', ')}`);

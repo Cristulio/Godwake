@@ -100,7 +100,7 @@
   },
   "fighter.battle-master.paired-steel": {
     "name": "Aceros gemelos",
-    "description": "Con un arma ligera en la otra mano das un golpe más cada vez que atacas, con la mitad de los bonos de su equipo. Te llevas una daga para empezar."
+    "description": "Un arma ligera en la otra mano da un golpe más cada vez que atacas. Cambias tu escudo normal por una daga, salvo que esa mano tenga un objeto con poder."
   },
   "fighter.battle-master.tactical-reserve": {
     "name": "Reserva táctica",
@@ -131,7 +131,7 @@
   },
   "barbarian.unarmored-defense": {
     "name": "Defensa sin armadura",
-    "description": "Sin armadura, tu CA es 10 + Destreza + Constitución. Un escudo también suma."
+    "description": "Tu CA es 10 + Destreza + Constitución, más lo que sume tu equipo."
   },
   "barbarian.savage-cleave": {
     "name": "Tajo salvaje",
@@ -206,7 +206,7 @@
     "description": "Un arma enorme en cada mano y ningún plan B.",
     "archetype": "Dos filos",
     "lever0": "+2 más de daño cuerpo a cuerpo con la Furia.",
-    "lever1": "Otra arma a dos manos en la mano libre da un golpe más, más flojo, cada vez que atacas.",
+    "lever1": "Un arma en la otra mano da un golpe más, más flojo, cada vez que atacas.",
     "lever2": "Nivel 10: al entrar en Furia asustas 2 rondas al enemigo más duro."
   },
   "barbarian.berserker.frenzy": {
@@ -215,7 +215,7 @@
   },
   "barbarian.berserker.twin-fury": {
     "name": "Furia gemela",
-    "description": "Con otra arma a dos manos en la mano libre das un golpe más, más flojo, cada vez que atacas. Ese golpe nunca es crítico. Te llevas una gran hacha para empezar."
+    "description": "Llevas las armas a dos manos en una sola. Un arma en la otra mano da un golpe más, más flojo, cada vez que atacas, y si es a dos manos nunca es crítico. Te llevas una segunda gran hacha, salvo que esa mano tenga un objeto con poder."
   },
   "barbarian.berserker.intimidating-presence": {
     "name": "Presencia intimidante",
@@ -351,7 +351,7 @@
   },
   "ranger.blade-dancer.blade-dancer": {
     "name": "Hojas gemelas",
-    "description": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas, y la Marca del cazador vale para las dos. Te llevas una segunda espada corta."
+    "description": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas, y la Marca del cazador vale para las dos. Cambias tu arco normal por dos espadas cortas, pero un objeto con poder te lo quedas."
   },
   "ranger.blade-dancer.twin-rend": {
     "name": "Desgarro gemelo",
@@ -461,7 +461,7 @@
   },
   "rogue.thief.second-knife": {
     "name": "Segunda daga",
-    "description": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas, y otra oportunidad de Ataque furtivo si falla el primero."
+    "description": "Una hoja ligera en la otra mano da un golpe más cada vez que atacas, y otra oportunidad de Ataque furtivo si falla el primero. Te llevas una daga, salvo que esa mano tenga un objeto con poder."
   },
   "rogue.thief.deft-hands": {
     "name": "Manos diestras",
@@ -503,7 +503,7 @@
   },
   "wizard.spellcasting": {
     "name": "Lanzar conjuros",
-    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. La Armadura de mago siempre está activa: +4 a la CA sin armadura."
+    "description": "Cada conjuro cuesta un espacio, y los espacios vuelven al descansar. La Armadura de mago siempre está activa: +4 a la CA."
   },
   "wizard.arcane-cantrips": {
     "name": "Rayo de fuego",
@@ -760,15 +760,15 @@
   },
   "monk.martial-arts": {
     "name": "Artes marciales",
-    "description": "Tus puños hacen 1d6 + 3 de daño + Destreza, y crecen en los niveles 5, 11 y 17. Un arma de monje usa su propio daño."
+    "description": "Tus puños hacen 1d6 + 3 de daño + Destreza, y crecen en los niveles 5, 11 y 17."
   },
   "monk.unarmored-defense-monk": {
     "name": "Defensa sin armadura",
-    "description": "Sin armadura, tu CA es 12 + Destreza + Sabiduría."
+    "description": "Tu CA es 12 + Destreza + Sabiduría, más lo que sume tu equipo."
   },
   "monk.ki": {
     "name": "Ki",
-    "description": "1 punto de Ki por nivel, que vuelve al empezar cada pelea. Lo gastas en golpes especiales, con las manos vacías o con un arma de monje."
+    "description": "1 punto de Ki por nivel, que vuelve al empezar cada pelea. Lo gastas en golpes especiales."
   },
   "monk.flurry-of-blows": {
     "name": "Ráfaga de golpes",
@@ -961,13 +961,13 @@
     "name": "Colegio del Valor",
     "description": "Para pelear en primera fila, con el arma en la mano y sin dejar de cantar.",
     "archetype": "Atacante",
-    "lever0": "Llevas armadura media, escudo y cualquier arma.",
+    "lever0": "Te llevas un escudo: +2 a la CA.",
     "lever1": "+1 dado de canción de daño en cada golpe con arma (d6, hasta d12), y PG temporales cada ronda.",
     "lever2": "Nivel 6: das dos golpes cada vez que atacas."
   },
   "bard.valor.martial-training": {
     "name": "Entrenamiento marcial",
-    "description": "Puedes llevar armadura media, escudo y cualquier arma."
+    "description": "Te llevas un escudo: +2 a la CA. Si en la otra mano tienes un objeto con poder, te quedas con él."
   },
   "bard.valor.war-song": {
     "name": "Canto de guerra",

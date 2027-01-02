@@ -47,9 +47,9 @@ beforeEach(() => {
     chapter1Cleared: false,
     druidGroveUnlocked: true,
     ascensionUnlocked: 3,
-    renownSpent: 1500, // every relic slot open, so swap tests aren't slot-gated
+    renownSpent: 1500,
     knownNpcs: [],
-    ownedLegendaries: [],
+    ownedRelics: [],
     equippedRelics: {},
   });
   useScreenStore.setState({ screen: 'druid-grove', introSeen: true, quirksTutorialSeen: true });
@@ -106,36 +106,40 @@ describe('Grove HP upgrade — raises live max HP on purchase (the header bug)',
   });
 });
 
-describe('legendaries survive a character swap (account-level, soul-carried)', () => {
-  it('keeps owned relics + the loadout and the baked effects across selectCharacter', () => {
-    useMetaStore.setState({ ownedLegendaries: ['heartwood-talisman', 'bulwark-sigil'] });
-    const meta0 = useMetaStore.getState();
-    meta0.equipRelic('heartwood-talisman'); // Vampire
-    meta0.equipRelic('bulwark-sigil'); // Aegis
-    // Both relics are class-agnostic → two effect payloads baked on.
-    expect(useCharacterStore.getState().character!.legendaryEffects).toHaveLength(2);
+describe('relics belong to the player, not to one hero', () => {
+  it('stay, worn ones included, across selectCharacter', () => {
+    useMetaStore.setState({ ownedRelics: ['heartwood-talisman', 'bulwark-sigil', 'sages-diadem'], setsWorn: ['warlords-panoply'] });
+    useMetaStore.getState().equipRelic('heartwood-talisman');
+    useMetaStore.getState().equipRelic('sages-diadem');
+    expect(useCharacterStore.getState().character!.powerRelics).toEqual(['heartwood-talisman', 'sages-diadem']);
 
     useGameStore.getState().selectCharacter('wizard');
 
     const meta = useMetaStore.getState();
-    expect(meta.ownedLegendaries).toEqual(['heartwood-talisman', 'bulwark-sigil']);
-    expect(meta.equippedRelics).toEqual({ vampire: 'heartwood-talisman', aegis: 'bulwark-sigil' });
-    // The baked effects ride carrySoulProgress + the swap re-bake onto the new vessel.
+    expect(meta.ownedRelics).toEqual(['heartwood-talisman', 'bulwark-sigil', 'sages-diadem']);
+    expect(meta.equippedRelics).toEqual({ blood: 'heartwood-talisman', blade: 'sages-diadem' });
+    expect(meta.setsWorn).toEqual(['warlords-panoply']);
     const after = useCharacterStore.getState().character!;
     expect(after.classId).toBe('wizard');
-    expect(after.legendaryEffects).toHaveLength(2);
+    expect(after.powerRelics).toEqual(['heartwood-talisman', 'sages-diadem']);
   });
 
-  it('keeps the SET-unlock ledger across a class swap', () => {
-    // Set unlocks are permanent and class-agnostic: a body swap never drops them
-    // (the pieces themselves are run-scoped loot, re-bought each life).
-    useCharacterStore.setState({ character: makeFighter({ renown: 1000 }) });
-    useMetaStore.setState({ unlockedSets: ['warsong', 'vigil'] });
+  it('only one of each kind is worn', () => {
+    useMetaStore.setState({ ownedRelics: ['heartwood-talisman', 'bulwark-sigil'] });
+    useMetaStore.getState().equipRelic('heartwood-talisman');
+    useMetaStore.getState().equipRelic('bulwark-sigil');
+    expect(useCharacterStore.getState().character!.powerRelics).toEqual(['bulwark-sigil']);
+    useMetaStore.getState().unequipRelic('blood');
+    expect(useCharacterStore.getState().character!.powerRelics).toEqual([]);
+    useMetaStore.getState().equipRelic('sages-diadem');
+    expect(useCharacterStore.getState().character!.powerRelics).toEqual([]);
+  });
 
-    useGameStore.getState().selectCharacter('wizard');
-
-    const meta = useMetaStore.getState();
-    expect(meta.unlockedSets).toEqual(['warsong', 'vigil']);
+  it('a new one goes on at once when nothing of its kind is worn', () => {
+    expect(useMetaStore.getState().keepRelic('heartwood-talisman')).toEqual({ id: 'heartwood-talisman', worn: true });
+    expect(useMetaStore.getState().keepRelic('bulwark-sigil')).toEqual({ id: 'bulwark-sigil', worn: false });
+    expect(useMetaStore.getState().keepRelic('bulwark-sigil')).toBeNull();
+    expect(useMetaStore.getState()).toMatchObject({ ownedRelics: ['heartwood-talisman', 'bulwark-sigil'], equippedRelics: { blood: 'heartwood-talisman' } });
   });
 });
 
@@ -189,7 +193,7 @@ describe('persist round-trip — fresh boot rehydrates the meta loop', () => {
   // mirror write the reset triggers can't clobber the seed), then rehydrating.
   function seedAndReload(state: Record<string, unknown>, version: number) {
     useMetaStore.setState({
-      ownedLegendaries: [],
+      ownedRelics: [],
       equippedRelics: {},
       unlockedUpgrades: {},
       ascensionUnlocked: 0,
@@ -221,27 +225,26 @@ describe('persist round-trip — fresh boot rehydrates the meta loop', () => {
         ascensionUnlocked: 1,
         renownSpent: 0,
         knownNpcs: ['imoen'],
-        ownedLegendaries: ['heartwood-talisman', 'bulwark-sigil'],
-        // heartwood seats in Vampire (a starting slot, open at 0 renown spent).
-        equippedRelics: { vampire: 'heartwood-talisman' },
+        ownedRelics: ['heartwood-talisman', 'bulwark-sigil'],
+        equippedRelics: { blood: 'heartwood-talisman' },
       },
       SAVE_VERSION,
     );
 
     const meta = useMetaStore.getState();
-    expect(meta.ownedLegendaries).toEqual(['heartwood-talisman', 'bulwark-sigil']);
-    expect(meta.equippedRelics).toEqual({ vampire: 'heartwood-talisman' });
+    expect(meta.ownedRelics).toEqual(['heartwood-talisman', 'bulwark-sigil']);
+    expect(meta.equippedRelics).toEqual({ blood: 'heartwood-talisman' });
     expect(meta.unlockedUpgrades).toEqual({ 'mantle-of-the-wakened': 3 });
     expect(meta.ascensionUnlocked).toBe(1);
     expect(meta.chaptersCleared).toBe(2);
 
     // And the rehydrate must not have left the save wiped on disk.
     const onDisk = JSON.parse(localStorage.getItem(KEY)!);
-    expect(onDisk.state.ownedLegendaries).toEqual(['heartwood-talisman', 'bulwark-sigil']);
+    expect(onDisk.state.ownedRelics).toEqual(['heartwood-talisman', 'bulwark-sigil']);
     expect(onDisk.state.unlockedUpgrades).toEqual({ 'mantle-of-the-wakened': 3 });
   });
 
-  it('migrates a pre-legendary v8 save without wiping the Grove ledger', async () => {
+  it('migrates a v8 save, from before relics, without wiping the Grove ledger', async () => {
     await seedAndReload(
       {
         screen: 'hub',
@@ -258,7 +261,6 @@ describe('persist round-trip — fresh boot rehydrates the meta loop', () => {
         chapter1Cleared: true,
         druidGroveUnlocked: true,
         ascensionUnlocked: 2,
-        // v8 predates ownedLegendaries / activeLegendaries
       },
       8,
     );
@@ -268,18 +270,9 @@ describe('persist round-trip — fresh boot rehydrates the meta loop', () => {
     expect(meta.ascensionUnlocked).toBe(2);
     expect(meta.chaptersCleared).toBe(3);
     // Migration backfills the new fields as empty, not the existing ones as empty.
-    expect(meta.ownedLegendaries).toEqual([]);
+    expect(meta.ownedRelics).toEqual([]);
 
     const onDisk = JSON.parse(localStorage.getItem(KEY)!);
     expect(onDisk.state.unlockedUpgrades).toEqual({ 'mantle-of-the-wakened': 4 });
-  });
-});
-
-describe('legendary drop sanity', () => {
-  it('banks an un-owned relic from the elite-drop pool', () => {
-    useMetaStore.setState({ ownedLegendaries: [] });
-    const id = useMetaStore.getState().grantLegendaryDrop(false);
-    expect(id).not.toBeNull();
-    expect(useMetaStore.getState().ownedLegendaries).toContain(id!);
   });
 });

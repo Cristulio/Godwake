@@ -63,12 +63,6 @@ describe('useCharacterStore — basic CRUD', () => {
     expect(useCharacterStore.getState().character).toBeNull();
   });
 
-  it('unequipSlot updates equipped slot to null', () => {
-    const ch = makeFighter();
-    useCharacterStore.setState({ character: ch });
-    useCharacterStore.getState().unequipSlot('mainHand');
-    expect(useCharacterStore.getState().character?.equipped.mainHand).toBeNull();
-  });
 });
 
 describe('useDelveStore — basic CRUD', () => {

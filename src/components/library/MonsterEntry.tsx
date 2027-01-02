@@ -1,7 +1,7 @@
 import type { Monster, MonsterAction } from '../../schemas/monster';
 import { getMonster } from '../../content/monsters';
 import { abilityModifier, formatModifier, ABILITY_NAMES } from '../../types/abilities';
-import { damageOf, localizedDamageType } from '../inventory/itemDisplay';
+import { damageOf, damageWord } from '../../i18n/damageWords';
 import { Icon, hasIcon } from '../ui/Icon';
 import { useGameStore } from '../../stores/gameStore';
 import { useT } from '../../i18n/useT';
@@ -90,7 +90,7 @@ export function MonsterEntry({ monster }: { monster: Monster }) {
           {affinities.map(({ d, key }) => (
             <span key={key + d} className={`chip affinity-${key}`}>
               {hasIcon(d) && <Icon name={d} />}
-              {t(`screens.monsterDetail.${key}`, { d: localizedDamageType(d) })}
+              {t(`screens.monsterDetail.${key}`, { d: damageWord(d) })}
             </span>
           ))}
         </div>

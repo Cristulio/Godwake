@@ -2,13 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import en from '../../i18n/locales/en/powers.json';
 import es from '../../i18n/locales/es/powers.json';
 import { getLocalized } from '../../i18n';
-import { canEquip, equipDenialReason, equipItem, hasShieldEquipped } from '../../engine/character/equip';
+import { canWear, hasShieldEquipped, wear } from '../../engine/character/equip';
 import { computeAC } from '../../engine/character/derived';
+import { growth } from '../../engine/items/number';
 import { hasPower, setPiecesWorn, SLOT_OF, wearsPowers } from '../../engine/items/worn';
 import { makeHero } from '../../test/fight';
 import { dress, wholeSet } from '../../test/powers';
 import type { Character } from '../../types/character';
-import { RELIC_KINDS, relicKind } from '../relicPowers';
+import { RELIC_KINDS, relicKind } from '../relics';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getItem, listItems } from '.';
 import { POWER_GEAR, POWER_SETS, type Place } from './powers';
@@ -18,9 +19,7 @@ const relics = Object.values(RELIC_KINDS).flat();
 const sets = Object.keys(POWER_SETS);
 const rows = { en: en as Record<string, Record<string, string>>, es: es as Record<string, Record<string, string>> };
 
-function putOn(hero: Character, id: string): Character {
-  return equipItem({ ...hero, inventory: [...hero.inventory, { itemId: id }] }, hero.inventory.length);
-}
+const putOn = (hero: Character, id: string): Character => wear(hero, { itemId: id });
 
 describe('the gear with powers', () => {
   it('is 45 items, 18 relics and 9 sets of three', () => {
@@ -32,18 +31,19 @@ describe('the gear with powers', () => {
     expect(new Set(Object.values(POWER_SETS).map((s) => s.hero)).size).toBe(9);
   });
 
-  it('can be looked up like any item, and no shop or chest knows of it yet', () => {
+  it('can be looked up like any item', () => {
     const known = new Set(listItems().map((i) => i.id));
     for (const { item } of gear) {
       expect(getItem(item.id)).toBe(item);
-      expect(known.has(item.id)).toBe(false);
+      expect(known.has(item.id)).toBe(true);
     }
   });
 
   it('has a plain number on every piece', () => {
     for (const { item, place } of gear) {
       if (item.kind === 'weapon') expect((item.damageMod ?? 0) + (item.attackMod ?? 0)).toBeGreaterThan(0);
-      else if (item.kind === 'armor' || item.kind === 'accessory') expect(item.baseAC).toBeGreaterThanOrEqual(place === 'off' ? 0 : 1);
+      else if (item.kind === 'armor') expect(item.baseAC).toBeGreaterThanOrEqual(place === 'off' ? 0 : 1);
+      else if (item.kind === 'accessory') expect(growth(SLOT_OF[place], item.id, 1)).toBeGreaterThan(0);
       else throw new Error(`${item.id} is a ${item.kind}`);
     }
   });
@@ -56,7 +56,7 @@ describe('its texts', () => {
   it.each(['en', 'es'] as const)('has one row for each thing in %s', (locale) => {
     expect(Object.keys(rows[locale]).sort()).toEqual(ids);
     for (const { item, power } of gear) expect(Object.keys(rows[locale][item.id])).toEqual(power ? ['name', 'power', 'flavor'] : ['name']);
-    for (const id of relics) expect(Object.keys(rows[locale][id])).toEqual(['name', 'power']);
+    for (const id of relics) expect(Object.keys(rows[locale][id])).toEqual(['name', 'power', 'flavor']);
     for (const id of sets) expect(Object.keys(rows[locale][id])).toEqual(['name', 'two', 'three']);
   });
 
@@ -84,8 +84,8 @@ describe('wearing it', () => {
     for (const { item, place, heroes } of gear) {
       for (const classId of ['fighter', 'barbarian', 'rogue', 'paladin', 'ranger', 'monk', 'wizard', 'druid', 'bard'] as const) {
         const hero = makeHero(classId, 1);
-        expect([item.id, classId, canEquip(hero, item.id)]).toEqual([item.id, classId, heroes.includes(classId)]);
-        if (!heroes.includes(classId)) expect(equipDenialReason(hero, item.id)).toBeTruthy();
+        expect([item.id, classId, canWear(hero, item.id)]).toEqual([item.id, classId, heroes.includes(classId)]);
+        if (!heroes.includes(classId)) expect(putOn(hero, item.id)).toBe(hero);
         else expect(putOn(hero, item.id).equipped[SLOT_OF[place]]?.itemId).toBe(item.id);
       }
     }

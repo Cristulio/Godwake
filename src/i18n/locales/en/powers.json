@@ -226,75 +226,93 @@
   },
   "heartwood-talisman": {
     "name": "Heartwood Talisman",
-    "power": "Each kill heals you for 10% of your max HP."
+    "power": "Each kill heals you for 10% of your max HP.",
+    "flavor": "A knot of living wood from Mielikki's grove, still warm."
   },
   "bulwark-sigil": {
     "name": "Bulwark Sigil",
-    "power": "The first hit you take in each fight does no damage."
+    "power": "The first hit you take in each fight does no damage.",
+    "flavor": "An old shield boss with a ward hammered into it."
   },
   "ironheart-brooch": {
     "name": "Ironheart Brooch",
-    "power": "Your first Guard in each fight blocks all the damage instead of half."
+    "power": "Your first Guard in each fight blocks all the damage instead of half.",
+    "flavor": "A dwarven clasp with a dent right over the heart."
   },
   "band-of-renewal": {
     "name": "Band of Renewal",
-    "power": "After each fight, you get back 50% of the HP you lost in it."
+    "power": "After each fight, you get back 50% of the HP you lost in it.",
+    "flavor": "A plain green ring that farm widows pass down."
   },
   "wardstone-of-the-unbroken": {
     "name": "Wardstone of the Unbroken",
-    "power": "No single hit can take more than 33% of your max HP."
+    "power": "No single hit can take more than 33% of your max HP.",
+    "flavor": "The keystone of a fort that never fell."
   },
   "ring-of-the-restless-lich": {
     "name": "Ring of the Restless Lich",
-    "power": "Once per run, when you die, you come back with 50% of your max HP."
+    "power": "Once per run, when you die, you come back with 50% of your max HP.",
+    "flavor": "The finger it came off still twitches in a jar somewhere."
   },
   "sages-diadem": {
     "name": "Sage's Diadem",
-    "power": "The first move in each fight that costs points or a spell slot is free."
+    "power": "The first move in each fight that costs points or a spell slot is free.",
+    "flavor": "It hums when you're about to say something stupid."
   },
   "hunters-eye": {
     "name": "Hunter's Eye",
-    "power": "Pick 1 enemy when a fight starts. Until it dies, you do +33% damage to it and 33% less to the others."
+    "power": "Pick 1 enemy when a fight starts. Until it dies, you do +33% damage to it and 33% less to the others.",
+    "flavor": "A hawk's eye turned to stone that still follows movement."
   },
   "gauntlets-of-the-titan": {
     "name": "Gauntlets of the Titan",
-    "power": "+50% damage to enemies above 75% HP."
+    "power": "+50% damage to enemies above 75% HP.",
+    "flavor": "Made for a giant, so you've stuffed them with wool."
   },
   "reavers-chain": {
     "name": "Reaver's Chain",
-    "power": "If your hit leaves an enemy below 12% HP, it dies."
+    "power": "If your hit leaves an enemy below 12% HP, it dies.",
+    "flavor": "Barbed links from a raider's ship that never come quite clean."
   },
   "duelists-whetstone": {
     "name": "Duelist's Whetstone",
-    "power": "Each time in a row you hit the same enemy, you do 10% more damage to it, up to 50%. Hitting another enemy starts over."
+    "power": "Each time in a row you hit the same enemy, you do 10% more damage to it, up to 50%. Hitting another enemy starts over.",
+    "flavor": "Its last owner won forty duels and lost one."
   },
   "mask-of-the-perfect-kill": {
     "name": "Mask of the Perfect Kill",
-    "power": "If you take an enemy from full HP to 0 in one turn, you get an extra turn."
+    "power": "If you take an enemy from full HP to 0 in one turn, you get an extra turn.",
+    "flavor": "Blank porcelain with one chip under the left eye."
   },
   "idol-of-the-threefold-hunt": {
     "name": "Idol of the Threefold Hunt",
-    "power": "Elites and bosses offer 4 items to choose from instead of 3."
+    "power": "Elites and bosses offer 4 items to choose from instead of 3.",
+    "flavor": "A wolf, a hawk and a snake share one wooden body."
   },
   "hammer-of-the-deep-forge": {
     "name": "Hammer of the Deep Forge",
-    "power": "At every camp, the smith improves 1 piece of your gear for free."
+    "power": "At every camp, the smith improves 1 piece of your gear for free.",
+    "flavor": "The dwarves who made it cooled it in giant's blood."
   },
   "cloak-of-the-nightwind": {
     "name": "Cloak of the Nightwind",
-    "power": "Once per chapter, you can skip a room."
+    "power": "Once per chapter, you can skip a room.",
+    "flavor": "Black wool that makes no sound, even in a gale."
   },
   "codex-of-the-veiled-star": {
     "name": "Codex of the Veiled Star",
-    "power": "The map shows which items each elite and boss will offer."
+    "power": "The map shows which items each elite and boss will offer.",
+    "flavor": "The notes in the margins change while you sleep."
   },
   "the-last-oath": {
     "name": "The Last Oath",
-    "power": "You pick 2 blessings at your first shrine instead of 1."
+    "power": "You pick 2 blessings at your first shrine instead of 1.",
+    "flavor": "A shard of a paladin's sword that warms up near the wicked."
   },
   "serpent-fang-ring": {
     "name": "Serpent-Fang Ring",
-    "power": "Once per run, you can steal 1 item from a merchant. After that, every merchant charges you 25% more."
+    "power": "Once per run, you can steal 1 item from a merchant. After that, every merchant charges you 25% more.",
+    "flavor": "The viper's tooth in it still drips."
   },
   "warlords-panoply": {
     "name": "Warlord's Panoply",

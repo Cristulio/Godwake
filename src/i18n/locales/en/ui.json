@@ -153,21 +153,12 @@
     }
   },
   "shop": {
-    "arms": "Arms & Armour",
-    "setGear": "Set gear",
-    "reliquary": "Relic",
-    "draughts": "Potions",
-    "sellFromPack": "Sell from your pack",
-    "buyBackHeader": "Just sold",
-    "buyBack": "Take back",
-    "moveOn": "Leave",
-    "cannotPurchase": "You can't buy that."
+    "moveOn": "Leave"
   },
   "map": {
     "chooseRoad": "Choose your road",
     "hpTitle": "Health",
     "goldTitle": "Gold",
-    "pack": "Pack",
     "abandon": "Turn back",
     "abandonTitle": "Turn back?",
     "abandonBody": "You go home alive. This run's gold and gear stay down here.",
@@ -205,11 +196,9 @@
     "prize": {
       "gold": "{a} to {b} gold",
       "xp": "{n} XP",
-      "item": "{n}% chance of an item",
       "potion": "{n}% chance of a potion",
-      "relic": "{n}% chance of a legendary relic",
-      "set": "{n}% chance of a set piece",
-      "grudge": "1 rare item"
+      "relic": "{n}% chance of a relic",
+      "items": "1 item, you choose from {n}"
     }
   },
   "feedback": {

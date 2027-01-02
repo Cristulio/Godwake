@@ -40,23 +40,21 @@
         "textUnhurt": "Tienes todos tus PG. Solo recuperas tus poderes y espacios de conjuro."
       },
       "hone": {
-        "title": "Afilar tu equipo",
-        "text": "+1 a un arma, escudo o armadura que lleves puesta. Dura toda la incursión."
+        "title": "Arreglar tu equipo",
+        "text": "Una pieza que llevas queda tan buena como las que se encuentran en este capítulo. No descansas."
       }
     },
     "rested": "Descansaste.",
-    "honeUpgrade": "+{from} → +{to}",
-    "honeAtCap": "Ya no sube más",
-    "honeNone": "No llevas nada puesto que se pueda afilar.",
-    "honeAllCapped": "Todo lo que llevas ya está al máximo.",
-    "honeTaken": "+1, y te queda toda la incursión."
+    "honeAllCapped": "Aquí ya no puedes mejorar nada de lo que llevas.",
+    "honeTaken": "Tu equipo ha mejorado."
   },
   "shrine": {
     "chooseBlessing": "Elige una bendición",
     "leave": "Irte sin ninguna",
     "accepts": "Es tuya hasta que mueras",
     "empty": "Ya tienes todas las bendiciones que este altar puede darte",
-    "tithe": "Diezmo del santuario: +{n} de oro."
+    "tithe": "Diezmo del santuario: +{n} de oro.",
+    "chooseAgain": "Elige una más"
   },
   "elite": {
     "title": "Te cierra el paso",
@@ -126,7 +124,10 @@
     "tempHpKept": "Conservas los {n} PG temporales que tenías",
     "gold": "{n} de oro",
     "goldCharisma": "+{n} de oro por tu Carisma",
-    "item": "{name}, en tu mochila",
+    "item": {
+      "one": "1 objeto para ti",
+      "other": "1 objeto, eliges entre {count}"
+    },
     "blessing": "Bendición: {name}",
     "noBlessing": "Ya tienes todas las bendiciones que puedes usar",
     "quirk": "Rareza cambiada: {old} por {new}",
@@ -144,29 +145,19 @@
     "needHp": "Cuesta {cost} PG. Solo tienes {have}.",
     "friend": "{name} te debe un favor",
     "foe": "{name} no va a olvidar esto",
-    "shopPrices": "{n}% en los precios de los dos próximos mercaderes"
+    "shopPrices": "{n}% en los precios de los dos próximos mercaderes",
+    "weapon": {
+      "one": "1 arma para ti",
+      "other": "1 arma, eliges entre {count}"
+    }
   },
   "promise": {
-    "item": "1 objeto al azar. Rareza: {rarity}",
-    "weapon": "1 arma al azar. Rareza: {rarity}",
-    "armor": "1 armadura o escudo al azar. Rareza: {rarity}",
-    "accessory": "1 accesorio al azar. Rareza: {rarity}",
     "blessing": "1 bendición al azar para esta incursión",
     "quirk": "Pierdes tu maldición {old} y ganas una rareza al azar",
     "ambush": "Una pelea: {foes}",
     "friend": "1 favor, para una pelea futura. {does}",
     "foe": "1 cuenta pendiente: un enemigo más en una pelea futura",
     "mystery": "No hay forma de saber qué hace"
-  },
-  "wares": {
-    "restores": "Cura {dice} PG.",
-    "buy": "Comprar",
-    "sold": "Vendido",
-    "needMore": "Faltan {n}",
-    "sell": "Vender",
-    "legendaryBanks": "Reliquia legendaria. Es tuya para siempre.",
-    "bound": "Tuya",
-    "currentlyEquipped": "Lo que llevas puesto"
   },
   "screen": {
     "noDelve": "Ahora mismo no estás de viaje.",

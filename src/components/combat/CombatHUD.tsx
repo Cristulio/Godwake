@@ -8,7 +8,6 @@ import type { CombatState } from '../../types/combat';
 import type { ConditionName } from '../../types/conditions';
 import { computeAC, critRange, characterHasMechanic } from '../../engine/character/derived';
 import { effectiveAC, AC_SOFTCAP } from '../../engine/character/effectiveAC';
-import { swingAffixMods } from '../../engine/items/affixMods';
 import { casterSpellSlots, rogueCunningActionMax } from '../../engine/character/actions';
 import {
   martialFlavor,
@@ -26,6 +25,8 @@ import {
   BLESSING_GOD_GLYPH,
   type BlessingModifiers,
 } from '../../schemas/blessing';
+import { ItemIcon } from '../inventory/ItemIcon';
+import { powersWorn } from '../loot/powersWorn';
 import { PlayerPortrait } from './PlayerPortrait';
 import { SlotPips } from './SlotPips';
 import { t } from '../../i18n';
@@ -159,7 +160,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
   const { tc } = useT();
   const { classId, resources } = character;
   const ac = computeAC(character);
-  const critBand = critRange(character, swingAffixMods(character, 'mainHand'));
+  const critBand = critRange(character);
   const isRogue = classId === 'rogue';
 
   const martial = martialFlavor(character);
@@ -217,6 +218,7 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
   })();
 
   const { hp } = character;
+  const powers = powersWorn(character);
   return (
     <div className="combat-hud" aria-label={t('combat.hud.label')}>
       <div className="flex items-center gap-3 w-full">
@@ -384,6 +386,26 @@ export function CombatHUD({ character, state, onToggleShieldAutoFire }: CombatHU
       {buffs.map((b) => (
         <Row key={b} icon={b === 'mistyStep' ? 'misty-step' : 'ward'} name={t(`combat.hud.${b}Name`)} note={t(`combat.hud.${b}Desc`)} tone="on" />
       ))}
+
+      {powers.length > 0 && (
+        <div className="hud-blessings">
+          {powers.map(({ id, picture, name, rules }) => (
+            <Tip
+              key={id}
+              className={state.powerEvent?.itemId === id ? 'hud-power-on' : ''}
+              label={name}
+              content={
+                <>
+                  <b className="tip-title">{name}</b>
+                  {rules.map((rule) => <span key={rule}>{rule}</span>)}
+                </>
+              }
+            >
+              <ItemIcon id={picture} size={34} />
+            </Tip>
+          ))}
+        </div>
+      )}
 
       {blessings.length > 0 && (
         <div className="hud-blessings">

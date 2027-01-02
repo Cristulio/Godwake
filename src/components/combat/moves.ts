@@ -1,16 +1,18 @@
-import { attackWeaponId, weaponDamageDice } from '../../engine/combat/attack/playerAttack';
+import { attackWeaponId, hasSwingLeft, weaponDamageDice } from '../../engine/combat/attack/playerAttack';
 import type { BardSongId, Character } from '../../types/character';
 import type { CombatState } from '../../types/combat';
-import { canCallFavour, isPlayerTurn } from '../../engine/combat';
+import { canCallFavour, canChoosePrey, canRingBell, isPlayerTurn } from '../../engine/combat';
+import { firstPotionIsDouble } from '../../engine/combat/useItem';
+import { layOnHandsIsFree } from '../../engine/combat/layOnHands';
+import { canPay, priceNow, type Price } from '../../engine/combat/powers/pay';
 import { maxAttacksPerAction } from '../../engine/combat/attack/playerAttack';
 import { characterHasMechanic, isFullCaster, isWildShaped } from '../../engine/character/derived';
 import { isRageUnlimited, rageRoundsFor } from '../../engine/character/actions';
-import { rageBrokenByArmor } from '../../engine/character/equip';
-import { martialFlavor, martialPointsLeft, martialOffenseDamage, martialOffenseAttackBonus, martialDefenseReduction, martialOffenseCost, martialDisruptCost, MARTIAL_DEFENSE_COST } from '../../engine/combat/martialResource';
+import { martialFlavor, martialOffenseDamage, martialOffenseAttackBonus, martialDefenseReduction, martialOffenseCost, martialDisruptCost, MARTIAL_DEFENSE_COST } from '../../engine/combat/martialResource';
 import { getItem } from '../../content/items';
 import { canGuard } from '../../engine/combat/guard';
-import { stunningStrikeKiCost, monkKitActive, ELEMENTAL_BURST_KI_COST } from '../../engine/combat/monk';
-import { bardActiveSongs, bardInspirationLeft, bardKnownSongs } from '../../engine/combat/bard';
+import { stunningStrikeKiCost, ELEMENTAL_BURST_KI_COST } from '../../engine/combat/monk';
+import { bardActiveSongs, bardKnownSongs } from '../../engine/combat/bard';
 import { isPaladin, layOnHandsLeft, paladinHasSmiteSlot } from '../../engine/combat/paladin';
 import { canCastSpell } from '../../engine/combat/spells';
 import { useT } from '../../i18n/useT';
@@ -32,6 +34,8 @@ export interface Move {
   run: () => void;
   tip: string;
   tutorial?: string;
+  /** The item or relic that gives this move. */
+  from?: string;
 }
 
 export interface MoveProps {
@@ -58,6 +62,9 @@ export interface MoveProps {
   onSpells: () => void;
   onUseItem: () => void;
   onFavour: () => void;
+  /** The two powers that are used by hand: Small Bell and Hunter's Eye. */
+  onRingBell: () => void;
+  onChoosePrey: () => void;
   onEndTurn: () => void;
 }
 
@@ -86,6 +93,8 @@ export function useMoves({
   onSpells,
   onUseItem,
   onFavour,
+  onRingBell,
+  onChoosePrey,
   onEndTurn,
 }: MoveProps) {
   const { t, tc } = useT();
@@ -97,10 +106,13 @@ export function useMoves({
   // Monk: a queued Flurry of Blows lets the monk keep striking after the Attack
   // action is spent.
   const hasFlurryStrike = (character.flurryStrikesRemaining ?? 0) > 0;
-  const canAttack =
-    playersTurn &&
-    active &&
-    (!character.actionEconomy.actionUsed || hasBonusAttack || hasFlurryStrike);
+  const canAttack = playersTurn && active && hasSwingLeft(state, character);
+  const affords = (price: Price) => canPay(state, character, price);
+  /** The usual price in words, or what a power makes of it today. */
+  const priced = (price: Price, usual: string) => {
+    const now = priceNow(state, character, price);
+    return now === 'free' ? t('combat.move.free') : now ? t('combat.move.paysHp', { n: now.hp }) : usual;
+  };
 
   const isFighter = character.classId === 'fighter';
   const isRogue = character.classId === 'rogue';
@@ -147,9 +159,9 @@ export function useMoves({
   // the shared OFFENSE / DEFENSE / DISRUPT spends. At most one point's-worth a
   // turn (martialSpentThisTurn). The flavor strings drive the in-world labels.
   const martial = martialFlavor(character);
-  const martialPoints = martialPointsLeft(character);
-  const offenseCost = martialOffenseCost(character);
-  const disruptCost = martialDisruptCost(character);
+  const offensePrice: Price = { move: 'martial-offense', purse: 'martial', cost: martialOffenseCost(character) };
+  const defensePrice: Price = { move: 'martial-defense', purse: 'martial', cost: MARTIAL_DEFENSE_COST };
+  const disruptPrice: Price = { move: 'martial-disrupt', purse: 'martial', cost: martialDisruptCost(character) };
   const martialSpent = character.martialSpentThisTurn === true;
   const offenseUp = character.martialOffenseActive === true;
   const disruptArmed = character.martialDisruptActive === true;
@@ -170,7 +182,7 @@ export function useMoves({
     !martialSpent &&
     !offenseUp &&
     martialBonusFree &&
-    martialPoints >= offenseCost &&
+    affords(offensePrice) &&
     !character.actionEconomy.actionUsed;
   const canMartialDefense =
     playersTurn &&
@@ -178,7 +190,7 @@ export function useMoves({
     hasMartialDefense &&
     !martialSpent &&
     martialBonusFree &&
-    martialPoints >= MARTIAL_DEFENSE_COST &&
+    affords(defensePrice) &&
     !midMultiattack;
   const canMartialDisrupt =
     playersTurn &&
@@ -186,7 +198,7 @@ export function useMoves({
     hasMartialDisrupt &&
     !martialSpent &&
     !disruptArmed &&
-    martialPoints >= disruptCost &&
+    affords(disruptPrice) &&
     !character.actionEconomy.actionUsed;
 
   const cunningRemaining = character.resources.cunningActionUsesRemaining ?? 0;
@@ -194,7 +206,7 @@ export function useMoves({
     playersTurn &&
     active &&
     isRogue &&
-    cunningRemaining > 0 &&
+    affords({ move: 'cunning-action', purse: 'cunning', cost: 1 }) &&
     !character.actionEconomy.bonusActionUsed;
 
   // Barbarian Rage (bonus action) — a rationed charge now: disabled while raging,
@@ -204,14 +216,11 @@ export function useMoves({
   const rageUnlimited = isRageUnlimited(character);
   const rageCharges = character.resources.rageChargesRemaining ?? 0;
   const hasRageCharge = rageUnlimited || rageCharges > 0;
-  // Heavy plate smothers the fury — Rage can't take hold while it's worn.
-  const rageBlockedByArmor = rageBrokenByArmor(character);
   const canRage =
     playersTurn &&
     active &&
     isBarbarian &&
     !raging &&
-    !rageBlockedByArmor &&
     hasRageCharge &&
     !character.actionEconomy.bonusActionUsed;
 
@@ -242,21 +251,18 @@ export function useMoves({
     (!isMarkLive || hasOtherMarkableTarget);
 
   // Monk Ki actions. Flurry of Blows / Patient Defense are bonus-action Ki
-  // spends; Stunning Strike is a free stance armed before the swing. All gate on
-  // a Ki point in the well AND the kit being live — bare hands or a themed monk
-  // weapon. With an ordinary weapon in hand the buttons stay visible but dark,
-  // so the cost of the held steel is legible at a glance.
-  const ki = character.resources.kiPointsRemaining ?? 0;
-  const monkKitOn = isMonk && monkKitActive(character);
-  const kitDarkTitle = isMonk && !monkKitOn ? t('combat.bar.kitDark') : null;
+  // spends; Stunning Strike is a free stance armed before the swing.
+  const flurryPrice: Price = { move: 'flurry-of-blows', purse: 'ki', cost: 1 };
+  const patientPrice: Price = { move: 'patient-defense', purse: 'ki', cost: 1 };
+  const stunningPrice: Price = { move: 'stunning-strike', purse: 'ki', cost: stunningStrikeKiCost(character) };
+  const burstPrice: Price = { move: 'elemental-burst', purse: 'ki', cost: ELEMENTAL_BURST_KI_COST };
   const hasFlurry = isMonk && characterHasMechanic(character, 'flurry-of-blows');
   const flurryQueued = hasFlurryStrike;
   const canFlurry =
     playersTurn &&
     active &&
     hasFlurry &&
-    monkKitOn &&
-    ki > 0 &&
+    affords(flurryPrice) &&
     !flurryQueued &&
     !character.actionEconomy.bonusActionUsed &&
     !midMultiattack;
@@ -266,8 +272,7 @@ export function useMoves({
     playersTurn &&
     active &&
     hasPatientDefense &&
-    monkKitOn &&
-    ki > 0 &&
+    affords(patientPrice) &&
     !patientActive &&
     !character.actionEconomy.bonusActionUsed &&
     !midMultiattack;
@@ -277,8 +282,7 @@ export function useMoves({
     playersTurn &&
     active &&
     hasStunningStrike &&
-    monkKitOn &&
-    ki >= stunningStrikeKiCost(character) &&
+    affords(stunningPrice) &&
     !stunningArmed &&
     !character.actionEconomy.actionUsed;
   const hasElementalBurst = isMonk && characterHasMechanic(character, 'elemental-burst');
@@ -286,8 +290,7 @@ export function useMoves({
     playersTurn &&
     active &&
     hasElementalBurst &&
-    monkKitOn &&
-    ki >= ELEMENTAL_BURST_KI_COST &&
+    affords(burstPrice) &&
     !character.actionEconomy.bonusActionUsed &&
     !midMultiattack;
 
@@ -297,11 +300,11 @@ export function useMoves({
   const isBard = character.classId === 'bard';
   const songBook = isBard ? bardKnownSongs(character) : [];
   const activeSongs = bardActiveSongs(character);
-  const inspirationDice = bardInspirationLeft(character);
+  const songPrice: Price = { move: 'bard-song', purse: 'inspiration', cost: 1 };
   const canSwitchSong =
     playersTurn &&
     active &&
-    inspirationDice > 0 &&
+    affords(songPrice) &&
     !character.actionEconomy.bonusActionUsed &&
     !midMultiattack;
 
@@ -317,7 +320,7 @@ export function useMoves({
     hasLayOnHands &&
     layPool > 0 &&
     character.hp.current < character.hp.max &&
-    !character.actionEconomy.bonusActionUsed &&
+    (!character.actionEconomy.bonusActionUsed || layOnHandsIsFree(character)) &&
     !midMultiattack;
 
   // Paladin Divine Smite: a free declaration that arms the next weapon hit to
@@ -325,12 +328,13 @@ export function useMoves({
   // already armed, out of slots, or the Attack action is spent.
   const hasDivineSmite = isPal && characterHasMechanic(character, 'divine-smite');
   const smiteArmed = character.smiteArmed === true;
+  const smitePrice: Price = { move: 'divine-smite', purse: 1, cost: 1 };
   const canDivineSmite =
     playersTurn &&
     active &&
     hasDivineSmite &&
     !smiteArmed &&
-    paladinHasSmiteSlot(character) &&
+    (paladinHasSmiteSlot(character) || affords(smitePrice)) &&
     !character.actionEconomy.actionUsed &&
     !midMultiattack;
 
@@ -363,7 +367,7 @@ export function useMoves({
     playersTurn &&
     active &&
     isCasterClass &&
-    knownSpells.some((id) => canCastSpell(character, id).ok);
+    knownSpells.some((id) => canCastSpell(character, id, state).ok);
 
   const consumableCount = character.inventory.filter((ref) => {
     try {
@@ -383,6 +387,7 @@ export function useMoves({
       return false;
     }
     if (item.kind !== 'consumable') return false;
+    if (firstPotionIsDouble(state, character)) return true;
     return item.actionCost === 'bonus'
       ? !character.actionEconomy.bonusActionUsed
       : !character.actionEconomy.actionUsed;
@@ -426,7 +431,7 @@ export function useMoves({
   if (martial && hasMartialOffense) {
     moves.push({
       id: 'offense', icon: isRanger ? 'precision' : 'power-attack', label: martial.offense,
-      cost: martialLeverCostsBonus ? 'bonus' : 'free', price: `${offenseCost} ${pool}`,
+      cost: martialLeverCostsBonus ? 'bonus' : 'free', price: priced(offensePrice, `${offensePrice.cost} ${pool}`),
       on: offenseUp, can: canMartialOffense, run: onMartialOffense,
       tip: isFighter
         ? t('combat.bar.offenseFighter', { hit: martialOffenseAttackBonus(character), dmg: martialOffenseDamage(character) })
@@ -436,13 +441,13 @@ export function useMoves({
   if (martial && hasMartialDefense) {
     moves.push({
       id: 'defense', icon: 'brace', label: martial.defense, cost: martialLeverCostsBonus ? 'bonus' : 'free',
-      price: `${MARTIAL_DEFENSE_COST} ${pool}`, can: canMartialDefense, run: onMartialDefense,
+      price: priced(defensePrice, `${MARTIAL_DEFENSE_COST} ${pool}`), can: canMartialDefense, run: onMartialDefense,
       tip: t('combat.bar.defense', { reduction: martialDefenseReduction(character) }),
     });
   }
   if (martial && hasMartialDisrupt) {
     moves.push({
-      id: 'disrupt', icon: 'disrupt', label: martial.disrupt, cost: 'free', price: `${disruptCost} ${pool}`,
+      id: 'disrupt', icon: 'disrupt', label: martial.disrupt, cost: 'free', price: priced(disruptPrice, `${disruptPrice.cost} ${pool}`),
       on: disruptArmed, can: canMartialDisrupt, run: onMartialDisrupt, tip: t('combat.bar.disrupt'),
     });
   }
@@ -456,11 +461,7 @@ export function useMoves({
     moves.push({
       id: 'rage', icon: 'rage', label: t('combat.move.rage'), cost: 'bonus',
       left: raging ? undefined : rageUnlimited ? '∞' : rageCharges, on: raging, can: canRage, run: onRage, tutorial: 'abilities',
-      tip: rageBlockedByArmor
-        ? t('combat.bar.rageArmor')
-        : !raging && !hasRageCharge
-          ? t('combat.bar.rageEmpty')
-          : t('combat.bar.rage', { rounds: rageRoundsFor(character) }),
+      tip: !raging && !hasRageCharge ? t('combat.bar.rageEmpty') : t('combat.bar.rage', { rounds: rageRoundsFor(character) }),
     });
   }
   if (isRanger && characterHasMechanic(character, 'hunters-mark')) {
@@ -471,34 +472,34 @@ export function useMoves({
   }
   if (hasFlurry) {
     moves.push({
-      id: 'flurry', icon: 'flurry', label: t('combat.move.flurry'), cost: 'bonus', price: '1 Ki', on: flurryQueued,
-      can: canFlurry, run: onFlurry, tip: kitDarkTitle ?? t('combat.bar.flurry'), tutorial: 'abilities',
+      id: 'flurry', icon: 'flurry', label: t('combat.move.flurry'), cost: 'bonus', price: priced(flurryPrice, '1 Ki'), on: flurryQueued,
+      can: canFlurry, run: onFlurry, tip: t('combat.bar.flurry'), tutorial: 'abilities',
     });
   }
   if (hasPatientDefense) {
     moves.push({
-      id: 'patient', icon: 'patient', label: t('combat.move.patientDefense'), cost: 'bonus', price: '1 Ki', on: patientActive,
-      can: canPatientDefense, run: onPatientDefense, tip: kitDarkTitle ?? t('combat.bar.patientDefense'),
+      id: 'patient', icon: 'patient', label: t('combat.move.patientDefense'), cost: 'bonus', price: priced(patientPrice, '1 Ki'), on: patientActive,
+      can: canPatientDefense, run: onPatientDefense, tip: t('combat.bar.patientDefense'),
     });
   }
   if (hasStunningStrike) {
     moves.push({
       id: 'stunning', icon: 'stunning-strike', label: t('combat.move.stunningStrike'), cost: 'free',
-      price: `${stunningStrikeKiCost(character)} Ki`, on: stunningArmed, can: canStunningStrike, run: onStunningStrike,
-      tip: kitDarkTitle ?? t('combat.bar.stunningStrike'),
+      price: priced(stunningPrice, `${stunningPrice.cost} Ki`), on: stunningArmed, can: canStunningStrike, run: onStunningStrike,
+      tip: t('combat.bar.stunningStrike'),
     });
   }
   if (hasElementalBurst) {
     moves.push({
       id: 'burst', icon: 'elemental-burst', label: t('combat.move.elementalBurst'), cost: 'bonus',
-      price: `${ELEMENTAL_BURST_KI_COST} Ki`, can: canElementalBurst, run: onElementalBurst,
-      tip: kitDarkTitle ?? t('combat.bar.elementalBurst'),
+      price: priced(burstPrice, `${ELEMENTAL_BURST_KI_COST} Ki`), can: canElementalBurst, run: onElementalBurst,
+      tip: t('combat.bar.elementalBurst'),
     });
   }
   songBook.forEach((songId, i) => {
     const playing = activeSongs.includes(songId);
     moves.push({
-      id: songId, icon: 'song', label: t(`combat.songs.${songId}.short`), cost: 'bonus', price: t('combat.move.inspiration'),
+      id: songId, icon: 'song', label: t(`combat.songs.${songId}.short`), cost: 'bonus', price: priced(songPrice, t('combat.move.inspiration')),
       on: playing, can: !playing && canSwitchSong, run: () => onBardSong(songId), tutorial: i === 0 ? 'abilities' : undefined,
       tip: t(`combat.songs.${songId}.desc`),
     });
@@ -518,7 +519,7 @@ export function useMoves({
   }
   if (hasDivineSmite) {
     moves.push({
-      id: 'smite', icon: 'divine-smite', label: t('combat.move.divineSmite'), cost: 'free', price: t('combat.move.slot'),
+      id: 'smite', icon: 'divine-smite', label: t('combat.move.divineSmite'), cost: 'free', price: priced(smitePrice, t('combat.move.slot')),
       on: smiteArmed, can: canDivineSmite, run: onDivineSmite, tip: t('combat.bar.divineSmite'),
     });
   }
@@ -527,6 +528,14 @@ export function useMoves({
       id: 'spells', icon: 'spells', label: t('combat.move.spells'), cost: 'action', left: totalSlots,
       can: canSpells, run: onSpells, tip: t('combat.bar.spells'), tutorial: 'spells',
     });
+  }
+
+  // These two show up at the moment they can be used.
+  if (canRingBell(state, character)) {
+    moves.push({ id: 'small-bell', from: 'small-bell', icon: 'song', label: t('powers.small-bell.name'), cost: 'free', can: true, run: onRingBell, tip: t('powers.small-bell.power') });
+  }
+  if (canChoosePrey(state, character)) {
+    moves.push({ id: 'hunters-eye', from: 'hunters-eye', icon: 'mark', label: t('powers.hunters-eye.name'), cost: 'free', can: true, run: onChoosePrey, tip: t('powers.hunters-eye.power') });
   }
 
   return {

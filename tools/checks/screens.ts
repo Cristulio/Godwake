@@ -3,8 +3,9 @@ import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { BOSS_INTEL_CARDS, intelEventIdFor } from '../../src/content/bossIntel';
 import { listEvents } from '../../src/content/events';
 import { getMonster, listMonsters } from '../../src/content/monsters';
-import { LEGENDARIES } from '../../src/content/legendaries';
-import { rollGearStock } from '../../src/components/delve/shopStock';
+import { RELICS } from '../../src/content/relics';
+import { EQUIP_SLOTS, wear } from '../../src/engine/character/equip';
+import { offerItems } from '../../src/engine/items';
 import { createCombat } from '../../src/engine/combat';
 import { withResetActionEconomy } from '../../src/engine/character/actions';
 import { presetCreationInput } from '../../src/engine/character/defaultCharacter';
@@ -23,7 +24,7 @@ import { useSettingsStore } from '../../src/stores/settingsStore';
 
 type Screen = ReturnType<typeof useScreenStore.getState>['screen'];
 
-const TUTORIALS = ['combat-intro', 'elite-intro', 'grove', 'first-gear', 'guard-intro', 'boss-intel', 'legendaries', 'sets', 'grove-deep'];
+const TUTORIALS = ['combat-intro', 'elite-intro', 'grove', 'guard-intro', 'boss-intel', 'relics', 'grove-deep'];
 const BEATS = ['imoen-rest-whisper', 'imoen-camp-whisper'];
 
 /** A soul that has seen everything once, in the body of `classId`. */
@@ -37,7 +38,7 @@ export function begin(classId: ClassId, locale: 'en' | 'es', level = 1) {
   useMetaStore.setState({
     hasReincarnated: true, quirksTutorialSeen: true, seenTutorials: TUTORIALS, seenDialogueBeats: BEATS,
     delveCount: 9, deathCount: 6, renownSpent: 260, chaptersCleared: 6, ascensionUnlocked: 4,
-    discoveredMonsters: seen, ownedLegendaries: LEGENDARIES.slice(0, 9).map((l) => l.id),
+    discoveredMonsters: seen, ownedRelics: RELICS.filter((_, i) => i % 2 === 0), equippedRelics: { blood: 'heartwood-talisman', blade: 'sages-diadem', road: 'idol-of-the-threefold-hunt' },
     unlockedAchievements: ACHIEVEMENTS.map((a) => a.id),
   });
   useScreenStore.setState({ quirksTutorialSeen: true, introSeen: true });
@@ -97,13 +98,27 @@ function room(kind: RoomSpec['kind'], chapter: number) {
   go('delve');
 }
 
-function wearGear() {
-  const store = useCharacterStore.getState();
-  const hero = store.character!;
-  const stock = [1, 2, 3, 4].flatMap((k) => rollGearStock(`checks${k}`, 6, hero.classId, 3).map((s) => s.ref));
-  const first = hero.inventory.length;
-  useCharacterStore.setState({ character: { ...hero, inventory: [...hero.inventory, ...stock] } });
-  for (let i = first; i < first + 6; i++) useCharacterStore.getState().equipFromInventory(i);
+/** Something with a power in each of the five places, and the relics of the loadout. */
+function wearGear(chapter: number) {
+  useMetaStore.getState().applyRelicLoadout();
+  let hero = useCharacterStore.getState().character!;
+  for (let k = 0; k < 12; k++) for (const ref of offerItems(hero, { seed: `checks-${k}`, chapter, count: 1 })) hero = wear(hero, ref);
+  useCharacterStore.setState({ character: hero });
+  if (EQUIP_SLOTS.some((slot) => !hero.equipped[slot])) console.warn('a place is still empty');
+}
+
+/** Won, with a chest on the table. */
+function wonWithChest(kind: 'elite' | 'boss', chapter: number, taken?: number) {
+  enter(kind, chapter);
+  const hero = useCharacterStore.getState().character!;
+  const delve = useDelveStore.getState().delve!;
+  const items = offerItems(hero, { seed: 'checks', chapter, count: 3, boss: kind === 'boss' });
+  useDelveStore.setState({
+    lastLoot: { gold: 38, xp: 120, renown: 3, potions: ['potion-of-healing'], relic: taken === undefined ? undefined : { id: 'bulwark-sigil', worn: false } },
+    delve: { ...delve, chest: { roomId: delve.currentRoomId!, items, gold: 60, taken } },
+  });
+  if (taken !== undefined) useCharacterStore.setState({ character: wear(hero, items[taken]) });
+  go('spoils');
 }
 
 const SHOW = {
@@ -124,9 +139,9 @@ const SHOW = {
   event: () => room('event', 1),
   rest: () => room('rest', 1),
   shrine: () => room('shrine', 1),
-  shop: () => { wearGear(); room('shop', 3); },
-  camp: () => { wearGear(); room('camp', 2); },
-  pack: () => { enter('combat', 4); wearGear(); go('inventory'); },
+  shop: () => { wearGear(2); room('shop', 3); },
+  camp: () => { wearGear(1); room('camp', 2); },
+  pack: () => { enter('combat', 4); wearGear(3); go('inventory'); },
   levelup: () => {
     enter('combat', 3);
     const hero = useCharacterStore.getState().character!;
@@ -139,18 +154,14 @@ const SHOW = {
     useCharacterStore.setState({ character: { ...hero, level: 1, subclassId: undefined, xp: xpForLevel(2) } });
     go('level-up');
   },
-  spoils: () => {
-    enter('elite', 3);
-    wearGear();
-    const items = useCharacterStore.getState().character!.inventory.slice(-2);
-    useDelveStore.setState({ lastLoot: { gold: 38, xp: 120, renown: 3, items } });
-    go('spoils');
-  },
+  // Before `spoils`: these two are the same room, and no curtain comes down between them.
+  found: () => wonWithChest('elite', 3, 1),
+  spoils: () => wonWithChest('elite', 3),
   survivor: () => {
     enter('combat', 1);
     const at = useDelveStore.getState().delve!;
     const room = at.rooms[at.currentRoomIdx];
-    useDelveStore.setState({ pendingSpoilsRoom: room, lastLoot: { gold: 14, xp: 40, renown: 3, items: [] }, delve: { ...at, survivor: { roomId: room.id, defId: 'goblin' } } });
+    useDelveStore.setState({ pendingSpoilsRoom: room, lastLoot: { gold: 14, xp: 40, renown: 3, potions: [] }, delve: { ...at, survivor: { roomId: room.id, defId: 'goblin' } } });
     go('spoils');
   },
   death: () => {

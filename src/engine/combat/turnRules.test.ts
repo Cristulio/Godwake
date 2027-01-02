@@ -103,16 +103,6 @@ describe('when the turn ends by itself', () => {
     expect(caster.resources.wildShapeUsesRemaining).toBeGreaterThan(0);
     expect(hasRemainingTurnPlay(caster, state)).toBe(true);
   });
-
-  it('does not wait for a rage that heavy armour smothers', () => {
-    const { state, character } = openFight(
-      makeHero('barbarian', 3, {
-        equipped: { mainHand: { itemId: 'greataxe' }, offHand: null, armor: { itemId: 'plate-armor' } },
-      }),
-      ['fire-giant'],
-    );
-    expect(hasRemainingTurnPlay(spent(character), state)).toBe(false);
-  });
 });
 
 describe('rage', () => {

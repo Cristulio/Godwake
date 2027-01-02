@@ -153,21 +153,12 @@
     }
   },
   "shop": {
-    "arms": "Armas y armaduras",
-    "setGear": "Equipo de conjunto",
-    "reliquary": "Reliquia",
-    "draughts": "Pociones",
-    "sellFromPack": "Vender de tu mochila",
-    "buyBackHeader": "Recién vendido",
-    "buyBack": "Recuperar",
-    "moveOn": "Salir",
-    "cannotPurchase": "No puedes comprar eso."
+    "moveOn": "Salir"
   },
   "map": {
     "chooseRoad": "Elige tu camino",
     "hpTitle": "Salud",
     "goldTitle": "Oro",
-    "pack": "Mochila",
     "abandon": "Volver",
     "abandonTitle": "¿Volver a Wakeford?",
     "abandonBody": "Vuelves con vida. El oro y el equipo de esta incursión se quedan aquí abajo.",
@@ -205,11 +196,9 @@
     "prize": {
       "gold": "de {a} a {b} de oro",
       "xp": "{n} XP",
-      "item": "{n}% de encontrar un objeto",
       "potion": "{n}% de encontrar una poción",
-      "relic": "{n}% de encontrar una reliquia legendaria",
-      "set": "{n}% de encontrar una pieza de conjunto",
-      "grudge": "1 objeto raro"
+      "relic": "{n}% de encontrar una reliquia",
+      "items": "1 objeto, eliges entre {n}"
     }
   },
   "feedback": {

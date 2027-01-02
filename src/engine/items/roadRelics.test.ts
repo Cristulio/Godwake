@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeHero } from '../../test/fight';
 import { dress } from '../../test/powers';
-import { blessingsAtShrine, canSkipRoom, canSteal, freeUpgradesAtCamp, itemsToChooseFrom, mapShowsItems, merchantPrice, skipRoom, steal } from './roadRelics';
+import { blessingsAtShrine, canSkipRoom, canSteal, freeUpgradesAtCamp, itemsToChooseFrom, mapShowsItems, merchantPrice, robbed, skipRoom } from './roadRelics';
 
 const plain = makeHero('fighter', 3);
 
@@ -33,11 +33,10 @@ describe('the relics of the road', () => {
 
   it('Serpent Fang Ring: steals 1 item a run, and prices go up 25%', () => {
     const thief = dress(plain, 'serpent-fang-ring');
-    const robbed = steal(thief, { itemId: 'dagger' });
-    expect(robbed.inventory).toEqual([...thief.inventory, { itemId: 'dagger' }]);
-    expect([merchantPrice(thief, 100), merchantPrice(robbed, 100)]).toEqual([100, 125]);
-    expect(canSteal(robbed)).toBe(false);
-    expect(steal(robbed, { itemId: 'dagger' })).toBe(robbed);
-    expect(steal(plain, { itemId: 'dagger' })).toBe(plain);
+    const wanted = robbed(thief);
+    expect([canSteal(thief), canSteal(wanted), canSteal(plain)]).toEqual([true, false, false]);
+    expect([merchantPrice(thief, 100), merchantPrice(wanted, 100)]).toEqual([100, 125]);
+    expect(robbed(wanted)).toBe(wanted);
+    expect(robbed(plain)).toBe(plain);
   });
 });

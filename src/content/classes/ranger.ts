@@ -6,10 +6,6 @@ export const RANGER: Class = ClassSchema.parse({
   hitDie: 10,
   primaryAbility: ['dex'],
   savingThrowProficiencies: ['str', 'dex'],
-  // A hunter trained on the bow and the long blade — every simple and martial arm.
-  weaponProficiency: { categories: ['simple', 'martial'] },
-  // Travels light to travel far — light/medium armour and a shield, no heavy plate.
-  armorProficiency: { categories: ['light', 'medium', 'shield'] },
   subclassLevel: 3,
   featuresByLevel: {
     '1': [
@@ -242,7 +238,7 @@ export const RANGER: Class = ClassSchema.parse({
             id: 'blade-dancer',
             name: 'Twin Blades',
             description:
-              "A light blade in your off hand adds one strike each time you Attack, and Hunter's Mark works on both. You get a second shortsword.",
+              "A light blade in your off hand adds one strike each time you Attack, and Hunter's Mark works on both. You swap your plain bow for two shortswords, but you keep an item with a power.",
             mechanicKey: 'dual-wielder',
           },
         ],

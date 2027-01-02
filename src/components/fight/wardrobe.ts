@@ -18,7 +18,7 @@ const GAIN: Record<string, number> = { fighter: 0.82, ranger: 1.35, wizard: 1.6,
   'slayer-hound': 0.7, 'hollow-gaze': 0.45, 'page-wraith': 0.4, 'mind-leech': 0.55, 'sphere-aberration': 0.55, drider: 1.6, 'starflensed-mawn': 1.7, 'devourer-of-selfishness': 1.6, 'spider-broodmother': 2, 'cinderwake-hound': 2, 'shadow-hound': 1.3, 'void-warden': 1.5, 'tidebound-codex': 1.15 };
 export const lightOf = ({ name, pieces }: Outfit) => ({ gain: GAIN[name] ?? 0.9, black: pieces.includes('body-widow') });
 
-const HEAVY = /plate|splint/;
+const HEAVY = /plate|splint|panoply/;
 const CHAIN = /chain|scale|ring|half/;
 
 /** The weapons each hero has been drawn with. The first is for whatever isn't in the list; null, for bare hands. */
@@ -37,8 +37,8 @@ const LOOKS: [RegExp, string][] = [
   [/mace|flail/, 'mace'], [/greatsword/, 'zweihander'], [/shortsword/, 'shortsword'], [/sword/, 'longsword'],
 ];
 
-/** The base of a rolled item says what it looks like. */
-const baseOf = (id: string) => { const item = id ? getItem(id) : null; return `${id} ${item && 'baseId' in item ? item.baseId : ''}`; };
+/** An item with a name of its own looks like the plain thing it is. */
+const baseOf = (id: string) => { const item = id ? getItem(id) : null; return `${id} ${item?.kind === 'weapon' ? (item.countsAs ?? '') : item?.kind === 'armor' ? item.category : ''}`; };
 
 /** What the hero wears, as pieces. */
 export function heroOutfit(c: Character): Outfit {

@@ -5,7 +5,7 @@ import { check, inParallel, openGame, show } from './browser.mjs';
 import { readNote, spots } from './notes.mjs';
 
 const WINDOWS = [[1280, 720, 1], [1280, 800, 1], [1920, 950, 1], [1536, 816, 1.25]];
-const SCREENS = ['fight', 'crowd', 'boss', 'map', 'rest', 'shrine', 'shop', 'camp', 'event', 'pack', 'creation', 'levelup', 'spoils', 'survivor', 'grove', 'town'];
+const SCREENS = ['fight', 'crowd', 'boss', 'map', 'rest', 'shrine', 'shop', 'camp', 'event', 'pack', 'creation', 'levelup', 'spoils', 'found', 'survivor', 'grove', 'town'];
 
 await check('notes and promises', async ({ browser, url }) => {
   const problems = [];
@@ -19,8 +19,7 @@ await check('notes and promises', async ({ browser, url }) => {
       const native = await page.evaluate(() => [...document.querySelectorAll('.app [title]')].map((e) => e.getAttribute('title')));
       if (native.length) problems.push(`${where}: still uses the browser's own note for "${native[0]}"`);
       for (const { i, name: what } of await page.evaluate(spots)) {
-        const wrong = await readNote(page, i, [2, height - 2], name === 'shop' ? 900 : 3000);
-        if (!wrong && name === 'shop') continue; // nothing worn there, nothing to compare
+        const wrong = await readNote(page, i, [2, height - 2], 3000);
         notes++;
         for (const p of wrong ?? ['no note']) problems.push(`${where}: "${what}" ${p}`);
       }

@@ -7,7 +7,7 @@
  */
 import { getClass } from '../src/content/classes';
 import { getMonster } from '../src/content/monsters';
-import { CLASSES, avg, buyCheapestFirst, installSoul, liveLife, relicsForSlots, share, table, type SoulSpec } from './sim-live';
+import { CLASSES, avg, buyCheapestFirst, installSoul, liveLife, relicsOfEachKind, share, table, type SoulSpec } from './sim-live';
 
 const LIVES = Number(process.env.LIVES ?? 60);
 const RENOWN = Number(process.env.TIER ?? 1200);
@@ -25,7 +25,7 @@ for (const classId of process.env.CLASSES?.split(',') as typeof CLASSES ?? CLASS
       classId,
       subclassId,
       upgrades: buyCheapestFirst({ classId, subclassId }, RENOWN),
-      relics: relicsForSlots(classId, 5, i),
+      relics: relicsOfEachKind(3, i),
       chaptersCleared: 6,
     };
     installSoul(spec);

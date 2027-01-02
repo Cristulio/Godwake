@@ -6,13 +6,6 @@ export const MONK: Class = ClassSchema.parse({
   hitDie: 8,
   primaryAbility: ['dex'],
   savingThrowProficiencies: ['str', 'dex'],
-  // The empty hand and a few simple arms — the body is the weapon, and the
-  // discipline forbids leaning on a heavier blade. Shortsword is the one martial
-  // exception the old schools permit.
-  weaponProficiency: { categories: ['simple'], ids: ['shortsword'] },
-  // No armour at all. The guard is breath, stance, and read — Unarmored Defense
-  // does the work that plate would, and steel would only slow the flurry.
-  armorProficiency: { categories: [] },
   subclassLevel: 3,
   featuresByLevel: {
     '1': [
@@ -20,20 +13,20 @@ export const MONK: Class = ClassSchema.parse({
         id: 'martial-arts',
         name: 'Martial Arts',
         description:
-          'Your fists do 1d6 + 3 damage + Dexterity, and grow at levels 5, 11 and 17. A monk weapon uses its own damage instead.',
+          'Your fists do 1d6 + 3 damage + Dexterity, and grow at levels 5, 11 and 17.',
         mechanicKey: 'martial-arts',
       },
       {
         id: 'unarmored-defense-monk',
         name: 'Unarmored Defense',
-        description: 'Without armor, your AC is 12 + Dexterity + Wisdom.',
+        description: 'Your AC is 12 + Dexterity + Wisdom, plus what your gear adds.',
         mechanicKey: 'unarmored-defense-wis',
       },
       {
         id: 'ki',
         name: 'Ki',
         description:
-          '1 point of Ki per level, back at the start of every fight. You spend it on special moves, with bare hands or a monk weapon.',
+          '1 point of Ki per level, back at the start of every fight. You spend it on special moves.',
         mechanicKey: 'ki',
       },
       {

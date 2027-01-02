@@ -7,9 +7,6 @@ import type { Character } from '../../types/character';
 import type { EventChoice, EventOutcome } from '../../schemas/event';
 import { listBlessings } from '../../content/blessings';
 import { getQuirk, listQuirks } from '../../content/quirks';
-import { getItem } from '../../content/items';
-import { listClasses } from '../../content/classes';
-import { classWeaponProficient } from '../character/equip';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getEvent, listEvents } from '../../content/events';
 
@@ -288,31 +285,17 @@ describe('applyEventOutcome — effect kinds', () => {
     }
   });
 
-  it('grant_item: adds the named item to inventory unequipped', () => {
+  it('grant_item: leaves a find for the room to hand out, and says how many there are to choose from', () => {
     const char = makeChar({ inventory: [] });
-    const r = applyEventOutcome(
-      char,
-      outcome({ effects: [{ kind: 'grant_item', item: 'rapier' }] }),
-      createDiceRoller(1),
-    );
-    expect(r.character.inventory).toEqual([{ itemId: 'rapier' }]);
-    expect(r.character.equipped.mainHand).toBeNull();
-    expect(r.effectsApplied).toEqual([{ kind: 'grant_item', detail: 'Rapier, in your pack' }]);
-  });
-
-  it('grant_item: a rolled weapon is always one the class can use', () => {
-    for (const { id: classId } of listClasses()) {
-      for (let seed = 1; seed <= 30; seed += 1) {
-        const r = applyEventOutcome(
-          makeChar({ classId, inventory: [] }),
-          outcome({ effects: [{ kind: 'grant_item', item: { rarity: 'white', kind: 'weapon' } }] }),
-          createDiceRoller(seed),
-        );
-        const item = getItem(r.character.inventory[0].itemId);
-        expect(item.kind).toBe('weapon');
-        if (item.kind === 'weapon') expect(classWeaponProficient(classId, item), `${classId}: ${item.id}`).toBe(true);
-      }
-    }
+    const find = (count: number, place?: 'weapon') => applyEventOutcome(char, outcome({ effects: [{ kind: 'grant_item', count, place }] }), createDiceRoller(1));
+    expect(find(3).find).toEqual({ count: 3, place: undefined });
+    expect(find(3).effectsApplied).toEqual([{ kind: 'grant_item', detail: '1 item, you choose from 3' }]);
+    expect(find(1).effectsApplied[0].detail).toBe('1 item for you');
+    expect(find(1, 'weapon').find).toEqual({ count: 1, place: 'weapon' });
+    expect(find(1, 'weapon').effectsApplied[0].detail).toBe('1 weapon for you');
+    // Nothing is in the hero's hands until they say so.
+    expect(find(3).character.equipped).toBe(char.equipped);
+    expect(find(3).character.inventory).toEqual([]);
   });
 
   it('cha_scaled_gold: grants perPoint × CHA mod gold (silver tongue pays off)', () => {
@@ -623,17 +606,17 @@ describe('event content — road gambles, weapon finds & CHA payoffs', () => {
     expect(fail.effects.some((e) => e.kind === 'hp_delta' && e.amount < 0)).toBe(true);
   });
 
-  it('dead-mans-steel "take-blade" rolls a weapon for the class', () => {
+  it('dead-mans-steel "take-blade" gives a weapon to choose', () => {
     const take = getEvent('dead-mans-steel').choices.find((c) => c.id === 'take-blade');
     const { effects } = take!.outcome as EventOutcome;
-    expect(effects).toContainEqual({ kind: 'grant_item', item: { rarity: 'white', kind: 'weapon' } });
+    expect(effects).toContainEqual({ kind: 'grant_item', count: 1, place: 'weapon' });
   });
 
   it('pilgrim-road-smith sells the same item at full price or at a persuasion-checked discount', () => {
     const ev = getEvent('pilgrim-road-smith');
     const buy = ev.choices.find((c) => c.id === 'buy-blade')!;
     const haggle = ev.choices.find((c) => c.id === 'haggle-smith')!;
-    const item = { kind: 'grant_item', item: { rarity: 'green' } };
+    const item = { kind: 'grant_item', count: 1 };
     expect((buy.outcome as EventOutcome).effects).toContainEqual(item);
     expect((haggle.outcome as EventOutcome).effects).toContainEqual(item);
     expect(haggle.requiresGold).toBeLessThan(buy.requiresGold!);
@@ -672,7 +655,7 @@ describe('effect lines in Spanish', () => {
           { kind: 'hp_delta', amount: -4 },
           { kind: 'temp_hp', amount: 6 },
           { kind: 'gold_delta', amount: 12 },
-          { kind: 'grant_item', item: 'rapier' },
+          { kind: 'grant_item', count: 1 },
           { kind: 'grant_blessing_id', ids: ['selunes-veil'] },
           { kind: 'spawn_ambush', monsterDefIds: ['goblin'] },
         ],
@@ -683,7 +666,7 @@ describe('effect lines in Spanish', () => {
       '-4 PG',
       '6 PG temporales',
       '+12 de oro',
-      'Estoque, en tu mochila',
+      '1 objeto para ti',
       'Bendición: Velo de Selene',
       'Te ataca 1 enemigo',
     ]);

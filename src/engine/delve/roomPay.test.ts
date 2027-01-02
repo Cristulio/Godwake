@@ -22,22 +22,24 @@ describe('what the map promises is what a win pays', () => {
     for (const chapter of [1, 7]) {
       const room = RUN.rooms.find((r) => r.kind === kind && r.chapter === chapter)!;
       const meta = useMetaStore.getState();
-      const { gold, xp, chance } = prizeOf(inRoom(room), HERO, room, { relics: isFeatureUnlocked('legendaries', meta), sets: isFeatureUnlocked('sets', meta) });
+      const { gold, xp, chance, items } = prizeOf(inRoom(room), HERO, room, isFeatureUnlocked('relics', meta));
       const wins = 600;
-      const seen = { item: 0, potion: 0 };
+      const seen = { potion: 0, relic: 0 };
       for (let i = 0; i < wins; i++) {
         setActiveRoller(`pay-${kind}-${i}`);
         useCharacterStore.setState({ character: HERO });
+        useMetaStore.setState({ ownedRelics: [], equippedRelics: {} });
         useDelveStore.setState({ delve: inRoom(room), pendingSpoilsRoom: null, lastLoot: null });
         useDelveStore.getState().resolveRoomVictory(room);
         const loot = useDelveStore.getState().lastLoot!;
         expect(loot.xp).toBe(xp);
         expect(loot.gold).toBeGreaterThanOrEqual(gold[0]);
         expect(loot.gold).toBeLessThanOrEqual(gold[1]);
-        if (loot.items.some((it) => it.rolled)) seen.item++;
-        if (loot.items.some((it) => !it.rolled)) seen.potion++;
+        expect(useDelveStore.getState().delve!.chest?.items.length ?? 0).toBe(items);
+        if (loot.potions.length > 0) seen.potion++;
+        if (loot.relic) seen.relic++;
       }
-      for (const k of ['item', 'potion'] as const) expect(Math.abs((100 * seen[k]) / wins - chance[k]), `${kind} ch${chapter} ${k}`).toBeLessThan(7);
+      for (const k of ['potion', 'relic'] as const) expect(Math.abs((100 * seen[k]) / wins - chance[k]), `${kind} ch${chapter} ${k}`).toBeLessThan(7);
     }
   });
 });

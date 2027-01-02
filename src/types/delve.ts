@@ -81,7 +81,7 @@ export interface CampRiskResult {
   damage: number;
 }
 
-export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush'> {
+export interface EventPick extends Pick<EventOutcomeResult, 'effectsApplied' | 'goldGained' | 'ambush' | 'find'> {
   roomId: string;
   choiceId: string;
   /** Undefined when nothing was rolled. */
@@ -150,13 +150,9 @@ export interface DelveState {
    */
   campChoice?: 'rest';
   /**
-   * The mutually-exclusive choice made at the CURRENT rest room: 'rest' (the 70%
-   * heal + resource refresh, today's behaviour) or 'hone' (forgo the heal to
-   * raise one carried item's enhancement +1 for the rest of the run). Set by
-   * `pickRestChoice`; locks the other option. Cleared on every room entry (like
-   * `campChoice`) so each rest room offers a fresh fork — persisting it here, not
-   * in component state, keeps the gate alive across a trip to the backpack and
-   * back (the camp-bones unmount exploit, #444).
+   * The choice made at the CURRENT rest room: 'rest' heals, 'hone' brings one piece of gear
+   * up to this chapter instead. It lives here, not in the screen, so leaving to look at the
+   * gear and coming back doesn't offer it again. Cleared on every room entry.
    */
   restChoice?: 'rest' | 'hone';
   /**
@@ -189,7 +185,7 @@ export interface DelveState {
    */
   eventPick?: EventPick;
   /** The blessings a shrine offered and the one taken, stamped with its room like `eventPick`. */
-  altar?: { roomId: string; options: string[]; chosen: string | null };
+  altar?: { roomId: string; options: string[]; chosen: string | null; /** The first of two (The Last Oath). */ first?: string };
   bonds?: BondTie[];
   /** The last enemy of a fight, still breathing, and what the hero did about it. */
   survivor?: { roomId: string; defId: string; choice?: SurvivorChoice };
@@ -199,12 +195,14 @@ export interface DelveState {
   rumour?: { percent: number; shops: number };
   rumourHere?: { roomId: string; percent: number };
   /**
-   * Items sold at the CURRENT shop this visit, most-recent last — the buyback
-   * stack. A misclicked sale can be undone by rebuying at the same price it
-   * fetched. Lives on the delve (not shop component state) so it survives a trip
-   * to the backpack, and is cleared on every room entry (leaving the shop).
+   * A chest with items to choose one from, in the room it stands in. `taken` is the one that
+   * was kept, or null when they were all left for the gold; without it the chest still waits.
    */
-  recentlySold?: ItemRef[];
+  chest?: { roomId: string; items: ItemRef[]; gold: number; taken?: number | null };
+  /** What the merchant of this room has out, from the first purchase on: buying one thing must not change the others. */
+  stall?: { roomId: string; items: ItemRef[] };
+  /** The camp where the Hammer of the Deep Forge has done its free work. */
+  forgedAt?: string;
   /**
    * Ascension level this run is being played at (0 = base). Stamped at delve
    * creation from the hub selector; read by combat spawning (enemy HP/damage),

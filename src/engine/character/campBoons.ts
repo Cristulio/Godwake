@@ -24,7 +24,7 @@ export interface CampBoonModifiers {
   regenPctPerCombat?: number;
   /** Blade of the Vow grants 1 lowest-die reroll per combat. */
   weaponDamageRerollPerCombat?: number;
-  /** Eyes of the Lich: widen crit range by N (stacks with affix/blessing bonuses). */
+  /** Eyes of the Lich: widen crit range by N (stacks with blessings). */
   critRangeBonus?: number;
 }
 
