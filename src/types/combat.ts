@@ -206,6 +206,8 @@ export interface CombatLogEntry {
    * (playerAttack, castSpell) via {@link markPlayerLog}.
    */
   source?: 'player' | 'enemy';
+  /** The roll or the damage of an attack, which an `AttackEvent` tells as well. */
+  attack?: true;
 }
 
 export interface AttackEvent {

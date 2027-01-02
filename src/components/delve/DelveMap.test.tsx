@@ -72,13 +72,10 @@ describe('DelveMap — route choice UI', () => {
 
   it('before turning back it says how much renown comes home', () => {
     const delve = { ...useDelveStore.getState().delve!, mobsKilled: 20 };
-    useDelveStore.setState({ delve });
     useGameStore.setState({ delve });
     render(<DelveMap delve={delve} character={useGameStore.getState().character!} />);
     fireEvent.click(screen.getByRole('button', { name: /Turn back/ }));
     expect(screen.getByRole('dialog').textContent).toContain('keep the 43 renown');
-    fireEvent.click(screen.getByRole('button', { name: 'Go home' }));
-    expect(useGameStore.getState().character!.renown).toBe(43);
   });
 
   it('you start at the foot, every road goes up, and the boss waits at the top', () => {

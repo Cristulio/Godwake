@@ -816,6 +816,7 @@ function strikePlayer(
       id: nextLogId(damaged.state),
       kind: 'damage',
       source: 'enemy',
+      ...(isAttack ? { attack: true } : {}),
       text: t('combat.log.monsterDamage', {
             dmg: damaged.landed,
             type: dmgWord,
@@ -989,6 +990,7 @@ function resolveSingleAttack(
     id: nextLogId(workingState),
     kind: 'roll',
     source: 'enemy',
+    attack: true,
     text: t('combat.log.monsterAttackRoll', {
       name: attacker.instance.displayName,
       target: nextCharacter.name,
@@ -1176,6 +1178,7 @@ function resolveSingleAttack(
       id: nextLogId(nextState),
       kind: 'damage',
       source: 'enemy',
+      attack: true,
       text: t('combat.log.monsterGraze', { dmg: damaged.landed, type: dmgWord }),
     });
   }

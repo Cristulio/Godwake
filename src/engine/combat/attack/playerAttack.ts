@@ -561,6 +561,7 @@ function resolveSwing(
   logEntries.push({
     id: newLogId,
     kind: 'roll',
+    attack: true,
     text: isOffHandSwing
       ? t('combat.log.offhandRoll', {
           name: nextCharacter.name,
@@ -594,6 +595,7 @@ function resolveSwing(
     logEntries.push({
       id: newLogId + 1,
       kind: 'roll',
+      attack: true,
       text: t('combat.log.reroll', {
         source: getLocalized('upgrades', 'tymoras-wager', 'name', "Tyche's Wager"),
         mod: signed(attackBonus),
@@ -1060,6 +1062,7 @@ function resolveSwing(
     nextState = appendLog(nextState, {
       id: nextLogId(nextState),
       kind: 'damage',
+      attack: true,
       text: t('combat.log.damageLine', {
         headline,
         breakdown: breakdown.join(' '),
