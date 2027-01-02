@@ -1,0 +1,17 @@
+/** Every enemy of every chapter once, in the rooms they are met in. The first of each kind is a fight the game could make. */
+export const CASTS = {
+  1: { combat: [['kobold', 'goblin-warden', 'hobgoblin'], ['cell-wight', 'gallows-wight', 'ghoul'], ['bugbear', 'imp', 'imp-needler'], ['dust-mephit', 'dust-mephit-elder', 'stirge'], ['bone-stalker', 'plaguebound-cur', 'skeleton'], ['goblin', 'goblin', 'kobold', 'kobold']], elite: [['hobgoblin-drillmaster', 'animated-armor'], ['bugbear-headsman', 'famished-ghast'], ['duergar-taskmaster']], boss: [['duergar-ilyich']] },
+  2: { combat: [['bandit-captain', 'cult-fanatic', 'shadow-hound'], ['cowled-conjurer', 'cowled-wardpriest', 'shadow']], elite: [['slaver-overseer', 'slaver-cuirassier'], ['cowled-enforcer', 'cowled-houndmaster'], ['cowled-magus', 'lash-captain']], boss: [['athkatla-magistrate']] },
+  3: { combat: [['warden-lictor', 'mad-mage-prisoner', 'hollow-sage'], ['slayer-hound', 'gloaming-eye', 'witness-mote'], ['wardens-apprentice', 'mind-leech', 'bonebound-test-subject']], elite: [['asylum-fleshwright', 'gibbering-husk'], ['sphere-aberration', 'hollow-gaze']], boss: [['asylum-director']] },
+  4: { combat: [['drow-crossbowman', 'drow-warrior', 'mind-flayer-fragment'], ['cavern-hunting-spider', 'driderling']], elite: [['drow-war-priestess', 'drider'], ['spider-broodmother']], boss: [['drow-matron-mother']] },
+  5: { combat: [['ashen-chorister', 'deathless-penitent', 'reborn-husk'], ['godsblood-welter', 'hollow-seraph']], elite: [['fallen-archon', 'apostle-of-stillness', 'cycle-shepherd'], ['starflensed-mawn']], boss: [['hollow-dawn']] },
+  6: { combat: [['cycle-revenant', 'threadbare-penitent', 'loom-apostle']], elite: [['axle-warden', 'fate-spinner'], ['karmic-echo', 'the-unwound']], boss: [['the-unmade']] },
+  7: { combat: [['brine-archivist', 'ink-drowned-scholar', 'drowned-acolyte'], ['tidebound-codex', 'page-wraith']], elite: [['drowned-mnemonic', 'drowned-custodian']], boss: [['the-unindexed']] },
+  8: { combat: [['ember-conscript', 'gravesmoke-revenant', 'cinderwake-hound'], ['slagbound-legionary', 'pyre-chaplain']], elite: [['slag-colossus', 'ashchoke-herald']], boss: [['ashen-marshal']] },
+  9: { combat: [['masque-wisp', 'veilsworn-courtier', 'mirror-double'], ['glasswright-duelist', 'pale-favourite']], elite: [['mask-chamberlain', 'masquerade-warden']], boss: [['the-hollow-pretender']] },
+  10: { combat: [['bodhi-spawn', 'defiled-dryad', 'suldanessellar-archer'], ['suldanessellar-bladesinger', 'suldanessellar-warpriest']], elite: [['palace-golem', 'rakshasa'], ['defiled-treant']], boss: [['nizidramaniiyt']] },
+  11: { combat: [['spined-abishai', 'slayer-shade', 'wraith-of-fear']], elite: [['avatar-of-wrath', 'mirror-of-pride'], ['hoarding-fiend-of-greed', 'devourer-of-selfishness']], boss: [['irenicus']] },
+  12: { combat: [['burning-dead', 'gromnir-defender', 'saradush-marauder']], elite: [['fire-giant', 'fire-giant-shaman'], ['fire-giant-warlord', 'half-giant-siegebreaker']], boss: [['yaga-shura']] },
+  13: { combat: [['kuo-toa-deepguard', 'petrified-ambusher', 'sendai-handmaiden'], ['blue-wyrmling', 'half-dragon-reaver']], elite: [['stormscale-drake'], ['sendai']], boss: [['abazigal']] },
+  14: { combat: [['murder-herald', 'essence-warden', 'bhaal-essence-mote'], ['blood-fiend', 'heart-ember']], elite: [['marilith-warden', 'throne-abishai'], ['ascendant-slayer', 'deathless-ascendant'], ['slayer-echo', 'void-warden']], boss: [['melissan']] },
+};

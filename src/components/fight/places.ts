@@ -19,7 +19,7 @@ const BODY: Record<string, [wide: number, tall: number]> = { goblin: [46, 62], s
 /** Everybody else, as the packer measured them standing still. A blow and a breath need some floor around them. */
 const bodyOf = (name: string): [number, number] => {
   const [wide, tall] = (SIZES as Record<string, number[]>)[foeOutfit(name)?.name ?? ''] ?? [38, 70];
-  return BODY[name] ?? [Math.min(92, Math.max(44, wide + 16)), tall];
+  return BODY[name] ?? [Math.min(150, Math.max(44, wide + 16)), tall];
 };
 export const FRONT = 272;
 const BACK = 262;

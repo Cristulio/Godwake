@@ -15,7 +15,7 @@ const HERO_X = 206;
 /** A hero, large, in the middle of the window: the figure of the new fights, or the painted one where this computer can't draw it. */
 export function HeroPicture({ hero }: { hero: Character }) {
   const { tc } = useT();
-  if (hasStage(1, { combatants: [] })) {
+  if (hasStage({ combatants: [] })) {
     const { width, height } = pageSize();
     return (
       <Suspense>

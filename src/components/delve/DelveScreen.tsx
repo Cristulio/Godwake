@@ -194,7 +194,7 @@ export function DelveScreen() {
   if (combat) {
     const isBossRoom = room.kind === 'boss';
     const isEliteRoom = room.kind === 'elite';
-    const Fight = hasStage(room.chapter ?? 0, combat) ? FightScreen : CombatScreen;
+    const Fight = hasStage(combat) ? FightScreen : CombatScreen;
     return (
       <Suspense fallback={<div className="h-[calc(100*var(--vh))] bg-black" />}>
         <Fight
