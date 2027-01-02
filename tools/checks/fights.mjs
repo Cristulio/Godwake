@@ -25,9 +25,11 @@ await check('real fights', async ({ url }) => {
           const { useGameStore } = await import('/src/stores/gameStore.ts'), met = new Set();
           const weaken = () => {
             const { combat, setCombat } = useGameStore.getState(), fresh = combat?.combatants.filter((c) => c.kind === 'monster' && !met.has(c.id)) ?? [];
-            if (!fresh.length) return;
+            // Some heal faster than a hero in starting gear hurts them.
+            const late = combat?.round > 8 && combat.combatants.some((c) => c.kind === 'monster' && c.instance.hp.current > 2);
+            if (!fresh.length && !late) return;
             fresh.forEach((c) => met.add(c.id));
-            setCombat({ ...combat, combatants: combat.combatants.map((c) => (fresh.includes(c) ? { ...c, instance: { ...c.instance, hp: { ...c.instance.hp, current: Math.min(16, Math.ceil(c.instance.hp.max / 2)) } } } : c)) });
+            setCombat({ ...combat, combatants: combat.combatants.map((c) => (fresh.includes(c) || (late && c.kind === 'monster') ? { ...c, instance: { ...c.instance, hp: { ...c.instance.hp, current: Math.min(c.instance.hp.current, late ? 2 : 16, Math.ceil(c.instance.hp.max / 2)) } } } : c)) });
           };
           weaken();
           clearInterval(window.__weaken);
