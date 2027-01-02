@@ -14,8 +14,11 @@ GAIN = dict(fighter=.82, ranger=1.35, wizard=1.6, goblin=1.1, skeleton=.75, karz
     'imp-needler': 1.6, 'dust-mephit': 1.35, 'dust-mephit-elder': 1.3, 'bugbear-headsman': 1.5, 'gallows-wight': 1}
 
 
+def waiting(book): return book['moves'].get('stand', book['moves']['idle'])
+
+
 def dressed(name, book):
-    side, at = book['side'], book['moves']['idle']['at']; color, way = np.zeros((side, side, 4), 'uint8'), np.full((side, side, 3), 255, 'uint8')
+    side, at = book['side'], waiting(book)['at']; color, way = np.zeros((side, side, 4), 'uint8'), np.full((side, side, 3), 255, 'uint8')
     for piece in WORN.get(name, [p for p in book['pieces'] if p != 'off-dagger']):
         spot = book['pieces'][piece][at]
         if not spot: continue
@@ -41,7 +44,7 @@ def lit(color, way, gain):
 OUT.mkdir(parents=True, exist_ok=True); sizes = {}
 for folder in sorted(p for p in FIGURES.iterdir() if (p / 'figure.json').exists()):
     name = folder.name; book = json.loads((folder / 'figure.json').read_text()); color, way = dressed(name, book)
-    ys, xs = np.nonzero(color[..., 3]); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1; head = book['moves']['idle']['frames'][0]['head']
+    ys, xs = np.nonzero(color[..., 3]); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1; head = waiting(book)['frames'][0]['head']
     Image.fromarray(lit(color, way, GAIN.get(name, .9))[y0:y1, x0:x1]).save(OUT / f'{name}.webp', quality=82, method=6)
     sizes[name] = [int(x1 - x0), int(y1 - y0), round(head[0] - x0), round(head[1] - y0), round(book['side'] / 2 - x0), round(SOLE - y0)]
 (OUT / 'stills.json').write_text(json.dumps(sizes, separators=(',', ':')) + '\n'); print(len(sizes), sum(f.stat().st_size for f in OUT.glob('*.webp')) // 1024, 'KB')

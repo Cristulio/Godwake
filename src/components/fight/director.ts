@@ -5,6 +5,8 @@ import { FINE } from './places';
 import type { RoomPlan } from './rooms';
 
 const FPS = 16;
+/** Of whoever is waiting, 12 if it isn't here. */
+const FRAMES_A_SECOND: Record<string, number> = { charge: 18, stand: 5 };
 /** The hero is dug out of a bigger drawing: their feet stand on this row of every frame. */
 export const SOLE = 159;
 const STEEL: Rgb = [0.86, 0.84, 0.8], SPARK: Rgb = [1, 0.78, 0.4], EMBER: Rgb = [0.9, 0.42, 0.14], DUST: Rgb = [0.42, 0.36, 0.29], BONE: Rgb = [0.8, 0.76, 0.62], BLOOD: Rgb = [0.5, 0.05, 0.05], SMOKE: Rgb = [0.2, 0.21, 0.26];
@@ -363,7 +365,7 @@ export class Director {
     else if (!play && a.idle === 'guard') {
       const up = Math.floor(((this.now - a.since) / 1000) * FPS), last = frames.length - 1;
       k = up < last ? up : last - (Math.floor(this.now / 620) % 2);
-    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (a.idle === 'charge' ? 18 : 12)) % frames.length;
+    } else if (!play) k = Math.floor(((this.now + a.beat) / 1000) * (FRAMES_A_SECOND[a.idle] ?? 12)) % frames.length;
     else {
       const t = this.now - play.from, c = play.contact;
       // A swing gathers slowly and falls fast.

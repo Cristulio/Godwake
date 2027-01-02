@@ -142,6 +142,7 @@ export function SceneStage({ id, people }: SceneStageProps) {
       }
       const { sheet } = now.sheets.get(who)!;
       Object.assign(now.director.actors.get(who)!, { x: x / FINE, ground: y / FINE });
+      if (hero) now.director.setIdle(who, 'stand');
       if (flip) now.flipped.set(sheet, x);
       else now.flipped.delete(sheet);
       if (down) now.director.lie(who);
