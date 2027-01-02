@@ -8,7 +8,8 @@ export async function check(name, job) {
   const server = process.env.GAME_URL ? null : await createServer({ logLevel: 'error', server: { port: 0, hmr: false, watch: null } });
   await server?.listen();
   const url = process.env.GAME_URL ?? server.resolvedUrls.local[0];
-  const browser = await chromium.launch({ args: ['--mute-audio'] });
+  // Without a graphics card, so the fights are the old ones, as on a phone. The checks of the new ones bring a browser of their own.
+  const browser = await chromium.launch({ args: ['--mute-audio', '--disable-3d-apis'] });
   let problems;
   try {
     // The first visit makes the dev server prepare every file. Done alone, the pages that follow all start alike.

@@ -53,12 +53,12 @@ def ease(n, *stops):
 
 
 def knot(spec):
-    """A dead branch, dark and thin, with its top grown into a knot of roots."""
-    pile = Pile(); put = pile.put; wood, dark = Vector(spec.get('wood', (.2, .145, .1))), Vector((.1, .07, .05))
+    """A dead branch, thin and gray with age, with its top grown into a knot of roots. Any darker and it can't be seen in the first rooms: ask `tools/checks/sight.mjs`."""
+    pile = Pile(); put = pile.put; wood = Vector(spec.get('wood', (.43, .35, .265))); dark = wood * .6
     put(tube(smooth([(8.6, 0, 0), (6, .14, .04), (3, -.1, 0), (.6, .03, 0), (-1, 0, 0), (-2.6, -.12, .05), (-4, .08, 0)], 46), ease(46, .15, .2, .22, .23, .25, .27, .33), rough=.14, seed=3), wood)
     for j, (a, b, c, w) in enumerate((((-3.8, .1, 0), (-4.9, .62, .15), (-5.9, .1, .1), .25), ((-3.9, -.1, 0), (-4.7, -.56, -.1), (-5.6, -.2, .1), .22), ((-3.9, 0, -.15), (-4.8, .1, -.5), (-5.5, .25, -.1), .2), ((-4.4, .35, .1), (-5.2, .95, 0), (-6.3, .75, -.1), .15))):
         put(tube(smooth([a, b, c], 14), ease(14, w, w * .8, w * .2), rough=.14, seed=5 + j), wood if j % 2 == 0 else dark)
-    for x in (-3.3, -3.5, -3.7): put(tube([(x + .09, 0, 0), (x - .09, 0, 0)], [.34, .34], rough=.03, seed=int(-x * 10)), (.34, .28, .2))
+    for x in (-3.3, -3.5, -3.7): put(tube([(x + .09, 0, 0), (x - .09, 0, 0)], [.34, .34], rough=.03, seed=int(-x * 10)), (.46, .39, .29))
     return finish(pile, spec)
 
 
