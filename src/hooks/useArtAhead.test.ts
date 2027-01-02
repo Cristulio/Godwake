@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sceneUrl } from '../assets/scenes';
 import { oldRoomUrl } from '../assets/scenes/old';
 import type { RoomSpec } from '../types/delve';
-import { artAhead } from './useArtAhead';
+import { artAhead, castAhead } from './useArtAhead';
 
 const at = (chapter: number) => ({ rooms: [{ id: 'a', kind: 'combat', chapter } as RoomSpec], currentRoomIdx: 0 });
 
@@ -20,4 +20,11 @@ describe('artAhead', () => {
     expect(artAhead(null, 3)).not.toContain(sceneUrl('end-throne'));
     expect(artAhead(null, 3, true)).toContain(sceneUrl('end-throne'));
   });
+});
+
+it('brings near whoever is in this room and the next ones, with the ones they call, and nobody from further on', () => {
+  const room = (id: string, defId: string, next: string[]) => ({ id, kind: 'combat', chapter: 4, next, monsters: [{ defId, count: 2 }] }) as unknown as RoomSpec;
+  const rooms = [room('a', 'goblin', ['b']), room('b', 'spider-broodmother', ['c']), room('c', 'skeleton', [])];
+  expect(castAhead({ rooms, currentRoomIdx: 0 })).toEqual(['goblin', 'spider-broodmother', 'driderling']);
+  expect(castAhead(null)).toEqual([]);
 });

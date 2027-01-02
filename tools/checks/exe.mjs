@@ -63,6 +63,13 @@ async function challenger() {
 /** Runs inside the game. Presses what a player would, then says how it went. */
 async function player(seconds) {
   const wait = (ms) => new Promise((r) => later(r, ms));
+  // The game opens in the computer's language, and this player knows the buttons by their English words.
+  const chosen = JSON.parse(localStorage.getItem('godwake-settings') ?? '{}');
+  if (chosen.state?.locale !== 'en') {
+    localStorage.setItem('godwake-settings', JSON.stringify({ version: 3, ...chosen, state: { ...chosen.state, locale: 'en' } }));
+    location.reload();
+    return new Promise(() => {});
+  }
   const [later, every] = [window.setTimeout.bind(window), window.setInterval.bind(window)];
   const problems = [];
   window.addEventListener('error', (e) => problems.push(e.message ?? `${e.target.src} didn't load`), true);
@@ -73,12 +80,12 @@ async function player(seconds) {
   const version = document.querySelector('.title-version')?.textContent;
 
   const FORWARD = /^(Continue|Got it|Skip|Play as|Descend|Go deeper|Open the map|Level up|Leave|Break camp|Wake|Next|Begin|New Game|Start|Onward|Walk|Equip|Fight|Close your eyes)\b/i;
-  const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|ledger|×$|Caravan|Delete|Settings|Español|new fight/i;
+  const AVOID = /Abandon|Turn back|^Back|Title screen|Pack|What you wear|ledger|×$|Caravan|Delete|Settings|Español|new fight|Exit game|Credits/i;
   const words = (e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent}`.replace(/\s+/g, ' ').trim();
   const visited = new Set();
   let last = '', still = 0, fights = 0, wasFight = false;
   for (const end = performance.now() + seconds * 1000; performance.now() < end; await wait(110)) {
-    const fight = !!document.querySelector('.combat-screen');
+    const fight = !!document.querySelector('.combat-screen, .fight-stage');
     if (fight && !wasFight) fights++;
     wasFight = fight;
     const where = `${document.querySelector('.app')?.dataset.screen}${fight ? ' fight' : document.querySelector('.map-frame') ? ' map' : ''}`;
@@ -88,8 +95,8 @@ async function player(seconds) {
     still = document.body.innerText === last ? still + 1 : 0;
     last = document.body.innerText;
     if (still > 150) { problems.push(`stuck at ${where}: ${open.map(words).join(' | ').slice(0, 200)}`); break; }
-    // The buttons are known by their English words, and Auto has to be on.
-    const first = open.find((e) => /^(English|AUTO)$/.test(words(e)) && e.getAttribute('aria-pressed') === 'false');
+    // Auto has to be on.
+    const first = open.find((e) => /^AUTO$/.test(words(e)) && e.getAttribute('aria-pressed') === 'false');
     const choices = open.filter((e) => !AVOID.test(words(e)));
     const next = first ?? choices.find((e) => FORWARD.test(words(e))) ?? (fight ? null : choices[Math.floor(Math.random() * choices.length)]);
     (next ?? document.elementFromPoint(5, innerHeight / 2))?.click();

@@ -20,7 +20,7 @@ export function HeroPicture({ hero }: { hero: Character }) {
       <SceneActor key={hero.classId} id={`hero-${hero.classId}`} label={tc('classes', hero.classId, 'name', getClass(hero.classId).name)} x={HERO_X} className="scene-enter" />
     </Scene>
   );
-  if (!hasStage(1, { combatants: [] })) return still;
+  if (!hasStage({ combatants: [] })) return still;
   const { width, height } = pageSize();
   return (
     <Suspense>

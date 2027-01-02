@@ -259,6 +259,13 @@ describe('where everyone stands', () => {
       }
   });
 
+  it.each([[394, 89], [420, 95], [315, 89]])('keeps two of the widest apart, and one on the screen, in a window of %i steps', (seen, menu) => {
+    const two = [...placeCast(['a', 'b'].map((id) => ({ id, name: 'stormscale-drake', dead: false })), 767, seen, menu).foes.values()];
+    expect(two[1].x - two[0].x).toBeGreaterThanOrEqual(seen < 390 ? 36 : two[0].wide * 0.45);
+    const edge = 767 / 2 + seen / 2, [one] = placeCast([{ id: 'a', name: 'nizidramaniiyt', dead: false }], 767, seen, menu).foes.values();
+    expect(one.x + one.wide * 0.35).toBeLessThan(edge);
+  });
+
   it('whoever shoots stands further away, when there is room', () => {
     const gap = (shoots: boolean) => { const { hero, foes } = placeCast(pack(3), 767, 590, 100, shoots); return Math.min(...[...foes.values()].map((f) => f.x - f.wide / 2)) - hero.x; };
     expect(gap(false)).toBeGreaterThan(140);

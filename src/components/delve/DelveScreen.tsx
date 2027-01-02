@@ -10,7 +10,7 @@ import { choosesGift } from '../../engine/character/gifts';
 import { playSfx } from '../../engine/audio';
 import { getMonster } from '../../content/monsters';
 import { CombatScreen } from '../combat/CombatScreen';
-import { hasStage, loseCard } from '../fight/hasStage';
+import { hasStage, loseCard, useWide } from '../fight/hasStage';
 import { combatShouldSpawn } from './combatSpawn';
 import { roomScene } from './roomScene';
 import { roomTitle } from './roomTitle';
@@ -43,6 +43,7 @@ function whisperIn(room: RoomSpec) {
 
 export function DelveScreen() {
   const { t, tc, lr, locale } = useT();
+  useWide();
   const character = useGameStore((s) => s.character);
   const delve = useGameStore((s) => s.delve);
   const combat = useGameStore((s) => s.combat);
@@ -200,7 +201,7 @@ export function DelveScreen() {
   if (combat) {
     const isBossRoom = room.kind === 'boss';
     const isEliteRoom = room.kind === 'elite';
-    const Fight = hasStage(room.chapter ?? 0, combat) ? FightScreen : CombatScreen;
+    const Fight = hasStage(combat) ? FightScreen : CombatScreen;
     return (
       <Suspense fallback={<div className="h-[calc(100*var(--vh))] bg-black" />}>
         <Fight

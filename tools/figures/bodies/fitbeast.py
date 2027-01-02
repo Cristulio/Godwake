@@ -5,9 +5,9 @@ art/bodies/<name>.npz: points and colors, the animal's own bones and which of th
 import json, os, pathlib, struct, sys
 import numpy as np
 from PIL import Image
+from surface import even, skin
 HERE = pathlib.Path(__file__).resolve().parent; WORK = pathlib.Path(os.environ.get('GODWAKE_BODIES', HERE.parents[4] / 'godwake-rework-2026-12/styles'))
 name = sys.argv[1]; want = int(sys.argv[2]) if len(sys.argv) > 2 else 200; marks = json.loads((HERE / 'landmarks.json').read_text()).get(name)
-sys.argv = ['fit', name]; source = (HERE / 'fit.py').read_text(encoding='utf8'); exec(source[source.index('def skin('):source.index('\nv, c, f = even(')])  # Its two cleaning tools.
 d = np.load(WORK / f'models/{name}.npz'); v, f, c = d['v'].astype(float), d['f'], d['color'].astype(float)
 mask = np.asarray(Image.open(WORK / f'models/{name}-cut.png'))[..., 3] > 128; ys, xs = np.nonzero(mask)
 

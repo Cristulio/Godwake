@@ -189,7 +189,8 @@ export class Painter {
     if (!body || !room || gl.isContextLost()) return;
     const [w, h] = this.size;
     const { corner } = picture;
-    const figures = picture.figures.slice(0, MAX_FIGURES);
+    // The fallen come first and whoever strikes last, so it is the oldest dead that are left out.
+    const figures = picture.figures.slice(-MAX_FIGURES);
     const lights = picture.lights.slice(0, MAX_LIGHTS);
     gl.viewport(0, 0, w, h);
     gl.disable(gl.BLEND);

@@ -47,7 +47,7 @@ it('shows it too when the card goes away later', () => {
 });
 
 it('goes back to the old fights once the card is gone', () => {
-  expect(hasStage(1, { combatants: [] })).toBe(true);
+  expect(hasStage({ combatants: [] })).toBe(true);
   loseCard();
-  expect(hasStage(1, { combatants: [] })).toBe(false);
+  expect(hasStage({ combatants: [] })).toBe(false);
 });

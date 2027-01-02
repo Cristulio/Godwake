@@ -1,8 +1,7 @@
+import { useSyncExternalStore } from 'react';
 import type { CombatState } from '../../types/combat';
 import { foeOutfit } from './wardrobe';
 
-/** The chapters whose whole cast has a body. The others keep the old fights until theirs is complete, so the two styles never mix inside a chapter. */
-const DRAWN = new Set([1]);
 let card: boolean | null = null, quick: boolean | null = null;
 const webgl = () => document.createElement('canvas').getContext('webgl2');
 
@@ -19,11 +18,19 @@ export function hasQuickCard(): boolean {
 export const loseCard = (): void => void (card = false);
 
 /** Phones and narrow windows, where the card has better things to do. */
-export const isWide = (): boolean => window.matchMedia?.('(min-width: 1024px)').matches ?? false;
+const WIDE = '(min-width: 1024px)';
+export const isWide = (): boolean => window.matchMedia?.(WIDE).matches ?? false;
 
-/** Whether this fight happens on the new stage. It needs a wide window and a graphics card. */
-export function hasStage(chapter: number, state: Pick<CombatState, 'combatants'>): boolean {
-  if (!DRAWN.has(chapter)) return false;
+/** The same, for a screen that has to change when the window does. */
+export const useWide = (): boolean =>
+  useSyncExternalStore((change) => {
+    const query = window.matchMedia?.(WIDE);
+    query?.addEventListener?.('change', change);
+    return () => query?.removeEventListener?.('change', change);
+  }, isWide);
+
+/** Whether this fight happens on the new stage. It needs a wide window, a graphics card and a body for everyone in it. */
+export function hasStage(state: Pick<CombatState, 'combatants'>): boolean {
   card ??= !!webgl();
   if (!card || !isWide()) return false;
   return state.combatants.every((c) => c.kind !== 'monster' || foeOutfit(c.instance.defId) !== null);

@@ -68,6 +68,10 @@ const arrive = (name?: string) => act(async () => {
   for (const f of files.waiting.filter((f) => !name || f.name === name)) f.give();
   await vi.advanceTimersByTimeAsync(0);
 });
+const lose = (name: string) => act(async () => {
+  for (const f of files.waiting.filter((f) => f.name === name)) f.lose();
+  await vi.advanceTimersByTimeAsync(0);
+});
 const die = () => document.querySelector('.dice-overlay');
 const health = () => [...document.querySelectorAll('.fight-bar > b')].map((b) => b.textContent);
 const numbers = () => [...document.querySelectorAll('.fight-float')].map((f) => f.textContent);
@@ -147,7 +151,7 @@ describe('how a fight opens', () => {
     expect(useCombatStore.getState().combat!.lastAttack).toBeDefined();
   });
 
-  it('goes on without a picture that never arrives, and without one that is broken', async () => {
+  it('goes on without a picture that never arrives, and waits for one that fails at first', async () => {
     open(enemiesFirst());
     for (const name of ['fighter', 'goblin']) await arrive(name);
     await pass(11000);
@@ -158,10 +162,31 @@ describe('how a fight opens', () => {
     cleanup();
     files.waiting = [];
     open(enemiesFirst());
-    for (let again = 0; again < 2; again++) await act(async () => { files.waiting.filter((f) => f.name === 'skeleton').forEach((f) => f.lose()); await vi.advanceTimersByTimeAsync(0); });
-    await arrive();
+    await lose('skeleton');
+    await arrive('fighter');
+    await arrive('goblin');
+    await arrive('room');
+    await pass(900);
+    expect(die()).toBeNull();
+    await pass(200);
+    await arrive('skeleton');
     await pass(1500);
     expect(die()).not.toBeNull();
+  });
+
+  it('is over to the old screen when somebody can never be shown', async () => {
+    const { character, state } = enemiesFirst(), lost = vi.fn();
+    useCharacterStore.setState({ character });
+    useCombatStore.getState().setCombat(state);
+    render(<FightScreen character={character} state={state} chapter={1} onCombatResolved={() => {}} onCardLost={lost} />);
+    for (const pause of [1100, 3100, 8100]) {
+      await lose('skeleton');
+      await pass(pause);
+    }
+    expect(lost).not.toHaveBeenCalled();
+    await lose('skeleton');
+    await arrive();
+    expect(lost).toHaveBeenCalled();
   });
 });
 
