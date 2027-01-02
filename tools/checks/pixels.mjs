@@ -15,7 +15,6 @@ function measure() {
     // Somebody lying down is turned a quarter, so their height is what the page sees as width.
     ['.cast-sprite', (e) => (e.style.transform.includes('rotate') ? e.viewBox.baseVal.height : e.viewBox.baseVal.width)],
     ['.cast-crop > i', (e) => e.dataset.w],
-    ['.bust', () => 96],
     ['.vista img', () => 1246],
     ['.die', () => 44],
   ];

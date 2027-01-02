@@ -46,19 +46,6 @@ def _():
     threads(s, 206, 108, 206, 158, 18, GT, (20, 190)); specks(s, 70, [GT, '#fff0c0', '#ff9a5a'], 10, 190); return s
 
 
-@scene('ch6-event')
-def _():
-    s = void(64, ('#101a44', '#2a4a80'), .02); s.air = .3; wheel(s, 330, 60, 44, 'bronze', 10, 5, 22); s.air = 0; isle(s, 96, 96, 80, 30); tree(s, 96, 94, 74, 5, leaf=Mat('#c8a050', dither=.7), z=20); arch(s, 250, 140, 48, 84, VS, 7, fill=None); s.light(96, 50, 40, 90, GT, .7); s.light(260, 60, 60, 120, '#8ab0ff', .5)
-    isle(s, 250, 140, 120, 10); s.lake(146, '#141a48', .25, 2); s.up(60); mk = s.Y > 178 + (fbm(s.X / 20, s.X * 0, 4) - .5) * 10; s.at = 40; s.area(mk, VS, tiles(26, 10, 64, .1)); specks(s, 60, [GT, '#c8d8ff'], 20, 200); candles(s, 60, 190, 6, 34, r=60, p=.6, z=50); return s
-
-
-@scene('ch6-vista')
-def _():
-    s = void(65, stars=.014); s.glow(250, 86, 170, '#e89050', .5); s.air = .16; wheel(s, 250, 86, 116, 'bronze', 0, 8, 54, hub=0); wheel(s, 250, 86, 82, 'gold', 24, 5, hub=.3); wheel(s, 250, 86, 44, 'bronze', 12, 4, 26, hub=.5); s.air = 0; s.paint(np.hypot(s.X - 250, s.Y - 86) < 20, '#060309'); s.light(250, 86, 40, 160, '#ffb868', .8)
-    for x, y, w in ((70, 160, 110), (150, 178, 50), (196, 188, 40), (236, 196, 40), (360, 176, 60)): isle(s, x, y, w, w * .4, seed=x)
-    column(s, 40, 96, 158, 8, VS, 5); column(s, 96, 110, 158, 8, VS, 5, cap=False); s.up(); s.limb([(70, 157, 2.2, 5), (70, 150, 2.6, 5), (70, 146, 1.8, 5)], 'black'); s.robe([(148, 67, 73), (157, 64, 76)], 'red', 6, 2); specks(s, 60, [GT, '#fff0c0'], 20, 200); return s
-
-
 # ================================================================ 7. the Drowned Archive
 DR = Mat('#4f7272', dither=.5); DW = '#0c3a3e'; TEAL = '#58d8c8'
 
@@ -102,19 +89,6 @@ def _():
     altar(s, 206, 162, 64, 18, DR, 34, TEAL, 'eye'); s.up(3); s.at = 46; s.poly([(180, 141), (206, 144), (206, 136), (182, 132)], 'linen', 4, bevel=1, tilt=(-.2, -.4)); s.poly([(232, 141), (206, 144), (206, 136), (230, 132)], 'linen', 4, bevel=1, tilt=(.2, -.4)); return flood(s, 154, 2)
 
 
-@scene('ch7-event')
-def _():
-    s = drowned(74); bookcase(s, 50, 154, 76, 132, seed=1); bookcase(s, 360, 154, 76, 132, seed=2, empty=.3); s.floor('darkwood', planks(16, 74, True)); window(s, 206, 54, 70, 60, True, '#2a8a90', 'bronze', light=0); q = rnd(s); [s.poly([(x, y), (x + 5, y - 2), (x + 5, y + 2)], 'teal', 40, bevel=.4) for x, y in ((186, 46), (222, 62))]; s.light(206, 54, 50, 110, TEAL, .6)
-    table(s, 206, 164, 100, 26, 'wood', 40); s.up(3); candles(s, 178, 136, 3, 12, r=100, p=1, z=50); s.at = 50; s.poly([(196, 138), (226, 138), (222, 133), (200, 133)], 'linen', 6, bevel=.8); skull(s, 240, 135, 4, z=50); s.limb([(230, 138, .8, 8), (234, 126, .5, 8)], 'white'); puddle(s, 100, 184, 60, 8, '#1a5a60', '#8ae0d8'); puddle(s, 330, 190, 50, 7, '#1a5a60', '#8ae0d8'); lantern(s, 290, 70, 70, r=70, p=.7); return s
-
-
-@scene('ch7-vista')
-def _():
-    s = Scene(75, amb=.24, tint='#2a9a9a', fog='#125058'); s.paint(s.Y < 260, np.stack([np.interp(s.Y, [0, 210], [46, 4]), np.interp(s.Y, [0, 210], [160, 34]), np.interp(s.Y, [0, 210], [160, 44])], -1)); rays(s, 60, -6, 7, 16, 210, 46, '#a8fff0', .26); s.light(206, -10, 50, 200, '#a8ffe8', .9); s.air = .5; [column(s, x, y, 180, 6, DR, 4) for x, y in ((60, 110), (90, 96), (330, 100), (360, 118))]
-    s.air = .28; block(s, 206, 178, 150, 60, DR, 4); s.up(); s.ball(206, 118, 62, 56, DR, 0, cut=lambda X, Y: Y < 119); [s.limb([(206 + d * 60, 118, 2, 6), (206 + d * 42, 80, 2, 22), (206, 63, 2, 26)], 'bronze') for d in (-1, -.4, .4, 1)]; s.ball(206, 58, 7, 9, 'bronze', 20); arch(s, 206, 178, 34, 46, DR, 6); [arch(s, 206 + d, 172, 14, 32, DR, 3) for d in (-52, 52, -34 - 40 + 40, 34)]; s.glow(206, 164, 30, TEAL, .8)
-    s.air = .1; mk = s.Y > 176 + (fbm(s.X / 20, s.X * 0, 4) - .5) * 14; s.at = 30; s.area(mk, 'wet', rock(16, 75, 8)); s.air = 0; kelp(s, 24, 206, 110, n=5); kelp(s, 380, 208, 130, n=5); kelp(s, 120, 200, 40); statue(s, 316, 198, 60, DR, ('low', 'fwd')); specks(s, 90, ['#d8fff8', TEAL, '#a8fff0'], 0, 205); return s
-
-
 # ================================================================ 8. the Ashfall March
 WAR = ['#1a1218', '#3a1e20', '#7a3222', '#c8602a']; ASHF = Mat('#5a4e4a', dither=.6); EMB = ['#ff9a3a', '#ffcf6a', '#e85a1e']
 
@@ -147,23 +121,6 @@ def _():
     [flame(s, x, y) for x, y in ((206, 96), (192, 108), (220, 106), (178, 128), (236, 126), (206, 120), (160, 146), (252, 146))]; s.glow(206, 104, 100, '#ff8a30', .7); s.light(206, 92, 40, 150, '#ff9a40', 1.15, 'flame')
     for x, m in ((44, 'wine'), (112, 'black'), (300, 'black'), (368, 'wine')): s.up(); s.at = 20; s.limb([(x, 162, 1.8), (x, 24, 1.4)], 'darkwood'); banner(s, x + 14, 30, 26, 74, m, 'flame', '#f08a30', 5)
     skull(s, 206, 84, 6, 'oldbone', 20, '#ffb050'); bones(s, 330, 168, 10, 70); bones(s, 80, 168, 8, 50); return embers(s, 110)
-
-
-@scene('ch8-event')
-def _():
-    s = war(84); s.air = .5; [tent(s, x, 150, 34, 20, 'linen', 0) for x in (190, 232, 280)]; s.air = 0; s.floor(ASHF, earth(9, 84, 4), k=.6); s.light(20, 40, 70, 110, '#ffa060', .4); tent(s, 84, 160, 104, 66, 'linen', 14, True); q = rnd(s)
-    for i in range(7): x = 268 + i * 21; y = 158 + (i % 3) * 5; s.up(1); s.at = 24; h = q.randint(14, 20); s.limb([(x, y, 1.6), (x + q.uniform(-2, 2), y - h, 1.4)], 'wood'); s.limb([(x - 5, y - h * .7, 1.3), (x + 5, y - h * .7, 1.3)], 'wood'); i % 2 and s.ball(x, y - h, 4, 3.4, 'iron', 2)
-    s.at = 34; s.up(); [s.limb([(196 + d, 170, 2.6), (208 - d * .4, 164, 2.4)], 'darkwood') for d in (-14, 0, 14)]; flame(s, 204, 164); flame(s, 212, 166); s.glow(208, 154, 46, '#ff9a40', .8); s.light(208, 150, 40, 100, '#ffa048', 1.1, 'flame'); s.up(); [s.limb([(208 + d * 14, 170, 1.2), (208 + d * 2, 138, 1)], 'wood') for d in (-1, 1)]; crate(s, 24, 172, 26, 20); rack(s, 160, 158, 40); return embers(s, 50)
-
-
-@scene('ch8-vista')
-def _():
-    s = war(85, 130); s.orb(110, 58, 16, '#e87a3a', '#c84a20', .6, False); s.ridge(132, 40, '#3a1e20', 3); s.air = .4; tower(s, 300, 128, 34, 56, 'ash', lit=0); battlement(s, 250, 372, 128, 26, 'ash', broken=(270, 30, 30)); s.air = 0; s.floor(ASHF, earth(11, 85, 5), 128, k=.6); s.light(206, 110, -10, 160, '#ff8a3a', .7); s.light(60, 20, 80, 150, '#ffa060', .4); q = rnd(s)
-    for r in range(7):
-        y = 134 + r * r * 1.25 + r * 3; k = .32 + r * .16
-        for i in range(int(46 / k ** .8)): x = -10 + i * 9.4 * k ** .8 + (y - 130) * .3 + q.uniform(-1, 1); s.at = r * 8; s.limb([(x, y, 2.4 * k), (x, y - 9 * k, 3 * k)], 'dark'); s.ball(x, y - 13 * k, 2.6 * k, 2.6 * k, 'iron', 2); s.line(x + 3 * k, y, x + 3 * k, y - 24 * k, '#1a1012'); q.random() < .06 and s.px(x, y - 13 * k, '#ff9a3a')
-        s.up(2)
-    [banner(s, x, y, 10, 26, 'wine', None, torn=4, z=30) for x, y in ((90, 122), (220, 126), (330, 134))]; return embers(s, 120)
 
 
 # ================================================================ 9. the Court of Masks
@@ -200,21 +157,6 @@ def _():
     candles(s, 122, 160, 5, 22, r=90, p=.9); candles(s, 290, 160, 5, 22, r=90, p=.9); chandelier(s, 46, 24, 44, 5, r=80, p=.6); chandelier(s, 366, 24, 44, 5, r=80, p=.6); return s
 
 
-@scene('ch9-event')
-def _():
-    s = court(94); frame(s, 84, 74, 60, 80, 'gold', oval=True); s.up(); [(s.ball(84 + 36 * math.cos(a), 74 + 47 * math.sin(a), 2, 2, Mat('#ffe8a0', glow=True), 14), s.glow(84 + 36 * math.cos(a), 74 + 47 * math.sin(a), 7, MG, .6)) for a in [i * math.pi / 6 for i in range(12)]]; s.light(84, 74, 30, 100, MG, .8); table(s, 84, 160, 84, 26, 'wood', 24, None); s.up(3); [s.limb([(58 + i * 12, 130, 2.2, 6), (58 + i * 12, 125, 1.2, 6)], ('teal', 'wine', 'gold', 'plum', 'glassy')[i]) for i in range(5)]
-    s.at = 12; s.up(); s.poly([(196, 44), (392, 44), (392, 48), (196, 48)], 'gold', 0, bevel=1.4); q = rnd(s)
-    for i, m in enumerate(('wine', 'navy', 'ivory', 'plum', 'teal', 'red', 'black')): x = 210 + i * 27; s.up(1); s.robe([(50, x - 5, x + 7), (62, x - 9, x + 10), (124 + i % 3 * 7, x - 12, x + 13)], m, 0, 4, 3, .6, hem=1.5, seed=i); mask(s, x + 1, 42, 5, ('gold', 'white', 'red')[i % 3], z=20, smile=(1, -1)[i % 2])
-    crate(s, 304, 168, 50, 26, 'darkwood', 34); s.up(4); mask(s, 296, 136, 6, 'gold', z=40); s.robe([(138, 308, 326), (160, 312, 332)], 'wine', 4, 2, 2, .6, hem=2); lantern(s, 160, 60, 60, r=70, p=.6); return s
-
-
-@scene('ch9-vista')
-def _():
-    s = Scene(95, hz=150, amb=.26, tint='#7a5ac8', fog='#4a2a58'); s.sky(['#120a24', '#2a1444', '#5a2a5c', '#a85060'], 156, stars=.002, clouds=('#2a1840', '#8a4468'), cloudy=(20, 100)); s.orb(330, 40, 15, '#f0d8c8', '#c878c0', .6); s.air = .22; block(s, 206, 154, 230, 74, CRT, 2); [column(s, 100 + i * 23.5, 84, 154, 5, 'marble', 4) for i in range(10)]; s.up(); s.poly([(84, 82), (206, 30), (328, 82)], 'plum', 2, bevel=2.4); tower(s, 88, 154, 26, 104, CRT, 'wine', 2, MG); tower(s, 324, 154, 26, 104, CRT, 'wine', 2, MG)
-    mask(s, 206, 82, 34, 'gold', eye='#ffe08a', z=20, smile=1, horn=True); s.air = 0; arch(s, 206, 156, 26, 30, 'gold', 4); s.glow(206, 148, 30, MG, .9); s.light(206, 130, 50, 100, MG, .7); s.floor(CRF, tiles(24, 24, 95, .3, .2), 156); [lantern(s, x, y, 0, r=50, p=.6, z=30) for x, y in ((60, 158), (352, 158))]
-    [s.limb([(x, y + 22, 1.6), (x, y + 4, 1.4)], 'iron') for x, y in ((60, 158), (352, 158))]; tree(s, 22, 176, 60, 5, leaf='plum', z=30); tree(s, 392, 176, 60, 5, leaf='plum', z=30); specks(s, 40, [MG, '#ffd8f0'], 60, 200); return s
-
-
 # ================================================================ 10. Tor Maladin
 EB = Mat('#8a8272', dither=.45); FIRE = '#ff9a40'
 
@@ -241,15 +183,3 @@ def _():
     s = elven(103); s.at = 0; mk = np.abs(s.X - 206) < 52 + 26 * np.clip((s.Y - 96) / 60, 0, 1) ** 2 + 30 * np.clip((40 - s.Y) / 40, 0, 1) ** 1.5 + (fbm(s.X / 9, s.Y / 30, 3) - .5) * 14; s.area(mk & (s.Y < 160), 'bark', lambda u, v: (np.sin(u / 3.4 + fbm(u / 12, v / 40, 7) * 10) * 1.6 + fbm(u / 5, v / 14, 4) * 4, (fbm(u / 16, v / 40, 5) - .5) * .5)); roots(s, 206, 146, 10, 60, 'bark', True, 8, 14); [s.limb([(206 + d * 40, 30, 14, 6), (206 + d * 100, 6, 9, 6), (206 + d * 170, 14, 5, 6)], 'bark') for d in (-1, 1)]
     arch(s, 206, 156, 40, 74, 'bark', 5, .5, fill=Mat('#1a3a1a', dither=.2)); s.glow(206, 118, 60, '#a8f070', .9); s.light(206, 116, 40, 120, '#a8f070', .9); q = rnd(s); [s.line(206 + (x := q.uniform(-40, 40)), 30 + (y := q.uniform(0, 70)), 206 + x + q.uniform(-4, 4), 42 + y, '#b8ff80', .7) for _ in range(20)]
     [canopy(s, x, y, r, m) for x, y, r, m in ((30, 4, 40, 'leaf'), (92, -4, 34, 'autumn'), (320, -4, 34, 'autumn'), (384, 4, 42, 'leaf'))]; s.floor('moss', earth(8, 103, 4), 156); column(s, 60, 60, 160, 11, EB, 6, cap=False); column(s, 352, 40, 160, 11, EB, 6); rubble(s, 84, 164, 9, 50, 6, EB); brazier(s, 128, 168, 28, r=80, p=.8); brazier(s, 290, 168, 28, 'green', 80, .8); specks(s, 70, ['#c8ff90', '#90e060', FIRE], 20, 190); grass(s, 0, 412, 166, 90, 8); return s
-
-
-@scene('ch10-event')
-def _():
-    s = elven(104); s.air = .4; [tree(s, x, 156, 160, 7, z=0) for x in (90, 150, 260, 330)]; s.air = 0; canopy(s, 60, 0, 50, 'leaf'); canopy(s, 150, -10, 40, 'leaf'); canopy(s, 360, 0, 50, 'leaf'); s.light(206, 30, 60, 120, '#d8ffb8', .8); s.ray([(180, -4), (232, -4), (262, 170), (150, 170)], '#c8f0b0', .34); s.floor('grass', earth(8, 104, 3)); statue(s, 206, 146, 76, 'jade', ('cast', 'cast'), wings=True); s.lake(150, '#1a4a44', .3, 2); s.up(60); mk = s.Y > 176 + 10 * np.cos((s.X - 206) / 70) * -1 + (fbm(s.X / 12, s.X * 0, 4) - .5) * 6 - np.clip(np.abs(s.X - 206) - 110, 0, 60) * .3; s.at = 40; s.area(mk, 'grass', earth(7, 104, 3)); grass(s, 0, 412, 186, 140, 10); lantern(s, 80, 86, 60, 'green', 70, .8, 30); lantern(s, 336, 96, 70, 'green', 70, .8, 30); specks(s, 60, ['#d8ffa0', '#90e060'], 40, 190); q = rnd(s); [s.px(q.uniform(0, 412), 186 + q.uniform(-4, 10), q.choice(['#e8a0c8', '#f0e0a0', '#c8a0f0'])) for _ in range(40)]; return s
-
-
-@scene('ch10-vista')
-def _():
-    s = elven(105, 170); s.glow(206, 160, 200, '#ff8a3a', .45); s.ridge(160, 40, '#1c2a24', 3); s.air = .25; tree(s, 206, 176, 130, 26, z=0); [canopy(s, 206 + dx, 40 + dy, r, 'leaf') for dx, dy, r in ((-60, 14, 40), (60, 12, 42), (0, -14, 48), (-100, 34, 28), (100, 32, 30))]; s.air = .1
-    for x, y in ((150, 112), (262, 106), (178, 76), (238, 68), (120, 134), (292, 134)): house(s, x, y, 22, 20, EB, 'gold', 2, x, 6, door_=False, timber=False, c='#ffd070'); s.poly([(x - 16, y), (x + 16, y), (x + 12, y + 4), (x - 12, y + 4)], 'wood', 8, bevel=1)
-    [(flame(s, x, y), s.glow(x, y - 5, 22, FIRE, .8)) for x, y in ((112, 60), (150, 44), (262, 88), (306, 50), (292, 116), (236, 30))]; s.light(206, 120, 60, 150, FIRE, .7); s.light(110, 60, 40, 60, FIRE, .7, 'flame'); s.light(300, 60, 40, 60, FIRE, .7, 'flame'); s.air = 0; mk = s.Y > 172 + (fbm(s.X / 14, s.X * 0, 9) - .5) * 20; s.at = 40; s.area(mk, 'grass', earth(9, 105, 5)); tree(s, 20, 210, 130, 9, leaf='leaf', z=40); tree(s, 396, 210, 140, 9, leaf='leaf', z=40); embers(s, 90); return s
