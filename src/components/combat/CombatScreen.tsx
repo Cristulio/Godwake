@@ -58,7 +58,7 @@ export function CombatScreen(props: FightProps) {
     dock, aimedAt, aim, foe, forecast, hurryEnemies, obviousTarget, handleAttackClick, handleTargetPicked, handleWildShape, handleEndTurn,
     handleGuard, handleSecondWind, handleActionSurge, handleMartialOffense, handleMartialDefense, handleRingBell, handleChoosePrey, handleRage, handleMartialDisrupt, handleFlurry,
     handlePatientDefense, handleStunningStrike, handleElementalBurst, handleBardSong, handleLayOnHands, handleDivineSmite, handleHuntersMarkClick,
-    handleToggleShieldAutoFire, handleContinue, isResolved, won, lastAttack, rolls, prompt, means,
+    handleToggleShieldAutoFire, handleContinue, isResolved, won, lastAttack, rolls, prompt, means, chosen, choose,
   } = fight;
 
   useEffect(() => {
@@ -89,6 +89,8 @@ export function CombatScreen(props: FightProps) {
               scale={bfScale}
               selectingTarget={selectingTarget && !waiting}
               onSelectTarget={handleTargetPicked}
+              chosen={chosen}
+              onChoose={choose}
               pointedAt={foeIn(pointedAt)}
               aim={foe && aimedAt ? { id: aimedAt, left: forecast && forecast.damage[1] > 0 ? forecast.left : undefined } : undefined}
               onAim={aim}

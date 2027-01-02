@@ -69,7 +69,7 @@ function States({ all }: { all: Lasting[] }) {
 /** The room, everyone in it, and what is written over them. */
 export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight: Fight; scene: 'combat' | 'elite' | 'boss'; chapter: number; onLow: (low: boolean) => void; onCardLost?: () => void }) {
   const { t } = useT();
-  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, hurryEnemies, curtain, drawn, raise } = fight;
+  const { shown, state, rolling, speed, aim, aimedAt, foe, means, forecast, selectingTarget, handleTargetPicked, chosen, choose, hurryEnemies, curtain, drawn, raise } = fight;
   const [calm] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<{ painter: Painter; director: Director; sheets: Map<string, { key: string; sheet: SheetOnCard }>; arrived: (what: 'room' | 'cast') => void; open: () => void } | null>(null);
@@ -357,8 +357,8 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
         return (
           <div key={c.id} className={`fight-foe ${place.behind ? 'fight-behind' : ''}`} data-tutorial="targets" style={{ left: left(place.x), bottom: bottom(place.ground), width: place.wide * step, ['--tall' as string]: `${place.tall * step}px`, zIndex: place.ground }}
             onPointerOver={(e) => e.pointerType !== 'touch' && !(e.target as Element).closest('.tip-anchor') && aim(c.id)} onPointerLeave={() => aim(null)}>
-            <button type="button" className={`fight-body ${lit ? 'fight-lit' : ''} ${selectingTarget ? 'fight-pick' : ''}`} aria-label={selectingTarget ? t('fight.strike', { name: c.instance.displayName }) : c.instance.displayName} aria-disabled={!selectingTarget}
-              onFocus={(e) => e.target.matches(':focus-visible') && aim(c.id, true)} onBlur={() => aim(null)} onClick={(e) => { if (!selectingTarget) return; e.stopPropagation(); handleTargetPicked(c.id); }}>
+            <button type="button" className={`fight-body ${lit ? 'fight-lit' : ''} ${chosen === c.id ? 'fight-chosen' : ''} ${selectingTarget ? 'fight-pick' : ''}`} aria-label={selectingTarget ? t('fight.strike', { name: c.instance.displayName }) : c.instance.displayName} aria-disabled={!selectingTarget && next !== null} aria-pressed={selectingTarget ? undefined : chosen === c.id}
+              onFocus={(e) => e.target.matches(':focus-visible') && aim(c.id, true)} onBlur={() => aim(null)} onClick={(e) => { if (next) return; e.stopPropagation(); (selectingTarget ? handleTargetPicked : choose)(c.id); }}>
               {selectingTarget && <kbd>{i + 1}</kbd>}
             </button>
             {intent && (

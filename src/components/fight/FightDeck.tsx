@@ -48,7 +48,7 @@ interface Card extends Move {
 /** The hero's side of the fight: what they have and can do on the left, and what is always there in the right corner. */
 export function FightDeck({ fight }: { fight: Fight }) {
   const { t, tc } = useT();
-  const { character, state, shown, waiting, aim, aimedAt, obviousTarget, pickingSpell, setPickingSpell, selectingTarget, handleTargetPicked, blockingModalOpen } = fight;
+  const { character, state, shown, waiting, aim, aimedAt, chosen, obviousTarget, pickingSpell, setPickingSpell, selectingTarget, handleTargetPicked, blockingModalOpen } = fight;
   const { attack, guard, moves, favour, end } = useMoves({
     character, state,
     onAttack: fight.handleAttackClick, onGuard: fight.handleGuard, onSecondWind: fight.handleSecondWind, onActionSurge: fight.handleActionSurge,
@@ -65,7 +65,7 @@ export function FightDeck({ fight }: { fight: Fight }) {
   const { actionUsed, bonusActionUsed } = character.actionEconomy;
   const foes = liveMonstersOf(state);
   // With everybody down, the cards still say what they do.
-  const target = aimedAt ?? foes[0]?.id ?? state.combatants.find((c) => c.kind === 'monster')?.id;
+  const target = aimedAt ?? chosen ?? foes[0]?.id ?? state.combatants.find((c) => c.kind === 'monster')?.id;
   const blow = target ? attackDamage(character, state, target) : null;
   const range = ([a, b]: [number, number]) => (a === b ? `${a}` : t('combat.aim.range', { a, b }));
   const swings = maxAttacksPerAction(character) - (actionUsed ? 0 : (state.playerAttacksThisTurn ?? 0));

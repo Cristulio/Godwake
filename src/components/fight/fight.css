@@ -24,6 +24,9 @@
 .fight-body::after { bottom: -8px; border-top: 0; }
 .fight-pick::before, .fight-pick::after { border-color: #d8952f; opacity: 0.55; clip-path: polygon(0 0, 18px 0, 18px 100%, calc(100% - 18px) 100%, calc(100% - 18px) 0, 100% 0, 100% 100%, 0 100%); }
 .fight-lit::before, .fight-lit::after { border-color: #ffe2a8; opacity: 1; clip-path: polygon(0 0, 18px 0, 18px 100%, calc(100% - 18px) 100%, calc(100% - 18px) 0, 100% 0, 100% 100%, 0 100%); }
+.fight-chosen::before, .fight-chosen::after { border-color: #ff9d2e; border-width: 5px; clip-path: polygon(0 0, 26px 0, 26px 100%, calc(100% - 26px) 100%, calc(100% - 26px) 0, 100% 0, 100% 100%, 0 100%); }
+.fight-chosen::before { border-bottom: 0; }
+.fight-chosen::after { border-top: 0; }
 .fight-body kbd { position: absolute; top: -4px; left: 50%; transform: translate(-50%, -100%); }
 .fight-plan { position: absolute; left: 50%; bottom: calc(var(--tall) + 16px); transform: translateX(calc(-50% + var(--in, 0px))); display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 7px; width: max-content; padding: 3px 11px 4px 7px; white-space: nowrap; color: #ffd9c4; background: #1c0f0c; border: 2px solid #8a3a2a; box-shadow: 0 0 0 2px #000, 0 6px 14px rgba(0, 0, 0, 0.6); }
 .fight-plan::after { content: ""; position: absolute; top: 100%; left: calc(50% - var(--in, 0px)); width: 10px; height: 10px; margin: -4px 0 0 -5px; background: inherit; border: solid #8a3a2a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
