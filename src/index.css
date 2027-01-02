@@ -1749,7 +1749,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 .scene-plate { --w: round(up, max(100cqw, 100cqh * var(--aw) / var(--ah)), var(--aw) * var(--dp)); --h: calc(var(--w) * var(--ah) / var(--aw)); position: absolute; width: var(--w); height: var(--h); left: round((100cqw - var(--w)) * var(--fx, 0.5), var(--snap)); top: round((100cqh - var(--h)) * var(--fy, 0.75), var(--snap)); }
 /* Shown whole at any size: only the edges that don't fit the window are left out. */
 .scene-whole .scene-plate { --w: max(100cqw, 100cqh * var(--aw) / var(--ah)); --fy: 0.5; }
-.scene-whole .scene-plate > img, .scene-whole .scene-stage canvas { image-rendering: auto; }
+/* A room of the fights is a small picture until its stage has loaded. */
+.scene-plate > img.scene-sketch, .scene-whole .scene-plate > img, .scene-whole .scene-stage canvas { image-rendering: auto; }
 .combat-stage .scene-plate { --w: max(100cqw, 100cqh * 412 / 210); left: calc((100cqw - var(--w)) / 2); top: 0; }
 .scene-look { left: round(clamp(100cqw - var(--w), 50cqw - var(--w) * var(--look), 0px), var(--snap)); }
 .scene-stage { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms; }
@@ -2073,7 +2074,6 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .hub .split-title { right: auto; pointer-events: none; }
 .place { position: absolute; z-index: 2; display: grid; place-items: end center; }
 /* Every place has to stay on screen, so the town would rather leave a thin edge than lose its ends. */
-.place:last-of-type { place-items: end start; }
 
 .place::before { content: ""; position: absolute; inset: -6% -10%; background: radial-gradient(ellipse, rgba(255, 196, 96, 0.42), transparent 68%); opacity: 0; transition: opacity 160ms; mix-blend-mode: screen; }
 .place:hover::before, .place:focus-visible::before { opacity: 1; }
@@ -2163,7 +2163,6 @@ button.beast:hover, button.beast:focus-visible { border-color: var(--color-accen
 .gain b { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1; color: #ffe2a8; }
 .gain small { font-size: 18px; color: var(--color-text-secondary); }
 .path-tag { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1; padding: 4px 9px; border: 2px solid currentColor; }
-.level-glow { filter: drop-shadow(0 0 14px rgba(255, 190, 80, 0.9)); }
 .death::after { background: linear-gradient(to right, rgba(4, 2, 3, 0.9) 30%, transparent 68%); }
 .death .story-title { color: #ff8a74; }
 .death .story-words { left: clamp(20px, calc(6 * var(--vw)), 120px); bottom: calc(12 * var(--vh)); transform: none; width: min(620px, calc(90 * var(--vw))); text-align: left; gap: 14px; }

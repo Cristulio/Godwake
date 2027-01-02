@@ -1,12 +1,8 @@
-import SIZES from '../../assets/stills/stills.json';
 import { CastSprite } from '../combat/CastSprite';
-import { foeOutfit } from './wardrobe';
+import { stillOf } from './stills';
 
-const STILLS = import.meta.glob<string>('../../assets/stills/*.webp', { eager: true, query: '?url', import: 'default' });
 /** Page units to each pixel of a figure when only the head is shown. */
 const CLOSE = 1.6;
-
-const nameOf = (id: string) => (id.startsWith('hero-') ? id.slice(5) : foeOutfit(id)?.name) ?? '';
 
 interface LikenessProps {
   /** `hero-` and the class, or the creature's id. */
@@ -19,15 +15,15 @@ interface LikenessProps {
   className?: string;
 }
 
-/** A still of somebody as they are in the new fights. Whoever has no body yet is shown as the old ones draw them. */
+/** Somebody as they are in the new fights. Whoever has no body yet is shown as the old ones draw them. */
 export function Likeness({ id, label, face, fit = [face!, face!], className = '' }: LikenessProps) {
-  const name = nameOf(id), size = (SIZES as Record<string, number[]>)[name];
-  if (!size) return <CastSprite id={id} label={label} face={face} fit={face ? undefined : fit} className={className} />;
-  const [width, height, headX, headY] = size, [boxWidth, boxHeight] = fit, scale = face ? CLOSE : Math.min(boxWidth / width, boxHeight / height, 1);
-  const place = face ? { left: face / 2 - headX * scale, top: face / 2 - headY * scale } : { left: (boxWidth - width * scale) / 2, top: boxHeight - height * scale };
+  const still = stillOf(id);
+  if (!still) return <CastSprite id={id} label={label} face={face} fit={face ? undefined : fit} className={className} />;
+  const { width, height, head } = still, [boxWidth, boxHeight] = fit, scale = face ? CLOSE : Math.min(boxWidth / width, boxHeight / height, 1);
+  const place = face ? { left: face / 2 - head[0] * scale, top: face / 2 - head[1] * scale } : { left: (boxWidth - width * scale) / 2, top: boxHeight - height * scale };
   return (
     <span role="img" aria-label={label} className={`cast-crop ${className}`} style={{ width: boxWidth, height: boxHeight }}>
-      <img src={STILLS[`../../assets/stills/${name}.webp`]} alt="" draggable={false} className="likeness" style={{ ...place, width: width * scale, height: height * scale }} />
+      <img src={still.url} alt="" draggable={false} className="likeness" style={{ ...place, width: width * scale, height: height * scale }} />
     </span>
   );
 }

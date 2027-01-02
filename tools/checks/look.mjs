@@ -42,7 +42,7 @@ await check('same look', async ({ browser, url }) => {
     const { page, errors, close } = await openGame(browser, url, { width, height, ratio, lang });
     for (const name of names) {
       await show(page, name);
-      const shot = await page.screenshot({ animations: 'disabled', style: '.figure-view { visibility: hidden }' });
+      const shot = await page.screenshot({ animations: 'disabled', style: '.figure-view, .scene-stage { visibility: hidden }' });
       const file = `${name}-${lang}.png`;
       writeFileSync(join(NOW, file), shot);
       if (!usual) continue;

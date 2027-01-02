@@ -11,7 +11,8 @@ const only = process.argv.slice(2);
 function measure() {
   const ratio = devicePixelRatio;
   const art = [
-    ['.scene-plate > img', () => 412],
+    // The ones shown whole, and the room that waits for its stage, take any size.
+    ['.scene:not(.scene-whole) > .scene-plate > img:not(.scene-sketch)', (e) => e.naturalWidth],
     // Somebody lying down is turned a quarter, so their height is what the page sees as width.
     ['.cast-sprite', (e) => (e.style.transform.includes('rotate') ? e.viewBox.baseVal.height : e.viewBox.baseVal.width)],
     ['.cast-crop > i', (e) => e.dataset.w],
@@ -71,7 +72,7 @@ async function flatSquares(page) {
     const img = document.querySelector('.scene-plate > img');
     const box = img.getBoundingClientRect();
     const ratio = devicePixelRatio;
-    const cell = Math.round((box.width * ratio) / 412);
+    const { naturalWidth: wide, naturalHeight: tall } = img, cell = Math.round((box.width * ratio) / wide);
     const shot = await createImageBitmap(await (await fetch(src)).blob());
     const canvas = new OffscreenCanvas(shot.width, shot.height);
     const ctx = canvas.getContext('2d');
@@ -83,8 +84,8 @@ async function flatSquares(page) {
     let best = { seen: 0, broken: Infinity };
     for (const [dx, dy] of [0, -1, 1].flatMap((a) => [0, -1, 1].map((b) => [a, b]))) {
       let seen = 0, broken = 0;
-      for (let row = 60; row < 150; row += 4) {
-        for (let col = 4; col < 408; col += 5) {
+      for (let row = Math.round(tall * 0.3); row < tall * 0.7; row += Math.round(tall / 52)) {
+        for (let col = 4; col < wide - 4; col += Math.round(wide / 82)) {
           const x = Math.round(box.left * ratio) + col * cell + dx, y = Math.round(box.top * ratio) + row * cell + dy;
           if (x < clip.left * ratio || x + cell > clip.right * ratio || y < 0 || y + cell > shot.height || !free(x, y)) continue;
           const d = ctx.getImageData(x, y, cell, cell).data;
