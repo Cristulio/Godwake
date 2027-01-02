@@ -44,25 +44,23 @@ def finish(pile, spec):
     return me
 
 
-def old_staff(spec):
-    """An old wooden staff whose top grows around a crystal, all in one piece."""
-    WOOD, DARK, BRASS, STONE = [Vector(c) for c in (spec.get('wood', (.5, .39, .26)), (.24, .18, .12), (.55, .44, .22), spec.get('stone', (.12, .42, .9)))]
-    pile = Pile(); put = pile.put
-    ease = lambda n, *stops: [stops[min(int(i / (n - 1.) * (len(stops) - 1)), len(stops) - 2)] * (1 - (i / (n - 1.) * (len(stops) - 1)) % 1 if i < n - 1 else 0) + stops[min(int(i / (n - 1.) * (len(stops) - 1)) + 1, len(stops) - 1)] * ((i / (n - 1.) * (len(stops) - 1)) % 1 if i < n - 1 else 1) for i in range(n)]
-    # The shaft is straight where the hand holds it and bends a little above, as a branch does.
-    put(tube(smooth([(8.2, 0, 0), (5, .05, 0), (2, 0, 0), (-1, 0, 0), (-2.6, .1, .03), (-3.9, -.07, -.03), (-4.9, 0, 0)], 44), ease(44, .27, .31, .33, .34, .36, .4, .62), seed=3), WOOD)
-    put(tube([(8.65, 0, 0), (8.45, 0, 0), (7.7, 0, 0), (7.66, 0, 0)], [.17, .33, .36, .3], rough=0), BRASS)
-    for x in (-3.55, -3.85): put(tube([(x + .1, 0, 0), (x + .07, 0, 0), (x - .07, 0, 0), (x - .1, 0, 0)], [.4, .47, .47, .4], rough=0), BRASS)
-    # Three branches close around the stone. One goes on over it and curls.
-    put(tube(smooth([(-4.5, .2, 0), (-5.2, .82, .1), (-6.1, 1.12, .12), (-7.1, .98, .05), (-7.95, .42, 0), (-8.15, -.28, 0), (-7.75, -.66, 0), (-7.4, -.42, 0)], 30), ease(30, .42, .33, .3, .26, .22, .17, .12, .06), seed=5), WOOD)
-    put(tube(smooth([(-4.5, -.2, 0), (-5.15, -.8, .05), (-5.95, -1.05, 0), (-6.75, -.86, -.05), (-7.05, -.52, 0)], 20), ease(20, .4, .31, .26, .18, .07), seed=7), WOOD)
-    put(tube(smooth([(-4.6, 0, -.25), (-5.2, .1, -.68), (-6, .05, -.8), (-6.7, 0, -.55)], 14), ease(14, .32, .26, .2, .07), seed=9), DARK)
-    ring = lambda x, r: [Vector((x, r * math.cos(a), r * math.sin(a))) for a in [2 * math.pi * k / 6 + .3 for k in range(6)]]
-    stone = [Vector((-7.35, .04, 0))] + ring(-6.75, .44) + ring(-5.75, .5) + [Vector((-5.0, 0, 0))]
-    sides = [(0, 1 + (k + 1) % 6, 1 + k) for k in range(6)] + [(1 + k, 1 + (k + 1) % 6, 7 + (k + 1) % 6, 7 + k) for k in range(6)] + [(7 + k, 7 + (k + 1) % 6, 13) for k in range(6)]
-    # Every face with points of its own, so that each keeps its own blue.
-    for i, f in enumerate(sides): put(([stone[q] for q in f], [tuple(range(len(f)))], [(.62, 1.25, .85, 1.05, .7, 1.4)[i % 6]] * len(f)), STONE, True)
+def ease(n, *stops):
+    """Widths that go from stop to stop along n points."""
+    out = []
+    for i in range(n):
+        t = i / (n - 1.) * (len(stops) - 1); k = min(int(t), len(stops) - 2); out.append(stops[k] + (stops[k + 1] - stops[k]) * (t - k))
+    return out
+
+
+def knot(spec):
+    """A dead branch, thin and gray with age, with its top grown into a knot of roots. Any darker and it can't be seen in the first rooms: ask `tools/checks/sight.mjs`."""
+    pile = Pile(); put = pile.put; wood = Vector(spec.get('wood', (.43, .35, .265))); dark = wood * .6
+    put(tube(smooth([(8.6, 0, 0), (6, .14, .04), (3, -.1, 0), (.6, .03, 0), (-1, 0, 0), (-2.6, -.12, .05), (-4, .08, 0)], 46), ease(46, .15, .2, .22, .23, .25, .27, .33), rough=.14, seed=3), wood)
+    for j, (a, b, c, w) in enumerate((((-3.8, .1, 0), (-4.9, .62, .15), (-5.9, .1, .1), .25), ((-3.9, -.1, 0), (-4.7, -.56, -.1), (-5.6, -.2, .1), .22), ((-3.9, 0, -.15), (-4.8, .1, -.5), (-5.5, .25, -.1), .2), ((-4.4, .35, .1), (-5.2, .95, 0), (-6.3, .75, -.1), .15))):
+        put(tube(smooth([a, b, c], 14), ease(14, w, w * .8, w * .2), rough=.14, seed=5 + j), wood if j % 2 == 0 else dark)
+    for x in (-3.3, -3.5, -3.7): put(tube([(x + .09, 0, 0), (x - .09, 0, 0)], [.34, .34], rough=.03, seed=int(-x * 10)), (.46, .39, .29))
     return finish(pile, spec)
+
 
 def spear(spec):
     """A shaft and a flat point, bound with cord. `wood`, `tip`, `cord`: colors. `blade`: how long the point is."""
@@ -178,4 +176,4 @@ def made(spec):
     m = bpy.data.materials.new('made'); m.use_vertex_color_paint = True; m.diffuse_intensity = 1; m.specular_intensity = spec.get('shine', .25); m.specular_hardness = 40; me.materials.append(m); return me
 
 
-GROWN = {'staff': old_staff, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw, 'crossbow': crossbow, 'flail': flail, 'crook': crook, 'scepter': scepter, 'scimitar': scimitar, 'made': made}
+GROWN = {'staff': knot, 'spear': spear, 'club': club, 'rapier': rapier, 'sickle': sickle, 'lute': lute, 'whip': whip, 'saw': saw, 'crossbow': crossbow, 'flail': flail, 'crook': crook, 'scepter': scepter, 'scimitar': scimitar, 'made': made}

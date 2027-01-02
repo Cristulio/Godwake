@@ -2,6 +2,7 @@
 
 src/assets/figures/<figure>/<piece>.webp is every frame of a piece in color; <piece>.way.webp is the same sheet with
 where each pixel looks (red, green) and how far it is (blue, 0 is nearest). <figure>.json says where each frame sits.
+`--move name [figure ...]` puts one new move at the end of sheets that are already there and leaves the rest as it was.
 """
 import json, pathlib, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -65,6 +66,44 @@ def pack(job):
     return figure, piece, where
 
 
+def pack_move(job):
+    """The frames of one move, below everything else in the sheet and in the colors it already has."""
+    figure, piece, move, count, spots = job; folder = OUT / figure; cells, known, rows, where = [], {}, [], []
+    color, ways = (np.asarray(Image.open(folder / f'{piece}{end}.webp').convert(mode)) for end, mode in (('', 'RGBA'), ('.way', 'RGB')))
+    tall = max(s[1] + s[3] for s in spots if s); color, ways = color[:tall], ways[:tall]; have = np.unique(color[color[..., 3] > 0][:, :3], axis=0).astype(float)
+    x, y = 0, tall
+    for k in range(count):
+        c, w, d, mask = small(f'.figures/{figure}', piece, move, k); mask = tidy(mask)
+        if not mask.any(): where.append(0); continue
+        ys, xs = np.nonzero(mask); box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)); mask = mask[box]; h, wide = mask.shape
+        flat = np.zeros((h, wide, 4), 'uint8'); flat[mask, :3] = have[((c[box][mask].clip(0, 255)[:, None] - have[None]) ** 2).sum(-1).argmin(1)]; flat[mask, 3] = 255
+        way = (np.dstack([np.round((w[box][..., :2] + 1) * 15.5) * 8 + 3.5, np.clip(d[box] * 255, 0, 255)]) * mask[..., None]).astype('uint8'); key = flat.tobytes() + way.tobytes()
+        if key not in known:
+            if x + wide > SHEET: x, y, rows = 0, y + max(rows), []
+            known[key] = (x, y); cells.append((x, y, flat, way)); x += wide; rows.append(h)
+        where.append([*known[key], wide, h, int(xs.min()), int(ys.min())])
+    more = max(cy + f.shape[0] for _, cy, f, _ in cells) - tall if cells else 0
+    color, ways = (np.vstack([a, np.zeros((more, *a.shape[1:]), 'uint8')]) for a in (color, ways))
+    for cx, cy, flat, way in cells: here = (slice(cy, cy + flat.shape[0]), slice(cx, cx + flat.shape[1])); color[here], ways[here] = flat, way
+    Image.fromarray(color, 'RGBA').save(folder / f'{piece}.webp', lossless=True, quality=90, method=5); Image.fromarray(ways, 'RGB').save(folder / f'{piece}.way.webp', lossless=True, quality=90, method=5)
+    return figure, piece, where
+
+
+def add_move(move, names):
+    jobs = []; books = {}
+    for f in names:
+        book = books[f] = json.loads((OUT / f / 'figure.json').read_text()); frames = json.load(open(f'.figures/{f}/moves.json'))[move]; before = sum(len(v['frames']) for m, v in book['moves'].items() if m != move)
+        if book['moves'].get(move, {'at': before})['at'] != before: sys.exit(f'{f}: {move} is not the last move of its sheets, so build the whole figure')
+        lost = [p for p in book['pieces'] if not any(pathlib.Path('.figures', f).glob(f'{p}_{move}_{len(frames) - 1:02d}_color_*.png'))]
+        if lost: sys.exit(f'{f}: {", ".join(lost)} not rendered in {move}')
+        book['moves'][move] = {'at': before, **({'steps': stride(frames)} if move == 'run' else {}), 'frames': frames}; book['pieces'] = {p: spots[:before] for p, spots in book['pieces'].items()}
+        jobs += [(f, p, move, len(frames), spots) for p, spots in book['pieces'].items()]
+    with ProcessPoolExecutor(6) as pool:
+        for f, p, where in pool.map(pack_move, jobs): books[f]['pieces'][p] += where
+    for f, book in books.items():
+        (OUT / f / 'figure.json').write_text(json.dumps(book, separators=(',', ':')) + '\n'); print(f, sum(p.stat().st_size for p in (OUT / f).iterdir()) // 1024, 'KB')
+
+
 def body_size(figure, piece, book):
     """Width and height of whoever stands still, in the game's steps. A spear or a wing sticking out doesn't count: only the columns with some body in them do."""
     x, y, w, h, ox, oy = book['pieces'][piece][book['moves']['idle']['at']]; a = np.asarray(Image.open(OUT / figure / f'{piece}.webp'))[y:y + h, x:x + w, 3] > 0
@@ -83,11 +122,16 @@ def marks_only(names):
 
 if __name__ == '__main__':
     if '--marks' in sys.argv: marks_only([a for a in sys.argv[1:] if a != '--marks']); sys.exit()
+    if sys.argv[1:2] == ['--move']: add_move(sys.argv[2], sys.argv[3:] or [f for f, v in DATA['figures'].items() if sys.argv[2] in v['moves']]); sys.exit()
     began = time.time(); jobs = []; books = {}
     for name in sys.argv[1:] or DATA['figures']:
         f, _, piece = name.partition(':')
-        if piece:  # One piece again: everything else stays as it was.
-            books[f] = json.loads((OUT / f / 'figure.json').read_text()); jobs.append((f, piece, {m: v['frames'] for m, v in books[f]['moves'].items()})); continue
+        if piece:  # One piece again: everything else stays as it was, except where its point goes.
+            book = books.setdefault(f, json.loads((OUT / f / 'figure.json').read_text())); jobs.append((f, piece, {m: v['frames'] for m, v in book['moves'].items()}))
+            for m, ks in json.load(open(f'.figures/{f}/moves.json')).items():
+                for mine, new in zip(book['moves'][m]['frames'], ks):
+                    if piece in new.get('blade', {}): mine.setdefault('blade', {})[piece] = new['blade'][piece]
+            continue
         moves = json.load(open(f'.figures/{f}/moves.json')); at = 0; marks = {}
         for m, ks in moves.items(): marks[m] = {'at': at, **({'steps': stride(ks)} if m == 'run' else {}), 'frames': ks}; at += len(ks)
         books[f] = {'side': DATA['figures'][f].get('side', SIDE), 'moves': marks, 'pieces': {}}; jobs += [(f, p, moves) for p in DATA['figures'][f]['pieces']]

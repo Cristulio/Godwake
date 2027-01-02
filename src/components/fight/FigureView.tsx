@@ -38,9 +38,11 @@ export function FigureView({ outfit, width, height, lit = false, instead }: { ou
       if (gone) return;
       painter.setRoom(art);
       // In the middle, unless what they hold up would leave the picture.
-      const tall = SOLE * FINE - Math.min(...figure.book.moves.idle.frames.map((_, k) => (figure.spots[figure.book.moves.idle.at + k] || [0, 0, 0, 0, 0, SOLE * FINE])[5]));
+      const { idle, stand = idle } = figure.book.moves;
+      const tall = SOLE * FINE - Math.min(...stand.frames.map((_, k) => (figure.spots[stand.at + k] || [0, 0, 0, 0, 0, SOLE * FINE])[5]));
       under = Math.max(6, Math.min(Math.round((h - 96 * FINE) / 2), Math.round(h - tall - 5)));
       director.add({ id: 'who', figure, sheet: painter.sheet(figure.color, figure.way), weapon: '', x: plan.width / 2, ground: FRONT, side: 1, wide: 60, ...lightOf(worn), bones: false });
+      director.setIdle('who', 'stand');
       const loop = (now: number) => {
         const picture = director.tick(last ? now - last : 0, 1, w, h);
         picture.corner[1] = Math.round(FRONT * FINE) - h + under;

@@ -123,7 +123,7 @@ def bring(spec):
             if faces: bmesh.ops.delete(b, geom=faces, context=5)
             b.to_mesh(o.data); b.free()
         if spec.get('without'): strip(o, *spec['without'])
-        if 'grown' in spec: o.data = GROWN[spec['grown'].get('kind', 'staff')](spec['grown']); o.modifiers.clear()
+        if 'grown' in spec: kind = spec['grown'].get('kind', 'staff'); o.data = GROWN[kind](spec['grown']); o.modifiers.clear(); o['staff'] = kind == 'staff'
         for m in o.modifiers:
             if m.type == 'ARMATURE': m.object = arm
         if spec.get('bone'):
@@ -262,7 +262,11 @@ def pose(move, k):
     if planted and HOME[move]: plant(*HOME[move])
     elif m.get('ground', True):
         low = min(at(n, t).z for n in ('Foot.Right', 'Foot.Left') for t in (True, False)); arm.location.z += (.09 - low) / SIZE[2]; S.update()
+    if not m.get('carry'): let_go()
     if m.get('staff') and parts: lean_on(m['staff'], k)
+    for side, way in sorted(m.get('arms', {}).items()): hang(side, *way)
+    for p, how in sorted(m.get('carry', {}).items()):
+        if isinstance(parts.get(p), list): carry(p, how)
     fly = m.get('fly', FIG.get('fly'))  # How high it hangs in the air, or [[frame, height], ...] when that changes.
     if fly:
         high = fly if not isinstance(fly, list) else next((a + (b - a) * (k - t0) / float(t1 - t0) for (t0, a), (t1, b) in zip(fly, fly[1:]) if t0 <= k <= t1), fly[-1][1])
@@ -277,6 +281,7 @@ def seen(p):
 
 exec(open(HERE + '/cape.py').read())
 exec(open(HERE + '/staff.py').read())
+exec(open(HERE + '/stand.py').read())
 exec(open(HERE + '/beast.py').read())
 exec(open(HERE + '/wings.py').read())
 exec(open(HERE + '/crawl.py').read())
@@ -306,7 +311,8 @@ def blade(objs):
     """The point of a weapon and the middle of its length: what draws the trail of a swing."""
     held = [o for o in objs if o.parent_bone == 'Hand.Right']
     if not held: return None
-    grip = at('Hand.Right', True); far = max(((o, v.co) for o in held for v in o.data.vertices), key=lambda q: (q[0].matrix_world * q[1] - grip).length)
+    grip = at('Hand.Right', True); staff = [o for o in held if o.get('staff')]  # Its foot is further from the hand than its head, and strikes nobody.
+    far = min(((o, v.co) for o in staff for v in o.data.vertices), key=lambda q: q[1].x) if staff else max(((o, v.co) for o in held for v in o.data.vertices), key=lambda q: (q[0].matrix_world * q[1] - grip).length)
     return far[0], far[1].copy()
 
 
@@ -316,8 +322,8 @@ info = {}
 for move in MOVES:
     m = FIG['moves'][move]; frames = m['frames'] if m.get('stand') or m.get('loop') else m['frames'] + 1; info[move] = []
     for cape in [] if ONLY_MARKS else [c for c in capes if not isinstance(c, Wings)]:
-        cape.x = None
-        for k in range(42): (beast.pose if beast else pose)(FIG['rest'], k % 14); cape.fall(0, k / 14.)
+        cape.x = None; before = move if m.get('stand') else FIG['rest']  # A loop opens with the cape already hanging as it does in it.
+        for k in range(42): (beast.pose if beast else pose)(before, k % 14); cape.fall(0, k / 14., m.get('wind', 1))
     for k in range(frames):
         go = beast.pose(move, k) if beast else pose(move, k)
         for cape in [] if ONLY_MARKS else capes: cape.fall(go, Drift.round(k, m) if isinstance(cape, Wings) else k / 14., m.get('wind', 1))
