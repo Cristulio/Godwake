@@ -215,6 +215,8 @@ export function DelveScreen() {
           leavesOnWin
           onAbandon={() => useGameStore.getState().abandonDelve()}
           onCardLost={() => {
+            // Once it is over its last words are on the screen, and the next fight finds out by itself.
+            if (combat.status !== 'active') return;
             loseCard();
             drawAgain();
           }}

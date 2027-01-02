@@ -3,7 +3,8 @@ import { loadPicture, quiet } from '../../assets/pictures';
 import { sceneBook, sceneSize, sceneUrl } from '../../assets/scenes';
 import { Director } from './director';
 import { loadFigure } from './figures';
-import { Painter, type Rgb, type RoomArt, type SheetOnCard } from './painter';
+import { openPainter } from './openPainter';
+import type { Painter, Rgb, RoomArt, SheetOnCard } from './painter';
 import { FINE } from './places';
 import { lightAt, loadRoom, roomPlan, type RoomPlan } from './rooms';
 import { lightOf, type Outfit } from './wardrobe';
@@ -67,15 +68,11 @@ export function SceneStage({ id, people }: SceneStageProps) {
 
   useEffect(() => {
     if (life >= LOSSES) return;
-    let raf = 0, gone = false, last = 0, painter: Painter;
+    let raf = 0, gone = false, last = 0;
     const el = box.current!, canvas = document.createElement('canvas');
-    try {
-      painter = new Painter(canvas);
-    } catch {
-      // The picture and the stills are there already.
-      canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-      return;
-    }
+    const painter = openPainter(canvas);
+    // The picture and the stills are there already.
+    if (!painter) return;
     canvas.addEventListener('webglcontextlost', () => !gone && setLife((n) => n + 1));
     el.prepend(canvas);
     const [width, height] = sceneSize(id), painted = !roomPlan(id);

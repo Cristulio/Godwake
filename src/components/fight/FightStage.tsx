@@ -18,7 +18,8 @@ import { useT } from '../../i18n/useT';
 import { Director, flightOf } from './director';
 import { loadFigure } from './figures';
 import { foeOutfit, lightOf, heroOutfit, type Outfit } from './wardrobe';
-import { Painter, type SheetOnCard } from './painter';
+import { openPainter } from './openPainter';
+import type { Painter, SheetOnCard } from './painter';
 import { lightAt, loadRoom, roomPlan } from './rooms';
 import { CROWD, FINE, placeCast, type Place } from './places';
 
@@ -103,11 +104,10 @@ export function FightStage({ fight, scene, chapter, onLow, onCardLost }: { fight
   }, [onLow]);
 
   useEffect(() => {
-    let raf = 0, last = performance.now(), gone = false, painter: Painter;
+    let raf = 0, last = performance.now(), gone = false;
     const canvas = document.createElement('canvas');
-    try {
-      painter = new Painter(canvas);
-    } catch {
+    const painter = openPainter(canvas);
+    if (!painter) {
       onCardLost?.();
       return;
     }

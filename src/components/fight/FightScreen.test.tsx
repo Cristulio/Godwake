@@ -75,6 +75,20 @@ const numbers = () => [...document.querySelectorAll('.fight-float')].map((f) => 
 const BLOW = /swing|dice|hit|hurt|block|miss|death/;
 const blows = () => heard.filter((id) => BLOW.test(id));
 
+it('a foe that has struck does not strike again on the screen that takes over', async () => {
+  const { character, state } = openFight(makeHero('fighter'), ['goblin']), foe = foes(state)[0].id;
+  open({ character, state: { ...state, turnOrder: [foe, 'player'] } });
+  await arrive();
+  while (!useCombatStore.getState().combat!.lastAttack) await pass(100);
+  const struck = useCombatStore.getState().combat!.lastAttack!.id;
+  cleanup();
+  render(<Fight />);
+  await arrive();
+  await pass(4000);
+  expect(useCombatStore.getState().combat!.currentTurnIndex).toBe(1);
+  expect(useCombatStore.getState().combat!.lastAttack!.id).toBe(struck);
+});
+
 it('says so when the card cannot draw the fight, instead of breaking the game', () => {
   card.broken = true;
   const lost = vi.fn(), { character, state } = openFight(makeHero('fighter'), ['goblin']);
