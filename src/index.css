@@ -1755,6 +1755,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 .scene-plate > img.scene-sketch, .scene-whole .scene-plate > img, .scene-whole .scene-stage canvas { image-rendering: auto; }
 .combat-stage .scene-plate { --w: max(100cqw, 100cqh * 412 / 210); left: calc((100cqw - var(--w)) / 2); top: 0; }
 .scene-look { left: round(clamp(100cqw - var(--w), 50cqw - var(--w) * var(--look), 0px), var(--snap)); }
+.scene-plate > img[data-behind] { opacity: 0; }
+.scene-plate > img[data-ready] { opacity: 1; transition: opacity 240ms; }
 .scene-stage { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms; }
 .scene-stage[data-ready] { opacity: 1; }
 .scene-stage canvas { width: 100%; height: 100%; image-rendering: pixelated; }
@@ -1828,6 +1830,9 @@ button.card:disabled { opacity: 0.55; }
 .app:has(.corner > :nth-child(3)) .open { --corner: 164px; }
 .open-view { position: absolute; inset: 0; }
 .open-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 3, 4, 0.6), transparent 18%, transparent 74%, rgba(5, 3, 4, 0.75)); }
+/* While there is something to choose, the place stands back. It lights up again once that is done. */
+.open-view::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: #050304; opacity: 0; transition: opacity 400ms; }
+.open:has(:is(button.card, .wares button):not(:disabled)) .open-view::before { opacity: 0.24; }
 .open .scene-look { left: round(clamp(100cqw - var(--w), var(--stand) - var(--w) * var(--look), 0px), var(--snap)); }
 .open-side { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: calc(var(--col) + 48px); display: flex; flex-direction: column; gap: 16px; padding: 18px 48px 18px 20px; background: linear-gradient(to right, rgba(6, 4, 5, 0.9), rgba(6, 4, 5, 0.78) 76%, transparent); }
 .open-flip .open-side { left: auto; right: 0; padding: 66px 20px 84px 48px; background: linear-gradient(to left, rgba(6, 4, 5, 0.9), rgba(6, 4, 5, 0.78) 76%, transparent); }

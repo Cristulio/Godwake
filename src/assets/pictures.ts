@@ -63,11 +63,11 @@ function pictureOf(e: Element): string | null | undefined {
   return e.getAttribute(e.tagName === 'IMG' ? 'src' : 'href');
 }
 
-/** Every picture inside `root`, and inside the window, that isn't ready to draw yet. */
+/** Every picture inside `root`, and inside the window, that isn't ready to draw yet. The ones marked `data-behind` don't count: they come in behind what there is to read, which never waits for them. */
 export function missingPictures(root: ParentNode): string[] {
   const missing = new Set<string>();
   for (const e of root.querySelectorAll('img, image, .icon, .cast-crop > i')) {
-    const url = pictureOf(e);
+    const url = e.hasAttribute('data-behind') ? null : pictureOf(e);
     if (!url || drawn.has(absolute(url))) continue;
     const box = e.getBoundingClientRect();
     if (box.top <= window.innerHeight && box.bottom >= 0) missing.add(absolute(url));

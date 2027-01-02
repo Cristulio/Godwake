@@ -42,6 +42,11 @@ interface Place {
 }
 const InScene = createContext<Place>({ size: [0, 0], stand: null });
 
+/** One that was fetched ahead is there from the first frame. Any other comes up from the dark. */
+const showWhenReady = (img: HTMLImageElement | null) => {
+  if (img?.complete) img.dataset.ready = '';
+};
+
 interface SceneProps {
   id: string;
   /** Spoken description; leave out when the place is only backdrop. */
@@ -79,7 +84,7 @@ export function Scene({ id, label, focus = 0.5, look, air = sceneAir(id), small,
       data-scene={id}
     >
       <div className={`scene-plate ${look === undefined ? '' : 'scene-look'}`} style={{ '--aw': width, '--ah': height, '--fx': focus, '--look': look === undefined ? undefined : look / width } as CSSProperties}>
-        <img src={sceneUrl(id)} alt="" draggable={false} className={roomPlan(id) ? 'scene-sketch' : undefined} />
+        <img key={id} ref={showWhenReady} onLoad={(e) => showWhenReady(e.currentTarget)} src={sceneUrl(id)} alt="" draggable={false} data-behind="" className={roomPlan(id) ? 'scene-sketch' : undefined} />
         {!small && lights.map(([x, y, r, color, power, kind], i) => (
           <b
             key={i}
@@ -144,7 +149,7 @@ export function SceneActor({ id, label, x, y = FLOOR_Y, flip, down, glow, needed
   if (still && (standing || !down))
     return (
       <span className={`scene-actor ${standing ? 'scene-standin' : ''} ${className}`} style={box(x - (flip ? still.width - still.feet[0] : still.feet[0]), y - still.feet[1], still.width)}>
-        <img src={still.url} alt={label} draggable={false} className={down ? 'invisible' : undefined} />
+        <img src={still.url} alt={label} draggable={false} data-behind="" className={down ? 'invisible' : undefined} />
       </span>
     );
   if (!needed) return null;
