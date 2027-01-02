@@ -23,7 +23,7 @@ export interface Standing {
 /** A painting of a place already has its light, so this leaves it as it is, a touch darker: the fires, when they flicker, give it back. */
 const AS_PAINTED: Rgb = [1.3, 1.3, 1.3];
 const NEAR = 60;
-/** Nothing here is as quick as a blow: 30 pictures a second are plenty, and half the work. */
+/** Milliseconds between two pictures. Nothing here is as quick as a blow. */
 const PACE = 30;
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as Rgb;

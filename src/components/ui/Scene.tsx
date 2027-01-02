@@ -1,7 +1,7 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { castFrame } from '../combat/castSprites';
 import { CastSprite } from '../combat/CastSprite';
-import { hasCard } from '../fight/hasStage';
+import { hasQuickCard } from '../fight/hasStage';
 import type { Standing } from '../fight/SceneStage';
 import { roomPlan } from '../fight/rooms';
 import { stillOf } from '../fight/stills';
@@ -67,7 +67,7 @@ interface SceneProps {
 export function Scene({ id, label, focus = 0.5, look, air = sceneAir(id), small, className = '', children }: SceneProps) {
   const size = sceneSize(id), [width, height] = size, { whole, lights = [] } = sceneBook(id);
   const [people, setPeople] = useState<ReadonlyMap<string, Standing>>(new Map());
-  const draws = !small && hasCard();
+  const draws = !small && hasQuickCard();
   const stand = useCallback((who: string, how: Standing | null) => setPeople((all) => {
     const now = new Map(all);
     if (how) now.set(who, how);
