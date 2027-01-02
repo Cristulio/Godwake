@@ -123,6 +123,8 @@ export interface LifeOptions {
   manners?: 'kind' | 'greedy';
   seed: number;
   player?: Player;
+  /** Who plays the fights, when it isn't the one who takes the other choices. */
+  inFight?: Player;
   archetype?: Archetype;
   fullChain?: boolean;
   ascension?: number;
@@ -455,7 +457,7 @@ export function liveLife(spec: SoulSpec, opts: LifeOptions): LifeRecord {
   const battle = (monsters: { defId: string; count: number; statMult?: number }[], room: RoomSpec, kind: FightRecord['kind']) => {
     const at = { chapter: room.chapter ?? 1, kind, room: rooms, ascension, twistId: room.twistId };
     opts.onFight?.({ hero: hero(), monsters, at });
-    const rec = fight(monsters, at, { player, archetype: opts.archetype, onMonsterTurn: opts.onMonsterTurn });
+    const rec = fight(monsters, at, { player: opts.inFight ?? player, archetype: opts.archetype, onMonsterTurn: opts.onMonsterTurn });
     fights.push(rec);
     if (!rec.won) dead = true;
     return rec.won;
