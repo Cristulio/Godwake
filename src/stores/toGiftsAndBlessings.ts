@@ -3,6 +3,7 @@ import { rankCost } from '../content/upgrades';
 import { hasMagic } from '../engine/character/blessings';
 import { bornScores, bornWith } from '../engine/character/initialize';
 import { fitMaxHp } from '../engine/character/maxHp';
+import { ascensionUpgradeCostMult } from '../engine/delve/ascension';
 import type { ItemRef } from '../schemas/item';
 import type { Character } from '../types/character';
 import type { DelveState } from '../types/delve';
@@ -93,13 +94,15 @@ export function renownOfBanes(character: Character): number {
   return 1 + (0.2 + permanentRenownBonusPerBane) * quirks.reduce((sum, id) => sum + (BANES[id] ?? 0), 0);
 }
 
-/** What the two nodes that left the Grove had cost, rank by rank. */
+/** What the two nodes that left the Grove cost, rank by rank. */
 const REFUND: Record<string, number> = { 'hardier-soul': 80, 'soul-marrow': 200 };
 
-function groveRenown(unlocked: Record<string, number>): number {
+/** At today's price for this soul: what was bought before an ascension comes back with a little more, never with less. */
+function groveRenown(unlocked: Record<string, number>, ascension: number): number {
+  const dearer = ascensionUpgradeCostMult(ascension);
   let back = 0;
   for (const [id, base] of Object.entries(REFUND)) {
-    for (let rank = 1; rank <= (unlocked[id] ?? 0); rank++) back += rankCost(base, rank);
+    for (let rank = 1; rank <= (unlocked[id] ?? 0); rank++) back += Math.round(rankCost(base, rank) * dearer);
     delete unlocked[id];
   }
   return back;
@@ -108,7 +111,7 @@ function groveRenown(unlocked: Record<string, number>): number {
 /** Changes the snapshot in place. */
 export function toGiftsAndBlessings(state: Loose, unlocked: Record<string, number>): void {
   delete state.quirksTutorialSeen;
-  const back = groveRenown(unlocked);
+  const back = groveRenown(unlocked, Number(state.ascensionUnlocked) || 0);
   const hero = state.character as Character | null | undefined;
   if (!hero) return;
   if (!hero.born) {

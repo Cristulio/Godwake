@@ -5,6 +5,7 @@ import { raise, replacedBy, withGear, type EquipSlot } from '../../engine/charac
 import { restHeals, slotsToStake, stakeOffer, type CampDeed } from '../../engine/delve/camp';
 import { raisable } from '../../engine/items';
 import { goldBack, takeItem } from '../../engine/items/price';
+import { freeUpgradesAtCamp } from '../../engine/items/roadRelics';
 import { useGameStore } from '../../stores/gameStore';
 import { offerSeed } from '../../stores/delveStore';
 import { useT } from '../../i18n/useT';
@@ -47,7 +48,14 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
 
   const camp = delve.camp?.roomId === room.id ? delve.camp : undefined;
   const chapter = room.chapter ?? 1, did = camp?.did, heals = restHeals(character);
-  const state = (deed: CampDeed): ForkState => (did === deed ? 'taken' : did ? 'closed' : open === deed ? 'active' : 'open');
+  /** The Hammer's visit takes no time, so it is still there after the one thing. */
+  const smithWaits = did !== undefined && freeUpgradesAtCamp(character) > 0 && !camp?.freeSmith;
+  const state = (deed: CampDeed): ForkState => {
+    const may = !did || (deed === 'smith' && smithWaits);
+    if (did === deed && !may) return 'taken';
+    if (may) return open === deed ? 'active' : 'open';
+    return deed === 'smith' && camp?.freeSmith ? 'taken' : 'closed';
+  };
   const toggle = (deed: CampDeed) => {
     setOpen((now) => (now === deed ? null : deed));
     playSfx('ui_click');
@@ -60,7 +68,7 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
   const choosing = camp?.offer !== undefined;
   const pieces = (slots: EquipSlot[]) => slots.map((slot) => ({ slot, piece: character.equipped[slot]! }));
 
-  const raises = did ? [] : pieces(raisable(character, chapter)), stakes = did ? [] : pieces(slotsToStake(character, seed));
+  const raises = did && !smithWaits ? [] : pieces(raisable(character, chapter)), stakes = did ? [] : pieces(slotsToStake(character, seed));
   /** What the new piece changes, next to the one that was staked. */
   const before = choosing ? withGear(character, { [camp.slot!]: camp.piece }) : character;
   const now = factsOf(before);
@@ -103,10 +111,11 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
         <>
           <h2 className="section-title">{t(did ? 'delve.camp.done' : 'delve.camp.intro')}</h2>
           {camp?.freeSmith && !did && <p className="card-note">{t('delve.camp.smith.free')}</p>}
+          {smithWaits && raises.length > 0 && <p className="card-note">{t('delve.camp.smith.waits')}</p>}
           <ForkCard
             icon="rest"
             title={t('delve.camp.rest.title')}
-            text={heals > 0 ? t('delve.camp.rest.text', { n: heals }) : t('delve.camp.rest.full')}
+            text={heals > 0 ? t('delve.camp.rest.text', { n: heals }) : t(character.hp.current < character.hp.max ? 'delve.camp.rest.limit' : 'delve.camp.rest.full')}
             state={state('rest')}
             onPick={() => act(restAtCamp, 'heal_chime')}
             result={camp?.healed ? t('delve.camp.rest.taken', { n: camp.healed }) : t('delve.camp.rest.takenFull')}
@@ -116,9 +125,9 @@ export function CampRoom({ room, onContinue }: CampRoomProps) {
             title={t('delve.camp.smith.title')}
             text={t('delve.camp.smith.text', { n: chapter })}
             state={state('smith')}
-            blocked={raises.length > 0 || did ? undefined : t('delve.camp.smith.none')}
+            blocked={raises.length > 0 || (did && !smithWaits) ? undefined : t('delve.camp.smith.none')}
             onPick={() => toggle('smith')}
-            result={camp?.piece && t('delve.camp.smith.taken', { item: nameOf(camp.piece.itemId) })}
+            result={camp?.raised && t('delve.camp.smith.taken', { item: nameOf(camp.raised.itemId) })}
           >
             {open === 'smith' && raises.map(({ slot, piece }) => (
               <PieceCard key={slot} piece={piece} size={56} onPick={() => act(() => visitSmith(slot), 'armor_clang')}>

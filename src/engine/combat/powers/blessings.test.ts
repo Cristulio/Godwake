@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { listBlessings } from '../../../content/blessings';
 import {
-  again, atHp, cast, CRIT, damageOf, enemiesAct, firstActs, foe, hero, HIT, hpLeft, knowing, meet, MISS, sturdy, swing, type Moment,
+  again, atHp, cast, CRIT, damageOf, dress, enemiesAct, firstActs, foe, hero, HIT, hpLeft, knowing, meet, MISS, sturdy, swing, type Moment,
 } from '../../../test/powers';
+import { makeHero } from '../../../test/fight';
 import { guard } from '../guard';
+import { useRage } from '../rage';
 import { computeAC, critRange } from '../../character/derived';
 import { heal } from '../../character/heal';
 import { spellSaveDC } from '../spells';
@@ -289,6 +291,15 @@ describe('the ones of two gods', () => {
   it('Long Morning: temporary HP adds up', () => {
     const temp = (...ids: string[]) => guard(fight('eos-dawn', 'argus-aegis', ...ids)).character.hp.temp;
     expect([temp(), temp('long-morning')]).toEqual([30, 50]);
+  });
+
+  it("Long Morning: the bear's hide adds up too", () => {
+    const bear = { ...makeHero('barbarian', 10), subclassId: 'totem-warrior' as const };
+    const temp = (...ids: string[]) => {
+      const m = meet(dress({ ...bear, hp: { max: 100, current: 100, temp: 0 } }, 'eos-dawn', ...ids), ['goblin'], [900]);
+      return useRage(m).character.hp.temp - m.character.hp.temp;
+    };
+    expect([temp(), temp('long-morning')]).toEqual([0, 10]);
   });
 });
 

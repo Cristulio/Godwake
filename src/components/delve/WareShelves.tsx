@@ -3,6 +3,7 @@ import type { RoomSpec } from '../../types/delve';
 import { useGameStore } from '../../stores/gameStore';
 import { offerSeed, relicOffer, stallOf } from '../../stores/delveStore';
 import { playSfx } from '../../engine/audio';
+import { potionRoom } from '../../engine/character/potions';
 import { potionsOnSale } from '../../engine/items/potionsOnSale';
 import { priceFactor } from '../../engine/delve';
 import { potionPrice } from '../../engine/delve/eventGoldScale';
@@ -22,13 +23,13 @@ function Shelf({ title, children, className }: { title: string; children: ReactN
   );
 }
 
-/** What it costs, or that it is gone, or how much is missing. */
-function BuyButton({ cost, gold, sold, onBuy, className }: { cost: number; gold: number; sold: boolean; onBuy: () => void; className?: string }) {
+/** What it costs, or that it is gone, or why not (`refused`), or how much is missing. */
+function BuyButton({ cost, gold, sold, refused, onBuy, className }: { cost: number; gold: number; sold: boolean; refused?: string; onBuy: () => void; className?: string }) {
   const { t } = useT();
-  const short = cost - gold;
+  const short = cost - gold, no = sold || refused !== undefined;
   return (
-    <Button size="sm" className={className} variant={sold || short > 0 ? 'secondary' : 'primary'} disabled={sold || short > 0} icon={sold ? undefined : 'gold'} onClick={onBuy}>
-      {sold ? t('gear.sold') : t(short > 0 ? 'gear.short' : 'gear.buyFor', { n: cost, short })}
+    <Button size="sm" className={className} variant={no || short > 0 ? 'secondary' : 'primary'} disabled={no || short > 0} icon={no ? undefined : 'gold'} onClick={onBuy}>
+      {sold ? t('gear.sold') : refused ?? t(short > 0 ? 'gear.short' : 'gear.buyFor', { n: cost, short })}
     </Button>
   );
 }
@@ -116,6 +117,7 @@ export function WareShelves({ room, full }: { room: RoomSpec; full?: boolean }) 
                   cost={merchantPrice(character, Math.round(item.cost * factor))}
                   gold={gold}
                   sold={isSold(item.id)}
+                  refused={potionRoom(character) < 1 ? t('ui.shop.noRoomForPotion') : undefined}
                   onBuy={() => {
                     if (!purchaseFromMerchant(item.id).ok) return;
                     recordShopPurchase(room.id, item.id);
