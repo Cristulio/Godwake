@@ -1752,7 +1752,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--color-accent-amber)
 /* Shown whole at any size: only the edges that don't fit the window are left out. */
 .scene-whole .scene-plate { --w: max(100cqw, 100cqh * var(--aw) / var(--ah)); --fy: 0.5; }
 /* A room of the fights is a small picture until its stage has loaded. */
-.scene-plate > img.scene-sketch, .scene-whole .scene-plate > img, .scene-whole .scene-stage canvas { image-rendering: auto; }
+.scene-plate > img.scene-sketch, .scene-whole .scene-plate > img, .scene-whole :is(.scene-stage canvas, .scene-actor > img) { image-rendering: auto; }
 .combat-stage .scene-plate { --w: max(100cqw, 100cqh * 412 / 210); left: calc((100cqw - var(--w)) / 2); top: 0; }
 .scene-look { left: round(clamp(100cqw - var(--w), 50cqw - var(--w) * var(--look), 0px), var(--snap)); }
 .scene-plate > img[data-behind] { opacity: 0; }
@@ -1950,7 +1950,7 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 .modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 4px 26px 24px; position: relative; z-index: 1; }
 
 .scene-actor { position: absolute; }
-.scene-actor > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.7)); }
+.scene-actor > img { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.7)); }
 .corner { position: fixed; top: 12px; right: 14px; z-index: 40; display: flex; gap: 6px; }
 .corner button { width: 42px; height: 40px; display: grid; place-items: center; background: rgba(16, 10, 8, 0.86); border: 2px solid var(--color-border-warm); }
 .corner button:hover, .corner button:focus-visible { border-color: var(--color-accent-amber); outline: none; }

@@ -66,7 +66,7 @@ function smallWords(smallest) {
 
 /** Looks at the picture itself: with the lights off, each art pixel of the room must be one flat square. */
 async function flatSquares(page) {
-  await page.addStyleTag({ content: '.scene-light,.scene-air,.split-view::after,.hub-view::after,.open-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}.app:has(.open)::after{display:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
+  await page.addStyleTag({ content: '.scene-light,.scene-fire,.scene-actor,.scene-air,.split-view::after,.hub-view::after,.open-view::after,.app::after{display:none!important}.split-panel{box-shadow:none!important}.app:has(.open)::after{display:none!important}' }).then((s) => s.evaluate((e) => (e.id = 'lights-off')));
   const png = await page.screenshot({ animations: 'disabled' });
   const bad = await page.evaluate(async (src) => {
     const img = document.querySelector('.scene-plate > img');
@@ -111,7 +111,8 @@ await check('whole pixels', async ({ browser, url }) => {
       for (const p of await page.evaluate(measure)) problems.push(`${where}, ${name}: ${p}`);
       if (name === 'fight' || name === 'camp') {
         const { seen, broken } = await flatSquares(page);
-        if (!seen || broken / seen > 0.02) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
+        // With Windows at 150% the browser draws one column in a hundred a pixel too wide. At a wrong size most squares break.
+        if (!seen || broken / seen > 0.06) problems.push(`${where}, ${name}: ${broken} of ${seen} squares of the room aren't flat`);
       }
       if (width === 1920 && height === 1080 && !NOT_YET.includes(name)) for (const p of await page.evaluate(smallWords, SMALLEST)) problems.push(`${where}, ${name}: ${p}`);
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
