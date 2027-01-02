@@ -74,7 +74,7 @@ export function DruidGroveScreen() {
     <Stage
       wide
       scene="grove"
-      focus={0.5}
+      look={sceneSpot('grove').x + 90}
       cast={<SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={sceneSpot('grove').x} />}
       title={t('hub.grove.title')}
       caption={t('hub.grove.intro')}

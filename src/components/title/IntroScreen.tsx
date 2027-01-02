@@ -24,7 +24,7 @@ export function IntroScreen({ onComplete }: { onComplete: () => void }) {
   useEscape(onComplete);
 
   return (
-    <div className="story cursor-pointer select-none" onClick={advance}>
+    <div className="story story-told cursor-pointer select-none" onClick={advance}>
       <div key={idx} className="absolute inset-0 scene-enter">
         <Scene id={`intro-${idx}`} />
       </div>

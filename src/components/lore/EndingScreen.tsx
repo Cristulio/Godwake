@@ -61,7 +61,7 @@ export function EndingScreen() {
   }
 
   return (
-    <div className="story story-ending select-none" onClick={advance}>
+    <div className="story story-told select-none" onClick={advance}>
       <div key={page.scene} className="absolute inset-0 scene-enter">
         <Scene id={page.scene} look={page.scene === 'end-throne' ? THRONE_AND_ANGEL : undefined} />
       </div>

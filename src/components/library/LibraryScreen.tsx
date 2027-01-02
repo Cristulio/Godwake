@@ -41,7 +41,7 @@ export function LibraryScreen() {
       key={openId ?? 'library'}
       wide
       scene={monster ? chapterScene(home?.chapter, home?.kind ?? 'combat') : 'library'}
-      focus={0.5}
+      look={monster ? SCENE_W / 2 : sceneSpot('library').x + 90}
       title={monster ? tc('monsters', monster.id, 'name', monster.name) : t('hub.place.tower')}
       kicker={monster && home ? t(`scenes.place.${home.chapter}`) : undefined}
       caption={monster?.flavorText && tc('monsters', monster.id, 'flavorText', monster.flavorText)}

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { BUSTS } from '../assets/busts';
 import iconsUrl from '../assets/icons/icons.webp';
 import { loadAhead } from '../assets/pictures';
-import { sceneIds, sceneUrl } from '../assets/scenes';
+import { hasScene, sceneIds, sceneUrl } from '../assets/scenes';
 import diceUrl from '../assets/ui/d20.png';
 import { castIds, castUrl } from '../components/combat/castSprites';
 import { useGameStore } from '../stores/gameStore';
@@ -10,17 +10,19 @@ import type { DelveState } from '../types/delve';
 
 const FONTS = ['400 20px "Alegreya Sans"', '500 20px "Alegreya Sans"', '700 20px "Alegreya Sans"', '400 20px "Alegreya"', 'italic 400 20px "Alegreya"', '700 20px "Alegreya"'];
 
-const chapterOf = (scene: string) => Number(/^(?:ch|camp-)(\d+)/.exec(scene)?.[1] ?? 0);
-const scenesOf = (chapter: number) => sceneIds().filter((id) => chapterOf(id) === chapter).map(sceneUrl);
 const heroes = () => castIds().filter((id) => id.startsWith('hero-')).map(castUrl);
+const TOWN = ['hub', 'library', 'grove', 'souls'];
+const ROAD = ['shop', 'shrine', 'fallen'];
+const ofChapter = (n: number) => [`ch${n}-vista`, `ch${n}-event`, `camp-${n}`, ...['combat', 'elite', 'boss'].map((kind) => `ch${n}-${kind}`)].filter(hasScene).map(sceneUrl);
+const told = (story: string) => sceneIds().filter((id) => id.startsWith(story)).map(sceneUrl);
 
-/** What the player could see next, nearest first. */
+/** What the player could see next, nearest first. What is far away waits: the endings until the last chapters. */
 export function artAhead(delve: Pick<DelveState, 'rooms' | 'currentRoomIdx'> | null): string[] {
-  const everywhere = [iconsUrl, diceUrl, ...Object.values(BUSTS), ...heroes(), ...scenesOf(0)];
-  if (!delve) return [...everywhere, ...scenesOf(1), ...castIds().map(castUrl)];
+  const everywhere = [iconsUrl, diceUrl, ...Object.values(BUSTS), ...heroes()];
+  if (!delve) return [...everywhere, ...TOWN.map(sceneUrl), ...told('intro-'), ...ofChapter(1), ...castIds().map(castUrl)];
   const chapter = delve.rooms[delve.currentRoomIdx]?.chapter ?? 1;
   const foes = delve.rooms.filter((r) => r.chapter === chapter).flatMap((r) => (r.monsters ?? []).map((m) => castUrl(m.defId)));
-  return [...scenesOf(chapter), ...foes, ...everywhere, ...castIds().map(castUrl), ...scenesOf(chapter + 1)];
+  return [...ofChapter(chapter), ...ROAD.map(sceneUrl), ...foes, ...everywhere, ...ofChapter(chapter + 1), ...told('rebirth-'), ...(chapter >= 10 ? told('end-') : []), ...castIds().map(castUrl)];
 }
 
 /** Keeps the pictures a step ahead of the player. */

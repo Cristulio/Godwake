@@ -4,6 +4,7 @@ import { RELIC_KINDS, RELICS, type RelicKind } from '../../content/relics';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { Rules } from '../loot/ItemWords';
 import { useItemWords } from '../loot/useItemWords';
+import { FAR_RIGHT } from '../delve/roomScene';
 import { Button } from '../ui/Button';
 import { OpenStage } from '../ui/OpenStage';
 import { SceneActor } from '../ui/Scene';
@@ -25,8 +26,8 @@ export function RelicsScreen({ onBack }: { onBack: () => void }) {
     <OpenStage
       className="open-level open-relics"
       scene="souls"
-      look={182}
-      cast={classId && <SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={182} y={196} />}
+      look={FAR_RIGHT}
+      cast={classId && <SceneActor id={`hero-${classId}`} label={tc('classes', classId, 'name', getClass(classId).name)} x={FAR_RIGHT} />}
       title={t('hub.relicsScreen.title')}
       kicker={t('hub.relicsScreen.found', { n: owned.length, total: RELICS.length })}
       caption={t('hub.relicsScreen.intro')}

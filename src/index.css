@@ -1493,6 +1493,8 @@ img, svg.pixel {
 .cast-breathe { animation: cast-breathe 1.6s step-end infinite; }
 .cast-crop { position: relative; display: block; flex-shrink: 0; overflow: hidden; }
 .cast-crop > i { position: absolute; left: var(--x); top: var(--y); background-repeat: no-repeat; image-rendering: pixelated; }
+/* Any size: a body, unlike a sprite, has no pixels to keep square. */
+.cast-crop > .likeness { position: absolute; max-width: none; }
 @supports (width: round(up, 1px, 1px)) { .cast-crop > i { left: round(var(--x), var(--dp)); top: round(var(--y), var(--dp)); } }
 
 /* When someone joins or leaves, the others walk to their new place. */
@@ -1940,9 +1942,10 @@ button.hero-tile[aria-pressed='true'] { background: radial-gradient(ellipse at 5
 /* Story screen: the painting fills everything, words sit at its foot */
 .story { position: relative; height: calc(100 * var(--vh)); overflow: hidden; }
 .story::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, transparent 46%, rgba(4, 2, 3, 0.86) 82%); }
-/* The people in these paintings stand low, so the words get a strip of their own. */
-.story-ending .scene { bottom: 26%; }
-.story-ending::after { background: linear-gradient(to bottom, transparent 60%, #07050a 74%); }
+/* The picture is shown whole, so the words get a strip of their own. */
+.story-told, .story-tall { background: #07050a; }
+.story-told .scene, .story-tall .scene { bottom: 22%; }
+.story-told::after, .story-tall::after { background: linear-gradient(to bottom, transparent 58%, #07050a 78%); }
 .story-words { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(5 * var(--vh)); width: min(860px, calc(92 * var(--vw))); text-align: center; }
 .story-text { font-family: var(--font-narrative); font-size: clamp(21px, calc(1.9 * var(--vw)), 28px); line-height: 1.42; color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 14px #000, 0 0 30px #000; }
 .scene-enter { animation: scene-enter 900ms ease-out both; }

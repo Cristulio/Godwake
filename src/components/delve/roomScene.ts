@@ -36,6 +36,8 @@ export interface Spot {
 
 /** In the rooms of the fights: far enough from the left for what is written there. */
 const IN_A_ROOM = 430;
+/** Beside the widest column, in any painting. */
+export const FAR_RIGHT = 745;
 
 export function sceneSpot(id: string): Spot {
   const { stand: [x, y] = [IN_A_ROOM, FLOOR_Y], flip } = sceneBook(id);

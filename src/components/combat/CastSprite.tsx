@@ -11,8 +11,6 @@ interface CastSpriteProps {
   face?: number;
   /** Fill a box this wide and tall as well as whole pixels allow. Whoever doesn't fit keeps the upper half. */
   fit?: [number, number];
-  /** Pixel size inside the box, in place of the one that fits. */
-  zoom?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -25,11 +23,11 @@ function phase(id: string): number {
 }
 
 /** A creature cropped to a box, at the whole pixel size that suits it best. */
-function CastCrop({ id, label, face, fit, zoom, className }: { id: string; label: string; face?: number; fit?: [number, number]; zoom?: number; className: string }) {
+function CastCrop({ id, label, face, fit, className }: { id: string; label: string; face?: number; fit?: [number, number]; className: string }) {
   const f = castFrame(id);
   const [x, y, r] = f.face;
   const [width, height] = fit ?? [face!, face!];
-  const best = zoom ?? (fit ? Math.floor(Math.min(width / f.w, height / f.h)) : Math.round(width / (r * 2)));
+  const best = fit ? Math.floor(Math.min(width / f.w, height / f.h)) : Math.round(width / (r * 2));
   const size = Math.min(4, Math.max(1, best));
   const px = (n: number) => `calc(${n} * var(--px${size}))`;
   const top = !fit ? `50% - ${px(y)}` : f.h * size <= height ? `100% - ${px(f.h)}` : px(Math.min(0, r + 3 - y));
@@ -50,9 +48,9 @@ function CastCrop({ id, label, face, fit, zoom, className }: { id: string; label
   );
 }
 
-export function CastSprite({ id, label, pose = 'idle', still, face, fit, zoom, className = '', style }: CastSpriteProps) {
+export function CastSprite({ id, label, pose = 'idle', still, face, fit, className = '', style }: CastSpriteProps) {
   const f = castFrame(id);
-  if (face || fit) return <CastCrop id={id} label={label} face={face} fit={fit} zoom={zoom} className={className} />;
+  if (face || fit) return <CastCrop id={id} label={label} face={face} fit={fit} className={className} />;
   const breathing = pose === 'idle' && !still;
   return (
     <svg
